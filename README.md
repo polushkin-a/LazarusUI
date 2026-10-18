@@ -39,15 +39,17 @@ DOM-библиотека контролов по секциям канона + �
 ### React Native
 
 ```tsx
-import { getTheme, BarWidget, GridView, usePager, PageDots, EdgeCue, resolveAndFit } from '@lazarus-ui/native'
+import { getTheme, BarWidget, resolveAndFit } from '@lazarus-ui/native'
+import { GridView, usePager, PageDots, EdgeCue } from '@lazarus-ui/native/grid'   // жестовая сетка — отдельный вход
 
 const t = getTheme('palenight', 'dark')
 
 <BarWidget t={t} box={{ width: 164, height: 74 }} label="CPU temp" value={62} unit="°C" warn={75} crit={85} />
 ```
 
-Peer-зависимости: `react`, `react-native`, `react-native-svg`, `react-native-gesture-handler`,
-`react-native-reanimated` (+ `react-native-worklets`, плагин в babel — последним), `expo-linear-gradient`.
+Peer-зависимости: `react`, `react-native`, `react-native-svg`, `expo-linear-gradient`. Сетка
+(`@lazarus-ui/native/grid`) дополнительно требует `react-native-gesture-handler` и `react-native-reanimated`
+(+ `react-native-worklets`, плагин в babel — последним); приложение, которое только рисует тайлы, их не тянет.
 Шрифты Onest / Geist Mono грузите через `@expo-google-fonts/*` (`useFonts`) — тайлы ссылаются на имена вида
 `GeistMono_700Bold`, `Onest_600SemiBold`.
 
@@ -146,7 +148,7 @@ SizeChip ResizePad ResizeArrow DropGhost UndoBar` (+ `liftStyle` в native, `Gho
 | `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | геометрия клеток под экран, поворот |
 | `EDGE_DWELL_MS` | сколько держать тайл у края до перелистывания |
 
-### `GridView` (React Native)
+### `GridView` (React Native) — `@lazarus-ui/native/grid`
 
 ```tsx
 const pager = usePager({ items, rows, gridW, gridH, landscape, editing })

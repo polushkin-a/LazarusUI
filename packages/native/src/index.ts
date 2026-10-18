@@ -30,10 +30,4 @@ export * from './components/tiles/Fader'
 export { Avatar, type VoiceUser, MAX_VOL } from './components/tiles/voiceGridParts'
 export { OffVeil } from './components/tiles/OffVeil'
 
-// grid
-export * from './grid/types'
-export * from './grid/usePager'
-export * from './grid/GridView'
-export * from './grid/EdgeCue'
-export * from './grid/PageDots'
-export { Guides, Wiggle, Scrim } from './grid/editMode'
+// The gesture grid (GridView, usePager, …) is a separate entry: `@lazarus-ui/native/grid`.

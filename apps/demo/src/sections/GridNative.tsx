@@ -1,17 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import {
-  type Box,
-  EdgeCue,
-  FONT,
-  GridView,
-  PageDots,
-  resolveAndFit,
-  type Theme,
-  UNDO_MS,
-  UndoBar,
-  usePager,
-} from '@lazarus-ui/native'
+import { type Box, FONT, resolveAndFit, type Theme, UNDO_MS, UndoBar } from '@lazarus-ui/native'
+import { EdgeCue, GridView, PageDots, usePager } from '@lazarus-ui/native/grid'
 import { DASH, type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 
