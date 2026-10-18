@@ -1,0 +1,27 @@
+// @lazarus-ui/web — React DOM renderer (styled-components): controls, the DOM tile chrome and the mouse-driven
+// GridCanvas. Re-exports @lazarus-ui/core, so an app imports everything from one place. Colours come from the
+// theme's CSS vars — call `useThemeVars(theme)` (or wrap in `<ThemeScope>`) and render `<LazarusGlobalStyle />`.
+export * from '@lazarus-ui/core'
+export * from './theme'
+export * from './Icon'
+export * from './chrome'
+
+// controls
+export * from './components/buttons'
+export * from './components/nav'
+export * from './components/groups'
+export * from './components/inputs'
+export * from './components/stepper'
+export * from './components/files'
+export * from './components/shortcut'
+export * from './components/fader'
+export * from './components/tree'
+export * from './components/feedback'
+export * from './components/recorder'
+export * from './components/surfaces'
+export * from './components/fields'
+
+// grid
+export * from './grid/types'
+export * from './grid/GridCanvas'
+export { GridTile, type ResizeEdge } from './grid/GridTile'

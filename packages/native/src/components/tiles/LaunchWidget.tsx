@@ -1,0 +1,144 @@
+import { Image, Text, View } from 'react-native'
+import { Icon } from '../../icons/Icon'
+import { FONT, type Theme } from '../../theme'
+import { Tile } from '../Tile'
+import type { WidgetBox } from './helpers'
+
+/** A tile-level state the canon draws on an action: the press flash, an unconfigured slot, a failed run. */
+export type ActionTileState = 'pressed' | 'unset' | 'failed'
+
+/** What a launcher tile fires. `kind` picks the default glyph + name (launch, folder, file, url, shortcut,
+ * screenshot, text, command); an empty `target` reads "Set up" (except screenshot, which needs none). */
+export interface LaunchSpec {
+  kind?: string
+  target?: string
+  /** An image face (data: URL / http URL) — e.g. the app's icon or a site favicon. */
+  iconData?: string
+  /** A glyph from the icon set, used when there's no `iconData`; overrides the per-kind default. */
+  icon?: string
+}
+
+export interface LaunchWidgetProps {
+  t: Theme
+  box: WidgetBox
+  /** Fallback label when there's no display name and no per-kind default (e.g. a bare action). */
+  mark?: string
+  /** Glyph colour (the canon draws it in --primary). */
+  color?: string
+  action?: LaunchSpec
+  /** User-set name; the tile's main line. */
+  displayName?: string
+  /** Footprint in cells — drives the layout. */
+  w?: number
+  h?: number
+  /** Static state override (the gallery shows each); an action with no target reads as `unset` on its own. */
+  state?: ActionTileState
+  onPress?: () => void
+}
+
+// Per-kind glyph (shown when there's no image icon) + the default name when the user hasn't set one.
+// Names are from the shared Lazarus icon set (see `ICON_PATHS`).
+const GLYPH: Record<string, { name: string; label: string }> = {
+  launch: { name: 'rocket_launch', label: 'Launch' },
+  folder: { name: 'folder_open', label: 'Folder' },
+  file: { name: 'description', label: 'File' },
+  url: { name: 'link', label: 'Link' },
+  shortcut: { name: 'keyboard', label: 'Shortcut' },
+  screenshot: { name: 'screenshot_monitor', label: 'Screenshot' },
+  text: { name: 'text_fields', label: 'Text' },
+  command: { name: 'code', label: 'Command' },
+}
+
+// Canon act() geometry per footprint: 1×1 stacks glyph over name; N×1 lays glyph beside a name (+ the target
+// from 3 wide); 2×2 stacks a big glyph over name + target.
+type Shape = 'square' | 'wide' | 'big'
+const SHAPE: Record<Shape, { glyph: number; art: number; name: number; gap: number; padX: number }> = {
+  square: { glyph: 29, art: 40, name: 11.5, gap: 2, padX: 6 },
+  wide: { glyph: 30, art: 40, name: 15, gap: 12, padX: 18 },
+  big: { glyph: 48, art: 64, name: 17, gap: 10, padX: 14 },
+}
+
+export function LaunchWidget({
+  t,
+  box,
+  mark = 'App',
+  color = t.primary,
+  action,
+  displayName,
+  w = 1,
+  h = 1,
+  state,
+  onPress,
+}: LaunchWidgetProps) {
+  const kind = action?.kind ?? ''
+  const g = GLYPH[kind] ?? GLYPH.launch
+  // Screenshot needs no target; every other kind is unconfigured until it has one.
+  const unset = state === 'unset' || (!!action && !action.target && kind !== 'screenshot')
+  const pressed = state === 'pressed'
+  const failed = state === 'failed'
+
+  const shape: Shape = h >= 2 ? 'big' : w >= 2 ? 'wide' : 'square'
+  const m = SHAPE[shape]
+  const showTarget = !unset && !!action?.target && (w >= 3 || shape === 'big')
+
+  // Colours by state: pressed fills --primary; failed sits on --crit-c with an error glyph; unset goes quiet.
+  const bg = pressed ? t.primary : failed ? t.critC : t.s1
+  const fg = pressed ? t.onPrimary : unset ? t.onVar : t.on
+  const glyphColor = pressed ? t.onPrimary : failed ? t.crit : unset ? t.onVar : color
+
+  // A shortcut reads as its key combo; everything else as the user's name, else the kind's default.
+  const name = unset
+    ? 'Set up'
+    : (displayName ?? (kind === 'shortcut' ? action?.target || 'Shortcut' : action ? g.label : mark))
+
+  const art =
+    action?.iconData && !unset && !failed ? (
+      <Image
+        source={{ uri: action.iconData }}
+        resizeMode="contain"
+        style={{ width: m.art, height: m.art, borderRadius: 12 }}
+      />
+    ) : (
+      <Icon name={failed ? 'error' : action?.icon || g.name} size={m.glyph} color={glyphColor} />
+    )
+
+  const text = (
+    <View style={{ minWidth: 0, maxWidth: '100%', gap: 2, alignItems: shape === 'wide' ? 'flex-start' : 'center' }}>
+      <Text
+        numberOfLines={1}
+        style={{
+          fontFamily: FONT.uiBold,
+          fontSize: m.name,
+          fontWeight: '700',
+          letterSpacing: -0.01 * m.name,
+          color: fg,
+        }}
+      >
+        {name}
+      </Text>
+      {showTarget ? (
+        <Text numberOfLines={1} style={{ fontFamily: FONT.monoReg, fontSize: 11.5, color: t.onVar }}>
+          {action?.target}
+        </Text>
+      ) : null}
+    </View>
+  )
+
+  return (
+    <Tile t={t} tint={bg} onPress={onPress} style={box}>
+      <View
+        style={{
+          flex: 1,
+          flexDirection: shape === 'wide' ? 'row' : 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: m.gap,
+          paddingHorizontal: m.padX,
+        }}
+      >
+        {art}
+        {text}
+      </View>
+    </Tile>
+  )
+}

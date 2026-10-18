@@ -1,0 +1,266 @@
+import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD } from './grid'
+import { genTokens, PALETTE_ORDER, type PaletteV2, type TokensV2 } from './palettes'
+
+// Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
+// `Theme` from those tokens: it adds the things the generator doesn't carry (shadows), and — for now —
+// keeps a handful of **deprecated compat aliases** (card/sheet/blue/…) so the existing widgets keep
+// compiling while they migrate to the v2 token names. Delete the aliases once nothing reads them.
+
+export type Palette = PaletteV2
+export type Scheme = 'dark' | 'light'
+
+export interface Shadow {
+  shadowColor: string
+  shadowOffset: { width: number; height: number }
+  shadowOpacity: number
+  shadowRadius: number
+  elevation: number
+}
+
+export interface Theme extends TokensV2 {
+  // shadows (RN elevation — not expressible as an oklch token)
+  shadowCard: Shadow
+  shadowButton: Shadow
+  // ── deprecated compat aliases → remove after widgets migrate to the v2 tokens above ──
+  /** @deprecated use `s1` */ card: string
+  /** @deprecated */ cardHi: string
+  /** @deprecated */ cardHiStop: number
+  /** @deprecated use `bg` */ sheet: string
+  /** @deprecated use `s1` */ sheetCard: string
+  /** @deprecated */ wash: string
+  /** @deprecated */ inset: string
+  /** @deprecated use `primary` */ blue: string
+  /** @deprecated use `tertiary` */ cyan: string
+  /** @deprecated use `warn` */ orange: string
+  /** @deprecated */ glow: string
+}
+
+const shadow = (color: string, h: number, r: number, o: number, e: number): Shadow => ({
+  shadowColor: color,
+  shadowOffset: { width: 0, height: h },
+  shadowOpacity: o,
+  shadowRadius: r,
+  elevation: e,
+})
+
+const rgb = (hex: string): [number, number, number] => {
+  const h = hex.replace('#', '')
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
+}
+const alpha = (hex: string, a: number): string => {
+  const [r, g, b] = rgb(hex)
+  return `rgba(${r}, ${g}, ${b}, ${a})`
+}
+
+/** Wrap a v2 token set into a full Theme (shadows + compat aliases). */
+function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
+  const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
+  return {
+    ...t,
+    shadowCard: shadow(sh, dark ? 12 : 10, dark ? 28 : 24, dark ? 0.35 : 0.16, dark ? 8 : 5),
+    shadowButton: shadow(sh, 4, 14, dark ? 0.25 : 0.3, dark ? 4 : 3),
+    // aliases
+    card: t.s1,
+    cardHi: dark ? 'rgba(255,255,255,0.05)' : alpha(t.primary, 0.05),
+    cardHiStop: dark ? 0.42 : 0.46,
+    sheet: t.bg,
+    sheetCard: t.s1,
+    wash: alpha(t.on, 0.05),
+    inset: dark ? 'rgba(0,0,0,0.22)' : alpha(t.on, 0.06),
+    blue: t.primary,
+    cyan: t.tertiary,
+    orange: t.warn,
+    glow: alpha(t.crit, dark ? 0.5 : 0.4),
+  }
+}
+
+/** All 23 palettes × {dark, light}, generated from the four oklch seed numbers. */
+export const THEMES = Object.fromEntries(
+  PALETTE_ORDER.map((p) => [
+    p,
+    { dark: buildTheme(genTokens(p, 'dark'), true), light: buildTheme(genTokens(p, 'light'), false) },
+  ]),
+) as Record<Palette, Record<Scheme, Theme>>
+
+export const getTheme = (palette: Palette, scheme: Scheme): Theme => THEMES[palette][scheme]
+
+/** The active Theme as CSS custom properties for the PC chrome (applied inline on the root element), so the
+ * hand-written HTML/CSS surfaces track the active palette from one source. Structural extras stay in
+ * index.css keyed on [data-theme]. */
+export function themeCssVars(t: Theme): Record<string, string> {
+  const sc = t.shadowCard
+  return {
+    '--bg': t.bg,
+    '--s1': t.s1,
+    '--s2': t.s2,
+    '--s3': t.s3,
+    '--on': t.on,
+    '--on-var': t.onVar,
+    '--outline': t.outline,
+    '--track': t.track,
+    '--primary': t.primary,
+    '--on-primary': t.onPrimary,
+    '--pc': t.pc,
+    '--on-pc': t.onPc,
+    '--tertiary': t.tertiary,
+    '--tc': t.tc,
+    '--on-tc': t.onTc,
+    '--ok': t.ok,
+    '--ok-c': t.okC,
+    '--warn': t.warn,
+    '--warn-c': t.warnC,
+    '--crit': t.crit,
+    '--crit-c': t.critC,
+    '--on-status': t.onStatus,
+    '--scrim': t.scrim,
+    '--shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${alpha(sc.shadowColor, sc.shadowOpacity)}`,
+    // ── compat CSS vars: the hand-written PC chrome still references these names. Emit them from the v2
+    // tokens so every palette renders in v2 colours without touching the chrome yet (migrate in Phase 5). ──
+    '--card': t.s1,
+    '--card-hi': t.cardHi,
+    '--blue': t.blue,
+    '--cyan': t.cyan,
+    '--orange': t.orange,
+    '--sheet-bg': t.s2,
+    '--sheet-border': t.outline,
+    '--guide': alpha(t.on, 0.14),
+  }
+}
+
+/** Type guard for a persisted palette string (localStorage / phone intent) → falls back to the default. */
+export const asPalette = (v: unknown): Palette =>
+  typeof v === 'string' && v in THEMES ? (v as Palette) : DEFAULT_PALETTE
+
+/** OLED power-saver — mobile-only, dark-only, standalone (not part of the palette grid). Max black to keep
+ * pixels off; severity shown by brightness, not hue. */
+export const OLED_THEME: Theme = buildTheme(
+  {
+    bg: '#000000',
+    s1: '#000000',
+    s2: '#0B0B0B',
+    s3: '#161616',
+    on: '#F2F2F2',
+    onVar: '#8A8A8A',
+    outline: 'rgba(255,255,255,0.16)',
+    track: 'rgba(255,255,255,0.12)',
+    primary: '#FFFFFF',
+    onPrimary: '#000000',
+    pc: '#1A1A1A',
+    onPc: '#F2F2F2',
+    tertiary: '#C8C8C8',
+    tc: '#161616',
+    onTc: '#F2F2F2',
+    ok: '#9A9A9A',
+    okC: '#141414',
+    warn: '#CFCFCF',
+    warnC: '#141414',
+    crit: '#FFFFFF',
+    critC: '#141414',
+    onStatus: '#000000',
+    scrim: 'rgba(0,0,0,0.62)',
+  },
+  true,
+)
+
+/** Palette metadata for the picker: a label + a swatch colour (the dark accent) to preview the family. */
+const LABELS: Record<Palette, string> = {
+  palenight: 'Palenight',
+  oceanic: 'Oceanic',
+  stormy: 'Stormy Morning',
+  eclipse: 'Blue Eclipse',
+  chili: 'Chili Spice',
+  ink: 'Ink Wash',
+  sienna: 'Burnt Sienna',
+  wisteria: 'Wisteria Bloom',
+  lavender: 'Lavender Fields',
+  peach: 'Fresh Peach',
+  tuscan: 'Tuscan Sunset',
+  electropop: 'Electropop',
+  sharp: 'Sharp Edge',
+  cobalt: 'Cobalt Sky',
+  clear: 'Quite Clear',
+  yacht: 'Yacht Club',
+  frozen: 'Frozen Lake',
+  winter: 'Winter Chill',
+  meadow: 'Wildflower Meadow',
+  breeze: 'Summer Breeze',
+  harbor: 'Harbor Haze',
+  gothic: 'Gothic Noir',
+  crimson: 'Crimson',
+}
+
+export const PALETTE_LIST: { name: Palette; label: string; swatch: string }[] = PALETTE_ORDER.map((name) => ({
+  name,
+  label: LABELS[name],
+  swatch: genTokens(name, 'dark').primary,
+}))
+
+export const DEFAULT_PALETTE: Palette = 'palenight'
+
+// Grid geometry is owned by @lazarus/core; GRID just re-groups those constants for the RN widgets.
+export const GRID = { cols: DEFAULT_COLS, rows: DEFAULT_ROWS, gap: GRID_GAP, pad: GRID_PAD } as const
+
+export const RADII = {
+  widget: 24,
+  icon: 12,
+  bar: 4,
+  art: 14,
+} as const
+
+export const SPACING = {
+  widget: 14,
+  compact: 10,
+  inner: 12,
+  header: 56,
+  touch: 48,
+} as const
+
+// v2 fonts: Geist Mono for numbers/codes, Onest for UI prose/labels. On native load them with
+// @expo-google-fonts (`useFonts`); on the web `LAZARUS_CSS` (./css) aliases these names to the web fonts. A
+// family name encodes its weight, so an Onest/Geist fontFamily makes fontWeight redundant — fontWeight stays
+// only as a fallback for surfaces that haven't loaded the font yet.
+export const FONT = {
+  mono: 'GeistMono_800ExtraBold',
+  monoBold: 'GeistMono_700Bold',
+  /** Regular-weight mono for secondary read-outs (an action's target path, sensor keys). */
+  monoReg: 'GeistMono_400Regular',
+  ui: 'Onest_400Regular',
+  uiMed: 'Onest_600SemiBold',
+  uiBold: 'Onest_700Bold',
+} as const
+
+export const TYPE = {
+  primary: { fontFamily: FONT.mono, fontSize: 58, letterSpacing: -1.74 },
+  value: { fontFamily: FONT.mono, fontSize: 26, letterSpacing: -0.26 },
+  bar: { fontFamily: FONT.mono, fontSize: 20, letterSpacing: 0 },
+  small: { fontFamily: FONT.monoBold, fontSize: 14, letterSpacing: 0 },
+  label: { fontFamily: FONT.uiBold, fontWeight: '700' as const, fontSize: 10, letterSpacing: 1.8 },
+  micro: { fontFamily: FONT.uiBold, fontWeight: '700' as const, fontSize: 9.5, letterSpacing: 1.52 },
+  track: { fontFamily: FONT.uiBold, fontWeight: '700' as const, fontSize: 16, letterSpacing: 0 },
+  secondary: { fontFamily: FONT.ui, fontWeight: '400' as const, fontSize: 12, letterSpacing: 0 },
+} as const
+
+export function cellSize(w: number, h: number, cols: number = GRID.cols, rows: number = GRID.rows): number {
+  const byWidth = (w - 2 * GRID.pad - (cols - 1) * GRID.gap) / cols
+  const byHeight = (h - 2 * GRID.pad - (rows - 1) * GRID.gap) / rows
+  return Math.floor(Math.min(byWidth, byHeight))
+}
+
+/** A reading's status: 0 ok, 1 warn, 2 crit. Thresholds normally ascend (higher is worse — temperatures);
+ * pass them descending (warn > crit) for an inverse scale where LOWER is worse (an SSD's remaining life). */
+export function level(v: number, warn: number, crit: number): 0 | 1 | 2 {
+  if (warn > crit) return v <= crit ? 2 : v <= warn ? 1 : 0
+  return v >= crit ? 2 : v >= warn ? 1 : 0
+}
+
+export function zone(t: Theme, v: number, warn: number, crit: number): string {
+  const l = level(v, warn, crit)
+  return l === 2 ? t.crit : l === 1 ? t.warn : t.ok
+}
+
+// v2 Tile canon fill colour (bars, gauge arcs): the OK state fills with `primary`, not the green `ok`
+// status — `bc: var(--${st==='ok'?'primary':st})`. Green (`ok`) is reserved for voice/speaking accents.
+export function zoneFill(t: Theme, v: number, warn: number, crit: number): string {
+  const l = level(v, warn, crit)
+  return l === 2 ? t.crit : l === 1 ? t.warn : t.primary
+}

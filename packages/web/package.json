@@ -1,0 +1,27 @@
+{
+  "name": "@lazarus-ui/web",
+  "version": "0.1.0",
+  "description": "Lazarus UI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and the mouse-driven paged GridCanvas.",
+  "license": "UNLICENSED",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@lazarus-ui/core": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19",
+    "styled-components": ">=6"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.4",
+    "@types/react-dom": "~19.2.3",
+    "styled-components": "^6.1.15"
+  }
+}

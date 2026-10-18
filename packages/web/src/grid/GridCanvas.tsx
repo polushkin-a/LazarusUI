@@ -1,0 +1,456 @@
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import {
+  type Box,
+  EDGE_DWELL_MS,
+  EDGES,
+  type Edge,
+  GRID_GAP,
+  nextFlipPage,
+  resizeStep,
+  resolveAndFit,
+  sizeLabel,
+  snapMove,
+} from '@lazarus-ui/core'
+import { DropGhost } from '../chrome'
+import { CanvasContainer, DragGhostSlot, DragPortal, Placed } from './GridCanvas.styles'
+import { GridLayer } from './GridLayer'
+import { GridTile, type ResizeEdge } from './GridTile'
+import type { GridItem, TileRenderState } from './types'
+
+const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+// After a held-edge flip, wait before the next one so a tile held at the edge advances one page at a time.
+const FLIP_COOLDOWN_MS = 500
+// Press-and-hold this long (or move 5px) to pick a tile up; a shorter click selects it.
+const HOLD_MS = 500
+
+export interface GridCanvasProps<T extends GridItem> {
+  items: T[]
+  /** The whole layout after a move / resize, already collision-resolved (core `resolveAndFit`). */
+  onChange: (next: T[]) => void
+  /** Cell size in px. */
+  cell: number
+  cols: number
+  rows: number
+  gap?: number
+  /** The page shown (items with floor(y / rows) === page). */
+  page: number
+  /** A drag held past the flip zone's edge asks for the next / previous page. */
+  onPageChange: (page: number) => void
+  /** Highest page a drag may flip to (usually content pages + 1 fresh page). */
+  maxPage: number
+  /** Pages flip vertically (dwell past the top/bottom), not left/right. */
+  vertical?: boolean
+  /** Footprints a tile may take — resize arrows only offer these. */
+  allowedSizes: (item: T) => [number, number][]
+  /** Omit to hide the ✕. */
+  onRemove?: (key: string) => void
+  onDragActiveChange?: (active: boolean, key?: string) => void
+  /** An item being dragged in from outside (HTML5 drag) — drives the landing ghost. */
+  pendingItem?: { w: number; h: number } | null
+  /** It was dropped at page-local cell (x, y). */
+  onDropExternal?: (x: number, y: number) => void
+  selectedKey?: string | null
+  onSelect?: (key: string | null) => void
+  /** Ctrl/⌘+click "taps" a tile instead of selecting it — the desktop tap. */
+  onActivate?: (item: T) => void
+  renderTile: (item: T, state: TileRenderState) => ReactNode
+  /** The element a drag must leave to flip pages (e.g. a phone-frame preview around the grid). Defaults to the
+   * canvas itself. */
+  flipZone?: () => Element | null
+  /** Draw the cell guides (default true). */
+  guides?: boolean
+  id?: string
+}
+
+/**
+ * The paged, drag-and-drop tile grid for React DOM (mouse). Press-and-hold or drag a tile to move it — it lifts
+ * into a <body> portal (never clipped, survives a page flip) over a ghost that turns red where it won't land;
+ * select a tile to resize it one cell at a time from its edge pads. Every decision (snap, collisions, paging,
+ * resize steps) is @lazarus-ui/core, so it lands exactly like the React Native `GridView`. The canvas may be
+ * CSS-scaled: cursor deltas are divided by the on-screen scale.
+ */
+export function GridCanvas<T extends GridItem>({
+  items,
+  onChange,
+  cell,
+  cols,
+  rows,
+  gap = GRID_GAP,
+  page,
+  onPageChange,
+  maxPage,
+  vertical = false,
+  allowedSizes,
+  onRemove,
+  onDragActiveChange,
+  pendingItem,
+  onDropExternal,
+  selectedKey = null,
+  onSelect,
+  onActivate,
+  renderTile,
+  flipZone,
+  guides = true,
+  id,
+}: GridCanvasProps<T>) {
+  const step = cell + gap
+  const span = (n: number) => n * step - gap
+  const width = span(cols)
+
+  const areaRef = useRef<HTMLDivElement>(null)
+  const dragElRef = useRef<HTMLDivElement>(null)
+  const ghostRef = useRef<HTMLDivElement>(null)
+
+  const [dragKey, setDragKey] = useState<string | null>(null)
+  const [dropCell, setDropCell] = useState<{ x: number; y: number } | null>(null)
+  // Will the live drop land? Green ghost + size, or red "No room".
+  const [dropState, setDropState] = useState<{ valid: boolean; label: string } | null>(null)
+  const lastMoveCell = useRef({ x: -1, y: -1 })
+  // Hovered resize arrow → green ghost at the resulting size.
+  const [resizePreview, setResizePreview] = useState<Box | null>(null)
+
+  // Live drag geometry (grid-local px), kept in a ref and painted straight to the DOM — no re-render per move.
+  const dragRef = useRef<null | {
+    key: string
+    px0: number
+    py0: number
+    px: number
+    py: number
+    cx: number
+    cy: number
+  }>(null)
+  const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const edgeRef = useRef(0)
+  // Latest values for the window listeners / timer callbacks.
+  const live = useRef({ page, maxPage, items, onChange, onPageChange })
+  live.current = { page, maxPage, items, onChange, onPageChange }
+
+  const pageBase = page * rows
+  const pageItems = items.filter((w) => Math.floor(w.y / rows) === page && w.key !== dragKey)
+  const dragged = dragKey ? items.find((w) => w.key === dragKey) : undefined
+  const screenScale = () => {
+    const r = areaRef.current?.getBoundingClientRect()
+    return r && r.width > 0 ? r.width / width : 1
+  }
+
+  const paint = () => {
+    const d = dragRef.current
+    if (!d) return
+    const cur = live.current.items.find((w) => w.key === d.key)
+    if (!cur) return
+    const area = areaRef.current?.getBoundingClientRect()
+    const s = screenScale()
+    // The lifted tile is portaled to <body> (position: fixed): paint it in SCREEN coords.
+    if (dragElRef.current) {
+      dragElRef.current.style.transform = `translate(${(area?.left ?? 0) + d.px * s}px, ${(area?.top ?? 0) + d.py * s}px) scale(${s})`
+    }
+    if (ghostRef.current) {
+      const cx = clampN(Math.round(d.px / step), 0, cols - cur.w)
+      const cy = clampN(Math.round(d.py / step), 0, rows - cur.h)
+      ghostRef.current.style.transform = `translate(${cx * step}px, ${cy * step}px)`
+    }
+  }
+
+  // ── Edge-dwell → flip (mirrors the native pager's timing) ──
+  const armEdge = (dir: number) => {
+    if (edgeTimer.current) {
+      clearTimeout(edgeTimer.current)
+      edgeTimer.current = null
+    }
+    if (dir === 0) return
+    edgeTimer.current = setTimeout(() => {
+      edgeTimer.current = null
+      const { page: p, maxPage: mp } = live.current
+      const next = nextFlipPage(p, dir, mp)
+      if (next === p) return
+      live.current.onPageChange(next)
+      edgeTimer.current = setTimeout(() => {
+        edgeTimer.current = null
+        if (edgeRef.current === dir) armEdge(dir)
+      }, FLIP_COOLDOWN_MS)
+    }, EDGE_DWELL_MS)
+  }
+  const setEdge = (dir: number) => {
+    if (dir === edgeRef.current) return
+    edgeRef.current = dir
+    armEdge(dir)
+  }
+
+  // Would the drag land on this page? Resolved exactly like the drop (snap + minimal-shift fit).
+  const computeDropState = (d: NonNullable<typeof dragRef.current>) => {
+    const { items: all, page: p } = live.current
+    const cur = all.find((w) => w.key === d.key)
+    if (!cur) return null
+    const box = snapMove(cur, d.px, d.py, step, p * rows, cols, rows)
+    const others = all.filter((w) => w.key !== d.key)
+    const me = resolveAndFit({ ...cur, ...box }, { x: cur.x, y: cur.y }, others, cols, rows).find(
+      (w) => w.key === d.key,
+    )
+    const valid = !!me && Math.floor(me.y / rows) === p
+    return { valid, label: valid ? sizeLabel(cur.w, cur.h) : 'No room' }
+  }
+
+  // ── Pick up: hold or move 5px; a plain click selects; Ctrl/⌘-click activates ──
+  const onPointerDown = (e: React.MouseEvent, w: T) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.ctrlKey || e.metaKey) {
+      onActivate?.(w)
+      return
+    }
+    const sx = e.clientX
+    const sy = e.clientY
+    let done = false
+    const finish = () => {
+      done = true
+      clearTimeout(timer)
+      window.removeEventListener('mousemove', onWinMove)
+      window.removeEventListener('mouseup', onWinUp)
+    }
+    const timer = setTimeout(() => {
+      if (done) return
+      finish()
+      beginMove(sx, sy, w)
+    }, HOLD_MS)
+    const onWinMove = (me: MouseEvent) => {
+      if (Math.abs(me.clientX - sx) > 5 || Math.abs(me.clientY - sy) > 5) {
+        finish()
+        beginMove(sx, sy, w)
+      }
+    }
+    const onWinUp = () => {
+      finish()
+      onSelect?.(w.key)
+    }
+    window.addEventListener('mousemove', onWinMove)
+    window.addEventListener('mouseup', onWinUp)
+  }
+
+  // Window listeners are attached synchronously on pick-up (a fast release must not slip past them) and call
+  // through refs, so the re-renders a drag causes (page flips, live data) never re-bind them.
+  const handlers = useRef({ move: (_: MouseEvent) => {}, up: () => {} })
+  const winMove = useRef((e: MouseEvent) => handlers.current.move(e)).current
+  const winUp = useRef(() => handlers.current.up()).current
+
+  const beginMove = (cx: number, cy: number, w: T) => {
+    const px = w.x * step
+    const py = (w.y - pageBase) * step
+    dragRef.current = { key: w.key, px0: px, py0: py, px, py, cx, cy }
+    lastMoveCell.current = { x: -1, y: -1 }
+    setDragKey(w.key)
+    onDragActiveChange?.(true, w.key)
+    setDropState(computeDropState(dragRef.current))
+    window.addEventListener('mousemove', winMove)
+    window.addEventListener('mouseup', winUp)
+  }
+
+  const onMove = (e: MouseEvent) => {
+    const d = dragRef.current
+    if (!d) return
+    const s = screenScale()
+    d.px = d.px0 + (e.clientX - d.cx) / s
+    d.py = d.py0 + (e.clientY - d.cy) / s
+    // Cross-page flip: hold the tile past the flip zone's edge (portrait: left/right, landscape: top/bottom).
+    const zone = (flipZone?.() ?? areaRef.current)?.getBoundingClientRect()
+    if (zone) {
+      const [lo, hi, at] = vertical ? [zone.top, zone.bottom, e.clientY] : [zone.left, zone.right, e.clientX]
+      setEdge(at > hi ? 1 : at < lo ? -1 : 0)
+    }
+    const cur = live.current.items.find((w) => w.key === d.key)
+    if (cur) {
+      const cx = clampN(Math.round(d.px / step), 0, cols - cur.w)
+      const cy = clampN(Math.round(d.py / step), 0, rows - cur.h)
+      if (lastMoveCell.current.x !== cx || lastMoveCell.current.y !== cy) {
+        lastMoveCell.current = { x: cx, y: cy }
+        setDropState(computeDropState(d))
+      }
+    }
+    paint()
+  }
+
+  const onUp = () => {
+    window.removeEventListener('mousemove', winMove)
+    window.removeEventListener('mouseup', winUp)
+    if (edgeTimer.current) clearTimeout(edgeTimer.current)
+    edgeTimer.current = null
+    const d = dragRef.current
+    dragRef.current = null
+    edgeRef.current = 0
+    setDropState(null)
+    setDragKey(null)
+    onDragActiveChange?.(false)
+    if (!d) return
+    const { items: all, page: p, onChange: commit } = live.current
+    const cur = all.find((w) => w.key === d.key)
+    if (!cur) return
+    const box = snapMove(cur, d.px, d.py, step, p * rows, cols, rows)
+    if (box.x === cur.x && box.y === cur.y) return
+    commit(
+      resolveAndFit(
+        { ...cur, ...box },
+        { x: cur.x, y: cur.y },
+        all.filter((w) => w.key !== d.key),
+        cols,
+        rows,
+      ),
+    )
+  }
+
+  handlers.current = { move: onMove, up: onUp }
+  // Unmounting mid-drag: drop the listeners and any pending flip.
+  useEffect(
+    () => () => {
+      window.removeEventListener('mousemove', winMove)
+      window.removeEventListener('mouseup', winUp)
+      if (edgeTimer.current) clearTimeout(edgeTimer.current)
+    },
+    [],
+  )
+
+  // Re-apply the live geometry after any re-render (notably right after a page flip).
+  useLayoutEffect(() => {
+    if (dragRef.current) paint()
+  })
+
+  // ── Arrow resize: core `resizeStep` gives each edge's valid one-cell grow/shrink ──
+  const resizeEdges = (w: T): ResizeEdge[] => {
+    const allowed = allowedSizes(w)
+    const others = items.filter((o) => o.key !== w.key)
+    const one = (edge: Edge, dir: 1 | -1) => resizeStep(w, edge, dir, allowed, others, cols, rows)
+    return EDGES.map((edge) => ({ edge, grow: one(edge, 1), shrink: one(edge, -1) }))
+  }
+  const commitResize = (w: T, box: Box) => {
+    setResizePreview(null)
+    onChange(
+      resolveAndFit(
+        { ...w, ...box },
+        { x: w.x, y: w.y },
+        items.filter((x) => x.key !== w.key),
+        cols,
+        rows,
+      ),
+    )
+  }
+
+  // Page-local cell under the cursor for an external drag-in, the footprint centred on the cursor.
+  const cellFromClient = (clientX: number, clientY: number, w: number, h: number) => {
+    const r = areaRef.current?.getBoundingClientRect()
+    if (!r) return { x: 0, y: 0 }
+    const s = r.width / width
+    const lx = (clientX - r.left) / s - span(w) / 2
+    const ly = (clientY - r.top) / s - span(h) / 2
+    return { x: clampN(Math.round(lx / step), 0, cols - w), y: clampN(Math.round(ly / step), 0, rows - h) }
+  }
+
+  const ds = dropState
+  return (
+    <CanvasContainer
+      id={id}
+      ref={areaRef}
+      className="lz-canvas"
+      $width={width}
+      $height={span(rows)}
+      onMouseLeave={() => setDropCell(null)}
+      onMouseDown={(e) => {
+        const el = e.target as HTMLElement
+        if (el === e.currentTarget || el.classList.contains('lz-grid-guides') || el.classList.contains('lz-guide-cell'))
+          onSelect?.(null)
+      }}
+      onDragOver={(e) => {
+        if (!pendingItem) return
+        e.preventDefault()
+        setDropCell(cellFromClient(e.clientX, e.clientY, pendingItem.w, pendingItem.h))
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDropCell(null)
+      }}
+      onDrop={(e) => {
+        if (!pendingItem) return
+        e.preventDefault()
+        const c = cellFromClient(e.clientX, e.clientY, pendingItem.w, pendingItem.h)
+        setDropCell(null)
+        onDropExternal?.(c.x, c.y)
+      }}
+    >
+      {guides ? <GridLayer cols={cols} rows={rows} cell={cell} gap={gap} /> : null}
+
+      {dropCell && pendingItem ? (
+        <Placed $x={dropCell.x * step} $y={dropCell.y * step} $w={span(pendingItem.w)} $h={span(pendingItem.h)}>
+          <DropGhost
+            ok
+            width={span(pendingItem.w)}
+            height={span(pendingItem.h)}
+            label={sizeLabel(pendingItem.w, pendingItem.h)}
+          />
+        </Placed>
+      ) : null}
+
+      {/* Behind the tiles: the tile keeps covering its own cells and only the grown-into area shows green. */}
+      {resizePreview ? (
+        <Placed
+          $x={resizePreview.x * step}
+          $y={(resizePreview.y - pageBase) * step}
+          $w={span(resizePreview.w)}
+          $h={span(resizePreview.h)}
+        >
+          <DropGhost
+            ok
+            width={span(resizePreview.w)}
+            height={span(resizePreview.h)}
+            label={sizeLabel(resizePreview.w, resizePreview.h)}
+          />
+        </Placed>
+      ) : null}
+
+      {pageItems.map((w) => (
+        <GridTile
+          key={w.key}
+          item={w}
+          selected={selectedKey === w.key}
+          step={step}
+          pageBase={pageBase}
+          span={span}
+          renderTile={renderTile}
+          onPointerDown={onPointerDown}
+          onRemove={onRemove}
+          resizeEdges={resizeEdges(w)}
+          onResizeHover={setResizePreview}
+          onResizeCommit={(box) => commitResize(w, box)}
+        />
+      ))}
+
+      {dragged ? (
+        <>
+          <DragGhostSlot ref={ghostRef} $w={span(dragged.w)} $h={span(dragged.h)}>
+            <DropGhost ok={ds?.valid ?? true} width={span(dragged.w)} height={span(dragged.h)} label={ds?.label} />
+          </DragGhostSlot>
+          {createPortal(
+            <DragPortal ref={dragElRef} $w={span(dragged.w)} $h={span(dragged.h)}>
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 24,
+                  transform: ds && !ds.valid ? 'scale(1.04)' : 'scale(1.04) rotate(1deg)',
+                  opacity: ds && !ds.valid ? 0.92 : 1,
+                  boxShadow: '0 18px 40px rgba(0,0,0,.35)',
+                  transition: 'transform .15s, opacity .15s',
+                }}
+              >
+                {renderTile(dragged, {
+                  hover: false,
+                  selected: false,
+                  width: span(dragged.w),
+                  height: span(dragged.h),
+                })}
+              </div>
+            </DragPortal>,
+            document.body,
+          )}
+        </>
+      ) : null}
+    </CanvasContainer>
+  )
+}

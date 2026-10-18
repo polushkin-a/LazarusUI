@@ -1,0 +1,201 @@
+import styled from 'styled-components/native'
+import { View } from 'react-native'
+import { level, zone, zoneFill, type Theme } from '../../theme'
+import { whole, type WidgetBox } from './helpers'
+import { TileCol, LabelText, UnitText, ValueTextMono } from './Widget.styles'
+
+export interface BarWidgetProps {
+  t: Theme
+  box: WidgetBox
+  label: string
+  value: number | null
+  max?: number
+  warn?: number
+  crit?: number
+  unit?: string
+  /** Draw the 90% detent mark (load/usage metrics). */
+  mark?: boolean
+}
+
+// ── Inline bar (h = 1): label + value on a baseline row, 8px track below. ──
+const BarTrack = styled.View<{ $bgColor: string }>`
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background-color: ${(props) => props.$bgColor};
+`
+const BarFill = styled.View<{ $pct: number; $bgColor: string }>`
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: ${(props) => props.$pct}%;
+  border-radius: 4px;
+  background-color: ${(props) => props.$bgColor};
+`
+const BarNotch = styled.View<{ $leftPct: number; $bgColor: string }>`
+  position: absolute;
+  left: ${(props) => props.$leftPct}%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: ${(props) => props.$bgColor};
+  opacity: 0.45;
+  transform: translateX(-1px);
+`
+
+// ── Tall bar (h ≥ 2, isTBar): label top, big value, a 16px rounded bar at the bottom with a 90% mark. ──
+const TBarRow = styled.View`
+  width: 100%;
+  height: 16px;
+  flex-direction: row;
+  position: relative;
+`
+const TBarFill = styled.View<{ $pct: number; $bgColor: string }>`
+  width: ${(props) => props.$pct}%;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+  background-color: ${(props) => props.$bgColor};
+`
+const TBarRest = styled.View`
+  flex: 1;
+  margin-left: 3px;
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+`
+const TBarMark = styled.View`
+  position: absolute;
+  left: 90%;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  border-radius: 2px;
+  opacity: 0.7;
+`
+
+/**
+ * Horizontal fill bar. At 1-tall it's the inline label + value + 8px track; at 2+ tall it's the v2
+ * "tall bar" — label on top, a big mono value, and a thick 16px rounded bar with a 90% detent. The fill
+ * is primary at ok (not the green status); the value turns warn/crit only when it crosses its threshold.
+ */
+export function BarWidget({
+  t,
+  box,
+  label,
+  value,
+  max = 100,
+  warn = 90,
+  crit = Infinity,
+  unit = '%',
+  mark = false,
+}: BarWidgetProps) {
+  const lv = value === null ? 0 : level(value, warn, crit)
+  const valueColor = value === null || lv === 0 ? t.on : zone(t, value, warn, crit)
+  const fillColor = value === null ? t.track : zoneFill(t, value, warn, crit)
+  const isCrit = lv === 2
+  const pct = value === null ? 0 : Math.min(1, Math.max(0, value / max))
+  const display = value === null ? '—' : whole(value)
+
+  const cw = box ? Math.round((box.width + 16) / 90) : 2
+  const ch = box ? Math.round((box.height + 16) / 90) : 1
+
+  // Tall bar (h ≥ 2).
+  if (ch >= 2) {
+    const W0 = box.width
+    const uRaw = unit || ''
+    // A long unit ("/ 16 GB") drops off the big value and moves to the sub line.
+    const long = uRaw.includes('/') || uRaw.trim().length > 3
+    const uu = long ? '' : uRaw
+    const lw = label.length * 9.8 + 8
+    const vch = String(display).length * 0.56 + uu.length * 0.55 * 0.62 + 0.1
+    const inl = Math.floor((W0 - 36 - lw - 8) / vch)
+    const stack = inl < 30
+    const tvfs = stack ? Math.max(22, Math.min(40, Math.floor((W0 - 36) / vch))) : Math.min(40, inl)
+    const sub = long ? `${display} ${uRaw.replace('/', 'of').trim()}` : mark ? 'Mark at 90%, no alert' : ''
+    return (
+      <TileCol
+        t={t}
+        tint={isCrit ? t.critC : undefined}
+        style={{
+          ...box,
+          paddingHorizontal: 18,
+          paddingVertical: 0,
+          justifyContent: 'center',
+          alignItems: 'stretch',
+          gap: 10,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: stack ? 'column' : 'row',
+            justifyContent: 'space-between',
+            alignItems: stack ? 'stretch' : 'baseline',
+            gap: stack ? 4 : 8,
+          }}
+        >
+          <LabelText numberOfLines={1} $size={17} $color={t.on} style={{ flexShrink: 1 }}>
+            {label}
+          </LabelText>
+          <ValueTextMono
+            numberOfLines={1}
+            $size={tvfs}
+            $color={valueColor}
+            style={stack ? { alignSelf: 'flex-end' } : undefined}
+          >
+            {display}
+            {uu ? (
+              <UnitText $size={Math.round(tvfs * 0.55)} $color={t.onVar}>
+                {uu}
+              </UnitText>
+            ) : null}
+          </ValueTextMono>
+        </View>
+        <TBarRow>
+          <TBarFill $pct={pct * 100} $bgColor={fillColor} />
+          <TBarRest style={{ backgroundColor: t.track }} />
+          {mark ? <TBarMark style={{ backgroundColor: t.onVar }} /> : null}
+        </TBarRow>
+        {sub ? (
+          <LabelText numberOfLines={1} $size={13} $color={t.onVar} style={{ fontWeight: '500' }}>
+            {sub}
+          </LabelText>
+        ) : null}
+      </TileCol>
+    )
+  }
+
+  // Inline bar (h = 1).
+  const vfs = cw >= 3 ? 30 : 26
+  return (
+    <TileCol
+      t={t}
+      tint={isCrit ? t.critC : undefined}
+      style={{ ...box, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center', gap: 7 }}
+    >
+      <View
+        style={{ width: '100%', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 4 }}
+      >
+        <LabelText numberOfLines={1} $color={t.on} style={{ flexShrink: 1, maxWidth: '100%' }}>
+          {label}
+        </LabelText>
+        <ValueTextMono numberOfLines={1} $size={vfs} $color={valueColor}>
+          {display}
+          {unit ? (
+            <UnitText $size={Math.round(vfs * 0.55)} $color={t.onVar}>
+              {unit}
+            </UnitText>
+          ) : null}
+        </ValueTextMono>
+      </View>
+      <BarTrack $bgColor={t.track}>
+        <BarFill $pct={pct * 100} $bgColor={fillColor} />
+        {mark ? <BarNotch $leftPct={90} $bgColor={t.on} /> : null}
+      </BarTrack>
+    </TileCol>
+  )
+}

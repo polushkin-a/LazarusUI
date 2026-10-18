@@ -1,0 +1,260 @@
+// v2 Slider (canon: Ref - Components §14). Track 32 two-tone (--primary before the handle, --pc after,
+// asymmetric 16/6 radii) with an end-stop dot; a 5×48 handle that thins to 3 while dragging and shows a
+// value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
+// `compact` pill (track 8, handle 3×24, leading icon) for Cell size.
+import { useState } from 'react'
+import styled from 'styled-components'
+import { Icon } from '../Icon'
+
+const Wrap = styled.div<{ $w?: number }>`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: ${(p) => (p.$w ? `${p.$w}px` : '100%')};
+`
+const Header = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+`
+const HLabel = styled.span`
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--on);
+`
+const Big = styled.span<{ $c: string }>`
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: ${(p) => p.$c};
+`
+const Row = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`
+const Track = styled.div`
+  flex: 1;
+  position: relative;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+`
+const Fill = styled.div<{ $pct: number; $c: string }>`
+  position: absolute;
+  left: 0;
+  width: calc(${(p) => p.$pct}% - 7px);
+  height: 32px;
+  border-radius: 16px 6px 6px 16px;
+  background: ${(p) => p.$c};
+`
+const Rest = styled.div<{ $pct: number }>`
+  position: absolute;
+  right: 0;
+  width: calc(${(p) => 100 - p.$pct}% - 7px);
+  height: 32px;
+  border-radius: 6px 16px 16px 6px;
+  background: var(--pc);
+`
+const EndDot = styled.div`
+  position: absolute;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+`
+const Handle = styled.div<{ $pct: number; $drag: boolean; $c: string }>`
+  position: absolute;
+  left: calc(${(p) => p.$pct}% - 2.5px);
+  width: ${(p) => (p.$drag ? 3 : 5)}px;
+  height: 48px;
+  border-radius: 3px;
+  background: ${(p) => p.$c};
+  transition: width 0.12s var(--fx, ease);
+`
+const Tick = styled.div<{ $pct: number }>`
+  position: absolute;
+  left: calc(${(p) => p.$pct}% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--on-var);
+  opacity: 0.5;
+`
+const Bubble = styled.div<{ $pct: number }>`
+  position: absolute;
+  left: ${(p) => p.$pct}%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  background: var(--on);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+`
+const Readout = styled.span`
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  min-width: 48px;
+  text-align: right;
+  color: var(--on);
+`
+const Scale = styled.div`
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--on-var);
+`
+// ── Compact pill (track 8, handle 3×24) ──
+const Pill = styled.div<{ $w?: number }>`
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--s2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  width: ${(p) => (p.$w ? `${p.$w}px` : '100%')};
+`
+const CTrack = styled.div`
+  flex: 1;
+  height: 32px;
+  position: relative;
+  cursor: ew-resize;
+  touch-action: none;
+`
+const CFill = styled.div<{ $pct: number }>`
+  position: absolute;
+  left: 0;
+  top: 12px;
+  height: 8px;
+  width: calc(${(p) => p.$pct}% - 5px);
+  border-radius: 4px 2px 2px 4px;
+  background: var(--primary);
+`
+const CRest = styled.div<{ $pct: number }>`
+  position: absolute;
+  right: 0;
+  top: 12px;
+  height: 8px;
+  left: calc(${(p) => p.$pct}% + 5px);
+  border-radius: 2px 4px 4px 2px;
+  background: var(--pc);
+`
+const CHandle = styled.div<{ $pct: number }>`
+  position: absolute;
+  left: ${(p) => p.$pct}%;
+  top: 4px;
+  width: 3px;
+  height: 24px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--primary);
+`
+
+export function Slider({
+  min,
+  max,
+  step = 1,
+  value,
+  display,
+  onChange,
+  compact,
+  icon,
+  ticks,
+  scale,
+  label,
+  tone,
+  w,
+  readout,
+}: {
+  min: number
+  max: number
+  step?: number
+  value: number
+  display: string
+  onChange: (v: number) => void
+  compact?: boolean
+  icon?: string
+  ticks?: number[]
+  scale?: string[]
+  label?: string
+  tone?: string
+  w?: number
+  readout?: boolean
+}) {
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
+  const [drag, setDrag] = useState(false)
+  const c = tone ?? 'var(--primary)'
+  const showReadout = readout ?? (!compact && !label)
+  const at = (e: React.PointerEvent) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
+    onChange(Math.round((min + f * (max - min)) / step) * step)
+  }
+  const handlers = {
+    onPointerDown: (e: React.PointerEvent) => {
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      setDrag(true)
+      at(e)
+    },
+    onPointerMove: (e: React.PointerEvent) => drag && at(e),
+    onPointerUp: () => setDrag(false),
+  }
+  if (compact) {
+    return (
+      <Pill $w={w}>
+        {icon && <Icon name={icon} size={19} color="var(--on-var)" />}
+        <CTrack {...handlers}>
+          <CFill $pct={pct} />
+          <CRest $pct={pct} />
+          <CHandle $pct={pct} />
+        </CTrack>
+        <Readout>{display}</Readout>
+      </Pill>
+    )
+  }
+  return (
+    <Wrap $w={w}>
+      {label && (
+        <Header>
+          <HLabel>{label}</HLabel>
+          <Big $c={c}>{display}</Big>
+        </Header>
+      )}
+      <Row>
+        <Track {...handlers}>
+          {drag && <Bubble $pct={pct}>{display}</Bubble>}
+          <Fill $pct={pct} $c={c} />
+          <Rest $pct={pct} />
+          <EndDot />
+          {ticks?.map((t) => (
+            <Tick key={t} $pct={t * 100} />
+          ))}
+          <Handle $pct={pct} $drag={drag} $c={c} />
+        </Track>
+        {showReadout && <Readout>{display}</Readout>}
+      </Row>
+      {scale && (
+        <Scale>
+          {scale.map((s, i) => (
+            <span key={`${s}-${i}`}>{s}</span>
+          ))}
+        </Scale>
+      )}
+    </Wrap>
+  )
+}

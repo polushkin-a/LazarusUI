@@ -1,0 +1,200 @@
+// Regenerate the Lazarus icon set: general glyphs from @mdi/js, brand logos from simple-icons — both are
+// clean 24×24 single-path SVGs, inlined here so the runtime carries only the ~90 icons we use (no icon
+// library in the bundle). Run: `node shared/ui/src/icons/generate.mjs` (needs the two devDeps installed).
+import * as mdi from '@mdi/js'
+import * as si from 'simple-icons'
+import { writeFileSync } from 'node:fs'
+
+// our name -> @mdi/js export
+const MDI = {
+  // media / plugins
+  play_arrow: 'mdiPlay',
+  pause: 'mdiPause',
+  skip_next: 'mdiSkipNext',
+  skip_previous: 'mdiSkipPrevious',
+  music_note: 'mdiMusicNote',
+  album: 'mdiAlbum',
+  mic: 'mdiMicrophone',
+  mic_off: 'mdiMicrophoneOff',
+  headset: 'mdiHeadphones',
+  headset_off: 'mdiHeadphonesOff',
+  person_off: 'mdiAccountOff',
+  person: 'mdiAccount',
+  graphic_eq: 'mdiEqualizer',
+  videocam: 'mdiVideo',
+  screen_share: 'mdiMonitorShare',
+  tag: 'mdiPound',
+  call_end: 'mdiPhoneHangup',
+  notifications: 'mdiBell',
+  shuffle: 'mdiShuffle',
+  repeat: 'mdiRepeat',
+  repeat_one: 'mdiRepeatOnce',
+  favorite: 'mdiHeart',
+  lyrics: 'mdiTextBoxOutline',
+  // ui / chrome
+  add: 'mdiPlus',
+  close: 'mdiClose',
+  remove: 'mdiMinus',
+  crop_square: 'mdiCropSquare',
+  check: 'mdiCheck',
+  search: 'mdiMagnify',
+  delete: 'mdiDelete',
+  home: 'mdiHome',
+  settings: 'mdiCog',
+  tune: 'mdiTune',
+  chevron_left: 'mdiChevronLeft',
+  chevron_right: 'mdiChevronRight',
+  arrow_back: 'mdiArrowLeft',
+  arrow_forward: 'mdiArrowRight',
+  arrow_upward: 'mdiArrowUp',
+  arrow_downward: 'mdiArrowDown',
+  open_in_new: 'mdiOpenInNew',
+  open_in_full: 'mdiArrowExpand',
+  close_fullscreen: 'mdiArrowCollapse',
+  restart_alt: 'mdiRestart',
+  screen_rotation: 'mdiScreenRotation',
+  widgets: 'mdiViewDashboard',
+  edit: 'mdiPencil',
+  edit_note: 'mdiNoteEditOutline',
+  info: 'mdiInformation',
+  block: 'mdiCancel',
+  dangerous: 'mdiAlert',
+  warning: 'mdiAlert',
+  error: 'mdiAlertCircle',
+  sync: 'mdiSync',
+  cloud_off: 'mdiCloudOffOutline',
+  lock: 'mdiLock',
+  diamond: 'mdiDiamondStone',
+  construction: 'mdiHammerWrench',
+  visibility: 'mdiEye',
+  visibility_off: 'mdiEyeOff',
+  circle: 'mdiCircle',
+  fiber_manual_record: 'mdiRecord',
+  stop: 'mdiStop',
+  cancel: 'mdiCloseCircle',
+  add_photo_alternate: 'mdiImagePlus',
+  star: 'mdiStar',
+  download: 'mdiDownload',
+  refresh: 'mdiRefresh',
+  content_copy: 'mdiContentCopy',
+  logout: 'mdiLogout',
+  dark_mode: 'mdiWeatherNight',
+  light_mode: 'mdiWhiteBalanceSunny',
+  qr_code_scanner: 'mdiQrcodeScan',
+  // files / actions
+  folder_open: 'mdiFolderOpen',
+  folder: 'mdiFolder',
+  description: 'mdiFileDocumentOutline',
+  link: 'mdiLinkVariant',
+  keyboard: 'mdiKeyboard',
+  camera: 'mdiCamera',
+  image: 'mdiImage',
+  upload_file: 'mdiFileUpload',
+  rocket_launch: 'mdiRocketLaunch',
+  sports_esports: 'mdiController',
+  terminal: 'mdiConsole',
+  language: 'mdiWeb',
+  screenshot_monitor: 'mdiMonitorScreenshot',
+  power_settings_new: 'mdiPower',
+  web_asset: 'mdiWeb',
+  desktop_windows: 'mdiMonitor',
+  dvr: 'mdiViewListOutline',
+  extension: 'mdiPuzzle',
+  // telemetry / sensors
+  monitoring: 'mdiChartLine',
+  insights: 'mdiChartBellCurve',
+  speed: 'mdiSpeedometer',
+  thermostat: 'mdiThermometer',
+  mode_fan: 'mdiFan',
+  bolt: 'mdiFlash',
+  electric_bolt: 'mdiLightningBolt',
+  sensors: 'mdiAccessPoint',
+  swap_vert: 'mdiSwapVertical',
+  network_ping: 'mdiWan',
+  avg_pace: 'mdiClockOutline',
+  lan: 'mdiLan',
+  hard_drive: 'mdiHarddisk',
+  memory: 'mdiMemory',
+  memory_alt: 'mdiMemory',
+  deployed_code: 'mdiCubeOutline',
+  developer_board: 'mdiExpansionCardVariant',
+  battery_horiz_075: 'mdiBattery70',
+  battery_full: 'mdiBattery',
+  wifi: 'mdiWifi',
+  signal_cellular_alt: 'mdiSignalCellular3',
+  stadia_controller: 'mdiControllerClassic',
+  // arrows / toggles
+  arrow_drop_down: 'mdiMenuDown',
+  arrow_drop_up: 'mdiMenuUp',
+  expand_more: 'mdiChevronDown',
+  expand_less: 'mdiChevronUp',
+  check_circle: 'mdiCheckCircle',
+  check_box: 'mdiCheckboxMarked',
+  check_box_outline_blank: 'mdiCheckboxBlankOutline',
+  // misc
+  code: 'mdiCodeTags',
+  smartphone: 'mdiCellphone',
+  grid_view: 'mdiViewGridOutline',
+  search_off: 'mdiMagnifyClose',
+  extension_off: 'mdiPuzzleRemove',
+  brightness_auto: 'mdiBrightnessAuto',
+  // sound / haptics / settings
+  volume_up: 'mdiVolumeHigh',
+  volume_off: 'mdiVolumeOff',
+  vibration: 'mdiVibrate',
+  edgesensor_high: 'mdiCellphoneSound',
+  schedule: 'mdiClockOutline',
+  stay_current_portrait: 'mdiCellphone',
+  screen_lock_portrait: 'mdiCellphoneLock',
+  wifi_find: 'mdiWifiSettings',
+  // All-tiles reference: Discord tab + Discord tiles
+  forum: 'mdiForum',
+  headphones: 'mdiHeadphones',
+  notifications_off: 'mdiBellOff',
+  lock_open: 'mdiLockOpenVariant',
+  call: 'mdiPhone',
+  // action kinds (canon act() glyphs; screenshot_monitor is mapped above)
+  text_fields: 'mdiFormatSize',
+  // pointer glyphs drawn over the Tile-states reference (hover / drag)
+  arrow_selector_tool: 'mdiCursorDefault',
+  pan_tool: 'mdiHandBackRight',
+}
+
+// our name -> simple-icons export (brand logos)
+const BRAND = { discord: 'siDiscord', spotify: 'siSpotify', steam: 'siSteam' }
+
+const out = {}
+const missing = []
+for (const [name, ex] of Object.entries(MDI)) {
+  const d = mdi[ex]
+  if (typeof d === 'string' && d) out[name] = d
+  else missing.push(`${name} -> @mdi/js:${ex}`)
+}
+for (const [name, ex] of Object.entries(BRAND)) {
+  const d = si[ex]?.path
+  if (typeof d === 'string' && d) out[name] = d
+  else missing.push(`${name} -> simple-icons:${ex}`)
+}
+if (missing.length) {
+  console.error(`MISSING (fix the mapping):\n${missing.join('\n')}`)
+  process.exit(1)
+}
+
+const body = Object.entries(out)
+  .map(([n, d]) => `  ${n}: ${JSON.stringify(d)},`)
+  .join('\n')
+const ts = `/**
+ * Lazarus icon set — GENERATED by ./generate.mjs (do not edit paths by hand). General glyphs come from
+ * @mdi/js (Material Design Icons) and brand logos from simple-icons; both are clean 24×24 single-path
+ * SVGs, inlined so the runtime bundles only the icons we use. To add/change one, edit the mapping in
+ * generate.mjs and re-run \`node shared/ui/src/icons/generate.mjs\`.
+ */
+export const ICON_PATHS: Record<string, string> = {
+${body}
+}
+
+/** The name drawn when an unknown icon is requested. */
+export const ICON_FALLBACK = 'extension'
+`
+writeFileSync(new URL('./paths.ts', import.meta.url), ts)
+console.log(`wrote paths.ts — ${Object.keys(out).length} icons`)
