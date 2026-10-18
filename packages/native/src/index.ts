@@ -7,8 +7,9 @@ export * from './webStyles'
 // surfaces + chrome
 export * from './components/Tile'
 export * from './components/TileChrome'
-export * from './components/Slider'
-export * from './components/Switch'
+
+// controls (twins of @lazarus-ui/web)
+export * from './controls'
 
 // tiles
 export * from './components/tiles/helpers'

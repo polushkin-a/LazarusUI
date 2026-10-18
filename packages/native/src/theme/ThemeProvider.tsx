@@ -29,6 +29,11 @@ export function ThemeProvider({
   )
 }
 
+/** The Theme of the nearest ThemeProvider, or undefined outside one (controls fall back to a default). */
+export function useOptionalTheme(): Theme | undefined {
+  return useContext(ThemeContext)?.theme
+}
+
 export function useLazarusTheme() {
   const context = useContext(ThemeContext)
   if (!context) {

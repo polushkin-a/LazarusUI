@@ -3,15 +3,10 @@
 import type { ReactNode } from 'react'
 import type { Theme } from '@lazarus-ui/native'
 import { ICON_PATHS, Icon, LazarusGlobalStyle, ThemeScope, themeCssVars } from '@lazarus-ui/web'
-import { S1 } from './controls/s1.web'
-import { S2 } from './controls/s2.web'
-import { S3 } from './controls/s3.web'
-import { S4 } from './controls/s4.web'
-import { S5 } from './controls/s5.web'
-import { S6 } from './controls/s6.web'
 
 export { StatesDom } from './StatesDom.web'
 export { GridDom } from './GridDom.web'
+export { DOM_SPECS } from './parity.web'
 
 export const DOM_AVAILABLE = true
 
@@ -22,20 +17,6 @@ export function DomScope({ t, children }: { t: Theme; children: ReactNode }) {
       <LazarusGlobalStyle />
       {children}
     </ThemeScope>
-  )
-}
-
-/** Every control, section by section (canon "Components" reference). */
-export function ControlsDom() {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <S1 />
-      <S2 />
-      <S3 />
-      <S4 />
-      <S5 />
-      <S6 />
-    </div>
   )
 }
 

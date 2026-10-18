@@ -1,0 +1,372 @@
+// RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
+// MultiSelect, Note, IconGrid (canon: v2 Tile Settings field primitives / Ref - Components §10/§11/§13).
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Pressable, Text, TextInput, View } from 'react-native'
+import type { Theme } from '@lazarus-ui/core'
+import { Icon } from '../icons/Icon'
+import { mono, pstate, ui, useT } from './base'
+import { NO_OUTLINE } from './inputs'
+
+/** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
+export function FieldLabel({ label, kind, t: tp }: { label: string; kind?: string; t?: Theme }) {
+  const t = useT(tp)
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Text style={{ ...ui(700), fontSize: 12.5, color: t.onVar }}>{label}</Text>
+      {kind ? <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 10.5, color: t.onVar }}>{kind}</Text> : null}
+    </View>
+  )
+}
+
+/** A 44px --s2 text pill (the DOM's styled <input>). RN takes `onChangeText` instead of an input event. */
+export function FieldText({
+  value,
+  placeholder,
+  onChangeText,
+  t: tp,
+}: {
+  value: string
+  placeholder?: string
+  onChangeText?: (v: string) => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [focus, setFocus] = useState(false)
+  return (
+    <TextInput
+      value={value}
+      placeholder={placeholder}
+      placeholderTextColor={t.onVar}
+      onChangeText={onChangeText}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      style={{
+        height: 44,
+        borderRadius: 14,
+        backgroundColor: t.s2,
+        paddingHorizontal: 12,
+        borderWidth: 2,
+        borderColor: focus ? t.primary : 'transparent',
+        ...ui(500),
+        fontSize: 14,
+        color: t.on,
+        alignSelf: 'stretch',
+        ...NO_OUTLINE,
+      }}
+    />
+  )
+}
+
+/** The 52×32 switch track: knob 16 off → 24 on, sliding on a spring. */
+export function Switch({
+  active,
+  onValueChange,
+  disabled,
+  t: tp,
+}: {
+  active: boolean
+  onValueChange?: (v: boolean) => void
+  disabled?: boolean
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const v = useRef(new Animated.Value(active ? 1 : 0)).current
+  useEffect(() => {
+    Animated.spring(v, { toValue: active ? 1 : 0, useNativeDriver: false, speed: 24, bounciness: 9 }).start()
+  }, [active, v])
+  const size = v.interpolate({ inputRange: [0, 1], outputRange: [16, 24] })
+  const track = (
+    <View
+      style={{
+        width: 52,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: active ? t.primary : t.s3,
+        // A constant 2px border (primary when on = invisible) keeps the knob's box fixed: x 8 → 24 visually.
+        borderWidth: 2,
+        borderColor: active ? t.primary : t.outline,
+        justifyContent: 'center',
+      }}
+    >
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: v.interpolate({ inputRange: [0, 1], outputRange: [6, 22] }),
+          width: size,
+          height: size,
+          borderRadius: 12,
+          backgroundColor: active ? t.onPrimary : t.onVar,
+        }}
+      />
+    </View>
+  )
+  if (!onValueChange) return track
+  return (
+    <Pressable disabled={disabled} onPress={() => onValueChange(!active)} style={{ opacity: disabled ? 0.4 : 1 }}>
+      {track}
+    </Pressable>
+  )
+}
+
+/** Toggle row: title/sub on the left, the switch on the right; `card` wraps it in an --s2 panel. */
+export function Toggle({
+  title,
+  sub,
+  on,
+  onToggle,
+  disabled,
+  card,
+  t: tp,
+}: {
+  title: string
+  sub?: string
+  on: boolean
+  onToggle: () => void
+  disabled?: boolean
+  card?: boolean
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <Pressable
+      disabled={disabled}
+      onPress={onToggle}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: card ? 14 : 12,
+        minHeight: card ? 60 : 44,
+        opacity: disabled ? 0.45 : 1,
+        alignSelf: 'stretch',
+        ...(card
+          ? { backgroundColor: t.s2, borderRadius: 18, paddingVertical: 10, paddingLeft: 16, paddingRight: 12 }
+          : null),
+      }}
+    >
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ ...ui(card ? 700 : 600), fontSize: 14, color: t.on }}>{title}</Text>
+        {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
+      </View>
+      <Switch t={t} active={on} />
+    </Pressable>
+  )
+}
+
+/** Checkbox: 22×22·r6, an outline ring → --primary fill + check; `mixed` shows a bar; `required` rings --crit. */
+export function Check({ on, mixed, required, t: tp }: { on: boolean; mixed?: boolean; required?: boolean; t?: Theme }) {
+  const t = useT(tp)
+  const fill = on || !!mixed
+  return (
+    <View
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 6,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: fill ? t.primary : 'transparent',
+        borderWidth: fill ? 0 : 2,
+        borderColor: required ? t.crit : t.onVar,
+      }}
+    >
+      {mixed ? (
+        <View style={{ width: 10, height: 2, borderRadius: 1, backgroundColor: t.onPrimary }} />
+      ) : on ? (
+        <Icon name="check" size={16} color={t.onPrimary} />
+      ) : null}
+    </View>
+  )
+}
+
+export interface MultiItem {
+  value: string
+  name: string
+  sub?: string
+  current?: boolean
+}
+
+/** MultiSelect: an --s2 card with a "Select all" header row + checkbox item rows. */
+export function MultiSelect({
+  items,
+  selected,
+  onToggle,
+  onAll,
+  countLabel,
+  t: tp,
+}: {
+  items: MultiItem[]
+  selected: string[]
+  onToggle: (v: string) => void
+  onAll: () => void
+  countLabel: string
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const all = items.length > 0 && items.every((i) => selected.includes(i.value))
+  const some = items.some((i) => selected.includes(i.value))
+  return (
+    <View style={{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }}>
+      <Pressable
+        onPress={onAll}
+        style={{
+          minHeight: 44,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingHorizontal: 14,
+          borderBottomWidth: 1,
+          borderBottomColor: t.outline,
+        }}
+      >
+        <Check t={t} on={all} mixed={some && !all} />
+        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>Select all</Text>
+        <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 12, color: t.onVar }}>{countLabel}</Text>
+      </Pressable>
+      {items.map((i) => (
+        <Pressable
+          key={i.value}
+          onPress={() => onToggle(i.value)}
+          style={(s) => ({
+            minHeight: 52,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingHorizontal: 14,
+            backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+          })}
+        >
+          <Check t={t} on={selected.includes(i.value)} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ ...ui(600), fontSize: 14, color: t.on }}>{i.name}</Text>
+            {i.sub ? <Text style={{ ...ui(400), fontSize: 11.5, color: t.onVar }}>{i.sub}</Text> : null}
+          </View>
+          {i.current ? (
+            <Text
+              style={{
+                ...ui(700),
+                fontSize: 11,
+                color: t.ok,
+                backgroundColor: t.okC,
+                paddingVertical: 2,
+                paddingHorizontal: 8,
+                borderRadius: 8,
+                overflow: 'hidden',
+              }}
+            >
+              In use
+            </Text>
+          ) : null}
+        </Pressable>
+      ))}
+    </View>
+  )
+}
+
+export type NoteTone = 'info' | 'warn' | 'ok'
+
+/** Note: a tinted info / warn / ok row with a leading icon. */
+export function Note({
+  tone = 'info',
+  icon,
+  children,
+  t: tp,
+}: {
+  tone?: NoteTone
+  icon?: string
+  children: React.ReactNode
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const c = {
+    info: { bg: t.s2, fg: t.onVar, icon: 'info' },
+    warn: { bg: t.warnC, fg: t.warn, icon: 'dangerous' },
+    ok: { bg: t.okC, fg: t.ok, icon: 'check_circle' },
+  }[tone]
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        gap: 8,
+        alignItems: 'flex-start',
+        paddingVertical: 10,
+        paddingHorizontal: 12,
+        borderRadius: 14,
+        backgroundColor: c.bg,
+        alignSelf: 'stretch',
+      }}
+    >
+      <Icon name={icon ?? c.icon} size={17} color={c.fg} />
+      <Text style={{ flex: 1, ...ui(400), fontSize: 12.5, lineHeight: 18, color: c.fg }}>{children}</Text>
+    </View>
+  )
+}
+
+/** IconGrid: 6 square cells; rest r12 → selected r14 (--pc + 2px --primary ring); a dashed upload cell. */
+export function IconGrid({
+  icons,
+  value,
+  onPick,
+  onUpload,
+  disabledIcons,
+  t: tp,
+}: {
+  icons: string[]
+  value: string
+  onPick: (n: string) => void
+  onUpload?: () => void
+  disabledIcons?: string[]
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [w, setW] = useState(0)
+  const cell = w ? (w - 8 * 5) / 6 : 0
+  return (
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}
+    >
+      {cell > 0 &&
+        icons.map((n) => {
+          const sel = n === value
+          const dis = disabledIcons?.includes(n)
+          return (
+            <Pressable
+              key={n}
+              disabled={dis}
+              onPress={() => onPick(n)}
+              style={{
+                width: cell,
+                height: cell,
+                borderRadius: sel ? 14 : 12,
+                backgroundColor: sel ? t.pc : t.s2,
+                borderWidth: sel ? 2 : 0,
+                borderColor: t.primary,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: dis ? 0.4 : 1,
+              }}
+            >
+              <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
+            </Pressable>
+          )
+        })}
+      {cell > 0 && onUpload ? (
+        <Pressable
+          onPress={onUpload}
+          style={(s) => ({
+            width: cell,
+            height: cell,
+            borderRadius: 12,
+            borderWidth: 1.5,
+            borderStyle: 'dashed',
+            borderColor: pstate(s).hovered ? t.primary : t.outline,
+            alignItems: 'center',
+            justifyContent: 'center',
+          })}
+        >
+          {(s) => <Icon name="add_photo_alternate" size={22} color={pstate(s).hovered ? t.on : t.onVar} />}
+        </Pressable>
+      ) : null}
+    </View>
+  )
+}

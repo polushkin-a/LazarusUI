@@ -1,0 +1,303 @@
+// RN twin of web/components/nav — Segmented, Tabs, Chip, RadioGroup (canon: Ref - Components §02/§03/§12).
+import { useEffect, useRef } from 'react'
+import { Animated, Pressable, Text, View } from 'react-native'
+import type { Theme } from '@lazarus-ui/core'
+import { Icon } from '../icons/Icon'
+import { mono, pstate, Squish, ui, useT } from './base'
+
+export interface SegOption {
+  value: string
+  label?: string
+  icon?: string
+  disabled?: boolean
+}
+
+/** Segmented control: a --s2 track; the selected option lifts to --s1. */
+export function Segmented({
+  options,
+  value,
+  onChange,
+  size = 40,
+  t: tp,
+}: {
+  options: SegOption[]
+  value: string
+  onChange: (v: string) => void
+  size?: number
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <View
+      style={{
+        height: size,
+        padding: 3,
+        borderRadius: Math.round(size / 2),
+        backgroundColor: t.s2,
+        flexDirection: 'row',
+        gap: 2,
+        alignSelf: 'flex-start',
+      }}
+    >
+      {options.map((o) => {
+        const sel = o.value === value
+        const fg = sel ? t.on : t.onVar
+        return (
+          <Pressable
+            key={o.value}
+            disabled={o.disabled}
+            onPress={() => onChange(o.value)}
+            style={(s) => ({
+              height: '100%',
+              paddingHorizontal: o.label ? 14 : 0,
+              width: o.label ? undefined : 30,
+              borderRadius: 17,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              backgroundColor: sel ? t.s1 : pstate(s).hovered ? t.s3 : 'transparent',
+              opacity: o.disabled ? 0.4 : 1,
+              ...(sel
+                ? {
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.18,
+                    shadowRadius: 3,
+                    elevation: 1,
+                  }
+                : null),
+            })}
+          >
+            {o.icon ? <Icon name={o.icon} size={18} color={fg} /> : null}
+            {o.label ? <Text style={{ ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg }}>{o.label}</Text> : null}
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
+export interface TabOption {
+  value: string
+  label: string
+  badge?: number
+  disabled?: boolean
+}
+
+/** Tabs: a pill track; the selected tab lifts to --s1, optional count badge. */
+export function Tabs({
+  options,
+  value,
+  onChange,
+  t: tp,
+}: {
+  options: TabOption[]
+  value: string
+  onChange: (v: string) => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <View
+      style={{
+        height: 36,
+        padding: 3,
+        borderRadius: 18,
+        backgroundColor: t.s2,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 2,
+        alignSelf: 'flex-start',
+      }}
+    >
+      {options.map((o) => {
+        const sel = o.value === value
+        return (
+          <Pressable
+            key={o.value}
+            disabled={o.disabled}
+            onPress={() => onChange(o.value)}
+            style={{
+              height: 30,
+              paddingHorizontal: 14,
+              borderRadius: 15,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              backgroundColor: sel ? t.s1 : 'transparent',
+              opacity: o.disabled ? 0.4 : 1,
+            }}
+          >
+            {(s) => (
+              <>
+                <Text style={{ ...ui(600), fontSize: 13, color: sel || pstate(s).hovered ? t.on : t.onVar }}>
+                  {o.label}
+                </Text>
+                {o.badge ? (
+                  <View
+                    style={{
+                      height: 18,
+                      minWidth: 18,
+                      paddingHorizontal: 5,
+                      borderRadius: 9,
+                      backgroundColor: t.crit,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text style={{ ...mono(700), fontSize: 11, color: t.onStatus }}>{o.badge}</Text>
+                  </View>
+                ) : null}
+              </>
+            )}
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
+/** Chip: an outlined filter pill; fills --pc and squares a touch when selected. */
+export function Chip({
+  label,
+  icon,
+  count,
+  selected,
+  disabled,
+  onClick,
+  t: tp,
+}: {
+  label: string
+  icon?: string
+  count?: number
+  selected?: boolean
+  disabled?: boolean
+  onClick?: () => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <Squish
+      scale={0.96}
+      disabled={disabled}
+      onPress={onClick}
+      wrap={{ alignSelf: 'flex-start' }}
+      style={({ hovered }) => ({
+        height: 36,
+        paddingHorizontal: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderRadius: selected ? 10 : 18,
+        backgroundColor: selected ? t.pc : hovered ? t.s2 : 'transparent',
+        borderWidth: selected ? 0 : 1.5,
+        borderColor: t.outline,
+        opacity: disabled ? 0.4 : 1,
+      })}
+    >
+      {({ hovered }) => {
+        const fg = selected ? t.onPc : hovered ? t.on : t.onVar
+        return (
+          <>
+            {icon ? <Icon name={icon} size={17} color={fg} /> : null}
+            <Text style={{ ...ui(selected ? 700 : 600), fontSize: 13.5, color: fg }}>{label}</Text>
+            {count != null ? (
+              <Text style={{ ...mono(400), fontSize: 11.5, color: selected ? t.onPc : t.onVar }}>{count}</Text>
+            ) : null}
+          </>
+        )
+      }}
+    </Squish>
+  )
+}
+
+/** Radio: a 22 ring whose dot springs 0→1 on select. */
+function RadioRing({ t, sel }: { t: Theme; sel: boolean }) {
+  const v = useRef(new Animated.Value(sel ? 1 : 0)).current
+  useEffect(() => {
+    Animated.spring(v, { toValue: sel ? 1 : 0, useNativeDriver: false, speed: 30, bounciness: 10 }).start()
+  }, [sel, v])
+  return (
+    <View
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        borderWidth: 2,
+        borderColor: sel ? t.primary : t.onVar,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Animated.View
+        style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.primary, transform: [{ scale: v }] }}
+      />
+    </View>
+  )
+}
+
+export interface RadioItem {
+  value: string
+  label: string
+  sub?: string
+  disabled?: boolean
+}
+
+export function RadioGroup({
+  items,
+  value,
+  onChange,
+  cards,
+  t: tp,
+}: {
+  items: RadioItem[]
+  value: string
+  onChange: (v: string) => void
+  cards?: boolean
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <View style={{ gap: cards ? 8 : 4 }}>
+      {items.map((o) => {
+        const sel = o.value === value
+        return (
+          <Pressable
+            key={o.value}
+            disabled={o.disabled}
+            onPress={() => onChange(o.value)}
+            style={(s) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: cards ? 12 : 10,
+              opacity: o.disabled ? 0.4 : 1,
+              alignSelf: cards ? 'stretch' : 'flex-start',
+              ...(cards
+                ? {
+                    height: 56,
+                    borderRadius: 16,
+                    paddingLeft: 12,
+                    paddingRight: 14,
+                    backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
+                    borderWidth: 2,
+                    borderColor: sel ? t.primary : 'transparent',
+                  }
+                : { paddingVertical: 4 }),
+            })}
+          >
+            <RadioRing t={t} sel={sel} />
+            {cards ? (
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{o.label}</Text>
+                {o.sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{o.sub}</Text> : null}
+              </View>
+            ) : (
+              <Text style={{ ...ui(400), fontSize: 14, color: t.on }}>{o.label}</Text>
+            )}
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}

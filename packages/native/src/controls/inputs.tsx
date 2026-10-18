@@ -1,0 +1,415 @@
+// RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
+// (canon: Ref - Components §04–§08). h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
+import { useRef, useState } from 'react'
+import { Pressable, Text, TextInput, type TextStyle, View } from 'react-native'
+import type { Theme } from '@lazarus-ui/core'
+import { Icon } from '../icons/Icon'
+import { mono, pstate, Squish, ui, useT } from './base'
+
+/** react-native-web draws a focus outline on inputs; the ring is ours. */
+export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle
+
+function Caption({ t, label, required }: { t: Theme; label: string; required?: boolean }) {
+  return (
+    <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>
+      {label}
+      {required ? <Text style={{ color: t.crit }}> *</Text> : null}
+    </Text>
+  )
+}
+
+function Helper({ t, err, children }: { t: Theme; err?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      {err ? <Icon name="error" size={15} color={t.crit} /> : null}
+      <Text style={{ ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar }}>{children}</Text>
+    </View>
+  )
+}
+
+const ring = (c: string | false) => ({ borderWidth: 2, borderColor: c || 'transparent' })
+
+export function TextField({
+  label,
+  required,
+  helper,
+  error,
+  value,
+  placeholder,
+  icon,
+  suffix,
+  maxLength,
+  disabled,
+  onChange,
+  t: tp,
+}: {
+  label?: string
+  required?: boolean
+  helper?: string
+  error?: string
+  value: string
+  placeholder?: string
+  icon?: string
+  suffix?: string
+  maxLength?: number
+  disabled?: boolean
+  onChange: (v: string) => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const ref = useRef<TextInput>(null)
+  const [focus, setFocus] = useState(false)
+  return (
+    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+      {label ? <Caption t={t} label={label} required={required} /> : null}
+      <Pressable
+        disabled={disabled}
+        onPress={() => ref.current?.focus()}
+        style={(s) => ({
+          height: 44,
+          borderRadius: 14,
+          backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingLeft: icon ? 10 : 12,
+          paddingRight: 12,
+          opacity: disabled ? 0.45 : 1,
+          ...ring(error ? t.crit : focus && t.primary),
+        })}
+      >
+        {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
+        <TextInput
+          ref={ref}
+          value={value}
+          placeholder={placeholder}
+          placeholderTextColor={t.onVar}
+          maxLength={maxLength}
+          editable={!disabled}
+          onFocus={() => setFocus(true)}
+          onBlur={() => setFocus(false)}
+          onChangeText={onChange}
+          style={{ flex: 1, minWidth: 0, ...ui(500), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+        />
+        {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
+      </Pressable>
+      {error ? (
+        <Helper t={t} err>
+          {error}
+        </Helper>
+      ) : maxLength ? (
+        <Helper t={t}>{`${value.length} / ${maxLength}`}</Helper>
+      ) : helper ? (
+        <Helper t={t}>{helper}</Helper>
+      ) : null}
+    </View>
+  )
+}
+
+/** Textarea: multi-line; a character counter appears while focused. */
+export function TextArea({
+  label,
+  value,
+  placeholder,
+  max,
+  error,
+  onChange,
+  t: tp,
+}: {
+  label?: string
+  value: string
+  placeholder?: string
+  max?: number
+  error?: string
+  onChange: (v: string) => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [focus, setFocus] = useState(false)
+  return (
+    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+      {label ? <Caption t={t} label={label} /> : null}
+      <TextInput
+        multiline
+        value={value}
+        placeholder={placeholder}
+        placeholderTextColor={t.onVar}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        onChangeText={onChange}
+        textAlignVertical="top"
+        style={{
+          minHeight: 104,
+          borderRadius: 14,
+          backgroundColor: t.s2,
+          padding: 12,
+          ...ui(500),
+          fontSize: 14,
+          lineHeight: 21,
+          color: t.on,
+          ...ring(error ? t.crit : focus && t.primary),
+          ...NO_OUTLINE,
+        }}
+      />
+      {error ? (
+        <Helper t={t} err>
+          {error}
+        </Helper>
+      ) : focus ? (
+        <Helper t={t}>{`${value.length}${max ? ` / ${max}` : ''}`}</Helper>
+      ) : null}
+    </View>
+  )
+}
+
+function InlineText({ t, crit, label, onPress }: { t: Theme; crit?: boolean; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={(s) => ({
+        height: 32,
+        paddingHorizontal: 6,
+        borderRadius: 10,
+        justifyContent: 'center',
+        backgroundColor: pstate(s).hovered ? (crit ? t.critC : t.s3) : 'transparent',
+      })}
+    >
+      <Text style={{ ...ui(700), fontSize: 13, color: crit ? t.crit : t.on }}>{label}</Text>
+    </Pressable>
+  )
+}
+
+/** Secret field: when set shows the first 4 chars + dots with inline Edit / Remove; editing is a masked input
+ * with a reveal toggle. */
+export function SecretField({
+  label,
+  value,
+  onChange,
+  placeholder = 'Paste from the dashboard',
+  helper,
+  defaultEditing,
+  t: tp,
+}: {
+  label?: string
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+  helper?: string
+  defaultEditing?: boolean
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [editing, setEditing] = useState(defaultEditing ?? value === '')
+  const [reveal, setReveal] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const masked = value.slice(0, 4) + '•'.repeat(Math.max(6, Math.min(16, value.length - 4)))
+  const pill = {
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: t.s2,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+    paddingLeft: 12,
+    paddingRight: 6,
+  }
+  return (
+    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+      {label ? <Caption t={t} label={label} /> : null}
+      {editing ? (
+        <View style={{ ...pill, ...ring(focus && t.primary) }}>
+          <TextInput
+            value={value}
+            secureTextEntry={!reveal}
+            placeholder={placeholder}
+            placeholderTextColor={t.onVar}
+            onChangeText={onChange}
+            onFocus={() => setFocus(true)}
+            onBlur={() => {
+              setFocus(false)
+              if (value) setEditing(false)
+            }}
+            // the placeholder reads in the UI face, a typed secret in mono (as the DOM's ::placeholder)
+            style={{
+              flex: 1,
+              minWidth: 0,
+              ...(value ? mono(400) : ui(400)),
+              fontSize: 14,
+              letterSpacing: value ? 0.5 : 0,
+              color: t.on,
+              ...NO_OUTLINE,
+            }}
+          />
+          {value ? (
+            <Pressable
+              onPress={() => setReveal((r) => !r)}
+              style={(s) => ({
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+              })}
+            >
+              <Icon name={reveal ? 'visibility_off' : 'visibility'} size={19} color={t.onVar} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : (
+        <View style={{ ...pill, ...ring(false) }}>
+          <Text
+            numberOfLines={1}
+            style={{ flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 1.1, color: t.on }}
+          >
+            {masked}
+          </Text>
+          <InlineText t={t} label="Edit" onPress={() => setEditing(true)} />
+          <InlineText t={t} crit label="Remove" onPress={() => onChange('')} />
+        </View>
+      )}
+      {helper ? <Helper t={t}>{helper}</Helper> : null}
+    </View>
+  )
+}
+
+/** Search bar: an h42 pill; a live match count + clear while typing. */
+export function SearchBar({
+  value,
+  placeholder = 'Search',
+  matches,
+  onChange,
+  t: tp,
+}: {
+  value: string
+  placeholder?: string
+  matches?: number
+  onChange: (v: string) => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [focus, setFocus] = useState(false)
+  return (
+    <View
+      style={{
+        height: 42,
+        borderRadius: 21,
+        backgroundColor: t.s2,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingHorizontal: 10,
+        alignSelf: 'stretch',
+        ...ring(focus && t.primary),
+      }}
+    >
+      <Icon name="search" size={20} color={t.onVar} />
+      <TextInput
+        value={value}
+        placeholder={placeholder}
+        placeholderTextColor={t.onVar}
+        onChangeText={onChange}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+      />
+      {value && matches != null ? <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{matches}</Text> : null}
+      {value ? (
+        <Pressable onPress={() => onChange('')} hitSlop={6}>
+          {(s) => <Icon name="cancel" size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
+        </Pressable>
+      ) : null}
+    </View>
+  )
+}
+
+/** Numeric stepper: − value + on a pill; buttons dim at the limits; tap the value to type a number. */
+export function Stepper({
+  value,
+  min = 0,
+  max = 100,
+  step = 1,
+  suffix = '',
+  disabled,
+  onChange,
+  t: tp,
+}: {
+  value: number
+  min?: number
+  max?: number
+  step?: number
+  suffix?: string
+  disabled?: boolean
+  onChange: (v: number) => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const clamp = (v: number) => Math.max(min, Math.min(max, v))
+  const btn = (icon: string, off: boolean, d: number) => (
+    <Squish
+      scale={0.86}
+      disabled={off}
+      onPress={() => onChange(clamp(value + d))}
+      style={({ hovered }) => ({
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: hovered && !off ? t.s3 : t.s3,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: off ? 0.35 : 1,
+      })}
+    >
+      <Icon name={icon} size={20} color={t.on} />
+    </Squish>
+  )
+  return (
+    <View
+      pointerEvents={disabled ? 'none' : 'auto'}
+      style={{
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: t.s2,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 2,
+        alignSelf: 'flex-start',
+        opacity: disabled ? 0.4 : 1,
+        ...ring(editing && t.primary),
+      }}
+    >
+      {btn('remove', value <= min, -step)}
+      {editing ? (
+        <TextInput
+          autoFocus
+          keyboardType="numeric"
+          value={draft}
+          onChangeText={setDraft}
+          onBlur={() => {
+            const n = Number(draft)
+            if (draft !== '' && !Number.isNaN(n)) onChange(clamp(n))
+            setEditing(false)
+          }}
+          style={{ width: 56, textAlign: 'center', ...mono(700), fontSize: 15, color: t.on, ...NO_OUTLINE }}
+        />
+      ) : (
+        <Pressable
+          onPress={() => {
+            setDraft(String(value))
+            setEditing(true)
+          }}
+          style={{ minWidth: 56, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}
+        >
+          <Text style={{ ...mono(700), fontSize: 15, color: t.on }}>{value}</Text>
+          {suffix ? (
+            <Text style={{ ...ui(600), fontSize: 11, color: t.onVar, marginLeft: 2 }}>{suffix.trim()}</Text>
+          ) : null}
+        </Pressable>
+      )}
+      {btn('add', value >= max, step)}
+    </View>
+  )
+}

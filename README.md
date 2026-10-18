@@ -11,8 +11,8 @@ Components / All tiles / Tiles / Design System).
 ```
 packages/
   core/     @lazarus-ui/core     чистый TS: палитры → тема, сетка, коллизии, страницы, snap/resize, геометрия хрома, иконки, web-CSS
-  native/   @lazarus-ui/native   React Native: тайлы, хром тайла, Slider/Switch/Fader, GridView (жесты) + usePager
-  web/      @lazarus-ui/web      React DOM: ~40 контролов, DOM-хром, GridCanvas (мышь)
+  native/   @lazarus-ui/native   React Native: тайлы, хром тайла, ~40 контролов (близнецы DOM), GridView (жесты) + usePager
+  web/      @lazarus-ui/web      React DOM: те же ~40 контролов, DOM-хром, GridCanvas (мышь)
 apps/
   demo/     @lazarus-ui/demo     Expo-приложение: все возможности, RN и DOM бок о бок (web) / RN (телефон)
 ```
@@ -33,8 +33,9 @@ npm run demo:native   # Expo dev server: открыть на телефоне (E
 
 Страницы демо: **Overview · Theme** (23 палитры, токены в RN и как CSS-переменные) · **Tiles** (каждый тайл во всех
 размерах и состояниях) · **Tile states** (15 канонических состояний хрома, RN и DOM) · **Grid & DnD** (одна и та же
-4×8 доска на `GridView` и `GridCanvas`: перенос, коллизии, ресайз стрелками, страницы, Undo) · **Controls** (вся
-DOM-библиотека контролов по секциям канона + нативные Slider/Switch/Fader) · **Icons**.
+4×8 доска на `GridView` и `GridCanvas`: перенос, коллизии, ресайз стрелками, страницы, Undo) · **Controls** (таблица:
+каждый контрол строкой — слева React DOM, справа React Native, одинаковые пропсы и начальное состояние из
+`apps/demo/src/parity`; любое различие — баг) · **Icons**.
 
 ### React Native
 
@@ -118,7 +119,7 @@ Peer-зависимости: `react`, `react-dom`, `styled-components@6`.
 | `OffVeil` | вуаль «отключено» над любым тайлом | `label children` |
 
 Поверхность: `Tile` (`tint`, `onPress`; алерт-пульс при `tint === t.critC`), `TileStateContext` (`hover` → `--s2`),
-`useTileSurface`. Контролы: `Slider`, `Switch`, `Fader`, `Avatar`, `Icon`.
+`useTileSurface`. Тайловые примитивы: `Fader` (фейдер внутри тайла), `Avatar`, `Icon`. Контролы — см. ниже.
 
 ## Хром тайла — «Tile states»
 
@@ -190,14 +191,21 @@ const pager = usePager({ items, rows, gridW, gridH, landscape, editing })
 CSS-ом — дельты курсора делятся на экранный масштаб. Нативные тайлы внутри: оберните в
 `<TileStateContext.Provider value={{ hover: s.hover }}>`.
 
-## DOM-контролы (`web`)
+## Контролы (`web` и `native`)
+
+Один набор в двух рендерерах: одинаковые имена и пропсы (RN-версия дополнительно принимает необязательный `t` —
+иначе берёт тему из ближайшего `ThemeProvider`). Платформенные отличия: `FieldText` на RN — `onChangeText` вместо
+DOM-события; перетаскивание файлов (`PathField`/`DropArea`) только в DOM — на RN состояние задаётся пропсами
+`dragOver`/`state`, выбор — через `onBrowse`/`onClick`; `ShortcutRecorder` слушает клавиатуру в DOM и на
+react-native-web; `Tooltip` — наведение на вебе, долгий тап на телефоне; `Dialog` без `inline` на RN — `Modal`.
 
 Кнопки (`Button` filled/tonal/outlined/text/danger × размеры, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
 `Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,
 `SecretField`, `SearchBar`, `Stepper`, `Select` (группы, поиск, browse), `MultiSelect`, `IconGrid`, `Check`, `Toggle`,
 `Slider`, `VolumeFader`, `TreeSelect`, `PathField`, `DropArea`, `ShortcutRecorder`, `CsvRecorder`, `Badge`,
 `StatusDot`, `Toast`, `Tooltip`, `Progress`, `WaveProgress`, `Loader`, `Skeleton`, `ListRow`, `Menu`, `Dialog`,
-`EmptyState`, `Note`, `FieldLabel`, `FieldText`, `Icon`. Все состояния — на странице Controls демо.
+`EmptyState`, `Note`, `FieldLabel`, `FieldText`, `Icon` (+ голый `Switch` на RN). Все состояния обоих рендереров
+бок о бок — на странице Controls демо.
 
 ## Иконки
 

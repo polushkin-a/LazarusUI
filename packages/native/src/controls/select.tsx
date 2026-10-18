@@ -1,0 +1,225 @@
+// RN twin of web/components/select — Select (canon: Ref - Components §09). A 44px --s2 pill that opens an --s1
+// options sheet below it (in flow, like the DOM): primary text + check on the selected row, group headers,
+// icons, hints, disabled rows, an in-sheet search, an error / note line and an optional Browse square.
+import { useState } from 'react'
+import { Pressable, Text, TextInput, View } from 'react-native'
+import type { Theme } from '@lazarus-ui/core'
+import { Icon } from '../icons/Icon'
+import { mono, pstate, ui, useT } from './base'
+import { NO_OUTLINE } from './inputs'
+
+export interface SelectOption {
+  value: string
+  label: string
+  icon?: string
+  hint?: string
+  group?: string
+  disabled?: boolean
+}
+
+export function Select({
+  value,
+  placeholder,
+  options,
+  onPick,
+  disabled,
+  error,
+  note,
+  searchable,
+  onBrowse,
+  t: tp,
+}: {
+  value: string
+  placeholder: string
+  options: SelectOption[]
+  onPick: (v: string) => void
+  disabled?: boolean
+  error?: string
+  note?: string
+  searchable?: boolean
+  onBrowse?: () => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const current = options.find((o) => o.value === value)
+  const shown = searchable && q ? options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())) : options
+  const groups = [...new Set(shown.map((o) => o.group).filter(Boolean))] as string[]
+  const isOpen = open && !disabled
+  const close = () => {
+    setOpen(false)
+    setQ('')
+  }
+  const row = (o: SelectOption) => {
+    const sel = o.value === value
+    return (
+      <Pressable
+        key={o.value}
+        disabled={o.disabled}
+        onPress={() => {
+          onPick(o.value)
+          close()
+        }}
+        style={(s) => ({
+          minHeight: 40,
+          borderRadius: 12,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 10,
+          opacity: o.disabled ? 0.45 : 1,
+          backgroundColor: !o.disabled && pstate(s).hovered ? t.s2 : 'transparent',
+        })}
+      >
+        {o.icon ? <Icon name={o.icon} size={18} color={t.onVar} /> : null}
+        <Text
+          numberOfLines={1}
+          style={{ flex: 1, minWidth: 0, ...ui(sel ? 700 : 500), fontSize: 14, color: sel ? t.primary : t.on }}
+        >
+          {o.label}
+        </Text>
+        {o.hint ? <Text style={{ ...mono(400), fontSize: 11.5, color: t.onVar }}>{o.hint}</Text> : null}
+        {sel ? <Icon name="check" size={18} color={t.primary} /> : null}
+      </Pressable>
+    )
+  }
+  return (
+    <View style={{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Pressable
+          disabled={disabled}
+          onPress={() => setOpen((o) => !o)}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            height: 44,
+            borderRadius: 14,
+            backgroundColor: t.s2,
+            borderWidth: 2,
+            borderColor: error ? t.crit : isOpen ? t.primary : 'transparent',
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingLeft: 12,
+            paddingRight: 8,
+            gap: 10,
+          }}
+        >
+          {current?.icon ? <Icon name={current.icon} size={18} color={t.onVar} /> : null}
+          <Text
+            numberOfLines={1}
+            style={{ flex: 1, minWidth: 0, ...ui(current ? 600 : 500), fontSize: 14, color: current ? t.on : t.onVar }}
+          >
+            {current ? current.label : placeholder}
+          </Text>
+          <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>
+            <Icon name="expand_more" size={20} color={t.onVar} />
+          </View>
+        </Pressable>
+        {onBrowse ? (
+          <Pressable
+            onPress={onBrowse}
+            style={(s) => ({
+              width: 44,
+              height: 44,
+              borderRadius: 14,
+              backgroundColor: pstate(s).hovered ? t.primary : t.s3,
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}
+          >
+            {(s) => <Icon name="folder_open" size={21} color={pstate(s).hovered ? t.onPrimary : t.on} />}
+          </Pressable>
+        ) : null}
+      </View>
+      {isOpen ? (
+        <View
+          style={{
+            marginTop: 6,
+            borderRadius: 18,
+            backgroundColor: t.s1,
+            borderWidth: 1,
+            borderColor: t.outline,
+            padding: 5,
+            gap: 2,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 14 },
+            shadowOpacity: 0.28,
+            shadowRadius: 18,
+            elevation: 10,
+          }}
+        >
+          {searchable ? (
+            <View
+              style={{
+                margin: 2,
+                marginBottom: 4,
+                height: 36,
+                borderRadius: 12,
+                backgroundColor: t.s2,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                paddingHorizontal: 14,
+              }}
+            >
+              <Icon name="search" size={18} color={t.onVar} />
+              <TextInput
+                autoFocus
+                value={q}
+                placeholder="Search…"
+                placeholderTextColor={t.onVar}
+                onChangeText={setQ}
+                style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+              />
+            </View>
+          ) : null}
+          {shown.length === 0 ? (
+            <Text
+              style={{
+                paddingVertical: 14,
+                paddingHorizontal: 10,
+                textAlign: 'center',
+                ...ui(400),
+                fontSize: 13,
+                color: t.onVar,
+              }}
+            >
+              No matches
+            </Text>
+          ) : groups.length > 0 ? (
+            groups.map((g) => (
+              <View key={g}>
+                <Text
+                  style={{
+                    ...ui(700),
+                    fontSize: 11,
+                    letterSpacing: 0.66,
+                    textTransform: 'uppercase',
+                    color: t.onVar,
+                    paddingTop: 8,
+                    paddingHorizontal: 10,
+                    paddingBottom: 4,
+                  }}
+                >
+                  {g}
+                </Text>
+                {shown.filter((o) => o.group === g).map(row)}
+              </View>
+            ))
+          ) : (
+            shown.map(row)
+          )}
+        </View>
+      ) : null}
+      {error ? (
+        <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Icon name="error" size={15} color={t.crit} />
+          <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{error}</Text>
+        </View>
+      ) : note ? (
+        <Text style={{ marginTop: 6, ...ui(400), fontSize: 12, color: t.onVar }}>{note}</Text>
+      ) : null}
+    </View>
+  )
+}

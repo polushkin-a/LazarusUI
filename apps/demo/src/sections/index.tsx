@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import {
-  Fader,
   FONT,
   getTheme,
   Icon,
@@ -9,13 +7,14 @@ import {
   PALETTE_LIST,
   type Palette,
   type Scheme,
-  Slider,
-  Switch,
   type Theme,
+  ThemeProvider,
 } from '@lazarus-ui/native'
-import { ControlsDom, DOM_AVAILABLE, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
-import { Block, P, Pane, Panes, Section } from '../kit'
+import { DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
+import { P, Pane, Panes, Section } from '../kit'
+import { ROWS } from '../parity/data'
 import { GridNative } from './GridNative'
+import { RN_SPECS } from './parityNative'
 import { StatesNative } from './StatesNative'
 
 const WEB_ONLY = 'React DOM renders in the web build of this demo (npm run demo).'
@@ -48,11 +47,11 @@ export function Overview({ t }: { t: Theme }) {
     ],
     [
       '@lazarus-ui/native',
-      'React Native (iOS / Android / react-native-web): every tile, the tile chrome, Slider / Switch / Fader, and GridView — the paged gesture grid (gesture-handler + reanimated) with pager, edge-dwell flip, wiggle edit mode.',
+      'React Native (iOS / Android / react-native-web): every tile, the tile chrome, the full control set (one-for-one twins of the DOM controls — same names and props), and GridView — the paged gesture grid (gesture-handler + reanimated) with pager, edge-dwell flip, wiggle edit mode.',
     ],
     [
       '@lazarus-ui/web',
-      'React DOM (styled-components): ~40 controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips.',
+      'React DOM (styled-components): ~40 controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips. Controls compares every one against its RN twin.',
     ],
   ]
   return (
@@ -206,33 +205,82 @@ export function GridSection({ t }: { t: Theme }) {
   )
 }
 
-export function ControlsSection({ t }: { t: Theme }) {
-  const [vol, setVol] = useState(100)
-  const [slider, setSlider] = useState(40)
-  const [on, setOn] = useState(true)
+/** One table cell: a renderer's specimen on the page background. */
+function Cell({ t, children }: { t: Theme; children: React.ReactNode }) {
+  return (
+    <View
+      style={{
+        flexGrow: 1,
+        flexBasis: 360,
+        minWidth: 0,
+        backgroundColor: t.bg,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: t.outline,
+        padding: 18,
+      }}
+    >
+      {children}
+    </View>
+  )
+}
+
+export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Palette; scheme: Scheme }) {
+  const head = (label: string, pkg: string) => (
+    <View
+      style={{
+        flexGrow: 1,
+        flexBasis: 360,
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: 10,
+        paddingHorizontal: 6,
+      }}
+    >
+      <Text style={{ fontFamily: FONT.uiBold, fontSize: 18, fontWeight: '800', color: t.on }}>{label}</Text>
+      <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>{pkg}</Text>
+    </View>
+  )
   return (
     <Section
       t={t}
       title="Controls"
-      intro="The desktop control library is React DOM; the phone needs only a few native controls (the rest of its UI is tiles)."
+      intro={`Every control in both renderers, row by row — React DOM on the left, React Native on the right, same names, same props, same initial state (src/parity). They should look and behave identically; a difference is a bug. ${ROWS.length} rows.`}
     >
-      <Pane t={t} label="React Native" pkg="@lazarus-ui/native">
-        <Block t={t} title="Switch · Slider · Fader">
-          <Switch t={t} active={on} onValueChange={setOn} />
-          <View style={{ width: 260 }}>
-            <Slider t={t} value={slider} onValueChange={setSlider} min={0} max={100} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+        {head('React DOM', '@lazarus-ui/web')}
+        {head('React Native', '@lazarus-ui/native')}
+      </View>
+      {ROWS.map((r) => {
+        const Dom = DOM_SPECS[r.key]
+        const Rn = RN_SPECS[r.key]
+        return (
+          <View key={r.key} style={{ gap: 10 }}>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', paddingHorizontal: 6 }}
+            >
+              <Text style={{ fontFamily: FONT.uiBold, fontSize: 16, fontWeight: '700', color: t.on }}>{r.name}</Text>
+              <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>{r.cap}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, alignItems: 'stretch' }}>
+              <Cell t={t}>
+                {DOM_AVAILABLE && Dom ? (
+                  <DomScope t={t}>
+                    <Dom />
+                  </DomScope>
+                ) : (
+                  <P t={t}>{WEB_ONLY}</P>
+                )}
+              </Cell>
+              <Cell t={t}>
+                <ThemeProvider palette={palette} scheme={scheme}>
+                  {Rn ? <Rn /> : <P t={t}>Missing</P>}
+                </ThemeProvider>
+              </Cell>
+            </View>
           </View>
-          <View style={{ width: 300, height: 56 }}>
-            <Fader t={t} value={vol} orientation="h" onChange={setVol} inset={14} detentInset={8} radius={14} />
-          </View>
-          <View style={{ width: 56, height: 200 }}>
-            <Fader t={t} value={vol} orientation="v" onChange={setVol} />
-          </View>
-        </Block>
-      </Pane>
-      <DomPane t={t} note="Every control with its states (canon “Components”).">
-        <ControlsDom />
-      </DomPane>
+        )
+      })}
     </Section>
   )
 }

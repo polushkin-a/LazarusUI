@@ -1,0 +1,157 @@
+// Shared plumbing for the React Native controls — the RN twins of @lazarus-ui/web's controls. Same names, same
+// props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
+// instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
+import { type ReactNode, useEffect, useRef } from 'react'
+import {
+  Animated,
+  Easing,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+  Pressable,
+  type PressableStateCallbackType,
+  type StyleProp,
+  Text,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native'
+import { FONT, getTheme, type Theme } from '@lazarus-ui/core'
+import { useOptionalTheme } from '../theme/ThemeProvider'
+
+const FALLBACK = getTheme('palenight', 'dark')
+
+/** The theme a control paints with: an explicit `t`, else the nearest ThemeProvider, else palenight dark. */
+export function useT(t?: Theme): Theme {
+  const ctx = useOptionalTheme()
+  return t ?? ctx ?? FALLBACK
+}
+
+/** Pressable state incl. the web-only `hovered` flag react-native-web adds (always false on a phone). */
+export type PState = { pressed: boolean; hovered: boolean }
+export const pstate = (s: PressableStateCallbackType): PState => ({
+  pressed: s.pressed,
+  hovered: !!(s as { hovered?: boolean }).hovered,
+})
+
+/** Onest / Geist Mono by weight (the family name carries the weight on native). */
+export const ui = (w: 400 | 500 | 600 | 700 | 800 = 500): TextStyle => ({
+  fontFamily: w >= 700 ? FONT.uiBold : w >= 600 ? FONT.uiMed : FONT.ui,
+  fontWeight: String(w) as TextStyle['fontWeight'],
+})
+export const mono = (w: 400 | 700 = 700): TextStyle => ({
+  fontFamily: w === 700 ? FONT.monoBold : FONT.monoReg,
+  fontWeight: String(w) as TextStyle['fontWeight'],
+})
+
+/** A text line that never wraps (the DOM's white-space: nowrap + ellipsis). */
+export function Line({ style, children }: { style?: StyleProp<TextStyle>; children: ReactNode }) {
+  return (
+    <Text numberOfLines={1} style={style}>
+      {children}
+    </Text>
+  )
+}
+
+/**
+ * A Pressable that squishes on a spring while held (canon: scale .94, corners square off) — the RN twin of the
+ * DOM's `:active { transform: scale(); border-radius }`. `style` gets the live press/hover state.
+ */
+export function Squish({
+  scale = 0.94,
+  disabled,
+  onPress,
+  style,
+  children,
+  hitSlop,
+  wrap,
+}: {
+  scale?: number
+  disabled?: boolean
+  onPress?: (e: GestureResponderEvent) => void
+  style: (s: PState) => StyleProp<ViewStyle>
+  children: ReactNode | ((s: PState) => ReactNode)
+  hitSlop?: number
+  /** Style for the animated wrapper (e.g. `{ flex: 1 }` / `{ alignSelf: 'stretch' }`). */
+  wrap?: StyleProp<ViewStyle>
+}) {
+  const v = useRef(new Animated.Value(1)).current
+  const to = (n: number) => Animated.spring(v, { toValue: n, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
+  return (
+    <Animated.View style={[wrap, { transform: [{ scale: v }] }]}>
+      <Pressable
+        disabled={disabled}
+        hitSlop={hitSlop}
+        onPress={onPress}
+        onPressIn={() => to(scale)}
+        onPressOut={() => to(1)}
+        style={(s) => style(pstate(s))}
+      >
+        {(s) => (typeof children === 'function' ? children(pstate(s)) : children)}
+      </Pressable>
+    </Animated.View>
+  )
+}
+
+/** A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave / lzMorph). */
+export function useLoop(ms: number, run = true, yoyo = false): Animated.Value {
+  const v = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    if (!run) return
+    const a = Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: false })
+    const loop = yoyo
+      ? Animated.loop(
+          Animated.sequence([
+            a,
+            Animated.timing(v, { toValue: 0, duration: ms, easing: Easing.linear, useNativeDriver: false }),
+          ]),
+        )
+      : Animated.loop(a)
+    loop.start()
+    return () => {
+      loop.stop()
+      v.setValue(0)
+    }
+  }, [ms, run, yoyo, v])
+  return v
+}
+
+/**
+ * Horizontal drag along a track (Slider / VolumeFader): tap or drag sets the value; the responder keeps the drag
+ * when the finger drifts off (the DOM's pointer capture). Children must be `pointerEvents="none"`.
+ */
+export function useTrack(
+  min: number,
+  max: number,
+  step: number,
+  onChange: ((v: number) => void) | undefined,
+  setDrag: (d: boolean) => void,
+) {
+  const w = useRef(1)
+  const origin = useRef(0)
+  const at = (pageX: number) => {
+    const f = Math.max(0, Math.min(1, (pageX - origin.current) / w.current))
+    onChange?.(Math.round((min + f * (max - min)) / step) * step)
+  }
+  return {
+    onLayout: (e: LayoutChangeEvent) => {
+      w.current = Math.max(1, e.nativeEvent.layout.width)
+    },
+    onStartShouldSetResponder: () => !!onChange,
+    onMoveShouldSetResponder: () => !!onChange,
+    onResponderTerminationRequest: () => false,
+    onResponderGrant: (e: GestureResponderEvent) => {
+      origin.current = e.nativeEvent.pageX - e.nativeEvent.locationX
+      setDrag(true)
+      at(e.nativeEvent.pageX)
+    },
+    onResponderMove: (e: GestureResponderEvent) => at(e.nativeEvent.pageX),
+    onResponderRelease: () => setDrag(false),
+    onResponderTerminate: () => setDrag(false),
+  }
+}
+
+/** The 3px-period sine the wave progress / CSV recorder draw (28px wavelength, ±1.9). */
+export const wavePath = (len: number) => {
+  let d = 'M 0 5'
+  for (let x = 0; x <= len; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
+  return d
+}

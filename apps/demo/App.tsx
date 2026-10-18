@@ -121,7 +121,7 @@ export default function App() {
           {page === 'tiles' ? <TilesSection t={t} /> : null}
           {page === 'states' ? <StatesSection t={t} /> : null}
           {page === 'grid' ? <GridSection t={t} /> : null}
-          {page === 'controls' ? <ControlsSection t={t} /> : null}
+          {page === 'controls' ? <ControlsSection t={t} palette={palette} scheme={scheme} /> : null}
           {page === 'icons' ? <IconsSection t={t} /> : null}
         </ScrollView>
       </View>

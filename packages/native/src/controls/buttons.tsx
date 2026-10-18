@@ -1,0 +1,181 @@
+// RN twin of web/components/buttons — Button, IconButton, Fab (canon: Ref - Components §01).
+import { Animated, Text, View } from 'react-native'
+import type { Theme } from '@lazarus-ui/core'
+import { Icon } from '../icons/Icon'
+import { Squish, ui, useLoop, useT } from './base'
+
+export type BtnVariant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger'
+export type BtnSize = 'default' | 'medium' | 'small'
+
+const SIZE: Record<BtnSize, { h: number; r: number; pr: number; fs: number; pad: number; icon: number }> = {
+  default: { h: 48, r: 24, pr: 14, fs: 15, pad: 22, icon: 18 },
+  medium: { h: 40, r: 20, pr: 12, fs: 14, pad: 18, icon: 18 },
+  small: { h: 32, r: 16, pr: 10, fs: 13, pad: 14, icon: 17 },
+}
+
+function colors(t: Theme, v: BtnVariant, hov: boolean): { bg: string; fg: string; ring?: string } {
+  switch (v) {
+    case 'filled':
+      return { bg: t.primary, fg: t.onPrimary }
+    case 'tonal':
+      return { bg: t.pc, fg: t.onPc }
+    case 'outlined':
+      return { bg: hov ? t.s2 : 'transparent', fg: t.on, ring: t.outline }
+    case 'text':
+      return { bg: hov ? t.s2 : 'transparent', fg: t.primary }
+    case 'danger':
+      return { bg: t.crit, fg: t.onStatus }
+  }
+}
+
+/** The loading glyph: a square that liquid-morphs its corners (lzMorphBtn). */
+function Spinner({ color }: { color: string }) {
+  const v = useLoop(1600)
+  const r = v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [3, 6.5, 3] })
+  const rot = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] })
+  return (
+    <View style={{ width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View
+        style={{ width: 13, height: 13, backgroundColor: color, borderRadius: r, transform: [{ rotate: rot }] }}
+      />
+    </View>
+  )
+}
+
+export function Button({
+  children,
+  variant = 'filled',
+  size = 'default',
+  icon,
+  loading,
+  block,
+  disabled,
+  onClick,
+  t: tp,
+}: {
+  children: React.ReactNode
+  variant?: BtnVariant
+  size?: BtnSize
+  icon?: string
+  loading?: boolean
+  block?: boolean
+  disabled?: boolean
+  onClick?: () => void
+  /** RN only: an explicit theme (else the nearest ThemeProvider). */
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const s = SIZE[size]
+  const off = disabled || loading
+  return (
+    <Squish
+      disabled={off}
+      onPress={onClick}
+      wrap={block ? { alignSelf: 'stretch' } : { alignSelf: 'flex-start' }}
+      style={({ pressed, hovered }) => {
+        const c = colors(t, variant, hovered)
+        return {
+          height: s.h,
+          paddingHorizontal: s.pad,
+          borderRadius: pressed ? s.pr : s.r,
+          backgroundColor: off ? t.s2 : c.bg,
+          borderWidth: c.ring && !off ? 1.5 : 0,
+          borderColor: c.ring,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          opacity: off ? 0.55 : 1,
+        }
+      }}
+    >
+      {({ hovered }) => {
+        const fg = off ? t.onVar : colors(t, variant, hovered).fg
+        return (
+          <>
+            {loading ? <Spinner color={fg} /> : icon ? <Icon name={icon} size={s.icon} color={fg} /> : null}
+            <Text numberOfLines={1} style={{ ...ui(700), fontSize: s.fs, letterSpacing: -0.15, color: fg }}>
+              {children}
+            </Text>
+          </>
+        )
+      }}
+    </Squish>
+  )
+}
+
+/** Icon button: 48 square, round at rest → r⅓ pressed; `selected` fills --pc, `tonal` sits on --s2. */
+export function IconButton({
+  icon,
+  size = 48,
+  glyph = 20,
+  selected,
+  tonal,
+  disabled,
+  onClick,
+  t: tp,
+}: {
+  icon: string
+  size?: number
+  glyph?: number
+  selected?: boolean
+  tonal?: boolean
+  disabled?: boolean
+  title?: string
+  onClick?: () => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <Squish
+      scale={0.92}
+      disabled={disabled}
+      onPress={onClick}
+      style={({ pressed, hovered }) => ({
+        width: size,
+        height: size,
+        borderRadius: pressed ? Math.round(size / 3) : Math.round(size / 2),
+        backgroundColor: pressed ? t.s3 : selected ? t.pc : tonal || hovered ? t.s2 : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.4 : 1,
+      })}
+    >
+      {({ hovered }) => <Icon name={icon} size={glyph} color={selected ? t.onPc : hovered ? t.on : t.onVar} />}
+    </Squish>
+  )
+}
+
+/** FAB: 56·r18 on --tc, rounds to r28 and squishes on press. */
+export function Fab({
+  icon = 'add',
+  onClick,
+  t: tp,
+}: {
+  icon?: string
+  title?: string
+  onClick?: () => void
+  t?: Theme
+}) {
+  const t = useT(tp)
+  return (
+    <Squish
+      onPress={onClick}
+      style={({ pressed }) => ({
+        width: 56,
+        height: 56,
+        borderRadius: pressed ? 28 : 18,
+        backgroundColor: t.tc,
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.26,
+        shadowRadius: 13,
+        elevation: 8,
+      })}
+    >
+      <Icon name={icon} size={24} color={t.onTc} />
+    </Squish>
+  )
+}
