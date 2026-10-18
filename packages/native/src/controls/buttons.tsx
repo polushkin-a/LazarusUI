@@ -71,7 +71,7 @@ export function Button({
     <Squish
       disabled={off}
       onPress={onClick}
-      wrap={block ? { alignSelf: 'stretch' } : { alignSelf: 'flex-start' }}
+      wrap={block ? { alignSelf: 'stretch' } : undefined}
       style={({ pressed, hovered }) => {
         const c = colors(t, variant, hovered)
         return {

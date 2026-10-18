@@ -182,7 +182,6 @@ export function Chip({
       scale={0.96}
       disabled={disabled}
       onPress={onClick}
-      wrap={{ alignSelf: 'flex-start' }}
       style={({ hovered }) => ({
         height: 36,
         paddingHorizontal: 14,
