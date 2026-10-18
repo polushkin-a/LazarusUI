@@ -31,6 +31,9 @@ export interface GridViewProps<T extends GridItem> {
   onRemove?: (key: string) => void
   /** View mode: the tile was tapped (`hold` false) or long-pressed (`hold` true). */
   onActivate?: (item: T, hold: boolean) => void
+  /** Which tiles fire `onActivate` (and get the press feedback) in view mode — e.g. buttons but not read-outs.
+   * Default: all. */
+  canActivate?: (item: T) => boolean
   onFeedback?: (kind: GridFeedback) => void
   /** View mode: long-press on empty grid space — typically enters edit mode. */
   onLongPressEmpty?: () => void
@@ -61,6 +64,7 @@ export function GridView<T extends GridItem>({
   onCommit,
   onRemove,
   onActivate,
+  canActivate,
   onFeedback,
   onLongPressEmpty,
   renderTile,
@@ -114,7 +118,7 @@ export function GridView<T extends GridItem>({
                 index={i}
                 onFeedback={onFeedback}
                 onSelect={() => onSelect?.(p.key)}
-                onActivate={onActivate ? (hold) => onActivate(p, hold) : undefined}
+                onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
                 onRemove={onRemove ? () => onRemove(p.key) : undefined}
                 onCommit={(b) => onCommit(p.key, b)}
                 onDrag={(active) => pager.setDraggingKey(active ? p.key : null)}
