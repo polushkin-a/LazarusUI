@@ -186,7 +186,7 @@ export function ShortcutRecorder({
           <>
             <Icon name="keyboard" size={20} color="var(--on-var)" />
             <RecHint>Click, then press keys</RecHint>
-            <RecLabel>Record</RecLabel>
+            {!disabled && <RecLabel>Record</RecLabel>}
           </>
         )}
       </RecPad>

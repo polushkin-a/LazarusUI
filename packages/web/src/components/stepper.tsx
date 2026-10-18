@@ -14,14 +14,12 @@ const StepPill = styled.div<{ $focus?: boolean; $disabled?: boolean }>`
   gap: 4px;
   padding: 0 4px;
   box-shadow: ${(p) => (p.$focus ? 'inset 0 0 0 2px var(--primary)' : 'none')};
-  opacity: ${(p) => (p.$disabled ? 0.4 : 1)};
+  opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
   pointer-events: ${(p) => (p.$disabled ? 'none' : 'auto')};
 `
 const Unit = styled.span`
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 0.7em;
   color: var(--on-var);
-  margin-left: 2px;
 `
 const StepBtn = styled.button`
   width: 36px;
@@ -41,31 +39,33 @@ const StepBtn = styled.button`
     filter: brightness(1.12);
   }
   &:active:not(:disabled) {
-    transform: scale(0.86);
+    transform: scale(0.88);
   }
   &:disabled {
     opacity: 0.35;
     cursor: default;
   }
 `
-const StepValue = styled.span`
-  min-width: 56px;
+const StepValue = styled.span<{ $w: number }>`
+  min-width: ${(p) => p.$w}px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.04em;
   color: var(--on);
   cursor: text;
 `
-const StepInput = styled.input`
-  width: 56px;
+const StepInput = styled.input<{ $w: number }>`
+  width: ${(p) => p.$w}px;
   text-align: center;
   border: none;
   outline: none;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.04em;
   color: var(--on);
 `
 export function Stepper({
@@ -87,6 +87,8 @@ export function Stepper({
 }) {
   const [editing, setEditing] = useState(false)
   const clamp = (v: number) => Math.max(min, Math.min(max, v))
+  // canon: 84 wide with a unit, 64 without
+  const w = suffix ? 84 : 64
   return (
     <StepPill $focus={editing} $disabled={disabled}>
       <StepBtn disabled={value <= min} onClick={() => onChange(clamp(value - step))} title="Decrease">
@@ -94,6 +96,7 @@ export function Stepper({
       </StepBtn>
       {editing ? (
         <StepInput
+          $w={w}
           autoFocus
           defaultValue={value}
           onBlur={(e) => {
@@ -103,9 +106,9 @@ export function Stepper({
           }}
         />
       ) : (
-        <StepValue onClick={() => setEditing(true)}>
+        <StepValue $w={w} onClick={() => setEditing(true)}>
           {value}
-          {suffix && <Unit>{suffix.trim()}</Unit>}
+          {suffix && <Unit> {suffix.trim()}</Unit>}
         </StepValue>
       )}
       <StepBtn disabled={value >= max} onClick={() => onChange(clamp(value + step))} title="Increase">

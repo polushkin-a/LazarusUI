@@ -315,13 +315,20 @@ const FloatTab = styled.button<{ $sel: boolean }>`
   transition:
     background-color 0.2s var(--fx),
     width 0.3s var(--sp-def);
+  &:hover:not(:disabled) {
+    background: ${(p) => (p.$sel ? 'var(--pc)' : 'var(--s2)')};
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
 `
 export function FloatingTabBar({
   items,
   value,
   onChange,
 }: {
-  items: { value: string; label: string; icon: string }[]
+  items: { value: string; label: string; icon: string; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
 }) {
@@ -330,7 +337,13 @@ export function FloatingTabBar({
       {items.map((it) => {
         const sel = it.value === value
         return (
-          <FloatTab key={it.value} $sel={sel} onClick={() => onChange(it.value)} title={it.label}>
+          <FloatTab
+            key={it.value}
+            $sel={sel}
+            disabled={it.disabled}
+            onClick={() => onChange(it.value)}
+            title={it.label}
+          >
             <Icon name={it.icon} size={23} color="currentColor" />
             {sel && it.label}
           </FloatTab>

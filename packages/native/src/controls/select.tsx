@@ -75,12 +75,18 @@ export function Select({
         {o.icon ? <Icon name={o.icon} size={18} color={t.onVar} /> : null}
         <Text
           numberOfLines={1}
-          style={{ flex: 1, minWidth: 0, ...ui(sel ? 700 : 500), fontSize: 14, color: sel ? t.primary : t.on }}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            ...ui(sel ? 700 : 500),
+            fontSize: 14,
+            color: sel ? t.primary : o.disabled ? t.onVar : t.on,
+          }}
         >
           {o.label}
         </Text>
         {o.hint ? <Text style={{ ...mono(400), fontSize: 11.5, color: t.onVar }}>{o.hint}</Text> : null}
-        {sel ? <Icon name="check" size={18} color={t.primary} /> : null}
+        {sel ? <Icon name="check" size={19} color={t.primary} /> : null}
       </Pressable>
     )
   }
@@ -90,20 +96,19 @@ export function Select({
         <Pressable
           disabled={disabled}
           onPress={() => setOpen((o) => !o)}
-          style={{
+          style={(s) => ({
             flex: 1,
             minWidth: 0,
             height: 44,
             borderRadius: 14,
-            backgroundColor: t.s2,
+            backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
             borderWidth: 2,
             borderColor: error ? t.crit : isOpen ? t.primary : 'transparent',
             flexDirection: 'row',
             alignItems: 'center',
-            paddingLeft: 12,
-            paddingRight: 8,
+            paddingHorizontal: 12,
             gap: 10,
-          }}
+          })}
         >
           {current?.icon ? <Icon name={current.icon} size={18} color={t.onVar} /> : null}
           <Text
@@ -113,7 +118,7 @@ export function Select({
             {current ? current.label : placeholder}
           </Text>
           <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>
-            <Icon name="expand_more" size={20} color={t.onVar} />
+            <Icon name="expand_more" size={22} color={t.onVar} />
           </View>
         </Pressable>
         {onBrowse ? (

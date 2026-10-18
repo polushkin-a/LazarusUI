@@ -100,6 +100,13 @@ const Knob = styled.div<{ $on: boolean }>`
     left 0.36s var(--sp-fast, ease),
     width 0.36s var(--sp-fast, ease),
     height 0.36s var(--sp-fast, ease);
+  /* canon: the knob swells — off 16 → 20 on hover → 24 pressed; on 24 → 28 pressed */
+  ${ToggleRow}:hover & {
+    ${(p) => (p.$on ? '' : 'left: 6px; width: 20px; height: 20px;')}
+  }
+  ${ToggleRow}:active & {
+    ${(p) => (p.$on ? 'left: 22px; width: 28px; height: 28px;' : 'left: 4px; width: 24px; height: 24px;')}
+  }
 `
 export function Toggle({
   title,
@@ -142,16 +149,10 @@ const CheckBox = styled.div<{ $on: boolean; $required?: boolean }>`
   box-shadow: ${(p) => (p.$on ? 'none' : `inset 0 0 0 2px ${p.$required ? 'var(--crit)' : 'var(--on-var)'}`)};
   transition: background-color 0.15s var(--fx, ease);
 `
-const MixedBar = styled.div`
-  width: 10px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--on-primary);
-`
 export function Check({ on, mixed, required }: { on: boolean; mixed?: boolean; required?: boolean }) {
   return (
     <CheckBox $on={on || !!mixed} $required={required}>
-      {mixed ? <MixedBar /> : on ? <Icon name="check" size={16} color="var(--on-primary)" /> : null}
+      {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={17} color="var(--on-primary)" /> : null}
     </CheckBox>
   )
 }

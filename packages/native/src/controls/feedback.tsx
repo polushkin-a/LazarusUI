@@ -410,19 +410,39 @@ export function Loader({ size = 20, container, t: tp }: { size?: number; contain
 
 /** The Telemetry diagnostic-log card: while recording it turns --crit-c, shows a timer + a moving wave, and the
  * button squares off into "Stop & save". */
-export function CsvRecorder({ t: tp }: { t?: Theme }) {
+export interface CsvResult {
+  ok: boolean
+  title: string
+  detail: string
+}
+
+/** Self-managed by default; pass `recording` + `onToggle` to drive it from real logging state. */
+export function CsvRecorder({
+  recording,
+  onToggle,
+  result,
+  disabled,
+  sub = 'Compare against HWiNFO · active pool only',
+  t: tp,
+}: {
+  recording?: boolean
+  onToggle?: () => void
+  result?: CsvResult
+  disabled?: boolean
+  sub?: string
+  t?: Theme
+} = {}) {
   const t = useT(tp)
-  const [rec, setRec] = useState(false)
+  const [own, setOwn] = useState(false)
+  const rec = recording ?? own
   const [secs, setSecs] = useState(0)
-  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
-  useEffect(() => () => clearInterval(timer.current), [])
-  const toggle = () => {
-    clearInterval(timer.current)
-    if (rec) return setRec(false)
+  useEffect(() => {
+    if (!rec) return
     setSecs(0)
-    setRec(true)
-    timer.current = setInterval(() => setSecs((s) => s + 1), 1000)
-  }
+    const id = setInterval(() => setSecs((s) => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [rec])
+  const toggle = () => (onToggle ? onToggle() : setOwn((r) => !r))
   const mm = String(Math.floor(secs / 60)).padStart(2, '0')
   const ss = String(secs % 60).padStart(2, '0')
   return (
@@ -448,18 +468,51 @@ export function CsvRecorder({ t: tp }: { t?: Theme }) {
               <Text style={{ ...ui(700), fontSize: 11, color: t.ok }}>Working</Text>
             </View>
           </View>
-          <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>Compare against HWiNFO · active pool only</Text>
+          <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text>
         </View>
         {rec ? <Text style={{ ...mono(700), fontSize: 15, color: t.crit }}>{`${mm}:${ss}`}</Text> : null}
       </View>
       {rec ? <WaveProgress t={t} width={2000} color={t.crit} /> : null}
+      {!rec && result ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingVertical: 8,
+            paddingHorizontal: 10,
+            borderRadius: 14,
+            backgroundColor: t.s1,
+          }}
+        >
+          <View
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 10,
+              backgroundColor: result.ok ? t.okC : t.critC,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name={result.ok ? 'description' : 'error'} size={18} color={result.ok ? t.ok : t.crit} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ ...ui(700), fontSize: 13, color: t.on }}>{result.title}</Text>
+            <Text numberOfLines={1} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
+              {result.detail}
+            </Text>
+          </View>
+        </View>
+      ) : null}
       <Squish
-        scale={0.96}
+        scale={0.97}
+        disabled={disabled}
         onPress={toggle}
-        wrap={{ alignSelf: 'stretch' }}
-        style={() => ({
+        wrap={{ alignSelf: 'stretch', opacity: disabled ? 0.45 : 1 }}
+        style={({ pressed }) => ({
           height: 44,
-          borderRadius: rec ? 14 : 22,
+          borderRadius: rec || pressed ? 14 : 22,
           backgroundColor: rec ? t.crit : t.primary,
           flexDirection: 'row',
           alignItems: 'center',

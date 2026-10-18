@@ -261,7 +261,7 @@ export function FloatingTabBar({
   onChange,
   t: tp,
 }: {
-  items: { value: string; label: string; icon: string }[]
+  items: { value: string; label: string; icon: string; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
   t?: Theme
@@ -285,18 +285,20 @@ export function FloatingTabBar({
         return (
           <Pressable
             key={it.value}
+            disabled={it.disabled}
             onPress={() => onChange(it.value)}
-            style={{
+            style={(s) => ({
               height: 52,
               borderRadius: 26,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 6,
-              backgroundColor: sel ? t.pc : 'transparent',
+              backgroundColor: sel ? t.pc : pstate(s).hovered ? t.s2 : 'transparent',
               paddingHorizontal: sel ? 18 : 0,
               width: sel ? undefined : 56,
-            }}
+              opacity: it.disabled ? 0.4 : 1,
+            })}
           >
             <Icon name={it.icon} size={23} color={fg} />
             {sel ? <Text style={{ ...ui(700), fontSize: 14, color: fg }}>{it.label}</Text> : null}

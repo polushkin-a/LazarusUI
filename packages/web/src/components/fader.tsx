@@ -8,8 +8,8 @@ import styled from 'styled-components'
 const Wrap = styled.div<{ $ro?: boolean }>`
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  opacity: ${(p) => (p.$ro ? 0.55 : 1)};
+  gap: 8px;
+  opacity: ${(p) => (p.$ro ? 0.45 : 1)};
 `
 const Head = styled.div`
   display: flex;
@@ -17,26 +17,26 @@ const Head = styled.div`
   align-items: baseline;
 `
 const Name = styled.span`
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--on);
 `
 const RoTag = styled.span`
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--on-var);
-  margin-left: 6px;
 `
 const Val = styled.span<{ $c: string }>`
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.05em;
   color: ${(p) => p.$c};
 `
 const Pct = styled.span`
-  font-size: 0.5em;
+  font-size: 0.55em;
   letter-spacing: 0;
+  color: var(--on-var);
 `
 const Track = styled.div<{ $ro?: boolean }>`
   position: relative;
@@ -59,15 +59,16 @@ const Rest = styled.div<{ $pct: number }>`
   border-radius: 8px 22px 22px 8px;
   background: var(--track);
 `
+// Ticks 2×12 at .5; the 100% detent is a longer 3×24 at .9 (hidden while the handle sits on it).
 const Tick = styled.div<{ $at: number; $pct: number; $long?: boolean }>`
   position: absolute;
   left: ${(p) => p.$at}%;
   top: 50%;
-  width: 2px;
-  height: ${(p) => (p.$long ? 20 : 12)}px;
+  width: ${(p) => (p.$long ? 3 : 2)}px;
+  height: ${(p) => (p.$long ? 24 : 12)}px;
   border-radius: 2px;
   background: ${(p) => (p.$at < p.$pct ? 'var(--on-primary)' : 'var(--on-var)')};
-  opacity: 0.5;
+  opacity: ${(p) => (p.$long ? 0.9 : 0.5)};
   transform: translate(-50%, -50%);
 `
 const Handle = styled.div<{ $pct: number; $drag: boolean }>`
@@ -77,9 +78,7 @@ const Handle = styled.div<{ $pct: number; $drag: boolean }>`
   bottom: -4px;
   width: ${(p) => (p.$drag ? 4 : 6)}px;
   border-radius: 3px;
-  /* The thumb stays white in both themes (reads as a physical fader finger). */
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background: var(--on);
   transform: translateX(-50%);
   transition: width 0.12s var(--fx, ease);
 `
@@ -87,7 +86,8 @@ const Scale = styled.div`
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--on-var);
 `
 const TICKS = [12.5, 25, 37.5, 62.5, 75, 87.5]
@@ -137,7 +137,7 @@ export function VolumeFader({
       <Head>
         <Name>
           {name}
-          {readOnly && <RoTag>· read-only</RoTag>}
+          {readOnly && <RoTag> · read-only</RoTag>}
         </Name>
         <Val $c={value <= min ? 'var(--crit)' : value > 150 ? 'var(--warn)' : 'var(--on)'}>
           {value}
@@ -150,12 +150,12 @@ export function VolumeFader({
         {TICKS.map((t) => (
           <Tick key={t} $at={t} $pct={pct} />
         ))}
-        <Tick $at={detentPct} $pct={pct} $long />
+        {value !== 100 && <Tick $at={detentPct} $pct={pct} $long />}
         <Handle $pct={pct} $drag={drag} />
       </Track>
       <Scale>
         <span>0</span>
-        <span>{defaultLabel}</span>
+        <span style={{ color: 'var(--on)' }}>{defaultLabel}</span>
         <span>{max}</span>
       </Scale>
     </Wrap>

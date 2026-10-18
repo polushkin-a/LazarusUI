@@ -18,18 +18,22 @@ export function Segmented({
   value,
   onChange,
   size = 40,
+  disabled,
   t: tp,
 }: {
   options: SegOption[]
   value: string
   onChange: (v: string) => void
   size?: number
+  disabled?: boolean
   t?: Theme
 }) {
   const t = useT(tp)
   return (
     <View
+      pointerEvents={disabled ? 'none' : 'auto'}
       style={{
+        opacity: disabled ? 0.4 : 1,
         height: size,
         padding: 3,
         borderRadius: Math.round(size / 2),
@@ -51,7 +55,7 @@ export function Segmented({
               height: '100%',
               paddingHorizontal: o.label ? 14 : 0,
               width: o.label ? undefined : 30,
-              borderRadius: 17,
+              borderRadius: (size - 6) / 2,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',

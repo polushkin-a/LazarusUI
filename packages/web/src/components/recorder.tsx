@@ -1,7 +1,7 @@
 // v2 CSV recorder (canon: Ref - Components §20 / PC - Telemetry). The Telemetry diagnostic log card:
 // while recording the card turns --crit-c, a timer and a moving wave appear, and the button squares
 // off into "Stop & save". Self-timed — the Telemetry tab passes its own start/stop handlers.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
 
@@ -82,25 +82,75 @@ const Btn = styled.button<{ $rec: boolean }>`
     background-color 0.23s var(--fx),
     transform 0.36s var(--sp-fast);
   &:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
+    border-radius: 14px;
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
   }
 `
-export function CsvRecorder() {
-  const [rec, setRec] = useState(false)
+// The last run's outcome under the header: a saved file (--ok chip) or a write error (--crit chip).
+const ResultRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--s1);
+`
+const ResultChip = styled.div<{ $ok: boolean }>`
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  background: ${(p) => (p.$ok ? 'var(--ok-c)' : 'var(--crit-c)')};
+  display: grid;
+  place-items: center;
+`
+const ResultTitle = styled.div`
+  font-size: 13px;
+  font-weight: 700;
+`
+const ResultDetail = styled.div`
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--on-var);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`
+export interface CsvResult {
+  ok: boolean
+  title: string
+  detail: string
+}
+
+/** Self-managed by default; pass `recording` + `onToggle` to drive it from real logging state. */
+export function CsvRecorder({
+  recording,
+  onToggle,
+  result,
+  disabled,
+  sub = 'Compare against HWiNFO · active pool only',
+}: {
+  recording?: boolean
+  onToggle?: () => void
+  result?: CsvResult
+  disabled?: boolean
+  sub?: string
+} = {}) {
+  const [own, setOwn] = useState(false)
+  const rec = recording ?? own
   const [secs, setSecs] = useState(0)
-  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
-  useEffect(() => () => clearInterval(timer.current), [])
-  const toggle = () => {
-    if (rec) {
-      clearInterval(timer.current)
-      setRec(false)
-    } else {
-      setSecs(0)
-      setRec(true)
-      clearInterval(timer.current)
-      timer.current = setInterval(() => setSecs((s) => s + 1), 1000)
-    }
-  }
+  useEffect(() => {
+    if (!rec) return
+    setSecs(0)
+    const id = setInterval(() => setSecs((s) => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [rec])
+  const toggle = () => (onToggle ? onToggle() : setOwn((r) => !r))
   const mm = String(Math.floor(secs / 60)).padStart(2, '0')
   const ss = String(secs % 60).padStart(2, '0')
   return (
@@ -114,7 +164,7 @@ export function CsvRecorder() {
               Working
             </OkBadge>
           </Title>
-          <Sub>Compare against HWiNFO · active pool only</Sub>
+          <Sub>{sub}</Sub>
         </div>
         {rec && (
           <Timer>
@@ -148,7 +198,22 @@ export function CsvRecorder() {
           </svg>
         </WaveBox>
       )}
-      <Btn $rec={rec} onClick={toggle}>
+      {!rec && result && (
+        <ResultRow>
+          <ResultChip $ok={result.ok}>
+            <Icon
+              name={result.ok ? 'description' : 'error'}
+              size={18}
+              color={result.ok ? 'var(--ok)' : 'var(--crit)'}
+            />
+          </ResultChip>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <ResultTitle>{result.title}</ResultTitle>
+            <ResultDetail>{result.detail}</ResultDetail>
+          </div>
+        </ResultRow>
+      )}
+      <Btn $rec={rec} onClick={toggle} disabled={disabled}>
         <Icon name={rec ? 'stop' : 'fiber_manual_record'} size={20} color="currentColor" />
         {rec ? 'Stop & save CSV' : 'Record CSV log'}
       </Btn>

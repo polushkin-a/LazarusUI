@@ -1,6 +1,7 @@
-// v2 tree select (canon: Ref - Components §16). Hardware sections → sensors with tri-state checkboxes
-// that roll up; counts show ticked/total; rows that may stall polling carry a warning. Self-managed
-// selection state — the Telemetry tab wires its own data in; this is the reusable shell + gallery specimen.
+// v2 tree select (canon: Ref - Components §16). Hardware sections → sensor groups → sensors with tri-state
+// checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a warning. Rows with a
+// `group` nest under an expandable group row. Self-managed selection state — the Telemetry tab wires its own data
+// in; this is the reusable shell + gallery specimen.
 import { useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
@@ -9,7 +10,11 @@ export interface TreeRow {
   path: string
   name: string
   value?: string
+  /** Value tone: --crit when over its limit. */
+  crit?: boolean
   warn?: boolean
+  /** Sensor group (Temperature / Load / …) — rows with one nest under a group row. */
+  group?: string
 }
 export interface TreeSection {
   id: string
@@ -17,6 +22,7 @@ export interface TreeSection {
   icon: string
   total: number
   rows: TreeRow[]
+  disabled?: boolean
 }
 
 const Card = styled.div`
@@ -28,27 +34,31 @@ const Card = styled.div`
   flex-direction: column;
   gap: 1px;
 `
-const SecRow = styled.div`
+const RowBox = styled.div<{ $pl: number; $off?: boolean }>`
   height: 40px;
   box-sizing: border-box;
   border-radius: 12px;
-  padding: 0 10px;
+  padding: 0 10px 0 ${(p) => p.$pl}px;
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
+  opacity: ${(p) => (p.$off ? 0.45 : 1)};
+  pointer-events: ${(p) => (p.$off ? 'none' : 'auto')};
   &:hover {
     background: var(--s3);
   }
 `
 const Chevron = styled.span<{ $open: boolean }>`
+  width: 20px;
   display: grid;
   place-items: center;
+  flex: none;
   color: var(--on-var);
   transform: rotate(${(p) => (p.$open ? '0deg' : '-90deg')});
   transition: transform 0.36s var(--sp-fast);
 `
-const CBox = styled.span<{ $on: boolean; $mixed: boolean }>`
+const CBox = styled.span<{ $fill: boolean }>`
   width: 22px;
   height: 22px;
   flex: none;
@@ -56,57 +66,26 @@ const CBox = styled.span<{ $on: boolean; $mixed: boolean }>`
   border-radius: 6px;
   display: grid;
   place-items: center;
-  background: ${(p) => (p.$on || p.$mixed ? 'var(--primary)' : 'transparent')};
-  box-shadow: ${(p) => (p.$on || p.$mixed ? 'none' : 'inset 0 0 0 2px var(--on-var)')};
+  background: ${(p) => (p.$fill ? 'var(--primary)' : 'transparent')};
+  box-shadow: ${(p) => (p.$fill ? 'none' : 'inset 0 0 0 2px var(--on-var)')};
   transition: background-color 0.15s var(--fx);
 `
-const Name = styled.span<{ $dim?: boolean }>`
+const Meta = styled.span`
   flex: 1;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: ${(p) => (p.$dim ? 'var(--on-var)' : 'var(--on)')};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`
-const Count = styled.span<{ $on: boolean }>`
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: ${(p) => (p.$on ? 'var(--primary)' : 'var(--on-var)')};
-`
-const Body = styled.div`
-  padding: 2px 0 6px 0;
   display: flex;
   flex-direction: column;
 `
-const Leaf = styled.div<{ $sel: boolean }>`
-  height: 40px;
-  box-sizing: border-box;
-  border-radius: 12px;
+const Name = styled.span<{ $w: number; $c: string }>`
+  font-size: 14px;
+  font-weight: ${(p) => p.$w};
+  color: ${(p) => p.$c};
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 10px 0 36px;
-  cursor: pointer;
-  background: ${(p) => (p.$sel ? 'var(--s2)' : 'transparent')};
-  &:hover {
-    background: var(--s3);
-  }
-`
-const LeafMeta = styled.span`
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-`
-const LeafName = styled.span<{ $on: boolean }>`
-  font-size: 14px;
-  font-weight: 500;
-  color: ${(p) => (p.$on ? 'var(--on)' : 'var(--on-var)')};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 4px;
 `
 const Path = styled.span`
   font-family: var(--font-mono);
@@ -116,109 +95,116 @@ const Path = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
 `
-const Value = styled.span<{ $on: boolean }>`
+const Count = styled.span`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--on-var);
+`
+const Value = styled.span<{ $crit?: boolean }>`
   flex: none;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  color: ${(p) => (p.$on ? 'var(--on)' : 'var(--on-var)')};
-`
-const Warn = styled.span`
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 10px;
-  background: var(--warn-c);
-  color: var(--warn);
-  font-size: 11px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: 6px;
+  color: ${(p) => (p.$crit ? 'var(--crit)' : 'var(--on)')};
 `
 
-function Box({ on, mixed }: { on: boolean; mixed?: boolean }) {
+function Box({ on, mixed, onClick }: { on: boolean; mixed?: boolean; onClick?: (e: React.MouseEvent) => void }) {
   return (
-    <CBox $on={on} $mixed={!!mixed}>
-      {mixed ? (
-        <Icon name="remove" size={16} color="var(--on-primary)" />
-      ) : on ? (
-        <Icon name="check" size={16} color="var(--on-primary)" />
-      ) : null}
+    <CBox $fill={on || !!mixed} onClick={onClick}>
+      {on || mixed ? <Icon name={mixed ? 'remove' : 'check'} size={17} color="var(--on-primary)" /> : null}
     </CBox>
   )
 }
 
 export function TreeSelect({ sections }: { sections: TreeSection[] }) {
+  // section ids and `${section}/${group}` keys → expanded
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(sections.map((s, i) => [s.id, i === 0])),
   )
   const [on, setOn] = useState<Record<string, boolean>>({})
-  const secOn = (s: TreeSection) => s.rows.filter((r) => on[r.path]).length
-  const toggleSec = (s: TreeSection) => {
-    const all = secOn(s) === s.rows.length
-    setOn((o) => ({ ...o, ...Object.fromEntries(s.rows.map((r) => [r.path, !all])) }))
+  const flip = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
+  const count = (rows: TreeRow[]) => rows.filter((r) => on[r.path]).length
+  const setAll = (rows: TreeRow[]) => {
+    const all = count(rows) === rows.length
+    setOn((o) => ({ ...o, ...Object.fromEntries(rows.map((r) => [r.path, !all])) }))
+  }
+  const triBox = (rows: TreeRow[]) => {
+    const n = count(rows)
+    return (
+      <Box
+        on={n === rows.length && n > 0}
+        mixed={n > 0 && n < rows.length}
+        onClick={(e) => {
+          e.stopPropagation()
+          setAll(rows)
+        }}
+      />
+    )
+  }
+  const leaf = (r: TreeRow, pl: number) => {
+    const ron = !!on[r.path]
+    return (
+      <RowBox key={r.path} $pl={pl} onClick={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}>
+        <span style={{ width: 20, flex: 'none' }} />
+        <Box on={ron} />
+        <Meta>
+          <Name $w={500} $c={ron ? 'var(--on)' : 'var(--on-var)'}>
+            {r.name}
+            {r.warn && <Icon name="warning" size={15} color="var(--warn)" />}
+          </Name>
+          <Path>{r.warn ? 'May stall polling' : r.path}</Path>
+        </Meta>
+        {r.value && <Value $crit={r.crit}>{r.value}</Value>}
+      </RowBox>
+    )
   }
   return (
     <Card>
       {sections.map((s) => {
-        const n = secOn(s)
-        const full = n === s.rows.length
+        const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
+        const loose = s.rows.filter((r) => !r.group)
         return (
-          <div key={s.id}>
-            <SecRow>
-              <Chevron
-                $open={!!open[s.id]}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))
-                }}
-              >
+          <div key={s.id} style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <RowBox $pl={10} $off={s.disabled} onClick={() => flip(s.id)}>
+              <Chevron $open={!!open[s.id]}>
                 <Icon name="expand_more" size={20} color="currentColor" />
               </Chevron>
-              <span
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleSec(s)
-                }}
-                style={{ display: 'grid' }}
-              >
-                <Box on={full} mixed={n > 0 && !full} />
-              </span>
+              {triBox(s.rows)}
               <Icon name={s.icon} size={19} color="var(--on-var)" />
-              <Name $dim={n === 0} onClick={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))}>
-                {s.name}
-              </Name>
-              <Count $on={n > 0}>
-                {n}/{s.total}
+              <Meta>
+                <Name $w={700} $c="var(--on)">
+                  {s.name}
+                </Name>
+              </Meta>
+              <Count>
+                {count(s.rows)}/{s.total}
               </Count>
-            </SecRow>
-            {open[s.id] && (
-              <Body>
-                {s.rows.map((r) => {
-                  const ron = !!on[r.path]
-                  return (
-                    <Leaf key={r.path} $sel={ron} onClick={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}>
-                      <span style={{ width: 20, flex: 'none' }} />
-                      <Box on={ron} />
-                      <LeafMeta>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <LeafName $on={ron}>{r.name}</LeafName>
-                          {r.warn && (
-                            <Warn>
-                              <Icon name="warning" size={14} color="var(--warn)" />
-                              may stall polling
-                            </Warn>
-                          )}
-                        </div>
-                        <Path>{r.path}</Path>
-                      </LeafMeta>
-                      {r.value && <Value $on={ron}>{r.value}</Value>}
-                    </Leaf>
-                  )
-                })}
-              </Body>
-            )}
+            </RowBox>
+            {open[s.id] &&
+              groups.map((g) => {
+                const rows = s.rows.filter((r) => r.group === g)
+                const key = `${s.id}/${g}`
+                return (
+                  <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <RowBox $pl={36} onClick={() => flip(key)}>
+                      <Chevron $open={!!open[key]}>
+                        <Icon name="expand_more" size={20} color="currentColor" />
+                      </Chevron>
+                      {triBox(rows)}
+                      <Meta>
+                        <Name $w={700} $c="var(--on)">
+                          {g}
+                        </Name>
+                      </Meta>
+                      <Count>
+                        {count(rows)}/{rows.length}
+                      </Count>
+                    </RowBox>
+                    {open[key] && rows.map((r) => leaf(r, 62))}
+                  </div>
+                )
+              })}
+            {open[s.id] && loose.map((r) => leaf(r, 36))}
           </div>
         )
       })}

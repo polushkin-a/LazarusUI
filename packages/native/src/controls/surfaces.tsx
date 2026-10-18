@@ -2,9 +2,9 @@
 import { Modal, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, ui, useT } from './base'
+import { mono, pstate, Squish, ui, useT } from './base'
 
-/** List row: an --s2 settings row — icon chip, title/sub and a trailing value / slot / chevron. */
+/** List row: an h60 --s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
 export function ListRow({
   icon,
   title,
@@ -28,27 +28,26 @@ export function ListRow({
 }) {
   const t = useT(tp)
   return (
-    <Pressable
+    <Squish
+      scale={disabled ? 1 : 0.98}
       disabled={disabled}
       onPress={onClick}
-      style={(s) => ({
+      wrap={{ alignSelf: 'stretch', opacity: disabled ? 0.45 : 1 }}
+      style={({ hovered, pressed }) => ({
         minHeight: 60,
-        borderRadius: 16,
-        backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
+        borderRadius: 18,
+        backgroundColor: !disabled && (hovered || pressed) ? t.s3 : t.s2,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingVertical: 10,
         paddingLeft: 12,
-        paddingRight: 16,
-        opacity: disabled ? 0.5 : 1,
-        alignSelf: 'stretch',
+        paddingRight: 14,
       })}
     >
       <View
         style={{
-          width: 40,
-          height: 40,
+          width: 36,
+          height: 36,
           borderRadius: 12,
           backgroundColor: t.s3,
           alignItems: 'center',
@@ -61,10 +60,10 @@ export function ListRow({
         <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{title}</Text>
         {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
       </View>
-      {value ? <Text style={{ ...mono(700), fontSize: 15, color: t.on }}>{value}</Text> : null}
+      {value ? <Text style={{ ...mono(700), fontSize: 14, color: t.on }}>{value}</Text> : null}
       {right}
-      {chevron ? <Icon name="chevron_right" size={22} color={t.onVar} /> : null}
-    </Pressable>
+      {chevron ? <Icon name="chevron_right" size={20} color={t.onVar} /> : null}
+    </Squish>
   )
 }
 
@@ -83,14 +82,14 @@ export function Menu({ items, t: tp }: { items: MenuEntry[]; t?: Theme }) {
   return (
     <View
       style={{
-        minWidth: 200,
+        minWidth: 240,
         alignSelf: 'flex-start',
         borderRadius: 18,
         backgroundColor: t.s1,
         borderWidth: 1,
         borderColor: t.outline,
         padding: 5,
-        gap: 1,
+        gap: 2,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 14 },
         shadowOpacity: 0.28,
@@ -102,7 +101,7 @@ export function Menu({ items, t: tp }: { items: MenuEntry[]; t?: Theme }) {
         it.divider ? (
           <View
             key={`d-${i}`}
-            style={{ height: 1, marginVertical: 4, marginHorizontal: 8, backgroundColor: t.outline }}
+            style={{ height: 1, marginVertical: 4, marginHorizontal: 6, backgroundColor: t.outline }}
           />
         ) : (
           <Pressable
@@ -110,16 +109,18 @@ export function Menu({ items, t: tp }: { items: MenuEntry[]; t?: Theme }) {
             onPress={it.onClick}
             style={(s) => ({
               height: 40,
-              borderRadius: 10,
+              borderRadius: 12,
               flexDirection: 'row',
               alignItems: 'center',
-              gap: 12,
+              gap: 10,
               paddingHorizontal: 10,
               backgroundColor: pstate(s).hovered ? (it.danger ? t.critC : t.s2) : 'transparent',
             })}
           >
-            {it.icon ? <Icon name={it.icon} size={18} color={it.danger ? t.crit : t.on} /> : null}
-            <Text style={{ flex: 1, ...ui(500), fontSize: 14, color: it.danger ? t.crit : t.on }}>{it.label}</Text>
+            {it.icon ? <Icon name={it.icon} size={19} color={it.danger ? t.crit : t.on} /> : null}
+            <Text style={{ flex: 1, ...ui(it.danger ? 600 : 500), fontSize: 14, color: it.danger ? t.crit : t.on }}>
+              {it.label}
+            </Text>
             {it.shortcut ? <Text style={{ ...mono(400), fontSize: 11.5, color: t.onVar }}>{it.shortcut}</Text> : null}
           </Pressable>
         ),
@@ -154,10 +155,26 @@ export function Dialog({
 }) {
   const t = useT(tp)
   const crit = tone === 'crit'
+  const btn = { height: 48, paddingHorizontal: 22, borderRadius: 24, justifyContent: 'center' as const }
+  const label = { ...ui(700), fontSize: 15, letterSpacing: -0.15 }
   const card = (
     <Pressable
       onPress={() => {}}
-      style={{ width: 320, maxWidth: '100%', borderRadius: 28, backgroundColor: t.s1, padding: 22, gap: 12 }}
+      style={{
+        width: 320,
+        maxWidth: '100%',
+        borderRadius: 28,
+        backgroundColor: t.s1,
+        paddingTop: 22,
+        paddingHorizontal: 22,
+        paddingBottom: 18,
+        gap: 10,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 18 },
+        shadowOpacity: 0.3,
+        shadowRadius: 22,
+        elevation: 12,
+      }}
     >
       <View
         style={{
@@ -171,32 +188,17 @@ export function Dialog({
       >
         <Icon name={icon} size={21} color={crit ? t.crit : t.onPc} />
       </View>
-      <Text style={{ ...ui(800), fontSize: 20, letterSpacing: -0.4, color: t.on }}>{title}</Text>
-      {body ? <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.onVar }}>{body}</Text> : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, marginTop: 4 }}>
+      <Text style={{ ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on }}>{title}</Text>
+      {body ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar }}>{body}</Text> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 6 }}>
         <Pressable
           onPress={onCancel}
-          style={(s) => ({
-            height: 44,
-            paddingHorizontal: 16,
-            borderRadius: 22,
-            justifyContent: 'center',
-            backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
-          })}
+          style={(s) => ({ ...btn, backgroundColor: pstate(s).hovered ? t.s2 : 'transparent' })}
         >
-          <Text style={{ ...ui(700), fontSize: 14, color: t.primary }}>{cancelLabel}</Text>
+          <Text style={{ ...label, color: t.primary }}>{cancelLabel}</Text>
         </Pressable>
-        <Pressable
-          onPress={onConfirm}
-          style={{
-            height: 44,
-            paddingHorizontal: 22,
-            borderRadius: 22,
-            justifyContent: 'center',
-            backgroundColor: crit ? t.crit : t.primary,
-          }}
-        >
-          <Text style={{ ...ui(700), fontSize: 14, color: crit ? t.onStatus : t.onPrimary }}>{confirmLabel}</Text>
+        <Pressable onPress={onConfirm} style={{ ...btn, backgroundColor: crit ? t.crit : t.primary }}>
+          <Text style={{ ...label, color: crit ? t.onStatus : t.onPrimary }}>{confirmLabel}</Text>
         </Pressable>
       </View>
     </Pressable>
@@ -206,7 +208,7 @@ export function Dialog({
       onPress={inline ? undefined : onCancel}
       style={{
         flex: inline ? undefined : 1,
-        borderRadius: inline ? 28 : 0,
+        borderRadius: inline ? 24 : 0,
         backgroundColor: t.scrim,
         alignItems: 'center',
         justifyContent: 'center',
@@ -225,7 +227,7 @@ export function Dialog({
   )
 }
 
-/** Empty state: a centred icon, title, one line and an action. */
+/** Empty state: a centred 32 icon, title, one line and a small tonal action. */
 export function EmptyState({
   icon,
   title,
@@ -246,29 +248,29 @@ export function EmptyState({
         borderRadius: 22,
         backgroundColor: t.s2,
         paddingVertical: 28,
-        paddingHorizontal: 24,
+        paddingHorizontal: 20,
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 8,
         alignSelf: 'stretch',
       }}
     >
-      <Icon name={icon} size={40} color={t.onVar} />
-      <Text style={{ ...ui(700), fontSize: 16, color: t.on, textAlign: 'center' }}>{title}</Text>
-      {text ? <Text style={{ ...ui(400), fontSize: 13, color: t.onVar, textAlign: 'center' }}>{text}</Text> : null}
+      <Icon name={icon} size={32} color={t.onVar} />
+      <Text style={{ ...ui(700), fontSize: 15, color: t.on, textAlign: 'center' }}>{title}</Text>
+      {text ? <Text style={{ ...ui(400), fontSize: 12.5, color: t.onVar, textAlign: 'center' }}>{text}</Text> : null}
       {action ? (
-        <Pressable
+        <Squish
           onPress={action.onClick}
-          style={{
-            marginTop: 6,
-            height: 40,
-            paddingHorizontal: 18,
-            borderRadius: 20,
+          style={({ pressed }) => ({
+            height: 32,
+            paddingHorizontal: 14,
+            borderRadius: pressed ? 10 : 16,
             backgroundColor: t.pc,
             justifyContent: 'center',
-          }}
+          })}
         >
-          <Text style={{ ...ui(700), fontSize: 13.5, color: t.onPc }}>{action.label}</Text>
-        </Pressable>
+          <Text style={{ ...ui(700), fontSize: 13, letterSpacing: -0.13, color: t.onPc }}>{action.label}</Text>
+        </Squish>
       ) : null}
     </View>
   )

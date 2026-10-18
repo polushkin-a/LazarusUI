@@ -66,10 +66,11 @@ export function Button({
 }) {
   const t = useT(tp)
   const s = SIZE[size]
-  const off = disabled || loading
+  // Loading keeps the variant's colours (canon) — it only stops taking presses.
+  const off = !!disabled
   return (
     <Squish
-      disabled={off}
+      disabled={off || loading}
       onPress={onClick}
       wrap={block ? { alignSelf: 'stretch' } : undefined}
       style={({ pressed, hovered }) => {
@@ -78,7 +79,7 @@ export function Button({
           height: s.h,
           paddingHorizontal: s.pad,
           borderRadius: pressed ? s.pr : s.r,
-          backgroundColor: off ? t.s2 : c.bg,
+          backgroundColor: off ? (variant === 'text' ? 'transparent' : t.s2) : c.bg,
           borderWidth: c.ring && !off ? 1.5 : 0,
           borderColor: c.ring,
           flexDirection: 'row',
@@ -108,7 +109,7 @@ export function Button({
 export function IconButton({
   icon,
   size = 48,
-  glyph = 20,
+  glyph = 18,
   selected,
   tonal,
   disabled,
@@ -134,7 +135,7 @@ export function IconButton({
       style={({ pressed, hovered }) => ({
         width: size,
         height: size,
-        borderRadius: pressed ? Math.round(size / 3) : Math.round(size / 2),
+        borderRadius: pressed ? Math.round(size * 0.29) : selected ? Math.round(size / 3) : Math.round(size / 2),
         backgroundColor: pressed ? t.s3 : selected ? t.pc : tonal || hovered ? t.s2 : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',

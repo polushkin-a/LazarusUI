@@ -23,9 +23,13 @@ const SelectHead = styled.div<{ $open: boolean; $disabled: boolean }>`
   box-shadow: ${(p) => (p.$open ? 'inset 0 0 0 2px var(--primary)' : 'none')};
   display: flex;
   align-items: center;
-  padding: 0 10px 0 14px;
+  padding: 0 14px;
   gap: 10px;
   cursor: ${(p) => (p.$disabled ? 'not-allowed' : 'pointer')};
+  transition: background-color 0.15s var(--fx);
+  &:hover {
+    background: ${(p) => (p.$disabled ? 'var(--s2)' : 'var(--s3)')};
+  }
 `
 const SelectValue = styled.span<{ $set: boolean }>`
   flex: 1;
@@ -80,7 +84,7 @@ const OptionRow = styled.div<{ $sel: boolean; $disabled?: boolean }>`
   padding: 0 10px;
   font-size: 14px;
   font-weight: ${(p) => (p.$sel ? 700 : 500)};
-  color: ${(p) => (p.$sel ? 'var(--primary)' : 'var(--on)')};
+  color: ${(p) => (p.$sel ? 'var(--primary)' : p.$disabled ? 'var(--on-var)' : 'var(--on)')};
   cursor: ${(p) => (p.$disabled ? 'not-allowed' : 'pointer')};
   opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
   &:hover {
@@ -200,7 +204,7 @@ export function Select({
         {o.icon && <Icon name={o.icon} size={18} color="var(--on-var)" />}
         <OptName>{o.label}</OptName>
         {o.hint && <OptHint>{o.hint}</OptHint>}
-        {sel && <Icon name="check" size={18} color="var(--primary)" />}
+        {sel && <Icon name="check" size={19} color="var(--primary)" />}
       </OptionRow>
     )
   }
@@ -216,7 +220,7 @@ export function Select({
           {current?.icon && <Icon name={current.icon} size={18} color="var(--on-var)" />}
           <SelectValue $set={!!current}>{current ? current.label : placeholder}</SelectValue>
           <Chevron $open={open && !disabled}>
-            <Icon name="expand_more" size={20} />
+            <Icon name="expand_more" size={22} />
           </Chevron>
         </SelectHead>
         {onBrowse && (

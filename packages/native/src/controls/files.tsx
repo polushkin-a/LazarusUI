@@ -93,6 +93,7 @@ export function PathField({
 }
 
 export type DropState = 'idle' | 'over' | 'uploading' | 'success' | 'error' | 'disabled'
+// Icon per state (uploading shows none — the bar carries it); its colour comes from dropIconColor.
 const DROP_ICON: Partial<Record<DropState, string>> = {
   idle: 'upload_file',
   over: 'download',
@@ -100,6 +101,8 @@ const DROP_ICON: Partial<Record<DropState, string>> = {
   error: 'error',
   disabled: 'upload_file',
 }
+const dropIconColor = (t: Theme, s: DropState) =>
+  s === 'over' ? t.onPc : s === 'success' ? t.ok : s === 'error' ? t.crit : t.onVar
 
 /** Drop area: a 150px dashed zone (state drives border + tint). On RN a tap (`onClick`) opens the picker. */
 export function DropArea({
@@ -133,7 +136,7 @@ export function DropArea({
   const head = title ?? (s === 'over' ? 'Release to install' : 'Drop a plugin')
   const subText =
     sub ??
-    (s === 'idle' || s === 'disabled' ? (
+    (s === 'idle' ? (
       <>
         folder · .zip · .streamDeckPlugin · or <Text style={{ ...ui(700), color: t.primary }}>browse</Text>
       </>
@@ -158,8 +161,10 @@ export function DropArea({
         alignSelf: 'stretch',
       }}
     >
-      {ic ? <Icon name={ic} size={s === 'over' ? 32 : 30} color={c.fg} /> : null}
-      <Text style={{ ...ui(700), fontSize: 14.5, color: c.fg, textAlign: 'center' }}>{head}</Text>
+      {ic ? <Icon name={ic} size={s === 'over' ? 32 : 30} color={dropIconColor(t, s)} /> : null}
+      <Text style={{ ...ui(700), fontSize: s === 'uploading' ? 13.5 : 14.5, color: c.fg, textAlign: 'center' }}>
+        {head}
+      </Text>
       {s === 'uploading' ? (
         <>
           <View
@@ -184,7 +189,9 @@ export function DropArea({
           <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{Math.round(progress * 100)}%</Text>
         </>
       ) : subText ? (
-        <Text style={{ ...ui(400), fontSize: 12, color: t.onVar, textAlign: 'center' }}>{subText}</Text>
+        <Text style={{ ...ui(400), fontSize: 12, color: s === 'over' ? c.fg : t.onVar, textAlign: 'center' }}>
+          {subText}
+        </Text>
       ) : null}
     </Pressable>
   )
@@ -346,7 +353,9 @@ export function ShortcutRecorder({
           <>
             <Icon name="keyboard" size={20} color={t.onVar} />
             <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>Click, then press keys</Text>
-            <Text style={{ ...ui(700), fontSize: 13, color: t.primary, marginRight: 2 }}>Record</Text>
+            {!disabled ? (
+              <Text style={{ ...ui(700), fontSize: 13, color: t.primary, marginRight: 2 }}>Record</Text>
+            ) : null}
           </>
         )}
       </Pressable>

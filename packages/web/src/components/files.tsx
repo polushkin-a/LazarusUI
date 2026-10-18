@@ -141,13 +141,13 @@ const Drop = styled.div<{ $s: DropState }>`
     border-color 0.15s var(--fx),
     transform 0.15s var(--sp-fast);
 `
-const DropTitle = styled.div`
-  font-size: 14.5px;
+const DropTitle = styled.div<{ $small?: boolean }>`
+  font-size: ${(p) => (p.$small ? 13.5 : 14.5)}px;
   font-weight: 700;
 `
-const DropSub = styled.div`
+const DropSub = styled.div<{ $inherit?: boolean }>`
   font-size: 12px;
-  color: var(--on-var);
+  color: ${(p) => (p.$inherit ? 'inherit' : 'var(--on-var)')};
 `
 const DropBar = styled.div`
   width: 100%;
@@ -163,12 +163,13 @@ const DropFill = styled.div<{ $pct: number }>`
   border-radius: 3px;
   background: var(--primary);
 `
-const DROP_ICON: Partial<Record<DropState, string>> = {
-  idle: 'upload_file',
-  over: 'download',
-  success: 'check_circle',
-  error: 'error',
-  disabled: 'upload_file',
+// Icon + its colour per state (uploading shows none — the bar carries it).
+const DROP_ICON: Partial<Record<DropState, [string, string]>> = {
+  idle: ['upload_file', 'var(--on-var)'],
+  over: ['download', 'var(--on-pc)'],
+  success: ['check_circle', 'var(--ok)'],
+  error: ['error', 'var(--crit)'],
+  disabled: ['upload_file', 'var(--on-var)'],
 }
 export function DropArea({
   state,
@@ -191,7 +192,7 @@ export function DropArea({
   const t = title ?? (s === 'over' ? 'Release to install' : 'Drop a plugin')
   const sb =
     sub ??
-    (s === 'idle' || s === 'disabled' ? (
+    (s === 'idle' ? (
       <>
         folder · .zip · .streamDeckPlugin · or <span style={{ color: 'var(--primary)', fontWeight: 700 }}>browse</span>
       </>
@@ -213,8 +214,8 @@ export function DropArea({
         if (e.dataTransfer.files.length) onFiles?.(e.dataTransfer.files)
       }}
     >
-      {ic && <Icon name={ic} size={s === 'over' ? 32 : 30} color="currentColor" />}
-      <DropTitle>{t}</DropTitle>
+      {ic && <Icon name={ic[0]} size={s === 'over' ? 32 : 30} color={ic[1]} />}
+      <DropTitle $small={s === 'uploading'}>{t}</DropTitle>
       {s === 'uploading' ? (
         <>
           <DropBar>
@@ -223,7 +224,7 @@ export function DropArea({
           <DropSub style={{ fontFamily: 'var(--font-mono)' }}>{Math.round(progress * 100)}%</DropSub>
         </>
       ) : (
-        sb && <DropSub>{sb}</DropSub>
+        sb && <DropSub $inherit={s === 'over'}>{sb}</DropSub>
       )}
     </Drop>
   )

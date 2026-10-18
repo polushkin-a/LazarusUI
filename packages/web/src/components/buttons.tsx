@@ -90,9 +90,13 @@ const Base = styled.button<{ $v: BtnVariant; $s: BtnSize; $block?: boolean }>`
     opacity: 0.55;
     filter: none;
     transform: none;
-    background: var(--s2);
+    background: ${(p) => (p.$v === 'text' ? 'transparent' : 'var(--s2)')};
     color: var(--on-var);
     box-shadow: none;
+  }
+  /* Loading keeps the variant's colours (canon) — it only stops taking clicks. */
+  &[aria-busy='true'] {
+    pointer-events: none;
   }
 `
 
@@ -132,7 +136,15 @@ export function Button({
   type?: 'button' | 'submit'
 }) {
   return (
-    <Base $v={variant} $s={size} $block={block} type={type} disabled={disabled || loading} onClick={onClick}>
+    <Base
+      $v={variant}
+      $s={size}
+      $block={block}
+      type={type}
+      disabled={disabled}
+      aria-busy={loading || undefined}
+      onClick={loading ? undefined : onClick}
+    >
       {loading ? (
         <Spinner>
           <span />
@@ -154,7 +166,7 @@ const IconBase = styled.button<{ $sel?: boolean; $tonal?: boolean; $size: number
   display: grid;
   place-items: center;
   cursor: pointer;
-  border-radius: ${(p) => Math.round(p.$size / 2)}px;
+  border-radius: ${(p) => (p.$sel ? Math.round(p.$size / 3) : Math.round(p.$size / 2))}px;
   background: ${(p) => (p.$sel ? 'var(--pc)' : p.$tonal ? 'var(--s2)' : 'transparent')};
   color: ${(p) => (p.$sel ? 'var(--on-pc)' : 'var(--on-var)')};
   transition:
@@ -167,7 +179,7 @@ const IconBase = styled.button<{ $sel?: boolean; $tonal?: boolean; $size: number
   }
   &:active {
     transform: scale(0.92);
-    border-radius: ${(p) => Math.round(p.$size / 3)}px;
+    border-radius: ${(p) => Math.round(p.$size * 0.29)}px;
     background: var(--s3);
   }
   &:focus-visible {
@@ -182,7 +194,7 @@ const IconBase = styled.button<{ $sel?: boolean; $tonal?: boolean; $size: number
 export function IconButton({
   icon,
   size = 48,
-  glyph = 20,
+  glyph = 18,
   selected,
   tonal,
   disabled,

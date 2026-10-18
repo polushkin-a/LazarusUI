@@ -114,6 +114,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
         <Segmented value={a} onChange={setA} options={D.SEG_THEME} />
         <Segmented size={36} value={b} onChange={setB} options={D.SEG_VIEW} />
         <Segmented value={c} onChange={setC} options={D.SEG_CLOCK} />
+        <Segmented value="12h" onChange={() => {}} options={D.SEG_CLOCK.slice(0, 2)} disabled />
       </Row>
     )
   },
@@ -292,7 +293,8 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
           ticks={[0.25, 0.5, 0.75]}
           scale={['100', '1000', '2000']}
         />
-        <Slider compact icon="grid_view" min={48} max={96} value={c} display={`${c}pt · 4×8`} onChange={setC} />
+        <Slider compact icon="grid_view" min={48} max={120} step={2} value={c} display={`${c} pt`} onChange={setC} />
+        <Slider min={0} max={100} value={30} display="30%" onChange={() => {}} disabled readout={false} />
       </Row>
     )
   },
@@ -323,6 +325,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
       <DropArea state="uploading" title="Installing discord.zip" progress={0.62} />
       <DropArea state="success" title="Discord installed" sub="12 tile types added" />
       <DropArea state="error" title="Not a plugin" sub="No manifest.json found" />
+      <DropArea state="disabled" />
     </Row>
   ),
   shortcut: function Sc() {
@@ -333,6 +336,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
         <ShortcutRecorder combo={a} onChange={setA} />
         <ShortcutRecorder combo={b} onChange={setB} />
         <ShortcutRecorder combo={['Alt', 'TAB']} conflict="Alt + Tab is reserved by Windows" onChange={() => {}} />
+        <ShortcutRecorder combo={[]} disabled onChange={() => {}} />
       </Row>
     )
   },
@@ -390,7 +394,14 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
       </Row>
     </Row>
   ),
-  csv: () => <CsvRecorder />,
+  csv: () => (
+    <Row col>
+      <CsvRecorder />
+      <CsvRecorder result={{ ok: true, title: 'Saved · 212 KB', detail: 'lazarus-2026-10-10-2141.csv' }} />
+      <CsvRecorder result={{ ok: false, title: "Can't write the log", detail: 'D:\\Logs is read-only' }} />
+      <CsvRecorder disabled />
+    </Row>
+  ),
   listRow: () => (
     <Row col>
       <ListRow icon="wifi" title="Main rig" sub="192.168.1.20" chevron />
@@ -403,10 +414,10 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   dialog: () => <Dialog inline title="Remove this tile?" body="CPU temp leaves page 1. You can undo for 5 seconds." />,
   empty: () => (
     <EmptyState
-      icon="search_off"
-      title="No sensor matches “hotspt”"
-      text="Search by name or path."
-      action={{ label: 'Clear search', onClick: () => {} }}
+      icon="extension_off"
+      title="Discord is turned off"
+      text="Turn it on in Plugins to add its tiles."
+      action={{ label: 'Open Plugins', onClick: () => {} }}
     />
   ),
 }

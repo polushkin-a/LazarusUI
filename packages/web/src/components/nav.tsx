@@ -11,7 +11,7 @@ export interface SegOption {
   disabled?: boolean
 }
 
-const SegTrack = styled.div<{ $h: number }>`
+const SegTrack = styled.div<{ $h: number; $off?: boolean }>`
   height: ${(p) => p.$h}px;
   box-sizing: border-box;
   padding: 3px;
@@ -19,14 +19,16 @@ const SegTrack = styled.div<{ $h: number }>`
   background: var(--s2);
   display: inline-flex;
   gap: 2px;
+  opacity: ${(p) => (p.$off ? 0.4 : 1)};
+  pointer-events: ${(p) => (p.$off ? 'none' : 'auto')};
 `
-const SegItem = styled.button<{ $sel: boolean; $icon: boolean }>`
+const SegItem = styled.button<{ $sel: boolean; $icon: boolean; $r: number }>`
   height: 100%;
   box-sizing: border-box;
   padding: ${(p) => (p.$icon ? '0' : '0 14px')};
   width: ${(p) => (p.$icon ? '30px' : 'auto')};
   border: none;
-  border-radius: 17px;
+  border-radius: ${(p) => p.$r}px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,18 +54,27 @@ export function Segmented({
   value,
   onChange,
   size = 40,
+  disabled,
 }: {
   options: SegOption[]
   value: string
   onChange: (v: string) => void
   size?: number
+  disabled?: boolean
 }) {
   return (
-    <SegTrack $h={size}>
+    <SegTrack $h={size} $off={disabled}>
       {options.map((o) => {
         const sel = o.value === value
         return (
-          <SegItem key={o.value} $sel={sel} $icon={!o.label} disabled={o.disabled} onClick={() => onChange(o.value)}>
+          <SegItem
+            key={o.value}
+            $sel={sel}
+            $icon={!o.label}
+            $r={(size - 6) / 2}
+            disabled={o.disabled}
+            onClick={() => onChange(o.value)}
+          >
             {o.icon && <Icon name={o.icon} size={18} color="currentColor" />}
             {o.label}
           </SegItem>

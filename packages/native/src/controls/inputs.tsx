@@ -89,7 +89,8 @@ export function TextField({
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           onChangeText={onChange}
-          style={{ flex: 1, minWidth: 0, ...ui(500), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+          // a value with a unit reads in mono (canon "suffix unit")
+          style={{ flex: 1, minWidth: 0, ...(suffix ? mono(400) : ui(400)), fontSize: 14, color: t.on, ...NO_OUTLINE }}
         />
         {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
       </Pressable>
@@ -143,7 +144,7 @@ export function TextArea({
           borderRadius: 14,
           backgroundColor: t.s2,
           padding: 12,
-          ...ui(500),
+          ...ui(400),
           fontSize: 14,
           lineHeight: 21,
           color: t.on,
@@ -174,7 +175,7 @@ function InlineText({ t, crit, label, onPress }: { t: Theme; crit?: boolean; lab
         backgroundColor: pstate(s).hovered ? (crit ? t.critC : t.s3) : 'transparent',
       })}
     >
-      <Text style={{ ...ui(700), fontSize: 13, color: crit ? t.crit : t.on }}>{label}</Text>
+      <Text style={{ ...ui(700), fontSize: 13, color: crit ? t.crit : t.primary }}>{label}</Text>
     </Pressable>
   )
 }
@@ -260,7 +261,7 @@ export function SecretField({
         <View style={{ ...pill, ...ring(false) }}>
           <Text
             numberOfLines={1}
-            style={{ flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 1.1, color: t.on }}
+            style={{ flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 0.56, color: t.on }}
           >
             {masked}
           </Text>
@@ -289,22 +290,25 @@ export function SearchBar({
 }) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
+  const ref = useRef<TextInput>(null)
   return (
-    <View
-      style={{
+    <Pressable
+      onPress={() => ref.current?.focus()}
+      style={(s) => ({
         height: 42,
         borderRadius: 21,
-        backgroundColor: t.s2,
+        backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
-        paddingHorizontal: 10,
+        gap: 10,
+        paddingHorizontal: 12,
         alignSelf: 'stretch',
         ...ring(focus && t.primary),
-      }}
+      })}
     >
       <Icon name="search" size={20} color={t.onVar} />
       <TextInput
+        ref={ref}
         value={value}
         placeholder={placeholder}
         placeholderTextColor={t.onVar}
@@ -319,7 +323,7 @@ export function SearchBar({
           {(s) => <Icon name="cancel" size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
         </Pressable>
       ) : null}
-    </View>
+    </Pressable>
   )
 }
 
@@ -347,16 +351,18 @@ export function Stepper({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const clamp = (v: number) => Math.max(min, Math.min(max, v))
+  // canon: 84 wide with a unit, 64 without
+  const w = suffix ? 84 : 64
   const btn = (icon: string, off: boolean, d: number) => (
     <Squish
-      scale={0.86}
+      scale={0.88}
       disabled={off}
       onPress={() => onChange(clamp(value + d))}
-      style={({ hovered }) => ({
+      style={() => ({
         width: 36,
         height: 36,
         borderRadius: 18,
-        backgroundColor: hovered && !off ? t.s3 : t.s3,
+        backgroundColor: t.s3,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: off ? 0.35 : 1,
@@ -377,7 +383,7 @@ export function Stepper({
         gap: 4,
         paddingHorizontal: 2,
         alignSelf: 'flex-start',
-        opacity: disabled ? 0.4 : 1,
+        opacity: disabled ? 0.45 : 1,
         ...ring(editing && t.primary),
       }}
     >
@@ -393,7 +399,15 @@ export function Stepper({
             if (draft !== '' && !Number.isNaN(n)) onChange(clamp(n))
             setEditing(false)
           }}
-          style={{ width: 56, textAlign: 'center', ...mono(700), fontSize: 15, color: t.on, ...NO_OUTLINE }}
+          style={{
+            width: w,
+            textAlign: 'center',
+            ...mono(700),
+            fontSize: 17,
+            letterSpacing: -0.68,
+            color: t.on,
+            ...NO_OUTLINE,
+          }}
         />
       ) : (
         <Pressable
@@ -401,12 +415,12 @@ export function Stepper({
             setDraft(String(value))
             setEditing(true)
           }}
-          style={{ minWidth: 56, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}
+          style={{ minWidth: w, alignItems: 'center' }}
         >
-          <Text style={{ ...mono(700), fontSize: 15, color: t.on }}>{value}</Text>
-          {suffix ? (
-            <Text style={{ ...ui(600), fontSize: 11, color: t.onVar, marginLeft: 2 }}>{suffix.trim()}</Text>
-          ) : null}
+          <Text style={{ ...mono(700), fontSize: 17, letterSpacing: -0.68, color: t.on }}>
+            {value}
+            {suffix ? <Text style={{ fontSize: 12, color: t.onVar }}> {suffix.trim()}</Text> : null}
+          </Text>
         </Pressable>
       )}
       {btn('add', value >= max, step)}

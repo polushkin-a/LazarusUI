@@ -1,5 +1,6 @@
-// RN twin of web/components/tree — TreeSelect (canon: Ref - Components §16). Hardware sections → sensors with
-// tri-state checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a warning.
+// RN twin of web/components/tree — TreeSelect (canon: Ref - Components §16). Hardware sections → sensor groups →
+// sensors with tri-state checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a
+// warning. Rows with a `group` nest under an expandable group row.
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
@@ -10,7 +11,11 @@ export interface TreeRow {
   path: string
   name: string
   value?: string
+  /** Value tone: --crit when over its limit. */
+  crit?: boolean
   warn?: boolean
+  /** Sensor group (Temperature / Load / …) — rows with one nest under a group row. */
+  group?: string
 }
 export interface TreeSection {
   id: string
@@ -18,6 +23,7 @@ export interface TreeSection {
   icon: string
   total: number
   rows: TreeRow[]
+  disabled?: boolean
 }
 
 function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
@@ -35,11 +41,7 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
         borderColor: t.onVar,
       }}
     >
-      {mixed ? (
-        <Icon name="remove" size={16} color={t.onPrimary} />
-      ) : on ? (
-        <Icon name="check" size={16} color={t.onPrimary} />
-      ) : null}
+      {fill ? <Icon name={mixed ? 'remove' : 'check'} size={17} color={t.onPrimary} /> : null}
     </View>
   )
 }
@@ -50,107 +52,99 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
     Object.fromEntries(sections.map((s, i) => [s.id, i === 0])),
   )
   const [on, setOn] = useState<Record<string, boolean>>({})
-  const secOn = (s: TreeSection) => s.rows.filter((r) => on[r.path]).length
-  const toggleSec = (s: TreeSection) => {
-    const all = secOn(s) === s.rows.length
-    setOn((o) => ({ ...o, ...Object.fromEntries(s.rows.map((r) => [r.path, !all])) }))
+  const flip = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
+  const count = (rows: TreeRow[]) => rows.filter((r) => on[r.path]).length
+  const setAll = (rows: TreeRow[]) => {
+    const all = count(rows) === rows.length
+    setOn((o) => ({ ...o, ...Object.fromEntries(rows.map((r) => [r.path, !all])) }))
   }
-  const flip = (id: string) => setOpen((o) => ({ ...o, [id]: !o[id] }))
+  const rowStyle = (pl: number, off?: boolean) => (s: Parameters<typeof pstate>[0]) => ({
+    height: 40,
+    borderRadius: 12,
+    paddingLeft: pl,
+    paddingRight: 10,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 10,
+    opacity: off ? 0.45 : 1,
+    backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+  })
+  const chevron = (k: string) => (
+    <View style={{ width: 20, alignItems: 'center', transform: [{ rotate: open[k] ? '0deg' : '-90deg' }] }}>
+      <Icon name="expand_more" size={20} color={t.onVar} />
+    </View>
+  )
+  const triBox = (rows: TreeRow[]) => {
+    const n = count(rows)
+    return (
+      <Pressable onPress={() => setAll(rows)} hitSlop={6}>
+        <Box t={t} on={n === rows.length && n > 0} mixed={n > 0 && n < rows.length} />
+      </Pressable>
+    )
+  }
+  const title = (label: string) => (
+    <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, ...ui(700), fontSize: 14, color: t.on }}>
+      {label}
+    </Text>
+  )
+  const countText = (n: number, of: number) => (
+    <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>
+      {n}/{of}
+    </Text>
+  )
+  const leaf = (r: TreeRow, pl: number) => {
+    const ron = !!on[r.path]
+    return (
+      <Pressable key={r.path} onPress={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))} style={rowStyle(pl)}>
+        <View style={{ width: 20 }} />
+        <Box t={t} on={ron} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Text numberOfLines={1} style={{ ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 }}>
+              {r.name}
+            </Text>
+            {r.warn ? <Icon name="warning" size={15} color={t.warn} /> : null}
+          </View>
+          <Text numberOfLines={1} style={{ ...mono(400), fontSize: 10.5, color: t.onVar }}>
+            {r.warn ? 'May stall polling' : r.path}
+          </Text>
+        </View>
+        {r.value ? <Text style={{ ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on }}>{r.value}</Text> : null}
+      </Pressable>
+    )
+  }
   return (
     <View style={{ borderRadius: 22, backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' }}>
       {sections.map((s) => {
-        const n = secOn(s)
-        const full = n === s.rows.length
+        const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
+        const loose = s.rows.filter((r) => !r.group)
         return (
-          <View key={s.id}>
-            <Pressable
-              onPress={() => flip(s.id)}
-              style={(st) => ({
-                height: 40,
-                borderRadius: 12,
-                paddingHorizontal: 10,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                backgroundColor: pstate(st).hovered ? t.s3 : 'transparent',
-              })}
-            >
-              <View style={{ transform: [{ rotate: open[s.id] ? '0deg' : '-90deg' }] }}>
-                <Icon name="expand_more" size={20} color={t.onVar} />
-              </View>
-              <Pressable onPress={() => toggleSec(s)} hitSlop={6}>
-                <Box t={t} on={full} mixed={n > 0 && !full} />
-              </Pressable>
+          <View key={s.id} style={{ gap: 1 }}>
+            <Pressable disabled={s.disabled} onPress={() => flip(s.id)} style={rowStyle(10, s.disabled)}>
+              {chevron(s.id)}
+              {triBox(s.rows)}
               <Icon name={s.icon} size={19} color={t.onVar} />
-              <Text
-                numberOfLines={1}
-                style={{ flex: 1, minWidth: 0, ...ui(700), fontSize: 14, color: n === 0 ? t.onVar : t.on }}
-              >
-                {s.name}
-              </Text>
-              <Text style={{ ...mono(400), fontSize: 12, color: n > 0 ? t.primary : t.onVar }}>
-                {n}/{s.total}
-              </Text>
+              {title(s.name)}
+              {countText(count(s.rows), s.total)}
             </Pressable>
-            {open[s.id] ? (
-              <View style={{ paddingTop: 2, paddingBottom: 6 }}>
-                {s.rows.map((r) => {
-                  const ron = !!on[r.path]
+            {open[s.id]
+              ? groups.map((g) => {
+                  const rows = s.rows.filter((r) => r.group === g)
+                  const key = `${s.id}/${g}`
                   return (
-                    <Pressable
-                      key={r.path}
-                      onPress={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}
-                      style={(st) => ({
-                        height: 40,
-                        borderRadius: 12,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 10,
-                        paddingLeft: 36,
-                        paddingRight: 10,
-                        backgroundColor: pstate(st).hovered ? t.s3 : ron ? t.s2 : 'transparent',
-                      })}
-                    >
-                      <View style={{ width: 20 }} />
-                      <Box t={t} on={ron} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                          <Text
-                            numberOfLines={1}
-                            style={{ ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 }}
-                          >
-                            {r.name}
-                          </Text>
-                          {r.warn ? (
-                            <View
-                              style={{
-                                height: 20,
-                                paddingHorizontal: 7,
-                                borderRadius: 10,
-                                backgroundColor: t.warnC,
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 3,
-                                marginLeft: 6,
-                              }}
-                            >
-                              <Icon name="warning" size={14} color={t.warn} />
-                              <Text style={{ ...ui(700), fontSize: 11, color: t.warn }}>may stall polling</Text>
-                            </View>
-                          ) : null}
-                        </View>
-                        <Text numberOfLines={1} style={{ ...mono(400), fontSize: 10.5, color: t.onVar }}>
-                          {r.path}
-                        </Text>
-                      </View>
-                      {r.value ? (
-                        <Text style={{ ...mono(700), fontSize: 13, color: ron ? t.on : t.onVar }}>{r.value}</Text>
-                      ) : null}
-                    </Pressable>
+                    <View key={key} style={{ gap: 1 }}>
+                      <Pressable onPress={() => flip(key)} style={rowStyle(36)}>
+                        {chevron(key)}
+                        {triBox(rows)}
+                        {title(g)}
+                        {countText(count(rows), rows.length)}
+                      </Pressable>
+                      {open[key] ? rows.map((r) => leaf(r, 62)) : null}
+                    </View>
                   )
-                })}
-              </View>
-            ) : null}
+                })
+              : null}
+            {open[s.id] ? loose.map((r) => leaf(r, 36)) : null}
           </View>
         )
       })}

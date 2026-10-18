@@ -6,22 +6,27 @@ import { Icon } from '../Icon'
 const Row = styled.div<{ $dim?: boolean }>`
   min-height: 60px;
   box-sizing: border-box;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--s2);
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px 10px 12px;
+  padding: 0 14px 0 12px;
   cursor: ${(p) => (p.$dim ? 'default' : 'pointer')};
-  opacity: ${(p) => (p.$dim ? 0.5 : 1)};
-  transition: background-color 0.15s var(--fx);
+  opacity: ${(p) => (p.$dim ? 0.45 : 1)};
+  transition:
+    background-color 0.15s var(--fx),
+    transform 0.36s var(--sp-fast);
   &:hover {
     background: ${(p) => (p.$dim ? 'var(--s2)' : 'var(--s3)')};
   }
+  &:active {
+    transform: ${(p) => (p.$dim ? 'none' : 'scale(0.98)')};
+  }
 `
 const Chip = styled.span`
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border-radius: 12px;
   background: var(--s3);
@@ -43,7 +48,7 @@ const RowSub = styled.div`
 `
 const RowValue = styled.span`
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--on);
 `
@@ -77,7 +82,7 @@ export function ListRow({
       </Meta>
       {value && <RowValue>{value}</RowValue>}
       {right}
-      {chevron && <Icon name="chevron_right" size={22} color="var(--on-var)" />}
+      {chevron && <Icon name="chevron_right" size={20} color="var(--on-var)" />}
     </Row>
   )
 }
@@ -86,27 +91,27 @@ export function ListRow({
 const MenuCard = styled.div`
   display: inline-flex;
   flex-direction: column;
-  min-width: 200px;
+  min-width: 240px;
   box-sizing: border-box;
   border-radius: 18px;
   background: var(--s1);
   box-shadow: 0 0 0 1px var(--outline), 0 14px 36px rgba(0, 0, 0, 0.28);
   padding: 6px;
-  gap: 1px;
+  gap: 2px;
 `
 const MenuItem = styled.button<{ $danger?: boolean }>`
   height: 40px;
   border: none;
   background: transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 0 10px;
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: ${(p) => (p.$danger ? 600 : 500)};
   color: ${(p) => (p.$danger ? 'var(--crit)' : 'var(--on)')};
   &:hover {
     background: ${(p) => (p.$danger ? 'var(--crit-c)' : 'var(--s2)')};
@@ -123,7 +128,7 @@ const MenuKey = styled.span`
 `
 const Divider = styled.div`
   height: 1px;
-  margin: 4px 8px;
+  margin: 4px 6px;
   background: var(--outline);
 `
 export interface MenuEntry {
@@ -142,7 +147,7 @@ export function Menu({ items }: { items: MenuEntry[] }) {
           <Divider key={`d-${i}`} />
         ) : (
           <MenuItem key={it.label} $danger={it.danger} onClick={it.onClick}>
-            {it.icon && <Icon name={it.icon} size={18} color="currentColor" />}
+            {it.icon && <Icon name={it.icon} size={19} color="currentColor" />}
             <MenuLabel>{it.label}</MenuLabel>
             {it.shortcut && <MenuKey>{it.shortcut}</MenuKey>}
           </MenuItem>
@@ -156,7 +161,7 @@ export function Menu({ items }: { items: MenuEntry[] }) {
 const Scrim = styled.div<{ $inline?: boolean }>`
   ${(p) =>
     p.$inline
-      ? 'position: relative; border-radius: 28px;'
+      ? 'position: relative; border-radius: 24px;'
       : 'position: fixed; inset: 0; z-index: 100; border-radius: 0;'}
   background: var(--scrim);
   display: grid;
@@ -169,10 +174,11 @@ const DialogCard = styled.div`
   box-sizing: border-box;
   border-radius: 28px;
   background: var(--s1);
-  padding: 22px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+  padding: 22px 22px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 `
 const DlgChip = styled.span<{ $tone: 'crit' | 'primary' }>`
   width: 40px;
@@ -183,13 +189,13 @@ const DlgChip = styled.span<{ $tone: 'crit' | 'primary' }>`
   background: ${(p) => (p.$tone === 'crit' ? 'var(--crit-c)' : 'var(--pc)')};
 `
 const DlgTitle = styled.div`
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--on);
 `
 const DlgBody = styled.div`
-  font-size: 14px;
+  font-size: 13px;
   color: var(--on-var);
   line-height: 1.45;
 `
@@ -197,18 +203,19 @@ const DlgActions = styled.div`
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 6px;
 `
 const TextBtn = styled.button`
-  height: 44px;
-  padding: 0 16px;
+  height: 48px;
+  padding: 0 22px;
   border: none;
   background: transparent;
-  border-radius: 22px;
+  border-radius: 24px;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--primary);
   cursor: pointer;
   &:hover {
@@ -216,13 +223,14 @@ const TextBtn = styled.button`
   }
 `
 const ConfirmBtn = styled.button<{ $tone: 'crit' | 'primary' }>`
-  height: 44px;
+  height: 48px;
   padding: 0 22px;
   border: none;
-  border-radius: 22px;
+  border-radius: 24px;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   cursor: pointer;
   background: ${(p) => (p.$tone === 'crit' ? 'var(--crit)' : 'var(--primary)')};
   color: ${(p) => (p.$tone === 'crit' ? 'var(--on-status)' : 'var(--on-primary)')};
@@ -275,33 +283,34 @@ const EmptyCard = styled.div`
   box-sizing: border-box;
   border-radius: 22px;
   background: var(--s2);
-  padding: 28px 24px;
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   text-align: center;
 `
 const EmptyTitle = styled.div`
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--on);
 `
 const EmptyText = styled.div`
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--on-var);
 `
 const EmptyBtn = styled.button`
-  margin-top: 6px;
-  height: 40px;
-  padding: 0 18px;
+  height: 32px;
+  padding: 0 14px;
   border: none;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--pc);
   color: var(--on-pc);
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   cursor: pointer;
   &:hover {
     filter: brightness(1.08);
@@ -320,7 +329,7 @@ export function EmptyState({
 }) {
   return (
     <EmptyCard>
-      <Icon name={icon} size={40} color="var(--on-var)" />
+      <Icon name={icon} size={32} color="var(--on-var)" />
       <EmptyTitle>{title}</EmptyTitle>
       {text && <EmptyText>{text}</EmptyText>}
       {action && <EmptyBtn onClick={action.onClick}>{action.label}</EmptyBtn>}

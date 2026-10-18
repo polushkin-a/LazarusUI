@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, ui, useT } from './base'
+import { mono, type PState, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
@@ -57,25 +57,20 @@ export function FieldText({
   )
 }
 
-/** The 52×32 switch track: knob 16 off → 24 on, sliding on a spring. */
-export function Switch({
-  active,
-  onValueChange,
-  disabled,
-  t: tp,
-}: {
-  active: boolean
-  onValueChange?: (v: boolean) => void
-  disabled?: boolean
-  t?: Theme
-}) {
-  const t = useT(tp)
+// Knob per swell (rest / hover / pressed), canon §13: off 16 → 20 → 24, on 24 → 24 → 28; x is the visual left.
+const KNOB = { off: [16, 20, 24], on: [24, 24, 28] }
+const KNOB_X = { off: [8, 6, 4], on: [24, 24, 22] }
+
+/** The 52×32 switch track: knob 16 off → 24 on, sliding on a spring and swelling on hover / press. */
+function SwitchTrack({ t, active, swell = 0 }: { t: Theme; active: boolean; swell?: 0 | 1 | 2 }) {
   const v = useRef(new Animated.Value(active ? 1 : 0)).current
   useEffect(() => {
     Animated.spring(v, { toValue: active ? 1 : 0, useNativeDriver: false, speed: 24, bounciness: 9 }).start()
   }, [active, v])
-  const size = v.interpolate({ inputRange: [0, 1], outputRange: [16, 24] })
-  const track = (
+  const size = v.interpolate({ inputRange: [0, 1], outputRange: [KNOB.off[swell], KNOB.on[swell]] })
+  // the 2px border sits inside the box, so the padding-box x is the visual x − 2
+  const left = v.interpolate({ inputRange: [0, 1], outputRange: [KNOB_X.off[swell] - 2, KNOB_X.on[swell] - 2] })
+  return (
     <View
       style={{
         width: 52,
@@ -91,19 +86,36 @@ export function Switch({
       <Animated.View
         style={{
           position: 'absolute',
-          left: v.interpolate({ inputRange: [0, 1], outputRange: [6, 22] }),
+          left,
           width: size,
           height: size,
-          borderRadius: 12,
+          borderRadius: 14,
           backgroundColor: active ? t.onPrimary : t.onVar,
         }}
       />
     </View>
   )
-  if (!onValueChange) return track
+}
+
+const swellOf = (s: PState): 0 | 1 | 2 => (s.pressed ? 2 : s.hovered ? 1 : 0)
+
+/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onValueChange`. */
+export function Switch({
+  active,
+  onValueChange,
+  disabled,
+  t: tp,
+}: {
+  active: boolean
+  onValueChange?: (v: boolean) => void
+  disabled?: boolean
+  t?: Theme
+}) {
+  const t = useT(tp)
+  if (!onValueChange) return <SwitchTrack t={t} active={active} />
   return (
-    <Pressable disabled={disabled} onPress={() => onValueChange(!active)} style={{ opacity: disabled ? 0.4 : 1 }}>
-      {track}
+    <Pressable disabled={disabled} onPress={() => onValueChange(!active)} style={{ opacity: disabled ? 0.38 : 1 }}>
+      {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} />}
     </Pressable>
   )
 }
@@ -143,11 +155,15 @@ export function Toggle({
           : null),
       }}
     >
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ ...ui(card ? 700 : 600), fontSize: 14, color: t.on }}>{title}</Text>
-        {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
-      </View>
-      <Switch t={t} active={on} />
+      {(s) => (
+        <>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ ...ui(card ? 700 : 600), fontSize: 14, color: t.on }}>{title}</Text>
+            {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
+          </View>
+          <SwitchTrack t={t} active={on} swell={disabled ? 0 : swellOf(pstate(s))} />
+        </>
+      )}
     </Pressable>
   )
 }
@@ -169,11 +185,7 @@ export function Check({ on, mixed, required, t: tp }: { on: boolean; mixed?: boo
         borderColor: required ? t.crit : t.onVar,
       }}
     >
-      {mixed ? (
-        <View style={{ width: 10, height: 2, borderRadius: 1, backgroundColor: t.onPrimary }} />
-      ) : on ? (
-        <Icon name="check" size={16} color={t.onPrimary} />
-      ) : null}
+      {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={17} color={t.onPrimary} /> : null}
     </View>
   )
 }

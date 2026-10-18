@@ -1,11 +1,102 @@
 // RN twin of web/components/slider + fader — Slider (canon §14: two-tone 32 track, 5×48 handle, bubble while
-// dragging, ticks, scale, labelled and `compact` forms) and VolumeFader (canon §14 fader: 64 tall, ticks every
-// 12.5%, a detent at 100%, --warn above 150%, --crit at 0).
+// dragging, 3px tick dots, scale, labelled and `compact` forms) and VolumeFader (canon §14 fader: 64 tall, ticks
+// every 12.5%, a 3×24 detent at 100%, --warn above 150%, --crit at 0, an --on handle).
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, ui, useT, useTrack } from './base'
+
+/** Two halves of a track that each stop `gap` px short of the handle at `pct` (fill left, rest right). */
+function Halves({
+  pct,
+  gap,
+  h,
+  top,
+  rOut,
+  rIn,
+  fill,
+  rest,
+}: {
+  pct: number
+  gap: number
+  h: number | undefined
+  top: number | undefined
+  rOut: number
+  rIn: number
+  fill: string
+  rest: string
+}) {
+  const box = { position: 'absolute' as const, top, height: h, bottom: h == null ? 0 : undefined }
+  return (
+    <>
+      <View pointerEvents="none" style={{ ...box, left: 0, width: `${pct}%`, paddingRight: gap }}>
+        <View
+          style={{
+            flex: 1,
+            borderTopLeftRadius: rOut,
+            borderBottomLeftRadius: rOut,
+            borderTopRightRadius: rIn,
+            borderBottomRightRadius: rIn,
+            backgroundColor: fill,
+          }}
+        />
+      </View>
+      <View pointerEvents="none" style={{ ...box, right: 0, left: `${pct}%`, paddingLeft: gap }}>
+        <View
+          style={{
+            flex: 1,
+            borderTopLeftRadius: rIn,
+            borderBottomLeftRadius: rIn,
+            borderTopRightRadius: rOut,
+            borderBottomRightRadius: rOut,
+            backgroundColor: rest,
+          }}
+        />
+      </View>
+    </>
+  )
+}
+
+/** The value bubble above a dragged handle. */
+function Bubble({
+  t,
+  pct,
+  bottom,
+  h,
+  fs,
+  px,
+  text,
+}: {
+  t: Theme
+  pct: number
+  bottom: number
+  h: number
+  fs: number
+  px: number
+  text: string
+}) {
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: `${pct}%`, bottom, width: 0, alignItems: 'center', overflow: 'visible' }}
+    >
+      <View
+        style={{
+          height: h,
+          paddingHorizontal: px,
+          borderRadius: h / 2,
+          backgroundColor: t.on,
+          justifyContent: 'center',
+        }}
+      >
+        <Text numberOfLines={1} style={{ ...mono(700), fontSize: fs, color: t.bg }}>
+          {text}
+        </Text>
+      </View>
+    </View>
+  )
+}
 
 export function Slider({
   min,
@@ -22,6 +113,7 @@ export function Slider({
   tone,
   w,
   readout,
+  disabled,
   t: tp,
 }: {
   min: number
@@ -39,6 +131,7 @@ export function Slider({
   tone?: string
   w?: number
   readout?: boolean
+  disabled?: boolean
   t?: Theme
 }) {
   const t = useT(tp)
@@ -46,14 +139,27 @@ export function Slider({
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   const c = tone ?? t.primary
   const showReadout = readout ?? (!compact && !label)
-  const track = useTrack(min, max, step, onChange, setDrag)
+  const track = useTrack(min, max, step, disabled ? undefined : onChange, setDrag)
+  const off = { opacity: disabled ? 0.4 : 1 }
   const read = (
-    <Text style={{ ...mono(700), fontSize: 15, minWidth: 48, textAlign: 'right', color: t.on }}>{display}</Text>
+    <Text
+      numberOfLines={1}
+      style={{
+        ...mono(700),
+        fontSize: compact ? 13 : 15,
+        minWidth: compact ? 44 : 48,
+        textAlign: 'right',
+        color: t.on,
+      }}
+    >
+      {display}
+    </Text>
   )
   if (compact) {
     return (
       <View
         style={{
+          ...off,
           height: 40,
           borderRadius: 20,
           backgroundColor: t.s2,
@@ -66,54 +172,29 @@ export function Slider({
       >
         {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
         <View {...track} style={{ flex: 1, height: 32 }}>
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', left: 0, top: 12, height: 8, width: `${pct}%`, paddingRight: 5 }}
-          >
-            <View
-              style={{
-                flex: 1,
-                borderTopLeftRadius: 4,
-                borderBottomLeftRadius: 4,
-                borderRadius: 2,
-                backgroundColor: t.primary,
-              }}
-            />
-          </View>
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', right: 0, top: 12, height: 8, left: `${pct}%`, paddingLeft: 5 }}
-          >
-            <View
-              style={{
-                flex: 1,
-                borderRadius: 2,
-                borderTopRightRadius: 4,
-                borderBottomRightRadius: 4,
-                backgroundColor: t.pc,
-              }}
-            />
-          </View>
+          <Halves pct={pct} gap={5} h={8} top={12} rOut={4} rIn={2} fill={t.primary} rest={t.pc} />
+          {/* 3×24 at rest; thins and lengthens to 2×28 while dragging */}
           <View
             pointerEvents="none"
             style={{
               position: 'absolute',
               left: `${pct}%`,
-              top: 4,
-              width: 3,
-              height: 24,
+              top: drag ? 2 : 4,
+              width: drag ? 2 : 3,
+              height: drag ? 28 : 24,
               marginLeft: -1.5,
               borderRadius: 2,
               backgroundColor: t.primary,
             }}
           />
+          {drag ? <Bubble t={t} pct={pct} bottom={36} h={24} fs={12} px={8} text={display} /> : null}
         </View>
         {read}
       </View>
     )
   }
   return (
-    <View style={{ gap: 6, width: w ?? '100%' }}>
+    <View style={{ ...off, gap: 6, width: w ?? '100%' }}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>
@@ -123,36 +204,7 @@ export function Slider({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View {...track} style={{ flex: 1, height: 48, justifyContent: 'center' }}>
           {/* fill (--tone) and rest (--pc) each stop 7px short of the handle, asymmetric 16/6 radii */}
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', left: 0, width: `${pct}%`, height: 32, paddingRight: 7 }}
-          >
-            <View
-              style={{
-                flex: 1,
-                borderTopLeftRadius: 16,
-                borderBottomLeftRadius: 16,
-                borderTopRightRadius: 6,
-                borderBottomRightRadius: 6,
-                backgroundColor: c,
-              }}
-            />
-          </View>
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', right: 0, left: `${pct}%`, height: 32, paddingLeft: 7 }}
-          >
-            <View
-              style={{
-                flex: 1,
-                borderTopLeftRadius: 6,
-                borderBottomLeftRadius: 6,
-                borderTopRightRadius: 16,
-                borderBottomRightRadius: 16,
-                backgroundColor: t.pc,
-              }}
-            />
-          </View>
+          <Halves pct={pct} gap={7} h={32} top={8} rOut={16} rIn={6} fill={c} rest={t.pc} />
           <View
             pointerEvents="none"
             style={{
@@ -164,6 +216,7 @@ export function Slider({
               backgroundColor: t.primary,
             }}
           />
+          {/* 3px tick dots: --on-primary over the fill, --on-var past the handle */}
           {ticks?.map((k) => (
             <View
               key={k}
@@ -171,12 +224,12 @@ export function Slider({
               style={{
                 position: 'absolute',
                 left: `${k * 100}%`,
-                marginLeft: -2.5,
-                width: 5,
-                height: 5,
-                borderRadius: 2.5,
-                backgroundColor: t.onVar,
-                opacity: 0.5,
+                marginLeft: -1.5,
+                width: 3,
+                height: 3,
+                borderRadius: 1.5,
+                backgroundColor: k * 100 < pct ? t.onPrimary : t.onVar,
+                opacity: 0.6,
               }}
             />
           ))}
@@ -192,34 +245,7 @@ export function Slider({
               backgroundColor: c,
             }}
           />
-          {drag ? (
-            <View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: `${pct}%`,
-                bottom: 44,
-                width: 0,
-                alignItems: 'center',
-                overflow: 'visible',
-              }}
-            >
-              <View
-                style={{
-                  height: 30,
-                  paddingHorizontal: 10,
-                  borderRadius: 15,
-                  backgroundColor: t.on,
-                  justifyContent: 'center',
-                  minWidth: 40,
-                }}
-              >
-                <Text numberOfLines={1} style={{ ...mono(700), fontSize: 13, color: t.bg, textAlign: 'center' }}>
-                  {display}
-                </Text>
-              </View>
-            </View>
-          ) : null}
+          {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={display} /> : null}
         </View>
         {showReadout ? read : null}
       </View>
@@ -265,6 +291,7 @@ export function VolumeFader({
   const tone = value <= min ? t.crit : value > 150 ? t.warn : t.primary
   const detentPct = max > min ? ((100 - min) / (max - min)) * 100 : 50
   const track = useTrack(min, max, step, readOnly ? undefined : onChange, setDrag)
+  // ticks 2×12 at .5; the 100% detent 3×24 at .9 (hidden while the handle sits on it)
   const tick = (at: number, long?: boolean) => (
     <View
       key={`${at}-${long ? 'l' : 's'}`}
@@ -272,68 +299,39 @@ export function VolumeFader({
       style={{
         position: 'absolute',
         left: `${at}%`,
-        top: 32 - (long ? 10 : 6),
-        marginLeft: -1,
-        width: 2,
-        height: long ? 20 : 12,
+        top: 32 - (long ? 12 : 6),
+        marginLeft: long ? -1.5 : -1,
+        width: long ? 3 : 2,
+        height: long ? 24 : 12,
         borderRadius: 2,
         backgroundColor: at < pct ? t.onPrimary : t.onVar,
-        opacity: 0.5,
+        opacity: long ? 0.9 : 0.5,
       }}
     />
   )
   return (
-    <View style={{ gap: 6, opacity: readOnly ? 0.55 : 1, alignSelf: 'stretch' }}>
+    <View style={{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Text style={{ ...ui(700), fontSize: 15, color: t.on }}>
+        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>
           {name}
-          {readOnly ? <Text style={{ ...ui(500), fontSize: 12, color: t.onVar }}> · read-only</Text> : null}
+          {readOnly ? <Text style={{ ...ui(600), fontSize: 12, color: t.onVar }}> · read-only</Text> : null}
         </Text>
         <Text
           style={{
             ...mono(700),
-            fontSize: 22,
-            letterSpacing: -1.1,
+            fontSize: 24,
+            letterSpacing: -1.2,
             color: value <= min ? t.crit : value > 150 ? t.warn : t.on,
           }}
         >
           {value}
-          <Text style={{ fontSize: 11, letterSpacing: 0 }}>%</Text>
+          <Text style={{ fontSize: 13, letterSpacing: 0, color: t.onVar }}>%</Text>
         </Text>
       </View>
       <View {...track} style={{ height: 64 }}>
-        <View
-          pointerEvents="none"
-          style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, paddingRight: 8 }}
-        >
-          <View
-            style={{
-              flex: 1,
-              borderTopLeftRadius: 22,
-              borderBottomLeftRadius: 22,
-              borderTopRightRadius: 8,
-              borderBottomRightRadius: 8,
-              backgroundColor: tone,
-            }}
-          />
-        </View>
-        <View
-          pointerEvents="none"
-          style={{ position: 'absolute', right: 0, top: 0, bottom: 0, left: `${pct}%`, paddingLeft: 8 }}
-        >
-          <View
-            style={{
-              flex: 1,
-              borderTopLeftRadius: 8,
-              borderBottomLeftRadius: 8,
-              borderTopRightRadius: 22,
-              borderBottomRightRadius: 22,
-              backgroundColor: t.track,
-            }}
-          />
-        </View>
+        <Halves pct={pct} gap={8} h={undefined} top={0} rOut={22} rIn={8} fill={tone} rest={t.track} />
         {TICKS.map((k) => tick(k))}
-        {tick(detentPct, true)}
+        {value !== 100 ? tick(detentPct, true) : null}
         <View
           pointerEvents="none"
           style={{
@@ -344,18 +342,13 @@ export function VolumeFader({
             width: drag ? 4 : 6,
             marginLeft: drag ? -2 : -3,
             borderRadius: 3,
-            backgroundColor: '#fff',
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: 0.3,
-            shadowRadius: 1.5,
-            elevation: 2,
+            backgroundColor: t.on,
           }}
         />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {['0', defaultLabel, String(max)].map((s) => (
-          <Text key={s} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
+        {['0', defaultLabel, String(max)].map((s, i) => (
+          <Text key={s} style={{ ...mono(700), fontSize: 12, color: i === 1 ? t.on : t.onVar }}>
             {s}
           </Text>
         ))}

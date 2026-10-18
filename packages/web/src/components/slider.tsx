@@ -76,14 +76,15 @@ const Handle = styled.div<{ $pct: number; $drag: boolean; $c: string }>`
   background: ${(p) => p.$c};
   transition: width 0.12s var(--fx, ease);
 `
-const Tick = styled.div<{ $pct: number }>`
+// A 3px tick dot: --on-primary over the fill, --on-var past the handle (canon §14).
+const Tick = styled.div<{ $pct: number; $over: boolean }>`
   position: absolute;
-  left: calc(${(p) => p.$pct}% - 2.5px);
-  width: 5px;
-  height: 5px;
+  left: calc(${(p) => p.$pct}% - 1.5px);
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
-  background: var(--on-var);
-  opacity: 0.5;
+  background: ${(p) => (p.$over ? 'var(--on-primary)' : 'var(--on-var)')};
+  opacity: 0.6;
 `
 const Bubble = styled.div<{ $pct: number }>`
   position: absolute;
@@ -102,12 +103,13 @@ const Bubble = styled.div<{ $pct: number }>`
   align-items: center;
   white-space: nowrap;
 `
-const Readout = styled.span`
+const Readout = styled.span<{ $compact?: boolean }>`
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: ${(p) => (p.$compact ? 13 : 15)}px;
   font-weight: 700;
-  min-width: 48px;
+  min-width: ${(p) => (p.$compact ? 44 : 48)}px;
   text-align: right;
+  white-space: nowrap;
   color: var(--on);
 `
 const Scale = styled.div`
@@ -154,15 +156,33 @@ const CRest = styled.div<{ $pct: number }>`
   border-radius: 2px 4px 4px 2px;
   background: var(--pc);
 `
-const CHandle = styled.div<{ $pct: number }>`
+// 3×24 at rest; thins and lengthens to 2×28 while dragging (canon compact "dragging").
+const CHandle = styled.div<{ $pct: number; $drag: boolean }>`
   position: absolute;
   left: ${(p) => p.$pct}%;
-  top: 4px;
-  width: 3px;
-  height: 24px;
+  top: ${(p) => (p.$drag ? 2 : 4)}px;
+  width: ${(p) => (p.$drag ? 2 : 3)}px;
+  height: ${(p) => (p.$drag ? 28 : 24)}px;
   margin-left: -1.5px;
   border-radius: 2px;
   background: var(--primary);
+`
+const CBubble = styled.div<{ $pct: number }>`
+  position: absolute;
+  left: ${(p) => p.$pct}%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--on);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
 `
 
 export function Slider({
@@ -180,6 +200,7 @@ export function Slider({
   tone,
   w,
   readout,
+  disabled,
 }: {
   min: number
   max: number
@@ -195,6 +216,7 @@ export function Slider({
   tone?: string
   w?: number
   readout?: boolean
+  disabled?: boolean
 }) {
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   const [drag, setDrag] = useState(false)
@@ -214,21 +236,23 @@ export function Slider({
     onPointerMove: (e: React.PointerEvent) => drag && at(e),
     onPointerUp: () => setDrag(false),
   }
+  const off = disabled ? { opacity: 0.4, pointerEvents: 'none' as const } : undefined
   if (compact) {
     return (
-      <Pill $w={w}>
+      <Pill $w={w} style={off}>
         {icon && <Icon name={icon} size={19} color="var(--on-var)" />}
         <CTrack {...handlers}>
           <CFill $pct={pct} />
           <CRest $pct={pct} />
-          <CHandle $pct={pct} />
+          <CHandle $pct={pct} $drag={drag} />
+          {drag && <CBubble $pct={pct}>{display}</CBubble>}
         </CTrack>
-        <Readout>{display}</Readout>
+        <Readout $compact>{display}</Readout>
       </Pill>
     )
   }
   return (
-    <Wrap $w={w}>
+    <Wrap $w={w} style={off}>
       {label && (
         <Header>
           <HLabel>{label}</HLabel>
@@ -242,7 +266,7 @@ export function Slider({
           <Rest $pct={pct} />
           <EndDot />
           {ticks?.map((t) => (
-            <Tick key={t} $pct={t * 100} />
+            <Tick key={t} $pct={t * 100} $over={t * 100 < pct} />
           ))}
           <Handle $pct={pct} $drag={drag} $c={c} />
         </Track>

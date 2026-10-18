@@ -29,7 +29,7 @@ const Helper = styled.span<{ $err?: boolean }>`
 const inputCss = `
   height: 44px; box-sizing: border-box; border-radius: 14px; width: 100%;
   background: var(--s2); border: none; outline: none; padding: 0 14px;
-  color: var(--on); font-family: var(--font-ui); font-size: 14px; font-weight: 500;
+  color: var(--on); font-family: var(--font-ui); font-size: 14px; font-weight: 400;
 `
 // A pill wrapper so a text field can carry a leading icon and a trailing suffix unit around the input.
 const Pill = styled.div<{ $err?: boolean; $disabled?: boolean; $pl: number }>`
@@ -51,16 +51,16 @@ const Pill = styled.div<{ $err?: boolean; $disabled?: boolean; $pl: number }>`
     box-shadow: inset 0 0 0 2px ${(p) => (p.$err ? 'var(--crit)' : 'var(--primary)')};
   }
 `
-const BareInput = styled.input`
+const BareInput = styled.input<{ $mono?: boolean }>`
   flex: 1;
   min-width: 0;
   border: none;
   outline: none;
   background: transparent;
   color: var(--on);
-  font-family: var(--font-ui);
+  font-family: ${(p) => (p.$mono ? 'var(--font-mono)' : 'var(--font-ui)')};
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   &::placeholder {
     color: var(--on-var);
   }
@@ -116,6 +116,7 @@ export function TextField({
       <Pill $err={!!error} $disabled={disabled} $pl={icon ? 12 : 14}>
         {icon && <Icon name={icon} size={19} color="var(--on-var)" />}
         <BareInput
+          $mono={!!suffix}
           value={value}
           placeholder={placeholder}
           maxLength={maxLength}
@@ -206,7 +207,7 @@ const Masked = styled.span`
   min-width: 0;
   font-family: var(--font-mono);
   font-size: 14px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--on);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -238,7 +239,7 @@ const InlineText = styled.button<{ $crit?: boolean }>`
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 700;
-  color: ${(p) => (p.$crit ? 'var(--crit)' : 'var(--on)')};
+  color: ${(p) => (p.$crit ? 'var(--crit)' : 'var(--primary)')};
   cursor: pointer;
   &:hover {
     background: ${(p) => (p.$crit ? 'var(--crit-c)' : 'var(--s3)')};
@@ -325,10 +326,14 @@ const SearchWrap = styled.div`
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: 10px;
+  padding: 0 14px;
   border-radius: 21px;
   background: var(--s2);
+  transition: background-color 0.15s var(--fx);
+  &:hover {
+    background: var(--s3);
+  }
   &:focus-within {
     box-shadow: inset 0 0 0 2px var(--primary);
   }
