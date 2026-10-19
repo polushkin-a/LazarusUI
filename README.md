@@ -146,6 +146,7 @@ SizeChip ResizePad ResizeArrow DropGhost UndoBar` (+ `liftStyle` в native, `Gho
 | `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)` | ближайший разрешённый размер, противоположный край на месте |
 | `resizeStep(cur, edge, ±1, allowed, others, cols, rows)` | шаг стрелки: бокс или `null` (размер не разрешён / вне страницы / сосед) |
 | `resolveCollisions` / `resolveAndFit` | своп с единственным соседом или минимальный сдвиг задетых; не выталкивает на следующую страницу, пока на текущей есть место |
+| `previewMove(items, key, to, cols, rows)` | живой рефлоу: раскладка, которую оставит дроп, + `valid` (тайл остался на своей странице). Оба грида показывают её во время ховера (соседи плывут на spring) и коммитят её же |
 | `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout` | первое свободное место, ближайшее, «гравитация», перекладка под новую форму сетки |
 | `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage` | страницы |
 | `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | геометрия клеток под экран, поворот |

@@ -8,6 +8,7 @@ import {
   nearestFreeSlot,
   overlaps,
   pagesUsed,
+  previewMove,
   refitLayout,
   resolveAndFit,
   resolveCollisions,
@@ -26,6 +27,36 @@ const withinGrid = (ws: Box[], cols: number, rows: number) =>
       w.h <= rows &&
       Math.floor(w.y / rows) === Math.floor((w.y + w.h - 1) / rows),
   )
+
+describe('previewMove (live drag preview)', () => {
+  const items = [t('a', 0, 0, 2, 1), t('b', 2, 0, 2, 1), t('c', 0, 1, 1, 1)]
+
+  it('is exactly the layout the drop commits — a single collider swaps into the old slot', () => {
+    const r = previewMove(items, 'a', { x: 2, y: 0 }, 4, 4)
+    expect(r.valid).toBe(true)
+    expect(r.layout).toEqual(resolveAndFit({ ...items[0], x: 2, y: 0 }, { x: 0, y: 0 }, [items[1], items[2]], 4, 4))
+    expect(r.layout.find((w) => w.key === 'b')).toMatchObject({ x: 0, y: 0 })
+  })
+
+  it('leaves everyone else in place on an empty target', () => {
+    const r = previewMove(items, 'c', { x: 3, y: 3 }, 4, 4)
+    expect(r.valid).toBe(true)
+    expect(r.layout.find((w) => w.key === 'a')).toMatchObject({ x: 0, y: 0 })
+    expect(r.layout.find((w) => w.key === 'c')).toMatchObject({ x: 3, y: 3 })
+  })
+
+  it('a full page pushes the neighbours on, never the dragged tile', () => {
+    const full = [t('a', 0, 0, 2, 2), t('b', 2, 0, 2, 2), t('c', 0, 2, 2, 2), t('d', 2, 2, 2, 2)]
+    const r = previewMove(full, 'a', { x: 1, y: 1 }, 4, 4)
+    expect(r.valid).toBe(true)
+    expect(r.layout.find((w) => w.key === 'a')).toMatchObject({ x: 1, y: 1 })
+    expect(noOverlap(r.layout)).toBe(true)
+  })
+
+  it('an unknown key previews nothing', () => {
+    expect(previewMove(items, 'zz', { x: 0, y: 0 }, 4, 4)).toEqual({ layout: items, valid: false })
+  })
+})
 
 describe('refitLayout (grid resize)', () => {
   it('clamps a too-wide tile to the new column count (4x2 -> 3x2)', () => {

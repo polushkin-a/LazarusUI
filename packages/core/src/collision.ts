@@ -248,3 +248,24 @@ export function refitLayout<T extends Box>(widgets: T[], cols: number, rows: num
     return { ...wgt, w, h, x: 0, y: startPage * rows }
   })
 }
+
+/**
+ * The live drop preview while a tile is dragged: the whole layout as it would be if tile `key` dropped at `to`
+ * (absolute cells, same w×h) — exactly the `resolveAndFit` the drop commits, so neighbours can slide aside
+ * during the hover and the drop changes nothing more. `valid` is false when the dragged tile itself would be
+ * pushed off `to`'s page (no room there) — the red "No room" ghost.
+ */
+export function previewMove<T extends Box & { key: string }>(
+  items: T[],
+  key: string,
+  to: { x: number; y: number },
+  cols: number,
+  rows: number,
+): { layout: T[]; valid: boolean } {
+  const cur = items.find((w) => w.key === key)
+  if (!cur) return { layout: items, valid: false }
+  const others = items.filter((w) => w.key !== key)
+  const layout = resolveAndFit({ ...cur, x: to.x, y: to.y }, { x: cur.x, y: cur.y }, others, cols, rows)
+  const me = layout.find((w) => w.key === key) as T
+  return { layout, valid: Math.floor(me.y / rows) === Math.floor(to.y / rows) }
+}

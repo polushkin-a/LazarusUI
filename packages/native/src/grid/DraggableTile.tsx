@@ -51,6 +51,10 @@ export interface DraggableTileProps {
   /** Omit to hide the ✕ (a tile that can't be removed). */
   onRemove?: () => void
   onCommit: (geom: Box) => void
+  /** Mid-drag: the snapped drop box under the tile changed (absolute cells) — drives the live reflow. */
+  onHover?: (geom: Box) => void
+  /** Mid-drag: will the drop land (green ghost) or not (red "No room")? */
+  dropOk?: boolean
   onDrag: (active: boolean) => void
   onEdge: (dir: -1 | 0 | 1) => void
   renderContent: (w: number, h: number) => React.ReactNode
@@ -84,6 +88,8 @@ export function DraggableTile({
   onActivate,
   onRemove,
   onCommit,
+  onHover,
+  dropOk = true,
   onDrag,
   onEdge,
   renderContent,
@@ -115,6 +121,8 @@ export function DraggableTile({
     setDragging: onDrag,
     onEdge,
     commitMove,
+    step,
+    onHoverCell: onHover ? (x, y) => onHover(snapMove(cur, x, y, step, pageBase, cols, rows)) : undefined,
   })
 
   // Pressed: scale .95 + a 6% --on veil. Dragging: lift — scale 1.04, tilted 1°, deep shadow.
@@ -146,7 +154,7 @@ export function DraggableTile({
   return (
     <>
       <Animated.View pointerEvents="none" style={[ABS, { left: 0, top: 0 }, ghostStyle]}>
-        <DropGhost t={t} width={W} height={H} ok label={sizeLabel(p.w, p.h)} />
+        <DropGhost t={t} width={W} height={H} ok={dropOk} label={dropOk ? sizeLabel(p.w, p.h) : 'No room'} />
       </Animated.View>
       <Animated.View
         style={[

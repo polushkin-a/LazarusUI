@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
-import { useSharedValue, withTiming, runOnJS } from 'react-native-reanimated'
+import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
 import type { GridFeedback } from './types'
+
+// ≈ canon --sp-fast (360ms, a light overshoot) for tiles settling into new cells
+const SPRING = { damping: 18, stiffness: 260, mass: 1 }
 
 export interface TileGesturesConfig {
   box: { left: number; top: number; width: number; height: number }
@@ -19,6 +22,10 @@ export interface TileGesturesConfig {
   /** Commit a move from the tile's live on-screen position (grid-origin px), not a finger delta — so a
    * page flip mid-drag doesn't desync the drop from the ghost. */
   commitMove: (liveX: number, liveY: number) => void
+  /** Cell pitch (cell + gap) — the drag reports `onHoverCell` only when the snapped cell changes. */
+  step: number
+  /** The dragged tile crossed into another cell (live grid-origin px) — drives the live reflow. */
+  onHoverCell?: (liveX: number, liveY: number) => void
 }
 
 const EDGE_ZONE = 36
@@ -37,6 +44,8 @@ export function useTileGestures({
   setDragging,
   onEdge,
   commitMove,
+  step,
+  onHoverCell,
 }: TileGesturesConfig) {
   const px = useSharedValue(box.left)
   const py = useSharedValue(box.top)
@@ -44,11 +53,12 @@ export function useTileGestures({
   const sy = useSharedValue(0)
   const edgeDir = useSharedValue(0)
   const dragSV = useSharedValue(0)
+  const cell = useSharedValue('')
 
-  // Resync values when the underlying model updates
+  // Resync when the model (or the live-reflow preview) moves the tile: glide there on the canon spring.
   useEffect(() => {
-    px.value = withTiming(box.left, { duration: 120 })
-    py.value = withTiming(box.top, { duration: 120 })
+    px.value = withSpring(box.left, SPRING)
+    py.value = withSpring(box.top, SPRING)
   }, [box.left, box.top, px, py])
 
   const beginDrag = () => setDragging(true)
@@ -80,12 +90,18 @@ export function useTileGestures({
     })
     .onStart(() => {
       edgeDir.value = 0
+      cell.value = ''
       dragSV.value = withTiming(1, { duration: 150 })
       runOnJS(beginDrag)()
     })
     .onUpdate((e) => {
       px.value = sx.value + e.translationX
       py.value = sy.value + e.translationY
+      const c = `${Math.round(px.value / step)}:${Math.round(py.value / step)}`
+      if (onHoverCell && c !== cell.value) {
+        cell.value = c
+        runOnJS(onHoverCell)(px.value, py.value)
+      }
       const dir = landscape
         ? e.absoluteY < EDGE_ZONE
           ? -1

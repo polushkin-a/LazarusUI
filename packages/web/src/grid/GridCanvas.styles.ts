@@ -34,6 +34,8 @@ export const Placed = styled.div<{ $x: number; $y: number; $w: number; $h: numbe
 export const TileWrapper = styled(Placed)<{ $selected: boolean }>`
   cursor: grab;
   border-radius: 24px;
+  /* neighbours glide to their live-reflow (and post-drop / post-resize) cells on the canon spring */
+  transition: transform 0.36s var(--sp-fast, ease);
   z-index: ${(p) => (p.$selected ? 10 : 'auto')};
   &:hover {
     z-index: ${(p) => (p.$selected ? 10 : 9)};

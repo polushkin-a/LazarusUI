@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, GRID, RADII, type Theme } from '@lazarus-ui/core'
+import { type Box, GRID, previewMove, RADII, type Theme } from '@lazarus-ui/core'
 import { DraggableTile } from './DraggableTile'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
@@ -10,6 +10,8 @@ import type { GridFeedback, GridItem } from './types'
 
 export interface GridViewProps<T extends GridItem> {
   t: Theme
+  /** The layout. Keep the array identity stable until the layout really changes (state, not a per-render
+   * `.map`) — a new array ends the live-reflow preview. */
   items: T[]
   /** From `usePager` — the same object drives `EdgeCue` and `PageDots`. */
   pager: Pager<T>
@@ -75,6 +77,23 @@ export function GridView<T extends GridItem>({
   const span = (n: number) => n * cell + (n - 1) * gap
   const at = (b: Box) => ({ left: b.x * step, top: (b.y - pager.pageBase) * step, width: span(b.w), height: span(b.h) })
 
+  // Live reflow: while a tile hovers a cell, the others are placed where the drop would leave them (core
+  // `previewMove` — the same resolveAndFit the owner commits), and glide there. The preview outlives the drop
+  // until the layout actually changes (a server round-trip under `busy`), so nothing snaps back in between.
+  const [hover, setHover] = useState<{ key: string; to: Box } | null>(null)
+  const preview = useMemo(
+    () => (hover ? previewMove(items, hover.key, hover.to, cols, rows) : null),
+    [hover, items, cols, rows],
+  )
+  const shown = new Map((preview?.layout ?? items).map((w) => [w.key, w]))
+  useEffect(() => setHover(null), [items])
+  const committed = useRef(false)
+  const wasBusy = useRef(false)
+  useEffect(() => {
+    if (wasBusy.current && !busy) setHover(null)
+    wasBusy.current = !!busy
+  }, [busy])
+
   const emptyLongPress = Gesture.LongPress()
     .enabled(!editing && !!onLongPressEmpty)
     .minDuration(450)
@@ -98,6 +117,7 @@ export function GridView<T extends GridItem>({
         >
           {pager.pageItems.map((p, i) => {
             if (busy && p.key === busy.key) return null
+            const dragging = hover?.key === p.key
             return (
               <DraggableTile
                 key={p.key}
@@ -107,7 +127,7 @@ export function GridView<T extends GridItem>({
                 cols={cols}
                 rows={rows}
                 pageBase={pager.pageBase}
-                box={at(p)}
+                box={at(dragging ? p : (shown.get(p.key) ?? p))}
                 selected={selectedKey === p.key}
                 allowed={allowedSizes(p)}
                 others={items.filter((o) => o.key !== p.key)}
@@ -120,8 +140,18 @@ export function GridView<T extends GridItem>({
                 onSelect={() => onSelect?.(p.key)}
                 onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
                 onRemove={onRemove ? () => onRemove(p.key) : undefined}
-                onCommit={(b) => onCommit(p.key, b)}
-                onDrag={(active) => pager.setDraggingKey(active ? p.key : null)}
+                onCommit={(b) => {
+                  committed.current = true
+                  onCommit(p.key, b)
+                }}
+                onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
+                dropOk={dragging ? (preview?.valid ?? true) : true}
+                onDrag={(active) => {
+                  pager.setDraggingKey(active ? p.key : null)
+                  if (active) committed.current = false
+                  // a cancelled drag or a drop back where it started commits nothing — drop the preview now
+                  else if (!committed.current) setHover(null)
+                }}
                 onEdge={pager.onEdge}
                 renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
               />

@@ -7,6 +7,7 @@ import {
   type Edge,
   GRID_GAP,
   nextFlipPage,
+  previewMove,
   resizeStep,
   resolveAndFit,
   sizeLabel,
@@ -106,7 +107,10 @@ export function GridCanvas<T extends GridItem>({
   const [dropCell, setDropCell] = useState<{ x: number; y: number } | null>(null)
   // Will the live drop land? Green ghost + size, or red "No room".
   const [dropState, setDropState] = useState<{ valid: boolean; label: string } | null>(null)
-  const lastMoveCell = useRef({ x: -1, y: -1 })
+  // Live reflow: while a tile hovers a cell, the rest of the layout is drawn as the drop would leave it
+  // (core `previewMove` — the same resolveAndFit the drop commits), so neighbours slide aside during the hover.
+  const [preview, setPreview] = useState<T[] | null>(null)
+  const lastMoveCell = useRef('')
   // Hovered resize arrow → green ghost at the resulting size.
   const [resizePreview, setResizePreview] = useState<Box | null>(null)
 
@@ -127,7 +131,7 @@ export function GridCanvas<T extends GridItem>({
   live.current = { page, maxPage, items, onChange, onPageChange }
 
   const pageBase = page * rows
-  const pageItems = items.filter((w) => Math.floor(w.y / rows) === page && w.key !== dragKey)
+  const pageItems = (preview ?? items).filter((w) => Math.floor(w.y / rows) === page && w.key !== dragKey)
   const dragged = dragKey ? items.find((w) => w.key === dragKey) : undefined
   const screenScale = () => {
     const r = areaRef.current?.getBoundingClientRect()
@@ -177,18 +181,27 @@ export function GridCanvas<T extends GridItem>({
     armEdge(dir)
   }
 
-  // Would the drag land on this page? Resolved exactly like the drop (snap + minimal-shift fit).
-  const computeDropState = (d: NonNullable<typeof dragRef.current>) => {
+  // The drop as it stands: snap the live position, then core `previewMove` (the same resolveAndFit the drop
+  // commits). Drives both the ghost (green / red "No room") and the live reflow of the other tiles.
+  const dropFor = (d: NonNullable<typeof dragRef.current>) => {
     const { items: all, page: p } = live.current
     const cur = all.find((w) => w.key === d.key)
     if (!cur) return null
     const box = snapMove(cur, d.px, d.py, step, p * rows, cols, rows)
-    const others = all.filter((w) => w.key !== d.key)
-    const me = resolveAndFit({ ...cur, ...box }, { x: cur.x, y: cur.y }, others, cols, rows).find(
-      (w) => w.key === d.key,
-    )
-    const valid = !!me && Math.floor(me.y / rows) === p
-    return { valid, label: valid ? sizeLabel(cur.w, cur.h) : 'No room' }
+    return { cur, box, ...previewMove(all, d.key, box, cols, rows) }
+  }
+  // Re-preview when the hovered cell (or the page under it) changes — not on every pixel.
+  const refreshPreview = (force = false) => {
+    const d = dragRef.current
+    if (!d) return
+    const drop = dropFor(d)
+    if (!drop) return
+    const cell = `${live.current.page}:${drop.box.x}:${drop.box.y}`
+    if (!force && cell === lastMoveCell.current) return
+    lastMoveCell.current = cell
+    const moved = drop.box.x !== drop.cur.x || drop.box.y !== drop.cur.y
+    setPreview(moved ? drop.layout : null)
+    setDropState({ valid: drop.valid, label: drop.valid ? sizeLabel(drop.cur.w, drop.cur.h) : 'No room' })
   }
 
   // ── Pick up: hold or move 5px; a plain click selects; Ctrl/⌘-click activates ──
@@ -238,10 +251,10 @@ export function GridCanvas<T extends GridItem>({
     const px = w.x * step
     const py = (w.y - pageBase) * step
     dragRef.current = { key: w.key, px0: px, py0: py, px, py, cx, cy }
-    lastMoveCell.current = { x: -1, y: -1 }
+    lastMoveCell.current = ''
     setDragKey(w.key)
     onDragActiveChange?.(true, w.key)
-    setDropState(computeDropState(dragRef.current))
+    refreshPreview(true)
     window.addEventListener('mousemove', winMove)
     window.addEventListener('mouseup', winUp)
   }
@@ -258,15 +271,7 @@ export function GridCanvas<T extends GridItem>({
       const [lo, hi, at] = vertical ? [zone.top, zone.bottom, e.clientY] : [zone.left, zone.right, e.clientX]
       setEdge(at > hi ? 1 : at < lo ? -1 : 0)
     }
-    const cur = live.current.items.find((w) => w.key === d.key)
-    if (cur) {
-      const cx = clampN(Math.round(d.px / step), 0, cols - cur.w)
-      const cy = clampN(Math.round(d.py / step), 0, rows - cur.h)
-      if (lastMoveCell.current.x !== cx || lastMoveCell.current.y !== cy) {
-        lastMoveCell.current = { x: cx, y: cy }
-        setDropState(computeDropState(d))
-      }
-    }
+    refreshPreview()
     paint()
   }
 
@@ -279,23 +284,14 @@ export function GridCanvas<T extends GridItem>({
     dragRef.current = null
     edgeRef.current = 0
     setDropState(null)
+    setPreview(null)
     setDragKey(null)
     onDragActiveChange?.(false)
     if (!d) return
-    const { items: all, page: p, onChange: commit } = live.current
-    const cur = all.find((w) => w.key === d.key)
-    if (!cur) return
-    const box = snapMove(cur, d.px, d.py, step, p * rows, cols, rows)
-    if (box.x === cur.x && box.y === cur.y) return
-    commit(
-      resolveAndFit(
-        { ...cur, ...box },
-        { x: cur.x, y: cur.y },
-        all.filter((w) => w.key !== d.key),
-        cols,
-        rows,
-      ),
-    )
+    // Commit exactly what the hover previewed.
+    const drop = dropFor(d)
+    if (!drop || (drop.box.x === drop.cur.x && drop.box.y === drop.cur.y)) return
+    live.current.onChange(drop.layout)
   }
 
   handlers.current = { move: onMove, up: onUp }
@@ -313,6 +309,10 @@ export function GridCanvas<T extends GridItem>({
   useLayoutEffect(() => {
     if (dragRef.current) paint()
   })
+  // A flip mid-drag changes the page under a still cursor: preview the new page's drop.
+  useEffect(() => {
+    if (dragRef.current) refreshPreview(true)
+  }, [page])
 
   // ── Arrow resize: core `resizeStep` gives each edge's valid one-cell grow/shrink ──
   const resizeEdges = (w: T): ResizeEdge[] => {
