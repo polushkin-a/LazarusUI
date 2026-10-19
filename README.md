@@ -33,9 +33,11 @@ npm run demo:native   # Expo dev server: открыть на телефоне (E
 
 Страницы демо: **Overview · Theme** (23 палитры, токены в RN и как CSS-переменные) · **Tiles** (каждый тайл во всех
 размерах и состояниях) · **Tile states** (15 канонических состояний хрома, RN и DOM) · **Grid & DnD** (одна и та же
-4×8 доска на `GridView` и `GridCanvas`: перенос, коллизии, ресайз стрелками, страницы, Undo) · **Controls** (таблица:
-каждый контрол строкой — слева React DOM, справа React Native, одинаковые пропсы и начальное состояние из
-`apps/demo/src/parity`; любое различие — баг) · **Icons**.
+4×8 доска на `GridView` и `GridCanvas`: перенос, коллизии, ресайз стрелками, страницы — маленькие точки и большая
+`PageStrip`, Undo) · **Controls** (таблица: каждый контрол строкой — React DOM, React Native и сам дизайн: разметка
+страницы «Ref - Components», нарисованная теми же CSS-переменными темы; одинаковые пропсы и начальное состояние из
+`apps/demo/src/parity`; любое различие — баг. Снимок дизайна обновляется `node apps/demo/scripts/design-specimens.mjs
+"<путь>/Ref - Components.dc.html"`) · **Icons**.
 
 ### React Native
 
