@@ -21,6 +21,7 @@ export * from './components/recorder'
 export * from './components/surfaces'
 export * from './components/fields'
 export * from './components/pages'
+export * from './components/floatbar'
 
 // grid
 export * from './grid/types'

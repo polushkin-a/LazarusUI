@@ -3,6 +3,7 @@
 // (--s1, --primary, …) as themeCssVars, so it follows the demo's palette and scheme.
 import { useEffect } from 'react'
 import { COMPONENTS_HTML } from '../parity/designHtml'
+import { EXTRA_HTML } from '../parity/designExtra'
 
 /** Row key → canon section number + which sub-blocks of it (split at the section's uppercase sub-labels). */
 const MAP: Record<string, [string, number[]?]> = {
@@ -65,7 +66,12 @@ function clean(root: Element) {
   for (const el of bound) {
     let spec: Element | null = el
     while (spec && spec !== root && !isSpecimen(spec)) spec = spec.parentElement
-    ;(spec && spec !== root ? spec : el).remove()
+    if (spec && spec !== root) spec.remove()
+    else {
+      // Outside any specimen (e.g. the board wrapper's data-theme="{{ … }}" that the §03 repair drags in):
+      // drop just the bound attributes, keep the content.
+      for (const a of [...el.attributes]) if (a.value.includes('{{')) el.removeAttribute(a.name)
+    }
   }
 }
 
@@ -87,7 +93,15 @@ function build(): Record<string, string> {
     const r = doc.createRange()
     r.setStartAfter(cards.get(n) as Element)
     r.setEndBefore(cards.get(nums[i + 1]) as Element)
-    ;(cards.get(n) as Element).appendChild(r.extractContents())
+    const frag = r.extractContents()
+    // the range drags in shallow copies of the page structure (the board loop, the board card, the 2-col grid)
+    // around the orphans — unwrap them so only the specimens remain
+    for (const el of [...frag.querySelectorAll('*')].reverse()) {
+      const s = el.getAttribute('style') ?? ''
+      if (el.tagName === 'SC-FOR' || s.includes('border-radius:40px') || s.includes('grid-template-columns:minmax'))
+        el.replaceWith(...el.childNodes)
+    }
+    ;(cards.get(n) as Element).appendChild(frag)
   })
   const out: Record<string, string> = {}
   for (const [key, [num, subs]] of Object.entries(MAP)) {
@@ -137,12 +151,16 @@ export function DesignSpecimen({ k }: { k: string }) {
     document.head.appendChild(style)
   }, [])
   cache ??= build()
-  const html = cache[k]
+  const extra = EXTRA_HTML[k]
+  const html = cache[k] ?? extra?.html
   if (!html)
-    return (
-      <span style={{ font: '400 13px var(--font-ui)', color: 'var(--on-var)' }}>
-        Not on the Components reference page (Tile Settings primitive).
-      </span>
-    )
-  return <div style={{ overflowX: 'auto', fontSize: 14 }} dangerouslySetInnerHTML={{ __html: html }} />
+    return <span style={{ font: '400 13px var(--font-ui)', color: 'var(--crit)' }}>No design specimen mapped.</span>
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {extra && !cache[k] ? (
+        <span style={{ font: '400 11.5px var(--font-mono)', color: 'var(--on-var)' }}>from “{extra.src}”</span>
+      ) : null}
+      <div style={{ overflowX: 'auto', fontSize: 14 }} dangerouslySetInnerHTML={{ __html: html }} />
+    </div>
+  )
 }
