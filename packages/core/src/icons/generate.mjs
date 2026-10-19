@@ -134,6 +134,7 @@ const MDI = {
   // misc
   code: 'mdiCodeTags',
   smartphone: 'mdiCellphone',
+  contrast: 'mdiCircleHalfFull',
   grid_view: 'mdiViewGridOutline',
   search_off: 'mdiMagnifyClose',
   extension_off: 'mdiPuzzleRemove',

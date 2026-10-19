@@ -1,5 +1,5 @@
 import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD } from './grid'
-import { genTokens, PALETTE_ORDER, type PaletteV2, type TokensV2 } from './palettes'
+import { genTokens, PALETTE_ORDER, type PaletteV2, SEEDS, type TokensV2 } from './palettes'
 
 // Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
 // `Theme` from those tokens: it adds the things the generator doesn't carry (shadows), and — for now —
@@ -162,38 +162,40 @@ export const OLED_THEME: Theme = buildTheme(
   true,
 )
 
-/** Palette metadata for the picker: a label + a swatch colour (the dark accent) to preview the family. */
+/** Palette metadata for the picker (canon PC Settings): a sentence-case label + a two-tone swatch — the
+ * primary hue as the dot, the secondary hue as its ring, both at 74% lightness. */
 const LABELS: Record<Palette, string> = {
   palenight: 'Palenight',
   oceanic: 'Oceanic',
-  stormy: 'Stormy Morning',
-  eclipse: 'Blue Eclipse',
-  chili: 'Chili Spice',
-  ink: 'Ink Wash',
-  sienna: 'Burnt Sienna',
-  wisteria: 'Wisteria Bloom',
-  lavender: 'Lavender Fields',
-  peach: 'Fresh Peach',
-  tuscan: 'Tuscan Sunset',
+  stormy: 'Stormy morning',
+  eclipse: 'Blue eclipse',
+  chili: 'Chili spice',
+  ink: 'Ink wash',
+  sienna: 'Burnt sienna',
+  wisteria: 'Wisteria bloom',
+  lavender: 'Lavender fields',
+  peach: 'Fresh peach',
+  tuscan: 'Tuscan sunset',
   electropop: 'Electropop',
-  sharp: 'Sharp Edge',
-  cobalt: 'Cobalt Sky',
-  clear: 'Quite Clear',
-  yacht: 'Yacht Club',
-  frozen: 'Frozen Lake',
-  winter: 'Winter Chill',
-  meadow: 'Wildflower Meadow',
-  breeze: 'Summer Breeze',
-  harbor: 'Harbor Haze',
-  gothic: 'Gothic Noir',
+  sharp: 'Sharp edge',
+  cobalt: 'Cobalt sky',
+  clear: 'Quite clear',
+  yacht: 'Yacht club',
+  frozen: 'Frozen lake',
+  winter: 'Winter chill',
+  meadow: 'Wildflower meadow',
+  breeze: 'Summer breeze',
+  harbor: 'Harbor haze',
+  gothic: 'Gothic noir',
   crimson: 'Crimson',
 }
 
-export const PALETTE_LIST: { name: Palette; label: string; swatch: string }[] = PALETTE_ORDER.map((name) => ({
-  name,
-  label: LABELS[name],
-  swatch: genTokens(name, 'dark').primary,
-}))
+export const PALETTE_LIST: { name: Palette; label: string; swatch: string; swatch2: string }[] = PALETTE_ORDER.map(
+  (name) => {
+    const { h, c, h2, c2 } = SEEDS[name]
+    return { name, label: LABELS[name], swatch: `oklch(74% ${c} ${h})`, swatch2: `oklch(74% ${c2} ${h2})` }
+  },
+)
 
 export const DEFAULT_PALETTE: Palette = 'palenight'
 
