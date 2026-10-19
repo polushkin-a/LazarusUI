@@ -23,6 +23,7 @@ import {
   Menu,
   MultiSelect,
   Note,
+  PageStrip,
   PathField,
   Progress,
   RadioGroup,
@@ -149,6 +150,24 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   floatBar: function Fb() {
     const [v, setV] = useState('deck')
     return <FloatingTabBar value={v} onChange={setV} items={D.NAV} />
+  },
+  pageStrip: function Ps() {
+    const [n, setN] = useState(3)
+    const [p, setP] = useState(0)
+    return (
+      <Row>
+        <PageStrip
+          pages={n}
+          page={p}
+          onPage={setP}
+          onAdd={() => {
+            setN(n + 1)
+            setP(n)
+          }}
+        />
+        <PageStrip pages={3} page={0} hot={1} onPage={() => {}} />
+      </Row>
+    )
   },
   radio: function Ra() {
     const [a, setA] = useState('wifi')

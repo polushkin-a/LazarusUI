@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { type Theme, TileStateContext } from '@lazarus-ui/native'
-import { contentPages, GridCanvas, resolveAndFit, UNDO_MS, UndoBar } from '@lazarus-ui/web'
+import { contentPages, GridCanvas, PageStrip, resolveAndFit, UNDO_MS, UndoBar } from '@lazarus-ui/web'
 import { DASH, type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 
@@ -97,6 +97,8 @@ export function GridDom({ t }: { t: Theme }) {
           />
         ))}
       </div>
+      {/* the big page selector (canon PC - Home) under the small in-phone dots */}
+      <PageStrip pages={Math.max(pages, page + 1)} page={page} onPage={setPage} />
       {removed ? (
         <UndoBar
           label={`${removed.label} removed`}

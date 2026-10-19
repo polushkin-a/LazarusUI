@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { type Box, FONT, resolveAndFit, type Theme, UNDO_MS, UndoBar } from '@lazarus-ui/native'
+import { type Box, FONT, PageStrip, resolveAndFit, type Theme, UNDO_MS, UndoBar } from '@lazarus-ui/native'
 import { EdgeCue, GridView, PageDots, usePager } from '@lazarus-ui/native/grid'
 import { DASH, type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
@@ -105,6 +105,9 @@ export function GridNative({ t }: { t: Theme }) {
         />
       </View>
       <PageDots t={t} totalPages={pager.totalPages} page={pager.page} goToPage={pager.goToPage} />
+      {/* the big page selector (canon PC - Home) under the small in-phone dots */}
+      <PageStrip t={t} pages={pager.totalPages} page={pager.page} onPage={pager.goToPage} />
+
       {removed ? (
         <UndoBar
           t={t}

@@ -10,7 +10,7 @@ import {
   type Theme,
   ThemeProvider,
 } from '@lazarus-ui/native'
-import { DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
+import { DesignSpecimen, DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
 import { P, Pane, Panes, Section } from '../kit'
 import { ROWS } from '../parity/data'
 import { GridNative } from './GridNative'
@@ -211,7 +211,7 @@ function Cell({ t, children }: { t: Theme; children: React.ReactNode }) {
     <View
       style={{
         flexGrow: 1,
-        flexBasis: 360,
+        flexBasis: 320,
         minWidth: 0,
         backgroundColor: t.bg,
         borderRadius: 22,
@@ -230,7 +230,7 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
     <View
       style={{
         flexGrow: 1,
-        flexBasis: 360,
+        flexBasis: 320,
         flexDirection: 'row',
         alignItems: 'baseline',
         gap: 10,
@@ -245,11 +245,12 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
     <Section
       t={t}
       title="Controls"
-      intro={`Every control in both renderers, row by row — React DOM on the left, React Native on the right, same names, same props, same initial state (src/parity). They should look and behave identically; a difference is a bug. ${ROWS.length} rows.`}
+      intro={`Every control in both renderers, row by row — React DOM, React Native, and the design itself: the "Ref - Components" page's own markup (scripts/design-specimens.mjs), drawn with the same theme vars, so all three follow the palette and scheme. Same names, same props, same initial state (src/parity). A difference is a bug. ${ROWS.length} rows.`}
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
         {head('React DOM', '@lazarus-ui/web')}
         {head('React Native', '@lazarus-ui/native')}
+        {head('Design', 'Ref - Components')}
       </View>
       {ROWS.map((r) => {
         const Dom = DOM_SPECS[r.key]
@@ -276,6 +277,15 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
                 <ThemeProvider palette={palette} scheme={scheme}>
                   {Rn ? <Rn /> : <P t={t}>Missing</P>}
                 </ThemeProvider>
+              </Cell>
+              <Cell t={t}>
+                {DOM_AVAILABLE ? (
+                  <DomScope t={t}>
+                    <DesignSpecimen k={r.key} />
+                  </DomScope>
+                ) : (
+                  <P t={t}>{WEB_ONLY}</P>
+                )}
               </Cell>
             </View>
           </View>

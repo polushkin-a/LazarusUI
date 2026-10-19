@@ -111,7 +111,7 @@ function Metrics({ t }: { t: Theme }) {
           <GraphWidget
             t={t}
             box={box(4, 2)}
-            label="Frame time"
+            label="Frametime"
             value={7.1}
             unit="ms"
             digits={1}

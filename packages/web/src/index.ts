@@ -20,6 +20,7 @@ export * from './components/feedback'
 export * from './components/recorder'
 export * from './components/surfaces'
 export * from './components/fields'
+export * from './components/pages'
 
 // grid
 export * from './grid/types'

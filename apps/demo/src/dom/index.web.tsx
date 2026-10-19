@@ -7,6 +7,7 @@ import { ICON_PATHS, Icon, LazarusGlobalStyle, ThemeScope, themeCssVars } from '
 export { StatesDom } from './StatesDom.web'
 export { GridDom } from './GridDom.web'
 export { DOM_SPECS } from './parity.web'
+export { DesignSpecimen } from './design.web'
 
 export const DOM_AVAILABLE = true
 

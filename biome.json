@@ -10,6 +10,7 @@
       "!**/node_modules",
       "!packages/native/vite",
       "!packages/core/src/icons/paths.ts",
+      "!apps/demo/src/parity/designHtml.ts",
       "!**/package-lock.json"
     ]
   },

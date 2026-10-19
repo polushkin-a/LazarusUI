@@ -67,7 +67,7 @@ export const DASH: DemoItem[] = [
   { key: 'fps', x: 0, y: 0, w: 2, h: 2, kind: 'fps', label: 'FPS' },
   { key: 'cpu', x: 2, y: 0, w: 2, h: 1, kind: 'temp', label: 'CPU temp' },
   { key: 'gpu', x: 2, y: 1, w: 2, h: 1, kind: 'load', label: 'GPU load' },
-  { key: 'ft', x: 0, y: 2, w: 4, h: 2, kind: 'graph', label: 'Frame time' },
+  { key: 'ft', x: 0, y: 2, w: 4, h: 2, kind: 'graph', label: 'Frametime' },
   { key: 'mute', x: 0, y: 4, w: 1, h: 1, kind: 'mute', label: 'Mute' },
   { key: 'cs2', x: 1, y: 4, w: 1, h: 1, kind: 'launch', label: 'CS2' },
   { key: 'clock', x: 2, y: 4, w: 2, h: 1, kind: 'clock', label: 'Clock' },

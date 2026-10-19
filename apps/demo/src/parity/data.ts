@@ -12,6 +12,7 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   { key: 'scrollTabs', name: 'ScrollableTabs', cap: 'scrolls sideways · arrows · plugin-off icon' },
   { key: 'chip', name: 'Chip', cap: 'selected · count · icon · disabled' },
   { key: 'floatBar', name: 'FloatingTabBar', cap: 'selected expands with its label' },
+  { key: 'pageStrip', name: 'PageStrip', cap: 'big page selector (PC - Home) · current · drop target · add page' },
   { key: 'radio', name: 'RadioGroup', cap: 'list · cards' },
   { key: 'breadcrumbs', name: 'Breadcrumbs', cap: 'full · collapsed · at root' },
   { key: 'textField', name: 'TextField', cap: 'label + helper · icon + suffix · counter · error · disabled' },

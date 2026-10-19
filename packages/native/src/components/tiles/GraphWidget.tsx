@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import styled from 'styled-components/native'
 import { View } from 'react-native'
 import Svg, { Defs, LinearGradient as SvgGradient, Stop, Path, Line, Polyline } from 'react-native-svg'
@@ -130,7 +131,8 @@ export function GraphWidget({
           .map((q) => `L${q}`)
           .join(' ')} L${VW},${VH} L0,${VH} Z`
       : ''
-  const gradId = `g-${label}`
+  // A url()-safe id: the label can hold spaces ("Frame time"), which broke `url(#…)` and painted the area black.
+  const gradId = `lzg${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const display = value === null ? '—' : value.toFixed(digits)
   const ns = { vectorEffect: 'non-scaling-stroke' } as object
 
@@ -140,14 +142,17 @@ export function GraphWidget({
         <LabelText $bold $size={14} $color={t.on} numberOfLines={1} style={{ flexShrink: 1 }}>
           {label}
         </LabelText>
-        <ValueTextMono $size={compact ? 22 : 24} $color={t.on}>
-          {display}
+        {/* canon: value 24 mono; unit 12/600 mono --on-var, untracked, 4px off the value */}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+          <ValueTextMono $size={24} $color={t.on}>
+            {display}
+          </ValueTextMono>
           {unit ? (
-            <UnitText $size={12} $color={t.onVar}>
-              {` ${unit}`}
+            <UnitText $size={12} $color={t.onVar} style={{ fontFamily: MONO_BOLD, letterSpacing: 0, marginLeft: 4 }}>
+              {unit}
             </UnitText>
           ) : null}
-        </ValueTextMono>
+        </View>
       </HeaderRow>
 
       <ChartArea>
