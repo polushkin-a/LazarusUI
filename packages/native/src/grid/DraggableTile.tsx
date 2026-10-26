@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import Animated, { runOnJS, type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
   type Box,
@@ -50,6 +50,8 @@ export interface DraggableTileProps {
   dropOk?: boolean
   onDrag: (active: boolean) => void
   onEdge: (dir: -1 | 0 | 1) => void
+  /** The page strip's distance from rest (usePager) — a lifted tile cancels it to stay under the finger. */
+  drift?: SharedValue<number>
   renderContent: (w: number, h: number) => React.ReactNode
 }
 
@@ -86,6 +88,7 @@ export function DraggableTile({
   dropOk = true,
   onDrag,
   onEdge,
+  drift,
   renderContent,
 }: DraggableTileProps) {
   // A live drag-resize: the edge being dragged and the candidate box under the finger.
@@ -136,16 +139,20 @@ export function DraggableTile({
   })
 
   // Pressed: scale .95 + a 6% --on veil. Dragging: lift — scale 1.04, tilted 1°, deep shadow.
-  const aStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: px.value },
-      { translateY: py.value },
-      { scale: tapScale.value * (1 + 0.04 * dragSV.value) },
-      { rotate: `${dragSV.value}deg` },
-    ],
-    shadowOpacity: 0.35 * dragSV.value,
-    elevation: 12 * dragSV.value,
-  }))
+  const aStyle = useAnimatedStyle(() => {
+    // A lifted tile stays under the finger while the page strip slides through an edge flip.
+    const d = drift && dragSV.value > 0 ? drift.value : 0
+    return {
+      transform: [
+        { translateX: px.value - (landscape ? 0 : d) },
+        { translateY: py.value - (landscape ? d : 0) },
+        { scale: tapScale.value * (1 + 0.04 * dragSV.value) },
+        { rotate: `${dragSV.value}deg` },
+      ],
+      shadowOpacity: 0.35 * dragSV.value,
+      elevation: 12 * dragSV.value,
+    }
+  })
   const veilStyle = useAnimatedStyle(() => ({ opacity: tapOpacity.value }))
   const ghostStyle = useAnimatedStyle(() => {
     const cx = Math.max(0, Math.min(cols - p.w, Math.round(px.value / step)))

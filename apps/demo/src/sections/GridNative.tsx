@@ -19,7 +19,8 @@ export function GridNative({ t }: { t: Theme }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [removed, setRemoved] = useState<DemoItem | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
-  const pager = usePager({ items, rows: ROWS, gridW: span(COLS), gridH: span(ROWS), landscape: false, editing })
+  // The "phone" frame below is the visible window: pages swipe in from its edge.
+  const pager = usePager({ items, rows: ROWS, stride: span(COLS) + 2 * 16, landscape: false, editing })
 
   useEffect(() => {
     if (!removed) return

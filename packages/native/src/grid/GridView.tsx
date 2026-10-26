@@ -8,6 +8,8 @@ import { Guides } from './editMode'
 import type { Pager } from './usePager'
 import type { GridFeedback, GridItem } from './types'
 
+const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
+
 export interface GridViewProps<T extends GridItem> {
   t: Theme
   /** The layout. Keep the array identity stable until the layout really changes (state, not a per-render
@@ -76,7 +78,17 @@ export function GridView<T extends GridItem>({
   const { width: screenW, height: screenH } = useWindowDimensions()
   const step = cell + gap
   const span = (n: number) => n * cell + (n - 1) * gap
-  const at = (b: Box) => ({ left: b.x * step, top: (b.y - pager.pageBase) * step, width: span(b.w), height: span(b.h) })
+  const at = (b: Box, base = pager.pageBase) => ({
+    left: b.x * step,
+    top: (b.y - base) * step,
+    width: span(b.w),
+    height: span(b.h),
+  })
+  // A page's slot on the strip (grid-sized, shifted n strides).
+  const slot = (n: number) =>
+    pager.landscape
+      ? { top: n * pager.stride, bottom: -n * pager.stride }
+      : { left: n * pager.stride, right: -n * pager.stride }
 
   // Live reflow: while a tile hovers a cell, the others are placed where the drop would leave them (core
   // `previewMove` — the same resolveAndFit the owner commits), and glide there. The preview outlives the drop
@@ -112,73 +124,85 @@ export function GridView<T extends GridItem>({
         ) : null}
         {editing ? <Guides t={t} cell={cell} cols={cols} rows={rows} gap={gap} /> : null}
 
-        <Animated.View
-          pointerEvents="box-none"
-          style={[{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }, pager.slideStyle]}
-        >
-          {pager.pageItems.map((p, i) => {
-            if (busy && p.key === busy.key) return null
-            const dragging = hover?.key === p.key
-            return (
-              <DraggableTile
-                key={p.key}
-                p={p}
-                t={t}
-                step={step}
-                cols={cols}
-                rows={rows}
-                pageBase={pager.pageBase}
-                box={at(dragging ? p : (shown.get(p.key) ?? p))}
-                selected={selectedKey === p.key}
-                allowed={allowedSizes(p)}
-                others={items.filter((o) => o.key !== p.key)}
-                screenW={screenW}
-                screenH={screenH}
-                landscape={pager.landscape}
-                editing={editing}
-                index={i}
-                onFeedback={onFeedback}
-                onSelect={() => onSelect?.(p.key)}
-                onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
-                onRemove={onRemove ? () => onRemove(p.key) : undefined}
-                onCommit={(b) => {
-                  const ok = onCommit(p.key, b)
-                  committed.current = ok !== false
-                  return ok
-                }}
-                onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
-                dropOk={dragging ? (preview?.valid ?? true) : true}
-                onDrag={(active) => {
-                  pager.setDraggingKey(active ? p.key : null)
-                  if (active) committed.current = false
-                  // a cancelled drag or a drop back where it started commits nothing — drop the preview now
-                  else if (!committed.current) setHover(null)
-                }}
-                onEdge={pager.onEdge}
-                renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
-              />
-            )
-          })}
+        {/* The page strip: neighbours sit one stride away (static — a swipe only reveals them), the live page at
+            its own slot; the strip's transform scrolls between them. The container must clip (the app's). */}
+        <Animated.View pointerEvents="box-none" style={[FILL, pager.stripStyle]}>
+          {/* ponytail: neighbours re-render with every telemetry tick; mount them only mid-swipe if that shows */}
+          {pager.sidePages.map((side) => (
+            <View key={side.page} pointerEvents="none" style={[FILL, slot(side.page)]}>
+              {side.items.map((p) => (
+                <View key={p.key} style={{ position: 'absolute', ...at(p, side.page * rows) }}>
+                  {renderTile(p, { width: span(p.w), height: span(p.h) })}
+                </View>
+              ))}
+            </View>
+          ))}
+          <View pointerEvents="box-none" style={[FILL, slot(pager.page)]}>
+            {pager.pageItems.map((p, i) => {
+              if (busy && p.key === busy.key) return null
+              const dragging = hover?.key === p.key
+              return (
+                <DraggableTile
+                  key={p.key}
+                  p={p}
+                  t={t}
+                  step={step}
+                  cols={cols}
+                  rows={rows}
+                  pageBase={pager.pageBase}
+                  box={at(dragging ? p : (shown.get(p.key) ?? p))}
+                  selected={selectedKey === p.key}
+                  allowed={allowedSizes(p)}
+                  others={items.filter((o) => o.key !== p.key)}
+                  screenW={screenW}
+                  screenH={screenH}
+                  landscape={pager.landscape}
+                  editing={editing}
+                  index={i}
+                  onFeedback={onFeedback}
+                  onSelect={() => onSelect?.(p.key)}
+                  onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
+                  onRemove={onRemove ? () => onRemove(p.key) : undefined}
+                  onCommit={(b) => {
+                    const ok = onCommit(p.key, b)
+                    committed.current = ok !== false
+                    return ok
+                  }}
+                  onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
+                  dropOk={dragging ? (preview?.valid ?? true) : true}
+                  onDrag={(active) => {
+                    pager.setDraggingKey(active ? p.key : null)
+                    if (active) committed.current = false
+                    // a cancelled drag or a drop back where it started commits nothing — drop the preview now
+                    else if (!committed.current) setHover(null)
+                  }}
+                  onEdge={pager.onEdge}
+                  drift={pager.drift}
+                  renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
+                />
+              )
+            })}
 
-          {busy ? (
-            <>
-              <View
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  ...at(busy.box),
-                  borderRadius: RADII.widget,
-                  backgroundColor: t.s1,
-                  opacity: 0.55,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <ActivityIndicator color={t.primary} />
-              </View>
-              <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 100 }} />
-            </>
-          ) : null}
+            {busy ? (
+              <>
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    ...at(busy.box),
+                    borderRadius: RADII.widget,
+                    backgroundColor: t.s1,
+                    opacity: 0.55,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <ActivityIndicator color={t.primary} />
+                </View>
+                <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 100 }} />
+              </>
+            ) : null}
+          </View>
         </Animated.View>
       </View>
     </GestureDetector>

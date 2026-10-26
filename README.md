@@ -155,7 +155,7 @@ SizeChip ResizePad ResizeArrow DropGhost UndoBar` (+ `liftStyle` в native, `Gho
 ### `GridView` (React Native) — `@lazarus-ui/native/grid`
 
 ```tsx
-const pager = usePager({ items, rows, gridW, gridH, landscape, editing })
+const pager = usePager({ items, rows, landscape, editing })   // stride?: шаг ленты страниц (по умолчанию — экран)
 
 <EdgeCue t={t} pager={pager} />            {/* свечение у края во время удержания */}
 <GridView

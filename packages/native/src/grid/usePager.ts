@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { useWindowDimensions } from 'react-native'
 import {
   cancelAnimation,
   Easing,
   runOnJS,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withSequence,
   withTiming,
@@ -15,9 +17,9 @@ import type { GridItem } from './types'
 export interface PagerConfig<T extends GridItem> {
   items: T[]
   rows: number
-  /** Grid size in px — a page flip slides by one grid width (portrait) / height (landscape). */
-  gridW: number
-  gridH: number
+  /** Distance between pages on the swipe strip, px. Default: the screen width (landscape: height) — neighbours
+   * slide in from the screen edge like home screens. Pass the visible width when the grid isn't full-screen. */
+  stride?: number
   /** Landscape pages flip vertically. */
   landscape: boolean
   /** Swiping between pages is a view-mode gesture; in edit mode a drag held at the edge flips instead. */
@@ -29,7 +31,11 @@ export interface PagerConfig<T extends GridItem> {
  * the screen edge → fill → pulse → flip" cue. Headless — pass the result to `GridView`, `EdgeCue` and
  * `PageDots`, which can sit anywhere in your layout.
  */
-export function usePager<T extends GridItem>({ items, rows, gridW, gridH, landscape, editing }: PagerConfig<T>) {
+const SETTLE = { duration: 280, easing: Easing.out(Easing.cubic) }
+const RUBBER = 0.3 // drag past the first/last page moves the strip this fraction of the finger
+const FLICK = 500 // px/s — a fast flick turns the page however short it was
+
+export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, landscape, editing }: PagerConfig<T>) {
   const [page, setPage] = useState(0)
   // The tile being dragged stays on the page list while its finger carries it across pages.
   const [draggingKey, setDraggingKey] = useState<string | null>(null)
@@ -90,38 +96,76 @@ export function usePager<T extends GridItem>({ items, rows, gridW, gridH, landsc
     else edgeProgress.value = withTiming(0, { duration: 150 })
   }
 
-  // Slide-in for a page change (swipe or dot tap).
-  const slide = useSharedValue(0)
-  const goToPage = (next: number) => {
-    const clamped = Math.max(0, Math.min(totalPages - 1, next))
-    if (clamped === page) return
-    slide.value = (clamped > page ? 1 : -1) * (landscape ? gridH : gridW)
-    slide.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) })
-    setPage(clamped)
+  // Pages lie on a strip, one screen apart (like a phone's home screens); `offset` is the strip's scroll
+  // (-page * stride at rest). The swipe drives it under the finger; any other page change glides it there.
+  const { width: screenW, height: screenH } = useWindowDimensions()
+  const stride = strideOpt ?? (landscape ? screenH : screenW)
+  const offset = useSharedValue(0)
+  const swipeStart = useSharedValue(0)
+  const swiped = useRef(false) // the swipe already animated the strip to this page
+  const lastStride = useRef(stride)
+  useEffect(() => {
+    const to = -page * stride
+    const rotated = lastStride.current !== stride
+    lastStride.current = stride
+    if (swiped.current) swiped.current = false
+    else offset.value = rotated ? to : withTiming(to, SETTLE)
+  }, [page, stride, offset])
+
+  const goToPage = (next: number) => setPage(Math.max(0, Math.min(totalPages - 1, next)))
+  const settleOn = (next: number) => {
+    swiped.current = true
+    setPage(next)
   }
 
-  const slideStyle = useAnimatedStyle(() => ({
-    transform: [landscape ? { translateY: slide.value } : { translateX: slide.value }],
+  const drift = useDerivedValue(() => offset.value + page * stride, [page, stride])
+  const stripStyle = useAnimatedStyle(() => ({
+    transform: [landscape ? { translateY: offset.value } : { translateX: offset.value }],
   }))
   const edgeFillStyle = useAnimatedStyle(() => ({ opacity: edgeProgress.value }))
   const arrowStyle = useAnimatedStyle(() => ({ transform: [{ scale: arrowScale.value }] }))
 
-  // View mode: a swipe along the paging axis flips pages. Plain-JS callback (sets state) on the JS thread.
-  const swipeBase = Gesture.Pan().enabled(!editing).runOnJS(true)
-  const swipe = (landscape ? swipeBase.activeOffsetY([-20, 20]) : swipeBase.activeOffsetX([-20, 20])).onEnd((e) => {
-    const main = landscape ? e.translationY : e.translationX
-    const cross = landscape ? e.translationX : e.translationY
-    if (Math.abs(main) > 40 && Math.abs(main) > Math.abs(cross) * 1.3) goToPage(page + (main < 0 ? 1 : -1))
-  })
+  // The neighbours a swipe reveals — drawn static (GridView), the dragged tile stays on the live page.
+  const sidePages = [page - 1, page + 1]
+    .filter((n) => n >= 0 && n < totalPages)
+    .map((n) => ({ page: n, items: items.filter((w) => Math.floor(w.y / rows) === n && w.key !== draggingKey) }))
+
+  // View mode: the strip follows the finger along the paging axis (UI thread), rubber-banding past the ends, and
+  // settles on the nearest page on release — a flick or 30 % of a screen turns it.
+  const last = totalPages - 1
+  const swipeBase = Gesture.Pan()
+    .enabled(!editing)
+    .onStart(() => {
+      cancelAnimation(offset)
+      swipeStart.value = offset.value
+    })
+    .onUpdate((e) => {
+      const at = swipeStart.value + (landscape ? e.translationY : e.translationX)
+      const min = -last * stride
+      offset.value = at > 0 ? at * RUBBER : at < min ? min + (at - min) * RUBBER : at
+    })
+    .onEnd((e) => {
+      const d = landscape ? e.translationY : e.translationX
+      const v = landscape ? e.velocityY : e.velocityX
+      const from = Math.round(-swipeStart.value / stride)
+      const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
+      const to = Math.max(0, Math.min(last, from + dir))
+      offset.value = withTiming(-to * stride, SETTLE)
+      if (to !== from) runOnJS(settleOn)(to)
+    })
+  const swipe = landscape ? swipeBase.activeOffsetY([-12, 12]) : swipeBase.activeOffsetX([-12, 12])
 
   return {
     page,
     totalPages,
     pageBase,
     pageItems,
+    sidePages,
+    stride,
     goToPage,
     landscape,
-    slideStyle,
+    stripStyle,
+    drift,
     edgeSide,
     edgeFillStyle,
     arrowStyle,
