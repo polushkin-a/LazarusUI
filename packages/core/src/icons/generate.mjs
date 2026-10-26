@@ -168,7 +168,13 @@ const MDI = {
 // our name -> simple-icons export (brand logos)
 const BRAND = { discord: 'siDiscord', spotify: 'siSpotify', steam: 'siSteam' }
 
-const out = {}
+// Glyphs MDI lacks, derived by hand: stay_current_landscape = mdiCellphone rotated 90°.
+const CUSTOM = {
+  stay_current_landscape:
+    'M5,17L5,7L19,7L19,17M23,17L23,7C23,5.89 22.11,5 21,5L3,5A2,2 0 0,0 1,7L1,17A2,2 0 0,0 3,19L21,19C22.11,19 23,18.1 23,17Z',
+}
+
+const out = { ...CUSTOM }
 const missing = []
 for (const [name, ex] of Object.entries(MDI)) {
   const d = mdi[ex]
