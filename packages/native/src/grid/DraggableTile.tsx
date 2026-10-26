@@ -262,17 +262,23 @@ function EdgeHandle({
   onEnd: () => void
 }) {
   const k = useSharedValue(0)
+  // Travel is measured from the press point (absolute coords) rather than `translation*`, which RNGH's web
+  // backend reports as 0 when the pointer is already moving by the time the pan activates.
+  const sx = useSharedValue(0)
+  const sy = useSharedValue(0)
   const pan = Gesture.Pan()
     .enabled(live)
     .minDistance(2)
     .hitSlop(12)
-    .onBegin(() => {
+    .onBegin((e) => {
       k.value = 0
+      sx.value = e.absoluteX
+      sy.value = e.absoluteY
     })
     .onUpdate((e) => {
-      const d =
-        edge === 'e' ? e.translationX : edge === 'w' ? -e.translationX : edge === 's' ? e.translationY : -e.translationY
-      const n = Math.round(d / step)
+      const dx = e.absoluteX - sx.value
+      const dy = e.absoluteY - sy.value
+      const n = Math.round((edge === 'e' ? dx : edge === 'w' ? -dx : edge === 's' ? dy : -dy) / step)
       if (n !== k.value) {
         k.value = n
         runOnJS(onMove)(n)
