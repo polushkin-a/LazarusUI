@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Box } from './collision'
-import { nextFlipPage, pageOf, resizeStep, snapMove, snapResize } from './layout'
+import { nextFlipPage, pageOf, resizeBy, resizeStep, snapMove, snapResize } from './layout'
 
 const ALLOWED: [number, number][] = [
   [1, 1],
@@ -92,5 +92,29 @@ describe('resizeStep', () => {
     expect(resizeStep(wide, 'w', 1, [[3, 2]], [], COLS, ROWS)).toBeNull() // x -1
     expect(resizeStep(cur, 's', 1, ALLOWED, [{ x: 2, y: 9, w: 1, h: 1 }], COLS, ROWS)).toBeNull()
     expect(resizeStep({ ...cur, y: 15 }, 's', 1, ALLOWED, [], COLS, ROWS)).toBeNull() // past page bottom
+  })
+})
+
+describe('resizeBy', () => {
+  const cur: Box = { x: 1, y: 8, w: 1, h: 1 } // page 1, a 1×1
+  it('moves an edge k cells, clamped to the grid, the page and a 1-cell minimum', () => {
+    expect(resizeBy(cur, 'e', 2, ALLOWED, [], COLS, ROWS)?.box).toEqual({ x: 1, y: 8, w: 3, h: 1 })
+    expect(resizeBy(cur, 'w', 5, ALLOWED, [], COLS, ROWS)).toMatchObject({ k: 1, box: { x: 0, w: 2 } })
+    expect(resizeBy(cur, 'n', 3, ALLOWED, [], COLS, ROWS)).toBeNull() // row 8 is the page's top
+    expect(resizeBy(cur, 's', -2, ALLOWED, [], COLS, ROWS)).toBeNull() // already 1 tall
+    expect(resizeBy({ ...cur, h: 3 }, 's', -1.4, ALLOWED, [], COLS, ROWS)?.box.h).toBe(2) // rounds
+    expect(resizeBy({ ...cur, y: 10, h: 2 }, 'n', -1, ALLOWED, [], COLS, ROWS)?.box).toEqual({
+      x: 1,
+      y: 11,
+      w: 1,
+      h: 1,
+    })
+  })
+  it('reports an unsupported size and a neighbour in the way without dropping the candidate', () => {
+    expect(resizeBy(cur, 'e', 2, ALLOWED, [], COLS, ROWS)).toMatchObject({ allowed: false, free: true }) // 3×1
+    expect(resizeBy(cur, 'e', 1, ALLOWED, [{ x: 2, y: 8, w: 1, h: 1 }], COLS, ROWS)).toMatchObject({
+      allowed: true,
+      free: false,
+    })
   })
 })

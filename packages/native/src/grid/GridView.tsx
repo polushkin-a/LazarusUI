@@ -24,11 +24,12 @@ export interface GridViewProps<T extends GridItem> {
   editing: boolean
   selectedKey?: string | null
   onSelect?: (key: string | null) => void
-  /** The footprints a tile may take — resize arrows only offer these. */
+  /** The footprints a tile may take — a drag-resize only commits these. */
   allowedSizes: (item: T) => [number, number][]
-  /** A gesture landed: a move (same w/h) or a one-cell resize, in ABSOLUTE cells. Resolve it however your app
-   * does — locally with core `resolveAndFit`, or by sending it to a server (show `busy` meanwhile). */
-  onCommit: (key: string, box: Box) => void
+  /** A gesture landed: a move (same w/h) or a resize, in ABSOLUTE cells. Resolve it however your app does —
+   * locally with core `resolveAndFit`, or by sending it to a server (show `busy` meanwhile). Return false to
+   * refuse it (e.g. still busy): the tile then glides back into its cell. */
+  onCommit: (key: string, box: Box) => unknown
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
   /** View mode: the tile was tapped (`hold` false) or long-pressed (`hold` true). */
@@ -141,8 +142,9 @@ export function GridView<T extends GridItem>({
                 onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
                 onRemove={onRemove ? () => onRemove(p.key) : undefined}
                 onCommit={(b) => {
-                  committed.current = true
-                  onCommit(p.key, b)
+                  const ok = onCommit(p.key, b)
+                  committed.current = ok !== false
+                  return ok
                 }}
                 onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
                 dropOk={dragging ? (preview?.valid ?? true) : true}

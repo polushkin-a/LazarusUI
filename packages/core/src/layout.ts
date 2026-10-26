@@ -75,19 +75,62 @@ export function resizeStep(
   cols: number,
   rows: number,
 ): Box | null {
-  let { x, y, w, h } = cur
-  if (edge === 'e') w += dir
-  else if (edge === 'w') {
-    x -= dir
-    w += dir
-  } else if (edge === 's') h += dir
-  else {
-    y -= dir
-    h += dir
-  }
-  if (!allowed.some(([aw, ah]) => aw === w && ah === h)) return null
+  const r = resizeBy(cur, edge, dir, allowed, others, cols, rows)
+  return r && r.k === dir && r.allowed && r.free ? r.box : null
+}
+
+/** A dragged-edge resize candidate: the box, the cells actually moved, and whether it may be committed. */
+export interface ResizeCandidate {
+  box: Box
+  /** Cells the edge moved after clamping (out > 0, in < 0). */
+  k: number
+  /** The footprint is one the tile supports. */
+  allowed: boolean
+  /** No neighbour is in the way. */
+  free: boolean
+}
+
+/**
+ * A drag-resize (phone: drag an edge pad): move `edge` `k` whole cells out (k > 0) or in (k < 0), clamped so
+ * the tile stays inside the grid and its page and keeps ≥ 1 cell. Null when nothing moves. The caller shows
+ * the candidate as a ghost and commits it only when `allowed && free` — a resize never pushes neighbours.
+ */
+export function resizeBy(
+  cur: Box,
+  edge: ResizeEdge,
+  k: number,
+  allowed: [number, number][],
+  others: Box[],
+  cols: number,
+  rows: number,
+): ResizeCandidate | null {
   const base = pageOf(cur.y, rows) * rows
-  if (x < 0 || x + w > cols || y < base || y + h > base + rows) return null
-  const hit = others.some((o) => x < o.x + o.w && x + w > o.x && y < o.y + o.h && y + h > o.y)
-  return hit ? null : { x, y, w, h }
+  const horizontal = edge === 'e' || edge === 'w'
+  const room =
+    edge === 'e'
+      ? cols - cur.x - cur.w
+      : edge === 'w'
+        ? cur.x
+        : edge === 's'
+          ? base + rows - cur.y - cur.h
+          : cur.y - base
+  const n = clampCell(Math.round(k), 1 - (horizontal ? cur.w : cur.h), room)
+  if (!n) return null
+  let { x, y, w, h } = cur
+  if (edge === 'e') w += n
+  else if (edge === 'w') {
+    x -= n
+    w += n
+  } else if (edge === 's') h += n
+  else {
+    y -= n
+    h += n
+  }
+  const box = { x, y, w, h }
+  return {
+    box,
+    k: n,
+    allowed: allowed.some(([aw, ah]) => aw === w && ah === h),
+    free: !others.some((o) => x < o.x + o.w && x + w > o.x && y < o.y + o.h && y + h > o.y),
+  }
 }

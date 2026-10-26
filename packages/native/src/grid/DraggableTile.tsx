@@ -1,28 +1,20 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
-import { Pressable } from 'react-native'
-import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { GestureDetector } from 'react-native-gesture-handler'
+import { useEffect, useRef, useState } from 'react'
+import { View } from 'react-native'
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
-  arrowPos,
   type Box,
   EDGES,
   type Edge,
   padPos,
-  resizeStep,
+  type ResizeCandidate,
+  resizeBy,
   sizeLabel,
   snapMove,
   type Theme,
 } from '@lazarus-ui/core'
-import {
-  DropGhost,
-  EditOutline,
-  RemoveBadge,
-  ResizeArrow,
-  ResizePad,
-  SelectedRing,
-  SizeChip,
-} from '../components/TileChrome'
+import { DropGhost, RemoveBadge, ResizePad, SelectedRing, SizeChip } from '../components/TileChrome'
 import { Wiggle } from './editMode'
 import type { GridFeedback, GridItem } from './types'
 import { useTileGestures } from './useTileGestures'
@@ -38,7 +30,7 @@ export interface DraggableTileProps {
   box: { left: number; top: number; width: number; height: number }
   selected: boolean
   allowed: [number, number][]
-  /** Every other tile (absolute cells) — an arrow step may not overlap one. */
+  /** Every other tile (absolute cells) — a resize may not overlap one. */
   others: Box[]
   screenW: number
   screenH: number
@@ -50,7 +42,8 @@ export interface DraggableTileProps {
   onActivate?: (hold: boolean) => void
   /** Omit to hide the ✕ (a tile that can't be removed). */
   onRemove?: () => void
-  onCommit: (geom: Box) => void
+  /** Commit a move/resize. Return false when the owner refused it (e.g. busy) — the tile then settles back. */
+  onCommit: (geom: Box) => unknown
   /** Mid-drag: the snapped drop box under the tile changed (absolute cells) — drives the live reflow. */
   onHover?: (geom: Box) => void
   /** Mid-drag: will the drop land (green ghost) or not (red "No room")? */
@@ -64,9 +57,10 @@ export interface DraggableTileProps {
 const FILL = { flex: 1 } as const
 const ABS = { position: 'absolute' } as const
 
-// One tile in its canon "Tile states" chrome (the same picture the DOM grid draws). Edit mode: hairline outline + wiggle + ✕. Selected: 3px --primary ring, size chip and a pad on
-// every edge; tapping a live pad swaps it for its grow/shrink arrows, tapping an arrow steps one cell (core
-// `resizeStep`, shared with the PC). Long-press drags: the tile lifts and a ghost marks where it lands.
+// One tile in its canon chrome. Edit mode: wiggle + ✕ (no hairline — the canon Phone Edit Mode has none, and
+// the PC never draws one). Selected: 3px --primary ring, size chip and a pad on every edge; DRAG a pad to
+// resize (core `resizeBy`, whole cells, a green/red ghost previews it). Long-press drags: the tile lifts and a
+// ghost marks where it lands; a drop that doesn't commit glides the tile back into its cell.
 export function DraggableTile({
   p,
   t,
@@ -94,11 +88,20 @@ export function DraggableTile({
   onEdge,
   renderContent,
 }: DraggableTileProps) {
-  // The pad tapped open (showing its arrows); closes when the tile is deselected.
-  const [openEdge, setOpenEdge] = useState<Edge | null>(null)
+  // A live drag-resize: the edge being dragged and the candidate box under the finger.
+  // Mirrored in a ref: the pad's gesture-end callback must see the latest candidate, not its render's.
+  const [resize, setResizeState] = useState<{ edge: Edge; cand: ResizeCandidate | null } | null>(null)
+  const resizeRef = useRef(resize)
+  const setResize = (r: typeof resize) => {
+    resizeRef.current = r
+    setResizeState(r)
+  }
   useEffect(() => {
-    if (!selected) setOpenEdge(null)
+    if (!selected) setResize(null)
   }, [selected])
+  // Lifted (being moved): the tile drops its chrome, like the PC's dragged tile.
+  const [lifted, setLifted] = useState(false)
+  const committed = useRef(false)
 
   // Snap math lives in @lazarus-ui/core so a drop commits the exact same way as on the DOM grid — in
   // ABSOLUTE cells. Commit from the tile's LIVE grid-origin position (px/py, which survives a page flip
@@ -106,10 +109,10 @@ export function DraggableTile({
   const cur = { x: p.x, y: p.y, w: p.w, h: p.h }
   const commitMove = (liveX: number, liveY: number) => {
     const next = snapMove(cur, liveX, liveY, step, pageBase, cols, rows)
-    if (next.x !== p.x || next.y !== p.y) onCommit(next)
+    committed.current = (next.x !== p.x || next.y !== p.y) && onCommit(next) !== false
   }
 
-  const { px, py, dragSV, tapScale, tapOpacity, tileGesture } = useTileGestures({
+  const { px, py, dragSV, tapScale, tapOpacity, tileGesture, settle } = useTileGestures({
     box,
     landscape,
     screenW,
@@ -118,7 +121,14 @@ export function DraggableTile({
     onSelect,
     onActivate,
     onFeedback,
-    setDragging: onDrag,
+    // onEnd (commitMove) runs before onFinalize (this, false): a drop that committed nothing — same cell, or
+    // refused by the owner — would otherwise leave the tile wherever the finger let go, off the grid.
+    setDragging: (active) => {
+      if (active) committed.current = false
+      else if (!committed.current) settle()
+      setLifted(active)
+      onDrag(active)
+    },
     onEdge,
     commitMove,
     step,
@@ -145,17 +155,45 @@ export function DraggableTile({
 
   const W = box.width
   const H = box.height
-  const stepOf = (edge: Edge, dir: 1 | -1) => resizeStep(cur, edge, dir, allowed, others, cols, rows)
-  const commitStep = (b: Box) => {
-    setOpenEdge(null)
-    onCommit(b)
+  const gap = p.w * step - W // span(n) = n·step − gap
+  const span = (n: number) => n * step - gap
+  const canResize = (edge: Edge) =>
+    [1, -1].some((k) => {
+      const c = resizeBy(cur, edge, k, allowed, others, cols, rows)
+      return !!c && c.allowed && c.free
+    })
+  const endResize = () => {
+    const c = resizeRef.current?.cand
+    setResize(null)
+    if (c?.allowed && c.free) onCommit(c.box)
   }
+  const cand = resize?.cand
 
   return (
     <>
       <Animated.View pointerEvents="none" style={[ABS, { left: 0, top: 0 }, ghostStyle]}>
         <DropGhost t={t} width={W} height={H} ok={dropOk} label={dropOk ? sizeLabel(p.w, p.h) : 'No room'} />
       </Animated.View>
+      {cand ? (
+        <View
+          pointerEvents="none"
+          style={[ABS, { left: cand.box.x * step, top: (cand.box.y - pageBase) * step, zIndex: 30 }]}
+        >
+          <DropGhost
+            t={t}
+            width={span(cand.box.w)}
+            height={span(cand.box.h)}
+            ok={cand.allowed && cand.free}
+            label={
+              !cand.allowed
+                ? `${sizeLabel(cand.box.w, cand.box.h)} not supported`
+                : cand.free
+                  ? sizeLabel(cand.box.w, cand.box.h)
+                  : 'No room'
+            }
+          />
+        </View>
+      ) : null}
       <Animated.View
         style={[
           ABS,
@@ -165,7 +203,7 @@ export function DraggableTile({
         ]}
       >
         <GestureDetector gesture={tileGesture}>
-          <Wiggle index={index} enabled={editing} style={FILL}>
+          <Wiggle index={index} enabled={editing && !lifted} style={FILL}>
             {renderContent(p.w, p.h)}
             <Animated.View
               pointerEvents="none"
@@ -175,44 +213,79 @@ export function DraggableTile({
                 veilStyle,
               ]}
             />
-            {editing && !selected ? <EditOutline t={t} /> : null}
-            {selected ? <SelectedRing t={t} /> : null}
+            {selected && !lifted ? <SelectedRing t={t} /> : null}
           </Wiggle>
         </GestureDetector>
-        {editing && onRemove ? <RemoveBadge t={t} onPress={onRemove} /> : null}
-        {editing && selected ? <SizeChip t={t} label={sizeLabel(p.w, p.h)} /> : null}
+        {editing && onRemove && !lifted ? <RemoveBadge t={t} onPress={onRemove} /> : null}
+        {editing && selected && !lifted ? (
+          <SizeChip t={t} label={sizeLabel(cand?.box.w ?? p.w, cand?.box.h ?? p.h)} />
+        ) : null}
         {editing &&
           selected &&
-          EDGES.map((edge) => {
-            const grow = stepOf(edge, 1)
-            const shrink = stepOf(edge, -1)
-            if (openEdge === edge && (grow || shrink)) {
-              return [grow, shrink].map((b, i) =>
-                b ? (
-                  <Pressable
-                    key={`${edge}${i}`}
-                    hitSlop={10}
-                    onPress={() => commitStep(b)}
-                    style={[ABS, arrowPos(edge, i === 0, W, H), { zIndex: 6 }]}
-                  >
-                    <ResizeArrow t={t} edge={edge} grow={i === 0} />
-                  </Pressable>
-                ) : null,
-              )
-            }
-            return (
-              <Pressable
-                key={edge}
-                hitSlop={8}
-                disabled={!grow && !shrink}
-                onPress={() => setOpenEdge(edge)}
-                style={[ABS, padPos(edge, W, H), { zIndex: 5 }]}
-              >
-                <ResizePad t={t} edge={edge} live={!!(grow || shrink)} />
-              </Pressable>
-            )
-          })}
+          !lifted &&
+          EDGES.map((edge) => (
+            <EdgeHandle
+              key={edge}
+              t={t}
+              edge={edge}
+              W={W}
+              H={H}
+              step={step}
+              live={canResize(edge)}
+              onMove={(k) => setResize({ edge, cand: resizeBy(cur, edge, k, allowed, others, cols, rows) })}
+              onEnd={endResize}
+            />
+          ))}
       </Animated.View>
     </>
+  )
+}
+
+// A resize pad you drag: the finger's travel along the edge's axis, in whole cells (out > 0, in < 0).
+function EdgeHandle({
+  t,
+  edge,
+  W,
+  H,
+  step,
+  live,
+  onMove,
+  onEnd,
+}: {
+  t: Theme
+  edge: Edge
+  W: number
+  H: number
+  step: number
+  live: boolean
+  onMove: (k: number) => void
+  onEnd: () => void
+}) {
+  const k = useSharedValue(0)
+  const pan = Gesture.Pan()
+    .enabled(live)
+    .minDistance(2)
+    .hitSlop(12)
+    .onBegin(() => {
+      k.value = 0
+    })
+    .onUpdate((e) => {
+      const d =
+        edge === 'e' ? e.translationX : edge === 'w' ? -e.translationX : edge === 's' ? e.translationY : -e.translationY
+      const n = Math.round(d / step)
+      if (n !== k.value) {
+        k.value = n
+        runOnJS(onMove)(n)
+      }
+    })
+    .onFinalize(() => {
+      runOnJS(onEnd)()
+    })
+  return (
+    <GestureDetector gesture={pan}>
+      <View style={[ABS, padPos(edge, W, H), { zIndex: 5 }]}>
+        <ResizePad t={t} edge={edge} live={live} />
+      </View>
+    </GestureDetector>
   )
 }

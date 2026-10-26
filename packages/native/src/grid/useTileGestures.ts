@@ -31,7 +31,8 @@ export interface TileGesturesConfig {
 const EDGE_ZONE = 36
 
 // A tile's gestures: tap (select in edit mode / fire in view mode), long-press hold, and the edit-mode
-// long-press drag. Resize is not a gesture — it's the pads' arrow steps (DraggableTile).
+// long-press drag. Resize lives on the edge pads (DraggableTile). `settle` glides the tile back into its
+// cell — for a drop that committed nothing.
 export function useTileGestures({
   box,
   landscape,
@@ -55,11 +56,13 @@ export function useTileGestures({
   const dragSV = useSharedValue(0)
   const cell = useSharedValue('')
 
-  // Resync when the model (or the live-reflow preview) moves the tile: glide there on the canon spring.
-  useEffect(() => {
+  // Glide to the model's cell on the canon spring — whenever the model (or the live-reflow preview) moves
+  // the tile, and on demand (`settle`) after a drop that didn't commit.
+  const settle = () => {
     px.value = withSpring(box.left, SPRING)
     py.value = withSpring(box.top, SPRING)
-  }, [box.left, box.top, px, py])
+  }
+  useEffect(settle, [box.left, box.top])
 
   const beginDrag = () => setDragging(true)
 
@@ -159,5 +162,5 @@ export function useTileGestures({
 
   const tileGesture = Gesture.Exclusive(move, hold, tap)
 
-  return { px, py, dragSV, tapScale, tapOpacity, tileGesture }
+  return { px, py, dragSV, tapScale, tapOpacity, tileGesture, settle }
 }

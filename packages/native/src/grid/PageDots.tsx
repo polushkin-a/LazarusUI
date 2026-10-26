@@ -39,7 +39,12 @@ export function PageDots({ t, totalPages, page, goToPage, landscape = false }: P
         const long = active ? 20 : 6
         return (
           <Pressable key={i} onPress={() => goToPage(i)} hitSlop={8}>
-            <Dot width={landscape ? 6 : long} height={landscape ? long : 6} bgColor={active ? t.on : t.onVar} dim={!active} />
+            <Dot
+              width={landscape ? 6 : long}
+              height={landscape ? long : 6}
+              bgColor={active ? t.on : t.onVar}
+              dim={!active}
+            />
           </Pressable>
         )
       })}
