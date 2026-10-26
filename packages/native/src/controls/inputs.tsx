@@ -1,7 +1,7 @@
 // RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
 // (canon: Ref - Components §04–§08). h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
-import { Pressable, Text, TextInput, type TextStyle, View } from 'react-native'
+import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, pstate, Squish, ui, useT } from './base'
@@ -57,7 +57,7 @@ export function TextField({
   t?: Theme
 }) {
   const t = useT(tp)
-  const ref = useRef<TextInput>(null)
+  const ref = useRef<TextInputInstance>(null)
   const [focus, setFocus] = useState(false)
   return (
     <View style={{ gap: 7, alignSelf: 'stretch' }}>
@@ -290,7 +290,7 @@ export function SearchBar({
 }) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
-  const ref = useRef<TextInput>(null)
+  const ref = useRef<TextInputInstance>(null)
   return (
     <Pressable
       onPress={() => ref.current?.focus()}

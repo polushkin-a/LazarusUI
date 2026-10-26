@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, Modal, ScrollView, useWindowDimensions } from 'react-native'
+import { View, Text, Pressable, Modal, ScrollView, useWindowDimensions, type ViewInstance } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import type { Theme } from '../../theme'
 import { Avatar, isDarkBg, MAX_VOL, surfaceTokens, volColorFor, withAlpha, type VoiceUser } from './voiceGridParts'
@@ -41,7 +41,7 @@ export function VoiceGridPopup({
   const { width: winW, height: winH } = useWindowDimensions()
   const landscape = winW > winH // short viewport — the sheet must cap its height and scroll, not overflow
   const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const faderRef = useRef<View>(null)
+  const faderRef = useRef<ViewInstance>(null)
   const faderX = useRef(0) // fader's absolute screen x + width, so we can map a touch's pageX to a value
   const faderW = useRef(0)
   const dark = isDarkBg(t.bg)

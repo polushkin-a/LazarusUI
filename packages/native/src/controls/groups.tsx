@@ -1,7 +1,7 @@
 // RN twin of web/components/groups — ConnectedGroup, ScrollableTabs, Breadcrumbs, FloatingTabBar
 // (canon: Ref - Components §02 connected group, §03 scrollable / floating tabs, §15 breadcrumbs).
 import { useRef, useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { pstate, Squish, ui, useT } from './base'
@@ -113,7 +113,7 @@ export function ScrollableTabs({
   t?: Theme
 }) {
   const t = useT(tp)
-  const ref = useRef<ScrollView>(null)
+  const ref = useRef<ScrollViewInstance>(null)
   const x = useRef(0)
   const dims = useRef({ view: 0, content: 0 })
   const [ends, setEnds] = useState({ l: false, r: false })

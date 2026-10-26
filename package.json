@@ -18,11 +18,11 @@
     "icons": "node packages/core/src/icons/generate.mjs"
   },
   "comments": {
-    "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 57 requires (19.2.3). Two copies break hooks."
+    "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks."
   },
   "dependencies": {
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.6",

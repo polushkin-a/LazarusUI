@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { View } from 'react-native'
+import { View, type ViewInstance } from 'react-native'
 import type { Theme } from '../../theme'
 import { MAX_VOL, volColorFor } from './voiceGridParts'
 
@@ -40,7 +40,7 @@ export function Fader({
   detentInset?: number
   radius?: number
 }) {
-  const ref = useRef<View>(null)
+  const ref = useRef<ViewInstance>(null)
   const geom = useRef({ pos: 0, size: 0 }) // absolute origin + length along the axis
   const [drag, setDrag] = useState<number | null>(null)
   const horizontal = orientation === 'h'
