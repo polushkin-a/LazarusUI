@@ -53,14 +53,41 @@ const MixerControls = memo(function MixerControls({
   const faderRef = useRef<ViewInstance>(null)
   const faderX = useRef(0)
   const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const frame = useRef<number | null>(null)
+  const latest = useRef<number | null>(null)
   useEffect(() => setDrag(null), [user.id]) // a fresh member starts from its own volume
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+      if (sendTimer.current) clearTimeout(sendTimer.current)
+    },
+    [],
+  )
   const vol = drag ?? user.volume ?? 100
   const fg = volColorFor(t, vol)
   const st = volState(t, vol)
-  const set = (v: number) => {
-    setDrag(v)
+  const send = (v: number) => {
     if (sendTimer.current) clearTimeout(sendTimer.current)
-    sendTimer.current = setTimeout(() => onUserVolume?.(user.id, v), 300)
+    sendTimer.current = null
+    onUserVolume?.(user.id, v)
+  }
+  // A drag: touch events can outpace the screen, so they're coalesced to one render per frame with the newest
+  // value, and the PC hears it 300 ms after the finger rests (or at once on release, below).
+  const set = (v: number) => {
+    latest.current = v
+    if (frame.current === null)
+      frame.current = requestAnimationFrame(() => {
+        frame.current = null
+        if (latest.current !== null) setDrag(latest.current)
+      })
+    if (sendTimer.current) clearTimeout(sendTimer.current)
+    sendTimer.current = setTimeout(() => send(v), 300)
+  }
+  // A tap (reset, presets) or a release: render and send now.
+  const commit = (v: number) => {
+    latest.current = v
+    setDrag(v)
+    send(v)
   }
   const measure = () =>
     faderRef.current?.measureInWindow((x, _y, w) => {
@@ -102,7 +129,7 @@ const MixerControls = memo(function MixerControls({
           <Text style={{ fontSize: 13, fontWeight: '600', color: st.fg, marginTop: 6 }}>{st.text}</Text>
         </View>
         <Pressable
-          onPress={() => set(100)}
+          onPress={() => commit(100)}
           accessibilityLabel="Reset to 100%"
           style={{
             width: 52,
@@ -130,6 +157,9 @@ const MixerControls = memo(function MixerControls({
           if (faderW > 0) set(toVolume(e.nativeEvent.pageX - faderX.current, faderW))
         }}
         onResponderMove={(e) => faderW > 0 && set(toVolume(e.nativeEvent.pageX - faderX.current, faderW))}
+        onResponderRelease={() => {
+          if (sendTimer.current && latest.current !== null) commit(latest.current)
+        }}
       >
         {/* fill and rest stop 8 short of the handle on each side (canon split track) */}
         <View
@@ -209,7 +239,7 @@ const MixerControls = memo(function MixerControls({
           return (
             <Pressable
               key={v}
-              onPress={() => set(v)}
+              onPress={() => commit(v)}
               style={{
                 flex: on ? 1.35 : 1,
                 height: 50,
