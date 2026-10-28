@@ -112,7 +112,10 @@ export function BarWidget({
     const long = uRaw.includes('/') || uRaw.trim().length > 3
     const uu = long ? '' : uRaw
     const lw = label.length * 9.8 + 8
-    const vch = String(display).length * 0.56 + uu.length * 0.55 * 0.62 + 0.1
+    // Size for the widest value the bar can show (its max), not the current one — else the layout flips
+    // between inline and stacked (and the value font jumps) as the reading gains or loses a digit.
+    const digits = Math.max(String(display).length, String(whole(max)).length)
+    const vch = digits * 0.56 + uu.length * 0.55 * 0.62 + 0.1
     const inl = Math.floor((W0 - 36 - lw - 8) / vch)
     const stack = inl < 30
     const tvfs = stack ? Math.max(22, Math.min(40, Math.floor((W0 - 36) / vch))) : Math.min(40, inl)
