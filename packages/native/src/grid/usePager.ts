@@ -121,7 +121,8 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     setPage(next)
   }
 
-  const drift = useDerivedValue(() => offset.value + page * stride, [page, stride])
+  // No deps array: on native reanimated tracks the worklet's closure (page, stride) itself and warns on one.
+  const drift = useDerivedValue(() => offset.value + page * stride)
   const stripStyle = useAnimatedStyle(() => ({
     transform: [landscape ? { translateY: offset.value } : { translateX: offset.value }],
   }))
