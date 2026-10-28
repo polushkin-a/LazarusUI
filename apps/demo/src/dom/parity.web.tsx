@@ -313,6 +313,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
           scale={['100', '1000', '2000']}
         />
         <Slider compact icon="grid_view" min={48} max={120} step={2} value={c} display={`${c} pt`} onChange={setC} />
+        <Slider inline min={0} max={100} step={5} value={a} display={`${a}%`} onChange={setA} />
         <Slider min={0} max={100} value={30} display="30%" onChange={() => {}} disabled readout={false} />
       </Row>
     )

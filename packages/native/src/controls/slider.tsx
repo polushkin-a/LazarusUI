@@ -1,5 +1,5 @@
 // RN twin of web/components/slider + fader — Slider (canon §14: two-tone 32 track, 5×48 handle, bubble while
-// dragging, 3px tick dots, scale, labelled and `compact` forms) and VolumeFader (canon §14 fader: 64 tall, ticks
+// dragging, 3px tick dots, scale, labelled, `compact` and `inline` (track 16, handle 4×32) forms) and VolumeFader (canon §14 fader: 64 tall, ticks
 // every 12.5%, a 3×24 detent at 100%, --warn above 150%, --crit at 0, an --on handle).
 import { useState } from 'react'
 import { Text, View } from 'react-native'
@@ -106,6 +106,7 @@ export function Slider({
   display,
   onChange,
   compact,
+  inline,
   icon,
   ticks,
   scale,
@@ -123,6 +124,8 @@ export function Slider({
   display: string
   onChange: (v: number) => void
   compact?: boolean
+  /** The settings-row form: track 16, handle 4×32, no end dot (canon page sliders). */
+  inline?: boolean
   icon?: string
   ticks?: number[]
   scale?: string[]
@@ -190,6 +193,31 @@ export function Slider({
           {drag ? <Bubble t={t} pct={pct} bottom={36} h={24} fs={12} px={8} text={display} /> : null}
         </View>
         {read}
+      </View>
+    )
+  }
+  if (inline) {
+    return (
+      <View style={{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }}>
+        <View {...track} style={{ flex: 1, height: 40 }}>
+          <Halves pct={pct} gap={5} h={16} top={12} rOut={8} rIn={3} fill={c} rest={t.pc} />
+          {/* 4×32 at rest; thins and lengthens to 3×36 while dragging */}
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: `${pct}%`,
+              top: drag ? 2 : 4,
+              width: drag ? 3 : 4,
+              height: drag ? 36 : 32,
+              marginLeft: -2,
+              borderRadius: 2,
+              backgroundColor: c,
+            }}
+          />
+          {drag ? <Bubble t={t} pct={pct} bottom={36} h={24} fs={12} px={8} text={display} /> : null}
+        </View>
+        {showReadout ? read : null}
       </View>
     )
   }

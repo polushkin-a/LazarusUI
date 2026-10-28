@@ -1,7 +1,8 @@
 // v2 Slider (canon: Ref - Components §14). Track 32 two-tone (--primary before the handle, --pc after,
 // asymmetric 16/6 radii) with an end-stop dot; a 5×48 handle that thins to 3 while dragging and shows a
 // value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
-// `compact` pill (track 8, handle 3×24, leading icon) for Cell size.
+// `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
+// 4×32, no end dot) for settings rows — the canon page sliders (phone click volume, PC polling interval).
 import { useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
@@ -167,6 +168,42 @@ const CHandle = styled.div<{ $pct: number; $drag: boolean }>`
   border-radius: 2px;
   background: var(--primary);
 `
+// ── Inline row (track 16, radii 8/3, handle 4×32) ──
+const ITrack = styled.div`
+  flex: 1;
+  height: 40px;
+  position: relative;
+  cursor: ew-resize;
+  touch-action: none;
+`
+const IFill = styled.div<{ $pct: number; $c: string }>`
+  position: absolute;
+  left: 0;
+  top: 12px;
+  height: 16px;
+  width: calc(${(p) => p.$pct}% - 5px);
+  border-radius: 8px 3px 3px 8px;
+  background: ${(p) => p.$c};
+`
+const IRest = styled.div<{ $pct: number }>`
+  position: absolute;
+  right: 0;
+  top: 12px;
+  height: 16px;
+  left: calc(${(p) => p.$pct}% + 5px);
+  border-radius: 3px 8px 8px 3px;
+  background: var(--pc);
+`
+const IHandle = styled.div<{ $pct: number; $drag: boolean; $c: string }>`
+  position: absolute;
+  left: ${(p) => p.$pct}%;
+  top: ${(p) => (p.$drag ? 2 : 4)}px;
+  width: ${(p) => (p.$drag ? 3 : 4)}px;
+  height: ${(p) => (p.$drag ? 36 : 32)}px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: ${(p) => p.$c};
+`
 const CBubble = styled.div<{ $pct: number }>`
   position: absolute;
   left: ${(p) => p.$pct}%;
@@ -193,6 +230,7 @@ export function Slider({
   display,
   onChange,
   compact,
+  inline,
   icon,
   ticks,
   scale,
@@ -209,6 +247,8 @@ export function Slider({
   display: string
   onChange: (v: number) => void
   compact?: boolean
+  /** The settings-row form: track 16, handle 4×32, no end dot (canon page sliders). */
+  inline?: boolean
   icon?: string
   ticks?: number[]
   scale?: string[]
@@ -249,6 +289,19 @@ export function Slider({
         </CTrack>
         <Readout $compact>{display}</Readout>
       </Pill>
+    )
+  }
+  if (inline) {
+    return (
+      <Row style={{ ...off, width: w ? `${w}px` : '100%' }}>
+        <ITrack {...handlers}>
+          <IFill $pct={pct} $c={c} />
+          <IRest $pct={pct} />
+          <IHandle $pct={pct} $drag={drag} $c={c} />
+          {drag && <CBubble $pct={pct}>{display}</CBubble>}
+        </ITrack>
+        {showReadout && <Readout>{display}</Readout>}
+      </Row>
     )
   }
   return (
