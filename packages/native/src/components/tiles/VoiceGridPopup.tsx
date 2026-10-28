@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, Pressable, Modal, ScrollView, useWindowDimensions, type ViewInstance } from 'react-native'
+import { View, Text, Pressable, Modal, useWindowDimensions, type ViewInstance } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
 import { Avatar, isDarkBg, MAX_VOL, surfaceTokens, volColorFor, type VoiceUser } from './voiceGridParts'
@@ -36,13 +36,18 @@ const MixerControls = memo(function MixerControls({
   t,
   user,
   avatar,
+  compact,
   onUserVolume,
 }: {
   t: Theme
   user: VoiceUser
   avatar: React.ReactNode
+  /** Landscape: tighter gaps and a smaller value, so the side sheet fits a short screen without scrolling. */
+  compact?: boolean
   onUserVolume?: (userId: string, volume: number) => void
 }) {
+  const gap = compact ? 10 : 14
+  const valueSize = compact ? 44 : 52
   const [drag, setDrag] = useState<number | null>(null)
   const [faderW, setFaderW] = useState(0)
   const faderRef = useRef<ViewInstance>(null)
@@ -68,10 +73,10 @@ const MixerControls = memo(function MixerControls({
     <>
       <View
         style={{
-          marginTop: 14,
+          marginTop: gap,
           borderRadius: 26,
           backgroundColor: t.s2,
-          padding: 14,
+          padding: gap,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 14,
@@ -83,10 +88,10 @@ const MixerControls = memo(function MixerControls({
             <Text
               style={{
                 fontFamily: FONT.monoBold,
-                fontSize: 52,
+                fontSize: valueSize,
                 fontWeight: '700',
-                letterSpacing: -4,
-                lineHeight: 52,
+                letterSpacing: -valueSize * 0.08,
+                lineHeight: valueSize,
                 color: fg,
               }}
             >
@@ -115,7 +120,7 @@ const MixerControls = memo(function MixerControls({
       <View
         ref={faderRef}
         pointerEvents="box-only"
-        style={{ marginTop: 14, height: 64 }}
+        style={{ marginTop: gap, height: 64 }}
         onLayout={measure}
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
@@ -185,7 +190,7 @@ const MixerControls = memo(function MixerControls({
           }}
         />
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: compact ? 6 : 8 }}>
         {['0', '100 · default', '200'].map((s, i) => (
           <Text
             key={s}
@@ -197,7 +202,7 @@ const MixerControls = memo(function MixerControls({
       </View>
 
       {/* presets: a connected group; the picked one grows ×1.35 and rounds fully */}
-      <View style={{ marginTop: 14, flexDirection: 'row', gap: 3 }}>
+      <View style={{ marginTop: gap, flexDirection: 'row', gap: 3 }}>
         {PRESETS.map(([v, label], i) => {
           const on = vol === v
           const outer = (edge: boolean) => (on || edge ? 25 : 8)
@@ -253,7 +258,12 @@ export function VoiceGridPopup({
   const landscape = winW > winH
   const s = surfaceTokens(t, isDarkBg(t.bg))
   const open = openId ? users.find((u) => u.id === openId) : undefined
-  const others = useMemo(() => users.filter((u) => u.id !== openId), [users, openId])
+  // The sheet never scrolls (a scroll view under the fader stole and stuttered its drag), so it shows what fits:
+  // portrait, as many member rows (58pt) as the 90%-height sheet has room for under the controls (~440pt);
+  // landscape, as many 36pt avatars as the half-width strip holds next to its "Tap to switch" label.
+  const maxRows = Math.max(2, Math.floor((winH * 0.9 - 440) / 58))
+  const maxStrip = Math.max(3, Math.floor((winW / 2 - 36 - 96) / 42))
+  const others = useMemo(() => users.filter((u) => u.id !== openId).slice(0, maxRows), [users, openId, maxRows])
 
   const selAvatar = useMemo(
     () =>
@@ -261,14 +271,14 @@ export function VoiceGridPopup({
         <Avatar
           t={t}
           user={{ ...open, speaking: false }}
-          size={68}
+          size={landscape ? 56 : 68}
           ok={s.ok}
           cardColor={t.s2}
           badge={24}
           ring={{ color: t.primary, width: 3 }}
         />
       ) : null,
-    [open, t, s.ok],
+    [open, t, s.ok, landscape],
   )
   // Portrait: the other members as rows with their volume bar; tap one to switch to it.
   const memberRows = useMemo(
@@ -334,7 +344,8 @@ export function VoiceGridPopup({
   // Landscape: every member as a 36pt avatar; the selected one squares off (r12) under a --primary ring.
   const strip = useMemo(
     () =>
-      users.map((m) => (
+      // the selected one always shows, then the rest in order
+      [...users.filter((m) => m.id === openId), ...users.filter((m) => m.id !== openId)].slice(0, maxStrip).map((m) => (
         <Pressable key={m.id} onPress={() => onPick(m.id)} accessibilityLabel={m.name}>
           <Avatar
             t={t}
@@ -347,7 +358,7 @@ export function VoiceGridPopup({
           />
         </Pressable>
       )),
-    [users, openId, t, s.ok, onPick],
+    [users, openId, t, s.ok, onPick, maxStrip],
   )
 
   const sheet = landscape
@@ -387,12 +398,10 @@ export function VoiceGridPopup({
               borderColor: t.outline,
             }}
           >
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              style={{ flexGrow: 0 }}
-              contentContainerStyle={
+            <View
+              style={
                 landscape
-                  ? { padding: 16, paddingHorizontal: 18 }
+                  ? { flex: 1, justifyContent: 'center', paddingVertical: 16, paddingHorizontal: 18 }
                   : { paddingTop: 10, paddingHorizontal: 18, paddingBottom: 30 }
               }
             >
@@ -454,11 +463,11 @@ export function VoiceGridPopup({
                   </View>
                 </View>
               ) : (
-                <MixerControls t={t} user={open} avatar={selAvatar} onUserVolume={onUserVolume} />
+                <MixerControls t={t} user={open} avatar={selAvatar} compact={landscape} onUserVolume={onUserVolume} />
               )}
 
               {landscape ? (
-                <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   {strip}
                   <Text style={{ fontSize: 12, fontWeight: '600', color: t.onVar, marginLeft: 4 }}>Tap to switch</Text>
                 </View>
@@ -470,7 +479,7 @@ export function VoiceGridPopup({
                   <View style={{ marginTop: 6 }}>{memberRows}</View>
                 </>
               ) : null}
-            </ScrollView>
+            </View>
           </View>
         ) : null}
       </View>
