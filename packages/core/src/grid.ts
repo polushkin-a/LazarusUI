@@ -29,6 +29,16 @@ export interface DeviceFrame {
   screenH: number
   gridW: number
   gridH: number
+  /** The device's safe-area insets (status bar, camera cutout, navigation bar) — lets a preview lay the
+   * phone's chrome out exactly as the phone does. Absent from older clients. */
+  safe?: SafeInsets
+}
+
+export interface SafeInsets {
+  top: number
+  right: number
+  bottom: number
+  left: number
 }
 
 /**
@@ -68,7 +78,8 @@ export function maxCellFor(cols: number, rows: number, gridW: number, gridH: num
 /**
  * The same device turned 90°: screen and grid dimensions swap, so gridDims flips (portrait 4×8 becomes
  * landscape 8×4) with no other change to the cell math. Clients rotate the frame — the phone from its own
- * orientation, the PC from a preview toggle — then refit the one layout into the new shape.
+ * orientation, the PC from a preview toggle — then refit the one layout into the new shape. Safe insets are
+ * dropped: which edge the status bar / cutout lands on depends on the way the device turns.
  */
 export function rotateFrame(frame: DeviceFrame): DeviceFrame {
   return { screenW: frame.screenH, screenH: frame.screenW, gridW: frame.gridH, gridH: frame.gridW }
