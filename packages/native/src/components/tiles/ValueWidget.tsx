@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Text, View } from 'react-native'
 import Svg, { Polyline } from 'react-native-svg'
 import { FONT, level, zone, type Theme } from '../../theme'
@@ -58,9 +59,15 @@ export function ValueWidget({
 
   const cw = Math.round((box.width + 16) / 90)
   const ch = Math.round((box.height + 16) / 90)
+  // Fit for the widest reading this tile has shown, not the current one: a live value crossing a digit
+  // (99 → 100 FPS) would otherwise resize the number on every tick around the boundary. It only ever steps
+  // down once, when a wider value first arrives.
+  const widest = useRef(0)
+  widest.current = Math.max(widest.current, display.length)
+  const chars = widest.current
   /** The largest size ≤ `max` at which value + unit (unit at `uScale`) fit `avail` px. */
   const fit = (max: number, avail: number, uScale: number) => {
-    const em = display.length * 0.58 + unit.length * 0.6 * uScale
+    const em = chars * 0.58 + unit.length * 0.6 * uScale
     return Math.max(14, Math.min(max, Math.floor(avail / Math.max(1, em))))
   }
   const num = (fs: number, ls = -0.06) => ({
@@ -75,7 +82,7 @@ export function ValueWidget({
 
   // ── 1 wide: label over value, unit stacked under the number ──
   if (cw <= 1) {
-    const fs = Math.min(24, Math.floor((box.width - 12) / Math.max(1, display.length * 0.58)))
+    const fs = Math.min(24, Math.floor((box.width - 12) / Math.max(1, chars * 0.58)))
     return (
       <Tile t={t} tint={tint} style={box}>
         <View

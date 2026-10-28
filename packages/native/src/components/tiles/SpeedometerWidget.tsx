@@ -89,13 +89,16 @@ export function SpeedometerWidget({
     </Text>
   )
 
-  // Wide-short: arc beside the reading.
+  // Wide-short: arc beside the reading. The reading column reserves the width of the widest value (the max), so
+  // the centred arc + text group doesn't slide sideways as the reading gains a digit.
   if (ch <= 1) {
+    const digits = Math.max(String(display).length, String(whole(max)).length)
+    const valueW = Math.ceil(digits * 0.58 * 24 + unit.length * 0.6 * 12)
     return (
       <Tile t={t} tint={alert ? t.critC : undefined} style={box}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
           <View style={{ width: 54, height: 54 }}>{arc(54, 11)}</View>
-          <View style={{ minWidth: 0, gap: 3 }}>
+          <View style={{ minWidth: Math.min(valueW, box.width - 96), gap: 3 }}>
             {valueText(24, 0.5)}
             <Text numberOfLines={1} style={{ fontFamily: FONT.uiMed, fontSize: 13, fontWeight: '600', color: t.on }}>
               {label}

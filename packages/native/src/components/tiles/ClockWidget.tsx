@@ -24,7 +24,8 @@ function timeSize(box: WidgetBox, time: string, ampm: boolean, date: boolean): n
   if (typeof c === 'number') return c
   if (c) return date ? c[1] : c[0]
   const lines = time.split('\n')
-  const chars = Math.max(...lines.map((l) => l.length)) + (ampm ? 1.2 : 0)
+  // A one-digit hour ("9:41") is sized as two ("10:41"), so the type doesn't jump at 9:59 → 10:00.
+  const chars = Math.max(...lines.map((l) => (l.includes(':') ? Math.max(l.length, 5) : l.length))) + (ampm ? 1.2 : 0)
   const fitW = (box.width - 16) / (chars * 0.56)
   const fitH = (box.height - 16 - (date ? 15 : 0)) / (lines.length * 1.09)
   return Math.round(Math.min(fitW, fitH) * 0.72)
