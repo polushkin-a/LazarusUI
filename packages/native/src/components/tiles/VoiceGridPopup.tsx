@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, Modal, useWindowDimensions, type ViewInstance } from 'react-native'
 import { Icon } from '../../icons/Icon'
+import { useTileOverlay } from '../../overlay'
 import { FONT, type Theme } from '../../theme'
 import { Avatar, isDarkBg, MAX_VOL, surfaceTokens, volColorFor, type VoiceUser } from './voiceGridParts'
 
@@ -288,6 +289,7 @@ export function VoiceGridPopup({
   const landscape = winW > winH
   const s = surfaceTokens(t, isDarkBg(t.bg))
   const open = openId ? users.find((u) => u.id === openId) : undefined
+  useTileOverlay(!!open) // the app may hold its telemetry re-renders while the sheet is up
   // The sheet never scrolls (a scroll view under the fader stole and stuttered its drag), so it shows what fits:
   // portrait, as many member rows (58pt) as the 90%-height sheet has room for under the controls (~440pt);
   // landscape, as many 36pt avatars as the half-width strip holds next to its "Tap to switch" label.
