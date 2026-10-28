@@ -113,6 +113,9 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   }, [page, stride, offset])
 
   const goToPage = (next: number) => setPage(Math.max(0, Math.min(totalPages - 1, next)))
+  // Bumped as a swipe starts: the (memoised) neighbour pages redraw with current values just before they slide in.
+  const [peek, setPeek] = useState(0)
+  const bumpPeek = () => setPeek((n) => n + 1)
   const settleOn = (next: number) => {
     swiped.current = true
     setPage(next)
@@ -138,6 +141,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     .onStart(() => {
       cancelAnimation(offset)
       swipeStart.value = offset.value
+      runOnJS(bumpPeek)()
     })
     .onUpdate((e) => {
       const at = swipeStart.value + (landscape ? e.translationY : e.translationX)
@@ -161,6 +165,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     pageBase,
     pageItems,
     sidePages,
+    peek,
     stride,
     goToPage,
     landscape,

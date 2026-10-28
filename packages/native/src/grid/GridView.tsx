@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, useWindowDimensions, View } from 'react-native'
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { type Box, GRID, previewMove, RADII, type Theme } from '@lazarus-ui/core'
@@ -9,6 +9,31 @@ import type { Pager } from './usePager'
 import type { GridFeedback, GridItem } from './types'
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
+
+/**
+ * A neighbour page on the swipe strip — off screen until a swipe reveals it. It re-renders only when its layout
+ * (`shape`) changes or a swipe starts (`version`), not on every parent render: a live deck re-renders on each
+ * telemetry tick, and redrawing two hidden pages with it tripled the JS work (and starved gestures like the
+ * Discord mixer's fader). Values are refreshed as the finger starts the swipe, so what slides in is current.
+ */
+const SidePage = memo(
+  function SidePage({
+    style,
+    render,
+  }: {
+    style: StyleProp<ViewStyle>
+    shape: string
+    version: number
+    render: () => ReactNode
+  }) {
+    return (
+      <View pointerEvents="none" style={style}>
+        {render()}
+      </View>
+    )
+  },
+  (a, b) => a.shape === b.shape && a.version === b.version,
+)
 
 export interface GridViewProps<T extends GridItem> {
   t: Theme
@@ -127,15 +152,20 @@ export function GridView<T extends GridItem>({
         {/* The page strip: neighbours sit one stride away (static — a swipe only reveals them), the live page at
             its own slot; the strip's transform scrolls between them. The container must clip (the app's). */}
         <Animated.View pointerEvents="box-none" style={[FILL, pager.stripStyle]}>
-          {/* ponytail: neighbours re-render with every telemetry tick; mount them only mid-swipe if that shows */}
           {pager.sidePages.map((side) => (
-            <View key={side.page} pointerEvents="none" style={[FILL, slot(side.page)]}>
-              {side.items.map((p) => (
-                <View key={p.key} style={{ position: 'absolute', ...at(p, side.page * rows) }}>
-                  {renderTile(p, { width: span(p.w), height: span(p.h) })}
-                </View>
-              ))}
-            </View>
+            <SidePage
+              key={side.page}
+              style={[FILL, slot(side.page)]}
+              shape={`${side.page}|${cell}|${side.items.map((p) => `${p.key}:${p.x},${p.y},${p.w},${p.h}`).join(' ')}`}
+              version={pager.peek}
+              render={() =>
+                side.items.map((p) => (
+                  <View key={p.key} style={{ position: 'absolute', ...at(p, side.page * rows) }}>
+                    {renderTile(p, { width: span(p.w), height: span(p.h) })}
+                  </View>
+                ))
+              }
+            />
           ))}
           <View pointerEvents="box-none" style={[FILL, slot(pager.page)]}>
             {pager.pageItems.map((p, i) => {
