@@ -136,6 +136,7 @@ export function DraggableTile({
     commitMove,
     step,
     onHoverCell: onHover ? (x, y) => onHover(snapMove(cur, x, y, step, pageBase, cols, rows)) : undefined,
+    geometry: `${cols}x${rows}@${step}`,
   })
 
   // Pressed: scale .95 + a 6% --on veil. Dragging: lift — scale 1.04, tilted 1°, deep shadow.

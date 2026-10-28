@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
 import type { GridFeedback } from './types'
@@ -26,6 +26,9 @@ export interface TileGesturesConfig {
   step: number
   /** The dragged tile crossed into another cell (live grid-origin px) — drives the live reflow. */
   onHoverCell?: (liveX: number, liveY: number) => void
+  /** The grid's shape (e.g. "4x8@93"). When it changes (a rotation, a new cell size) the tile jumps to its new
+   * place instead of springing there — the whole deck re-lays at once, not tile by tile. */
+  geometry?: string
 }
 
 const EDGE_ZONE = 36
@@ -47,6 +50,7 @@ export function useTileGestures({
   commitMove,
   step,
   onHoverCell,
+  geometry,
 }: TileGesturesConfig) {
   const px = useSharedValue(box.left)
   const py = useSharedValue(box.top)
@@ -62,7 +66,13 @@ export function useTileGestures({
     px.value = withSpring(box.left, SPRING)
     py.value = withSpring(box.top, SPRING)
   }
-  useEffect(settle, [box.left, box.top])
+  const lastGeometry = useRef(geometry)
+  useEffect(() => {
+    if (lastGeometry.current === geometry) return settle()
+    lastGeometry.current = geometry
+    px.value = box.left
+    py.value = box.top
+  }, [box.left, box.top, geometry])
 
   const beginDrag = () => setDragging(true)
 
