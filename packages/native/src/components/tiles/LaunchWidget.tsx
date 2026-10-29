@@ -16,6 +16,8 @@ export interface LaunchSpec {
   iconData?: string
   /** A glyph from the icon set, used when there's no `iconData`; overrides the per-kind default. */
   icon?: string
+  /** The target is set but withheld (the phone never gets the path) — still a configured tile. */
+  set?: boolean
 }
 
 export interface LaunchWidgetProps {
@@ -73,7 +75,7 @@ export function LaunchWidget({
   const kind = action?.kind ?? ''
   const g = GLYPH[kind] ?? GLYPH.launch
   // Screenshot needs no target; every other kind is unconfigured until it has one.
-  const unset = state === 'unset' || (!!action && !action.target && kind !== 'screenshot')
+  const unset = state === 'unset' || (!!action && !action.target && !action.set && kind !== 'screenshot')
   const pressed = state === 'pressed'
   const failed = state === 'failed'
 

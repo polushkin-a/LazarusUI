@@ -76,7 +76,7 @@ function fitAvatar(n: number, W: number, H: number, gap: number, cap: number): n
 
 /** The speaking line for the header: "Sasha is speaking", "Sasha and Dmitri are speaking", "3 are speaking". */
 function speakingTitle(names: string[]): string {
-  if (names.length === 1) return `${names[0]} is speaking`
+  if (names.length === 1) return `${names[0]} ${names[0] === 'You' ? 'are' : 'is'} speaking`
   if (names.length === 2) return `${names[0]} and ${names[1]} are speaking`
   return `${names.length} are speaking`
 }

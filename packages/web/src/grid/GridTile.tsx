@@ -25,9 +25,10 @@ interface GridTileProps<T extends GridItem> {
   onResizeCommit: (box: Box) => void
 }
 
-// The DOM grid is always editable, so its tile chrome is canon "Tile states": hover shows the ✕ (and tells the
-// tile it's hovered, so it can lift its surface); a selected tile gets the 3px --primary ring, its size chip and
-// a pad on every edge — hovering a live pad swaps it for its arrows, clicking an arrow steps one cell.
+// The DOM grid is always editable (canon "PC - Home"): hover is the editing affordance — the ✕ plus a pad on
+// every edge (hovering a live pad swaps it for its arrows, clicking an arrow steps one cell) — and tells the
+// tile it's hovered, so it can lift its surface. A selected tile (its settings are open) gets the 3px
+// --primary ring and its size chip only.
 export function GridTile<T extends GridItem>({
   item,
   selected,
@@ -90,12 +91,11 @@ export function GridTile<T extends GridItem>({
     >
       <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
       {selected ? <SelectedRing /> : null}
-      {(hover || selected) && onRemove ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
+      {hover && onRemove ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
+      {selected ? <SizeChip label={sizeLabel(item.w, item.h)} /> : null}
 
-      {selected ? (
-        <>
-          <SizeChip label={sizeLabel(item.w, item.h)} />
-          {resizeEdges.map(({ edge, grow, shrink }) => {
+      {hover
+        ? resizeEdges.map(({ edge, grow, shrink }) => {
             const live = !!(grow || shrink)
             if (hoverEdge === edge && live) {
               return (
@@ -116,9 +116,8 @@ export function GridTile<T extends GridItem>({
                 <ResizePad edge={edge} live={live} />
               </div>
             )
-          })}
-        </>
-      ) : null}
+          })
+        : null}
     </TileWrapper>
   )
 }

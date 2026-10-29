@@ -138,22 +138,28 @@ export function GridCanvas<T extends GridItem>({
     return r && r.width > 0 ? r.width / width : 1
   }
 
+  // The landing ghost's snapped cell. Also rendered inline: mounted at 0,0 and moved by `paint` it would glide in
+  // from the top-left cell (its transform transition starts once paint's getBoundingClientRect forces a style).
+  const ghostTransform = () => {
+    const d = dragRef.current
+    const cur = d && live.current.items.find((w) => w.key === d.key)
+    if (!d || !cur) return undefined
+    const cx = clampN(Math.round(d.px / step), 0, cols - cur.w)
+    const cy = clampN(Math.round(d.py / step), 0, rows - cur.h)
+    return `translate(${cx * step}px, ${cy * step}px)`
+  }
+
   const paint = () => {
     const d = dragRef.current
     if (!d) return
-    const cur = live.current.items.find((w) => w.key === d.key)
-    if (!cur) return
     const area = areaRef.current?.getBoundingClientRect()
     const s = screenScale()
     // The lifted tile is portaled to <body> (position: fixed): paint it in SCREEN coords.
     if (dragElRef.current) {
       dragElRef.current.style.transform = `translate(${(area?.left ?? 0) + d.px * s}px, ${(area?.top ?? 0) + d.py * s}px) scale(${s})`
     }
-    if (ghostRef.current) {
-      const cx = clampN(Math.round(d.px / step), 0, cols - cur.w)
-      const cy = clampN(Math.round(d.py / step), 0, rows - cur.h)
-      ghostRef.current.style.transform = `translate(${cx * step}px, ${cy * step}px)`
-    }
+    const g = ghostTransform()
+    if (ghostRef.current && g) ghostRef.current.style.transform = g
   }
 
   // ── Edge-dwell → flip (mirrors the native pager's timing) ──
@@ -361,10 +367,14 @@ export function GridCanvas<T extends GridItem>({
       onDragOver={(e) => {
         if (!pendingItem) return
         e.preventDefault()
-        setDropCell(cellFromClient(e.clientX, e.clientY, pendingItem.w, pendingItem.h))
+        const c = cellFromClient(e.clientX, e.clientY, pendingItem.w, pendingItem.h)
+        // dragover fires every few ms — re-render only when the cell changes.
+        setDropCell((p) => (p && p.x === c.x && p.y === c.y ? p : c))
       }}
       onDragLeave={(e) => {
-        if (e.currentTarget === e.target) setDropCell(null)
+        // Moving onto a child (a tile, the ghost) fires dragleave on the canvas too — only a real exit clears,
+        // else the ghost blinks off and on (and the cursor flips to "no drop") on every crossing.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropCell(null)
       }}
       onDrop={(e) => {
         if (!pendingItem) return
@@ -377,7 +387,13 @@ export function GridCanvas<T extends GridItem>({
       {guides ? <GridLayer cols={cols} rows={rows} cell={cell} gap={gap} /> : null}
 
       {dropCell && pendingItem ? (
-        <Placed $x={dropCell.x * step} $y={dropCell.y * step} $w={span(pendingItem.w)} $h={span(pendingItem.h)}>
+        <Placed
+          $x={dropCell.x * step}
+          $y={dropCell.y * step}
+          $w={span(pendingItem.w)}
+          $h={span(pendingItem.h)}
+          style={{ pointerEvents: 'none' }}
+        >
           <DropGhost
             ok
             width={span(pendingItem.w)}
@@ -423,7 +439,12 @@ export function GridCanvas<T extends GridItem>({
 
       {dragged ? (
         <>
-          <DragGhostSlot ref={ghostRef} $w={span(dragged.w)} $h={span(dragged.h)}>
+          <DragGhostSlot
+            ref={ghostRef}
+            $w={span(dragged.w)}
+            $h={span(dragged.h)}
+            style={{ transform: ghostTransform() }}
+          >
             <DropGhost ok={ds?.valid ?? true} width={span(dragged.w)} height={span(dragged.h)} label={ds?.label} />
           </DragGhostSlot>
           {createPortal(
