@@ -14,10 +14,12 @@ export interface LaunchSpec {
   target?: string
   /** An image face (data: URL / http URL) — e.g. the app's icon or a site favicon. */
   iconData?: string
-  /** A glyph from the icon set, used when there's no `iconData`; overrides the per-kind default. */
+  /** A glyph from the icon set; a picked glyph wins over an auto `iconData` and the per-kind default. */
   icon?: string
   /** The target is set but withheld (the phone never gets the path) — still a configured tile. */
   set?: boolean
+  /** Draw just the (larger) icon, no name. */
+  iconOnly?: boolean
 }
 
 export interface LaunchWidgetProps {
@@ -81,7 +83,9 @@ export function LaunchWidget({
 
   const shape: Shape = h >= 2 ? 'big' : w >= 2 ? 'wide' : 'square'
   const m = SHAPE[shape]
-  const showTarget = !unset && !!action?.target && (w >= 3 || shape === 'big')
+  const bare = !!action?.iconOnly && !unset
+  const showTarget = !bare && !unset && !!action?.target && (w >= 3 || shape === 'big')
+  const grow = bare ? 1.3 : 1
 
   // Colours by state: pressed fills --primary; failed sits on --crit-c with an error glyph; unset goes quiet.
   const bg = pressed ? t.primary : failed ? t.critC : t.s1
@@ -94,14 +98,14 @@ export function LaunchWidget({
     : (displayName ?? (kind === 'shortcut' ? action?.target || 'Shortcut' : action ? g.label : mark))
 
   const art =
-    action?.iconData && !unset && !failed ? (
+    action?.iconData && !action.icon && !unset && !failed ? (
       <Image
         source={{ uri: action.iconData }}
         resizeMode="contain"
-        style={{ width: m.art, height: m.art, borderRadius: 12 }}
+        style={{ width: m.art * grow, height: m.art * grow, borderRadius: 12 }}
       />
     ) : (
-      <Icon name={failed ? 'error' : action?.icon || g.name} size={m.glyph} color={glyphColor} />
+      <Icon name={failed ? 'error' : action?.icon || g.name} size={m.glyph * grow} color={glyphColor} />
     )
 
   const text = (
@@ -139,7 +143,7 @@ export function LaunchWidget({
         }}
       >
         {art}
-        {text}
+        {bare ? null : text}
       </View>
     </Tile>
   )

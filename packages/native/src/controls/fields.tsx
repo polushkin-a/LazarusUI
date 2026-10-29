@@ -1,7 +1,7 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
 // MultiSelect, Note, IconGrid (canon: v2 Tile Settings field primitives / Ref - Components §10/§11/§13).
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Pressable, Text, TextInput, View } from 'react-native'
+import { Animated, Image, Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, type PState, pstate, ui, useT } from './base'
@@ -320,6 +320,7 @@ export function IconGrid({
   onPick,
   onUpload,
   disabledIcons,
+  image,
   t: tp,
 }: {
   icons: string[]
@@ -327,6 +328,8 @@ export function IconGrid({
   onPick: (n: string) => void
   onUpload?: () => void
   disabledIcons?: string[]
+  /** A leading image cell (e.g. the app's own icon), selected on its own flag. */
+  image?: { src: string; title: string; selected: boolean; onPick: () => void }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -337,6 +340,24 @@ export function IconGrid({
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}
     >
+      {cell > 0 && image ? (
+        <Pressable
+          onPress={image.onPick}
+          accessibilityLabel={image.title}
+          style={{
+            width: cell,
+            height: cell,
+            borderRadius: image.selected ? 14 : 12,
+            backgroundColor: image.selected ? t.pc : t.s2,
+            borderWidth: image.selected ? 2 : 0,
+            borderColor: t.primary,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Image source={{ uri: image.src }} resizeMode="contain" style={{ width: 26, height: 26, borderRadius: 6 }} />
+        </Pressable>
+      ) : null}
       {cell > 0 &&
         icons.map((n) => {
           const sel = n === value

@@ -328,21 +328,36 @@ const UploadCell = styled.button`
     color: var(--on);
   }
 `
+export interface IconGridImage {
+  src: string
+  title: string
+  selected: boolean
+  onPick: () => void
+}
+
 export function IconGrid({
   icons,
   value,
   onPick,
   onUpload,
   disabledIcons,
+  image,
 }: {
   icons: string[]
   value: string
   onPick: (n: string) => void
   onUpload?: () => void
   disabledIcons?: string[]
+  /** A leading image cell (e.g. the app's own icon), selected on its own flag. */
+  image?: IconGridImage
 }) {
   return (
     <IconGridWrap>
+      {image && (
+        <IconCell $sel={image.selected} onClick={image.onPick} title={image.title}>
+          <img src={image.src} alt="" style={{ width: 26, height: 26, objectFit: 'contain', borderRadius: 6 }} />
+        </IconCell>
+      )}
       {icons.map((n) => {
         const sel = n === value
         const dis = disabledIcons?.includes(n)
