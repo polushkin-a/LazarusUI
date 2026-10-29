@@ -193,6 +193,10 @@ export function PlaylistGrid({ t, box, items, onPick }: PlaylistGridProps) {
   const size = Math.floor(
     Math.min((box.width - 2 * PAD - (cols - 1) * GAP) / cols, (box.height - 2 * PAD - dots - (rows - 1) * GAP) / rows),
   )
+  // The covers' block is centred: the px the whole-pixel cover size leaves over split evenly on both sides (floored,
+  // so the row never comes up a hair short and wraps).
+  const padX = Math.floor((box.width - cols * size - (cols - 1) * GAP) / 2)
+  const padY = Math.floor((box.height - dots - rows * size - (rows - 1) * GAP) / 2)
   return (
     <GestureDetector gesture={gesture}>
       <Tile t={t} style={box}>
@@ -200,7 +204,14 @@ export function PlaylistGrid({ t, box, items, onPick }: PlaylistGridProps) {
           <View
             style={[
               FILL,
-              { padding: PAD, flexDirection: 'row', flexWrap: 'wrap', gap: GAP, alignContent: 'flex-start' },
+              {
+                paddingHorizontal: padX,
+                paddingTop: padY,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: GAP,
+                alignContent: 'flex-start',
+              },
             ]}
           >
             {items.slice(p * per, (p + 1) * per).map((item, i) => (
