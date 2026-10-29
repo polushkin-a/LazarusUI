@@ -3,6 +3,7 @@ import type { Theme } from '../../theme'
 import { FONT } from '../../theme'
 import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
+import { NowPlayingCover } from './NowPlayingCover'
 import { Art, CtrlBtn, Equalizer, MONO, Marquee, WaveProgress, fmt } from './nowPlayingParts'
 
 export interface NowPlayingProps {
@@ -38,8 +39,12 @@ export function NowPlayingWidget(p: NowPlayingProps) {
   const { t, box, track, artist, pos, len, playing } = p
   const pct = len > 0 ? (pos / len) * 100 : 0
   const ch = box ? Math.round((box.height + 16) / 90) : 2
+  const cw = box ? Math.round((box.width + 16) / 90) : 4
   const status = playing ? 'Playing on PC' : 'Paused'
   const line = p.progress === 'line'
+
+  // ── Cover 1×1 ──
+  if (cw <= 1 && ch <= 1) return <NowPlayingCover t={t} box={box} art={p.art} pos={pos} len={len} playing={playing} />
 
   // ── Compact 4×1 ──
   if (ch <= 1) {
