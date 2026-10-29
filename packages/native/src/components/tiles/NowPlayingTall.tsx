@@ -1,0 +1,109 @@
+import { Text, View } from 'react-native'
+import { FONT } from '../../theme'
+import { Tile } from '../Tile'
+import { Art, CtrlBtn, Equalizer, MONO, WaveProgress, fmt } from './nowPlayingParts'
+import type { NowPlayingProps } from './NowPlayingWidget'
+
+const PAD = 12
+// Everything under the cover: status + title + artist, progress + times, the transport row, the gaps.
+const BELOW = 192
+
+/**
+ * Now Playing standing up (2×4, 3×4 — any footprint narrower than 4 and at least 3 tall), like a phone's own
+ * player: the cover on top, as big as the rest leaves room for, then the song, the progress and the transport.
+ * 3 cells wide adds shuffle / repeat around it and the like heart beside the title.
+ */
+export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: string; wide: boolean }) {
+  const { t, box, track, artist, pos, len, playing, pct, status, wide } = p
+  const art = Math.max(48, Math.min(box.width - 2 * PAD, box.height - BELOW))
+  const likeOn = !!p.liked
+  const shufOn = !!p.shuffle
+  const repOn = p.repeat && p.repeat !== 'off'
+  return (
+    <Tile t={t} style={box}>
+      <View style={{ flex: 1, padding: PAD, gap: 10 }}>
+        <View style={{ alignItems: 'center' }}>
+          <Art t={t} size={art} uri={p.art} />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {playing ? <Equalizer color={t.ok} /> : null}
+              <Text style={{ fontSize: 12, fontWeight: '600', color: t.onVar }}>{status}</Text>
+            </View>
+            <Text
+              numberOfLines={1}
+              style={{
+                fontFamily: FONT.uiBold,
+                fontSize: wide ? 18 : 16,
+                fontWeight: '700',
+                letterSpacing: -0.4,
+                marginTop: 3,
+                color: t.on,
+              }}
+            >
+              {track}
+            </Text>
+            <Text numberOfLines={1} style={{ fontSize: 13.5, color: t.onVar }}>
+              {artist}
+            </Text>
+          </View>
+          {wide ? (
+            <CtrlBtn
+              icon="favorite"
+              size={21}
+              diameter={40}
+              radius={likeOn ? 14 : 20}
+              bg={likeOn ? t.critC : 'transparent'}
+              color={likeOn ? t.crit : t.onVar}
+              onPress={p.onLike}
+            />
+          ) : null}
+        </View>
+        <View style={{ flex: 1 }} />
+        <View>
+          <WaveProgress t={t} pct={pct} playing={playing} trackH={4} line={p.progress === 'line'} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+            <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(pos)}</Text>
+            <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(len)}</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          {wide ? (
+            <CtrlBtn
+              icon="shuffle"
+              size={21}
+              diameter={40}
+              radius={shufOn ? 14 : 20}
+              bg={shufOn ? t.pc : 'transparent'}
+              color={shufOn ? t.onPc : t.onVar}
+              onPress={p.onShuffle}
+            />
+          ) : null}
+          <CtrlBtn icon="skip_previous" size={24} diameter={44} radius={22} bg={t.s2} color={t.on} onPress={p.onPrev} />
+          <CtrlBtn
+            icon={playing ? 'pause' : 'play_arrow'}
+            size={28}
+            diameter={52}
+            radius={playing ? 16 : 26}
+            bg={t.primary}
+            color={t.onPrimary}
+            onPress={p.onPlay}
+          />
+          <CtrlBtn icon="skip_next" size={24} diameter={44} radius={22} bg={t.s2} color={t.on} onPress={p.onNext} />
+          {wide ? (
+            <CtrlBtn
+              icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}
+              size={21}
+              diameter={40}
+              radius={repOn ? 14 : 20}
+              bg={repOn ? t.pc : 'transparent'}
+              color={repOn ? t.onPc : t.onVar}
+              onPress={p.onRepeat}
+            />
+          ) : null}
+        </View>
+      </View>
+    </Tile>
+  )
+}

@@ -4,6 +4,7 @@ import { FONT } from '../../theme'
 import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { NowPlayingCover } from './NowPlayingCover'
+import { NowPlayingTall } from './NowPlayingTall'
 import { Art, CtrlBtn, Equalizer, MONO, Marquee, WaveProgress, fmt } from './nowPlayingParts'
 
 export interface NowPlayingProps {
@@ -32,8 +33,9 @@ export interface NowPlayingProps {
 }
 
 /**
- * Spotify "Now Playing" tile. Three layouts by footprint: compact (h=1, marquee title), default (h=2),
- * and full (h≥3, with shuffle / repeat / like + album). v2 design — animated wave progress + equalizer.
+ * Spotify "Now Playing" tile. Layouts by footprint: cover (1×1), compact (h=1, marquee title), default (h=2),
+ * full (h≥3, with shuffle / repeat / like + album) and tall (2–3 wide, h≥3: NowPlayingTall). v2 design —
+ * animated wave progress + equalizer.
  */
 export function NowPlayingWidget(p: NowPlayingProps) {
   const { t, box, track, artist, pos, len, playing } = p
@@ -45,6 +47,9 @@ export function NowPlayingWidget(p: NowPlayingProps) {
 
   // ── Cover 1×1 ──
   if (cw <= 1 && ch <= 1) return <NowPlayingCover t={t} box={box} art={p.art} pos={pos} len={len} playing={playing} />
+
+  // ── Tall 2×4 / 3×4 ──
+  if (cw >= 2 && cw <= 3 && ch >= 3) return <NowPlayingTall {...p} pct={pct} status={status} wide={cw >= 3} />
 
   // ── Compact 4×1 ──
   if (ch <= 1) {
