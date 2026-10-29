@@ -16,6 +16,8 @@ export interface LyricsProps {
   idx: number
   /** Position in seconds, shown in the header. */
   pos?: number
+  /** The text is still being fetched — reads "Loading lyrics…" instead of "No lyrics". */
+  loading?: boolean
 }
 
 const MONO = 'GeistMono_700Bold'
@@ -30,7 +32,7 @@ const FADE = {
  * Spotify "Lyrics" tile (read-only, synced): a header line, then a window of lyric lines centred on the
  * current one, which is shown large and bold while its neighbours dim. ~1 line at 2×2, 3 at 4×2, 5 at 4×3+.
  */
-export function LyricsWidget({ t, box, track, artist, lines, idx, pos }: LyricsProps) {
+export function LyricsWidget({ t, box, track, artist, lines, idx, pos, loading }: LyricsProps) {
   const cw = box ? Math.round((box.width + 16) / 90) : 4
   const ch = box ? Math.round((box.height + 16) / 90) : 3
   const tall = ch >= 3
@@ -45,7 +47,9 @@ export function LyricsWidget({ t, box, track, artist, lines, idx, pos }: LyricsP
       <Tile t={t} style={box}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <Icon name="lyrics" size={28} color={t.onVar} />
-          <Text style={{ fontSize: 13, fontWeight: '600', color: t.onVar }}>No lyrics for this track</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: t.onVar }}>
+            {loading ? 'Loading lyrics…' : 'No lyrics for this track'}
+          </Text>
         </View>
       </Tile>
     )
