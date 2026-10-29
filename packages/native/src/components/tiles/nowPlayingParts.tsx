@@ -1,13 +1,16 @@
 // Building blocks of the Now Playing tile (album art, equalizer, progress, transport button) — split from
 // NowPlayingWidget so each file stays one responsibility.
 import type React from 'react'
-import { View, Pressable, Image } from 'react-native'
-import Svg, { Defs, LinearGradient as SvgGradient, Stop, Rect, Circle, Path } from 'react-native-svg'
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native'
+import Svg, { Circle, Defs, Path, Rect, Stop, LinearGradient as SvgGradient } from 'react-native-svg'
 import { Icon } from '../../icons/Icon'
 import type { Theme } from '../../theme'
 
 export const MONO = 'GeistMono_700Bold'
 export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
+
+const WEB = Platform.OS === 'web'
 
 // The scrolling waveform path (one 28px period repeated across 428px), matching the design.
 const WAVE = (() => {
@@ -15,6 +18,24 @@ const WAVE = (() => {
   for (let x = 1; x <= 428; x++) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
   return d
 })()
+
+/** A 0→1 value looping every `ms` while `run` — native's stand-in for a web CSS keyframe (the web keeps its CSS
+ * animation, so nothing ticks in JS there). Native driver: it runs off the JS thread. */
+function useLoop(ms: number, run: boolean): Animated.Value {
+  const v = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    if (WEB || !run || ms <= 0) return
+    const loop = Animated.loop(
+      Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }),
+    )
+    loop.start()
+    return () => {
+      loop.stop()
+      v.setValue(0)
+    }
+  }, [v, ms, run])
+  return v
+}
 
 /** Album-art square: the user's image, or the v2 gradient placeholder (tertiary→pc→tc + a primary orb). */
 export function Art({ t, size, uri, radius = 16 }: { t: Theme; size: number; uri?: string; radius?: number }) {
@@ -36,21 +57,27 @@ export function Art({ t, size, uri, radius = 16 }: { t: Theme; size: number; uri
   )
 }
 
-/** The three animated "playing" equalizer bars (web animates via CSS; native renders static). */
+// lzEq's curve sampled over one cycle — .35 → 1 → .35, eased — so a linear loop can start at any phase.
+const EQ_STEPS = Array.from({ length: 13 }, (_, i) => i / 12)
+const eqAt = (x: number) => 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x))
+
+/** One equalizer bar: scaleY .35 → 1 → .35 from the bottom (canon lzEq); `delay` offsets its cycle. */
+function EqBar({ color, ms, delay }: { color: string; ms: number; delay: number }) {
+  const v = useLoop(ms, true)
+  const base = { width: 3, height: 11, borderRadius: 2, backgroundColor: color, transformOrigin: 'bottom' } as const
+  if (WEB) return <View style={{ ...base, animation: `lzEq ${ms}ms ease-in-out ${-delay}ms infinite` } as object} />
+  const p = delay / ms // start part-way through, like the web's negative animation-delay
+  const scaleY = v.interpolate({ inputRange: EQ_STEPS, outputRange: EQ_STEPS.map((x) => eqAt((x + p) % 1)) })
+  return <Animated.View style={[base, { transform: [{ scaleY }] }]} />
+}
+
+/** The three animated "playing" equalizer bars. */
 export function Equalizer({ color }: { color: string }) {
-  const bar = (anim: string): object => ({
-    width: 3,
-    height: 11,
-    borderRadius: 2,
-    backgroundColor: color,
-    transformOrigin: 'bottom',
-    animation: anim,
-  })
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 11 }}>
-      <View style={bar('lzEq .8s ease-in-out infinite')} />
-      <View style={bar('lzEq .6s ease-in-out -.2s infinite')} />
-      <View style={bar('lzEq 1s ease-in-out -.5s infinite')} />
+      <EqBar color={color} ms={800} delay={0} />
+      <EqBar color={color} ms={600} delay={200} />
+      <EqBar color={color} ms={1000} delay={500} />
     </View>
   )
 }
@@ -71,6 +98,8 @@ export function WaveProgress({
   line?: boolean
 }) {
   const w = `${Math.max(0, Math.min(100, pct))}%` as const
+  // One 28px wave period per 1.4 s (canon lzWave), shifting the path left.
+  const v = useLoop(1400, playing && !line)
   if (line) {
     return (
       <View style={{ height: 10, justifyContent: 'center' }}>
@@ -90,49 +119,80 @@ export function WaveProgress({
       </View>
     )
   }
+  const wave = (
+    <Svg width={428} height={10} viewBox="0 0 428 10">
+      <Path
+        d={playing ? WAVE : 'M 0 5 L 428 5'}
+        fill="none"
+        stroke={t.primary}
+        strokeWidth={3.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  )
   return (
     <View style={{ height: 10, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <View style={{ width: w, height: 10, overflow: 'hidden', borderRadius: 999 }}>
-        <Svg
-          width={428}
-          height={10}
-          viewBox="0 0 428 10"
-          style={{ animation: playing ? 'lzWave 1.4s linear infinite' : undefined } as object}
-        >
-          <Path
-            d={playing ? WAVE : 'M 0 5 L 428 5'}
-            fill="none"
-            stroke={t.primary}
-            strokeWidth={3.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
+        {WEB ? (
+          <View style={{ animation: playing ? 'lzWave 1.4s linear infinite' : undefined } as object}>{wave}</View>
+        ) : (
+          <Animated.View
+            style={{ transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -28] }) }] }}
+          >
+            {wave}
+          </Animated.View>
+        )}
       </View>
       <View style={{ flex: 1, height: trackH, borderRadius: 2, backgroundColor: t.track }} />
     </View>
   )
 }
 
-/** A scrolling one-line title (canon compact Now Playing): two copies slide left on a loop (web CSS `lzMarq`,
- * −50% per cycle, so the seam is invisible). Native renders the first copy, clipped. */
+/** A scrolling one-line title (canon compact Now Playing): two copies slide left on a loop, −50% per cycle, so
+ * the seam is invisible (web CSS `lzMarq`; native measures one copy and slides by its width). */
 export function Marquee({ children }: { children: React.ReactNode }) {
-  const copy = <View style={{ flexShrink: 0, paddingRight: 28 }}>{children}</View>
+  const [copyW, setCopyW] = useState(0)
+  const v = useLoop(12000, copyW > 0)
+  const copy = (measure: boolean) => (
+    <View
+      style={{ flexShrink: 0, paddingRight: 28 }}
+      onLayout={measure ? (e) => setCopyW(e.nativeEvent.layout.width) : undefined}
+    >
+      {children}
+    </View>
+  )
+  if (WEB) {
+    return (
+      <View style={{ overflow: 'hidden' }}>
+        <View
+          style={
+            {
+              flexDirection: 'row',
+              alignSelf: 'flex-start',
+              whiteSpace: 'nowrap',
+              animation: 'lzMarq 12s linear infinite',
+            } as object
+          }
+        >
+          {copy(false)}
+          {copy(false)}
+        </View>
+      </View>
+    )
+  }
   return (
     <View style={{ overflow: 'hidden' }}>
-      <View
-        style={
-          {
-            flexDirection: 'row',
-            alignSelf: 'flex-start',
-            whiteSpace: 'nowrap',
-            animation: 'lzMarq 12s linear infinite',
-          } as object
-        }
+      <Animated.View
+        style={{
+          flexDirection: 'row',
+          alignSelf: 'flex-start',
+          transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -copyW] }) }],
+        }}
       >
-        {copy}
-        {copy}
-      </View>
+        {copy(true)}
+        {copy(false)}
+      </Animated.View>
     </View>
   )
 }

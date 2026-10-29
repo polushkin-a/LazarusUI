@@ -1,7 +1,7 @@
-import { View, Text } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Image, Platform, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import type { Theme } from '../../theme'
-import { FONT } from '../../theme'
 import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
 
@@ -12,93 +12,117 @@ export interface LyricsProps {
   artist: string
   /** All lyric lines; empty → the "no lyrics" state. */
   lines: string[]
-  /** Index of the current (emphasized) line. */
+  /** Index of the current line. */
   idx: number
-  /** Position in seconds, shown in the header. */
-  pos?: number
   /** The text is still being fetched — reads "Loading lyrics…" instead of "No lyrics". */
   loading?: boolean
+  /** Album art uri: drawn blurred behind the text as the song's colours (Spotify's lyrics card). */
+  art?: string
 }
 
-const MONO = 'GeistMono_700Bold'
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
-// Fade the top and bottom edges so lines scroll in/out softly (web mask; native shows a hard edge).
-const FADE = {
-  maskImage: 'linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent)',
-  WebkitMaskImage: 'linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent)',
-}
+// Spotify's lyrics face is its own Spotify Mix; Figtree is the closest open grotesk. On the web, Onest covers what
+// Figtree lacks (Cyrillic); Android falls back per glyph by itself.
+export const LYRIC_FONT = Platform.OS === 'web' ? 'Figtree_800ExtraBold, Onest_800ExtraBold' : 'Figtree_800ExtraBold'
+const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
+// Where the current line sits: a third of the way down, so most of what's visible is what comes next.
+const ANCHOR = 0.3
 
 /**
- * Spotify "Lyrics" tile (read-only, synced): a header line, then a window of lyric lines centred on the
- * current one, which is shown large and bold while its neighbours dim. ~1 line at 2×2, 3 at 4×2, 5 at 4×3+.
+ * Spotify "Lyrics" tile (read-only, synced), drawn like Spotify's own: every line the same bold size, sung lines
+ * dimmed, the current one bright, the rest still readable — and as many lines as fit, wrapping. When the line
+ * changes the text scrolls up to it (an eased slide, not a jump). With `art` the card takes the song's colours.
  */
-export function LyricsWidget({ t, box, track, artist, lines, idx, pos, loading }: LyricsProps) {
-  const cw = box ? Math.round((box.width + 16) / 90) : 4
-  const ch = box ? Math.round((box.height + 16) / 90) : 3
-  const tall = ch >= 3
-  const n = tall ? 5 : ch === 2 && cw >= 4 ? 3 : 1
-  const half = Math.floor(n / 2)
-  const big = cw >= 4 && tall ? 24 : cw >= 4 ? 19 : 17
-  const pad = tall ? { paddingVertical: 14, paddingHorizontal: 18 } : { paddingVertical: 12, paddingHorizontal: 16 }
-  const gap = tall ? 10 : 6
+export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }: LyricsProps) {
+  const cw = Math.round((box.width + 16) / 90)
+  const ch = Math.round((box.height + 16) / 90)
+  const fs = cw >= 4 && ch >= 3 ? 23 : cw >= 4 ? 20 : 17
+  const pad = cw >= 4 ? 18 : 14
+
+  const ys = useRef<number[]>([])
+  const shift = useRef(new Animated.Value(0)).current
+  const [laidOut, setLaidOut] = useState(0)
+  const first = useRef(true)
+
+  // Scroll so the current line's top sits at ANCHOR of the tile — glide on a line change, jump on the first paint.
+  useEffect(() => {
+    const y = ys.current[idx]
+    if (y == null) return
+    const to = Math.min(0, box.height * ANCHOR - y) // y is measured in the padded column
+    if (first.current) {
+      shift.setValue(to)
+      first.current = false
+      return
+    }
+    Animated.timing(shift, {
+      toValue: to,
+      duration: 480,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start()
+  }, [idx, laidOut, box.height, shift])
+  // A new song starts at the top again.
+  useEffect(() => {
+    first.current = true
+    ys.current = []
+  }, [track])
+
+  const onArt = !!art
+  const now = onArt ? '#fff' : t.on
+  const sung = onArt ? 'rgba(255,255,255,0.5)' : t.onVar
+  const next = onArt ? 'rgba(255,255,255,0.78)' : t.onVar
+
+  const background = onArt ? (
+    <View style={FILL}>
+      <Image source={{ uri: art }} blurRadius={40} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+      <View style={[FILL, { backgroundColor: 'rgba(0,0,0,0.38)' }]} />
+    </View>
+  ) : null
 
   if (!lines.length) {
     return (
       <Tile t={t} style={box}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <Icon name="lyrics" size={28} color={t.onVar} />
-          <Text style={{ fontSize: 13, fontWeight: '600', color: t.onVar }}>
+        {background}
+        <View style={[FILL, { alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12 }]}>
+          <Icon name="lyrics" size={28} color={onArt ? '#fff' : t.onVar} />
+          <Text style={{ fontSize: 13, fontWeight: '600', color: onArt ? '#fff' : t.onVar, textAlign: 'center' }}>
             {loading ? 'Loading lyrics…' : 'No lyrics for this track'}
+          </Text>
+          <Text numberOfLines={1} style={{ fontSize: 12, color: onArt ? 'rgba(255,255,255,0.7)' : t.onVar }}>
+            {track}
+            {artist ? ` · ${artist}` : ''}
           </Text>
         </View>
       </Tile>
     )
   }
 
-  const window: { text: string; fs: number; fw: '800' | '600'; fg: string }[] = []
-  for (let k = -half; k <= half; k++) {
-    const j = idx + k
-    if (j < 0 || j >= lines.length) {
-      window.push({ text: ' ', fs: 14, fw: '600', fg: 'transparent' })
-      continue
-    }
-    window.push(
-      k === 0
-        ? { text: lines[j], fs: big, fw: '800', fg: t.on }
-        : { text: lines[j], fs: Math.round(big * 0.72), fw: '600', fg: t.onVar },
-    )
-  }
-
   return (
     <Tile t={t} style={box}>
-      <View style={{ flex: 1, flexDirection: 'column', gap: 8, overflow: 'hidden', ...pad }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <Icon name="lyrics" size={18} color={t.ok} />
-          <Text numberOfLines={1} style={{ flex: 1, fontSize: 12.5, fontWeight: '600', color: t.onVar }}>
-            {track} · {artist}
+      {background}
+      <Animated.View
+        style={{ paddingHorizontal: pad, paddingTop: pad, gap: fs * 0.45, transform: [{ translateY: shift }] }}
+      >
+        {lines.map((line, i) => (
+          <Text
+            key={i}
+            onLayout={(e) => {
+              ys.current[i] = e.nativeEvent.layout.y
+              if (i === idx) setLaidOut((n) => n + 1)
+            }}
+            style={{
+              fontFamily: LYRIC_FONT,
+              fontSize: fs,
+              fontWeight: '800',
+              lineHeight: Math.round(fs * 1.18),
+              letterSpacing: -0.02 * fs,
+              color: i === idx ? now : i < idx ? sung : next,
+              opacity: i < idx ? 0.85 : 1,
+            }}
+          >
+            {line}
           </Text>
-          {pos != null ? <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(pos)}</Text> : null}
-        </View>
-        <View style={{ flex: 1, justifyContent: 'center', gap, ...(FADE as object) }}>
-          {window.map((l, i) => (
-            <Text
-              key={i}
-              // The current line may wrap (canon: up to three lines at 2×2); neighbours stay one line.
-              numberOfLines={l.fw === '800' ? 3 : 1}
-              style={{
-                fontFamily: l.fw === '800' ? FONT.uiBold : FONT.ui,
-                fontSize: l.fs,
-                fontWeight: l.fw,
-                letterSpacing: -0.3,
-                lineHeight: l.fs * 1.25,
-                color: l.fg,
-              }}
-            >
-              {l.text}
-            </Text>
-          ))}
-        </View>
-      </View>
+        ))}
+      </Animated.View>
     </Tile>
   )
 }

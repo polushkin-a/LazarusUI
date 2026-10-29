@@ -61,9 +61,26 @@ const ALIASES: [string, number, string][] = [
   ['Onest_700Bold', 700, ONEST],
   ['Onest_800ExtraBold', 800, ONEST],
 ]
-const FONT_FACES = ALIASES.map(
-  ([name, w, src]) => `@font-face { font-family: '${name}'; font-weight: ${w}; src: url('${src}') format('woff2'); }`,
-).join('\n')
+// Figtree 800 — the lyrics face (closest open match to Spotify Mix); Latin + Latin-ext subsets of the variable font.
+const FIGTREE = [
+  [
+    'https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2',
+    'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212',
+  ],
+  [
+    'https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4q9DbZs.woff2',
+    'U+0100-02BA, U+02BD-02FF, U+1E00-1EFF, U+A720-A7FF',
+  ],
+]
+const FONT_FACES = [
+  ...ALIASES.map(
+    ([name, w, src]) => `@font-face { font-family: '${name}'; font-weight: ${w}; src: url('${src}') format('woff2'); }`,
+  ),
+  ...FIGTREE.map(
+    ([src, range]) =>
+      `@font-face { font-family: 'Figtree_800ExtraBold'; font-weight: 800; src: url('${src}') format('woff2'); unicode-range: ${range}; }`,
+  ),
+].join('\n')
 
 /** `:root` vars (fonts + easings) + the font-name aliases + every keyframe. */
 export const LAZARUS_CSS = `:root { ${Object.entries({ ...FONT_STACKS, ...EASINGS })
