@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Image, Platform, Text, View } from 'react-native'
+import { Animated, Easing, Image, PixelRatio, Platform, Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { Icon } from '../../icons/Icon'
 import type { Theme } from '../../theme'
@@ -29,6 +29,10 @@ const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as c
 const ANCHOR = 0.3
 const RUBBER = 0.3 // dragging past the first / last line moves the text this fraction of the finger
 const NATIVE = Platform.OS !== 'web'
+// The same wash everywhere: σ ≈ 12 % of the cover. The web blurs the image as DRAWN (CSS blur, ~344px wide → 40);
+// native blurs the SOURCE bitmap (the plugin's 64px art) in device pixels — 40dp there is ~120px on a 64px image,
+// past Android's 25px box-blur cap. ~9px on the 64px source matches.
+const BLUR = NATIVE ? 9 / PixelRatio.get() : 40
 
 /**
  * Spotify "Lyrics" tile (read-only, synced), drawn like Spotify's own: every line the same bold size, sung lines
@@ -124,7 +128,7 @@ export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }
 
   const background = onArt ? (
     <View style={FILL}>
-      <Image source={{ uri: art }} blurRadius={40} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+      <Image source={{ uri: art }} blurRadius={BLUR} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
       <View style={[FILL, { backgroundColor: 'rgba(0,0,0,0.38)' }]} />
     </View>
   ) : null
