@@ -6,7 +6,7 @@ import type { NowPlayingProps } from './NowPlayingWidget'
 
 const PAD = 12
 // Everything under the cover: status + title + artist, progress + times, the transport row, the gaps.
-const BELOW = 192
+const BELOW = 184
 
 /**
  * Now Playing standing up (2×4, 3×4 — any footprint narrower than 4 and at least 3 tall), like a phone's own
@@ -68,35 +68,36 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
             <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(len)}</Text>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {/* Smaller than the 4×3 row's buttons, spread evenly — air around each in the narrow column. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' }}>
           {wide ? (
             <CtrlBtn
               icon="shuffle"
-              size={21}
-              diameter={40}
-              radius={shufOn ? 14 : 20}
+              size={18}
+              diameter={32}
+              radius={shufOn ? 11 : 16}
               bg={shufOn ? t.pc : 'transparent'}
               color={shufOn ? t.onPc : t.onVar}
               onPress={p.onShuffle}
             />
           ) : null}
-          <CtrlBtn icon="skip_previous" size={24} diameter={44} radius={22} bg={t.s2} color={t.on} onPress={p.onPrev} />
+          <CtrlBtn icon="skip_previous" size={20} diameter={36} radius={18} bg={t.s2} color={t.on} onPress={p.onPrev} />
           <CtrlBtn
             icon={playing ? 'pause' : 'play_arrow'}
-            size={28}
-            diameter={52}
-            radius={playing ? 16 : 26}
+            size={24}
+            diameter={44}
+            radius={playing ? 14 : 22}
             bg={t.primary}
             color={t.onPrimary}
             onPress={p.onPlay}
           />
-          <CtrlBtn icon="skip_next" size={24} diameter={44} radius={22} bg={t.s2} color={t.on} onPress={p.onNext} />
+          <CtrlBtn icon="skip_next" size={20} diameter={36} radius={18} bg={t.s2} color={t.on} onPress={p.onNext} />
           {wide ? (
             <CtrlBtn
               icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}
-              size={21}
-              diameter={40}
-              radius={repOn ? 14 : 20}
+              size={18}
+              diameter={32}
+              radius={repOn ? 11 : 16}
               bg={repOn ? t.pc : 'transparent'}
               color={repOn ? t.onPc : t.onVar}
               onPress={p.onRepeat}

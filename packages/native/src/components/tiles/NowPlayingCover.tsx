@@ -9,8 +9,8 @@ import { Art } from './nowPlayingParts'
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 
 /**
- * Now Playing at 1×1: the album art fills the tile. Playing — a circular progress ring over it; paused — the
- * art dims under a pause glyph. Tapping the tile plays / pauses (the grid routes the tap to the plugin).
+ * Now Playing at 1×1: the album art fills the tile. Playing — a circular progress ring over the undimmed art;
+ * paused — the art dims under a pause glyph. Tapping the tile plays / pauses (the grid routes the tap to the plugin).
  */
 export function NowPlayingCover({
   t,
@@ -44,7 +44,12 @@ export function NowPlayingCover({
       <View
         style={[
           FILL,
-          { alignItems: 'center', justifyContent: 'center', backgroundColor: `rgba(0,0,0,${playing ? 0.22 : 0.45})` },
+          // Playing leaves the art as it is; only the pause state dims it.
+          {
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: playing ? 'transparent' : 'rgba(0,0,0,0.45)',
+          },
         ]}
       >
         {playing ? (
@@ -53,7 +58,7 @@ export function NowPlayingCover({
               cx={side / 2}
               cy={side / 2}
               r={r}
-              stroke="rgba(255,255,255,0.32)"
+              stroke="rgba(0,0,0,0.3)" // a dark track keeps the white ring readable on light art, with no scrim
               strokeWidth={stroke}
               fill="none"
             />

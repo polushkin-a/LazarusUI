@@ -42,8 +42,9 @@ const BLUR = NATIVE ? 9 / PixelRatio.get() : 40
 export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }: LyricsProps) {
   const cw = Math.round((box.width + 16) / 90)
   const ch = Math.round((box.height + 16) / 90)
-  const fs = cw >= 4 && ch >= 3 ? 23 : cw >= 4 ? 20 : 17
-  const pad = cw >= 4 ? 18 : 14
+  // Narrow columns (2×3, 2×4, 3×4) read best a size down: more words per line.
+  const fs = cw >= 4 && ch >= 3 ? 23 : cw >= 3 ? 20 : 17
+  const pad = cw >= 3 ? 18 : 14
 
   // Line tops in the column, kept across songs: onLayout only fires when a line actually moves, and on native it
   // can land before the effects run — wiping them would leave nothing to scroll to.
