@@ -7,6 +7,10 @@ import type { WidgetBox } from './helpers'
 import { Fader } from './Fader'
 import { MAX_VOL } from './voiceGridParts'
 
+// One fader geometry for both orientations: a 48px hit block around a 24px groove, the detent overhanging it.
+const FADER_BOX = 48
+const FADER_GROOVE = { inset: 12, detentInset: 6, radius: 12 }
+
 export interface MicVolumeProps {
   t: Theme
   box: WidgetBox
@@ -93,36 +97,21 @@ export function MicVolume({
   return (
     <Tile t={t} style={box}>
       {horizontal ? (
+        // Icon over the value in one column, so the fader gets the rest of the width.
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
-          {icon}
-          <View style={{ flex: 1, alignSelf: 'stretch', minWidth: 0 }}>
-            <Fader
-              t={t}
-              value={vol}
-              max={MAX_VOL}
-              orientation="h"
-              onChange={set}
-              inset={22}
-              detentInset={16}
-              radius={12}
-            />
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            {icon}
+            {pct}
           </View>
-          {pct}
+          <View style={{ flex: 1, height: FADER_BOX, minWidth: 0 }}>
+            <Fader t={t} value={vol} max={MAX_VOL} orientation="h" onChange={set} {...FADER_GROOVE} />
+          </View>
         </View>
       ) : (
         <View style={{ flex: 1, alignItems: 'center', gap: 10, paddingVertical: 14 }}>
           {icon}
-          <View style={{ flex: 1, width: 48, minHeight: 0 }}>
-            <Fader
-              t={t}
-              value={vol}
-              max={MAX_VOL}
-              orientation="v"
-              onChange={set}
-              inset={12}
-              detentInset={6}
-              radius={12}
-            />
+          <View style={{ flex: 1, width: FADER_BOX, minHeight: 0 }}>
+            <Fader t={t} value={vol} max={MAX_VOL} orientation="v" onChange={set} {...FADER_GROOVE} />
           </View>
           {pct}
         </View>
