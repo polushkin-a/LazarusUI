@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Image, Platform, Text, View } from 'react-native'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { Icon } from '../../icons/Icon'
 import type { Theme } from '../../theme'
 import { Tile } from '../Tile'
@@ -26,6 +27,8 @@ export const LYRIC_FONT = Platform.OS === 'web' ? 'Figtree_800ExtraBold, Onest_8
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 // Where the current line sits: a third of the way down, so most of what's visible is what comes next.
 const ANCHOR = 0.3
+const RUBBER = 0.3 // dragging past the first / last line moves the text this fraction of the finger
+const NATIVE = Platform.OS !== 'web'
 
 /**
  * Spotify "Lyrics" tile (read-only, synced), drawn like Spotify's own: every line the same bold size, sung lines
@@ -38,33 +41,81 @@ export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }
   const fs = cw >= 4 && ch >= 3 ? 23 : cw >= 4 ? 20 : 17
   const pad = cw >= 4 ? 18 : 14
 
+  // Line tops in the column, kept across songs: onLayout only fires when a line actually moves, and on native it
+  // can land before the effects run — wiping them would leave nothing to scroll to.
   const ys = useRef<number[]>([])
+  const colH = useRef(0)
   const shift = useRef(new Animated.Value(0)).current
+  const at = useRef(0) // where `shift` is headed (or sits)
   const [laidOut, setLaidOut] = useState(0)
   const first = useRef(true)
+  const seenTrack = useRef(track)
+  if (seenTrack.current !== track) {
+    seenTrack.current = track
+    first.current = true // a new song jumps to its line instead of gliding there
+  }
+  // A finger scrolled the text: hold it there, then drift back to the current line.
+  const held = useRef(false)
+  const resume = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(resume.current), [])
 
-  // Scroll so the current line's top sits at ANCHOR of the tile — glide on a line change, jump on the first paint.
-  useEffect(() => {
-    const y = ys.current[idx]
-    if (y == null) return
-    const to = Math.min(0, box.height * ANCHOR - y) // y is measured in the padded column
-    if (first.current) {
-      shift.setValue(to)
-      first.current = false
-      return
-    }
+  const moveTo = (to: number, ms: number) => {
+    at.current = to
     Animated.timing(shift, {
       toValue: to,
-      duration: 480,
+      duration: ms,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: NATIVE,
     }).start()
-  }, [idx, laidOut, box.height, shift])
-  // A new song starts at the top again.
-  useEffect(() => {
-    first.current = true
-    ys.current = []
-  }, [track])
+  }
+  // Scroll so the current line's top sits at ANCHOR of the tile — glide on a line change, jump on the first paint.
+  const follow = () => {
+    const y = ys.current[idx]
+    if (y == null || held.current) return
+    const to = Math.min(0, box.height * ANCHOR - y) // y is measured in the padded column
+    if (first.current) {
+      first.current = false
+      at.current = to
+      shift.setValue(to)
+    } else moveTo(to, 480)
+  }
+  const latest = useRef(follow)
+  latest.current = follow // the resume timer follows the line current THEN, not when it was set
+  useEffect(follow, [idx, laidOut, box.height, track]) // follow reads the latest idx / layout itself
+
+  // Drag the text up and down (claims the finger past 8px in any direction, before the dashboard pager's 12px,
+  // so touching the lyrics never flips the page); a flick coasts; 3 s after letting go it follows the song again.
+  const start = useRef(0)
+  const lowest = () => Math.min(0, box.height - colH.current - pad)
+  const release = (vy: number) => {
+    moveTo(Math.max(lowest(), Math.min(0, at.current + vy * 0.2)), 420)
+    clearTimeout(resume.current)
+    resume.current = setTimeout(() => {
+      held.current = false
+      latest.current()
+    }, 3000)
+  }
+  const drag = Gesture.Pan()
+    .minDistance(8)
+    .runOnJS(true)
+    .onStart(() => {
+      held.current = true
+      clearTimeout(resume.current)
+      start.current = at.current
+      shift.stopAnimation((v) => {
+        start.current = v // grab it where it is mid-glide
+      })
+    })
+    .onUpdate((e) => {
+      const y = start.current + e.translationY
+      const min = lowest()
+      at.current = y > 0 ? y * RUBBER : y < min ? min + (y - min) * RUBBER : y
+      shift.setValue(at.current)
+    })
+    .onEnd((e) => release(e.velocityY))
+    .onFinalize((_e, ok) => {
+      if (!ok && held.current) release(0)
+    })
 
   const onArt = !!art
   const now = onArt ? '#fff' : t.on
@@ -97,32 +148,37 @@ export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }
   }
 
   return (
-    <Tile t={t} style={box}>
-      {background}
-      <Animated.View
-        style={{ paddingHorizontal: pad, paddingTop: pad, gap: fs * 0.45, transform: [{ translateY: shift }] }}
-      >
-        {lines.map((line, i) => (
-          <Text
-            key={i}
-            onLayout={(e) => {
-              ys.current[i] = e.nativeEvent.layout.y
-              if (i === idx) setLaidOut((n) => n + 1)
-            }}
-            style={{
-              fontFamily: LYRIC_FONT,
-              fontSize: fs,
-              fontWeight: '800',
-              lineHeight: Math.round(fs * 1.18),
-              letterSpacing: -0.02 * fs,
-              color: i === idx ? now : i < idx ? sung : next,
-              opacity: i < idx ? 0.85 : 1,
-            }}
-          >
-            {line}
-          </Text>
-        ))}
-      </Animated.View>
-    </Tile>
+    <GestureDetector gesture={drag}>
+      <Tile t={t} style={box}>
+        {background}
+        <Animated.View
+          onLayout={(e) => {
+            colH.current = e.nativeEvent.layout.height
+          }}
+          style={{ paddingHorizontal: pad, paddingTop: pad, gap: fs * 0.45, transform: [{ translateY: shift }] }}
+        >
+          {lines.map((line, i) => (
+            <Text
+              key={i}
+              onLayout={(e) => {
+                ys.current[i] = e.nativeEvent.layout.y
+                if (i === idx) setLaidOut((n) => n + 1)
+              }}
+              style={{
+                fontFamily: LYRIC_FONT,
+                fontSize: fs,
+                fontWeight: '800',
+                lineHeight: Math.round(fs * 1.18),
+                letterSpacing: -0.02 * fs,
+                color: i === idx ? now : i < idx ? sung : next,
+                opacity: i < idx ? 0.85 : 1,
+              }}
+            >
+              {line}
+            </Text>
+          ))}
+        </Animated.View>
+      </Tile>
+    </GestureDetector>
   )
 }
