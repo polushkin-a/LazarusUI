@@ -11,6 +11,9 @@ export interface TileProps {
   onPress?: () => void
   /** Background override — e.g. the crit-c alert fill. Defaults to the s1 surface. */
   tint?: string
+  /** Draw the pulsing alert ring. Defaults to on for a crit-c tint (a metric over its limit); a button that
+   * merely uses the crit-c colour (Leave, a liked heart) passes false. */
+  alert?: boolean
 }
 
 /** Interaction state a wrapper (the PC canvas, the gallery) passes down to the tile body without every widget
@@ -37,14 +40,14 @@ const StyledTilePressable = styled.Pressable<{ bg: string }>`
   position: relative;
 `
 
-export function Tile({ t, style, children, onPress, tint }: TileProps) {
+export function Tile({ t, style, children, onPress, tint, alert: alertOn = tint === t.critC }: TileProps) {
   const { hover } = useContext(TileStateContext)
   const bg = tint ?? (hover ? t.s2 : t.s1)
   // Canon "Alert": a value over its limit sits on --crit-c AND carries a 3px --crit ring outside the tile that
   // pulses (1.4s). A box-shadow, so the tile's own clipping doesn't cut it off; the pulse is the web
   // `lzAlert` keyframe (native shows the steady ring).
   const alert: ViewStyle | null =
-    tint === t.critC
+    alertOn
       ? ({
           boxShadow: `0 0 0 3px ${t.crit}`,
           ...(Platform.OS === 'web' ? { animation: 'lzAlert 1.4s ease-in-out infinite' } : null),

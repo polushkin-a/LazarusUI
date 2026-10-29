@@ -22,6 +22,10 @@ export interface MicVolumeProps {
   channel?: 'input' | 'output'
   /** Debounced 250 ms while dragging; echo the confirmed value back through `volume`. */
   onVolume?: (volume: number) => void
+  /** Top of the scale — 200 (Discord's boost, the default) or 100 for a plain 0–100% volume. */
+  max?: number
+  /** Glyph override (default: mic / headphones by channel). */
+  icon?: string
 }
 
 /**
@@ -35,6 +39,8 @@ export function MicVolume({
   muted: mutedIn = false,
   channel = 'input',
   onVolume,
+  max = MAX_VOL,
+  icon: iconName,
 }: MicVolumeProps) {
   const vol = volume
   const isOutput = channel === 'output'
@@ -76,7 +82,7 @@ export function MicVolume({
     )
   }
 
-  const icon = <Icon name={isOutput ? 'headphones' : 'mic'} size={22} color={t.on} />
+  const icon = <Icon name={iconName ?? (isOutput ? 'headphones' : 'mic')} size={22} color={t.on} />
   const pctColor = vol === 0 ? t.crit : vol > 150 ? t.warn : t.on
   const pct = (
     <Text
@@ -104,14 +110,14 @@ export function MicVolume({
             {pct}
           </View>
           <View style={{ flex: 1, height: FADER_BOX, minWidth: 0 }}>
-            <Fader t={t} value={vol} max={MAX_VOL} orientation="h" onChange={set} {...FADER_GROOVE} />
+            <Fader t={t} value={vol} max={max} orientation="h" onChange={set} {...FADER_GROOVE} />
           </View>
         </View>
       ) : (
         <View style={{ flex: 1, alignItems: 'center', gap: 10, paddingVertical: 14 }}>
           {icon}
           <View style={{ flex: 1, width: FADER_BOX, minHeight: 0 }}>
-            <Fader t={t} value={vol} max={MAX_VOL} orientation="v" onChange={set} {...FADER_GROOVE} />
+            <Fader t={t} value={vol} max={max} orientation="v" onChange={set} {...FADER_GROOVE} />
           </View>
           {pct}
         </View>

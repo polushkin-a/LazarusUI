@@ -145,7 +145,15 @@ const MDI = {
   brightness_auto: 'mdiBrightnessAuto',
   // sound / haptics / settings
   volume_up: 'mdiVolumeHigh',
+  volume_down: 'mdiVolumeMedium',
   volume_off: 'mdiVolumeOff',
+  // Spotify actions
+  fast_forward: 'mdiFastForward',
+  fast_rewind: 'mdiRewind',
+  playlist_add: 'mdiPlaylistPlus',
+  queue_music: 'mdiPlaylistMusic',
+  speaker: 'mdiSpeaker',
+  favorite_border: 'mdiHeartOutline',
   vibration: 'mdiVibrate',
   edgesensor_high: 'mdiCellphoneSound',
   schedule: 'mdiClockOutline',

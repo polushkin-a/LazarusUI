@@ -195,7 +195,7 @@ function Button({
   // With an icon/art face the label is the main line; with an emoji face the emoji IS the main line.
   const label = d.icon || art ? (d.primary ?? d.secondary) : d.secondary
   return (
-    <Tile t={t} tint={c.bg} onPress={onPress} style={box}>
+    <Tile t={t} tint={c.bg} alert={false} onPress={onPress} style={box}>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 6 }}>
         {art ? (
           <Image

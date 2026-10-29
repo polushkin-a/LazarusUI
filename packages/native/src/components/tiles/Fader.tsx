@@ -94,15 +94,17 @@ export function Fader({
               : { bottom: 0, left: inset, right: inset, height: pct },
           ]}
         />
-        {/* 100% detent, overhanging the groove */}
-        <View
-          style={[
-            { position: 'absolute', borderRadius: 1, backgroundColor: t.on, opacity: 0.5 },
-            horizontal
-              ? { left: detent, top: detentInset, bottom: detentInset, width: 2, marginLeft: -1 }
-              : { bottom: detent, left: detentInset, right: detentInset, height: 2, marginBottom: -1 },
-          ]}
-        />
+        {/* 100% detent, overhanging the groove — only on a boost scale (a 0–100 fader's 100% is its end) */}
+        {max > 100 ? (
+          <View
+            style={[
+              { position: 'absolute', borderRadius: 1, backgroundColor: t.on, opacity: 0.5 },
+              horizontal
+                ? { left: detent, top: detentInset, bottom: detentInset, width: 2, marginLeft: -1 }
+                : { bottom: detent, left: detentInset, right: detentInset, height: 2, marginBottom: -1 },
+            ]}
+          />
+        ) : null}
       </View>
     </GestureDetector>
   )
