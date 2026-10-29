@@ -23,7 +23,7 @@ export interface NetWidgetProps {
 /**
  * Network traffic tile: download and upload on one face, each row an arrow + value + unit (download in
  * --primary, upload in --tertiary). 1 wide stacks a small label over two compact rows; 2×1 puts the label
- * top-left and the rows right-aligned; 2×2+ draws both rows big. Like ValueWidget, the font fits the widest
+ * top-left and the rows right-aligned under it (like ValueWidget 2×1); 2×2+ draws both rows big. Like ValueWidget, the font fits the widest
  * reading the tile has shown, so a value crossing a digit doesn't resize it every tick.
  */
 export function NetWidget({ t, box, label, down, up }: NetWidgetProps) {
@@ -39,16 +39,21 @@ export function NetWidget({ t, box, label, down, up }: NetWidgetProps) {
   const max = narrow ? 16 : big ? 40 : 22
   const uScale = 0.6
   const arrow = narrow ? 13 : big ? 26 : 16
-  const pad = narrow ? 8 : 16
-  // Largest size ≤ max at which arrow + value + unit fit the tile's width.
+  const pad = narrow ? 8 : big ? 16 : 12
+  const padV = big ? 12 : 8
+  const labelSize = narrow ? 12 : big ? 14 : 13
+  // Largest size ≤ max at which arrow + value + unit fit the tile's width, and the label + both rows its
+  // height (a one-cell-tall tile is as short as a 1×1, however wide).
   const em = widest.current * 0.58 + unitLen * 0.6 * uScale + 0.3
-  const fs = Math.max(10, Math.min(max, Math.floor((box.width - 2 * pad - arrow - 4) / em)))
+  const byWidth = (box.width - 2 * pad - arrow - 4) / em
+  const byHeight = (box.height - 2 * padV - labelSize * 1.25 - 6) / 2.2
+  const fs = Math.max(9, Math.floor(Math.min(max, byWidth, byHeight)))
 
   const row = (r: NetRate, dir: 'down' | 'up') => (
     <View key={dir} style={{ flexDirection: 'row', alignItems: 'center', gap: narrow ? 2 : 4 }}>
       <Icon
         name={dir === 'down' ? 'arrow_downward' : 'arrow_upward'}
-        size={arrow}
+        size={Math.min(arrow, fs + 3)}
         color={dir === 'down' ? t.primary : t.tertiary}
       />
       <Text
@@ -77,7 +82,7 @@ export function NetWidget({ t, box, label, down, up }: NetWidgetProps) {
       <View
         style={{
           flex: 1,
-          paddingVertical: narrow ? 8 : 12,
+          paddingVertical: padV,
           paddingHorizontal: pad,
           justifyContent: big ? 'space-between' : 'center',
           alignItems: narrow ? 'center' : 'stretch',
@@ -88,14 +93,14 @@ export function NetWidget({ t, box, label, down, up }: NetWidgetProps) {
           numberOfLines={1}
           style={{
             fontFamily: big ? FONT.uiBold : FONT.uiMed,
-            fontSize: narrow ? 12 : big ? 14 : 13,
+            fontSize: labelSize,
             fontWeight: big ? '700' : '600',
             color: t.on,
           }}
         >
           {label}
         </Text>
-        <View style={{ gap: big ? 6 : 1, alignItems: narrow ? 'flex-start' : big ? 'flex-start' : 'flex-end' }}>
+        <View style={{ gap: big ? 6 : 1, alignItems: narrow || big ? 'flex-start' : 'flex-end' }}>
           {row(down, 'down')}
           {row(up, 'up')}
         </View>
