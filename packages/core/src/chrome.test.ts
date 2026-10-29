@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ARROW_ICON, arrowPos, EDGES, padPos, sizeLabel } from './chrome'
+import { ARROW_ICON, arrowPos, EDGES, padPos, padSize, sizeLabel } from './chrome'
 
 describe('chrome geometry', () => {
   it('centres each pad on its edge, half outside', () => {
@@ -7,6 +7,11 @@ describe('chrome geometry', () => {
     expect(padPos('w', 164, 74)).toEqual({ left: -10, top: 16 })
     expect(padPos('s', 164, 74)).toEqual({ left: 61, top: 64 })
     expect(padPos('n', 164, 74)).toEqual({ left: 61, top: -10 })
+  })
+  it('a scaled pad (PC .7, 10×25) stays centred on its edge', () => {
+    expect(padSize(0.7)).toEqual({ short: 10, long: 25 })
+    expect(padPos('e', 164, 74, 0.7)).toEqual({ left: 156, top: 21.5 })
+    expect(padPos('n', 164, 74, 0.7)).toEqual({ left: 66.5, top: -8 })
   })
   it('puts grow arrows outside and shrink arrows inside', () => {
     expect(arrowPos('e', true, 164, 74)).toEqual({ left: 166, top: 23 })

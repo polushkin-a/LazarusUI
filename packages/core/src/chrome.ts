@@ -8,12 +8,18 @@ import type { ResizeEdge } from './layout'
 export type Edge = ResizeEdge
 export const EDGES: Edge[] = ['n', 'e', 's', 'w']
 
-/** Top-left of a pad's box (its 3px halo included): centred on its edge, half outside (14×36 e/w, 36×14 n/s). */
-export function padPos(edge: Edge, W: number, H: number): { left: number; top: number } {
-  if (edge === 'e') return { left: W - 10, top: H / 2 - 21 }
-  if (edge === 'w') return { left: -10, top: H / 2 - 21 }
-  if (edge === 's') return { left: W / 2 - 21, top: H - 10 }
-  return { left: W / 2 - 21, top: -10 }
+/** Pad body at scale 1: 14×36 (e/w), 36×14 (n/s); `scale` shrinks it (the PC draws it at .7). */
+export const padSize = (scale = 1) => ({ short: Math.round(14 * scale), long: Math.round(36 * scale) })
+
+/** Top-left of a pad's box (its 3px halo included): centred on its edge, half outside. */
+export function padPos(edge: Edge, W: number, H: number, scale = 1): { left: number; top: number } {
+  const { short, long } = padSize(scale)
+  const s = (short + 6) / 2
+  const l = (long + 6) / 2
+  if (edge === 'e') return { left: W - s, top: H / 2 - l }
+  if (edge === 'w') return { left: -s, top: H / 2 - l }
+  if (edge === 's') return { left: W / 2 - l, top: H - s }
+  return { left: W / 2 - l, top: -s }
 }
 
 /** Top-left of an arrow's box (2px halo included): grow just outside the edge, shrink just inside (24px circle). */

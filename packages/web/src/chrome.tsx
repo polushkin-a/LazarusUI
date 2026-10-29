@@ -2,7 +2,7 @@
 // flavour lives in @lazarus-ui/native; both place their parts with the same @lazarus-ui/core geometry. Colours
 // come from the theme's CSS vars (`themeCssVars` / `<ThemeVars>`), so these work in any DOM app.
 import { type CSSProperties, useState } from 'react'
-import { ARROW_ICON, type Edge } from '@lazarus-ui/core'
+import { ARROW_ICON, type Edge, padSize } from '@lazarus-ui/core'
 import { Icon } from './Icon'
 
 const ABS: CSSProperties = { position: 'absolute' }
@@ -16,6 +16,8 @@ const ring = (color: string, width: number, gap = 0): CSSProperties => ({
 
 /** Selected: 3px --primary ring outside the tile. */
 export const SelectedRing = () => <div style={ring('var(--primary)', 3)} />
+/** Hovered (PC): 2px --outline ring outside the tile. */
+export const HoverRing = () => <div style={ring('var(--outline)', 2)} />
 /** Keyboard focus: 3px --tertiary ring, 3px off the tile. */
 export const FocusRing = () => <div style={ring('var(--tertiary)', 3, 3)} />
 /** Edit mode, idle: a 1.5px --outline hairline 8px out (r 32). */
@@ -106,8 +108,9 @@ export function SizeChip({ label }: { label: string }) {
 }
 
 /** A resize pad: --primary when the edge has an allowed size (`live`), --s3 when not. Place it at `padPos`. */
-export function ResizePad({ edge, live }: { edge: Edge; live: boolean }) {
+export function ResizePad({ edge, live, scale = 1 }: { edge: Edge; live: boolean; scale?: number }) {
   const vertical = edge === 'e' || edge === 'w'
+  const { short, long } = padSize(scale)
   const dot: CSSProperties = {
     width: 3,
     height: 3,
@@ -118,9 +121,9 @@ export function ResizePad({ edge, live }: { edge: Edge; live: boolean }) {
     <div style={{ padding: 3, borderRadius: 10, background: 'var(--bg)', boxShadow: '0 2px 8px rgba(0,0,0,.35)' }}>
       <div
         style={{
-          width: vertical ? 14 : 36,
-          height: vertical ? 36 : 14,
-          borderRadius: 7,
+          width: vertical ? short : long,
+          height: vertical ? long : short,
+          borderRadius: short / 2,
           background: live ? 'var(--primary)' : 'var(--s3)',
           display: 'flex',
           flexDirection: vertical ? 'column' : 'row',

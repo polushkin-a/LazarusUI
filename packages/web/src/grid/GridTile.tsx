@@ -1,8 +1,11 @@
 import { Fragment, type ReactNode, useState } from 'react'
-import { arrowPos, type Box, type Edge, padPos, sizeLabel } from '@lazarus-ui/core'
-import { RemoveBadge, ResizeArrow, ResizePad, SelectedRing, SizeChip } from '../chrome'
+import { arrowPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
+import { HoverRing, RemoveBadge, ResizeArrow, ResizePad, SelectedRing } from '../chrome'
 import { PointerNone, TileWrapper } from './GridCanvas.styles'
 import type { GridItem, TileRenderState } from './types'
+
+// Mouse pads draw 30% smaller than the phone's finger-sized ones.
+const PAD_SCALE = 0.7
 
 /** Per-edge one-cell resize availability (core `resizeStep`). */
 export interface ResizeEdge {
@@ -26,9 +29,9 @@ interface GridTileProps<T extends GridItem> {
 }
 
 // The DOM grid is always editable (canon "PC - Home"): hover is the editing affordance — the ✕ plus a pad on
-// every edge (hovering a live pad swaps it for its arrows, clicking an arrow steps one cell) — and tells the
-// tile it's hovered, so it can lift its surface. A selected tile (its settings are open) gets the 3px
-// --primary ring and its size chip only.
+// every edge (hovering a live pad swaps it for its arrows, clicking an arrow steps one cell) and a 2px
+// --outline ring — and tells the tile it's hovered, so it can lift its surface. A selected tile (its settings
+// are open) gets the 3px --primary ring instead; its size shows in the settings header, not on the tile.
 export function GridTile<T extends GridItem>({
   item,
   selected,
@@ -90,9 +93,8 @@ export function GridTile<T extends GridItem>({
       $selected={selected}
     >
       <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
-      {selected ? <SelectedRing /> : null}
+      {selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {hover && onRemove ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
-      {selected ? <SizeChip label={sizeLabel(item.w, item.h)} /> : null}
 
       {hover
         ? resizeEdges.map(({ edge, grow, shrink }) => {
@@ -109,11 +111,11 @@ export function GridTile<T extends GridItem>({
               <div
                 key={edge}
                 className="lz-chandle"
-                style={{ position: 'absolute', ...padPos(edge, W, H), zIndex: 5 }}
+                style={{ position: 'absolute', ...padPos(edge, W, H, PAD_SCALE), zIndex: 5 }}
                 onMouseDown={stop}
                 onMouseEnter={() => live && setHoverEdge(edge)}
               >
-                <ResizePad edge={edge} live={live} />
+                <ResizePad edge={edge} live={live} scale={PAD_SCALE} />
               </div>
             )
           })
