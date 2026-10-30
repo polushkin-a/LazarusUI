@@ -227,7 +227,9 @@ export function Marquee({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A round/squircle transport button. */
+/** A round/squircle transport button. Pressed it reacts like the canon buttons: it springs down (.9) and its
+ * corners square off; a bare (transparent) one also dims. The press lives here — the Now Playing tile itself
+ * isn't a button (`pluginTileTappable`). */
 export function CtrlBtn({
   icon,
   size,
@@ -245,19 +247,34 @@ export function CtrlBtn({
   color: string
   onPress?: () => void
 }) {
+  const scale = useRef(new Animated.Value(1)).current
+  const [down, setDown] = useState(false)
+  const press = (on: boolean) => {
+    setDown(on)
+    Animated.spring(scale, { toValue: on ? 0.9 : 1, useNativeDriver: !WEB, speed: 30, bounciness: 8 }).start()
+  }
   return (
     <Pressable
       onPress={onPress}
-      style={{
-        width: diameter,
-        height: diameter,
-        borderRadius: radius,
-        backgroundColor: bg,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      onPressIn={() => press(true)}
+      onPressOut={() => press(false)}
+      hitSlop={4}
+      style={WEB ? ({ cursor: 'pointer' } as object) : undefined}
     >
-      <Icon name={icon} size={size} color={color} />
+      <Animated.View
+        style={{
+          width: diameter,
+          height: diameter,
+          borderRadius: down ? radius * 0.6 : radius,
+          backgroundColor: bg,
+          opacity: down && bg === 'transparent' ? 0.55 : 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale }],
+        }}
+      >
+        <Icon name={icon} size={size} color={color} />
+      </Animated.View>
     </Pressable>
   )
 }
