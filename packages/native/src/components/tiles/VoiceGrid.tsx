@@ -137,12 +137,15 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
     )
   }
 
-  // ── Roster ── Canon tiers: alone 60, one row 50 @14, two rows 42 @8 — shrunk further if the tile is smaller.
+  // ── Roster ── A few members fill the tile with big faces (no empty card); more shrink to fit. The cap only
+  // keeps one or two faces from turning into posters; `fitAvatar` picks the largest size that fits.
   const speaking = users.filter((u) => u.speaking).map((u) => (u.self ? 'You' : u.name.split(' ')[0]))
-  const gap = users.length > 5 ? TWO_ROW_GAP : ONE_ROW_GAP
-  const cap = users.length === 1 ? 60 : users.length <= 5 ? 50 : 42
-  // Roster area = tile minus padding (20), the 34px header and the roster's 4px top pad.
-  const avatar = fitAvatar(users.length, box.width - 20, box.height - 58, gap, cap)
+  const n = users.length
+  const gap = n > 5 ? TWO_ROW_GAP : ONE_ROW_GAP
+  const cap = n === 1 ? 160 : n <= 2 ? 140 : n <= 4 ? 112 : n <= 6 ? 96 : 64
+  // Roster area = tile minus padding (20), the 34px header, the roster's 4px top pad — and the speaking ring
+  // (3 px outside the face) on every side, so it never touches the tile's edge.
+  const avatar = fitAvatar(n, box.width - 26, box.height - 64, gap, cap)
 
   return (
     <>
@@ -175,7 +178,7 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
                 size={avatar}
                 ok={s.ok}
                 cardColor={t.s1}
-                badge={Math.max(16, avatar * 0.36)}
+                badge={Math.min(28, Math.max(16, avatar * 0.36))}
                 ring={u.speaking ? undefined : { color: 'transparent', width: 0 }}
               />
             </Pressable>

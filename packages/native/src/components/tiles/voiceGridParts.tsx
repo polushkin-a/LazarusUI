@@ -88,16 +88,15 @@ export function Avatar({
   const ringColor = ring?.color ?? (user.speaking ? ok : t.outline)
   const ringW = ring?.width ?? (user.speaking ? 3 : 2)
   const badgeColor = user.muted ? t.crit : ok
+  // v2: a speaking member morphs from a circle to a rounded square (34% radius).
+  const radius = user.speaking ? Math.round(size * 0.34) : size / 2
   return (
     <View style={{ width: size, height: size }}>
       <View
         style={{
           width: size,
           height: size,
-          // v2: a speaking member morphs from a circle to a rounded square (34% radius).
-          borderRadius: user.speaking ? Math.round(size * 0.34) : size / 2,
-          borderWidth: ringW,
-          borderColor: ringColor,
+          borderRadius: radius,
           overflow: 'hidden',
           opacity: user.muted ? 0.55 : 1,
         }}
@@ -117,6 +116,23 @@ export function Avatar({
           </LinearGradient>
         )}
       </View>
+      {ringW > 0 ? (
+        // The status ring sits OUTSIDE the face (canon `box-shadow: 0 0 0 3px`), so speaking never shrinks the
+        // picture — a border inside ate 3 px of it on every side.
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: -ringW,
+            top: -ringW,
+            right: -ringW,
+            bottom: -ringW,
+            borderRadius: radius + ringW,
+            borderWidth: ringW,
+            borderColor: ringColor,
+          }}
+        />
+      ) : null}
       {user.muted || user.speaking ? (
         <View
           style={{
