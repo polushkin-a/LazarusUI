@@ -153,6 +153,92 @@ export function ResizeArrow({ edge, grow }: { edge: Edge; grow: boolean }) {
   )
 }
 
+/**
+ * The PC's arrows for one edge as ONE pill straddling it (place at core `arrowPairPos`): the shrink half inside
+ * the tile (--s3, --primary glyph), the grow half outside (--primary), touching — so the pointer crosses from one
+ * to the other without ever leaving the tile. A half that can't step (`null`) stays, dimmed and inert, keeping the
+ * pill whole. Each half reports hover (the landing ghost) and click.
+ */
+export function ResizeArrowPair({
+  edge,
+  vertical,
+  outsideFirst,
+  canGrow,
+  canShrink,
+  onHover,
+  onPick,
+}: {
+  edge: Edge
+  vertical: boolean
+  outsideFirst: boolean
+  canGrow: boolean
+  canShrink: boolean
+  onHover: (grow: boolean | null) => void
+  onPick: (grow: boolean) => void
+}) {
+  const [hot, setHot] = useState<boolean | null>(null)
+  const half = (grow: boolean) => {
+    const on = grow ? canGrow : canShrink
+    // The pill's two ends are round; the halves meet on a straight seam.
+    const lead = grow === outsideFirst
+    const r = vertical ? (lead ? '12px 12px 0 0' : '0 0 12px 12px') : lead ? '12px 0 0 12px' : '0 12px 12px 0'
+    return (
+      <div
+        key={String(grow)}
+        title={on ? (grow ? 'Grow one cell' : 'Shrink one cell') : undefined}
+        onMouseEnter={() => {
+          if (!on) return
+          setHot(grow)
+          onHover(grow)
+        }}
+        onMouseLeave={() => {
+          setHot(null)
+          onHover(null)
+        }}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (on) onPick(grow)
+        }}
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: r,
+          background: grow ? 'var(--primary)' : 'var(--s3)',
+          opacity: on ? 1 : 0.35,
+          cursor: on ? 'pointer' : 'default',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          filter: hot === grow ? 'brightness(1.12)' : undefined,
+          transition: 'filter 120ms',
+        }}
+      >
+        <Icon
+          name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']}
+          size={15}
+          color={grow ? 'var(--on-primary)' : 'var(--primary)'}
+        />
+      </div>
+    )
+  }
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: vertical ? 'column' : 'row',
+        padding: 2,
+        borderRadius: 14,
+        background: 'var(--bg)',
+        boxShadow: '0 2px 8px rgba(0,0,0,.35)',
+        animation: 'lzArrowIn .3s var(--sp-fast, ease) both',
+      }}
+    >
+      {outsideFirst ? [half(true), half(false)] : [half(false), half(true)]}
+    </div>
+  )
+}
+
 /** The landing ghost: --ok-c + --ok ring with the size chip bottom-right, or --crit-c "No room". */
 export function DropGhost({
   width,

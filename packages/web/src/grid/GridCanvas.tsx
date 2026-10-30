@@ -113,6 +113,10 @@ export function GridCanvas<T extends GridItem>({
   const lastMoveCell = useRef('')
   // Hovered resize arrow → green ghost at the resulting size.
   const [resizePreview, setResizePreview] = useState<Box | null>(null)
+  // The hovered tile, tracked here from every pointer move (the tile under the pointer, or none) instead of each
+  // tile's own enter / leave: those can be skipped — a tile resized under a still pointer, a drag — and leave a
+  // tile stuck "hovered".
+  const [hoverKey, setHoverKey] = useState<string | null>(null)
 
   // Live drag geometry (grid-local px), kept in a ref and painted straight to the DOM — no re-render per move.
   const dragRef = useRef<null | {
@@ -358,7 +362,14 @@ export function GridCanvas<T extends GridItem>({
       className="lz-canvas"
       $width={width}
       $height={span(rows)}
-      onMouseLeave={() => setDropCell(null)}
+      onMouseLeave={() => {
+        setDropCell(null)
+        setHoverKey(null)
+      }}
+      onMouseMove={(e) => {
+        const key = (e.target as HTMLElement).closest?.('[data-key]')?.getAttribute('data-key') ?? null
+        setHoverKey((k) => (k === key ? k : key))
+      }}
       onMouseDown={(e) => {
         const el = e.target as HTMLElement
         if (el === e.currentTarget || el.classList.contains('lz-grid-guides') || el.classList.contains('lz-guide-cell'))
@@ -425,6 +436,7 @@ export function GridCanvas<T extends GridItem>({
           key={w.key}
           item={w}
           selected={selectedKey === w.key}
+          hover={hoverKey === w.key && !dragged}
           step={step}
           pageBase={pageBase}
           span={span}

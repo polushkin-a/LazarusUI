@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ARROW_ICON, arrowPos, EDGES, padPos, padSize, sizeLabel } from './chrome'
+import { ARROW_ICON, arrowPairPos, arrowPos, EDGES, padPos, padSize, sizeLabel } from './chrome'
 
 describe('chrome geometry', () => {
   it('centres each pad on its edge, half outside', () => {
@@ -22,6 +22,13 @@ describe('chrome geometry', () => {
     expect(arrowPos('s', false, 164, 74).top).toBe(42)
     expect(arrowPos('n', true, 164, 74).top).toBe(-30)
     expect(arrowPos('n', false, 164, 74).top).toBe(4)
+  })
+  it('straddles the edge with one arrow pill — half in, half out, grow half outside', () => {
+    // 56 long × 28 thick: the edge line runs through its middle.
+    expect(arrowPairPos('e', 164, 74)).toEqual({ left: 136, top: 23, vertical: false, outsideFirst: false })
+    expect(arrowPairPos('w', 164, 74)).toEqual({ left: -28, top: 23, vertical: false, outsideFirst: true })
+    expect(arrowPairPos('s', 164, 74)).toEqual({ left: 68, top: 46, vertical: true, outsideFirst: false })
+    expect(arrowPairPos('n', 164, 74)).toEqual({ left: 68, top: -28, vertical: true, outsideFirst: true })
   })
   it('names a glyph per edge/direction and formats sizes', () => {
     expect(EDGES.map((e) => ARROW_ICON[e].grow)).toEqual([

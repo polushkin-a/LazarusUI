@@ -30,6 +30,20 @@ export function arrowPos(edge: Edge, grow: boolean, W: number, H: number): { lef
   return { left: W / 2 - 14, top: grow ? -30 : 4 }
 }
 
+/** The PC's arrow pair: one pill straddling the edge (28 thick incl. its 2px halo, 56 long) — the shrink half
+ * inside the tile, the grow half outside, no gap between them — so a pointer moving from one to the other never
+ * leaves the tile and the arrows can't vanish mid-move. `outsideFirst`: the grow half leads (w / n edges). */
+export function arrowPairPos(
+  edge: Edge,
+  W: number,
+  H: number,
+): { left: number; top: number; vertical: boolean; outsideFirst: boolean } {
+  if (edge === 'e') return { left: W - 28, top: H / 2 - 14, vertical: false, outsideFirst: false }
+  if (edge === 'w') return { left: -28, top: H / 2 - 14, vertical: false, outsideFirst: true }
+  if (edge === 's') return { left: W / 2 - 14, top: H - 28, vertical: true, outsideFirst: false }
+  return { left: W / 2 - 14, top: -28, vertical: true, outsideFirst: true }
+}
+
 /** Arrow glyph per edge + direction: grow points outward, shrink inward. */
 export const ARROW_ICON: Record<Edge, { grow: string; shrink: string }> = {
   e: { grow: 'arrow_forward', shrink: 'arrow_back' },

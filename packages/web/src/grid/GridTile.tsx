@@ -1,6 +1,6 @@
-import { Fragment, type ReactNode, useState } from 'react'
-import { arrowPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
-import { HoverRing, RemoveBadge, ResizeArrow, ResizePad, SelectedRing } from '../chrome'
+import { type ReactNode, useEffect, useState } from 'react'
+import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
+import { HoverRing, RemoveBadge, ResizeArrowPair, ResizePad, SelectedRing } from '../chrome'
 import { PointerNone, TileWrapper } from './GridCanvas.styles'
 import type { GridItem, TileRenderState } from './types'
 
@@ -17,6 +17,8 @@ export interface ResizeEdge {
 interface GridTileProps<T extends GridItem> {
   item: T
   selected: boolean
+  /** The pointer is over this tile (tracked by the canvas — see GridCanvas `hoverKey`). */
+  hover: boolean
   step: number
   pageBase: number
   span: (n: number) => number
@@ -29,12 +31,15 @@ interface GridTileProps<T extends GridItem> {
 }
 
 // The DOM grid is always editable (canon "PC - Home"): hover is the editing affordance — the ✕ plus a pad on
-// every edge (hovering a live pad swaps it for its arrows, clicking an arrow steps one cell) and a 2px
+// every edge (hovering a live pad turns it into its arrow pill, clicking a half steps one cell) and a 2px
 // --outline ring — and tells the tile it's hovered, so it can lift its surface. A selected tile (its settings
 // are open) gets the 3px --primary ring instead; its size shows in the settings header, not on the tile.
+// Hover itself comes from the canvas (one pointer, one hovered tile), not from this tile's enter / leave events,
+// which a resize under a still pointer or a drag could skip — leaving a tile stuck "hovered".
 export function GridTile<T extends GridItem>({
   item,
   selected,
+  hover,
   step,
   pageBase,
   span,
@@ -45,47 +50,22 @@ export function GridTile<T extends GridItem>({
   onResizeHover,
   onResizeCommit,
 }: GridTileProps<T>) {
-  const [hover, setHover] = useState(false)
   const [hoverEdge, setHoverEdge] = useState<Edge | null>(null)
   const W = span(item.w)
   const H = span(item.h)
   const stop = (e: React.MouseEvent) => e.stopPropagation()
-
-  const arrow = (edge: Edge, grow: boolean, box: Box) => (
-    <div
-      key={`${edge}${grow}`}
-      style={{
-        position: 'absolute',
-        ...arrowPos(edge, grow, W, H),
-        zIndex: 6,
-        cursor: 'pointer',
-        animation: 'lzArrowIn .3s var(--sp-fast, ease) both',
-      }}
-      title={grow ? 'Grow one cell' : 'Shrink one cell'}
-      onMouseEnter={() => onResizeHover(box)}
-      onMouseLeave={() => onResizeHover(null)}
-      onMouseDown={stop}
-      onClick={(e) => {
-        e.stopPropagation()
-        onResizeHover(null)
-        onResizeCommit(box)
-      }}
-    >
-      <ResizeArrow edge={edge} grow={grow} />
-    </div>
-  )
+  // Losing hover closes the open arrow pill and its landing ghost.
+  useEffect(() => {
+    if (hover) return
+    setHoverEdge(null)
+    onResizeHover(null)
+  }, [hover, onResizeHover])
 
   return (
     <TileWrapper
       className={`lz-ctile${selected ? ' lz-selected' : ''}`}
       data-key={item.key}
       onMouseDown={(e) => onPointerDown(e, item)}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => {
-        setHover(false)
-        setHoverEdge(null)
-        onResizeHover(null)
-      }}
       $x={item.x * step}
       $y={(item.y - pageBase) * step}
       $w={W}
@@ -100,11 +80,23 @@ export function GridTile<T extends GridItem>({
         ? resizeEdges.map(({ edge, grow, shrink }) => {
             const live = !!(grow || shrink)
             if (hoverEdge === edge && live) {
+              const pos = arrowPairPos(edge, W, H)
               return (
-                <Fragment key={edge}>
-                  {grow && arrow(edge, true, grow)}
-                  {shrink && arrow(edge, false, shrink)}
-                </Fragment>
+                <div key={edge} style={{ position: 'absolute', left: pos.left, top: pos.top, zIndex: 6 }}>
+                  <ResizeArrowPair
+                    edge={edge}
+                    vertical={pos.vertical}
+                    outsideFirst={pos.outsideFirst}
+                    canGrow={!!grow}
+                    canShrink={!!shrink}
+                    onHover={(g) => onResizeHover(g === null ? null : g ? grow : shrink)}
+                    onPick={(g) => {
+                      const box = g ? grow : shrink
+                      onResizeHover(null)
+                      if (box) onResizeCommit(box)
+                    }}
+                  />
+                </div>
               )
             }
             return (
