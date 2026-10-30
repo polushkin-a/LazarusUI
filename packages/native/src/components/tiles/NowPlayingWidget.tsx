@@ -111,18 +111,22 @@ export function NowPlayingWidget(p: NowPlayingProps) {
     const likeOn = !!p.liked
     const shufOn = !!p.shuffle
     const repOn = p.repeat && p.repeat !== 'off'
+    // Canon art is 132 on the 74-px cell (254 tall); the progress + transport under it take 124, so a shorter
+    // tile (a smaller cell — e.g. 69 in landscape) shrinks the art, and the title drops to one line.
+    const art = Math.max(72, Math.min(132, Math.floor(box.height - 124)))
+    const tight = art < 126
     return (
       <Tile t={t} style={box}>
         <View style={{ flex: 1, padding: 12, gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 14 }}>
-            <Art t={t} size={132} uri={p.art} />
-            <View style={{ flex: 1, minWidth: 0, paddingTop: 4 }}>
+          <View style={{ flexDirection: 'row', gap: 14, height: art }}>
+            <Art t={t} size={art} uri={p.art} />
+            <View style={{ flex: 1, minWidth: 0, paddingTop: tight ? 0 : 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 {playing ? <Equalizer color={t.ok} /> : null}
                 <Text style={{ fontSize: 12, fontWeight: '600', color: t.onVar }}>{status}</Text>
               </View>
               <Text
-                numberOfLines={2}
+                numberOfLines={tight ? 1 : 2}
                 style={{
                   fontFamily: FONT.uiBold,
                   fontSize: 19,
@@ -205,11 +209,11 @@ export function NowPlayingWidget(p: NowPlayingProps) {
     )
   }
 
-  // ── Default 4×2 ──
+  // ── Default 4×2 ── (art fills the height: 144 on the 74-px cell, less on a smaller one)
   return (
     <Tile t={t} style={box}>
       <View style={{ flex: 1, flexDirection: 'row', gap: 14, padding: 10 }}>
-        <Art t={t} size={144} uri={p.art} />
+        <Art t={t} size={Math.min(144, Math.floor(box.height - 20))} uri={p.art} />
         <View style={{ flex: 1, minWidth: 0, paddingTop: 2, paddingRight: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             {playing ? <Equalizer color={t.ok} /> : null}
