@@ -2,7 +2,7 @@
 // NowPlayingWidget so each file stays one responsibility.
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native'
+import { Animated, Easing, Image, Platform, Pressable, View, type ViewInstance } from 'react-native'
 import Svg, { Circle, Defs, Path, Rect, Stop, LinearGradient as SvgGradient } from 'react-native-svg'
 import { Icon } from '../../icons/Icon'
 import type { Theme } from '../../theme'
@@ -83,8 +83,38 @@ export function Equalizer({ color }: { color: string }) {
 }
 
 /** Wave progress bar: the fill is a left slice (width = pct) of a scrolling waveform, then a flat track.
- * `line` swaps it for the plain style: a 3.2px --track bar with a --primary fill. */
-export function WaveProgress({
+ * `line` swaps it for the plain style: a 3.2px --track bar with a --primary fill. With `onSeek` it's a seek bar:
+ * a tap anywhere along it (a finger-tall hit strip) seeks to that fraction of the track. */
+export function WaveProgress(p: {
+  t: Theme
+  pct: number
+  playing: boolean
+  trackH?: number
+  line?: boolean
+  onSeek?: (fraction: number) => void
+}) {
+  const ref = useRef<ViewInstance>(null)
+  if (!p.onSeek) return <WaveBar {...p} />
+  const onSeek = p.onSeek
+  return (
+    <Pressable
+      ref={ref}
+      hitSlop={{ top: 12, bottom: 12 }}
+      onPress={(e) => {
+        const x = e.nativeEvent.pageX
+        // pageX against the bar's own box (locationX is relative to whichever child was hit — the SVG on the web).
+        ref.current?.measure((_x, _y, w, _h, left) => {
+          if (w > 0) onSeek(Math.max(0, Math.min(1, (x - left) / w)))
+        })
+      }}
+      style={WEB ? ({ cursor: 'pointer' } as object) : undefined}
+    >
+      <WaveBar {...p} />
+    </Pressable>
+  )
+}
+
+function WaveBar({
   t,
   pct,
   playing,

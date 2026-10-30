@@ -1,246 +1,430 @@
+import { wallDots, wallLayout } from '@lazarus-ui/core'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Image, Platform, Pressable, Text, View } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { Animated, Image, Pressable, Text, View } from 'react-native'
+import { GestureDetector } from 'react-native-gesture-handler'
+import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
 import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
-import { Art } from './nowPlayingParts'
+import { Equalizer } from './nowPlayingParts'
+import { GenArt, Msg, NATIVE, Skel } from './spotifyParts'
+import { Spinner, useWheel, useWallPager } from './wallParts'
 
 export interface PlaylistItem {
   title: string
-  /** Cover image uri; the gradient placeholder without one. */
+  /** Cover image uri; without one the cover is drawn (Liked Songs / DJ from tokens, the rest a gradient). */
   cover?: string
+  /** Stable id — matched against `playingId` for the equaliser badge. */
+  id?: string
+  /** Liked Songs and DJ never have artwork: drawn from tokens. */
+  special?: 'liked' | 'dj'
 }
 
 export interface PlaylistGridProps {
   t: Theme
   box: WidgetBox
   items: PlaylistItem[]
+  /** 'auth' — the list needs the user's permission first: the whole tile is the "Show my playlists" button. */
+  state?: 'ok' | 'auth' | 'loading' | 'empty'
+  /** The playlist playing now (an item `id`) — it wears the equaliser badge. */
+  playingId?: string
   /** A cover was pressed — start that playlist. */
   onPick?: (index: number) => void
+  /** The "Show my playlists · Tap to allow" tile was pressed. */
+  onAllow?: () => void
 }
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
-const GAP = 8
-const PAD = 10
-const DOTS = 14
-// The dashboard pager's feel (grid/usePager): settle, rubber band past the ends, flick speed.
-const SETTLE_MS = 280
-const RUBBER = 0.3
-const FLICK = 500
+const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
+const clamp = (lo: number, hi: number, v: number) => Math.max(lo, Math.min(hi, v))
+// A generated cover's glyph, by what the list is.
+const glyphOf = (title: string) =>
+  /Radio/.test(title)
+    ? 'radio'
+    : /^This Is/.test(title)
+      ? 'person'
+      : /Discover/.test(title)
+        ? 'explore'
+        : /Release Radar/.test(title)
+          ? 'new_releases'
+          : /Mix/.test(title)
+            ? 'auto_awesome'
+            : 'queue_music'
 
-const glide = (offset: Animated.Value, x: number) =>
-  Animated.timing(offset, {
-    toValue: x,
-    duration: SETTLE_MS,
-    easing: Easing.out(Easing.cubic),
-    useNativeDriver: Platform.OS !== 'web',
-  }).start()
-
-/**
- * The wall's pages on a strip, one tile-width apart, paged like the dashboard: the strip follows the finger,
- * rubber-bands past the first/last page and settles on release — a flick or 30 % of the tile turns the page. The
- * pan claims the finger past 8px in ANY direction, before the dashboard's pager does (12px, sideways in portrait,
- * vertically in landscape), so touching the wall never scrolls the dashboard; taps stay with the covers.
- */
-function useStrip(pages: number, width: number) {
-  const [at, setAt] = useState(0)
-  const pg = Math.min(at, pages - 1)
-  const offset = useRef(new Animated.Value(0)).current
-  const start = useRef(0)
-  useEffect(() => glide(offset, -pg * width), [offset, pg, width])
-
-  const last = pages - 1
-  const gesture = Gesture.Pan()
-    .minDistance(8)
-    .runOnJS(true)
-    .onStart(() => {
-      start.current = -pg * width
-      offset.stopAnimation((v) => {
-        start.current = v
-      })
-    })
-    .onUpdate((e) => {
-      const x = start.current + e.translationX
-      const min = -last * width
-      offset.setValue(x > 0 ? x * RUBBER : x < min ? min + (x - min) * RUBBER : x)
-    })
-    .onEnd((e) => {
-      const from = Math.round(-start.current / width)
-      const d = e.translationX
-      const dir = d < -width * 0.3 || e.velocityX < -FLICK ? 1 : d > width * 0.3 || e.velocityX > FLICK ? -1 : 0
-      const to = Math.max(0, Math.min(last, from + dir))
-      if (to === pg) glide(offset, -to * width)
-      else setAt(to)
-    })
-    .onFinalize((_e, ok) => {
-      if (!ok) glide(offset, -pg * width) // the grid's long-press drag took the finger
-    })
-  return { pg, setAt, offset, gesture }
-}
-
-/** One cover: art filling the cell, the name over a bottom scrim. */
-function Cover({ t, item, size, label }: { t: Theme; item: PlaylistItem; size: number; label: number }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: 14, overflow: 'hidden' }}>
-      {item.cover ? (
-        <Image source={{ uri: item.cover }} resizeMode="cover" style={{ width: size, height: size }} />
-      ) : (
-        <Art t={t} size={size} radius={0} />
-      )}
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          paddingHorizontal: 6,
-          paddingTop: 10,
-          paddingBottom: 5,
-          backgroundColor: 'rgba(0,0,0,0.45)',
-        }}
-      >
-        <Text numberOfLines={1} style={{ fontFamily: FONT.uiBold, fontSize: label, fontWeight: '700', color: '#fff' }}>
-          {item.title}
+/** One cover's face: artwork, or Liked Songs / DJ from tokens, or a gradient with a glyph (and its name once the
+ * cover is ≥ 90 px and has no label under it). */
+function Face({ t, it, c, inside }: { t: Theme; it: PlaylistItem; c: number; inside: boolean }) {
+  if (it.special === 'liked')
+    return (
+      <View style={[FILL, { backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }]}>
+        <Icon name="favorite" size={Math.round(c * 0.44)} color={t.onPrimary} />
+      </View>
+    )
+  if (it.special === 'dj') {
+    const fs = Math.round(c * 0.38)
+    return (
+      <View style={[FILL, { backgroundColor: t.tc, alignItems: 'center', justifyContent: 'center' }]}>
+        <Text
+          style={{
+            fontFamily: FONT.monoBold,
+            fontSize: fs,
+            fontWeight: '800',
+            letterSpacing: -0.08 * fs,
+            color: t.tertiary,
+          }}
+        >
+          DJ
         </Text>
       </View>
+    )
+  }
+  if (it.cover) return <Image source={{ uri: it.cover }} style={FILL} resizeMode="cover" />
+  const cin = Math.max(7, Math.round(c * 0.08))
+  const tfs = Math.max(11, Math.round(c * 0.12))
+  const ink = '#fafaff'
+  return (
+    <View style={FILL}>
+      <GenArt seed={it.title} corner="tr" />
+      <View style={{ position: 'absolute', left: cin, top: cin }}>
+        <Icon name={glyphOf(it.title)} size={Math.round(c * (inside ? 0.2 : 0.38))} color={ink} />
+      </View>
+      {inside ? (
+        <Text
+          numberOfLines={3}
+          style={{
+            position: 'absolute',
+            left: cin,
+            right: cin,
+            bottom: cin,
+            fontFamily: FONT.uiBold,
+            fontSize: tfs,
+            fontWeight: '800',
+            lineHeight: Math.round(tfs * 1.05),
+            letterSpacing: -0.035 * tfs,
+            color: ink,
+          }}
+        >
+          {it.title}
+        </Text>
+      ) : null}
     </View>
   )
 }
 
-/**
- * The user's playlists as a tap-to-play wall of covers. 2×2 and up lays out one cover per grid cell (4×4 and up
- * one per 2×2 cells), in pages you swipe through (or click the dots); 1×1 is one cover per page. Presses are the
- * tile's own (the grid must not treat the whole tile as one tap target).
- */
-export function PlaylistGrid({ t, box, items, onPick }: PlaylistGridProps) {
-  const cw = Math.max(1, Math.round((box.width + 16) / 90))
-  const ch = Math.max(1, Math.round((box.height + 16) / 90))
-  const one = cw === 1 && ch === 1
-  // One cover per cell, or per 2×2 cells once the tile fits at least 2×2 such covers.
-  const span = cw >= 4 && ch >= 4 ? 2 : 1
-  const cols = one ? 1 : Math.floor(cw / span)
-  const rows = one ? 1 : Math.floor(ch / span)
-  const per = cols * rows
-  const pages = Math.max(1, Math.ceil(items.length / per))
-  const { pg, setAt, offset, gesture } = useStrip(pages, box.width)
-
-  if (!items.length) {
-    return (
-      <Tile t={t} style={box}>
-        <View style={[FILL, { alignItems: 'center', justifyContent: 'center', padding: 10 }]}>
-          <Text style={{ fontSize: 12.5, fontWeight: '600', color: t.onVar, textAlign: 'center' }}>No playlists</Text>
-        </View>
-      </Tile>
-    )
+/** A cover you can press: it sinks to .92 under a scrim with a play button; once released it spins until Spotify
+ * says the list is playing. The playing list wears an equaliser badge. */
+function CoverButton(p: {
+  t: Theme
+  it: PlaylistItem
+  c: number
+  cr: number
+  labH: number
+  playing: boolean
+  starting: boolean
+  onPress: () => void
+}) {
+  const { t, it, c, cr, labH, playing, starting } = p
+  const [pressed, setPressed] = useState(false)
+  const scale = useRef(new Animated.Value(1)).current
+  const sink = (on: boolean) => {
+    setPressed(on)
+    Animated.spring(scale, { toValue: on ? 0.92 : 1, useNativeDriver: NATIVE, speed: 28, bounciness: 6 }).start()
   }
-
-  // Only the current page and its neighbours draw; the rest hold their place on the strip.
-  const strip = (render: (p: number) => ReactNode) => (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width: pages * box.width,
-        height: box.height,
-        flexDirection: 'row',
-        transform: [{ translateX: offset }],
-      }}
+  const veil = pressed || starting
+  const pbs = clamp(30, 52, Math.round(c * 0.36))
+  return (
+    <Pressable
+      onPressIn={() => sink(true)}
+      onPressOut={() => sink(false)}
+      onPress={p.onPress}
+      style={{ width: c, gap: 8 }}
     >
-      {Array.from({ length: pages }, (_, p) => (
-        <View key={p} style={{ width: box.width, height: box.height }}>
-          {Math.abs(p - pg) <= 1 ? render(p) : null}
-        </View>
-      ))}
-    </Animated.View>
-  )
-
-  // ── 1×1: one cover per page ──
-  if (one) {
-    const size = Math.min(box.width, box.height)
-    return (
-      <GestureDetector gesture={gesture}>
-        <View style={[box, { borderRadius: 24, overflow: 'hidden' }]}>
-          {strip((p) => (
-            <Pressable onPress={() => onPick?.(p)} style={FILL}>
-              <Cover t={t} item={items[p]} size={size} label={10.5} />
-            </Pressable>
-          ))}
-          {items.length > 1 ? (
-            <Text
-              pointerEvents="none"
+      <Animated.View
+        style={{
+          width: c,
+          height: c,
+          borderRadius: cr,
+          overflow: 'hidden',
+          backgroundColor: t.s2,
+          transform: [{ scale }],
+        }}
+      >
+        <Face t={t} it={it} c={c} inside={c >= 90 && labH === 0} />
+        {playing && !starting ? (
+          <View
+            style={{
+              position: 'absolute',
+              right: 6,
+              top: 6,
+              height: 22,
+              paddingHorizontal: 7,
+              borderRadius: 11,
+              backgroundColor: t.s1,
+              justifyContent: 'center',
+            }}
+          >
+            <Equalizer color={t.primary} />
+          </View>
+        ) : null}
+        {veil ? (
+          <View style={[FILL, { backgroundColor: t.scrim, alignItems: 'center', justifyContent: 'center' }]}>
+            <View
               style={{
-                position: 'absolute',
-                top: 6,
-                right: 8,
-                fontFamily: FONT.monoBold,
-                fontSize: 10,
-                color: '#fff',
-                opacity: 0.85,
+                width: pbs,
+                height: pbs,
+                borderRadius: pbs / 2,
+                backgroundColor: t.s1,
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              {pg + 1}/{items.length}
-            </Text>
-          ) : null}
-        </View>
-      </GestureDetector>
-    )
-  }
-
-  // ── Grid ──
-  const dots = pages > 1 ? DOTS : 0
-  const size = Math.floor(
-    Math.min((box.width - 2 * PAD - (cols - 1) * GAP) / cols, (box.height - 2 * PAD - dots - (rows - 1) * GAP) / rows),
-  )
-  // The covers' block is centred: the px the whole-pixel cover size leaves over split evenly on both sides (floored,
-  // so the row never comes up a hair short and wraps).
-  const padX = Math.floor((box.width - cols * size - (cols - 1) * GAP) / 2)
-  const padY = Math.floor((box.height - dots - rows * size - (rows - 1) * GAP) / 2)
-  return (
-    <GestureDetector gesture={gesture}>
-      <Tile t={t} style={box}>
-        {strip((p) => (
-          <View
-            style={[
-              FILL,
-              {
-                paddingHorizontal: padX,
-                paddingTop: padY,
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: GAP,
-                alignContent: 'flex-start',
-              },
-            ]}
-          >
-            {items.slice(p * per, (p + 1) * per).map((item, i) => (
-              <Pressable key={`${p * per + i}:${item.title}`} onPress={() => onPick?.(p * per + i)}>
-                <Cover t={t} item={item} size={size} label={size > 160 ? 14 : size > 90 ? 12 : 10.5} />
-              </Pressable>
-            ))}
+              {starting ? (
+                <Spinner color={t.primary} size={Math.round(pbs * 0.45)} />
+              ) : (
+                <Icon name="play_arrow" size={clamp(18, 30, Math.round(c * 0.22))} color={t.primary} />
+              )}
+            </View>
           </View>
-        ))}
-        {pages > 1 ? (
-          // Page dots — tells the wall scrolls, and a click target on the PC (no swipe with a mouse).
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 4, height: DOTS, flexDirection: 'row' }}>
-            <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 2 }}>
-              {Array.from({ length: pages }, (_, p) => (
-                <Pressable key={p} onPress={() => setAt(p)} hitSlop={4} style={{ padding: 3 }}>
+        ) : null}
+      </Animated.View>
+      {labH > 0 ? (
+        <Text numberOfLines={1} style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.on }}>
+          {it.title}
+        </Text>
+      ) : null}
+    </Pressable>
+  )
+}
+
+/** "Show my playlists · Tap to allow": the whole tile on --pc is one button (it scales to .95 when pressed and
+ * its icon squares off). */
+function AllowTile({ t, box, onAllow }: { t: Theme; box: WidgetBox; onAllow?: () => void }) {
+  const cw = cells(box.width)
+  const ch = cells(box.height)
+  const big = cw >= 4 && ch >= 4
+  const tiny = cw < 2 || ch < 2
+  const column = !tiny || cw === ch
+  const aic = big ? 76 : tiny ? 34 : 52
+  const scale = useRef(new Animated.Value(1)).current
+  const [down, setDown] = useState(false)
+  const press = (on: boolean) => {
+    setDown(on)
+    Animated.spring(scale, { toValue: on ? 0.95 : 1, useNativeDriver: NATIVE, speed: 28, bounciness: 6 }).start()
+  }
+  return (
+    <Tile t={t} style={box} tint={t.pc} alert={false}>
+      <Pressable onPressIn={() => press(true)} onPressOut={() => press(false)} onPress={onAllow} style={FILL}>
+        <Animated.View
+          style={[
+            FILL,
+            {
+              padding: 12,
+              flexDirection: column ? 'column' : 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: big ? 14 : 8,
+              transform: [{ scale }],
+            },
+          ]}
+        >
+          <View
+            style={{
+              width: aic,
+              height: aic,
+              borderRadius: down ? aic * 0.3 : aic / 2,
+              backgroundColor: t.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="library_music" size={big ? 38 : tiny ? 19 : 27} color={t.onPrimary} />
+          </View>
+          <View style={{ gap: 2, alignItems: column ? 'center' : 'flex-start', minWidth: 0 }}>
+            <Text
+              style={{
+                fontFamily: FONT.uiBold,
+                fontSize: big ? 22 : tiny ? 12.5 : 15,
+                fontWeight: '800',
+                letterSpacing: -0.4,
+                color: t.onPc,
+                textAlign: column ? 'center' : 'left',
+              }}
+            >
+              {tiny && cw === 1 ? 'Allow' : 'Show my playlists'}
+            </Text>
+            {tiny && cw === 1 ? null : (
+              <Text style={{ fontSize: 12.5, fontWeight: '600', color: t.onPc, opacity: 0.72 }}>Tap to allow</Text>
+            )}
+          </View>
+        </Animated.View>
+      </Pressable>
+    </Tile>
+  )
+}
+
+/**
+ * The user's playlists as a tap-to-play wall of covers (canon "Block - Spotify Playlists - Queue"; geometry in
+ * core `wallLayout`). Pages slide under a finger (claimed from the dashboard pager) with dots under the grid — a
+ * "3/38" counter on a 1-cell-thick tile — that are click targets on the PC, where the wheel also turns pages.
+ */
+export function PlaylistGrid({ t, box, items, state = 'ok', playingId, onPick, onAllow }: PlaylistGridProps) {
+  const cw = cells(box.width)
+  const ch = cells(box.height)
+  const L = wallLayout(cw, ch, box.width, box.height, state === 'loading' ? 0 : items.length)
+  const { pg, go, offset, gesture } = useWallPager(L.pages, box.width)
+  const wheelRef = useWheel((d) => go(pg + d))
+  // Pressed and released: spin until Spotify reports the list playing (or give up after 6 s).
+  const [starting, setStarting] = useState<string | null>(null)
+  useEffect(() => {
+    if (!starting) return
+    if (starting === playingId) return setStarting(null)
+    const tm = setTimeout(() => setStarting(null), 6000)
+    return () => clearTimeout(tm)
+  }, [starting, playingId])
+
+  if (state === 'auth') return <AllowTile t={t} box={box} onAllow={onAllow} />
+  if (state === 'empty' || (state === 'ok' && !items.length))
+    return (
+      <Tile t={t} style={box}>
+        <Msg
+          t={t}
+          cw={cw}
+          ch={ch}
+          icon="library_add"
+          title={cw < 2 || ch < 2 ? 'No playlists' : 'No playlists yet'}
+          sub="Make one in Spotify and it shows up here"
+        />
+      </Tile>
+    )
+
+  const per = L.cols * L.rows
+  const grid = (children: ReactNode) => (
+    <View
+      style={{
+        position: 'absolute',
+        left: L.gx,
+        top: L.gy,
+        width: L.cols * L.c + (L.cols - 1) * L.gap,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: L.gap,
+      }}
+    >
+      {children}
+    </View>
+  )
+
+  if (state === 'loading')
+    return (
+      <Tile t={t} style={box}>
+        {grid(
+          Array.from({ length: per }, (_, i) => (
+            <View key={i} style={{ width: L.c, gap: 8 }}>
+              <Skel t={t} delay={i * 100} style={{ width: L.c, height: L.c, borderRadius: L.cr }} />
+              {L.labH > 0 ? <Skel t={t} delay={i * 100} style={{ width: '62%', height: 12, borderRadius: 6 }} /> : null}
+            </View>
+          )),
+        )}
+      </Tile>
+    )
+
+  const idOf = (i: number) => items[i].id ?? String(i)
+  return (
+    <Tile t={t} style={box}>
+      <GestureDetector gesture={gesture}>
+        <View ref={wheelRef} style={FILL}>
+          <Animated.View
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: L.pages * box.width,
+              height: box.height,
+              flexDirection: 'row',
+              transform: [{ translateX: offset }],
+            }}
+          >
+            {Array.from({ length: L.pages }, (_, p) => (
+              <View key={p} style={{ width: box.width, height: box.height }}>
+                {Math.abs(p - pg) <= 1
+                  ? grid(
+                      items.slice(p * per, (p + 1) * per).map((it, k) => {
+                        const i = p * per + k
+                        return (
+                          <CoverButton
+                            key={`${i}:${it.title}`}
+                            t={t}
+                            it={it}
+                            c={L.c}
+                            cr={L.cr}
+                            labH={L.labH}
+                            playing={!!playingId && idOf(i) === playingId}
+                            starting={starting === idOf(i)}
+                            onPress={() => {
+                              setStarting(idOf(i))
+                              onPick?.(i)
+                            }}
+                          />
+                        )
+                      }),
+                    )
+                  : null}
+              </View>
+            ))}
+          </Animated.View>
+          {L.dots ? (
+            <View
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: L.dotT,
+                height: 20,
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              {wallDots(L.pages, pg).map((d) => (
+                <Pressable
+                  key={d.i}
+                  onPress={() => go(d.i)}
+                  style={{ width: d.on ? 26 : 16, height: 20, alignItems: 'center', justifyContent: 'center' }}
+                >
                   <View
                     style={{
-                      width: p === pg ? 14 : 6,
-                      height: 6,
+                      width: d.on ? 16 : d.edge ? 4 : 6,
+                      height: d.edge ? 4 : 6,
                       borderRadius: 3,
-                      backgroundColor: p === pg ? t.primary : t.outline,
+                      backgroundColor: d.on ? t.primary : t.onVar,
+                      opacity: d.on ? 1 : 0.45,
                     }}
                   />
                 </Pressable>
               ))}
             </View>
-          </View>
-        ) : null}
-      </Tile>
-    </GestureDetector>
+          ) : null}
+          {L.counter ? (
+            <Pressable
+              onPress={() => go((pg + 1) % L.pages)}
+              style={{
+                position: 'absolute',
+                right: L.cntR,
+                top: L.cntT,
+                height: 22,
+                paddingHorizontal: 8,
+                borderRadius: 11,
+                backgroundColor: t.s1,
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ fontFamily: FONT.monoBold, fontSize: 11, fontWeight: '700', color: t.on }}>
+                {pg + 1}/{L.pages}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </GestureDetector>
+    </Tile>
   )
 }

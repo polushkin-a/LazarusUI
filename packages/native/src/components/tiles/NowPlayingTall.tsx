@@ -62,7 +62,14 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
         </View>
         <View style={{ flex: 1 }} />
         <View>
-          <WaveProgress t={t} pct={pct} playing={playing} trackH={4} line={p.progress === 'line'} />
+          <WaveProgress
+            t={t}
+            pct={pct}
+            playing={playing}
+            trackH={4}
+            line={p.progress === 'line'}
+            onSeek={p.onSeek && len > 0 ? (f) => p.onSeek?.(Math.round(f * len)) : undefined}
+          />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
             <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(pos)}</Text>
             <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(len)}</Text>

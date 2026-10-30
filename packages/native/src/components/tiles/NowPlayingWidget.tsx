@@ -30,6 +30,8 @@ export interface NowPlayingProps {
   onShuffle?: () => void
   onRepeat?: () => void
   onLike?: () => void
+  /** The progress bar was tapped (2+ rows tall): seek to `seconds`. */
+  onSeek?: (seconds: number) => void
 }
 
 /**
@@ -44,6 +46,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
   const cw = box ? Math.round((box.width + 16) / 90) : 4
   const status = playing ? 'Playing on PC' : 'Paused'
   const line = p.progress === 'line'
+  const seek = p.onSeek && len > 0 ? (f: number) => p.onSeek?.(Math.round(f * len)) : undefined
 
   // ── Cover 1×1 ──
   if (cw <= 1 && ch <= 1) return <NowPlayingCover t={t} box={box} art={p.art} pos={pos} len={len} playing={playing} />
@@ -152,7 +155,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
             </View>
           </View>
           <View>
-            <WaveProgress t={t} pct={pct} playing={playing} trackH={4} line={line} />
+            <WaveProgress t={t} pct={pct} playing={playing} trackH={4} line={line} onSeek={seek} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
               <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(pos)}</Text>
               <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(len)}</Text>
@@ -229,7 +232,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
             {artist}
           </Text>
           <View style={{ flex: 1 }} />
-          <WaveProgress t={t} pct={pct} playing={playing} line={line} />
+          <WaveProgress t={t} pct={pct} playing={playing} line={line} onSeek={seek} />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 1 }}>
             <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(pos)}</Text>
             <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(len)}</Text>

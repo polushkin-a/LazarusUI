@@ -1,239 +1,385 @@
-import { type ReactNode, useEffect, useRef } from 'react'
-import { Animated, Easing, Image, Platform, Text, View } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { LinearGradient } from 'expo-linear-gradient'
+import { type ReactNode, useState } from 'react'
+import { Animated, Text, View } from 'react-native'
+import { GestureDetector } from 'react-native-gesture-handler'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
-import { Tile } from '../Tile'
+import { Tile, useTileSurface } from '../Tile'
 import type { WidgetBox } from './helpers'
-import { Art, Equalizer } from './nowPlayingParts'
+import { Art, Msg, NowState, Skel } from './spotifyParts'
+import { useDragScroll, useWheel } from './wallParts'
 
 export interface QueueItem {
   title: string
   artist?: string
-  /** Cover image uri; the gradient placeholder without one. */
+  /** Cover image uri; a gradient from the name without one. */
   cover?: string
 }
 
 export interface QueueProps {
   t: Theme
   box: WidgetBox
-  /** What plays next, in order. */
+  /** What plays next, in order (up to 20 are drawn). */
   items: QueueItem[]
-  /** The song playing now — first, marked. */
+  /** The song playing now — first, on its own card. None → "Nothing playing". */
   now?: QueueItem
-  /** Whether `now` is playing (its equalizer moves) or paused. */
+  /** `now` is playing (equaliser) or paused (pause glyph, cover at 50%). */
   playing?: boolean
-  /** Still fetching — reads "Loading…" instead of "Queue is empty". */
+  /** Still fetching — skeletons. */
   loading?: boolean
 }
 
-const PAD = 12
-const GAP = 10
-const HEAD = 24 // the "Queue" header row with its gap
-const ROW = 42 // a list row's cover
-const TEXT = 36 // a card's title + artist under its cover
-const RUBBER = 0.3 // dragging past either end moves the list this fraction of the finger
-const NATIVE = Platform.OS !== 'web'
-
-function Cover({ t, uri, size, radius }: { t: Theme; uri?: string; size: number; radius: number }) {
-  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: radius }} />
-  return <Art t={t} size={size} radius={radius} />
-}
+const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
+const ROW = 48
+const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
+const seed = (s: QueueItem) => s.artist + s.title
 
 /**
- * Drag-to-scroll along one axis: the content follows the finger, rubber-bands past either end, coasts on a
- * flick. The pan claims the finger past 8px in any direction — before the dashboard pager (12px) — so touching the
- * list never flips the page. `reset` glides back to the start (a new song: the list starts at what's playing).
- */
-function useDragScroll(horizontal: boolean, reset: unknown) {
-  const off = useRef(new Animated.Value(0)).current
-  const at = useRef(0)
-  const start = useRef(0)
-  const view = useRef(0)
-  const content = useRef(0)
-  const clamp = (x: number) => Math.max(Math.min(0, view.current - content.current), Math.min(0, x))
-  const glide = (to: number) => {
-    at.current = to
-    Animated.timing(off, {
-      toValue: to,
-      duration: 420,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: NATIVE,
-    }).start()
-  }
-  useEffect(() => glide(0), [reset]) // only a new `reset` value scrolls back
-
-  const gesture = Gesture.Pan()
-    .minDistance(8)
-    .runOnJS(true)
-    .onStart(() => {
-      start.current = at.current
-      off.stopAnimation((v) => {
-        start.current = v // grab it where it is mid-glide
-      })
-    })
-    .onUpdate((e) => {
-      const x = start.current + (horizontal ? e.translationX : e.translationY)
-      const min = Math.min(0, view.current - content.current)
-      at.current = x > 0 ? x * RUBBER : x < min ? min + (x - min) * RUBBER : x
-      off.setValue(at.current)
-    })
-    .onEnd((e) => glide(clamp(at.current + (horizontal ? e.velocityX : e.velocityY) * 0.2)))
-    .onFinalize((_e, ok) => {
-      if (!ok) glide(clamp(at.current))
-    })
-  return {
-    gesture,
-    transform: [horizontal ? { translateX: off } : { translateY: off }],
-    onView: (w: number, h: number) => {
-      view.current = horizontal ? w : h
-    },
-    onContent: (w: number, h: number) => {
-      content.current = horizontal ? w : h
-    },
-  }
-}
-
-/**
- * Spotify "Queue": the song playing now — first, on the primary container with a moving equalizer — then what
- * plays next, each with its cover, title and artist. Standing (and up to nearly square, 4×3) it's a list; lying
- * down (4×2, 8×4) a strip of covers with the name under each. Either scrolls under a finger. Read-only (the Web
- * API can't jump to a queued song). Smaller than 2×2 it's just the next song's name.
+ * Spotify "Queue" (canon "Block - Spotify Playlists - Queue"): the song playing now on a tonal --s2 card — never
+ * --primary, since nothing here can be pressed — then "Up next" with its count and the next songs. Standing it's
+ * a list (numbered from 3 cells wide); lying down (w ≥ 2h) a strip of covers; below 2×2 just the next song. The
+ * list scrolls under a finger (or the PC wheel); the edge it can still scroll towards fades, so a cut row peeks.
  */
 export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps) {
-  const cw = Math.round((box.width + 16) / 90)
-  const ch = Math.round((box.height + 16) / 90)
-  const strip = cw >= 2 * ch
-  const scroll = useDragScroll(strip, now?.title)
-  const all = now ? [now, ...items] : items
+  const cw = cells(box.width)
+  const ch = cells(box.height)
+  const H = box.height
+  const compact = cw < 2 || ch < 2
+  const strip = !compact && cw >= 2 * ch
+  const next = items.slice(0, 20)
+  const ready = !loading
+  const empty = ready && !next.length
+  // Geometry (canon): the list's rows, the strip's covers.
+  const p = 12
+  const sc = H - 2 * p - 22 - (H >= 300 ? 44 : 34)
+  const sg = H >= 300 ? 16 : 12
+  const [vp, setVp] = useState(0)
+  const max = Math.max(0, strip ? next.length * (sc + sg) - sg + p - vp : next.length * ROW + 10 - vp)
+  const scroll = useDragScroll(strip, ready ? max : 0, now?.title)
+  const wheelRef = useWheel(scroll.wheel, 0)
+  const surface = useTileSurface(t)
 
-  if (!all.length || cw < 2 || ch < 2) {
-    const next = items[0] ?? now
+  if (!now && ready)
     return (
       <Tile t={t} style={box}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10 }}>
-          <Icon name="queue_music" size={cw < 2 || ch < 2 ? 22 : 28} color={t.onVar} />
-          <Text numberOfLines={2} style={{ fontSize: 12.5, fontWeight: '600', color: t.onVar, textAlign: 'center' }}>
-            {next ? next.title : loading ? 'Loading…' : 'Queue is empty'}
-          </Text>
+        <Msg t={t} cw={cw} ch={ch} icon="music_off" title="Nothing playing" sub="Start Spotify on your PC" />
+      </Tile>
+    )
+
+  // ── Below 2×2: the next song only ──
+  if (compact) {
+    const n0 = next[0]
+    const wide = cw >= 2
+    return (
+      <Tile t={t} style={box}>
+        <View
+          style={[
+            FILL,
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: wide ? 'flex-start' : 'center',
+              gap: 10,
+              ...(wide ? { paddingLeft: 10, paddingRight: 12 } : { paddingHorizontal: 11, paddingVertical: 10 }),
+            },
+          ]}
+        >
+          {n0 && wide ? <Art uri={n0.cover} seed={seed(n0)} size={48} radius={10} /> : null}
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text
+              style={{ fontFamily: FONT.uiBold, fontSize: 11, fontWeight: '700', letterSpacing: 0.77, color: t.onVar }}
+            >
+              {cw === 1 ? 'NEXT' : 'UP NEXT'}
+            </Text>
+            {loading ? (
+              <Skel t={t} style={{ width: '80%', height: 12, borderRadius: 6, marginTop: 3 }} />
+            ) : (
+              <Text
+                numberOfLines={wide ? 1 : ch > 1 ? 4 : 2}
+                style={{
+                  fontFamily: FONT.uiBold,
+                  fontSize: wide ? 15 : 13,
+                  fontWeight: '700',
+                  lineHeight: wide ? 18 : 16,
+                  color: t.on,
+                }}
+              >
+                {n0 ? n0.title : 'Nothing queued'}
+              </Text>
+            )}
+            {n0 && ready && (wide || ch > 1) ? (
+              <Text numberOfLines={1} style={{ fontSize: 12, color: t.onVar }}>
+                {n0.artist ?? ''}
+              </Text>
+            ) : null}
+          </View>
         </View>
       </Tile>
     )
   }
 
-  const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: HEAD - 8 }}>
-      <Icon name="queue_music" size={16} color={t.onVar} />
-      <Text style={{ fontSize: 12, fontWeight: '600', color: t.onVar }}>Queue</Text>
-    </View>
+  const count = ready ? (
+    <Text style={{ fontFamily: FONT.monoBold, fontSize: 12, fontWeight: '700', color: t.onVar }}>{next.length}</Text>
+  ) : null
+  const upNext = (
+    <Text style={{ fontFamily: FONT.uiBold, fontSize: 12.5, fontWeight: '700', color: t.onVar }}>Up next</Text>
   )
-  const isNow = (i: number) => !!now && i === 0
-  const body = (children: ReactNode) => (
-    <Tile t={t} style={box}>
-      <View style={{ flex: 1, padding: PAD, paddingHorizontal: strip ? PAD : PAD - 6, gap: 8 }}>
-        <View style={{ paddingHorizontal: strip ? 0 : 6 }}>{header}</View>
-        <GestureDetector gesture={scroll.gesture}>
-          <View
-            style={{ flex: 1, overflow: 'hidden' }}
-            onLayout={(e) => scroll.onView(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}
-          >
-            <Animated.View
-              onLayout={(e) => scroll.onContent(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                ...(strip ? { bottom: 0 } : { right: 0 }),
-                flexDirection: strip ? 'row' : 'column',
-                gap: GAP,
-                transform: scroll.transform,
-              }}
-            >
-              {children}
-            </Animated.View>
-          </View>
-        </GestureDetector>
+  const emptyNote = (
+    <>
+      <Icon name="queue_music" size={26} color={t.onVar} />
+      <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.on }}>Queue is empty</Text>
+      <Text style={{ fontSize: 12, color: t.onVar, textAlign: 'center', maxWidth: 200 }}>
+        Add songs in Spotify on your PC
+      </Text>
+    </>
+  )
+  // The scroll viewport: drag / wheel, and a fade on each edge it can still scroll towards.
+  const viewport = (children: ReactNode, style: object) => (
+    <GestureDetector gesture={scroll.gesture}>
+      <View
+        ref={wheelRef}
+        onLayout={(e) => setVp(strip ? e.nativeEvent.layout.width : e.nativeEvent.layout.height)}
+        style={[{ flex: 1, minHeight: 0, overflow: 'hidden' }, style]}
+      >
+        <Animated.View
+          style={{
+            flexDirection: strip ? 'row' : 'column',
+            gap: strip ? sg : 0,
+            transform: [strip ? { translateX: scroll.off } : { translateY: scroll.off }],
+          }}
+        >
+          {children}
+        </Animated.View>
+        {scroll.fade.start ? <Fade surface={surface} edge="start" strip={strip} size={22} /> : null}
+        {scroll.fade.end ? <Fade surface={surface} edge="end" strip={strip} size={30} /> : null}
       </View>
-    </Tile>
+    </GestureDetector>
   )
+  const nowOp = playing ? 1 : 0.5
 
-  // ── Lying down: a strip of covers, sized so a whole number of them fills the width ──
-  if (strip) {
-    const tall = box.height - 2 * PAD - HEAD - TEXT
-    const avail = box.width - 2 * PAD
-    const fit = Math.max(1, Math.round((avail + GAP) / (tall + GAP)))
-    const size = Math.floor(Math.min(tall, (avail - (fit - 1) * GAP) / fit))
-    return body(
-      all.map((it, i) => (
-        <View key={`${i}:${it.title}`} style={{ width: size }}>
-          <View>
-            <Cover t={t} uri={it.cover} size={size} radius={12} />
-            {isNow(i) ? (
-              // The playing song: a primary ring round its cover and its equalizer on it.
-              <View
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: 0,
-                  width: size,
-                  height: size,
-                  borderRadius: 12,
-                  borderWidth: 3,
-                  borderColor: t.primary,
-                  alignItems: 'flex-start',
-                  justifyContent: 'flex-end',
-                  padding: 6,
-                }}
-              >
-                {playing ? <Equalizer color={t.primary} /> : null}
-              </View>
-            ) : null}
-          </View>
-          <Text
-            numberOfLines={1}
+  // ── Standing: a list ──
+  if (!strip) {
+    const nc = cw >= 3 ? 56 : 44
+    return (
+      <Tile t={t} style={box}>
+        <View style={[FILL, { paddingTop: p, paddingHorizontal: p }]}>
+          <View
             style={{
-              fontFamily: FONT.uiBold,
-              fontSize: 13,
-              fontWeight: '700',
-              color: isNow(i) ? t.primary : t.on,
-              marginTop: 5,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              padding: 8,
+              borderRadius: 16,
+              backgroundColor: t.s2,
             }}
           >
-            {it.title}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: 11.5, color: t.onVar }}>
-            {it.artist ?? ''}
-          </Text>
+            {ready && now ? (
+              <>
+                <Art uri={now.cover} seed={seed(now)} size={nc} radius={10} opacity={nowOp} />
+                <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                  <NowState t={t} playing={!!playing} />
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontFamily: FONT.uiBold,
+                      fontSize: cw >= 3 ? 16 : 14,
+                      fontWeight: '700',
+                      letterSpacing: -0.3,
+                      marginTop: 2,
+                      color: t.on,
+                    }}
+                  >
+                    {now.title}
+                  </Text>
+                  <Text numberOfLines={1} style={{ fontSize: 12.5, color: t.onVar }}>
+                    {now.artist ?? ''}
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <>
+                <Skel t={t} style={{ width: nc, height: nc, borderRadius: 10 }} />
+                <View style={{ flex: 1, gap: 7 }}>
+                  <Skel t={t} delay={100} style={{ width: '40%', height: 10, borderRadius: 5 }} />
+                  <Skel t={t} delay={200} style={{ width: '78%', height: 12, borderRadius: 6 }} />
+                </View>
+              </>
+            )}
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginTop: 12,
+              height: 18,
+              paddingHorizontal: 4,
+            }}
+          >
+            {upNext}
+            {count}
+          </View>
+          {empty ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingBottom: 12 }}>
+              {emptyNote}
+            </View>
+          ) : (
+            viewport(
+              loading
+                ? [0, 1, 2, 3, 4].map((i) => (
+                    <View
+                      key={i}
+                      style={{ height: ROW, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}
+                    >
+                      <Skel t={t} delay={i * 120} style={{ width: 36, height: 36, borderRadius: 8 }} />
+                      <View style={{ flex: 1, gap: 6 }}>
+                        <Skel t={t} delay={i * 120} style={{ width: '70%', height: 11, borderRadius: 6 }} />
+                        <Skel t={t} delay={i * 120} style={{ width: '42%', height: 9, borderRadius: 5 }} />
+                      </View>
+                    </View>
+                  ))
+                : next.map((s, i) => (
+                    <View
+                      key={`${i}:${s.title}`}
+                      style={{ height: ROW, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}
+                    >
+                      {cw >= 3 ? (
+                        <Text
+                          style={{
+                            width: 18,
+                            textAlign: 'right',
+                            fontFamily: FONT.monoBold,
+                            fontSize: 11.5,
+                            fontWeight: '600',
+                            color: t.onVar,
+                          }}
+                        >
+                          {String(i + 1).padStart(2, '0')}
+                        </Text>
+                      ) : null}
+                      <Art uri={s.cover} seed={seed(s)} size={36} radius={8} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text
+                          numberOfLines={1}
+                          style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '600', color: t.on }}
+                        >
+                          {s.title}
+                        </Text>
+                        <Text numberOfLines={1} style={{ fontSize: 12, color: t.onVar }}>
+                          {s.artist ?? ''}
+                        </Text>
+                      </View>
+                    </View>
+                  )),
+              { marginTop: 6 },
+            )
+          )}
         </View>
-      )),
+      </Tile>
     )
   }
 
-  // ── Standing: a list ──
-  return body(
-    all.map((it, i) => (
-      <View
-        key={`${i}:${it.title}`}
-        style={[
-          { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 6 },
-          // The playing song sits on the primary container, the list's other rows on the tile.
-          isNow(i) && { backgroundColor: t.pc, borderRadius: 12, paddingVertical: 6 },
-        ]}
+  // ── Lying down: a strip ──
+  const stfs = H >= 300 ? 16 : 13
+  const safs = H >= 300 ? 13.5 : 11.5
+  const scr = sc >= 150 ? 18 : 12
+  const card = (s: QueueItem, op = 1) => (
+    <>
+      <Art uri={s.cover} seed={seed(s)} size={sc} radius={scr} opacity={op} />
+      <Text
+        numberOfLines={1}
+        style={{ fontFamily: FONT.uiBold, fontSize: stfs, fontWeight: '600', marginTop: 7, color: t.on }}
       >
-        <Cover t={t} uri={it.cover} size={ROW} radius={8} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text
-            numberOfLines={1}
-            style={{ fontFamily: FONT.uiBold, fontSize: 14, fontWeight: '700', color: isNow(i) ? t.onPc : t.on }}
-          >
-            {it.title}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: 12, color: isNow(i) ? t.onPc : t.onVar }}>
-            {it.artist ?? ''}
-          </Text>
-        </View>
-        {isNow(i) && playing ? <Equalizer color={t.onPc} /> : null}
+        {s.title}
+      </Text>
+      <Text numberOfLines={1} style={{ fontSize: safs, color: t.onVar }}>
+        {s.artist ?? ''}
+      </Text>
+    </>
+  )
+  return (
+    <Tile t={t} style={box}>
+      <View
+        style={{
+          position: 'absolute',
+          left: 6,
+          top: 6,
+          bottom: 6,
+          width: sc + 14,
+          borderRadius: 18,
+          backgroundColor: t.s2,
+        }}
+      />
+      <View style={{ position: 'absolute', left: p, top: p, width: sc }}>
+        <View style={{ height: 22 }}>{ready ? <NowState t={t} playing={!!playing} /> : null}</View>
+        {ready && now ? card(now, nowOp) : <Skel t={t} style={{ width: sc, height: sc, borderRadius: scr }} />}
       </View>
-    )),
+      <View style={{ position: 'absolute', left: p + sc + 26, right: 0, top: p, bottom: 0 }}>
+        <View style={{ height: 22, flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+          {upNext}
+          {count}
+        </View>
+        {empty ? (
+          <View
+            style={{
+              flex: 1,
+              marginRight: 12,
+              marginBottom: 12,
+              borderRadius: 16,
+              borderWidth: 1.5,
+              borderColor: t.outline,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
+            {emptyNote}
+          </View>
+        ) : (
+          viewport(
+            loading
+              ? [0, 1, 2, 3, 4].map((i) => (
+                  <Skel key={i} t={t} delay={i * 120} style={{ width: sc, height: sc, borderRadius: scr }} />
+                ))
+              : next.map((s, i) => (
+                  <View key={`${i}:${s.title}`} style={{ width: sc }}>
+                    {card(s)}
+                  </View>
+                )),
+            {},
+          )
+        )}
+      </View>
+    </Tile>
+  )
+}
+
+/** The fade on a scroll edge: the tile's surface melting into the rows. */
+function Fade({
+  surface,
+  edge,
+  strip,
+  size,
+}: {
+  surface: string
+  edge: 'start' | 'end'
+  strip: boolean
+  size: number
+}) {
+  const clear = `${surface}00`
+  const colors: [string, string] = edge === 'start' ? [surface, clear] : [clear, surface]
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={colors}
+      start={strip ? { x: 0, y: 0 } : { x: 0, y: 0 }}
+      end={strip ? { x: 1, y: 0 } : { x: 0, y: 1 }}
+      style={{
+        position: 'absolute',
+        ...(strip
+          ? { top: 0, bottom: 0, width: size, ...(edge === 'start' ? { left: 0 } : { right: 0 }) }
+          : { left: 0, right: 0, height: size, ...(edge === 'start' ? { top: 0 } : { bottom: 0 }) }),
+      }}
+    />
   )
 }
