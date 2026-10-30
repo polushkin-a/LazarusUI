@@ -1,4 +1,4 @@
-import { wallDots, wallLayout } from '@lazarus-ui/core'
+import { wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
@@ -26,6 +26,9 @@ export interface PlaylistGridProps {
   items: PlaylistItem[]
   /** 'auth' — the list needs the user's permission first: the whole tile is the "Show my playlists" button. */
   state?: 'ok' | 'auth' | 'loading' | 'empty'
+  /** Mosaic view: covers of mixed size packed edge to edge (core `wallMosaic`) instead of the even grid. Tiles one
+   * cell thick stay a grid. */
+  mosaic?: boolean
   /** The playlist playing now (an item `id`) — it wears the equaliser badge. */
   playingId?: string
   /** A cover was pressed — start that playlist. */
@@ -264,14 +267,25 @@ function AllowTile({ t, box, onAllow }: { t: Theme; box: WidgetBox; onAllow?: ()
 
 /**
  * The user's playlists as a tap-to-play wall of covers (canon "Block - Spotify Playlists - Queue"; geometry in
- * core `wallLayout`). Pages slide under a finger (claimed from the dashboard pager) with dots under the grid — a
+ * core `wallLayout`, or `wallMosaic` for the mosaic view). Pages slide under a finger (claimed from the dashboard pager) with dots under the grid — a
  * "3/38" counter on a 1-cell-thick tile — that are click targets on the PC, where the wheel also turns pages.
  */
-export function PlaylistGrid({ t, box, items, state = 'ok', playingId, onPick, onAllow }: PlaylistGridProps) {
+export function PlaylistGrid(props: PlaylistGridProps) {
+  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow } = props
   const cw = cells(box.width)
   const ch = cells(box.height)
   const L = wallLayout(cw, ch, box.width, box.height, state === 'loading' ? 0 : items.length)
-  const { pg, go, offset, gesture } = useWallPager(L.pages, box.width)
+  // Mosaic (the default view) needs ≥ 2 cells both ways; a thinner tile stays a grid.
+  const M =
+    mosaic && state === 'ok' && items.length && Math.min(cw, ch) > 1
+      ? wallMosaic(
+          box.width,
+          box.height,
+          items.map((it, i) => it.id ?? String(i)),
+        )
+      : null
+  const pages = M ? M.pages.length : L.pages
+  const { pg, go, offset, gesture } = useWallPager(pages, box.width)
   const wheelRef = useWheel((d) => go(pg + d))
   // Pressed and released: spin until Spotify reports the list playing (or give up after 6 s).
   const [starting, setStarting] = useState<string | null>(null)
@@ -329,6 +343,39 @@ export function PlaylistGrid({ t, box, items, state = 'ok', playingId, onPick, o
     )
 
   const idOf = (i: number) => items[i].id ?? String(i)
+  const cover = (i: number, c: number, cr: number, labH: number) => (
+    <CoverButton
+      t={t}
+      it={items[i]}
+      c={c}
+      cr={cr}
+      labH={labH}
+      playing={!!playingId && idOf(i) === playingId}
+      starting={starting === idOf(i)}
+      onPress={() => {
+        setStarting(idOf(i))
+        onPick?.(i)
+      }}
+    />
+  )
+  // One page: the mosaic's covers at their unit positions, or a row-wrapped grid.
+  const page = (p: number) =>
+    M
+      ? M.pages[p].map((m) => (
+          <View
+            key={`${m.i}:${items[m.i].title}`}
+            style={{ position: 'absolute', left: M.gx + m.c * (M.u + M.gap), top: M.gy + m.r * (M.u + M.gap) }}
+          >
+            {cover(m.i, m.cc, m.cc >= 120 ? 16 : 12, 0)}
+          </View>
+        ))
+      : grid(
+          items
+            .slice(p * per, (p + 1) * per)
+            .map((it, k) => <View key={`${p * per + k}:${it.title}`}>{cover(p * per + k, L.c, L.cr, L.labH)}</View>),
+        )
+  const dots = M ? M.dots : L.dots
+  const dotT = M ? M.dotT : L.dotT
   return (
     <Tile t={t} style={box}>
       <GestureDetector gesture={gesture}>
@@ -338,54 +385,32 @@ export function PlaylistGrid({ t, box, items, state = 'ok', playingId, onPick, o
               position: 'absolute',
               left: 0,
               top: 0,
-              width: L.pages * box.width,
+              width: pages * box.width,
               height: box.height,
               flexDirection: 'row',
               transform: [{ translateX: offset }],
             }}
           >
-            {Array.from({ length: L.pages }, (_, p) => (
+            {Array.from({ length: pages }, (_, p) => (
               <View key={p} style={{ width: box.width, height: box.height }}>
-                {Math.abs(p - pg) <= 1
-                  ? grid(
-                      items.slice(p * per, (p + 1) * per).map((it, k) => {
-                        const i = p * per + k
-                        return (
-                          <CoverButton
-                            key={`${i}:${it.title}`}
-                            t={t}
-                            it={it}
-                            c={L.c}
-                            cr={L.cr}
-                            labH={L.labH}
-                            playing={!!playingId && idOf(i) === playingId}
-                            starting={starting === idOf(i)}
-                            onPress={() => {
-                              setStarting(idOf(i))
-                              onPick?.(i)
-                            }}
-                          />
-                        )
-                      }),
-                    )
-                  : null}
+                {Math.abs(p - pg) <= 1 ? page(p) : null}
               </View>
             ))}
           </Animated.View>
-          {L.dots ? (
+          {dots ? (
             <View
               style={{
                 position: 'absolute',
                 left: 0,
                 right: 0,
-                top: L.dotT,
+                top: dotT,
                 height: 20,
                 flexDirection: 'row',
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
             >
-              {wallDots(L.pages, pg).map((d) => (
+              {wallDots(pages, pg).map((d) => (
                 <Pressable
                   key={d.i}
                   onPress={() => go(d.i)}

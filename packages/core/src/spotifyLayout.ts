@@ -87,6 +87,122 @@ export function wallLayout(cw: number, ch: number, W: number, H: number, n: numb
   }
 }
 
+/** One cover placed on a mosaic page: item index, span `k` units, at unit row `r` / column `c`, `cc` px square. */
+export interface MosaicCover {
+  i: number
+  k: number
+  r: number
+  c: number
+  cc: number
+}
+export interface WallMosaic {
+  /** Unit grid (columns × rows) and the unit's side, px. */
+  UC: number
+  UR: number
+  u: number
+  gap: number
+  gx: number
+  gy: number
+  pages: MosaicCover[][]
+  dots: boolean
+  dotT: number
+}
+
+/** 0…1 from an id + salt (FNV-1a) — a playlist's mosaic size is fixed by its id. */
+const rnd = (id: string, salt: string) => {
+  let h = 2166136261
+  for (const ch of `${id}:${salt}`) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 16777619) >>> 0
+  }
+  return (h % 1000) / 1000
+}
+
+/**
+ * The wall's "Mosaic" option (canon tiles.js `scatter`): covers of mixed size — 1×1, 2×2, rarely 3×3 units —
+ * packed edge to edge, first fit, page by page. The unit grid is the one (2–8 × 2–12 units of 54–96 px) that fills
+ * the most of the tile; each page opens with its biggest cover; every other cover's size is fixed by its `ids[i]`.
+ * Only for tiles ≥ 2 cells both ways (thinner ones keep the plain grid).
+ */
+export function wallMosaic(W: number, H: number, ids: string[]): WallMosaic {
+  const p = 10
+  const g = 8
+  const plan = (dotsH: number) => {
+    const aw = W - 2 * p
+    const ah = H - 2 * p - dotsH
+    let best: { UC: number; UR: number; u: number; sc: number } | null = null
+    for (let UC = 2; UC <= 8; UC++)
+      for (let UR = 2; UR <= 12; UR++) {
+        const u = Math.floor(Math.min((aw - (UC - 1) * g) / UC, (ah - (UR - 1) * g) / UR))
+        if (u < 54 || u > 96) continue
+        const fill = ((UC * u + (UC - 1) * g) * (UR * u + (UR - 1) * g)) / (aw * ah)
+        const sc = fill - Math.abs(u - 70) / 2000
+        if (!best || sc > best.sc) best = { UC, UR, u, sc }
+      }
+    return best ?? { UC: 2, UR: 2, u: Math.floor(Math.min((aw - g) / 2, (ah - g) / 2)) }
+  }
+  let { UC, UR, u } = plan(0)
+  let dotsH = 0
+  if (Math.ceil(ids.length / (UC * UR)) > 1 || ids.length > UC * UR - 3) {
+    dotsH = 18
+    ;({ UC, UR, u } = plan(dotsH))
+  }
+  const sh = Math.min(UC, UR)
+  const maxK = sh <= 2 ? (UR === 2 && UC >= 4 ? 2 : 1) : sh === 3 ? 2 : 3
+  const pages: MosaicCover[][] = []
+  let occ: number[][] = []
+  let page: MosaicCover[] = []
+  const fresh = () => {
+    occ = Array.from({ length: UR }, () => Array(UC).fill(0))
+    page = []
+    pages.push(page)
+  }
+  const spot = (k: number): [number, number] | null => {
+    for (let r = 0; r + k <= UR; r++)
+      for (let c = 0; c + k <= UC; c++) {
+        let free = true
+        for (let a = 0; a < k && free; a++) for (let b = 0; b < k; b++) if (occ[r + a][c + b]) free = false
+        if (free) return [r, c]
+      }
+    return null
+  }
+  fresh()
+  ids.forEach((id, i) => {
+    const r0 = rnd(id, 'k')
+    let want = page.length === 0 ? maxK : r0 < 0.16 ? 3 : r0 < 0.42 ? 2 : 1
+    want = Math.min(want, maxK)
+    if (UR <= 2 && page.length > 0) want = 1
+    let k = want
+    let at: [number, number] | null = null
+    for (; k >= 1; k--) {
+      at = spot(k)
+      if (at) break
+    }
+    if (!at) {
+      fresh()
+      k = want
+      at = spot(k) as [number, number]
+    }
+    for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) occ[at[0] + a][at[1] + b] = 1
+    page.push({ i, k, r: at[0], c: at[1], cc: k * u + (k - 1) * g })
+  })
+  if (pages.length < 2) dotsH = 0
+  const gw = UC * u + (UC - 1) * g
+  const gh = UR * u + (UR - 1) * g
+  const gy = Math.round((H - gh - dotsH) / 2)
+  return {
+    UC,
+    UR,
+    u,
+    gap: g,
+    gx: Math.round((W - gw) / 2),
+    gy,
+    pages,
+    dots: dotsH > 0,
+    dotT: gy + gh + Math.round((H - gy - gh - 20) / 2),
+  }
+}
+
 /** Which page dots to draw: at most 7, windowed round the current page; the window's outer dots shrink when
  * there are more pages past them. */
 export function wallDots(pages: number, pg: number): { i: number; on: boolean; edge: boolean }[] {

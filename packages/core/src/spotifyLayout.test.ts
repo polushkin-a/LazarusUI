@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { wallDots, wallLayout } from './spotifyLayout'
+import { wallDots, wallLayout, wallMosaic } from './spotifyLayout'
 
 const px = (n: number) => 74 * n + 16 * (n - 1)
 
@@ -33,6 +33,41 @@ describe('wallLayout', () => {
   it('one page → no dots, no counter', () => {
     const L = wallLayout(4, 2, px(4), px(2), 3)
     expect([L.pages, L.dots, L.counter]).toEqual([1, false, false])
+  })
+})
+
+describe('wallMosaic', () => {
+  const ids = Array.from({ length: 38 }, (_, i) => `spotify:playlist:${i}`)
+  it('places every playlist once, never overlapping, inside its page', () => {
+    for (const [w, h] of [
+      [2, 2],
+      [4, 2],
+      [3, 3],
+      [4, 4],
+      [4, 8],
+    ]) {
+      const m = wallMosaic(px(w), px(h), ids)
+      expect(m.pages.flat().map((c) => c.i)).toEqual(ids.map((_, i) => i))
+      for (const pg of m.pages) {
+        const occ = new Set<string>()
+        for (const c of pg)
+          for (let a = 0; a < c.k; a++)
+            for (let b = 0; b < c.k; b++) {
+              const key = `${c.r + a}:${c.c + b}`
+              expect(occ.has(key)).toBe(false)
+              occ.add(key)
+              expect(c.r + a).toBeLessThan(m.UR)
+              expect(c.c + b).toBeLessThan(m.UC)
+            }
+      }
+    }
+  })
+  it('opens the wall with its biggest cover; sizes are fixed by id', () => {
+    const m = wallMosaic(px(4), px(4), ids)
+    // Later pages open with whichever playlist overflowed, at its own size (canon).
+    expect(m.pages[0][0].k).toBe(Math.max(...m.pages.flat().map((c) => c.k)))
+    const again = wallMosaic(px(4), px(4), ids)
+    expect(again.pages).toEqual(m.pages)
   })
 })
 
