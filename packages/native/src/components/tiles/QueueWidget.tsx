@@ -1,13 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient'
-import { type ReactNode, useState } from 'react'
-import { Animated, Text, View } from 'react-native'
+import { type ReactNode, useEffect, useState } from 'react'
+import { Animated, Pressable, Text, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
 import { Tile, useTileSurface } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Art, Msg, NowState, Skel } from './spotifyParts'
-import { useDragScroll, useWheel } from './wallParts'
+import { Spinner, useDragScroll, useWheel } from './wallParts'
 
 export interface QueueItem {
   title: string
@@ -27,6 +27,8 @@ export interface QueueProps {
   playing?: boolean
   /** Still fetching — skeletons. */
   loading?: boolean
+  /** A queued song was tapped (its index in `items`) — jump to it. The song spins until `now` changes. */
+  onPick?: (index: number) => void
 }
 
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
@@ -35,12 +37,13 @@ const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as c
 const seed = (s: QueueItem) => s.artist + s.title
 
 /**
- * Spotify "Queue" (canon "Block - Spotify Playlists - Queue"): the song playing now on a tonal --s2 card — never
- * --primary, since nothing here can be pressed — then "Up next" with its count and the next songs. Standing it's
- * a list (numbered from 3 cells wide); lying down (w ≥ 2h) a strip of covers; below 2×2 just the next song. The
- * list scrolls under a finger (or the PC wheel); the edge it can still scroll towards fades, so a cut row peeks.
+ * Spotify "Queue" (canon "Block - Spotify Playlists - Queue"): the song playing now on a tonal --s2 card, then
+ * "Up next" with its count and the next songs. Standing it's a list (numbered from 3 cells wide); lying down
+ * (w ≥ 2h) a strip of covers; below 2×2 just the next song. The list scrolls under a finger (or the PC wheel); the
+ * edge it can still scroll towards fades, so a cut row peeks. Tapping a queued song jumps to it (`onPick`) — the
+ * one departure from canon, which drew the queue read-only.
  */
-export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps) {
+export function QueueWidget({ t, box, items, now, playing, loading, onPick }: QueueProps) {
   const cw = cells(box.width)
   const ch = cells(box.height)
   const H = box.height
@@ -58,6 +61,22 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
   const scroll = useDragScroll(strip, ready ? max : 0, now?.title)
   const wheelRef = useWheel(scroll.wheel, 0)
   const surface = useTileSurface(t)
+  // The tapped song spins until the song playing changes (or 8 s pass).
+  const [pending, setPending] = useState<number | null>(null)
+  useEffect(() => setPending(null), [now?.title]) // a new song is the signal
+  useEffect(() => {
+    if (pending == null) return
+    const tm = setTimeout(() => setPending(null), 8000)
+    return () => clearTimeout(tm)
+  }, [pending])
+  const pick = (i: number) =>
+    onPick && ready
+      ? () => {
+          setPending(i)
+          onPick(i)
+        }
+      : undefined
+  const spin = (i: number, size: number) => (pending === i ? <Spinner color={t.primary} size={size} /> : null)
 
   if (!now && ready)
     return (
@@ -72,8 +91,9 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
     const wide = cw >= 2
     return (
       <Tile t={t} style={box}>
-        <View
-          style={[
+        <Pressable
+          onPress={n0 ? pick(0) : undefined}
+          style={({ pressed }) => [
             FILL,
             {
               flexDirection: 'row',
@@ -82,6 +102,7 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
               gap: 10,
               ...(wide ? { paddingLeft: 10, paddingRight: 12 } : { paddingHorizontal: 11, paddingVertical: 10 }),
             },
+            pressed && n0 ? { backgroundColor: t.s2 } : null,
           ]}
         >
           {n0 && wide ? <Art uri={n0.cover} seed={seed(n0)} size={48} radius={10} /> : null}
@@ -113,7 +134,8 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
               </Text>
             ) : null}
           </View>
-        </View>
+          {wide ? spin(0, 16) : null}
+        </Pressable>
       </Tile>
     )
   }
@@ -239,9 +261,13 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
                     </View>
                   ))
                 : next.map((s, i) => (
-                    <View
+                    <Pressable
                       key={`${i}:${s.title}`}
-                      style={{ height: ROW, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}
+                      onPress={pick(i)}
+                      style={({ pressed }) => [
+                        { height: ROW, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+                        pressed || pending === i ? { backgroundColor: t.s2, borderRadius: 12 } : null,
+                      ]}
                     >
                       {cw >= 3 ? (
                         <Text
@@ -269,7 +295,8 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
                           {s.artist ?? ''}
                         </Text>
                       </View>
-                    </View>
+                      {spin(i, 16)}
+                    </Pressable>
                   )),
               { marginTop: 6 },
             )
@@ -342,9 +369,30 @@ export function QueueWidget({ t, box, items, now, playing, loading }: QueueProps
                   <Skel key={i} t={t} delay={i * 120} style={{ width: sc, height: sc, borderRadius: scr }} />
                 ))
               : next.map((s, i) => (
-                  <View key={`${i}:${s.title}`} style={{ width: sc }}>
+                  <Pressable
+                    key={`${i}:${s.title}`}
+                    onPress={pick(i)}
+                    style={({ pressed }) => ({ width: sc, opacity: pressed ? 0.7 : 1 })}
+                  >
                     {card(s)}
-                  </View>
+                    {pending === i ? (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          top: 0,
+                          width: sc,
+                          height: sc,
+                          borderRadius: scr,
+                          backgroundColor: t.scrim,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {spin(i, Math.round(sc * 0.2))}
+                      </View>
+                    ) : null}
+                  </Pressable>
                 )),
             {},
           )
