@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { FONT } from '../../theme'
 import { Tile } from '../Tile'
@@ -5,24 +6,30 @@ import { Art, CtrlBtn, Equalizer, MONO, WaveProgress, fmt } from './nowPlayingPa
 import type { NowPlayingProps } from './NowPlayingWidget'
 
 const PAD = 12
-// Everything under the cover: status + title + artist, progress + times, the transport row, the gaps.
-const BELOW = 184
+// First-paint guess of everything under the cover (status + title + artist, progress + times, transport, gaps);
+// after layout the cover takes exactly the room that's left, whatever the fonts render at.
+const BELOW = 206
 
 /**
  * Now Playing standing up (2×4, 3×4 — any footprint narrower than 4 and at least 3 tall), like a phone's own
  * player: the cover on top, as big as the rest leaves room for, then the song, the progress and the transport.
- * 3 cells wide adds shuffle / repeat around it and the like heart beside the title.
+ * 3 cells wide adds shuffle / repeat around it and the like heart beside the title. The text and controls keep
+ * their size; the cover gives way, so the transport never runs off the bottom on a small cell.
  */
 export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: string; wide: boolean }) {
   const { t, box, track, artist, pos, len, playing, pct, status, wide } = p
-  const art = Math.max(48, Math.min(box.width - 2 * PAD, box.height - BELOW))
+  const [room, setRoom] = useState(0) // the measured height left for the cover
+  const art = Math.max(48, Math.floor(Math.min(box.width - 2 * PAD, room || box.height - BELOW)))
   const likeOn = !!p.liked
   const shufOn = !!p.shuffle
   const repOn = p.repeat && p.repeat !== 'off'
   return (
     <Tile t={t} style={box}>
       <View style={{ flex: 1, padding: PAD, gap: 10 }}>
-        <View style={{ alignItems: 'center' }}>
+        <View
+          onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
+          style={{ flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' }}
+        >
           <Art t={t} size={art} uri={p.art} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -60,7 +67,6 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
             />
           ) : null}
         </View>
-        <View style={{ flex: 1 }} />
         <View>
           <WaveProgress
             t={t}
