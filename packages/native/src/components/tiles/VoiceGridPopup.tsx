@@ -21,10 +21,11 @@ function volState(t: Theme, v: number): { text: string; fg: string } {
   return { text: v < 100 ? 'Quieter than default' : 'Louder than default', fg: t.onVar }
 }
 
-/** A finger position along the fader → a volume: 5% steps, pulled onto the 100% detent within ±5. */
-function toVolume(x: number, w: number): number {
-  const v = Math.round(((Math.max(0, Math.min(w, x)) / w) * MAX_VOL) / 5) * 5
-  return Math.abs(v - 100) <= 5 ? 100 : v
+/** A finger position along the fader → a volume in `step`-% notches, pulled onto the 100% detent within ±step. */
+function toVolume(x: number, w: number, step: number): number {
+  const s = Math.max(1, step)
+  const v = Math.round(((Math.max(0, Math.min(w, x)) / w) * MAX_VOL) / s) * s
+  return Math.abs(v - 100) <= s ? 100 : v
 }
 
 /**
@@ -39,6 +40,7 @@ const MixerControls = memo(function MixerControls({
   avatar,
   compact,
   onUserVolume,
+  step = 5,
 }: {
   t: Theme
   user: VoiceUser
@@ -46,6 +48,8 @@ const MixerControls = memo(function MixerControls({
   /** Landscape: tighter gaps and a smaller value, so the side sheet fits a short screen without scrolling. */
   compact?: boolean
   onUserVolume?: (userId: string, volume: number) => void
+  /** The fader's notch, % (the voice tile's setting; default 5). */
+  step?: number
 }) {
   const gap = compact ? 10 : 14
   const valueSize = compact ? 44 : 52
@@ -155,9 +159,9 @@ const MixerControls = memo(function MixerControls({
         onResponderTerminationRequest={() => false}
         onResponderGrant={(e) => {
           measure()
-          if (faderW > 0) set(toVolume(e.nativeEvent.pageX - faderX.current, faderW))
+          if (faderW > 0) set(toVolume(e.nativeEvent.pageX - faderX.current, faderW, step))
         }}
-        onResponderMove={(e) => faderW > 0 && set(toVolume(e.nativeEvent.pageX - faderX.current, faderW))}
+        onResponderMove={(e) => faderW > 0 && set(toVolume(e.nativeEvent.pageX - faderX.current, faderW, step))}
         onResponderRelease={() => {
           if (sendTimer.current && latest.current !== null) commit(latest.current)
         }}
@@ -276,6 +280,7 @@ export function VoiceGridPopup({
   onPick,
   onClose,
   onUserVolume,
+  step,
 }: {
   t: Theme
   users: VoiceUser[]
@@ -284,6 +289,8 @@ export function VoiceGridPopup({
   onPick: (id: string) => void
   onClose: () => void
   onUserVolume?: (userId: string, volume: number) => void
+  /** The fader's notch, % (default 5). */
+  step?: number
 }) {
   const { width: winW, height: winH } = useWindowDimensions()
   const landscape = winW > winH
@@ -495,7 +502,14 @@ export function VoiceGridPopup({
                   </View>
                 </View>
               ) : (
-                <MixerControls t={t} user={open} avatar={selAvatar} compact={landscape} onUserVolume={onUserVolume} />
+                <MixerControls
+                  t={t}
+                  user={open}
+                  avatar={selAvatar}
+                  compact={landscape}
+                  onUserVolume={onUserVolume}
+                  step={step}
+                />
               )}
 
               {landscape ? (

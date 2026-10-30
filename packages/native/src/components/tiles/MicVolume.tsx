@@ -26,6 +26,8 @@ export interface MicVolumeProps {
   max?: number
   /** Glyph override (default: mic / headphones by channel). */
   icon?: string
+  /** The fader's notch, % (tile setting; default 5). */
+  step?: number
 }
 
 /**
@@ -41,6 +43,7 @@ export function MicVolume({
   onVolume,
   max = MAX_VOL,
   icon: iconName,
+  step = 5,
 }: MicVolumeProps) {
   const vol = volume
   const isOutput = channel === 'output'
@@ -110,14 +113,14 @@ export function MicVolume({
             {pct}
           </View>
           <View style={{ flex: 1, height: FADER_BOX, minWidth: 0 }}>
-            <Fader t={t} value={vol} max={max} orientation="h" onChange={set} {...FADER_GROOVE} />
+            <Fader t={t} value={vol} max={max} step={step} orientation="h" onChange={set} {...FADER_GROOVE} />
           </View>
         </View>
       ) : (
         <View style={{ flex: 1, alignItems: 'center', gap: 10, paddingVertical: 14 }}>
           {icon}
           <View style={{ flex: 1, width: FADER_BOX, minHeight: 0 }}>
-            <Fader t={t} value={vol} max={max} orientation="v" onChange={set} {...FADER_GROOVE} />
+            <Fader t={t} value={vol} max={max} step={step} orientation="v" onChange={set} {...FADER_GROOVE} />
           </View>
           {pct}
         </View>

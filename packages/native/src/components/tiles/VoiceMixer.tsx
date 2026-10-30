@@ -62,6 +62,8 @@ export interface VoiceMixerProps {
   users?: VoiceUser[]
   /** A member's fader moved (0–200), debounced 250 ms per member. */
   onUserVolume?: (userId: string, volume: number) => void
+  /** The faders' notch, % (tile setting; default 5). */
+  step?: number
 }
 
 /**
@@ -69,7 +71,7 @@ export interface VoiceMixerProps {
  * fader, percentage — so you set everyone's volume right in the tile. Your own column is read-only: a quiet
  * fill and a lock.
  */
-export function VoiceMixer({ t, box, channel, users = [], onUserVolume }: VoiceMixerProps) {
+export function VoiceMixer({ t, box, channel, users = [], onUserVolume, step = 5 }: VoiceMixerProps) {
   const s = surfaceTokens(t, isDarkBg(t.bg))
   const inVoice = !!channel
   // One debounce timer per user (a single finger drags one column at a time, but keep them independent).
@@ -111,6 +113,7 @@ export function VoiceMixer({ t, box, channel, users = [], onUserVolume }: VoiceM
             value={vol}
             max={MAX_VOL}
             orientation="v"
+            step={step}
             onChange={(v) => set(u.id, v)}
             disabled={!!u.self}
             color={u.self ? t.onVar : undefined}

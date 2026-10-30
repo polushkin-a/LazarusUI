@@ -92,6 +92,8 @@ export interface VoiceGridProps {
   onJoin?: () => void
   /** A member's volume from the tap-a-face mixer sheet (debounced 300 ms). */
   onUserVolume?: (userId: string, volume: number) => void
+  /** The sheet fader's notch, % (tile setting; default 5). */
+  step?: number
 }
 
 /**
@@ -99,7 +101,7 @@ export interface VoiceGridProps {
  * speaking (else the channel); each speaking avatar gets an --ok ring and morphs toward a rounded square, muted
  * members dim with a --crit badge. Tapping a face opens the bottom-sheet mixer on that member.
  */
-export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onUserVolume }: VoiceGridProps) {
+export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onUserVolume, step }: VoiceGridProps) {
   const [openId, setOpenId] = useState<string | null>(null)
   const s = surfaceTokens(t, isDarkBg(t.bg))
   const inVoice = !!channel && users.length > 0
@@ -194,6 +196,7 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
         onPick={setOpenId}
         onClose={() => setOpenId(null)}
         onUserVolume={onUserVolume}
+        step={step}
       />
     </>
   )

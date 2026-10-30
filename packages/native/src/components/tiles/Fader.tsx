@@ -10,7 +10,8 @@ import { MAX_VOL, volColorFor } from './voiceGridParts'
  * start, and a short detent line at 100% (Discord's default) overhanging the groove. No thumb — the fill edge
  * is the value. The whole block is the hit area: a gesture-handler Pan that activates on touch-down, so it
  * claims the finger before the page swipe (or the tile's tap / hold) can — dragging a fader never turns the
- * page — and keeps tracking a finger drifting off. The touch's position in the block maps to a value. Snaps to 5%.
+ * page — and keeps tracking a finger drifting off. The touch's position in the block maps to a value, snapped to
+ * `step` (default 5%).
  *
  * Controlled + optimistic: shows the live drag immediately, calls `onChange` every move (the caller debounces
  * the network send and the plugin echoes the confirmed value back into `value`), and clears the local drag on
@@ -27,6 +28,7 @@ export function Fader({
   inset = 7,
   detentInset = 2,
   radius = 15,
+  step = 5,
 }: {
   t: Theme
   value: number
@@ -41,6 +43,8 @@ export function Fader({
   /** How far the 100% detent sits in from the hit area's sides — less than `inset`, so it overhangs. */
   detentInset?: number
   radius?: number
+  /** The notch the drag snaps to, in % (the tile's "Volume step" setting; default 5). */
+  step?: number
 }) {
   const size = useRef(0) // length along the axis
   const [drag, setDrag] = useState<number | null>(null)
@@ -50,7 +54,8 @@ export function Fader({
     if (size.current <= 0) return
     // horizontal: left→0, right→max. vertical: bottom→0, top→max (y grows downward, so invert).
     const frac = horizontal ? e.x / size.current : 1 - e.y / size.current
-    const v = Math.max(0, Math.min(max, Math.round((frac * max) / 5) * 5))
+    const s = Math.max(1, step)
+    const v = Math.max(0, Math.min(max, Math.round((frac * max) / s) * s))
     setDrag(v)
     onChange(v)
   }
