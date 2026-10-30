@@ -5,7 +5,7 @@
  * the phone so a gesture resolves identically on both — the clients own only the pointer plumbing, not
  * the arithmetic. All coordinates are ABSOLUTE whole cells (a page is `rows` tall; page = floor(y/rows)).
  */
-import { type Box, clampCell, nearestAllowed } from './collision'
+import { type Box, clampCell, nearestAllowed, overlaps } from './collision'
 
 /** The edge grabbed on a resize. Growing that edge anchors the opposite one. */
 export type ResizeEdge = 'n' | 'e' | 's' | 'w'
@@ -77,6 +77,26 @@ export function resizeStep(
 ): Box | null {
   const r = resizeBy(cur, edge, dir, allowed, others, cols, rows)
   return r && r.k === dir && r.allowed && r.free ? r.box : null
+}
+
+/**
+ * The tile turned a quarter (w ↔ h — a 4×3 becomes a 3×4): kept at its top-left, or nudged left / up just enough to
+ * stay inside the grid and its own page. Null when it's square, the turned footprint isn't one the tile supports,
+ * it can't fit the page, or a neighbour (`others`) is in the way.
+ */
+export function rotateStep(
+  cur: Box,
+  allowed: [number, number][],
+  others: Box[],
+  cols: number,
+  rows: number,
+): Box | null {
+  const w = cur.h
+  const h = cur.w
+  if (w === h || w > cols || h > rows || !allowed.some(([aw, ah]) => aw === w && ah === h)) return null
+  const pageEnd = (pageOf(cur.y, rows) + 1) * rows
+  const box = { x: Math.min(cur.x, cols - w), y: Math.min(cur.y, pageEnd - h), w, h }
+  return others.some((o) => overlaps(o, box.x, box.y, w, h)) ? null : box
 }
 
 /** A dragged-edge resize candidate: the box, the cells actually moved, and whether it may be committed. */

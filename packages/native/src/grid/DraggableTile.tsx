@@ -14,7 +14,7 @@ import {
   snapMove,
   type Theme,
 } from '@lazarus-ui/core'
-import { DropGhost, RemoveBadge, ResizePad, SelectedRing, SizeChip } from '../components/TileChrome'
+import { DropGhost, RemoveBadge, ResizePad, RotateBadge, SelectedRing, SizeChip } from '../components/TileChrome'
 import { Wiggle } from './editMode'
 import type { GridFeedback, GridItem } from './types'
 import { useTileGestures } from './useTileGestures'
@@ -44,6 +44,9 @@ export interface DraggableTileProps {
   onRemove?: () => void
   /** Commit a move/resize. Return false when the owner refused it (e.g. busy) — the tile then settles back. */
   onCommit: (geom: Box) => unknown
+  /** A rotatable tile's quarter-turned box (core `rotateStep`; null = no room) — shows the ↻ badge while selected.
+   * Undefined: the tile doesn't rotate. */
+  rotate?: Box | null
   /** Mid-drag: the snapped drop box under the tile changed (absolute cells) — drives the live reflow. */
   onHover?: (geom: Box) => void
   /** Mid-drag: will the drop land (green ghost) or not (red "No room")? */
@@ -84,6 +87,7 @@ export function DraggableTile({
   onActivate,
   onRemove,
   onCommit,
+  rotate,
   onHover,
   dropOk = true,
   onDrag,
@@ -227,6 +231,9 @@ export function DraggableTile({
         {editing && onRemove && !lifted ? <RemoveBadge t={t} onPress={onRemove} /> : null}
         {editing && selected && !lifted ? (
           <SizeChip t={t} label={sizeLabel(cand?.box.w ?? p.w, cand?.box.h ?? p.h)} />
+        ) : null}
+        {editing && selected && !lifted && rotate !== undefined ? (
+          <RotateBadge t={t} disabled={!rotate} onPress={() => rotate && onCommit(rotate)} />
         ) : null}
         {editing &&
           selected &&

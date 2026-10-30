@@ -80,6 +80,56 @@ export function RemoveBadge({
   )
 }
 
+/** Rotate ↻: 28px, 8px outside the bottom-left corner — turns a rotatable tile a quarter (4×3 → 3×4). --s3 at
+ * rest, --primary on hover; dimmed and inert (`disabled`) when the turned tile has no room. Hovering reports
+ * (`onHover`) so the landing ghost can show where it ends up. */
+export function RotateBadge({
+  disabled,
+  onPress,
+  onHover,
+}: {
+  disabled?: boolean
+  onPress?: () => void
+  onHover?: (on: boolean) => void
+}) {
+  const [hover, setHover] = useState(false)
+  const hot = hover && !disabled
+  return (
+    <button
+      type="button"
+      title={disabled ? 'No room to rotate' : 'Rotate'}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (!disabled) onPress?.()
+      }}
+      onMouseEnter={() => {
+        setHover(true)
+        if (!disabled) onHover?.(true)
+      }}
+      onMouseLeave={() => {
+        setHover(false)
+        onHover?.(false)
+      }}
+      style={{
+        ...ABS,
+        ...halo(28),
+        left: -8,
+        bottom: -8,
+        zIndex: 6,
+        border: 'none',
+        padding: 0,
+        cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? 0.45 : 1,
+        background: hot ? 'var(--primary)' : 'var(--s3)',
+        transition: 'background .12s',
+      }}
+    >
+      <Icon name="rotate_right" size={16} color={hot ? 'var(--on-primary)' : 'var(--on)'} />
+    </button>
+  )
+}
+
 /** The footprint chip on a selected tile: top-right, --primary, mono 12/700 ("2×1"). */
 export function SizeChip({ label }: { label: string }) {
   return (

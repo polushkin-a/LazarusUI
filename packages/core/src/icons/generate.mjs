@@ -162,6 +162,8 @@ const MDI = {
   new_releases: 'mdiNewBox',
   auto_awesome: 'mdiCreation',
   music_off: 'mdiMusicOff',
+  // Tile chrome: turn a tile a quarter (w ↔ h)
+  rotate_right: 'mdiRotateRight',
   vibration: 'mdiVibrate',
   edgesensor_high: 'mdiCellphoneSound',
   schedule: 'mdiClockOutline',

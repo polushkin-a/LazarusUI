@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
-import { HoverRing, RemoveBadge, ResizeArrowPair, ResizePad, SelectedRing } from '../chrome'
+import { HoverRing, RemoveBadge, ResizeArrowPair, ResizePad, RotateBadge, SelectedRing } from '../chrome'
 import { PointerNone, TileWrapper } from './GridCanvas.styles'
 import type { GridItem, TileRenderState } from './types'
 
@@ -26,6 +26,9 @@ interface GridTileProps<T extends GridItem> {
   onPointerDown: (e: React.MouseEvent, item: T) => void
   onRemove?: (key: string) => void
   resizeEdges: ResizeEdge[]
+  /** A rotatable tile: its quarter-turned box (core `rotateStep`), or null when there's no room. Undefined = the
+   * tile doesn't rotate (no ↻ badge). */
+  rotate?: Box | null
   onResizeHover: (box: Box | null) => void
   onResizeCommit: (box: Box) => void
 }
@@ -47,6 +50,7 @@ export function GridTile<T extends GridItem>({
   onPointerDown,
   onRemove,
   resizeEdges,
+  rotate,
   onResizeHover,
   onResizeCommit,
 }: GridTileProps<T>) {
@@ -75,6 +79,16 @@ export function GridTile<T extends GridItem>({
       <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
       {selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {hover && onRemove ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
+      {hover && rotate !== undefined ? (
+        <RotateBadge
+          disabled={!rotate}
+          onHover={(on) => onResizeHover(on ? rotate : null)}
+          onPress={() => {
+            onResizeHover(null)
+            if (rotate) onResizeCommit(rotate)
+          }}
+        />
+      ) : null}
 
       {hover
         ? resizeEdges.map(({ edge, grow, shrink }) => {

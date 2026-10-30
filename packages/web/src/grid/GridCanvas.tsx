@@ -10,6 +10,7 @@ import {
   previewMove,
   resizeStep,
   resolveAndFit,
+  rotateStep,
   sizeLabel,
   snapMove,
 } from '@lazarus-ui/core'
@@ -44,6 +45,8 @@ export interface GridCanvasProps<T extends GridItem> {
   vertical?: boolean
   /** Footprints a tile may take — resize arrows only offer these. */
   allowedSizes: (item: T) => [number, number][]
+  /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge (core `rotateStep`). Omit = none rotate. */
+  canRotate?: (item: T) => boolean
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
   onDragActiveChange?: (active: boolean, key?: string) => void
@@ -83,6 +86,7 @@ export function GridCanvas<T extends GridItem>({
   maxPage,
   vertical = false,
   allowedSizes,
+  canRotate,
   onRemove,
   onDragActiveChange,
   pendingItem,
@@ -331,6 +335,17 @@ export function GridCanvas<T extends GridItem>({
     const one = (edge: Edge, dir: 1 | -1) => resizeStep(w, edge, dir, allowed, others, cols, rows)
     return EDGES.map((edge) => ({ edge, grow: one(edge, 1), shrink: one(edge, -1) }))
   }
+  // A rotatable tile's quarter turn (null = no room); undefined for a tile that doesn't rotate.
+  const rotateOf = (w: T): Box | null | undefined =>
+    canRotate?.(w)
+      ? rotateStep(
+          w,
+          allowedSizes(w),
+          items.filter((o) => o.key !== w.key),
+          cols,
+          rows,
+        )
+      : undefined
   const commitResize = (w: T, box: Box) => {
     setResizePreview(null)
     onChange(
@@ -444,6 +459,7 @@ export function GridCanvas<T extends GridItem>({
           onPointerDown={onPointerDown}
           onRemove={onRemove}
           resizeEdges={resizeEdges(w)}
+          rotate={hoverKey === w.key ? rotateOf(w) : undefined}
           onResizeHover={setResizePreview}
           onResizeCommit={(box) => commitResize(w, box)}
         />

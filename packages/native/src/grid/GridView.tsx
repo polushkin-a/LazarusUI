@@ -2,7 +2,7 @@ import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'reac
 import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, GRID, previewMove, RADII, type Theme } from '@lazarus-ui/core'
+import { type Box, GRID, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
 import { DraggableTile } from './DraggableTile'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
@@ -59,6 +59,9 @@ export interface GridViewProps<T extends GridItem> {
   onCommit: (key: string, box: Box) => unknown
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
+  /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge while selected in edit mode (core `rotateStep`; the
+   * turn commits through `onCommit`). Omit = none rotate. */
+  canRotate?: (item: T) => boolean
   /** View mode: the tile was tapped (`hold` false) or long-pressed (`hold` true). */
   onActivate?: (item: T, hold: boolean) => void
   /** Which tiles fire `onActivate` (and get the press feedback) in view mode — e.g. buttons but not read-outs.
@@ -93,6 +96,7 @@ export function GridView<T extends GridItem>({
   allowedSizes,
   onCommit,
   onRemove,
+  canRotate,
   onActivate,
   canActivate,
   onFeedback,
@@ -193,6 +197,17 @@ export function GridView<T extends GridItem>({
                   onSelect={() => onSelect?.(p.key)}
                   onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
                   onRemove={onRemove ? () => onRemove(p.key) : undefined}
+                  rotate={
+                    editing && selectedKey === p.key && canRotate?.(p)
+                      ? rotateStep(
+                          p,
+                          allowedSizes(p),
+                          items.filter((o) => o.key !== p.key),
+                          cols,
+                          rows,
+                        )
+                      : undefined
+                  }
                   onCommit={(b) => {
                     const ok = onCommit(p.key, b)
                     committed.current = ok !== false

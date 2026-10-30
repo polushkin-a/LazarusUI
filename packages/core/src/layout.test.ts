@@ -1,6 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import type { Box } from './collision'
-import { nextFlipPage, pageOf, resizeBy, resizeStep, snapMove, snapResize } from './layout'
+import { nextFlipPage, pageOf, resizeBy, resizeStep, rotateStep, snapMove, snapResize } from './layout'
+
+describe('rotateStep', () => {
+  const ANY: [number, number][] = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((w) =>
+    [1, 2, 3, 4, 5, 6, 7, 8].map((h) => [w, h] as [number, number]),
+  )
+  it('turns a 4×3 into a 3×4 at its top-left', () => {
+    expect(rotateStep({ x: 0, y: 0, w: 4, h: 3 }, ANY, [], 4, 8)).toEqual({ x: 0, y: 0, w: 3, h: 4 })
+  })
+  it('nudges left / up to stay inside the grid and its page', () => {
+    expect(rotateStep({ x: 2, y: 0, w: 2, h: 4 }, ANY, [], 4, 8)).toEqual({ x: 0, y: 0, w: 4, h: 2 })
+    expect(rotateStep({ x: 0, y: 13, w: 3, h: 2 }, ANY, [], 4, 8)).toEqual({ x: 0, y: 13, w: 2, h: 3 })
+    expect(rotateStep({ x: 0, y: 14, w: 3, h: 2 }, ANY, [], 4, 8)).toEqual({ x: 0, y: 13, w: 2, h: 3 })
+  })
+  it('refuses a square, an unsupported or oversized footprint, or a neighbour in the way', () => {
+    expect(rotateStep({ x: 0, y: 0, w: 2, h: 2 }, ANY, [], 4, 8)).toBeNull()
+    expect(rotateStep({ x: 0, y: 0, w: 4, h: 2 }, [[4, 2]], [], 4, 8)).toBeNull()
+    expect(rotateStep({ x: 0, y: 0, w: 2, h: 5 }, ANY, [], 4, 8)).toBeNull()
+    expect(rotateStep({ x: 0, y: 0, w: 4, h: 2 }, ANY, [{ x: 0, y: 2, w: 1, h: 1 }], 4, 8)).toBeNull()
+  })
+})
 
 const ALLOWED: [number, number][] = [
   [1, 1],

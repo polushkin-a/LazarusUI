@@ -113,6 +113,32 @@ export function RemoveBadge({ t, hot, onPress }: { t: Theme; hot?: boolean; onPr
   )
 }
 
+/** Rotate ↻ (edit mode, selected tile): 28px, 10px outside the bottom-left corner — turns a rotatable tile a
+ * quarter (4×3 → 3×4). --s3, --primary while pressed; dimmed and inert (`disabled`) when there's no room. */
+export function RotateBadge({ t, disabled, onPress }: { t: Theme; disabled?: boolean; onPress?: () => void }) {
+  return (
+    <Pressable
+      onPress={disabled ? undefined : onPress}
+      hitSlop={8}
+      style={{ ...ABS, left: -10, bottom: -10, zIndex: 6, opacity: disabled ? 0.45 : 1, ...halo(t, 28) }}
+    >
+      {({ pressed }) => (
+        <View
+          style={{
+            flex: 1,
+            borderRadius: 14,
+            backgroundColor: pressed && !disabled ? t.primary : t.s3,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name="rotate_right" size={16} color={pressed && !disabled ? t.onPrimary : t.on} />
+        </View>
+      )}
+    </Pressable>
+  )
+}
+
 /** The footprint chip on a selected tile: top-right, --primary, mono 12/700 ("2×1"). */
 export function SizeChip({ t, label }: { t: Theme; label: string }) {
   return (
