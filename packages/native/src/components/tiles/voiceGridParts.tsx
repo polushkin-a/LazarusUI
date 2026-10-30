@@ -1,3 +1,4 @@
+import { oklch } from '@lazarus-ui/core'
 import { View, Text, Image } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Icon } from '../../icons/Icon'
@@ -65,6 +66,10 @@ export function surfaceTokens(t: Theme, dark: boolean): SurfaceTokens {
   }
 }
 
+const SPEAK_DARK = oklch(0.88, 0.22, 148)
+const SPEAK_LIGHT = oklch(0.62, 0.2, 148)
+const speakGreen = (dark: boolean) => (dark ? SPEAK_DARK : SPEAK_LIGHT)
+
 /** A circular avatar: photo or hsl-gradient-with-initial, a ring (speaking = thick --ok, idle = --outline),
  * dimmed when muted, and a corner badge (muted = --crit mic_off, speaking = --ok graphic_eq). */
 export function Avatar({
@@ -85,8 +90,10 @@ export function Avatar({
   /** Override the status ring (e.g. the mixer's selected member gets a --primary ring). */
   ring?: { color: string; width: number }
 }) {
-  const ringColor = ring?.color ?? (user.speaking ? ok : t.outline)
-  const ringW = ring?.width ?? (user.speaking ? 3 : 2)
+  // Speaking: a 4 px ring in a livelier green than --ok (lighter + more chroma on dark, deeper on light), so the
+  // speaker reads at a glance.
+  const ringColor = ring?.color ?? (user.speaking ? speakGreen(isDarkBg(t.bg)) : t.outline)
+  const ringW = ring?.width ?? (user.speaking ? 4 : 2)
   const badgeColor = user.muted ? t.crit : ok
   // v2: a speaking member morphs from a circle to a rounded square (34% radius).
   const radius = user.speaking ? Math.round(size * 0.34) : size / 2

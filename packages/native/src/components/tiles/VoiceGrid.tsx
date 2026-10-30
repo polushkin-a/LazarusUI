@@ -144,8 +144,8 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
   const gap = n > 5 ? TWO_ROW_GAP : ONE_ROW_GAP
   const cap = n === 1 ? 96 : n <= 2 ? 84 : n <= 4 ? 72 : n <= 6 ? 60 : 50
   // Roster area = tile minus padding (20), the 34px header, the roster's 4px top pad — and the speaking ring
-  // (3 px outside the face) on every side, so it never touches the tile's edge.
-  const avatar = fitAvatar(n, box.width - 26, box.height - 64, gap, cap)
+  // (4 px outside the face) on every side, so it never touches the tile's edge.
+  const avatar = fitAvatar(n, box.width - 28, box.height - 66, gap, cap)
 
   return (
     <>
