@@ -1,5 +1,5 @@
 import { wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import { Icon } from '../../icons/Icon'
@@ -115,16 +115,20 @@ function Face({ t, it, c, inside }: { t: Theme; it: PlaylistItem; c: number; ins
 }
 
 /** A cover you can press: it sinks to .92 under a scrim with a play button; once released it spins until Spotify
- * says the list is playing. The playing list wears an equaliser badge. */
-function CoverButton(p: {
+ * says the list is playing. The playing list wears an equaliser badge. The press shows only after a beat
+ * (`PRESS_DELAY`), so a finger that's starting a swipe never lights a cover up; memoised, so a press or a page
+ * turn redraws one cover, not the wall. */
+const PRESS_DELAY = 130
+const CoverButton = memo(function CoverButton(p: {
   t: Theme
   it: PlaylistItem
+  i: number
   c: number
   cr: number
   labH: number
   playing: boolean
   starting: boolean
-  onPress: () => void
+  onPick: (i: number) => void
 }) {
   const { t, it, c, cr, labH, playing, starting } = p
   const [pressed, setPressed] = useState(false)
@@ -137,9 +141,10 @@ function CoverButton(p: {
   const pbs = clamp(30, 52, Math.round(c * 0.36))
   return (
     <Pressable
+      unstable_pressDelay={PRESS_DELAY}
       onPressIn={() => sink(true)}
       onPressOut={() => sink(false)}
-      onPress={p.onPress}
+      onPress={() => p.onPick(p.i)}
       style={{ width: c, gap: 8 }}
     >
       <Animated.View
@@ -197,7 +202,7 @@ function CoverButton(p: {
       ) : null}
     </Pressable>
   )
-}
+})
 
 /** "Show my playlists · Tap to allow": the whole tile on --pc is one button (it scales to .95 when pressed and
  * its icon squares off). */
@@ -274,21 +279,30 @@ export function PlaylistGrid(props: PlaylistGridProps) {
   const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow } = props
   const cw = cells(box.width)
   const ch = cells(box.height)
-  const L = wallLayout(cw, ch, box.width, box.height, state === 'loading' ? 0 : items.length)
+  // Geometry once per size + list (the mosaic tries ~80 unit grids and packs every cover) — never per frame /
+  // press / page turn, which would steal the JS thread from the swipe.
+  const n = state === 'loading' ? 0 : items.length
+  const L = useMemo(() => wallLayout(cw, ch, box.width, box.height, n), [cw, ch, box.width, box.height, n])
+  const idsKey = items.map((it, i) => it.id ?? String(i)).join('\n')
   // Mosaic (the default view) needs ≥ 2 cells both ways; a thinner tile stays a grid.
-  const M =
-    mosaic && state === 'ok' && items.length && Math.min(cw, ch) > 1
-      ? wallMosaic(
-          box.width,
-          box.height,
-          items.map((it, i) => it.id ?? String(i)),
-        )
-      : null
+  const useMosaic = !!mosaic && state === 'ok' && n > 0 && Math.min(cw, ch) > 1
+  const M = useMemo(
+    () => (useMosaic ? wallMosaic(box.width, box.height, idsKey.split('\n')) : null),
+    [useMosaic, box.width, box.height, idsKey],
+  )
   const pages = M ? M.pages.length : L.pages
   const { pg, go, offset, gesture } = useWallPager(pages, box.width)
   const wheelRef = useWheel((d) => go(pg + d))
   // Pressed and released: spin until Spotify reports the list playing (or give up after 6 s).
   const [starting, setStarting] = useState<string | null>(null)
+  // One stable press handler for every cover (so the memoised covers don't redraw); it reads the latest props.
+  const latest = useRef({ items, onPick })
+  latest.current = { items, onPick }
+  const pickCover = useCallback((i: number) => {
+    const { items: list, onPick: pick } = latest.current
+    setStarting(list[i]?.id ?? String(i))
+    pick?.(i)
+  }, [])
   useEffect(() => {
     if (!starting) return
     if (starting === playingId) return setStarting(null)
@@ -347,15 +361,13 @@ export function PlaylistGrid(props: PlaylistGridProps) {
     <CoverButton
       t={t}
       it={items[i]}
+      i={i}
       c={c}
       cr={cr}
       labH={labH}
       playing={!!playingId && idOf(i) === playingId}
       starting={starting === idOf(i)}
-      onPress={() => {
-        setStarting(idOf(i))
-        onPick?.(i)
-      }}
+      onPick={pickCover}
     />
   )
   // One page: the mosaic's covers at their unit positions, or a row-wrapped grid.
