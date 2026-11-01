@@ -51,6 +51,7 @@ const GLYPH: Record<string, { name: string; label: string }> = {
   screenshot: { name: 'screenshot_monitor', label: 'Screenshot' },
   text: { name: 'text_fields', label: 'Text' },
   command: { name: 'code', label: 'Command' },
+  sound: { name: 'volume_up', label: 'Sound' },
 }
 
 // Canon act() geometry per footprint: 1×1 stacks glyph over name; N×1 lays glyph beside a name (+ the target
