@@ -1,4 +1,5 @@
-import { wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
+import { initials, wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
+import { LinearGradient } from 'expo-linear-gradient'
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
@@ -8,6 +9,7 @@ import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Equalizer } from './nowPlayingParts'
 import { GenArt, Msg, NATIVE, Skel } from './spotifyParts'
+import { LiveDot } from './steamParts'
 import { Spinner, useWheel, useWallPager } from './wallParts'
 
 export interface PlaylistItem {
@@ -18,6 +20,8 @@ export interface PlaylistItem {
   id?: string
   /** Liked Songs and DJ never have artwork: drawn from tokens. */
   special?: 'liked' | 'dj'
+  /** A Steam game (the Library wall): its cover carries the Game markers — running, downloading, not installed. */
+  game?: { running?: boolean; dl?: number; off?: boolean }
 }
 
 export interface PlaylistGridProps {
@@ -35,6 +39,10 @@ export interface PlaylistGridProps {
   onPick?: (index: number) => void
   /** The "Show my playlists · Tap to allow" tile was pressed. */
   onAllow?: () => void
+  /** What the wall shows, bottom-left on the dots' row (Steam Library: "Favorites"); the label from 4 cells wide. */
+  source?: { icon: string; label: string }
+  /** The empty state's message, when the wall isn't a Spotify one. */
+  empty?: { icon: string; title: string; short: string; sub: string }
 }
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
@@ -81,6 +89,7 @@ function Face({ t, it, c, inside }: { t: Theme; it: PlaylistItem; c: number; ins
       </View>
     )
   }
+  if (it.game) return <GameFace t={t} it={it} c={c} inside={inside} />
   if (it.cover) return <Image source={{ uri: it.cover }} style={FILL} resizeMode="cover" />
   const cin = Math.max(7, Math.round(c * 0.08))
   const tfs = Math.max(11, Math.round(c * 0.12))
@@ -109,6 +118,110 @@ function Face({ t, it, c, inside }: { t: Theme; it: PlaylistItem; c: number; ins
         >
           {it.title}
         </Text>
+      ) : null}
+    </View>
+  )
+}
+
+/** A game cover (a square crop of its capsule, or its initials on the name gradient), the name over a scrim on
+ * covers ≥ 90 px, and the Game markers: not installed (veiled, download corner), running (live pill), downloading
+ * (bar). */
+function GameFace({ t, it, c, inside }: { t: Theme; it: PlaylistItem; c: number; inside: boolean }) {
+  const [failed, setFailed] = useState(false)
+  const g = it.game ?? {}
+  const cin = Math.max(7, Math.round(c * 0.08))
+  const tfs = Math.max(11, Math.round(c * 0.12))
+  const ink = '#f7f6fb'
+  return (
+    <View style={FILL}>
+      {it.cover && !failed ? (
+        <Image source={{ uri: it.cover }} style={FILL} resizeMode="cover" onError={() => setFailed(true)} />
+      ) : (
+        <View style={[FILL, { alignItems: 'center', justifyContent: 'center' }]}>
+          <GenArt seed={it.title} corner="tr" />
+          <Text style={{ fontFamily: FONT.uiBold, fontSize: Math.round(c * 0.38), fontWeight: '800', color: ink }}>
+            {initials(it.title)}
+          </Text>
+        </View>
+      )}
+      {inside ? (
+        <>
+          <LinearGradient
+            colors={['rgba(14, 12, 22, 0)', 'rgba(14, 12, 22, 0.82)']}
+            locations={[0.45, 1]}
+            style={FILL}
+          />
+          <Text
+            numberOfLines={2}
+            style={{
+              position: 'absolute',
+              left: cin,
+              right: cin,
+              bottom: cin,
+              fontFamily: FONT.uiBold,
+              fontSize: tfs,
+              fontWeight: '800',
+              letterSpacing: -0.03 * tfs,
+              lineHeight: Math.round(tfs * 1.05),
+              color: ink,
+            }}
+          >
+            {it.title}
+          </Text>
+        </>
+      ) : null}
+      {g.off ? (
+        <>
+          <View style={[FILL, { backgroundColor: t.s1, opacity: 0.55 }]} />
+          <View
+            style={{
+              position: 'absolute',
+              right: 6,
+              top: 6,
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: t.s1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="download" size={16} color={t.on} />
+          </View>
+        </>
+      ) : null}
+      {g.running ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: 6,
+            top: 6,
+            height: 22,
+            minWidth: 22,
+            borderRadius: 11,
+            backgroundColor: t.ok,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <LiveDot color={t.onStatus} size={7} />
+        </View>
+      ) : null}
+      {g.dl !== undefined ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: 6,
+            right: 6,
+            bottom: 6,
+            height: 5,
+            borderRadius: 3,
+            backgroundColor: t.s1,
+            overflow: 'hidden',
+          }}
+        >
+          <View style={{ height: 5, width: `${g.dl}%`, borderRadius: 3, backgroundColor: t.primary }} />
+        </View>
       ) : null}
     </View>
   )
@@ -276,7 +389,7 @@ function AllowTile({ t, box, onAllow }: { t: Theme; box: WidgetBox; onAllow?: ()
  * "3/38" counter on a 1-cell-thick tile — that are click targets on the PC, where the wheel also turns pages.
  */
 export function PlaylistGrid(props: PlaylistGridProps) {
-  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow } = props
+  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow, source, empty } = props
   const cw = cells(box.width)
   const ch = cells(box.height)
   // Geometry once per size + list (the mosaic tries ~80 unit grids and packs every cover) — never per frame /
@@ -318,9 +431,9 @@ export function PlaylistGrid(props: PlaylistGridProps) {
           t={t}
           cw={cw}
           ch={ch}
-          icon="library_add"
-          title={cw < 2 || ch < 2 ? 'No playlists' : 'No playlists yet'}
-          sub="Make one in Spotify and it shows up here"
+          icon={empty?.icon ?? 'library_add'}
+          title={cw < 2 || ch < 2 ? (empty?.short ?? 'No playlists') : (empty?.title ?? 'No playlists yet')}
+          sub={empty?.sub ?? 'Make one in Spotify and it shows up here'}
         />
       </Tile>
     )
@@ -439,6 +552,27 @@ export function PlaylistGrid(props: PlaylistGridProps) {
                   />
                 </Pressable>
               ))}
+            </View>
+          ) : null}
+          {source && !(cw === 1 && ch === 1) ? (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: 12,
+                top: dots ? dotT : box.height - 26,
+                height: 20,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <Icon name={source.icon} size={15} color={t.onVar} />
+              {cw >= 4 ? (
+                <Text style={{ fontFamily: FONT.uiBold, fontSize: 11.5, fontWeight: '700', color: t.onVar }}>
+                  {source.label}
+                </Text>
+              ) : null}
             </View>
           ) : null}
           {L.counter ? (

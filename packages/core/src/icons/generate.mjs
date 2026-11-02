@@ -181,6 +181,24 @@ const MDI = {
   // pointer glyphs drawn over the Tile-states reference (hover / drag)
   arrow_selector_tool: 'mdiCursorDefault',
   pan_tool: 'mdiHandBackRight',
+  // Steam tiles (canon "Block - Steam Tiles")
+  key: 'mdiKey',
+  system_update_alt: 'mdiUpdate',
+  install_desktop: 'mdiMonitorArrowDown',
+  download_done: 'mdiCheckCircleOutline',
+  tv: 'mdiTelevision',
+  tv_off: 'mdiTelevisionOff',
+  group: 'mdiAccountMultiple',
+  groups: 'mdiAccountGroup',
+  storefront: 'mdiStorefront',
+  photo_library: 'mdiImageMultiple',
+  account_circle: 'mdiAccountCircle',
+  history: 'mdiHistory',
+  trending_up: 'mdiTrendingUp',
+  apps: 'mdiApps',
+  bedtime: 'mdiPowerSleep',
+  emoji_events: 'mdiTrophy',
+  verified_user: 'mdiShieldCheck',
 }
 
 // our name -> simple-icons export (brand logos)
