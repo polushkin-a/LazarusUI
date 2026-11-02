@@ -199,6 +199,7 @@ const MDI = {
   bedtime: 'mdiPowerSleep',
   emoji_events: 'mdiTrophy',
   verified_user: 'mdiShieldCheck',
+  layers: 'mdiLayers',
 }
 
 // our name -> simple-icons export (brand logos)
