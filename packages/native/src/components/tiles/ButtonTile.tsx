@@ -26,8 +26,9 @@ export interface ButtonTileProps {
 
 /** Token family a button tile is drawn in. A 1×1 button FILLS with it (crit = an engaged danger toggle such
  * as Muted, critC = a destructive action such as Leave, ok); a 2×1 row tints its icon chip. `accent` is the
- * primary family, applied quietly: a --primary glyph on a button, a --pc chip on a row. */
-export type ButtonTone = 'crit' | 'critC' | 'ok' | 'accent' | 'tertiary'
+ * primary family, applied quietly: a --primary glyph on a button, a --pc chip on a row. `critGlyph`: only the
+ * glyph turns --crit (canon Steam "Exit Steam"). */
+export type ButtonTone = 'crit' | 'critC' | 'critGlyph' | 'ok' | 'accent' | 'tertiary'
 
 /** The label shape of a button tile. With an `icon` it's a button (1×1) or an icon-chip row (2×1+); a short
  * glyph + label (an emoji) is a button; otherwise a centred text tile. */
@@ -144,7 +145,8 @@ function buttonColors(t: Theme, d: ButtonTileData) {
   if (d.tone === 'critC') return { bg: t.critC, fg: t.crit, glyph: t.crit }
   if (d.tone === 'ok') return { bg: t.okC, fg: t.ok, glyph: t.ok }
   const fg = d.dim ? t.onVar : t.on
-  return { bg: t.s1, fg, glyph: d.tone === 'accent' && !d.dim ? t.primary : fg }
+  const glyph = d.dim ? fg : d.tone === 'accent' ? t.primary : d.tone === 'critGlyph' ? t.crit : fg
+  return { bg: t.s1, fg, glyph }
 }
 /** Row icon-chip fill / glyph for a tone (canon isRow). */
 function chipColors(t: Theme, d: ButtonTileData) {
@@ -153,6 +155,7 @@ function chipColors(t: Theme, d: ButtonTileData) {
   if (d.tone === 'ok') return { bg: t.okC, fg: t.ok }
   if (d.tone === 'accent') return { bg: t.pc, fg: t.onPc }
   if (d.tone === 'tertiary') return { bg: t.tc, fg: t.onTc }
+  if (d.tone === 'critGlyph' && !d.dim) return { bg: t.s2, fg: t.crit }
   return { bg: t.s2, fg: d.dim ? t.onVar : t.on }
 }
 

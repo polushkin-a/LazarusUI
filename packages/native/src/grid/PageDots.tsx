@@ -10,14 +10,16 @@ export interface PageDotsProps {
   landscape?: boolean
 }
 
-// Portrait: a floating s1 pill (canon Phone Preview: h28, 12px sides). Landscape: bare dots inside the side rail.
+// A floating s1 pill (canon Phone Preview: 28 thick, 12px ends): under the grid in portrait; in landscape the same
+// pill stood up on the right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.
 const DotsContainer = styled.View<{ landscape: boolean; bgColor: string }>`
   flex-direction: ${(p) => (p.landscape ? 'column' : 'row')};
   justify-content: center;
   align-items: center;
   gap: 6px;
-  ${(p) =>
-    p.landscape ? '' : `height: 28px; padding-horizontal: 12px; border-radius: 14px; background-color: ${p.bgColor};`}
+  border-radius: 14px;
+  background-color: ${(p) => p.bgColor};
+  ${(p) => (p.landscape ? 'width: 28px; padding-vertical: 12px;' : 'height: 28px; padding-horizontal: 12px;')}
 `
 
 // Active: --on, long; the rest: --on-var at half opacity.

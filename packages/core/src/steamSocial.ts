@@ -59,6 +59,7 @@ export const ringOf = (s: SteamStatus, gap = 3, w = 3) =>
     ? `0 0 0 ${gap}px var(--s1), 0 0 0 ${gap + 2}px var(--outline)`
     : `0 0 0 ${gap}px var(--s1), 0 0 0 ${gap + w}px var(--${SBOX[s][0]})`
 const face = (p: SteamPerson, gap?: number, w?: number): StFace => ({
+  id: p.id,
   name: p.name,
   img: p.avatar,
   init: p.name.slice(0, 1).toUpperCase(),
@@ -205,20 +206,18 @@ export function steamFriends(cw: number, ch: number, H: number, people: SteamPer
   if (ch === 1 || cw === 1) return steamOnline(cw, people)
   if (ch === 2) {
     const wide = cw >= 4
-    const n = wide ? 5 : 4
-    const over = list.length > n
-    const shown = list.slice(0, over ? n - 1 : n).map((p) => face(p, 2, 2))
     // Faces sized from the tile height (the canon's 34 / 44 px overflow a 66 px phone cell): the room under the
     // eyebrow, per face row, less the name (and the status line on wide tiles) and the ring.
     const fs = wide ? 12 : 11
     const per = (H - 24 - 15 - 8 - (wide ? 0 : 8)) / (wide ? 1 : 2)
     const z = Math.max(20, Math.min(wide ? 44 : 34, Math.floor(per - 6 - 4 - fs * 1.35 - (wide ? 15 : 0))))
+    // Not one button: each face opens that friend's chat. Everyone is there; the faces scroll.
     return vm({
-      tap: 'chat',
+      tap: null,
       box: box(12, 12, 12, 12, { justify: 'space-between', align: 'stretch', gap: 8 }),
       text: eye,
       faces: {
-        list: over ? [...shown, { more: `+${list.length - n + 1}` }] : shown,
+        list: list.map((p) => face(p, 2, 2)),
         cols: wide ? 5 : 2,
         z,
         fs,
@@ -226,18 +225,15 @@ export function steamFriends(cw: number, ch: number, H: number, people: SteamPer
       },
     })
   }
-  const rowH = 44
-  const fit = Math.floor((H - 48 + 6) / (rowH + 6))
-  const over = list.length > fit
-  const shown = list.slice(0, over ? fit - 1 : fit)
   return vm({
-    tap: 'chat',
+    tap: null, // each row opens that friend's chat; all of them, scrolling
     box: box(14, 12, 14, 12, { justify: 'flex-start', align: 'stretch', gap: 6 }),
-    text: { ...eye, footL: over ? `+${list.length - shown.length} more` : undefined },
+    text: eye,
     rows: {
-      h: rowH,
+      h: 44,
       z: 34,
-      list: shown.map((p) => {
+      scroll: true,
+      list: list.map((p) => {
         const fc = face(p, 2, 2)
         return {
           title: p.name,

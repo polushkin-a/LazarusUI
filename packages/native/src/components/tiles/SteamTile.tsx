@@ -1,6 +1,6 @@
 import { type SteamTileData, type SteamVM, type StTok, steamVM } from '@lazarus-ui/core'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Image, Pressable, Text, View } from 'react-native'
+import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
 import { Tile } from '../Tile'
@@ -186,10 +186,46 @@ export interface SteamTileProps {
   onAct?: () => void
   /** Status 2×2: a status was picked. */
   onPick?: (status: string) => void
+  /** Friends: a face / row was tapped (its SteamID), or "+N" ('' — open the Friends list). */
+  onFriend?: (id: string) => void
+}
+
+/** The rows' column: a vertical scroll of all of them (Friends), or the rows that fit (Achievements). */
+function Rows({ scroll, children }: { scroll: boolean; children: React.ReactNode }) {
+  if (!scroll) return <View style={{ gap: 6, alignSelf: 'stretch' }}>{children}</View>
+  return (
+    <ScrollView
+      style={{ flex: 1, minHeight: 0, alignSelf: 'stretch' }}
+      contentContainerStyle={{ gap: 6 }}
+      showsVerticalScrollIndicator={false}
+    >
+      {children}
+    </ScrollView>
+  )
+}
+
+/** A face or row in a Friends list as its own button: dims while pressed. Not a button without `id`. */
+function FriendPress({
+  id,
+  onFriend,
+  style,
+  children,
+}: {
+  id?: string
+  onFriend?: (id: string) => void
+  style: object
+  children: React.ReactNode
+}) {
+  if (id === undefined || !onFriend) return <View style={style}>{children}</View>
+  return (
+    <Pressable onPress={() => onFriend(id)} style={({ pressed }) => [style, pressed && { opacity: 0.6 }]}>
+      {children}
+    </Pressable>
+  )
 }
 
 /** A Steam tile from its layout (core `steamVM`; canon "Block - Steam Tiles"). */
-export function SteamTile({ t, box, vm, onPress, onAct, onPick }: SteamTileProps) {
+export function SteamTile({ t, box, vm, onPress, onAct, onPick, onFriend }: SteamTileProps) {
   const cw = cells(box.width)
   const ch = cells(box.height)
   if (vm.msg)
@@ -242,67 +278,49 @@ export function SteamTile({ t, box, vm, onPress, onAct, onPick }: SteamTileProps
           ) : null}
           {vm.text ? <TextCol t={t} vm={vm} color={color} onAct={onAct} /> : null}
           {vm.faces ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 4 }}>
+            <ScrollView
+              style={{ flex: 1, minHeight: 0 }}
+              contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 4 }}
+              showsVerticalScrollIndicator={false}
+            >
               {vm.faces.list.map((f, i) => {
                 const w = (innerW - (vm.faces?.cols ?? 1) * 4 + 4) / (vm.faces?.cols ?? 1)
                 const z = vm.faces?.z ?? 34
                 return (
-                  <View
-                    key={i}
-                    style={{ width: w, alignItems: 'center', gap: 6, opacity: 'more' in f ? 1 : f.dim ? 0.55 : 1 }}
+                  <FriendPress
+                    key={f.id ?? i}
+                    id={f.id}
+                    onFriend={onFriend}
+                    style={{ width: w, alignItems: 'center', gap: 6, opacity: f.dim ? 0.55 : 1 }}
                   >
-                    {'more' in f ? (
-                      <>
-                        <View
-                          style={{
-                            width: z,
-                            height: z,
-                            borderRadius: z / 2,
-                            backgroundColor: t.s2,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          <Text style={{ fontFamily: FONT.monoBold, fontSize: 13, fontWeight: '700', color: t.onVar }}>
-                            {f.more}
-                          </Text>
-                        </View>
-                        <Text
-                          style={{ fontFamily: FONT.uiBold, fontSize: vm.faces?.fs, fontWeight: '700', color: t.on }}
-                        >
-                          more
+                    <Face t={t} f={f} z={z} fs={Math.round(z * 0.42)} />
+                    <View style={{ alignItems: 'center', maxWidth: '100%' }}>
+                      <Text
+                        numberOfLines={1}
+                        style={{ fontFamily: FONT.uiBold, fontSize: vm.faces?.fs, fontWeight: '700', color: t.on }}
+                      >
+                        {f.name}
+                      </Text>
+                      {vm.faces?.sub ? (
+                        <Text numberOfLines={1} style={{ fontSize: 11, color: tok(t, f.subTone) }}>
+                          {f.sub}
                         </Text>
-                      </>
-                    ) : (
-                      <>
-                        <Face t={t} f={f} z={z} fs={Math.round(z * 0.42)} />
-                        <View style={{ alignItems: 'center', maxWidth: '100%' }}>
-                          <Text
-                            numberOfLines={1}
-                            style={{ fontFamily: FONT.uiBold, fontSize: vm.faces?.fs, fontWeight: '700', color: t.on }}
-                          >
-                            {f.name}
-                          </Text>
-                          {vm.faces?.sub ? (
-                            <Text numberOfLines={1} style={{ fontSize: 11, color: tok(t, f.subTone) }}>
-                              {f.sub}
-                            </Text>
-                          ) : null}
-                        </View>
-                      </>
-                    )}
-                  </View>
+                      ) : null}
+                    </View>
+                  </FriendPress>
                 )
               })}
-            </View>
+            </ScrollView>
           ) : null}
           {vm.rows ? (
-            <View style={{ gap: 6, alignSelf: 'stretch' }}>
+            <Rows scroll={!!vm.rows.scroll}>
               {vm.rows.list.map((r, i) => {
                 const z = vm.rows?.z ?? 34
                 return (
-                  <View
+                  <FriendPress
                     key={i}
+                    id={r.face?.id}
+                    onFriend={onFriend}
                     style={{
                       flexDirection: 'row',
                       alignItems: 'center',
@@ -353,10 +371,10 @@ export function SteamTile({ t, box, vm, onPress, onAct, onPick }: SteamTileProps
                         resizeMode="cover"
                       />
                     ) : null}
-                  </View>
+                  </FriendPress>
                 )
               })}
-            </View>
+            </Rows>
           ) : null}
           {vm.icons ? (
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -542,6 +560,7 @@ export function SteamWidget({ t, box, data, onInput }: SteamWidgetProps) {
       onPress={() => vm.tap && onInput?.(vm.tap)}
       onAct={() => onInput?.('resume')}
       onPick={(s) => onInput?.('status', s)}
+      onFriend={(id) => onInput?.('chat', id)}
     />
   )
 }

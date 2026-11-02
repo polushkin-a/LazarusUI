@@ -107,6 +107,8 @@ export interface StBox {
 }
 /** A person's face: photo or initials on a gradient, with their status ring. */
 export interface StFace {
+  /** The friend's SteamID — a face in a Friends list is its own button (opens that chat). */
+  id?: string
   name: string
   img?: string
   init: string
@@ -160,8 +162,10 @@ export interface SteamVM {
   box?: StBox
   text?: StText
   avatars?: { faces: StFace[]; z: number }
-  faces?: { list: (StFace | { more: string })[]; cols: number; z: number; fs: number; sub: boolean }
-  rows?: { list: StRow[]; h: number; z: number }
+  /** Every friend as a face; the grid scrolls. */
+  faces?: { list: StFace[]; cols: number; z: number; fs: number; sub: boolean }
+  /** `scroll`: every row is there and the list scrolls (Friends); otherwise the rows fit. */
+  rows?: { list: StRow[]; h: number; z: number; scroll?: boolean }
   icons?: { list: { img?: string; glyph: string; bg: StTok; fg: StTok }[]; z: number; fs: number }
   opts?: { value: string; label: string; on: boolean; dot: StTok; hollow: boolean }[]
   center?: StCenter
