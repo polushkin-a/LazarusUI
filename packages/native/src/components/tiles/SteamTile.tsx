@@ -1,12 +1,13 @@
 import { type SteamTileData, type SteamVM, type StTok, steamVM } from '@lazarus-ui/core'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native'
+import { Animated, Image, Pressable, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
 import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Msg, NATIVE } from './spotifyParts'
 import { ArtRect, Badge, Corner, FILL, Face, Logo, shadow, tok, Veil } from './steamParts'
+import { DragScrollY } from './wallParts'
 
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
 
@@ -194,13 +195,9 @@ export interface SteamTileProps {
 function Rows({ scroll, children }: { scroll: boolean; children: React.ReactNode }) {
   if (!scroll) return <View style={{ gap: 6, alignSelf: 'stretch' }}>{children}</View>
   return (
-    <ScrollView
-      style={{ flex: 1, minHeight: 0, alignSelf: 'stretch' }}
-      contentContainerStyle={{ gap: 6 }}
-      showsVerticalScrollIndicator={false}
-    >
+    <DragScrollY style={{ alignSelf: 'stretch' }} contentStyle={{ gap: 6 }}>
       {children}
-    </ScrollView>
+    </DragScrollY>
   )
 }
 
@@ -278,11 +275,7 @@ export function SteamTile({ t, box, vm, onPress, onAct, onPick, onFriend }: Stea
           ) : null}
           {vm.text ? <TextCol t={t} vm={vm} color={color} onAct={onAct} /> : null}
           {vm.faces ? (
-            <ScrollView
-              style={{ flex: 1, minHeight: 0 }}
-              contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 4 }}
-              showsVerticalScrollIndicator={false}
-            >
+            <DragScrollY contentStyle={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 4 }}>
               {vm.faces.list.map((f, i) => {
                 const w = (innerW - (vm.faces?.cols ?? 1) * 4 + 4) / (vm.faces?.cols ?? 1)
                 const z = vm.faces?.z ?? 34
@@ -310,7 +303,7 @@ export function SteamTile({ t, box, vm, onPress, onAct, onPick, onFriend }: Stea
                   </FriendPress>
                 )
               })}
-            </ScrollView>
+            </DragScrollY>
           ) : null}
           {vm.rows ? (
             <Rows scroll={!!vm.rows.scroll}>

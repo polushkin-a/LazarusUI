@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, type ViewInstance } from 'react-native'
-import { Gesture } from 'react-native-gesture-handler'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Animated, Easing, View, type ViewInstance } from 'react-native'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { EASE, NATIVE } from './spotifyParts'
 
-// Input + motion for the Playlists wall and the Queue (canon "Motion & input").
+// Input + motion for the Playlists wall, the Queue and the Steam Friends list (canon "Motion & input").
 
 const SLIDE_MS = 280
 const COMMIT = 0.18 // of the tile width
@@ -135,6 +135,39 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
     })
   const wheel = (_dir: number, d: number) => to(Math.max(-max, Math.min(0, at.current - d)), 160)
   return { off, fade, gesture, wheel }
+}
+
+/** A vertical drag-to-scroll viewport for a list inside a tile (`useDragScroll` + the PC wheel). A plain ScrollView
+ * loses the drag to the grid's page swipe; this gesture activates first (6 px vs the pager's 12). */
+export function DragScrollY({
+  style,
+  contentStyle,
+  children,
+}: {
+  style?: object
+  contentStyle?: object
+  children: ReactNode
+}) {
+  const [vp, setVp] = useState(0)
+  const [content, setContent] = useState(0)
+  const scroll = useDragScroll(false, Math.max(0, content - vp), null)
+  const wheelRef = useWheel(scroll.wheel, 0)
+  return (
+    <GestureDetector gesture={scroll.gesture}>
+      <View
+        ref={wheelRef}
+        onLayout={(e) => setVp(e.nativeEvent.layout.height)}
+        style={[{ flex: 1, minHeight: 0, overflow: 'hidden' }, style]}
+      >
+        <Animated.View
+          onLayout={(e) => setContent(e.nativeEvent.layout.height)}
+          style={[contentStyle, { transform: [{ translateY: scroll.off }] }]}
+        >
+          {children}
+        </Animated.View>
+      </View>
+    </GestureDetector>
+  )
 }
 
 /** The canon's morphing "starting…" mark: a rounded square that turns and breathes until Spotify confirms. */
