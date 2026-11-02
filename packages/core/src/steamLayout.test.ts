@@ -164,6 +164,7 @@ describe('steamVM', () => {
     each({ view: 'ach', game: FULL, ach })
     each({ view: 'ach', ach: { n: 1, m: 2 } })
     each({ view: 'ach', state: 'none' })
+    each({ view: 'ach', state: 'loading' })
     each({ view: 'ach', ach: { n: 0, m: 0 } })
     expect(at({ view: 'ach', game: FULL, ach }, 4, 2).text?.footL).toBe('Rarest · Ghost')
     expect(at({ view: 'ach', game: FULL, ach }, 2, 2).text?.footL).toBe('Rarest')

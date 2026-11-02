@@ -438,6 +438,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
           'No game running',
           cw >= 4 || ch >= 4 ? 'Start a game to see its achievements' : undefined,
         )
+      if (d.state === 'loading') return none('emoji_events', cw < 2 ? 'Loading…' : 'Loading achievements…')
       if (!d.ach?.m)
         return none('emoji_events', 'No achievements', cw >= 4 || ch >= 4 ? 'This game has none' : undefined)
       return steamAch(cw, ch, {
