@@ -76,6 +76,9 @@ export function ValueWidget({
     fontWeight: '700' as const,
     letterSpacing: ls * fs,
     lineHeight: fs,
+    // The negative tracking ends the text box short of the last glyph; a one-line (clipping) value with no unit
+    // after it (FPS) would lose that glyph's right edge, so give the box the tracking back.
+    paddingRight: Math.ceil(-ls * fs),
     color,
   })
   const unitStyle = (fs: number) => ({ fontSize: fs, fontWeight: '600' as const, letterSpacing: 0, color: t.onVar })
