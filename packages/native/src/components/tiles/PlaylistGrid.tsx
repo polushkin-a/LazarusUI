@@ -1,4 +1,4 @@
-import { initials, wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
+import { coverWall, initials, wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
 import { LinearGradient } from 'expo-linear-gradient'
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, View } from 'react-native'
@@ -41,6 +41,9 @@ export interface PlaylistGridProps {
   onAllow?: () => void
   /** What the wall shows, bottom-left on the dots' row (Steam Library: "Favorites"); the label from 4 cells wide. */
   source?: { icon: string; label: string }
+  /** Cover height / width when covers aren't square (core `coverWall`): Steam capsules 1.5 (600×900), headers
+   * 0.467 (460×215). */
+  aspect?: number
   /** The empty state's message, when the wall isn't a Spotify one. */
   empty?: { icon: string; title: string; short: string; sub: string }
 }
@@ -144,7 +147,7 @@ function GameFace({ t, it, c, inside }: { t: Theme; it: PlaylistItem; c: number;
           </Text>
         </View>
       )}
-      {inside ? (
+      {inside && (!it.cover || failed) ? (
         <>
           <LinearGradient
             colors={['rgba(14, 12, 22, 0)', 'rgba(14, 12, 22, 0.82)']}
@@ -237,13 +240,18 @@ const CoverButton = memo(function CoverButton(p: {
   it: PlaylistItem
   i: number
   c: number
+  /** Cover height when it isn't square (Steam capsules / headers). */
+  h?: number
   cr: number
   labH: number
   playing: boolean
   starting: boolean
   onPick: (i: number) => void
 }) {
-  const { t, it, c, cr, labH, playing, starting } = p
+  const { t, it, cr, labH, playing, starting } = p
+  const h = p.h ?? p.c
+  // Sizes inside the cover (initials, play button) follow its short side.
+  const c = Math.min(p.c, h)
   const [pressed, setPressed] = useState(false)
   const scale = useRef(new Animated.Value(1)).current
   const sink = (on: boolean) => {
@@ -258,12 +266,12 @@ const CoverButton = memo(function CoverButton(p: {
       onPressIn={() => sink(true)}
       onPressOut={() => sink(false)}
       onPress={() => p.onPick(p.i)}
-      style={{ width: c, gap: 8 }}
+      style={{ width: p.c, gap: 8 }}
     >
       <Animated.View
         style={{
-          width: c,
-          height: c,
+          width: p.c,
+          height: h,
           borderRadius: cr,
           overflow: 'hidden',
           backgroundColor: t.s2,
@@ -389,19 +397,23 @@ function AllowTile({ t, box, onAllow }: { t: Theme; box: WidgetBox; onAllow?: ()
  * "3/38" counter on a 1-cell-thick tile — that are click targets on the PC, where the wheel also turns pages.
  */
 export function PlaylistGrid(props: PlaylistGridProps) {
-  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow, source, empty } = props
+  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow, source, empty, aspect = 1 } = props
   const cw = cells(box.width)
   const ch = cells(box.height)
   // Geometry once per size + list (the mosaic tries ~80 unit grids and packs every cover) — never per frame /
   // press / page turn, which would steal the JS thread from the swipe.
   const n = state === 'loading' ? 0 : items.length
-  const L = useMemo(() => wallLayout(cw, ch, box.width, box.height, n), [cw, ch, box.width, box.height, n])
+  const L = useMemo(
+    () =>
+      aspect === 1 ? wallLayout(cw, ch, box.width, box.height, n) : coverWall(cw, ch, box.width, box.height, n, aspect),
+    [cw, ch, box.width, box.height, n, aspect],
+  )
   const idsKey = items.map((it, i) => it.id ?? String(i)).join('\n')
   // Mosaic (the default view) needs ≥ 2 cells both ways; a thinner tile stays a grid.
   const useMosaic = !!mosaic && state === 'ok' && n > 0 && Math.min(cw, ch) > 1
   const M = useMemo(
-    () => (useMosaic ? wallMosaic(box.width, box.height, idsKey.split('\n')) : null),
-    [useMosaic, box.width, box.height, idsKey],
+    () => (useMosaic ? wallMosaic(box.width, box.height, idsKey.split('\n'), aspect) : null),
+    [useMosaic, box.width, box.height, idsKey, aspect],
   )
   const pages = M ? M.pages.length : L.pages
   const { pg, go, offset, gesture } = useWallPager(pages, box.width)
@@ -461,7 +473,7 @@ export function PlaylistGrid(props: PlaylistGridProps) {
         {grid(
           Array.from({ length: per }, (_, i) => (
             <View key={i} style={{ width: L.c, gap: 8 }}>
-              <Skel t={t} delay={i * 100} style={{ width: L.c, height: L.c, borderRadius: L.cr }} />
+              <Skel t={t} delay={i * 100} style={{ width: L.c, height: L.h, borderRadius: L.cr }} />
               {L.labH > 0 ? <Skel t={t} delay={i * 100} style={{ width: '62%', height: 12, borderRadius: 6 }} /> : null}
             </View>
           )),
@@ -470,12 +482,13 @@ export function PlaylistGrid(props: PlaylistGridProps) {
     )
 
   const idOf = (i: number) => items[i].id ?? String(i)
-  const cover = (i: number, c: number, cr: number, labH: number) => (
+  const cover = (i: number, c: number, h: number, cr: number, labH: number) => (
     <CoverButton
       t={t}
       it={items[i]}
       i={i}
       c={c}
+      h={h}
       cr={cr}
       labH={labH}
       playing={!!playingId && idOf(i) === playingId}
@@ -489,15 +502,17 @@ export function PlaylistGrid(props: PlaylistGridProps) {
       ? M.pages[p].map((m) => (
           <View
             key={`${m.i}:${items[m.i].title}`}
-            style={{ position: 'absolute', left: M.gx + m.c * (M.u + M.gap), top: M.gy + m.r * (M.u + M.gap) }}
+            style={{ position: 'absolute', left: M.gx + m.c * (M.u + M.gap), top: M.gy + m.r * (M.uh + M.gap) }}
           >
-            {cover(m.i, m.cc, m.cc >= 120 ? 16 : 12, 0)}
+            {cover(m.i, m.cc, m.ch, Math.min(m.cc, m.ch) >= 120 ? 16 : 12, 0)}
           </View>
         ))
       : grid(
           items
             .slice(p * per, (p + 1) * per)
-            .map((it, k) => <View key={`${p * per + k}:${it.title}`}>{cover(p * per + k, L.c, L.cr, L.labH)}</View>),
+            .map((it, k) => (
+              <View key={`${p * per + k}:${it.title}`}>{cover(p * per + k, L.c, L.h, L.cr, L.labH)}</View>
+            )),
         )
   const dots = M ? M.dots : L.dots
   const dotT = M ? M.dotT : L.dotT
@@ -554,13 +569,14 @@ export function PlaylistGrid(props: PlaylistGridProps) {
               ))}
             </View>
           ) : null}
-          {source && !(cw === 1 && ch === 1) ? (
+          {/* The source shares the dots' row; a one-page wall has no row to put it on. */}
+          {source && dots ? (
             <View
               pointerEvents="none"
               style={{
                 position: 'absolute',
                 left: 12,
-                top: dots ? dotT : box.height - 26,
+                top: dotT,
                 height: 20,
                 flexDirection: 'row',
                 alignItems: 'center',

@@ -1,7 +1,73 @@
 import { describe, expect, it } from 'vitest'
-import { wallDots, wallLayout, wallMosaic } from './spotifyLayout'
+import { coverWall, wallDots, wallLayout, wallMosaic } from './spotifyLayout'
 
 const px = (n: number) => 74 * n + 16 * (n - 1)
+const CAPSULE = 1.5 // Steam library capsule 600×900
+const HEADER = 215 / 460 // Steam store header
+
+describe('coverWall (Steam covers keep their shape)', () => {
+  const at = (w: number, h: number, ar: number, n = 14) => coverWall(w, h, px(w), px(h), n, ar)
+  it('portrait capsules: the grid that fills best, covers kept 2:3', () => {
+    const grids = [
+      [4, 4, '3x2'],
+      [4, 8, '3x4'],
+      [8, 4, '6x2'],
+      [4, 2, '4x1'],
+      [2, 2, '2x1'],
+    ] as const
+    for (const [w, h, g] of grids) {
+      const L = at(w, h, CAPSULE)
+      expect(`${L.cols}x${L.rows}`, `${w}×${h}`).toBe(g)
+      expect(Math.abs(L.h / L.c - CAPSULE)).toBeLessThan(0.02)
+      expect(L.labH).toBe(0)
+      const right = px(w) - L.gx - (L.cols * L.c + (L.cols - 1) * L.gap)
+      expect(Math.abs(L.gx - right)).toBeLessThanOrEqual(1)
+    }
+  })
+  it('wide headers: no single giant banner — the long side is softly capped', () => {
+    expect(`${at(4, 2, HEADER).cols}x${at(4, 2, HEADER).rows}`).toBe('2x2')
+    expect(Math.max(at(4, 4, HEADER).c, at(4, 4, HEADER).h)).toBeLessThanOrEqual(180)
+  })
+  it('1×1 is one full-bleed cover; a thin tile pages with a counter and takes covers under 48 px', () => {
+    const one = at(1, 1, CAPSULE)
+    expect([one.c, one.h, one.pages]).toEqual([74, 74, 14])
+    const thin = at(4, 1, CAPSULE)
+    expect([thin.counter, thin.dots]).toEqual([true, false])
+    expect(thin.c).toBeLessThan(48)
+    expect(at(4, 4, CAPSULE, 3)).toMatchObject({ pages: 1, dots: false })
+    expect(at(4, 4, CAPSULE).dots).toBe(true)
+  })
+  it('a tile too small for any cover still answers; a 120 px cover gets the big radius', () => {
+    expect(coverWall(2, 2, 20, 20, 3, CAPSULE).cols).toBe(1)
+    expect(coverWall(4, 4, 140, 220, 1, CAPSULE).cr).toBe(16)
+  })
+  it('mosaic: a tile too small for 54 px units still packs; dots only when there is a second page', () => {
+    expect(wallMosaic(100, 100, ['a', 'b']).u).toBeLessThan(54)
+    for (let n = 1; n <= 40; n++) {
+      const M = wallMosaic(
+        px(4),
+        px(4),
+        Array.from({ length: n }, (_, i) => `p${i}`),
+      )
+      expect(M.dots).toBe(M.pages.length > 1)
+    }
+  })
+  it('mosaic units take the cover shape; every placed cover stays inside the tile', () => {
+    const ids = Array.from({ length: 14 }, (_, i) => `g${i}`)
+    for (const [ar, w, h] of [
+      [CAPSULE, 4, 4],
+      [CAPSULE, 4, 8],
+      [HEADER, 4, 4],
+    ] as const) {
+      const M = wallMosaic(px(w), px(h), ids, ar)
+      expect(M.uh).toBe(Math.round(M.u * ar))
+      for (const m of M.pages.flat()) {
+        expect(M.gx + m.c * (M.u + M.gap) + m.cc).toBeLessThanOrEqual(px(w))
+        expect(M.gy + m.r * (M.uh + M.gap) + m.ch).toBeLessThanOrEqual(px(h))
+      }
+    }
+  })
+})
 
 describe('wallLayout', () => {
   it('centres the grid: equal margins left / right', () => {
