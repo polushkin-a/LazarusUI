@@ -200,6 +200,8 @@ const MDI = {
   emoji_events: 'mdiTrophy',
   verified_user: 'mdiShieldCheck',
   layers: 'mdiLayers',
+  content_cut: 'mdiContentCut',
+  bookmark: 'mdiBookmark',
 }
 
 // our name -> simple-icons export (brand logos)
