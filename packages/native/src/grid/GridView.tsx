@@ -75,6 +75,10 @@ export interface GridViewProps<T extends GridItem> {
   /** An edit in flight (e.g. waiting for a server): that tile parks dimmed at `box` with a spinner and the grid
    * swallows touches until you clear it. */
   busy?: { key: string; box: Box } | null
+  /** Where the page swipe works, laid out around the grid — e.g. `{ flex: 1, alignSelf: 'stretch', … }` with
+   * your own alignment, so a swipe on the spare space beside the grid flips pages too. Default: only over the
+   * grid itself. */
+  area?: StyleProp<ViewStyle>
 }
 
 /**
@@ -103,6 +107,7 @@ export function GridView<T extends GridItem>({
   onLongPressEmpty,
   renderTile,
   busy = null,
+  area,
 }: GridViewProps<T>) {
   const { width: screenW, height: screenH } = useWindowDimensions()
   const step = cell + gap
@@ -142,114 +147,113 @@ export function GridView<T extends GridItem>({
     .runOnJS(true)
     .onStart(() => onLongPressEmpty?.())
 
-  return (
-    <GestureDetector gesture={pager.swipe}>
-      <View style={{ width: span(cols), height: span(rows) }}>
-        {/* Behind the tiles: box-none on the tile layer lets empty-area touches fall through to this. */}
-        {!editing && onLongPressEmpty ? (
-          <GestureDetector gesture={emptyLongPress}>
-            <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-          </GestureDetector>
-        ) : null}
-        {editing ? <Guides t={t} cell={cell} cols={cols} rows={rows} gap={gap} /> : null}
+  const grid = (
+    <View style={{ width: span(cols), height: span(rows) }}>
+      {/* Behind the tiles: box-none on the tile layer lets empty-area touches fall through to this. */}
+      {!editing && onLongPressEmpty ? (
+        <GestureDetector gesture={emptyLongPress}>
+          <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+        </GestureDetector>
+      ) : null}
+      {editing ? <Guides t={t} cell={cell} cols={cols} rows={rows} gap={gap} /> : null}
 
-        {/* The page strip: neighbours sit one stride away (static — a swipe only reveals them), the live page at
+      {/* The page strip: neighbours sit one stride away (static — a swipe only reveals them), the live page at
             its own slot; the strip's transform scrolls between them. The container must clip (the app's). */}
-        <Animated.View pointerEvents="box-none" style={[FILL, pager.stripStyle]}>
-          {pager.sidePages.map((side) => (
-            <SidePage
-              key={side.page}
-              style={[FILL, slot(side.page)]}
-              shape={`${side.page}|${cell}|${side.items.map((p) => `${p.key}:${p.x},${p.y},${p.w},${p.h}`).join(' ')}`}
-              version={pager.peek}
-              render={() =>
-                side.items.map((p) => (
-                  <View key={p.key} style={{ position: 'absolute', ...at(p, side.page * rows) }}>
-                    {renderTile(p, { width: span(p.w), height: span(p.h) })}
-                  </View>
-                ))
-              }
-            />
-          ))}
-          <View pointerEvents="box-none" style={[FILL, slot(pager.page)]}>
-            {pager.pageItems.map((p, i) => {
-              if (busy && p.key === busy.key) return null
-              const dragging = hover?.key === p.key
-              return (
-                <DraggableTile
-                  key={p.key}
-                  p={p}
-                  t={t}
-                  step={step}
-                  cols={cols}
-                  rows={rows}
-                  pageBase={pager.pageBase}
-                  box={at(dragging ? p : (shown.get(p.key) ?? p))}
-                  selected={selectedKey === p.key}
-                  allowed={allowedSizes(p)}
-                  others={items.filter((o) => o.key !== p.key)}
-                  screenW={screenW}
-                  screenH={screenH}
-                  landscape={pager.landscape}
-                  editing={editing}
-                  index={i}
-                  onFeedback={onFeedback}
-                  onSelect={() => onSelect?.(p.key)}
-                  onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
-                  onRemove={onRemove ? () => onRemove(p.key) : undefined}
-                  rotate={
-                    editing && selectedKey === p.key && canRotate?.(p)
-                      ? rotateStep(
-                          p,
-                          allowedSizes(p),
-                          items.filter((o) => o.key !== p.key),
-                          cols,
-                          rows,
-                        )
-                      : undefined
-                  }
-                  onCommit={(b) => {
-                    const ok = onCommit(p.key, b)
-                    committed.current = ok !== false
-                    return ok
-                  }}
-                  onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
-                  dropOk={dragging ? (preview?.valid ?? true) : true}
-                  onDrag={(active) => {
-                    pager.setDraggingKey(active ? p.key : null)
-                    if (active) committed.current = false
-                    // a cancelled drag or a drop back where it started commits nothing — drop the preview now
-                    else if (!committed.current) setHover(null)
-                  }}
-                  onEdge={pager.onEdge}
-                  drift={pager.drift}
-                  renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
-                />
-              )
-            })}
-
-            {busy ? (
-              <>
-                <View
-                  pointerEvents="none"
-                  style={{
-                    position: 'absolute',
-                    ...at(busy.box),
-                    borderRadius: RADII.widget,
-                    backgroundColor: t.s1,
-                    opacity: 0.55,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <ActivityIndicator color={t.primary} />
+      <Animated.View pointerEvents="box-none" style={[FILL, pager.stripStyle]}>
+        {pager.sidePages.map((side) => (
+          <SidePage
+            key={side.page}
+            style={[FILL, slot(side.page)]}
+            shape={`${side.page}|${cell}|${side.items.map((p) => `${p.key}:${p.x},${p.y},${p.w},${p.h}`).join(' ')}`}
+            version={pager.peek}
+            render={() =>
+              side.items.map((p) => (
+                <View key={p.key} style={{ position: 'absolute', ...at(p, side.page * rows) }}>
+                  {renderTile(p, { width: span(p.w), height: span(p.h) })}
                 </View>
-                <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 100 }} />
-              </>
-            ) : null}
-          </View>
-        </Animated.View>
-      </View>
-    </GestureDetector>
+              ))
+            }
+          />
+        ))}
+        <View pointerEvents="box-none" style={[FILL, slot(pager.page)]}>
+          {pager.pageItems.map((p, i) => {
+            if (busy && p.key === busy.key) return null
+            const dragging = hover?.key === p.key
+            return (
+              <DraggableTile
+                key={p.key}
+                p={p}
+                t={t}
+                step={step}
+                cols={cols}
+                rows={rows}
+                pageBase={pager.pageBase}
+                box={at(dragging ? p : (shown.get(p.key) ?? p))}
+                selected={selectedKey === p.key}
+                allowed={allowedSizes(p)}
+                others={items.filter((o) => o.key !== p.key)}
+                screenW={screenW}
+                screenH={screenH}
+                landscape={pager.landscape}
+                editing={editing}
+                index={i}
+                onFeedback={onFeedback}
+                onSelect={() => onSelect?.(p.key)}
+                onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
+                onRemove={onRemove ? () => onRemove(p.key) : undefined}
+                rotate={
+                  editing && selectedKey === p.key && canRotate?.(p)
+                    ? rotateStep(
+                        p,
+                        allowedSizes(p),
+                        items.filter((o) => o.key !== p.key),
+                        cols,
+                        rows,
+                      )
+                    : undefined
+                }
+                onCommit={(b) => {
+                  const ok = onCommit(p.key, b)
+                  committed.current = ok !== false
+                  return ok
+                }}
+                onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
+                dropOk={dragging ? (preview?.valid ?? true) : true}
+                onDrag={(active) => {
+                  pager.setDraggingKey(active ? p.key : null)
+                  if (active) committed.current = false
+                  // a cancelled drag or a drop back where it started commits nothing — drop the preview now
+                  else if (!committed.current) setHover(null)
+                }}
+                onEdge={pager.onEdge}
+                drift={pager.drift}
+                renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
+              />
+            )
+          })}
+
+          {busy ? (
+            <>
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  ...at(busy.box),
+                  borderRadius: RADII.widget,
+                  backgroundColor: t.s1,
+                  opacity: 0.55,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ActivityIndicator color={t.primary} />
+              </View>
+              <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 100 }} />
+            </>
+          ) : null}
+        </View>
+      </Animated.View>
+    </View>
   )
+  return <GestureDetector gesture={pager.swipe}>{area ? <View style={area}>{grid}</View> : grid}</GestureDetector>
 }
