@@ -275,7 +275,7 @@ export function SteamTile({ t, box, vm, onPress, onAct, onPick }: SteamTileProps
                       </>
                     ) : (
                       <>
-                        <Face t={t} f={f} z={z} fs={15} />
+                        <Face t={t} f={f} z={z} fs={Math.round(z * 0.42)} />
                         <View style={{ alignItems: 'center', maxWidth: '100%' }}>
                           <Text
                             numberOfLines={1}

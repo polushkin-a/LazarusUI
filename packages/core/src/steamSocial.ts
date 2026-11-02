@@ -201,11 +201,18 @@ export function steamFriends(cw: number, ch: number, H: number, people: SteamPer
     eyeIcon: 'group',
     eyeTone: (on ? 'ok' : 'onVar') as StTok,
   }
-  if (ch <= 2) {
+  // One cell thick (no canon size, but the grid allows it): the Friends-online row — an avatar stack and counts.
+  if (ch === 1 || cw === 1) return steamOnline(cw, people)
+  if (ch === 2) {
     const wide = cw >= 4
     const n = wide ? 5 : 4
     const over = list.length > n
     const shown = list.slice(0, over ? n - 1 : n).map((p) => face(p, 2, 2))
+    // Faces sized from the tile height (the canon's 34 / 44 px overflow a 66 px phone cell): the room under the
+    // eyebrow, per face row, less the name (and the status line on wide tiles) and the ring.
+    const fs = wide ? 12 : 11
+    const per = (H - 24 - 15 - 8 - (wide ? 0 : 8)) / (wide ? 1 : 2)
+    const z = Math.max(20, Math.min(wide ? 44 : 34, Math.floor(per - 6 - 4 - fs * 1.35 - (wide ? 15 : 0))))
     return vm({
       tap: 'chat',
       box: box(12, 12, 12, 12, { justify: 'space-between', align: 'stretch', gap: 8 }),
@@ -213,8 +220,8 @@ export function steamFriends(cw: number, ch: number, H: number, people: SteamPer
       faces: {
         list: over ? [...shown, { more: `+${list.length - n + 1}` }] : shown,
         cols: wide ? 5 : 2,
-        z: wide ? 44 : 34,
-        fs: wide ? 12 : 11,
+        z,
+        fs,
         sub: wide,
       },
     })
