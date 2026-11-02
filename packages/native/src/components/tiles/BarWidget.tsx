@@ -104,6 +104,58 @@ export function BarWidget({
   const cw = box ? Math.round((box.width + 16) / 90) : 2
   const ch = box ? Math.round((box.height + 16) / 90) : 1
 
+  // One column (1×2–1×4 — a one-row bar the phone turned): the same inline bar, turned a quarter anticlockwise on
+  // its side — the label reads upward, the fill grows from the bottom — and only the value turned back upright, in
+  // its place at the end of the label row (user, 2026-11-02). Sized to fit across the column, not along it.
+  if (cw === 1 && box.height > box.width * 1.5) {
+    const L = box.height // the bar's length, along the column
+    const S = box.width // its thickness, across
+    const across = S - 20 - 7 - 8 // the label row's room: the column less the padding, the gap and the track
+    const chars = String(display).length * 0.6 + (unit ? unit.length * 0.6 * 0.55 : 0)
+    const sfs = Math.max(11, Math.min(26, Math.floor(across / chars)))
+    return (
+      <TileCol t={t} tint={isCrit ? t.critC : undefined} style={{ ...box, padding: 0 }}>
+        <View
+          style={{
+            position: 'absolute',
+            left: (S - L) / 2,
+            top: (L - S) / 2,
+            width: L,
+            height: S,
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            justifyContent: 'center',
+            gap: 7,
+            transform: [{ rotate: '-90deg' }],
+          }}
+        >
+          <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <LabelText numberOfLines={1} $color={t.on} style={{ flexShrink: 1 }}>
+              {label}
+            </LabelText>
+            <ValueTextMono
+              numberOfLines={1}
+              $size={sfs}
+              $color={valueColor}
+              style={{ transform: [{ rotate: '90deg' }] }}
+            >
+              {display}
+              {unit ? (
+                <UnitText $size={Math.round(sfs * 0.55)} $color={t.onVar}>
+                  {unit}
+                </UnitText>
+              ) : null}
+            </ValueTextMono>
+          </View>
+          <BarTrack $bgColor={t.track}>
+            <BarFill $pct={pct * 100} $bgColor={fillColor} />
+            {mark ? <BarNotch $leftPct={90} $bgColor={t.on} /> : null}
+          </BarTrack>
+        </View>
+      </TileCol>
+    )
+  }
+
   // Tall bar (h ≥ 2).
   if (ch >= 2) {
     const W0 = box.width

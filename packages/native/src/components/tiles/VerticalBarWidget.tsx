@@ -1,4 +1,3 @@
-import { View } from 'react-native'
 import styled from 'styled-components/native'
 import { level, zone, zoneFill, type Theme } from '../../theme'
 import { whole, type WidgetBox } from './helpers'
@@ -72,48 +71,16 @@ export function VerticalBarWidget({
   const fillColor = value === null ? t.track : zoneFill(t, value, warn, crit)
   const pct = value === null ? 0 : Math.min(1, Math.max(0, value / max))
   const alert = lv === 2
-  const track = (
-    <BarTrack $bgColor={t.track}>
-      <BarFill $pct={pct * 100} $bgColor={fillColor} />
-      {mark ? <BarNotch $bottomPct={90} style={{ backgroundColor: `${t.on}73` }} /> : null}
-    </BarTrack>
-  )
-
-  // 1×2 (what a 2×1 bar turns into): too short for label / bar / value / unit stacked — the value sits beside the
-  // label on one line (like the soundboard's volume slider) and the bar takes the rest.
-  if (box.height < box.width * 3) {
-    const short = unit === '%' ? '%' : unit === '°C' ? '°' : ''
-    return (
-      <StyledTile t={t} tint={alert ? t.critC : undefined} style={box}>
-        <View
-          style={{
-            alignSelf: 'stretch',
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 3,
-            paddingHorizontal: 6,
-          }}
-        >
-          {/* One column cell is narrow: the label may take two lines ("CPU / temp") beside the value. */}
-          <LabelText numberOfLines={2} $bold $size={11} $color={t.on} style={{ flexShrink: 1, lineHeight: 13 }}>
-            {label}
-          </LabelText>
-          <ValueTextMono $size={12} $lineHeight={13} $color={valueColor}>
-            {value === null ? '—' : `${whole(value)}${short}`}
-          </ValueTextMono>
-        </View>
-        {track}
-      </StyledTile>
-    )
-  }
 
   return (
     <StyledTile t={t} tint={alert ? t.critC : undefined} style={box}>
       <LabelText numberOfLines={2} $bold $size={12} $color={t.on} style={{ textAlign: 'center', paddingHorizontal: 4 }}>
         {label}
       </LabelText>
-      {track}
+      <BarTrack $bgColor={t.track}>
+        <BarFill $pct={pct * 100} $bgColor={fillColor} />
+        {mark ? <BarNotch $bottomPct={90} style={{ backgroundColor: `${t.on}73` }} /> : null}
+      </BarTrack>
       <ValueTextMono $size={20} $lineHeight={20} $color={valueColor}>
         {value === null ? '—' : whole(value)}
       </ValueTextMono>
