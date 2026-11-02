@@ -37,6 +37,8 @@ export interface PlaylistGridProps {
   playingId?: string
   /** A cover was pressed — start that playlist. */
   onPick?: (index: number) => void
+  /** A cover was held (Steam Library: close the running game). Unset, a hold is just a press. */
+  onHold?: (index: number) => void
   /** The "Show my playlists · Tap to allow" tile was pressed. */
   onAllow?: () => void
   /** What the wall shows, bottom-left on the dots' row (Steam Library: "Favorites"); the label from 4 cells wide. */
@@ -247,6 +249,7 @@ const CoverButton = memo(function CoverButton(p: {
   playing: boolean
   starting: boolean
   onPick: (i: number) => void
+  onHold?: (i: number) => void
 }) {
   const { t, it, cr, labH, playing, starting } = p
   const h = p.h ?? p.c
@@ -266,6 +269,8 @@ const CoverButton = memo(function CoverButton(p: {
       onPressIn={() => sink(true)}
       onPressOut={() => sink(false)}
       onPress={() => p.onPick(p.i)}
+      // With a hold handler a long press is its own gesture — without one, Pressable fires onPress on release.
+      onLongPress={p.onHold ? () => p.onHold?.(p.i) : undefined}
       style={{ width: p.c, gap: 8 }}
     >
       <Animated.View
@@ -397,7 +402,7 @@ function AllowTile({ t, box, onAllow }: { t: Theme; box: WidgetBox; onAllow?: ()
  * "3/38" counter on a 1-cell-thick tile — that are click targets on the PC, where the wheel also turns pages.
  */
 export function PlaylistGrid(props: PlaylistGridProps) {
-  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onAllow, source, empty, aspect = 1 } = props
+  const { t, box, items, state = 'ok', mosaic, playingId, onPick, onHold, onAllow, source, empty, aspect = 1 } = props
   const cw = cells(box.width)
   const ch = cells(box.height)
   // Geometry once per size + list (the mosaic tries ~80 unit grids and packs every cover) — never per frame /
@@ -421,8 +426,9 @@ export function PlaylistGrid(props: PlaylistGridProps) {
   // Pressed and released: spin until Spotify reports the list playing (or give up after 6 s).
   const [starting, setStarting] = useState<string | null>(null)
   // One stable press handler for every cover (so the memoised covers don't redraw); it reads the latest props.
-  const latest = useRef({ items, onPick })
-  latest.current = { items, onPick }
+  const latest = useRef({ items, onPick, onHold })
+  latest.current = { items, onPick, onHold }
+  const holdCover = useCallback((i: number) => latest.current.onHold?.(i), [])
   const pickCover = useCallback((i: number) => {
     const { items: list, onPick: pick } = latest.current
     setStarting(list[i]?.id ?? String(i))
@@ -494,6 +500,7 @@ export function PlaylistGrid(props: PlaylistGridProps) {
       playing={!!playingId && idOf(i) === playingId}
       starting={starting === idOf(i)}
       onPick={pickCover}
+      onHold={onHold ? holdCover : undefined}
     />
   )
   // One page: the mosaic's covers at their unit positions, or a row-wrapped grid.
