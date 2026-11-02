@@ -103,6 +103,7 @@ export function needKey(cw: number, ch: number, what: string): SteamVM {
 export function steamStatus(
   cw: number,
   ch: number,
+  H: number,
   o: { status: SteamStatus; key: boolean; me: SteamPerson },
 ): SteamVM {
   const { status: s, key } = o
@@ -118,25 +119,24 @@ export function steamStatus(
         hollow: (k === s && !key) || k === 'offline',
       })),
     })
-  const me = { ...face({ ...o.me, status: s }), sub: undefined }
-  const dot = { tone: c, hollow: !key, z: cw >= 2 ? 13 : 12, off: cw >= 2 ? -1 : -3 }
+  // Sized from the tile, not fixed: on a 66 px phone cell the canon's 38 px avatar + 6 px ring + label overflow.
+  const wide = cw >= 2
+  const z = wide ? Math.min(44, Math.round(H * 0.56)) : Math.round(H * 0.44)
+  const me = { ...face({ ...o.me, status: s }, 2, wide ? 3 : 2), sub: undefined }
+  const dot = { tone: c, hollow: !key, z: wide ? 12 : 10, off: -2 }
+  const common = { face: me, z, ring: me.ring, iconFs: Math.round(z * 0.45), label: lab, dot }
   return vm({
     tap: 'cycle',
-    center:
-      cw >= 2
-        ? center({
-            face: me,
-            z: 44,
-            ring: me.ring,
-            dir: 'row',
-            gap: 14,
-            start: true,
-            label: lab,
-            labelFs: 15,
-            sub: key ? 'Tap to change' : 'Last set here',
-            dot,
-          })
-        : center({ face: me, z: 38, ring: me.ring, gap: 9, label: lab, labelFs: 11, dot }),
+    center: wide
+      ? center({
+          ...common,
+          dir: 'row',
+          gap: 12,
+          start: true,
+          labelFs: 15,
+          sub: key ? 'Tap to change' : 'Last set here',
+        })
+      : center({ ...common, gap: Math.round(H * 0.09), labelFs: 11 }),
   })
 }
 
@@ -417,7 +417,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
         ...d.dl,
       })
     case 'status':
-      return steamStatus(cw, ch, {
+      return steamStatus(cw, ch, H, {
         status: d.status ?? 'online',
         key: !!d.key,
         me: d.me ?? { id: '', name: '?', status: 'online' },
