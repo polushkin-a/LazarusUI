@@ -28,9 +28,22 @@ const START: WaveTileData = {
     CH('chat', 'Voice chat', 'forum', 90, 60),
   ],
   outputs: [
-    { id: 'hp', name: 'Headphones', glyph: 'headphones', level: 72, muted: false, mixId: 'p' },
-    { id: 'spk', name: 'Speakers', glyph: 'speaker', level: 40, muted: false, mixId: 'p' },
-    { id: 'obs', name: 'Stream (OBS)', glyph: 'cable', level: 100, muted: false, mixId: 's' },
+    // The user's real outputs (2026-11), as Wave Link names them.
+    { id: 'hp', name: 'Speakers (2- Logitech G733 Gaming Headset)', glyph: '', level: 72, muted: false, mixId: 'p' },
+    { id: 'spk', name: 'Echo Cancelling Speakerphone (Logi Dock)', glyph: '', level: 40, muted: false, mixId: 'p' },
+    { id: 'obs', name: 'Speakers (Steam Streaming Speakers)', glyph: '', level: 100, muted: false, mixId: 's' },
+    { id: 'xlr', name: '2- Elgato Wave:XLR', glyph: '', level: 90, muted: false, mixId: '' },
+    {
+      id: 'omen',
+      name: '1 - OMEN 27i IPS (AMD High Definition Audio Device)',
+      glyph: '',
+      level: 80,
+      muted: false,
+      mixId: '',
+    },
+    { id: 'spdif', name: 'SPDIF Interface (Realtek USB2.0 Audio)', glyph: '', level: 100, muted: false, mixId: '' },
+    { id: 'ocu', name: 'Headphones (Oculus Virtual Audio Device)', glyph: '', level: 100, muted: false, mixId: '' },
+    { id: 'stmic', name: 'Speakers (Steam Streaming Microphone)', glyph: '', level: 100, muted: false, mixId: '' },
   ],
   mic: {
     name: 'Wave:XLR',
@@ -151,11 +164,29 @@ export function WaveLinkDemo({ t }: { t: Theme }) {
         <Spec t={t} w={2} h={1} label="Switch 2×1">
           {W('outsw', 2, 1, { pick: ['hp', 'spk'] })}
         </Spec>
-        <Spec t={t} w={2} h={2} label="Switch 2×2">
+        <Spec t={t} w={1} h={1} label="1×1 · 4 offered">
+          {W('outsw', 1, 1, { pick: ['hp', 'spk', 'xlr', 'omen'] })}
+        </Spec>
+        <Spec t={t} w={2} h={1} label="2×1 · all 8">
+          {W('outsw', 2, 1)}
+        </Spec>
+        <Spec t={t} w={2} h={2} label="2×2 · 2 offered">
+          {W('outsw', 2, 2, { pick: ['hp', 'spk'] })}
+        </Spec>
+        <Spec t={t} w={2} h={2} label="2×2 · all 8 (paged)">
           {W('outsw', 2, 2)}
         </Spec>
-        <Spec t={t} w={4} h={2} label="Switch 4×2">
-          {W('outsw', 4, 2)}
+        <Spec t={t} w={4} h={2} label="4×2 · 2 offered">
+          {W('outsw', 4, 2, { pick: ['hp', 'spk'] })}
+        </Spec>
+        <Spec t={t} w={4} h={2} label="4×2 · 5 offered">
+          {W('outsw', 4, 2, { pick: ['hp', 'spk', 'xlr', 'omen', 'spdif'] })}
+        </Spec>
+        <Spec t={t} w={4} h={2} label="Main not offered">
+          {W('outsw', 4, 2, { pick: ['spk', 'xlr'] })}
+        </Spec>
+        <Spec t={t} w={4} h={4} label="4×4 · all 8">
+          {W('outsw', 4, 4)}
         </Spec>
       </Block>
     </>
