@@ -234,6 +234,8 @@ export interface MixerIn {
   meters?: boolean
   step?: number
 }
+/** A mixer column's widest (wider tiles widen the gaps instead); +6 with meters. */
+const COL_MAX = 64
 /** Columns that fit a mixer tile's width (≥ 46 px each, 54 with meters). */
 export function mixerPerPage(width: number, meters?: boolean): number {
   return Math.max(1, Math.floor((width - 24 + 6) / ((meters ? 54 : 46) + 6)))
@@ -253,7 +255,11 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
   const pages = Math.max(1, Math.ceil(o.show.length / per))
   const pg = Math.min(Math.max(0, o.page), pages - 1)
   const shown = o.show.slice(pg * per, pg * per + per)
-  const cw = Math.floor((aw - (per - 1) * gap) / per)
+  // The columns fill the width: as many as a page holds (or all, on one page), each up to COL_MAX wide, the rest
+  // shared out as gaps — so a wide tile (the PC preview, a big phone) gets air between its faders, not a gap at the end.
+  const n = pages > 1 ? per : Math.max(1, shown.length)
+  const cw = Math.min(met ? COL_MAX + 6 : COL_MAX, Math.floor((aw - (n - 1) * gap) / n))
+  const colGap = n > 1 ? Math.floor((aw - n * cw) / (n - 1)) : 0
   const mm = mix.muted
   const step = o.step || 5
 
@@ -306,7 +312,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
         ],
       })
     const lv = c.mixes[mix.id] ?? { level: 0, muted: false }
-    const th = Math.min(cw - (met ? 12 : 0), tall ? 40 : 34)
+    const th = Math.min(cw - (met ? 12 : 0), tall ? 44 : 38)
     const fd = (ticks: 'all' | 'major'): WvItem => ({
       k: 'f',
       target: `ch:${id}:${mix.id}`,
@@ -361,7 +367,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
   return vm({
     groups: [
       group({ stacks: [stack({ dir: 'row', flex: 1, items: hd })] }),
-      group({ flex: 1, gap, ai: 'stretch', stacks: cols }),
+      group({ flex: 1, gap: colGap, ai: 'stretch', stacks: cols }),
     ],
     ban: mm ? { txt: `${short(mix.name)} muted`, act: { verb: 'unmuteMix', id: mix.id } } : undefined,
   })

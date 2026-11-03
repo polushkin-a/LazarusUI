@@ -63,6 +63,16 @@ describe('waveMixer', () => {
     expect(items(mixer(2, 2, { page: 9 })).some((i) => i.k === 'btn' && i.txt === '3 / 3')).toBe(true)
     expect(items(mixer(4, 2, { meters: true }))).toContainEqual({ k: 'dots', n: 2, at: 0 })
     expect(mixer(4, 4, { show: [] }).groups[1].stacks).toEqual([])
+    // a wide tile (the PC preview): columns stop at 64 px and the rest becomes the gaps — no empty end
+    const wide = waveMixer(
+      { w: 4, h: 4, width: 500 },
+      { conn: 'ok', mixes: MIXES, mix: 'p', channels: CHS, show: ids, page: 0 },
+    )
+    expect(wide.groups[1].stacks.map((s) => s.w)).toEqual([64, 64, 64, 64, 64, 64])
+    expect(wide.groups[1].gap).toBe(18) // (476 − 6×64) / 5
+    expect(mixer(4, 4).groups[1].gap).toBe(6)
+    expect(mixer(4, 4).groups[1].stacks[0].w).toBe(48) // the phone's 4×4: six still fit
+    expect(mixer(4, 4, { meters: true, show: ['sys'] }).groups[1]).toMatchObject({ gap: 0, stacks: [{ w: 70 }] })
   })
 
   it('tall columns: icon (opens the sheet), name, fader, value, mute', () => {
