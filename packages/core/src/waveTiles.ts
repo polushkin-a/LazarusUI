@@ -846,20 +846,28 @@ export function waveMicTile(
 export function waveOutSwitch(
   b: WaveBox,
   conn: WaveConn,
-  o: { outputs: WaveOutput[]; mixes: WaveMix[]; main: string; a?: string; b?: string },
+  /** The outputs the tile offers, in order (the tile setting); empty / absent = every output. */
+  o: { outputs: WaveOutput[]; mixes: WaveMix[]; main: string; pick?: string[] },
 ): WaveVM {
   if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
-  const list = o.outputs
-  const cur = list.find((x) => x.id === o.main) ?? list[0]
+  const picked = (o.pick ?? []).flatMap((id) => o.outputs.filter((x) => x.id === id))
+  const list = picked.length ? picked : o.outputs
+  // The main output, even when it isn't one of the picked (a tap then goes to the first picked).
+  const cur = o.outputs.find((x) => x.id === o.main) ?? list[0]
   if (!cur) return msg('headphones', 'No outputs', '')
-  const only = list.length === 1
+  const only = list.length === 1 && list[0].id === cur.id
   if (b.w * b.h <= 2) {
-    const a = o.a ?? cur.id
-    const bb = o.b ?? list.find((x) => x.id !== a)?.id ?? a
-    const nxt = list.find((x) => x.id === (cur.id === a ? bb : a))
-    const nGone = !nxt || !!nxt.gone
-    const ab = cur.id === a ? 'A' : 'B'
-    const tap: WvAct | undefined = only || nGone ? undefined : { verb: 'main', id: nxt?.id }
+    // A tap moves the main output to the next offered one (two offered = A ↔ B).
+    const at = list.findIndex((x) => x.id === cur.id)
+    const nxt = list[(at + 1) % list.length]
+    const nGone = !!nxt.gone
+    const ab = list.length === 2 && at >= 0 ? (at === 0 ? 'A' : 'B') : null
+    const tap: WvAct | undefined = only || nGone ? undefined : { verb: 'main', id: nxt.id }
+    const step = ab
+      ? `${ab} → ${ab === 'A' ? 'B' : 'A'}`
+      : at >= 0
+        ? `${at + 1} → ${((at + 1) % list.length) + 1}`
+        : '→ 1'
     const ic: WvIcon = { glyph: cur.glyph, bg: 'pc', fg: 'onPc' }
     if (b.w === 1)
       return vm({
@@ -875,7 +883,7 @@ export function waveOutSwitch(
                 items: [
                   { k: 'ic', z: 38, ic },
                   tx(cur.name, { fs: 11 }),
-                  tx(only ? 'Only' : nGone ? 'B unplugged' : `${ab} → ${ab === 'A' ? 'B' : 'A'}`, {
+                  tx(only ? 'Only' : nGone ? `${ab === 'A' ? 'B' : 'Next'} unplugged` : step, {
                     mono: !only && !nGone,
                     fs: 10.5,
                     fw: 600,
@@ -887,7 +895,7 @@ export function waveOutSwitch(
           }),
         ],
       })
-    const sub = only ? 'Only output' : nGone ? `${nxt?.name ?? 'B'} unplugged` : `${ab} · next ${nxt?.name}`
+    const sub = only ? 'Only output' : nGone ? `${nxt.name} unplugged` : `${ab ? `${ab} · ` : ''}next ${nxt.name}`
     return vm({
       pad: [0, 14, 0, 14],
       tap,
@@ -948,7 +956,13 @@ export function waveOutSwitch(
             stack({
               flex: 1,
               jc: 'center',
-              items: [tx('Only one output in Wave Link', { fs: 11.5, fw: 600, tone: 'onVar' })],
+              items: [
+                tx(picked.length ? 'The only output this tile offers' : 'Only one output in Wave Link', {
+                  fs: 11.5,
+                  fw: 600,
+                  tone: 'onVar',
+                }),
+              ],
             }),
           ],
         }),

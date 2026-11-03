@@ -477,13 +477,13 @@ export interface WaveTileData {
   outputs: WaveOutput[]
   mic?: WaveMicState | null
   main?: string
-  /** The tile's settings, echoed: mixer channels + start mix; the fader's kind / target / mix; the A ↔ B pair. */
+  /** The tile's settings, echoed: mixer channels + start mix; the fader's kind / target / mix; the outputs a switch
+   * offers (empty = all; a 1×1 / 2×1 steps through them). */
   mix?: string
   show?: string[]
   fkind?: 'ch' | 'mix' | 'out'
   fid?: string
-  a?: string
-  b?: string
+  pick?: string[]
   step?: number
   meters?: boolean
 }
@@ -533,8 +533,7 @@ export function WaveWidget({
               outputs: s.outputs,
               mixes: s.mixes,
               main: data.main ?? '',
-              a: data.a,
-              b: data.b,
+              pick: data.pick,
             })
           : waveFaderTile(b, faderTileIn(data.fkind ?? 'ch', data.fid ?? '', data.mix ?? mix, s))
   const onAct = (a: WvAct) => {

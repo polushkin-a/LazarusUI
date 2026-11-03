@@ -297,41 +297,60 @@ describe('waveMicTile', () => {
 
 describe('waveOutSwitch', () => {
   const sw = (w: number, h: number, o: Partial<Parameters<typeof waveOutSwitch>[2]> = {}) =>
-    waveOutSwitch(box(w, h), 'ok', { outputs: OUTS, mixes: MIXES, main: 'hp', a: 'hp', b: 'spk', ...o })
+    waveOutSwitch(box(w, h), 'ok', { outputs: OUTS, mixes: MIXES, main: 'hp', pick: ['hp', 'spk'], ...o })
 
-  it('1×1 / 2×1 show the main output and toggle A ↔ B', () => {
+  it('1×1 / 2×1 show the main output and step through the offered ones (two = A ↔ B)', () => {
     expect(sw(1, 1)).toMatchObject({ tap: { verb: 'main', id: 'spk' } })
     expect(items(sw(1, 1))[2]).toMatchObject({ txt: 'A → B', mono: true })
     expect(items(sw(1, 1, { main: 'spk' }))[2]).toMatchObject({ txt: 'B → A' })
     expect(sw(1, 1, { main: 'spk' }).tap).toEqual({ verb: 'main', id: 'hp' })
     expect(items(sw(2, 1))[1]).toMatchObject({ t1: 'Headphones', t2: 'A · next Speakers' })
-    expect(sw(2, 1, { a: undefined, b: undefined }).tap).toEqual({ verb: 'main', id: 'spk' })
-    expect(sw(2, 1, { main: 'nope' }).tap).toEqual({ verb: 'main', id: 'spk' }) // main not listed → the first
+    // three offered: 1 → 2 → 3 → 1
+    const three = { pick: ['hp', 'spk', 'obs'], main: 'obs' }
+    expect(sw(1, 1, three).tap).toEqual({ verb: 'main', id: 'hp' })
+    expect(items(sw(1, 1, three))[2]).toMatchObject({ txt: '3 → 1' })
+    expect(items(sw(2, 1, three))[1]).toMatchObject({ t2: 'next Headphones' })
+    // nothing picked = every output; the main isn't offered → the tap goes to the first offered
+    expect(sw(2, 1, { pick: undefined }).tap).toEqual({ verb: 'main', id: 'spk' })
+    expect(sw(1, 1, { pick: ['spk', 'obs'] }).tap).toEqual({ verb: 'main', id: 'spk' })
+    expect(items(sw(1, 1, { pick: ['spk', 'obs'] }))[2]).toMatchObject({ txt: '→ 1' })
+    expect(items(sw(2, 1, { pick: ['spk', 'obs'] }))[1]).toMatchObject({ t2: 'next Speakers' })
+    expect(sw(2, 1, { main: 'nope' }).tap).toEqual({ verb: 'main', id: 'spk' }) // main unknown → the first
+    expect(sw(2, 1, { pick: ['gone-id'] }).tap).toEqual({ verb: 'main', id: 'spk' }) // a picked id Wave Link lost
   })
 
-  it('B unplugged: tap does nothing; only one output', () => {
-    expect(sw(2, 1, { b: 'pods' })).toMatchObject({ tap: undefined })
-    expect(items(sw(2, 1, { b: 'pods' }))[1]).toMatchObject({ t2: 'AirPods Pro unplugged', tone2: 'warn' })
-    expect(items(sw(1, 1, { b: 'pods' }))[2]).toMatchObject({ txt: 'B unplugged', tone: 'warn' })
-    expect(items(sw(2, 1, { b: 'nope' }))[1]).toMatchObject({ t2: 'B unplugged' })
-    const one = { outputs: [OUTS[0]] }
+  it('next unplugged: tap does nothing; only one output', () => {
+    expect(sw(2, 1, { pick: ['hp', 'pods'] })).toMatchObject({ tap: undefined })
+    expect(items(sw(2, 1, { pick: ['hp', 'pods'] }))[1]).toMatchObject({ t2: 'AirPods Pro unplugged', tone2: 'warn' })
+    expect(items(sw(1, 1, { pick: ['hp', 'pods'] }))[2]).toMatchObject({ txt: 'B unplugged', tone: 'warn' })
+    expect(items(sw(1, 1, { pick: ['hp', 'spk', 'pods'], main: 'spk' }))[2]).toMatchObject({ txt: 'Next unplugged' })
+    const one = { outputs: [OUTS[0]], pick: undefined }
     expect(items(sw(2, 1, one))[1]).toMatchObject({ t2: 'Only output', tone2: 'onVar' })
     expect(items(sw(1, 1, one))[2]).toMatchObject({ txt: 'Only', tone: 'onVar' })
-    expect(sw(1, 1, { ...one, b: undefined }).tap).toBeUndefined()
+    expect(sw(1, 1, one).tap).toBeUndefined()
     expect(sw(2, 2, one).groups[1].stacks[0].items[0]).toMatchObject({ txt: 'Only one output in Wave Link' })
+    expect(sw(2, 2, { pick: ['hp'] }).groups[1].stacks[0].items[0]).toMatchObject({
+      txt: 'The only output this tile offers',
+    })
   })
 
-  it('2×2 lists outputs (main filled, unplugged dimmed); 4×2 two per row', () => {
-    const l = sw(2, 2)
+  it('2×2 lists outputs (main filled, unplugged dimmed); 4×2 two per row; picked ones in their order', () => {
+    expect(sw(2, 2, { pick: ['obs', 'hp'] }).groups.map((g) => g.stacks[0].items[1])).toMatchObject([
+      { t1: 'Stream (OBS)' },
+      { t1: 'Headphones' },
+    ])
+    const l = sw(2, 2, { pick: undefined })
     expect(l.groups).toHaveLength(3)
     expect(l.groups[0].stacks[0]).toMatchObject({ bg: 'pc', act: undefined })
     expect(l.groups[1].stacks[0]).toMatchObject({ bg: 's2', act: { verb: 'main', id: 'spk' } })
-    const wide = sw(4, 2)
+    const wide = sw(4, 2, { pick: [] })
     expect(wide.groups.map((g) => g.stacks.length)).toEqual([2, 2])
     expect(wide.groups[1].stacks[1]).toMatchObject({ op: 0.45, act: undefined })
     expect(wide.groups[1].stacks[1].items[1]).toMatchObject({ t2: 'Unplugged', tone2: 'warn' })
     expect(wide.groups[1].stacks[0].items[1]).toMatchObject({ t2: 'Stream Mix' })
-    expect(sw(4, 2, { outputs: [OUTS[0], { ...OUTS[1], mixId: 'zz' }] }).groups[0].stacks[1].items[1]).toMatchObject({
+    expect(
+      sw(4, 2, { pick: [], outputs: [OUTS[0], { ...OUTS[1], mixId: 'zz' }] }).groups[0].stacks[1].items[1],
+    ).toMatchObject({
       t2: 'No mix',
     })
   })

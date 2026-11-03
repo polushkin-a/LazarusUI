@@ -146,10 +146,10 @@ export function WaveLinkDemo({ t }: { t: Theme }) {
           {W('mic', 2, 4)}
         </Spec>
         <Spec t={t} w={1} h={1} label="Switch 1×1">
-          {W('outsw', 1, 1, { a: 'hp', b: 'spk' })}
+          {W('outsw', 1, 1, { pick: ['hp', 'spk'] })}
         </Spec>
         <Spec t={t} w={2} h={1} label="Switch 2×1">
-          {W('outsw', 2, 1, { a: 'hp', b: 'spk' })}
+          {W('outsw', 2, 1, { pick: ['hp', 'spk'] })}
         </Spec>
         <Spec t={t} w={2} h={2} label="Switch 2×2">
           {W('outsw', 2, 2)}
