@@ -558,7 +558,7 @@ export function faderTileIn(
       ...base,
       name: d && !d.gone ? d.name : undefined,
       ic: outIcon(d ?? { glyph: 'headphones' }),
-      sub: mx ? mx.name : 'Output',
+      sub: mx ? short(mx.name) : 'Output',
       level: d?.level ?? 0,
       muted: !!d?.muted,
       target: `out:${id}`,

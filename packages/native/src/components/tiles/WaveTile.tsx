@@ -177,7 +177,9 @@ function Item({ t, it, fg, h }: { t: Theme; it: WvItem; fg: string; h: Handlers 
             {it.t1}
           </Text>
           <Text
+            numberOfLines={1}
             style={{
+              flexShrink: 0,
               fontFamily: it.mono2 ? FONT.monoBold : FONT.uiMed,
               fontSize: it.fs,
               fontWeight: '600',
@@ -267,7 +269,7 @@ function Item({ t, it, fg, h }: { t: Theme; it: WvItem; fg: string; h: Handlers 
               act={o.act}
               h={h}
               style={{
-                flex: 1,
+                flexGrow: 1, // grow, never squeeze the label (a content-sized row has no room to share)
                 paddingHorizontal: 11,
                 borderRadius: o.on ? 10 : 99,
                 backgroundColor: o.on ? t.primary : 'transparent',

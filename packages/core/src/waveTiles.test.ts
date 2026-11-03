@@ -171,7 +171,7 @@ describe('waveFaderTile', () => {
     expect(faderTileIn('mix', 'nope', '', s)).toMatchObject({ name: undefined, level: 0, muted: false })
     expect(faderTileIn('out', 'hp', '', s)).toMatchObject({
       name: 'Headphones',
-      sub: 'Personal Mix',
+      sub: 'Personal',
       level: 72,
       target: 'out:hp',
     })
