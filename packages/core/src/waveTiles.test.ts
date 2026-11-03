@@ -168,6 +168,11 @@ describe('waveFaderTile', () => {
       meter: [52, 44],
     })
     expect(faderTileIn('ch', 'game', 'p', { ...s, meters: true }).meter).toEqual([0, 0])
+    // the channel's own level, sent as `mixes.all`, wins for "All mixes" — mute included
+    const own = CHS.map((c) =>
+      c.id === 'music' ? { ...c, mixes: { ...c.mixes, all: { level: 40, muted: true } } } : c,
+    )
+    expect(faderTileIn('ch', 'music', 'all', { ...s, channels: own })).toMatchObject({ level: 40, muted: true })
     expect(faderTileIn('ch', 'music', 'gone', s)).toMatchObject({ sub: '', level: 0 })
     expect(faderTileIn('ch', 'nope', 'p', s)).toMatchObject({ name: undefined, ic: { glyph: 'tune' } })
     expect(faderTileIn('ch', 'music', 'all', { ...s, mixes: [] }).level).toBe(0)

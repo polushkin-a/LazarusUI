@@ -574,7 +574,9 @@ export function faderTileIn(
   }
   const c = s.channels.find((x) => x.id === id)
   const all = mixId === 'all'
-  const lv = c && (all ? c.mixes[s.mixes[0]?.id] : c.mixes[mixId])
+  // "All mixes" is the channel's own level (the plugin sends it as `mixes.all`); older data: the first mix's.
+  const lv = c && (c.mixes[mixId] ?? (all ? c.mixes[s.mixes[0]?.id] : undefined))
+  const own = all && !!c?.mixes.all
   const mx = s.mixes.find((x) => x.id === mixId)
   return {
     ...base,
@@ -582,7 +584,7 @@ export function faderTileIn(
     ic: chIcon(c ?? { glyph: 'tune' }),
     sub: all ? 'All mixes' : mx ? short(mx.name) : '',
     level: lv?.level ?? 0,
-    muted: !all && !!lv?.muted,
+    muted: (!all || own) && !!lv?.muted,
     target: `ch:${id}:${mixId}`,
     meter: s.meters ? (c?.meter ?? [0, 0]) : null,
   }
