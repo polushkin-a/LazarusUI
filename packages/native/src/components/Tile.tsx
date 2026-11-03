@@ -46,13 +46,12 @@ export function Tile({ t, style, children, onPress, tint, alert: alertOn = tint 
   // Canon "Alert": a value over its limit sits on --crit-c AND carries a 3px --crit ring outside the tile that
   // pulses (1.4s). A box-shadow, so the tile's own clipping doesn't cut it off; the pulse is the web
   // `lzAlert` keyframe (native shows the steady ring).
-  const alert: ViewStyle | null =
-    alertOn
-      ? ({
-          boxShadow: `0 0 0 3px ${t.crit}`,
-          ...(Platform.OS === 'web' ? { animation: 'lzAlert 1.4s ease-in-out infinite' } : null),
-        } as ViewStyle)
-      : null
+  const alert: ViewStyle | null = alertOn
+    ? ({
+        boxShadow: `0 0 0 3px ${t.crit}`,
+        ...(Platform.OS === 'web' ? { animation: 'lzAlert 1.4s ease-in-out infinite' } : null),
+      } as ViewStyle)
+    : null
 
   if (onPress) {
     return (

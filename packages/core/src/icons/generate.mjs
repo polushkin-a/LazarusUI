@@ -202,6 +202,20 @@ const MDI = {
   layers: 'mdiLayers',
   content_cut: 'mdiContentCut',
   bookmark: 'mdiBookmark',
+  // Wave Link
+  link_off: 'mdiLinkOff',
+  podcasts: 'mdiPodcast',
+  cable: 'mdiCableData',
+  earbuds: 'mdiEarbuds',
+  computer: 'mdiMonitor',
+  public: 'mdiWeb',
+  alt_route: 'mdiCallSplit',
+  playlist_remove: 'mdiPlaylistRemove',
+  add_to_queue: 'mdiApplicationImport',
+  shield: 'mdiShield',
+  filter_alt: 'mdiFilter',
+  select_all: 'mdiSelectAll',
+  touch_app: 'mdiGestureTap',
 }
 
 // our name -> simple-icons export (brand logos)

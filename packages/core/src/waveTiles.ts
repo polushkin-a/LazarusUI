@@ -323,7 +323,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
       },
     })
     const open: WvAct = { verb: 'open', id }
-    const muteAct: WvAct = { verb: 'mute', id: `${id}:${mix.id}` }
+    const muteAct: WvAct = { verb: 'mute', id: `ch:${id}:${mix.id}` }
     if (!tall)
       // Two rows: the icon and value share one pill on top, so the fader gets the full height.
       return stack({

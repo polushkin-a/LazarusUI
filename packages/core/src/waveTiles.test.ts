@@ -70,7 +70,7 @@ describe('waveMixer', () => {
     expect(col.items.map((i) => i.k)).toEqual(['ic', 'tx', 'f', 'tx', 'btn'])
     expect(col.items[0]).toMatchObject({ act: { verb: 'open', id: 'music' } })
     expect(col.items[2]).toMatchObject({ target: 'ch:music:p', fd: { v: 30, dir: 'v', ticks: 'all', meter: null } })
-    expect(col.items[4]).toMatchObject({ act: { verb: 'mute', id: 'music:p' }, bg: 's2' })
+    expect(col.items[4]).toMatchObject({ act: { verb: 'mute', id: 'ch:music:p' }, bg: 's2' })
     expect(mixer(4, 4, { meters: true }).groups[1].stacks[3].items[2]).toMatchObject({ fd: { meter: [52, 44] } })
     expect(mixer(4, 4, { meters: true }).groups[1].stacks[0].items[2]).toMatchObject({ fd: { meter: [0, 0] } })
     expect(mixer(3, 4).groups[1].stacks).toHaveLength(4)

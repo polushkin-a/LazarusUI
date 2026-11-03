@@ -28,7 +28,8 @@ export interface ButtonTileProps {
  * as Muted, critC = a destructive action such as Leave, ok); a 2×1 row tints its icon chip. `accent` is the
  * primary family, applied quietly: a --primary glyph on a button, a --pc chip on a row. `critGlyph`: only the
  * glyph turns --crit (canon Steam "Exit Steam"). */
-export type ButtonTone = 'crit' | 'critC' | 'critGlyph' | 'ok' | 'accent' | 'tertiary'
+/** `pc`: something that's on (an effect, gain lock, an output on that mix) — the whole tile on --pc. */
+export type ButtonTone = 'crit' | 'critC' | 'critGlyph' | 'ok' | 'accent' | 'tertiary' | 'pc'
 
 /** The label shape of a button tile. With an `icon` it's a button (1×1) or an icon-chip row (2×1+); a short
  * glyph + label (an emoji) is a button; otherwise a centred text tile. */
@@ -144,6 +145,7 @@ function buttonColors(t: Theme, d: ButtonTileData) {
   if (d.tone === 'crit') return { bg: t.crit, fg: t.onStatus, glyph: t.onStatus }
   if (d.tone === 'critC') return { bg: t.critC, fg: t.crit, glyph: t.crit }
   if (d.tone === 'ok') return { bg: t.okC, fg: t.ok, glyph: t.ok }
+  if (d.tone === 'pc') return { bg: t.pc, fg: t.onPc, glyph: t.onPc }
   const fg = d.dim ? t.onVar : t.on
   const glyph = d.dim ? fg : d.tone === 'accent' ? t.primary : d.tone === 'critGlyph' ? t.crit : fg
   return { bg: t.s1, fg, glyph }
@@ -153,7 +155,7 @@ function chipColors(t: Theme, d: ButtonTileData) {
   if (d.tone === 'crit') return { bg: t.crit, fg: t.onStatus }
   if (d.tone === 'critC') return { bg: t.critC, fg: t.crit }
   if (d.tone === 'ok') return { bg: t.okC, fg: t.ok }
-  if (d.tone === 'accent') return { bg: t.pc, fg: t.onPc }
+  if (d.tone === 'accent' || d.tone === 'pc') return { bg: t.pc, fg: t.onPc }
   if (d.tone === 'tertiary') return { bg: t.tc, fg: t.onTc }
   if (d.tone === 'critGlyph' && !d.dim) return { bg: t.s2, fg: t.crit }
   return { bg: t.s2, fg: d.dim ? t.onVar : t.on }

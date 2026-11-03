@@ -23,8 +23,9 @@ import {
 } from '@lazarus-ui/native'
 import { ART, BOOSTED, FEED, LYRICS, NINE, NP, POG, USERS, wave } from '../data'
 import { Block, box, Pane, Section, Spec } from '../kit'
+import { WaveLinkDemo } from './WaveLink'
 
-const TABS = ['Metrics', 'Actions', 'Buttons', 'Voice', 'Media', 'Clock & feed', 'Disabled'] as const
+const TABS = ['Metrics', 'Actions', 'Buttons', 'Voice', 'Media', 'Wave Link', 'Clock & feed', 'Disabled'] as const
 type Tab = (typeof TABS)[number]
 
 function Metrics({ t }: { t: Theme }) {
@@ -377,6 +378,7 @@ export function TilesSection({ t }: { t: Theme }) {
         {tab === 'Actions' ? <Actions t={t} /> : null}
         {tab === 'Buttons' ? <Buttons t={t} /> : null}
         {tab === 'Voice' ? <Voice t={t} /> : null}
+        {tab === 'Wave Link' ? <WaveLinkDemo t={t} /> : null}
         {tab === 'Media' ? <Media t={t} /> : null}
         {tab === 'Clock & feed' ? <ClockFeed t={t} /> : null}
         {tab === 'Disabled' ? <Disabled t={t} /> : null}
