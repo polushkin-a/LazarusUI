@@ -16,11 +16,11 @@ import {
   waveMixer,
   waveOutSwitch,
 } from '@lazarus-ui/core'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Image, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
-import { Tile } from '../Tile'
+import { Tile, TileStateContext } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Msg } from './spotifyParts'
 import { WaveFader } from './WaveFader'
@@ -387,12 +387,16 @@ function Stack({ t, sk, fg, h }: { t: Theme; sk: WvStack; fg: string; h: Handler
 export function WaveTile({ t, box, vm, ...h }: { t: Theme; box: WidgetBox; vm: WaveVM } & Handlers) {
   const cw = cells(box.width)
   const ch = cells(box.height)
+  // The PC lifts a hovered tile to --s2 (canon "Hover · PC"): the tile's own --s2 rows / buttons step up to --s3, or
+  // they'd melt into it.
+  const hover = useContext(TileStateContext).hover
   if (vm.msg)
     return (
       <Tile t={t} style={box}>
         <Msg t={t} cw={cw} ch={ch} icon={vm.msg.glyph} title={vm.msg.title} sub={vm.msg.sub || undefined} />
       </Tile>
     )
+  const ti = hover ? { ...t, s2: t.s3 } : t
   const fg = tok(t, vm.fg, t.on)
   const [pt, pr, pb, pl] = vm.pad
   const body = (
@@ -408,6 +412,7 @@ export function WaveTile({ t, box, vm, ...h }: { t: Theme; box: WidgetBox; vm: W
         paddingBottom: pb,
         paddingLeft: pl,
         gap: vm.gap,
+        justifyContent: vm.center ? 'center' : 'flex-start',
       }}
     >
       {vm.groups.map((g, i) => (
@@ -424,7 +429,7 @@ export function WaveTile({ t, box, vm, ...h }: { t: Theme; box: WidgetBox; vm: W
           }}
         >
           {g.stacks.map((sk, j) => (
-            <Stack key={j} t={t} sk={sk} fg={fg} h={h} />
+            <Stack key={j} t={ti} sk={sk} fg={fg} h={h} />
           ))}
         </View>
       ))}

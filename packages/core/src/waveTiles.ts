@@ -105,6 +105,8 @@ export interface WaveVM {
   ban?: { txt: string; act: WvAct }
   /** A single-purpose tile: the whole tile is this button. */
   tap?: WvAct
+  /** Centre the groups vertically (a list shorter than the tile), instead of from the top. */
+  center?: boolean
 }
 
 // ── Live Wave Link state, as the plugin sends it (levels 0…100) ──────────────────────────────────────────────
@@ -971,12 +973,14 @@ export function waveOutSwitch(
   if (b.w >= 4) {
     const rows: WvGroup[] = []
     for (let i = 0; i < Math.min(list.length, 2 * Math.max(1, b.h)); i += 2)
-      rows.push(group({ flex: 1, ai: 'stretch', stacks: list.slice(i, i + 2).map(row) }))
-    return vm({ pad: [10, 10, 10, 10], gap: 6, groups: rows })
+      rows.push(group({ ai: 'stretch', stacks: list.slice(i, i + 2).map(row) }))
+    return vm({ pad: [10, 10, 10, 10], gap: 6, center: true, groups: rows })
   }
+  // 40-px rows stacked and centred — fewer outputs than room don't spread out over the tile.
   return vm({
     pad: [10, 10, 10, 10],
     gap: 6,
-    groups: list.slice(0, Math.max(3, b.h + 1)).map((d) => group({ flex: 1, ai: 'stretch', stacks: [row(d)] })),
+    center: true,
+    groups: list.slice(0, Math.max(3, b.h + 1)).map((d) => group({ ai: 'stretch', stacks: [row(d)] })),
   })
 }
