@@ -1,0 +1,962 @@
+// Wave Link tiles — canon "Block - Wave Link Tiles" (tiles.js `LZT.wave.*`). Every tile is data: groups (rows) →
+// stacks → items, which maps 1:1 onto views, built here from Wave Link's live state and the tile's size so the phone
+// and the PC draw it the same. Pure: no callbacks — a control carries an action (`WvAct`) that the renderer turns
+// into plugin input. Faders carry their `FaderIn` without the drag state (chip / catch), which the renderer adds.
+import type { FaderIn } from './waveFader'
+
+/** Theme tokens a Wave Link tile paints with (`light` = the near-white ink over an app icon). */
+export type WvTok =
+  | 'on'
+  | 'onVar'
+  | 'onPc'
+  | 'onPrimary'
+  | 'onStatus'
+  | 'primary'
+  | 'warn'
+  | 'crit'
+  | 's1'
+  | 's2'
+  | 's3'
+  | 'pc'
+  | 'track'
+  | 'light'
+  | 'none'
+
+/** A channel / mix / device picture: Wave Link's own icon (a PNG) when it has one, else a glyph on a token. */
+export interface WvIcon {
+  glyph: string
+  uri?: string
+  bg: WvTok
+  fg: WvTok
+}
+/** What a control does: mute / open (the detail sheet) / mix / page / unmuteMix / lock / fx / main / toggle. */
+export interface WvAct {
+  verb: string
+  id?: string
+  n?: number
+}
+/** Flex: a number grows, `shrink` may shrink, absent = its own size. */
+type Flex = number | 'shrink' | undefined
+
+export type WvItem =
+  | { k: 'pill'; w?: number; muted: boolean; value: string; ic: WvIcon; iz: number; open?: WvAct; mute?: WvAct }
+  | { k: 'ic'; z: number; ic: WvIcon; act?: WvAct }
+  | { k: 'tx'; txt: string; fs: number; fw: number; tone: WvTok; mono?: boolean; ta?: 'left' | 'center'; flex?: Flex }
+  | { k: 'tl'; t1: string; t2: string; fs: number; mono2?: boolean; tone2: WvTok }
+  | { k: 'tt'; t1: string; t2: string; fs: number; fs2: number; tone2: WvTok }
+  | {
+      k: 'btn'
+      h: number
+      /** Width px, or `fill`; absent = its content. */
+      w?: number | 'fill'
+      pad?: number
+      r: number
+      bg: WvTok
+      fg: WvTok
+      glyph?: string
+      gfs: number
+      txt?: string
+      fs: number
+      mono?: boolean
+      op?: number
+      flex?: Flex
+      act?: WvAct
+    }
+  | { k: 'seg'; h: number; opts: { label: string; on: boolean; act: WvAct }[] }
+  | { k: 'dots'; n: number; at: number }
+  | { k: 'sp' }
+  | { k: 'gone'; txt: string; flex?: Flex }
+  | { k: 'f'; fd: FaderIn; target: string; flex?: Flex; locked?: boolean }
+
+export interface WvStack {
+  dir: 'row' | 'column'
+  flex?: Flex
+  w?: number
+  /** Stretch to the group's full height. */
+  fill?: boolean
+  gap: number
+  ai: 'center' | 'stretch' | 'flex-start' | 'flex-end' | 'baseline'
+  jc: 'center' | 'flex-start' | 'space-between'
+  op?: number
+  bg?: WvTok
+  r?: number
+  h?: number
+  pad?: [number, number]
+  act?: WvAct
+  items: WvItem[]
+}
+export interface WvGroup {
+  flex?: Flex
+  gap: number
+  ai: 'center' | 'stretch' | 'flex-end'
+  jc: 'center' | 'flex-start'
+  stacks: WvStack[]
+}
+export interface WaveVM {
+  /** A calm message instead of controls (Wave Link closed, connecting, removed). */
+  msg?: { glyph: string; title: string; sub: string }
+  /** Padding: top, right, bottom, left. */
+  pad: [number, number, number, number]
+  gap: number
+  bg?: WvTok
+  fg?: WvTok
+  groups: WvGroup[]
+  /** The crit "Stream muted · tap to unmute" banner over a muted mix. */
+  ban?: { txt: string; act: WvAct }
+  /** A single-purpose tile: the whole tile is this button. */
+  tap?: WvAct
+}
+
+// ── Live Wave Link state, as the plugin sends it (levels 0…100) ──────────────────────────────────────────────
+export interface WaveMix {
+  id: string
+  name: string
+  glyph: string
+  level: number
+  muted: boolean
+}
+export interface WaveChannel {
+  id: string
+  name: string
+  glyph: string
+  /** Wave Link's own icon as a data URI (an app's icon, or a built-in picture). */
+  uri?: string
+  /** It's an app's icon (drawn edge to edge) rather than a glyph on a surface. */
+  app?: boolean
+  apps: string[]
+  /** Per mix: its level and mute. */
+  mixes: Record<string, { level: number; muted: boolean }>
+  effects: { id: string; name: string; on: boolean }[]
+  meter?: [number, number]
+}
+export interface WaveOutput {
+  id: string
+  name: string
+  glyph: string
+  level: number
+  muted: boolean
+  mixId: string
+  gone?: boolean
+}
+export interface WaveMicState {
+  name: string
+  /** Elgato hardware: dB gain, Mic/PC mix, gain lock, DSP effects. */
+  wave: boolean
+  muted: boolean
+  gain: number
+  /** Gain as Wave hardware shows it ("+46 dB"); else the %. */
+  gainText?: string
+  /** Mic/PC balance, −100 (mic) … +100 (PC). */
+  bal?: number
+  lock?: boolean
+  fx: { id: string; name: string; on: boolean }[]
+  meter?: [number, number]
+}
+export type WaveConn = 'ok' | 'closed' | 'connecting'
+
+// ── Builders' bricks ─────────────────────────────────────────────────────────────────────────────────────────
+const stack = (o: Partial<WvStack> & { items: WvItem[] }): WvStack => ({
+  dir: 'column',
+  gap: 6,
+  ai: 'center',
+  jc: 'flex-start',
+  ...o,
+})
+const group = (o: Partial<WvGroup> & { stacks: WvStack[] }): WvGroup => ({
+  gap: 6,
+  ai: 'center',
+  jc: 'flex-start',
+  ...o,
+})
+const vm = (o: Partial<WaveVM> & { groups: WvGroup[] }): WaveVM => ({ pad: [12, 12, 12, 12], gap: 8, ...o })
+const tx = (txt: string | number, o: Partial<Extract<WvItem, { k: 'tx' }>> = {}): WvItem => ({
+  k: 'tx',
+  txt: String(txt),
+  fs: 12,
+  fw: 700,
+  tone: 'on',
+  ta: 'center',
+  flex: 'shrink',
+  ...o,
+})
+const btn = (o: Partial<Extract<WvItem, { k: 'btn' }>>): WvItem => ({
+  k: 'btn',
+  h: 32,
+  r: 99,
+  bg: 's2',
+  fg: 'on',
+  gfs: 18,
+  fs: 13,
+  ...o,
+})
+const mute = (m: boolean, z: number, act?: WvAct, w?: number): WvItem =>
+  btn({
+    h: z,
+    w: w ?? z,
+    glyph: m ? 'volume_off' : 'volume_up',
+    gfs: 17,
+    bg: m ? 'crit' : 's2',
+    fg: m ? 'onStatus' : 'on',
+    act,
+  })
+const sp: WvItem = { k: 'sp' }
+const msg = (glyph: string, title: string, sub = ''): WaveVM => vm({ msg: { glyph, title, sub }, groups: [] })
+
+/** A channel's picture: its Wave Link icon, or the glyph on --s2. */
+export const chIcon = (c: Pick<WaveChannel, 'glyph' | 'uri' | 'app'>): WvIcon =>
+  c.uri ? { glyph: c.glyph, uri: c.uri, bg: c.app ? 'none' : 's2', fg: 'on' } : { glyph: c.glyph, bg: 's2', fg: 'on' }
+const mixIcon = (m: Pick<WaveMix, 'glyph'>): WvIcon => ({ glyph: m.glyph, bg: 'pc', fg: 'onPc' })
+const outIcon = (o: Pick<WaveOutput, 'glyph'>): WvIcon => ({ glyph: o.glyph, bg: 's2', fg: 'on' })
+const short = (name: string) => name.replace(/\s+mix$/i, '')
+const closedMsg = (w: number, h: number, wide: boolean) =>
+  msg('tune', w * h <= 4 ? 'Wave Link closed' : 'Wave Link is closed', wide ? 'Open it on the PC to use the mixer' : '')
+
+/** A cell count → px on the canon grid (74 cells, 16 gaps) — only for the builders' fit maths. */
+export interface WaveBox {
+  /** Cells. */
+  w: number
+  h: number
+  /** Px. */
+  width: number
+}
+
+// ── Mixer ───────────────────────────────────────────────────────────────────────────────────────────────────
+export interface MixerIn {
+  conn: WaveConn
+  mixes: WaveMix[]
+  /** The mix the faders control. */
+  mix: string
+  channels: WaveChannel[]
+  /** Channel ids the tile shows, in order; ids no longer in Wave Link show "Removed". */
+  show: string[]
+  /** Names of shown channels Wave Link no longer has (for the removed column). */
+  page: number
+  meters?: boolean
+  step?: number
+}
+/** Columns that fit a mixer tile's width (≥ 46 px each, 54 with meters). */
+export function mixerPerPage(width: number, meters?: boolean): number {
+  return Math.max(1, Math.floor((width - 24 + 6) / ((meters ? 54 : 46) + 6)))
+}
+
+export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
+  if (o.conn === 'closed') return closedMsg(b.w, b.h, b.w >= 4 || b.h >= 4)
+  if (o.conn === 'connecting')
+    return msg('sync', 'Connecting…', b.w >= 4 || b.h >= 4 ? 'Looking for Wave Link on the PC' : '')
+  const mix = o.mixes.find((m) => m.id === o.mix) ?? o.mixes[0]
+  if (!mix) return msg('tune', 'No mixes', 'Add a mix in Wave Link')
+  const tall = b.h >= 3
+  const met = !!o.meters
+  const gap = 6
+  const aw = b.width - 24
+  const per = mixerPerPage(b.width, met)
+  const pages = Math.max(1, Math.ceil(o.show.length / per))
+  const pg = Math.min(Math.max(0, o.page), pages - 1)
+  const shown = o.show.slice(pg * per, pg * per + per)
+  const cw = Math.floor((aw - (per - 1) * gap) / per)
+  const mm = mix.muted
+  const step = o.step || 5
+
+  const hd: WvItem[] = []
+  if (o.mixes.length > 1 && b.w >= 3)
+    hd.push({
+      k: 'seg',
+      h: 30,
+      opts: o.mixes.map((m) => ({ label: short(m.name), on: m.id === mix.id, act: { verb: 'mix', id: m.id } })),
+    })
+  else {
+    const next = o.mixes[(o.mixes.indexOf(mix) + 1) % o.mixes.length]
+    hd.push(
+      btn({
+        h: 30,
+        pad: 10,
+        glyph: mix.glyph,
+        txt: short(mix.name),
+        fs: 12.5,
+        gfs: 16,
+        act: o.mixes.length > 1 ? { verb: 'mix', id: next.id } : undefined,
+      }),
+    )
+  }
+  hd.push(sp)
+  if (pages > 1)
+    hd.push(
+      b.w <= 2
+        ? btn({
+            h: 30,
+            pad: 10,
+            txt: `${pg + 1} / ${pages}`,
+            mono: true,
+            fs: 12,
+            bg: 'none',
+            fg: 'onVar',
+            act: { verb: 'page', n: (pg + 1) % pages },
+          })
+        : { k: 'dots', n: pages, at: pg },
+    )
+
+  const cols = shown.map((id): WvStack => {
+    const c = o.channels.find((x) => x.id === id)
+    if (!c)
+      return stack({
+        w: cw,
+        items: [
+          { k: 'ic', z: tall ? 32 : 26, ic: { glyph: 'link_off', bg: 's2', fg: 'onVar' } },
+          { k: 'gone', txt: tall ? 'Removed in Wave Link' : 'Removed', flex: 1 },
+        ],
+      })
+    const lv = c.mixes[mix.id] ?? { level: 0, muted: false }
+    const th = Math.min(cw - (met ? 12 : 0), tall ? 40 : 34)
+    const fd = (ticks: 'all' | 'major'): WvItem => ({
+      k: 'f',
+      target: `ch:${id}:${mix.id}`,
+      flex: 1,
+      fd: {
+        v: lv.level,
+        dir: 'v',
+        th,
+        step,
+        muted: lv.muted || mm,
+        badge: !mm,
+        meter: met ? (c.meter ?? [0, 0]) : null,
+        ticks,
+      },
+    })
+    const open: WvAct = { verb: 'open', id }
+    const muteAct: WvAct = { verb: 'mute', id: `${id}:${mix.id}` }
+    if (!tall)
+      // Two rows: the icon and value share one pill on top, so the fader gets the full height.
+      return stack({
+        w: cw,
+        fill: true,
+        gap: 8,
+        op: mm ? 0.4 : 1,
+        items: [
+          {
+            k: 'pill',
+            muted: lv.muted,
+            value: String(lv.level),
+            ic: chIcon(c),
+            iz: cw >= 52 ? 24 : 20,
+            open,
+            mute: muteAct,
+          },
+          fd('major'),
+        ],
+      })
+    return stack({
+      w: cw,
+      fill: true,
+      gap: 7,
+      op: mm ? 0.4 : 1,
+      items: [
+        { k: 'ic', z: 32, ic: chIcon(c), act: open },
+        tx(c.name, { fs: 11, fw: 600, tone: 'onVar' }),
+        fd('all'), // a column is ≥ 46 px (54 with meters), so a tall fader is always ≥ 34 thick
+        tx(lv.level, { mono: true, fs: 14, tone: lv.muted ? 'onVar' : 'on' }),
+        mute(lv.muted, 32, muteAct),
+      ],
+    })
+  })
+  return vm({
+    groups: [
+      group({ stacks: [stack({ dir: 'row', flex: 1, items: hd })] }),
+      group({ flex: 1, gap, ai: 'stretch', stacks: cols }),
+    ],
+    ban: mm ? { txt: `${short(mix.name)} muted`, act: { verb: 'unmuteMix', id: mix.id } } : undefined,
+  })
+}
+
+// ── Channel / Mix / Output fader ────────────────────────────────────────────────────────────────────────────
+export interface FaderTileIn {
+  conn: WaveConn
+  kind: 'ch' | 'mix' | 'out'
+  /** Absent: the picked thing no longer exists (removed channel, unplugged device). */
+  name?: string
+  ic: WvIcon
+  /** The second line: the mix it controls / "Mix master" / the device. */
+  sub: string
+  level: number
+  muted: boolean
+  /** `ch:<id>:<mix|all>` / `mix:<id>` / `out:<id>` — what the fader and mute act on. */
+  target: string
+  step?: number
+  meter?: [number, number] | null
+}
+
+export function waveFaderTile(b: WaveBox, o: FaderTileIn): WaveVM {
+  if (o.conn !== 'ok')
+    return o.conn === 'closed'
+      ? msg('tune', b.w * b.h <= 2 ? 'Closed' : 'Wave Link is closed')
+      : msg('sync', 'Connecting…')
+  if (o.name === undefined)
+    return msg(
+      'link_off',
+      b.w * b.h <= 2 ? 'Removed' : o.kind === 'out' ? 'Device unplugged' : 'Channel removed',
+      b.w * b.h >= 4 ? 'Pick another in tile settings' : '',
+    )
+  const m = o.muted
+  const v = o.level
+  const step = o.step || 5
+  const open: WvAct = { verb: 'open', id: o.target }
+  const muteAct: WvAct = { verb: 'mute', id: o.target }
+  const F = (fd: Partial<FaderIn> & Pick<FaderIn, 'dir' | 'th'>, flex?: Flex): WvItem => ({
+    k: 'f',
+    target: o.target,
+    flex: flex ?? (fd.dir === 'v' ? 1 : undefined),
+    fd: { v, step, muted: m, meter: o.meter ?? null, ...fd },
+  })
+  const vTone: WvTok = m ? 'onVar' : 'on'
+  if (b.w === 1) {
+    if (b.h === 2)
+      return vm({
+        pad: [8, 8, 8, 8],
+        groups: [
+          group({
+            flex: 1,
+            ai: 'stretch',
+            jc: 'center',
+            stacks: [
+              stack({
+                flex: 1,
+                gap: 8,
+                items: [
+                  { k: 'pill', muted: m, value: String(v), ic: o.ic, iz: 24, open, mute: muteAct },
+                  F({ dir: 'v', th: 30, ticks: 'major' }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      })
+    return vm({
+      pad: [12, 8, 10, 8],
+      groups: [
+        group({
+          flex: 1,
+          ai: 'stretch',
+          jc: 'center',
+          stacks: [
+            stack({
+              flex: 1,
+              items: [
+                { k: 'ic', z: 34, ic: o.ic, act: open },
+                tx(o.name, { fs: 11.5 }),
+                tx(o.sub, { fs: 10.5, fw: 600, tone: 'onVar' }),
+                F({ dir: 'v', th: 36, ticks: b.h >= 4 ? 'all' : 'major' }),
+                tx(v, { mono: true, fs: 16, tone: vTone }),
+                mute(m, 36, muteAct),
+              ],
+            }),
+          ],
+        }),
+      ],
+    })
+  }
+  if (b.h === 1) {
+    const mid = stack({
+      flex: 1,
+      gap: 7,
+      ai: 'stretch',
+      jc: 'center',
+      act: open,
+      items: [{ k: 'tl', t1: o.name, t2: o.sub, fs: 12, tone2: 'onVar' }, F({ dir: 'h', th: 26, ticks: 'major' })],
+    })
+    const left = b.w >= 3 ? [stack({ items: [{ k: 'ic', z: 36, ic: o.ic, act: open }] })] : []
+    const right =
+      b.w >= 4
+        ? [
+            stack({ w: 38, items: [tx(v, { mono: true, fs: 16, tone: vTone })] }),
+            stack({ items: [mute(m, 40, muteAct)] }),
+          ]
+        : [
+            stack({
+              items: [
+                btn({
+                  h: 40,
+                  w: 50,
+                  txt: m ? undefined : String(v),
+                  glyph: m ? 'volume_off' : undefined,
+                  mono: true,
+                  fs: 14,
+                  bg: m ? 'crit' : 's2',
+                  fg: m ? 'onStatus' : 'on',
+                  act: muteAct,
+                }),
+              ],
+            }),
+          ]
+    return vm({ pad: [0, 12, 0, 12], groups: [group({ flex: 1, gap: 10, stacks: [...left, mid, ...right] })] })
+  }
+  // 2×2
+  return vm({
+    groups: [
+      group({
+        gap: 10,
+        stacks: [
+          stack({ items: [{ k: 'ic', z: 32, ic: o.ic, act: open }] }),
+          stack({
+            flex: 1,
+            ai: 'stretch',
+            items: [{ k: 'tt', t1: o.name, t2: o.sub, fs: 13.5, fs2: 11.5, tone2: 'onVar' }],
+          }),
+          stack({ items: [mute(m, 34, muteAct)] }),
+        ],
+      }),
+      group({
+        flex: 1,
+        ai: 'flex-end',
+        stacks: [
+          stack({
+            dir: 'row',
+            flex: 1,
+            ai: 'baseline',
+            gap: 3,
+            items: [
+              tx(v, { mono: true, fs: 30, tone: vTone, ta: 'left' }),
+              tx('%', { fs: 13, fw: 600, tone: 'onVar' }),
+            ],
+          }),
+        ],
+      }),
+      group({ stacks: [stack({ flex: 1, ai: 'stretch', items: [F({ dir: 'h', th: 36, ticks: 'all' })] })] }),
+    ],
+  })
+}
+
+/** The fader tile's input for a channel in one mix (or all), a mix's master, or an output device. */
+export function faderTileIn(
+  kind: 'ch' | 'mix' | 'out',
+  id: string,
+  mixId: string,
+  s: {
+    conn: WaveConn
+    channels: WaveChannel[]
+    mixes: WaveMix[]
+    outputs: WaveOutput[]
+    step?: number
+    meters?: boolean
+  },
+): FaderTileIn {
+  const base = { conn: s.conn, kind, step: s.step }
+  if (kind === 'mix') {
+    const m = s.mixes.find((x) => x.id === id)
+    return {
+      ...base,
+      name: m?.name,
+      ic: mixIcon(m ?? { glyph: 'headphones' }),
+      sub: 'Mix master',
+      level: m?.level ?? 0,
+      muted: !!m?.muted,
+      target: `mix:${id}`,
+    }
+  }
+  if (kind === 'out') {
+    const d = s.outputs.find((x) => x.id === id)
+    const mx = s.mixes.find((x) => x.id === d?.mixId)
+    return {
+      ...base,
+      name: d && !d.gone ? d.name : undefined,
+      ic: outIcon(d ?? { glyph: 'headphones' }),
+      sub: mx ? mx.name : 'Output',
+      level: d?.level ?? 0,
+      muted: !!d?.muted,
+      target: `out:${id}`,
+    }
+  }
+  const c = s.channels.find((x) => x.id === id)
+  const all = mixId === 'all'
+  const lv = c && (all ? c.mixes[s.mixes[0]?.id] : c.mixes[mixId])
+  const mx = s.mixes.find((x) => x.id === mixId)
+  return {
+    ...base,
+    name: c?.name,
+    ic: chIcon(c ?? { glyph: 'tune' }),
+    sub: all ? 'All mixes' : mx ? short(mx.name) : '',
+    level: lv?.level ?? 0,
+    muted: !all && !!lv?.muted,
+    target: `ch:${id}:${mixId}`,
+    meter: s.meters ? (c?.meter ?? [0, 0]) : null,
+  }
+}
+
+// ── Mic ─────────────────────────────────────────────────────────────────────────────────────────────────────
+export function waveMicTile(
+  b: WaveBox,
+  conn: WaveConn,
+  mic: WaveMicState | null,
+  o: { step?: number; meters?: boolean } = {},
+): WaveVM {
+  if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
+  if (!mic)
+    return msg('mic_off', b.w * b.h <= 2 ? 'No mic' : 'No microphone', b.w * b.h >= 4 ? 'Connect one in Wave Link' : '')
+  const { wave, muted: m, lock } = mic
+  const gain = mic.gain
+  const bal = mic.bal ?? 0
+  const step = o.step || 5
+  const gainT = mic.gainText ?? `${gain} %`
+  const met = o.meters && mic.meter ? (m ? ([0, 0] as [number, number]) : mic.meter) : null
+  const muteAct: WvAct = { verb: 'mute', id: 'mic' }
+  const G = (fd: Pick<FaderIn, 'dir' | 'th' | 'ticks'>): WvItem => ({
+    k: 'f',
+    target: 'gain',
+    locked: !!lock,
+    flex: fd.dir === 'v' ? 1 : undefined,
+    fd: { v: gain, step, muted: m, badge: false, meter: met, chipT: gainT, ...fd },
+  })
+  const B = (fd: Pick<FaderIn, 'dir' | 'th' | 'ticks'>): WvItem => ({
+    k: 'f',
+    target: 'bal',
+    flex: fd.dir === 'v' ? 1 : undefined,
+    fd: { bal, step, ...fd },
+  })
+  const micBtn = (h: number, w: number | 'fill', r: number, gfs: number, txt?: string) =>
+    btn({
+      h,
+      w,
+      r,
+      glyph: m ? 'mic_off' : 'mic',
+      gfs,
+      txt,
+      fs: 14,
+      bg: m ? 'crit' : 's2',
+      fg: m ? 'onStatus' : 'on',
+      act: muteAct,
+    })
+  const lockB = (z: number) =>
+    btn({
+      h: z,
+      w: z,
+      glyph: lock ? 'lock' : 'lock_open',
+      gfs: Math.round(z * 0.5),
+      bg: lock ? 'pc' : 's2',
+      fg: lock ? 'onPc' : wave ? 'on' : 'onVar',
+      op: wave ? 1 : 0.45,
+      act: wave ? { verb: 'lock' } : undefined,
+    })
+  const balT = bal === 0 ? 'Centre' : bal < 0 ? `Mic +${-bal}` : `PC +${bal}`
+  const nos = (t: string): WvItem =>
+    tx(`${t} · not supported by this device`, { fs: 11, fw: 600, tone: 'onVar', ta: 'left', flex: 1 })
+  const sub = wave ? 'Wave hardware' : 'Standard mic'
+
+  if (b.w === 1 && b.h === 1)
+    return vm({
+      bg: m ? 'crit' : 's1',
+      fg: m ? 'onStatus' : 'on',
+      tap: muteAct,
+      groups: [
+        group({
+          flex: 1,
+          jc: 'center',
+          stacks: [
+            stack({
+              flex: 1,
+              jc: 'center',
+              gap: 3,
+              items: [
+                { k: 'ic', z: 40, ic: { glyph: m ? 'mic_off' : 'mic', bg: 'none', fg: m ? 'onStatus' : 'on' } },
+                tx(m ? 'Muted' : 'Mic', { fs: 12.5, tone: m ? 'onStatus' : 'on' }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    })
+  if (b.h === 1)
+    return vm({
+      pad: [0, 12, 0, 10],
+      groups: [
+        group({
+          flex: 1,
+          gap: 10,
+          stacks: [
+            stack({ items: [micBtn(54, 54, 18, 26)] }),
+            stack({
+              flex: 1,
+              ai: 'stretch',
+              gap: 8,
+              items: [
+                { k: 'tl', t1: 'Gain', t2: gainT, fs: 12, mono2: true, tone2: 'onVar' },
+                G({ dir: 'h', th: 22, ticks: 'major' }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    })
+  if (b.w === 1)
+    return vm({
+      pad: [10, 8, 10, 8],
+      groups: [
+        group({
+          flex: 1,
+          ai: 'stretch',
+          stacks: [
+            stack({
+              flex: 1,
+              gap: 7,
+              items: [
+                micBtn(52, 'fill', 18, 26),
+                tx('Gain', { fs: 11, fw: 600, tone: 'onVar' }),
+                G({ dir: 'v', th: 32, ticks: 'major' }),
+                tx(gainT, { mono: true, fs: 12.5 }),
+                lockB(32),
+              ],
+            }),
+          ],
+        }),
+      ],
+    })
+  if (b.h === 2)
+    return vm({
+      pad: [10, 12, 12, 12],
+      gap: 7,
+      groups: [
+        group({
+          gap: 8,
+          stacks: [
+            stack({
+              items: [
+                btn({
+                  h: 34,
+                  w: 34,
+                  glyph: m ? 'mic_off' : 'mic',
+                  gfs: 19,
+                  bg: m ? 'crit' : 's2',
+                  fg: m ? 'onStatus' : 'on',
+                  act: muteAct,
+                }),
+              ],
+            }),
+            stack({
+              flex: 1,
+              ai: 'stretch',
+              items: [{ k: 'tt', t1: mic.name, t2: m ? 'Muted' : sub, fs: 13, fs2: 11, tone2: m ? 'crit' : 'onVar' }],
+            }),
+            stack({ items: [lockB(30)] }),
+          ],
+        }),
+        group({
+          stacks: [
+            stack({
+              flex: 1,
+              ai: 'stretch',
+              gap: 5,
+              items: [
+                { k: 'tl', t1: 'Gain', t2: gainT, fs: 11.5, mono2: true, tone2: 'onVar' },
+                G({ dir: 'h', th: 22, ticks: 'major' }),
+              ],
+            }),
+          ],
+        }),
+        group({
+          stacks: [
+            stack({
+              flex: 1,
+              ai: 'stretch',
+              gap: 5,
+              items: wave
+                ? [{ k: 'tl', t1: 'Mic', t2: 'PC', fs: 11.5, tone2: 'onVar' }, B({ dir: 'h', th: 22, ticks: 'major' })]
+                : [nos('Mic/PC mix')],
+            }),
+          ],
+        }),
+      ],
+    })
+  // 2×4 (and anything taller)
+  return vm({
+    gap: 10,
+    groups: [
+      group({
+        gap: 8,
+        stacks: [
+          stack({
+            flex: 1,
+            ai: 'stretch',
+            items: [{ k: 'tt', t1: mic.name, t2: sub, fs: 14, fs2: 11.5, tone2: 'onVar' }],
+          }),
+          stack({ items: [lockB(34)] }),
+        ],
+      }),
+      group({ stacks: [stack({ flex: 1, ai: 'stretch', items: [micBtn(48, 'fill', 18, 24, m ? 'Muted' : 'Mute')] })] }),
+      group({
+        flex: 1,
+        gap: 10,
+        ai: 'stretch',
+        stacks: [
+          stack({
+            flex: 1,
+            items: [
+              tx('Gain', { fs: 11.5, fw: 600, tone: 'onVar' }),
+              G({ dir: 'v', th: 40, ticks: 'all' }),
+              tx(gainT, { mono: true, fs: 13 }),
+            ],
+          }),
+          wave
+            ? stack({
+                flex: 1,
+                items: [
+                  tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
+                  B({ dir: 'v', th: 40, ticks: 'major' }),
+                  tx(balT, { mono: true, fs: 13 }),
+                ],
+              })
+            : stack({
+                flex: 1,
+                items: [
+                  tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
+                  { k: 'gone', txt: 'Not supported by this device', flex: 1 },
+                ],
+              }),
+        ],
+      }),
+      group({
+        gap: 6,
+        stacks: mic.fx.map((f) =>
+          stack({
+            flex: 1,
+            ai: 'stretch',
+            items: [
+              btn({
+                h: 34,
+                txt: f.name,
+                fs: 12,
+                pad: 8,
+                r: f.on && wave ? 12 : 99,
+                bg: f.on && wave ? 'pc' : 's2',
+                fg: wave ? (f.on ? 'onPc' : 'on') : 'onVar',
+                op: wave ? 1 : 0.45,
+                act: wave ? { verb: 'fx', id: f.id } : undefined,
+              }),
+            ],
+          }),
+        ),
+      }),
+    ],
+  })
+}
+
+// ── Output switch ───────────────────────────────────────────────────────────────────────────────────────────
+export function waveOutSwitch(
+  b: WaveBox,
+  conn: WaveConn,
+  o: { outputs: WaveOutput[]; mixes: WaveMix[]; main: string; a?: string; b?: string },
+): WaveVM {
+  if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
+  const list = o.outputs
+  const cur = list.find((x) => x.id === o.main) ?? list[0]
+  if (!cur) return msg('headphones', 'No outputs', '')
+  const only = list.length === 1
+  if (b.w * b.h <= 2) {
+    const a = o.a ?? cur.id
+    const bb = o.b ?? list.find((x) => x.id !== a)?.id ?? a
+    const nxt = list.find((x) => x.id === (cur.id === a ? bb : a))
+    const nGone = !nxt || !!nxt.gone
+    const ab = cur.id === a ? 'A' : 'B'
+    const tap: WvAct | undefined = only || nGone ? undefined : { verb: 'main', id: nxt?.id }
+    const ic: WvIcon = { glyph: cur.glyph, bg: 'pc', fg: 'onPc' }
+    if (b.w === 1)
+      return vm({
+        tap,
+        groups: [
+          group({
+            flex: 1,
+            jc: 'center',
+            stacks: [
+              stack({
+                flex: 1,
+                jc: 'center',
+                items: [
+                  { k: 'ic', z: 38, ic },
+                  tx(cur.name, { fs: 11 }),
+                  tx(only ? 'Only' : nGone ? 'B unplugged' : `${ab} → ${ab === 'A' ? 'B' : 'A'}`, {
+                    mono: !only && !nGone,
+                    fs: 10.5,
+                    fw: 600,
+                    tone: nGone && !only ? 'warn' : 'onVar',
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      })
+    const sub = only ? 'Only output' : nGone ? `${nxt?.name ?? 'B'} unplugged` : `${ab} · next ${nxt?.name}`
+    return vm({
+      pad: [0, 14, 0, 14],
+      tap,
+      groups: [
+        group({
+          flex: 1,
+          gap: 12,
+          stacks: [
+            stack({ items: [{ k: 'ic', z: 40, ic }] }),
+            stack({
+              flex: 1,
+              ai: 'stretch',
+              items: [{ k: 'tt', t1: cur.name, t2: sub, fs: 14, fs2: 11.5, tone2: nGone && !only ? 'warn' : 'onVar' }],
+            }),
+          ],
+        }),
+      ],
+    })
+  }
+  const row = (d: WaveOutput): WvStack => {
+    const on = d.id === cur.id
+    const mx = o.mixes.find((x) => x.id === d.mixId)
+    return stack({
+      dir: 'row',
+      flex: 1,
+      h: 40,
+      gap: 8,
+      pad: [6, 8],
+      r: on ? 12 : 20,
+      bg: on ? 'pc' : 's2',
+      op: d.gone ? 0.45 : 1,
+      act: d.gone || on ? undefined : { verb: 'main', id: d.id },
+      items: [
+        { k: 'ic', z: 28, ic: { glyph: d.glyph, bg: 'none', fg: on ? 'onPc' : 'on' } },
+        {
+          k: 'tt',
+          t1: d.name,
+          t2: d.gone ? 'Unplugged' : mx ? mx.name : 'No mix',
+          fs: 12.5,
+          fs2: 10.5,
+          tone2: on ? 'onPc' : d.gone ? 'warn' : 'onVar',
+        },
+        {
+          k: 'ic',
+          z: 20,
+          ic: { glyph: on ? 'check_circle' : 'radio_button_unchecked', bg: 'none', fg: on ? 'onPc' : 'onVar' },
+        },
+      ],
+    })
+  }
+  if (only)
+    return vm({
+      groups: [
+        group({ stacks: [row(list[0])] }),
+        group({
+          flex: 1,
+          stacks: [
+            stack({
+              flex: 1,
+              jc: 'center',
+              items: [tx('Only one output in Wave Link', { fs: 11.5, fw: 600, tone: 'onVar' })],
+            }),
+          ],
+        }),
+      ],
+    })
+  if (b.w >= 4) {
+    const rows: WvGroup[] = []
+    for (let i = 0; i < Math.min(list.length, 2 * Math.max(1, b.h)); i += 2)
+      rows.push(group({ flex: 1, ai: 'stretch', stacks: list.slice(i, i + 2).map(row) }))
+    return vm({ pad: [10, 10, 10, 10], gap: 6, groups: rows })
+  }
+  return vm({
+    pad: [10, 10, 10, 10],
+    gap: 6,
+    groups: list.slice(0, Math.max(3, b.h + 1)).map((d) => group({ flex: 1, ai: 'stretch', stacks: [row(d)] })),
+  })
+}
