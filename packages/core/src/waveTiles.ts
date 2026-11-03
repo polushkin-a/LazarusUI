@@ -3,6 +3,7 @@
 // and the PC draw it the same. Pure: no callbacks — a control carries an action (`WvAct`) that the renderer turns
 // into plugin input. Faders carry their `FaderIn` without the drag state (chip / catch), which the renderer adds.
 import type { FaderIn } from './waveFader'
+import { type OutName, outName, outShort } from './waveOutName'
 
 /** Theme tokens a Wave Link tile paints with (`light` = the near-white ink over an app icon). */
 export type WvTok =
@@ -63,7 +64,8 @@ export type WvItem =
       act?: WvAct
     }
   | { k: 'seg'; h: number; opts: { label: string; on: boolean; act: WvAct }[] }
-  | { k: 'dots'; n: number; at: number }
+  /** Page dots (each a button), or `small` — a static position marker (the output switch's "2 of 4"). */
+  | { k: 'dots'; n: number; at: number; small?: boolean }
   | { k: 'sp' }
   | { k: 'gone'; txt: string; flex?: Flex }
   | { k: 'f'; fd: FaderIn; target: string; flex?: Flex; locked?: boolean }
@@ -82,11 +84,15 @@ export interface WvStack {
   r?: number
   h?: number
   pad?: [number, number]
+  /** A 2-px inset outline (a row that's switching). */
+  ring?: WvTok
   act?: WvAct
   items: WvItem[]
 }
 export interface WvGroup {
   flex?: Flex
+  /** A fixed height, px. */
+  h?: number
   gap: number
   ai: 'center' | 'stretch' | 'flex-end'
   jc: 'center' | 'flex-start'
@@ -220,6 +226,8 @@ export interface WaveBox {
   h: number
   /** Px. */
   width: number
+  /** Px; absent = the canon grid's (74 cells, 16 gaps). */
+  height?: number
 }
 
 // ── Mixer ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -846,35 +854,85 @@ export function waveMicTile(
   })
 }
 
-// ── Output switch ───────────────────────────────────────────────────────────────────────────────────────────
-export function waveOutSwitch(
-  b: WaveBox,
-  conn: WaveConn,
+// ── Output switch — canon §06 (tiles.js `outsw`) ─────────────────────────────────────────────────────────────
+export interface OutSwitchIn {
+  outputs: WaveOutput[]
+  mixes: WaveMix[]
+  /** The main output's id; one Wave Link doesn't list reads "Main output". */
+  main: string
   /** The outputs the tile offers, in order (the tile setting); empty / absent = every output. */
-  o: { outputs: WaveOutput[]; mixes: WaveMix[]; main: string; pick?: string[] },
-): WaveVM {
-  if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
-  const picked = (o.pick ?? []).flatMap((id) => o.outputs.filter((x) => x.id === id))
-  const list = picked.length ? picked : o.outputs
-  // The main output, even when it isn't one of the picked (a tap then goes to the first picked).
-  const cur = o.outputs.find((x) => x.id === o.main) ?? list[0]
-  if (!cur) return msg('headphones', 'No outputs', '')
-  const only = list.length === 1 && list[0].id === cur.id
-  if (b.w * b.h <= 2) {
-    // A tap moves the main output to the next offered one (two offered = A ↔ B).
-    const at = list.findIndex((x) => x.id === cur.id)
-    const nxt = list[(at + 1) % list.length]
-    const nGone = !!nxt.gone
-    const ab = list.length === 2 && at >= 0 ? (at === 0 ? 'A' : 'B') : null
-    const tap: WvAct | undefined = only || nGone ? undefined : { verb: 'main', id: nxt.id }
-    const step = ab
-      ? `${ab} → ${ab === 'A' ? 'B' : 'A'}`
-      : at >= 0
-        ? `${at + 1} → ${((at + 1) % list.length) + 1}`
-        : '→ 1'
-    const ic: WvIcon = { glyph: cur.glyph, bg: 'pc', fg: 'onPc' }
+  pick?: string[]
+  page?: number
+  /** The output just tapped, until Wave Link confirms it's main ("Switching…"). */
+  pending?: string
+}
+type OutRow = WaveOutput & OutName
+
+export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveVM {
+  const area = b.w * b.h
+  if (conn === 'closed')
+    return msg('tune', area <= 2 ? 'Closed' : 'Wave Link is closed', area >= 4 ? 'Open it on the PC' : '')
+  if (conn === 'connecting') return msg('sync', 'Connecting…')
+  if (!o.outputs.length)
+    return msg(
+      'speaker_group',
+      area <= 2 ? 'No outputs' : 'No outputs in Wave Link',
+      area >= 4 ? 'Plug in a device or add one in Wave Link' : '',
+    )
+  const all: OutRow[] = o.outputs.map((x) => ({ ...x, ...outName(x.name) }))
+  const picked = (o.pick ?? []).flatMap((id) => all.filter((x) => x.id === id))
+  const list = outShort(picked.length ? picked : all)
+  const found = all.find((x) => x.id === o.main)
+  const main: OutRow = found ?? {
+    id: o.main,
+    name: 'Main output',
+    level: 0,
+    muted: false,
+    mixId: '',
+    title: 'Main output',
+    sub: 'Not in Wave Link’s list',
+    subS: '',
+    short: 'Main output',
+    glyph: 'speaker',
+  }
+  const idx = list.findIndex((x) => x.id === main.id)
+  const inList = idx >= 0
+  const n = list.length
+  // Next = the first offered after the main one that's plugged in (wrapping); main not offered → the first offered.
+  let nxt: OutRow | null = null
+  for (let k = 1; k <= n && !nxt; k++) {
+    const c = list[((inList ? idx : -1) + k + n) % n]
+    if (c.id !== main.id && !c.gone) nxt = c
+  }
+  const only = n <= 1
+  const nextGone = !nxt && !only
+  const pos = only || !inList ? null : n <= 5 ? 'dots' : 'count'
+  const posItem = (): WvItem =>
+    pos === 'dots'
+      ? { k: 'dots', n, at: idx, small: true }
+      : tx(`${idx + 1} of ${n}`, { mono: true, fs: 11, fw: 600, tone: 'onVar' })
+  const chip = (glyph: string, z: number, on: boolean): WvItem => ({
+    k: 'ic',
+    z,
+    ic: { glyph, bg: on ? 'pc' : 's2', fg: on ? 'onPc' : 'on' },
+  })
+
+  // ── Compact: the whole tile is one button — a tap moves the main output to the next offered one.
+  if (b.h === 1) {
+    const tap: WvAct | undefined = only || !nxt ? undefined : { verb: 'main', id: nxt.id }
+    const other = list.find((x) => x.id !== main.id)
+    const hint = only
+      ? 'Only output'
+      : !inList
+        ? `→ ${list[0].short}`
+        : nxt
+          ? `→ ${nxt.short}`
+          : n === 2
+            ? `${other?.short} off`
+            : 'Others off'
     if (b.w === 1)
       return vm({
+        pad: [7, 5, 7, 5],
         tap,
         groups: [
           group({
@@ -884,105 +942,159 @@ export function waveOutSwitch(
               stack({
                 flex: 1,
                 jc: 'center',
+                gap: 4,
                 items: [
-                  { k: 'ic', z: 38, ic },
-                  tx(cur.name, { fs: 11 }),
-                  tx(only ? 'Only' : nGone ? `${ab === 'A' ? 'B' : 'Next'} unplugged` : step, {
-                    mono: !only && !nGone,
-                    fs: 10.5,
-                    fw: 600,
-                    tone: nGone && !only ? 'warn' : 'onVar',
-                  }),
+                  chip(main.glyph, 28, inList || !found),
+                  tx(main.short, { fs: 11 }),
+                  only
+                    ? tx('Only', { fs: 10, fw: 600, tone: 'onVar' })
+                    : !inList
+                      ? tx('Not in list', { fs: 10, fw: 600, tone: 'onVar' })
+                      : nextGone
+                        ? tx('Next off', { fs: 10, tone: 'warn' })
+                        : pos === 'dots'
+                          ? posItem()
+                          : tx(`${idx + 1}/${n}`, { mono: true, fs: 10, fw: 600, tone: 'onVar' }),
                 ],
               }),
             ],
           }),
         ],
       })
-    const sub = only ? 'Only output' : nGone ? `${nxt.name} unplugged` : `${ab ? `${ab} · ` : ''}next ${nxt.name}`
     return vm({
-      pad: [0, 14, 0, 14],
+      pad: [0, 10, 0, 10],
       tap,
       groups: [
         group({
           flex: 1,
-          gap: 12,
+          gap: 8,
           stacks: [
-            stack({ items: [{ k: 'ic', z: 40, ic }] }),
+            stack({ items: [chip(main.glyph, 34, true)] }),
             stack({
               flex: 1,
               ai: 'stretch',
-              items: [{ k: 'tt', t1: cur.name, t2: sub, fs: 14, fs2: 11.5, tone2: nGone && !only ? 'warn' : 'onVar' }],
-            }),
-          ],
-        }),
-      ],
-    })
-  }
-  const row = (d: WaveOutput): WvStack => {
-    const on = d.id === cur.id
-    const mx = o.mixes.find((x) => x.id === d.mixId)
-    return stack({
-      dir: 'row',
-      flex: 1,
-      h: 40,
-      gap: 8,
-      pad: [6, 8],
-      r: on ? 12 : 20,
-      bg: on ? 'pc' : 's2',
-      op: d.gone ? 0.45 : 1,
-      act: d.gone || on ? undefined : { verb: 'main', id: d.id },
-      items: [
-        { k: 'ic', z: 28, ic: { glyph: d.glyph, bg: 'none', fg: on ? 'onPc' : 'on' } },
-        {
-          k: 'tt',
-          t1: d.name,
-          t2: d.gone ? 'Unplugged' : mx ? mx.name : 'No mix',
-          fs: 12.5,
-          fs2: 10.5,
-          tone2: on ? 'onPc' : d.gone ? 'warn' : 'onVar',
-        },
-        {
-          k: 'ic',
-          z: 20,
-          ic: { glyph: on ? 'check_circle' : 'radio_button_unchecked', bg: 'none', fg: on ? 'onPc' : 'onVar' },
-        },
-      ],
-    })
-  }
-  if (only)
-    return vm({
-      groups: [
-        group({ stacks: [row(list[0])] }),
-        group({
-          flex: 1,
-          stacks: [
-            stack({
-              flex: 1,
-              jc: 'center',
+              gap: 3,
               items: [
-                tx(picked.length ? 'The only output this tile offers' : 'Only one output in Wave Link', {
-                  fs: 11.5,
-                  fw: 600,
-                  tone: 'onVar',
-                }),
+                { k: 'tt', t1: main.short, t2: hint, fs: 14, fs2: 11.5, tone2: nextGone ? 'warn' : 'onVar' },
+                ...(pos && !nextGone ? [posItem()] : []),
               ],
             }),
           ],
         }),
       ],
     })
-  if (b.w >= 4) {
-    const rows: WvGroup[] = []
-    for (let i = 0; i < Math.min(list.length, 2 * Math.max(1, b.h)); i += 2)
-      rows.push(group({ ai: 'stretch', stacks: list.slice(i, i + 2).map(row) }))
-    return vm({ pad: [10, 10, 10, 10], gap: 6, center: true, groups: rows })
   }
-  // 40-px rows stacked and centred — fewer outputs than room don't spread out over the tile.
-  return vm({
-    pad: [10, 10, 10, 10],
-    gap: 6,
-    center: true,
-    groups: list.slice(0, Math.max(3, b.h + 1)).map((d) => group({ ai: 'stretch', stacks: [row(d)] })),
-  })
+
+  // ── List: rows in one or two columns, as tall as the tile allows; paged when they don't fit.
+  const W = b.width
+  const H = b.height ?? 74 * b.h + 16 * (b.h - 1)
+  const pad = 10
+  const g = 6
+  const topH = inList ? 0 : 22 // "Now on <main>" when the main one isn't offered
+  const cols = W >= 344 && n > 3 ? 2 : 1
+  const cw = (W - 2 * pad - (cols - 1) * g) / cols
+  const availFull = H - 2 * pad - (topH ? topH + g : 0)
+  const fitRows = (av: number) => Math.max(1, Math.floor((av + g) / (40 + g)))
+  let rows = fitRows(availFull)
+  let per = rows * cols
+  const paged = n > per
+  if (paged) {
+    rows = fitRows(availFull - 22 - g)
+    per = rows * cols
+  }
+  const pages = Math.ceil(n / per)
+  const pg = Math.min(Math.max(0, o.page ?? 0), pages - 1)
+  const slice = list.slice(pg * per, pg * per + per)
+  const usedRows = Math.min(rows, Math.ceil(slice.length / cols))
+  const av = availFull - (paged ? 22 + g : 0)
+  const rh = Math.round(Math.max(40, Math.min(cols === 2 ? 52 : 68, (av - (usedRows - 1) * g) / usedRows)))
+  const narrow = cw < 240
+  const big = rh >= 56 && cols === 1 && !narrow
+  const txtW = cw - (big ? 96 : narrow ? 66 : 80)
+  const useShort = cols === 2 || txtW < 215
+  const subShort = txtW < 150
+  const row = (d: OutRow): WvStack => {
+    const on = d.id === main.id
+    const pe = o.pending === d.id && !on
+    const mx = o.mixes.find((x) => x.id === d.mixId)
+    // The mix only says something when there are two or more.
+    const mixLine = mx ? (subShort ? short(mx.name) : mx.name) : 'No mix'
+    const sub = d.gone
+      ? 'Unplugged'
+      : pe
+        ? 'Switching…'
+        : d.muted
+          ? 'Muted'
+          : o.mixes.length >= 2
+            ? mixLine
+            : subShort
+              ? d.subS
+              : d.sub
+    const trail = pe ? 'progress_activity' : on ? 'check_circle' : d.muted ? 'volume_off' : ''
+    return stack({
+      dir: 'row',
+      flex: 1,
+      w: cw,
+      h: rh,
+      gap: big ? 10 : narrow ? 6 : 8,
+      pad: [0, big ? 11 : narrow ? 6 : 8],
+      r: on ? 14 : 20,
+      bg: on ? 'pc' : 's2',
+      ring: pe ? 'primary' : undefined,
+      op: d.gone ? 0.5 : 1,
+      act: d.gone || on ? undefined : { verb: 'main', id: d.id },
+      items: [
+        {
+          k: 'ic',
+          z: big ? 32 : narrow ? 24 : 26,
+          ic: { glyph: d.glyph, bg: on ? 'none' : 's1', fg: on ? 'onPc' : 'on' },
+        },
+        {
+          k: 'tt',
+          t1: useShort ? d.short : d.title,
+          t2: sub,
+          fs: big ? 14.5 : 12.5,
+          fs2: big ? 11.5 : 10.5,
+          tone2: d.gone ? 'warn' : d.muted ? 'crit' : on ? 'onPc' : 'onVar',
+        },
+        ...(trail
+          ? [
+              {
+                k: 'ic' as const,
+                z: narrow ? 18 : 22,
+                ic: {
+                  glyph: trail,
+                  bg: 'none' as const,
+                  fg: (d.muted && !on ? 'crit' : on ? 'onPc' : 'primary') as WvTok,
+                },
+              },
+            ]
+          : []),
+      ],
+    })
+  }
+  const groups: WvGroup[] = []
+  if (topH)
+    groups.push(
+      group({
+        h: topH,
+        stacks: [
+          stack({
+            dir: 'row',
+            flex: 1,
+            items: [
+              { k: 'ic', z: 18, ic: { glyph: main.glyph, bg: 'none', fg: 'onVar' } },
+              tx(`Now on ${main.short}`, { fs: 11.5, tone: 'onVar', ta: 'left', flex: 1 }),
+            ],
+          }),
+        ],
+      }),
+    )
+  for (let r = 0; r < usedRows; r++)
+    groups.push(group({ gap: g, ai: 'stretch', stacks: slice.slice(r * cols, r * cols + cols).map(row) }))
+  if (paged) {
+    groups.push(group({ flex: 1, stacks: [] }))
+    groups.push(group({ jc: 'center', stacks: [stack({ flex: 1, items: [{ k: 'dots', n: pages, at: pg }] })] }))
+  }
+  return vm({ pad: [pad, pad, pad, pad], gap: g, center: !paged, groups })
 }

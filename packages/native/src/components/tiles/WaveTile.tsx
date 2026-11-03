@@ -16,7 +16,7 @@ import {
   waveMixer,
   waveOutSwitch,
 } from '@lazarus-ui/core'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Image, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
@@ -293,6 +293,23 @@ function Item({ t, it, fg, h }: { t: Theme; it: WvItem; fg: string; h: Handlers 
         </View>
       )
     case 'dots':
+      // A static position marker (the output switch's place in its list): narrow pills, nothing to press.
+      if (it.small)
+        return (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+            {Array.from({ length: it.n }, (_, i) => (
+              <View
+                key={i}
+                style={{
+                  width: i === it.at ? 14 : 5,
+                  height: 5,
+                  borderRadius: 3,
+                  backgroundColor: i === it.at ? t.primary : t.track,
+                }}
+              />
+            ))}
+          </View>
+        )
       return (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {Array.from({ length: it.n }, (_, i) => (
@@ -369,6 +386,7 @@ function Stack({ t, sk, fg, h }: { t: Theme; sk: WvStack; fg: string; h: Handler
     opacity: sk.op ?? 1,
     backgroundColor: tok(t, sk.bg),
     borderRadius: sk.r,
+    ...(sk.ring ? { borderWidth: 2, borderColor: tok(t, sk.ring) } : null),
     paddingHorizontal: sk.pad?.[1],
     paddingVertical: sk.pad?.[0],
     minWidth: 0,
@@ -420,6 +438,7 @@ export function WaveTile({ t, box, vm, ...h }: { t: Theme; box: WidgetBox; vm: W
           key={i}
           style={{
             ...flexOf(g.flex),
+            height: g.h,
             flexDirection: 'row',
             gap: g.gap,
             alignItems: g.ai,
@@ -517,7 +536,15 @@ export function WaveWidget({
 }) {
   const [mixPick, setMix] = useState<string | null>(null)
   const [page, setPage] = useState(0)
-  const b = { w: cells(box.width), h: cells(box.height), width: box.width }
+  // The output just tapped reads "Switching…" until Wave Link reports it main (or 3 s pass).
+  const [pending, setPending] = useState<string | null>(null)
+  useEffect(() => {
+    if (!pending) return
+    if (data.main === pending) return setPending(null)
+    const tm = setTimeout(() => setPending(null), 3000)
+    return () => clearTimeout(tm)
+  }, [pending, data.main])
+  const b = { w: cells(box.width), h: cells(box.height), width: box.width, height: box.height }
   const channels = (data.channels ?? []).map((c) => ({ ...c, uri: assets?.[c.id] }))
   const mix = mixPick ?? data.mix ?? data.mixes?.[0]?.id ?? ''
   const s = {
@@ -539,6 +566,8 @@ export function WaveWidget({
               mixes: s.mixes,
               main: data.main ?? '',
               pick: data.pick,
+              page,
+              pending: pending ?? undefined,
             })
           : waveFaderTile(b, faderTileIn(data.fkind ?? 'ch', data.fid ?? '', data.mix ?? mix, s))
   const onAct = (a: WvAct) => {
@@ -549,8 +578,10 @@ export function WaveWidget({
       onOpen?.(id.startsWith('ch:') ? id.split(':')[1] : id, mix)
     } else if (a.verb === 'unmuteMix') onInput?.({ mute: `mix:${a.id}` })
     else if (a.verb === 'mute') onInput?.({ mute: a.id })
-    else if (a.verb === 'main') onInput?.({ main: a.id })
-    else if (a.verb === 'lock') onInput?.({ lock: true })
+    else if (a.verb === 'main') {
+      setPending(a.id ?? null)
+      onInput?.({ main: a.id })
+    } else if (a.verb === 'lock') onInput?.({ lock: true })
     else if (a.verb === 'fx') onInput?.({ fx: a.id })
   }
   return (

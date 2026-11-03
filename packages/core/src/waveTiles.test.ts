@@ -301,72 +301,143 @@ describe('waveMicTile', () => {
 })
 
 describe('waveOutSwitch', () => {
+  // The user's real outputs (2026-11), Wave Link's names.
+  const REAL: WaveOutput[] = [
+    { id: 'xlr', name: '2- Elgato Wave:XLR', glyph: '', level: 90, muted: false, mixId: '' },
+    { id: 'g733', name: 'Speakers (2- Logitech G733 Gaming Headset)', glyph: '', level: 100, muted: false, mixId: 'p' },
+    { id: 'stmic', name: 'Speakers (Steam Streaming Microphone)', glyph: '', level: 100, muted: false, mixId: '' },
+    { id: 'ocu', name: 'Headphones (Oculus Virtual Audio Device)', glyph: '', level: 100, muted: false, mixId: '' },
+    { id: 'stspk', name: 'Speakers (Steam Streaming Speakers)', glyph: '', level: 100, muted: false, mixId: '' },
+    {
+      id: 'omen',
+      name: '1 - OMEN 27i IPS (AMD High Definition Audio Device)',
+      glyph: '',
+      level: 100,
+      muted: false,
+      mixId: 's',
+    },
+    { id: 'spdif', name: 'SPDIF Interface (Realtek USB2.0 Audio)', glyph: '', level: 100, muted: false, mixId: '' },
+    { id: 'dock', name: 'Echo Cancelling Speakerphone (Logi Dock)', glyph: '', level: 70, muted: false, mixId: '' },
+  ]
+  const ONE_MIX = [MIXES[0]]
   const sw = (w: number, h: number, o: Partial<Parameters<typeof waveOutSwitch>[2]> = {}) =>
-    waveOutSwitch(box(w, h), 'ok', { outputs: OUTS, mixes: MIXES, main: 'hp', pick: ['hp', 'spk'], ...o })
+    waveOutSwitch(box(w, h), 'ok', { outputs: REAL, mixes: ONE_MIX, main: 'g733', pick: ['g733', 'dock'], ...o })
+  const rows = (v: WaveVM) => v.groups.flatMap((g) => g.stacks).filter((s) => s.dir === 'row' && s.h !== undefined)
 
-  it('1×1 / 2×1 show the main output and step through the offered ones (two = A ↔ B)', () => {
-    expect(sw(1, 1)).toMatchObject({ tap: { verb: 'main', id: 'spk' } })
-    expect(items(sw(1, 1))[2]).toMatchObject({ txt: 'A → B', mono: true })
-    expect(items(sw(1, 1, { main: 'spk' }))[2]).toMatchObject({ txt: 'B → A' })
-    expect(sw(1, 1, { main: 'spk' }).tap).toEqual({ verb: 'main', id: 'hp' })
-    expect(items(sw(2, 1))[1]).toMatchObject({ t1: 'Headphones', t2: 'A · next Speakers' })
-    // three offered: 1 → 2 → 3 → 1
-    const three = { pick: ['hp', 'spk', 'obs'], main: 'obs' }
-    expect(sw(1, 1, three).tap).toEqual({ verb: 'main', id: 'hp' })
-    expect(items(sw(1, 1, three))[2]).toMatchObject({ txt: '3 → 1' })
-    expect(items(sw(2, 1, three))[1]).toMatchObject({ t2: 'next Headphones' })
-    // nothing picked = every output; the main isn't offered → the tap goes to the first offered
-    expect(sw(2, 1, { pick: undefined }).tap).toEqual({ verb: 'main', id: 'spk' })
-    expect(sw(1, 1, { pick: ['spk', 'obs'] }).tap).toEqual({ verb: 'main', id: 'spk' })
-    expect(items(sw(1, 1, { pick: ['spk', 'obs'] }))[2]).toMatchObject({ txt: '→ 1' })
-    expect(items(sw(2, 1, { pick: ['spk', 'obs'] }))[1]).toMatchObject({ t2: 'next Speakers' })
-    expect(sw(2, 1, { main: 'nope' }).tap).toEqual({ verb: 'main', id: 'spk' }) // main unknown → the first
-    expect(sw(2, 1, { pick: ['gone-id'] }).tap).toEqual({ verb: 'main', id: 'spk' }) // a picked id Wave Link lost
+  it('compact 1×1 / 2×1: the main output, and a tap to the next offered (two = A ↔ B)', () => {
+    const one = sw(1, 1)
+    expect(one.tap).toEqual({ verb: 'main', id: 'dock' })
+    expect(items(one).map((i) => i.k)).toEqual(['ic', 'tx', 'dots'])
+    expect(items(one)[1]).toMatchObject({ txt: 'G733' })
+    expect(items(one)[2]).toEqual({ k: 'dots', n: 2, at: 0, small: true })
+    const two = sw(2, 1)
+    expect(items(two)[1]).toMatchObject({ k: 'tt', t1: 'G733', t2: '→ Logi Dock', tone2: 'onVar' })
+    expect(items(two)[0]).toMatchObject({ ic: { glyph: 'headset_mic', bg: 'pc' } })
+    expect(sw(2, 1, { main: 'dock' }).tap).toEqual({ verb: 'main', id: 'g733' })
   })
 
-  it('next unplugged: tap does nothing; only one output', () => {
-    expect(sw(2, 1, { pick: ['hp', 'pods'] })).toMatchObject({ tap: undefined })
-    expect(items(sw(2, 1, { pick: ['hp', 'pods'] }))[1]).toMatchObject({ t2: 'AirPods Pro unplugged', tone2: 'warn' })
-    expect(items(sw(1, 1, { pick: ['hp', 'pods'] }))[2]).toMatchObject({ txt: 'B unplugged', tone: 'warn' })
-    expect(items(sw(1, 1, { pick: ['hp', 'spk', 'pods'], main: 'spk' }))[2]).toMatchObject({ txt: 'Next unplugged' })
-    const one = { outputs: [OUTS[0]], pick: undefined }
-    expect(items(sw(2, 1, one))[1]).toMatchObject({ t2: 'Only output', tone2: 'onVar' })
-    expect(items(sw(1, 1, one))[2]).toMatchObject({ txt: 'Only', tone: 'onVar' })
-    expect(sw(1, 1, one).tap).toBeUndefined()
-    expect(sw(2, 2, one).groups[1].stacks[0].items[0]).toMatchObject({ txt: 'Only one output in Wave Link' })
-    expect(sw(2, 2, { pick: ['hp'] }).groups[1].stacks[0].items[0]).toMatchObject({
-      txt: 'The only output this tile offers',
-    })
+  it('more than five offered count "3 of 8"; the main not offered goes to the first', () => {
+    const all = sw(2, 1, { pick: undefined, main: 'stspk' }) // never set = every output
+    expect(items(all)[2]).toMatchObject({ k: 'tx', txt: '5 of 8' })
+    expect(items(sw(1, 1, { pick: [], main: 'stspk' }))[2]).toMatchObject({ txt: '5/8' })
+    const out = sw(1, 1, { main: 'omen' })
+    expect(out.tap).toEqual({ verb: 'main', id: 'g733' })
+    expect(items(out)[0]).toMatchObject({ ic: { bg: 's2' } })
+    expect(items(out)[2]).toMatchObject({ txt: 'Not in list' })
+    expect(items(sw(2, 1, { main: 'omen' }))[1]).toMatchObject({ t2: '→ G733' })
+    expect(items(sw(2, 1, { main: 'omen' }))).toHaveLength(2) // no position when not offered
   })
 
-  it('2×2 lists outputs (main filled, unplugged dimmed); 4×2 two per row; picked ones in their order', () => {
-    expect(sw(2, 2, { pick: ['obs', 'hp'] }).groups.map((g) => g.stacks[0].items[1])).toMatchObject([
-      { t1: 'Stream (OBS)' },
-      { t1: 'Headphones' },
+  it('next unplugged: no tap, says so; only one output; Wave Link names a main it does not list', () => {
+    const gone = REAL.map((x) => (x.id === 'dock' ? { ...x, gone: true } : x))
+    expect(sw(2, 1, { outputs: gone })).toMatchObject({ tap: undefined })
+    expect(items(sw(2, 1, { outputs: gone }))[1]).toMatchObject({ t2: 'Logi Dock off', tone2: 'warn' })
+    expect(items(sw(1, 1, { outputs: gone }))[2]).toMatchObject({ txt: 'Next off', tone: 'warn' })
+    const three = gone.map((x) => (x.id === 'omen' ? { ...x, gone: true } : x))
+    expect(items(sw(2, 1, { outputs: three, pick: ['g733', 'dock', 'omen'] }))[1]).toMatchObject({ t2: 'Others off' })
+    expect(items(sw(2, 1, { pick: ['g733'] }))[1]).toMatchObject({ t2: 'Only output' })
+    expect(items(sw(1, 1, { pick: ['g733'] }))[2]).toMatchObject({ txt: 'Only' })
+    expect(sw(1, 1, { pick: ['g733'] }).tap).toBeUndefined()
+    const lost = sw(1, 1, { main: 'unknown-id' })
+    expect(items(lost)[1]).toMatchObject({ txt: 'Main output' })
+    expect(items(lost)[0]).toMatchObject({ ic: { bg: 'pc', glyph: 'speaker' } }) // not in Wave Link's list → still shown as current
+  })
+
+  it('list 2×2 with two offered: tall rows (68), full names, the main on --pc with a check', () => {
+    const l = sw(2, 2)
+    expect(l.center).toBe(true)
+    const r = rows(l)
+    expect(r.map((x) => x.h)).toEqual([68, 68])
+    expect(r[0]).toMatchObject({ bg: 'pc', act: undefined, r: 14 })
+    expect(r[0].items[1]).toMatchObject({ t1: 'G733', t2: 'Speakers', tone2: 'onPc' }) // a 164-px row is narrow → short
+    expect(r[0].items[2]).toMatchObject({ ic: { glyph: 'check_circle' } })
+    expect(r[1]).toMatchObject({ bg: 's2', act: { verb: 'main', id: 'dock' } })
+  })
+
+  it('wide lists: one column for few, two for more; big rows read the full name and subtitle', () => {
+    const wide = sw(4, 2, { pick: ['g733', 'dock'] })
+    const r = rows(wide)
+    expect(r).toHaveLength(2)
+    expect(r[0]).toMatchObject({ w: 324, h: 68 })
+    expect(r[0].items[1]).toMatchObject({ t1: 'Logitech G733 Gaming Headset', t2: 'Speakers', fs: 14.5 })
+    const five = sw(4, 4, { pick: ['g733', 'dock', 'omen', 'spdif', 'xlr'] })
+    expect(five.groups.map((g) => g.stacks.length)).toEqual([2, 2, 1])
+    expect(rows(five)[0].items[1]).toMatchObject({ t1: 'G733' })
+  })
+
+  it('eight on a 2×2 page, with dots; a later page; the subtitle shortens on narrow rows', () => {
+    const all = sw(2, 2, { pick: [] })
+    expect(all.center).toBe(false)
+    expect(rows(all)).toHaveLength(2)
+    expect(items(all).at(-1)).toEqual({ k: 'dots', n: 4, at: 0 })
+    const p2 = sw(2, 2, { pick: [], page: 3 })
+    expect(rows(p2).map((x) => x.items[1])).toMatchObject([
+      { t1: 'SPDIF', t2: 'Realtek USB' },
+      { t1: 'Logi Dock', t2: 'Speakerphone' },
     ])
-    const l = sw(2, 2, { pick: undefined })
-    expect(l.groups).toHaveLength(3)
-    expect(l.groups[0].stacks[0]).toMatchObject({ bg: 'pc', act: undefined })
-    expect(l.groups[1].stacks[0]).toMatchObject({ bg: 's2', act: { verb: 'main', id: 'spk' } })
-    const wide = sw(4, 2, { pick: [] })
-    expect(wide.groups.map((g) => g.stacks.length)).toEqual([2, 2])
-    expect(wide.groups[1].stacks[1]).toMatchObject({ op: 0.45, act: undefined })
-    expect(wide.groups[1].stacks[1].items[1]).toMatchObject({ t2: 'Unplugged', tone2: 'warn' })
-    expect(wide.groups[1].stacks[0].items[1]).toMatchObject({ t2: 'Stream Mix' })
-    expect(
-      sw(4, 2, { pick: [], outputs: [OUTS[0], { ...OUTS[1], mixId: 'zz' }] }).groups[0].stacks[1].items[1],
-    ).toMatchObject({
-      t2: 'No mix',
+    expect(sw(2, 2, { pick: [], page: 99 }).groups.at(-1)?.stacks[0].items[0]).toMatchObject({ at: 3 })
+    expect(rows(sw(4, 4, { pick: [] }))[0]).toMatchObject({ h: 52 })
+  })
+
+  it('the main not offered: "Now on …" above the list, nothing marked', () => {
+    const l = sw(2, 2, { main: 'omen' })
+    expect(l.groups[0]).toMatchObject({ h: 22 })
+    expect(items(l)[1]).toMatchObject({ txt: 'Now on OMEN 27i' })
+    expect(rows(l).every((x) => x.bg === 's2')).toBe(true)
+  })
+
+  it('unplugged / muted / switching rows, and the mix only with two or more', () => {
+    const st = REAL.map((x) => (x.id === 'dock' ? { ...x, gone: true } : x.id === 'omen' ? { ...x, muted: true } : x))
+    const r = rows(sw(4, 2, { outputs: st, pick: ['g733', 'dock', 'omen'], pending: 'xlr' }))
+    expect(r[1]).toMatchObject({ op: 0.5, act: undefined })
+    expect(r[1].items[1]).toMatchObject({ t2: 'Unplugged', tone2: 'warn' })
+    expect(r[2].items[1]).toMatchObject({ t2: 'Muted', tone2: 'crit' })
+    expect(r[2].items[2]).toMatchObject({ ic: { glyph: 'volume_off', fg: 'crit' } })
+    const pe = rows(sw(4, 2, { pick: ['g733', 'xlr'], pending: 'xlr' }))[1]
+    expect(pe).toMatchObject({ ring: 'primary' })
+    expect(pe.items[1]).toMatchObject({ t2: 'Switching…' })
+    expect(pe.items[2]).toMatchObject({ ic: { glyph: 'progress_activity', fg: 'primary' } })
+    expect(rows(sw(4, 2, { pick: ['g733', 'xlr'], pending: 'g733' }))[0].ring).toBeUndefined() // already main
+    const two = rows(sw(4, 2, { mixes: MIXES, pick: ['g733', 'omen', 'xlr'] }))
+    expect(two.map((x) => x.items[1])).toMatchObject([{ t2: 'Personal Mix' }, { t2: 'Stream Mix' }, { t2: 'No mix' }])
+    expect(rows(sw(2, 2, { mixes: MIXES }))[0].items[1]).toMatchObject({ t2: 'Personal' })
+    const muteMain = REAL.map((x) => (x.id === 'g733' ? { ...x, muted: true } : x))
+    expect(rows(sw(2, 2, { outputs: muteMain }))[0].items[2]).toMatchObject({
+      ic: { glyph: 'check_circle', fg: 'onPc' },
     })
   })
 
-  it('closed / connecting / nothing to list', () => {
-    expect(waveOutSwitch(box(2, 2), 'closed', { outputs: OUTS, mixes: MIXES, main: 'hp' }).msg?.title).toBe(
-      'Wave Link closed',
-    )
-    expect(waveOutSwitch(box(2, 2), 'connecting', { outputs: OUTS, mixes: MIXES, main: 'hp' }).msg?.title).toBe(
-      'Connecting…',
-    )
-    expect(waveOutSwitch(box(2, 2), 'ok', { outputs: [], mixes: MIXES, main: 'hp' }).msg?.title).toBe('No outputs')
+  it('closed / connecting / no outputs', () => {
+    const at = (w: number, h: number, conn: 'closed' | 'connecting' | 'ok', outputs = REAL) =>
+      waveOutSwitch(box(w, h), conn, { outputs, mixes: ONE_MIX, main: 'g733' }).msg
+    expect(at(2, 1, 'closed')).toEqual({ glyph: 'tune', title: 'Closed', sub: '' })
+    expect(at(2, 2, 'closed')).toEqual({ glyph: 'tune', title: 'Wave Link is closed', sub: 'Open it on the PC' })
+    expect(at(2, 2, 'connecting')?.title).toBe('Connecting…')
+    expect(at(1, 1, 'ok', [])).toEqual({ glyph: 'speaker_group', title: 'No outputs', sub: '' })
+    expect(at(2, 2, 'ok', [])).toEqual({
+      glyph: 'speaker_group',
+      title: 'No outputs in Wave Link',
+      sub: 'Plug in a device or add one in Wave Link',
+    })
   })
 })

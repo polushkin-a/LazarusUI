@@ -216,6 +216,11 @@ const MDI = {
   filter_alt: 'mdiFilter',
   select_all: 'mdiSelectAll',
   touch_app: 'mdiGestureTap',
+  settings_input_component: 'mdiAudioInputRca',
+  speaker_phone: 'mdiDeskphone',
+  headset_mic: 'mdiHeadset',
+  progress_activity: 'mdiLoading',
+  speaker_group: 'mdiSpeakerMultiple',
 }
 
 // our name -> simple-icons export (brand logos)
