@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useWindowDimensions } from 'react-native'
 import {
   cancelAnimation,
@@ -136,29 +136,39 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
 
   // View mode: the strip follows the finger along the paging axis (UI thread), rubber-banding past the ends, and
   // settles on the nearest page on release — a flick or 30 % of a screen turns it.
+  // Built once per mode / shape, not per render — its worklets would otherwise pile up in the UI runtime holding
+  // this render's closures (see useTileGestures). The JS side is reached through stable trampolines.
   const last = totalPages - 1
-  const swipeBase = Gesture.Pan()
-    .enabled(!editing)
-    .onStart(() => {
-      cancelAnimation(offset)
-      swipeStart.value = offset.value
-      runOnJS(bumpPeek)()
-    })
-    .onUpdate((e) => {
-      const at = swipeStart.value + (landscape ? e.translationY : e.translationX)
-      const min = -last * stride
-      offset.value = at > 0 ? at * RUBBER : at < min ? min + (at - min) * RUBBER : at
-    })
-    .onEnd((e) => {
-      const d = landscape ? e.translationY : e.translationX
-      const v = landscape ? e.velocityY : e.velocityX
-      const from = Math.round(-swipeStart.value / stride)
-      const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
-      const to = Math.max(0, Math.min(last, from + dir))
-      offset.value = withTiming(-to * stride, SETTLE)
-      if (to !== from) runOnJS(settleOn)(to)
-    })
-  const swipe = landscape ? swipeBase.activeOffsetY([-12, 12]) : swipeBase.activeOffsetX([-12, 12])
+  const jsRef = useRef({ bumpPeek, settleOn })
+  jsRef.current = { bumpPeek, settleOn }
+  const js = useMemo(
+    () => ({ peek: () => jsRef.current.bumpPeek(), settle: (to: number) => jsRef.current.settleOn(to) }),
+    [],
+  )
+  const swipe = useMemo(() => {
+    const base = Gesture.Pan()
+      .enabled(!editing)
+      .onStart(() => {
+        cancelAnimation(offset)
+        swipeStart.value = offset.value
+        runOnJS(js.peek)()
+      })
+      .onUpdate((e) => {
+        const at = swipeStart.value + (landscape ? e.translationY : e.translationX)
+        const min = -last * stride
+        offset.value = at > 0 ? at * RUBBER : at < min ? min + (at - min) * RUBBER : at
+      })
+      .onEnd((e) => {
+        const d = landscape ? e.translationY : e.translationX
+        const v = landscape ? e.velocityY : e.velocityX
+        const from = Math.round(-swipeStart.value / stride)
+        const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
+        const to = Math.max(0, Math.min(last, from + dir))
+        offset.value = withTiming(-to * stride, SETTLE)
+        if (to !== from) runOnJS(js.settle)(to)
+      })
+    return landscape ? base.activeOffsetY([-12, 12]) : base.activeOffsetX([-12, 12])
+  }, [editing, landscape, last, stride, offset, swipeStart, js])
 
   return {
     page,

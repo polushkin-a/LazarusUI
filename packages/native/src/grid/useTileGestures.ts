@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
 import type { GridFeedback } from './types'
@@ -74,103 +74,141 @@ export function useTileGestures({
     py.value = box.top
   }, [box.left, box.top, geometry])
 
-  const beginDrag = () => setDragging(true)
-
-  const onTap = () => {
-    if (editing) {
-      onSelect()
-    } else if (onActivate) {
-      onFeedback?.('tap')
-      onActivate(false)
-    }
-  }
-
-  // View mode: a long-press fires the tile's hold behaviour (it does NOT enter edit mode — that's a
-  // long-press on empty grid space, or the app's own edit button).
-  const onHold = () => {
-    if (!onActivate) return
-    onFeedback?.('hold')
-    onActivate(true)
-  }
-
-  // Drag only happens in edit mode now; in view mode the tile never moves.
-  const move = Gesture.Pan()
-    .enabled(editing)
-    .activateAfterLongPress(500)
-    .onBegin(() => {
-      sx.value = px.value
-      sy.value = py.value
-    })
-    .onStart(() => {
-      edgeDir.value = 0
-      cell.value = ''
-      dragSV.value = withTiming(1, { duration: 150 })
-      runOnJS(beginDrag)()
-    })
-    .onUpdate((e) => {
-      px.value = sx.value + e.translationX
-      py.value = sy.value + e.translationY
-      const c = `${Math.round(px.value / step)}:${Math.round(py.value / step)}`
-      if (onHoverCell && c !== cell.value) {
-        cell.value = c
-        runOnJS(onHoverCell)(px.value, py.value)
-      }
-      const dir = landscape
-        ? e.absoluteY < EDGE_ZONE
-          ? -1
-          : e.absoluteY > screenH - EDGE_ZONE
-            ? 1
-            : 0
-        : e.absoluteX < EDGE_ZONE
-          ? -1
-          : e.absoluteX > screenW - EDGE_ZONE
-            ? 1
-            : 0
-      if (dir !== edgeDir.value) {
-        edgeDir.value = dir
-        runOnJS(onEdge)(dir as -1 | 0 | 1)
-      }
-    })
-    .onEnd(() => {
-      // px/py are the tile's live grid-origin position (survives a page flip); the ghost reads the same
-      // values, so the drop lands exactly where it previewed.
-      runOnJS(commitMove)(px.value, py.value)
-    })
-    .onFinalize(() => {
-      dragSV.value = withTiming(0, { duration: 150 })
-      runOnJS(setDragging)(false)
-      runOnJS(onEdge)(0)
-    })
+  // The gestures are built once (and again only when a primitive below changes), never per render. Their worklets
+  // are copied to the UI runtime, and every copy kept the JS callbacks it closed over alive — this render's props,
+  // the app's whole plugin state through `onActivate` — until the UI runtime's rare GC: a deck redrawing on every
+  // telemetry tick grew the JS heap by ~360 KB per render (docs/mobile/CLIENT.md §8). So the worklets call these
+  // stable trampolines, which read the latest callbacks from a ref.
+  const cb = useRef({ editing, onSelect, onActivate, onFeedback, setDragging, onEdge, commitMove, onHoverCell })
+  cb.current = { editing, onSelect, onActivate, onFeedback, setDragging, onEdge, commitMove, onHoverCell }
+  const js = useMemo(
+    () => ({
+      beginDrag: () => cb.current.setDragging(true),
+      endDrag: () => {
+        cb.current.setDragging(false)
+        cb.current.onEdge(0)
+      },
+      hover: (x: number, y: number) => cb.current.onHoverCell?.(x, y),
+      edge: (dir: -1 | 0 | 1) => cb.current.onEdge(dir),
+      commit: (x: number, y: number) => cb.current.commitMove(x, y),
+      tap: () => {
+        const c = cb.current
+        if (c.editing) c.onSelect()
+        else if (c.onActivate) {
+          c.onFeedback?.('tap')
+          c.onActivate(false)
+        }
+      },
+      // View mode: a long-press fires the tile's hold behaviour (it does NOT enter edit mode — that's a long-press
+      // on empty grid space, or the app's own edit button).
+      hold: () => {
+        const c = cb.current
+        if (!c.onActivate) return
+        c.onFeedback?.('hold')
+        c.onActivate(true)
+      },
+    }),
+    [],
+  )
 
   // Canon "Pressed": scale .95 under a 6% --on veil, springing back on release.
   const tapScale = useSharedValue(1)
   const tapOpacity = useSharedValue(0)
-  const isClickable = editing || !!onActivate
+  const canActivate = !!onActivate
+  const isClickable = editing || canActivate
+  const hovers = !!onHoverCell
 
-  const tap = Gesture.Tap()
-    .enabled(isClickable)
-    .onBegin(() => {
-      tapScale.value = withTiming(0.95, { duration: 100 })
-      tapOpacity.value = withTiming(0.06, { duration: 100 })
-    })
-    .onFinalize(() => {
-      tapScale.value = withTiming(1, { duration: 150 })
-      tapOpacity.value = withTiming(0, { duration: 150 })
-    })
-    .onEnd(() => {
-      runOnJS(onTap)()
-    })
+  const tileGesture = useMemo(() => {
+    // Drag only happens in edit mode; in view mode the tile never moves.
+    const move = Gesture.Pan()
+      .enabled(editing)
+      .activateAfterLongPress(500)
+      .onBegin(() => {
+        sx.value = px.value
+        sy.value = py.value
+      })
+      .onStart(() => {
+        edgeDir.value = 0
+        cell.value = ''
+        dragSV.value = withTiming(1, { duration: 150 })
+        runOnJS(js.beginDrag)()
+      })
+      .onUpdate((e) => {
+        px.value = sx.value + e.translationX
+        py.value = sy.value + e.translationY
+        const c = `${Math.round(px.value / step)}:${Math.round(py.value / step)}`
+        if (hovers && c !== cell.value) {
+          cell.value = c
+          runOnJS(js.hover)(px.value, py.value)
+        }
+        const dir = landscape
+          ? e.absoluteY < EDGE_ZONE
+            ? -1
+            : e.absoluteY > screenH - EDGE_ZONE
+              ? 1
+              : 0
+          : e.absoluteX < EDGE_ZONE
+            ? -1
+            : e.absoluteX > screenW - EDGE_ZONE
+              ? 1
+              : 0
+        if (dir !== edgeDir.value) {
+          edgeDir.value = dir
+          runOnJS(js.edge)(dir as -1 | 0 | 1)
+        }
+      })
+      .onEnd(() => {
+        // px/py are the tile's live grid-origin position (survives a page flip); the ghost reads the same
+        // values, so the drop lands exactly where it previewed.
+        runOnJS(js.commit)(px.value, py.value)
+      })
+      .onFinalize(() => {
+        dragSV.value = withTiming(0, { duration: 150 })
+        runOnJS(js.endDrag)()
+      })
 
-  // View-mode long-press on an action tile → run its hold behaviour (close/force-close).
-  const hold = Gesture.LongPress()
-    .enabled(!editing && !!onActivate)
-    .minDuration(450)
-    .runOnJS(true) // pure-JS callback (fires the tile's hold action) — no worklet needed
-    .onStart(() => {
-      onHold()
-    })
+    const tap = Gesture.Tap()
+      .enabled(isClickable)
+      .onBegin(() => {
+        tapScale.value = withTiming(0.95, { duration: 100 })
+        tapOpacity.value = withTiming(0.06, { duration: 100 })
+      })
+      .onFinalize(() => {
+        tapScale.value = withTiming(1, { duration: 150 })
+        tapOpacity.value = withTiming(0, { duration: 150 })
+      })
+      .onEnd(() => {
+        runOnJS(js.tap)()
+      })
 
-  const tileGesture = Gesture.Exclusive(move, hold, tap)
+    // View-mode long-press on an action tile → run its hold behaviour (close/force-close).
+    const hold = Gesture.LongPress()
+      .enabled(!editing && canActivate)
+      .minDuration(450)
+      .runOnJS(true) // pure-JS callback (fires the tile's hold action) — no worklet needed
+      .onStart(js.hold)
+
+    return Gesture.Exclusive(move, hold, tap)
+  }, [
+    editing,
+    isClickable,
+    canActivate,
+    hovers,
+    step,
+    landscape,
+    screenW,
+    screenH,
+    js,
+    px,
+    py,
+    sx,
+    sy,
+    edgeDir,
+    dragSV,
+    cell,
+    tapScale,
+    tapOpacity,
+  ])
 
   return { px, py, dragSV, tapScale, tapOpacity, tileGesture, settle }
 }
