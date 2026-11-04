@@ -87,7 +87,11 @@ function Pic({ t, ic, z, r }: { t: Theme; ic: WvIcon; z: number; r: number }) {
   )
 }
 
-function Item({ t, it, fg, h }: { t: Theme; it: WvItem; fg: string; h: Handlers }) {
+function Item({ t, it, fg, h, col }: { t: Theme; it: WvItem; fg: string; h: Handlers; col: boolean }) {
+  // Canon's text rows are `flex: 1`: in a column stack the web ignores that (the stack is as tall as its content),
+  // but Yoga grows the row into all the height it's offered — the label swelled and pushed a horizontal fader to the
+  // tile's bottom edge. In a column they only take the width.
+  const grow: ViewStyle = col ? { alignSelf: 'stretch' } : { flex: 1 }
   switch (it.k) {
     case 'pill': {
       const bg = it.muted ? t.crit : t.s2
@@ -163,7 +167,7 @@ function Item({ t, it, fg, h }: { t: Theme; it: WvItem; fg: string; h: Handlers 
       return (
         <View
           style={{
-            flex: 1,
+            ...grow,
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'baseline',
@@ -193,7 +197,7 @@ function Item({ t, it, fg, h }: { t: Theme; it: WvItem; fg: string; h: Handlers 
       )
     case 'tt':
       return (
-        <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+        <View style={{ ...grow, minWidth: 0, gap: 1 }}>
           <Text
             numberOfLines={1}
             style={{
@@ -396,7 +400,7 @@ function Stack({ t, sk, fg, h }: { t: Theme; sk: WvStack; fg: string; h: Handler
   return (
     <Press act={sk.act} h={h} style={style}>
       {sk.items.map((it, i) => (
-        <Item key={i} t={t} it={it} fg={fg} h={h} />
+        <Item key={i} t={t} it={it} fg={fg} h={h} col={sk.dir !== 'row'} />
       ))}
     </Press>
   )
