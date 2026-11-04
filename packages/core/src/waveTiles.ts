@@ -1020,6 +1020,8 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
   const narrow = cw < 240
   const big = rh >= 56 && cols === 1 && !narrow
   const txtW = cw - (big ? 96 : narrow ? 66 : 80)
+  // Small phone cells (a 2×2 ~95 px wide) leave no room for a name: the row is just the device's icon.
+  const bare = txtW < 44
   const useShort = cols === 2 || txtW < 215
   const subShort = txtW < 150
   const row = (d: OutRow): WvStack => {
@@ -1040,6 +1042,29 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
               ? d.subS
               : d.sub
     const trail = pe ? 'progress_activity' : on ? 'check_circle' : d.muted ? 'volume_off' : ''
+    const icon: WvItem = {
+      k: 'ic',
+      z: big ? 32 : narrow ? 24 : 26,
+      ic: {
+        glyph: bare && (pe || d.muted) ? trail : d.glyph,
+        bg: on ? 'none' : 's1',
+        fg: on ? 'onPc' : bare && d.muted ? 'crit' : 'on',
+      },
+    }
+    if (bare)
+      return stack({
+        dir: 'row',
+        flex: 1,
+        w: cw,
+        h: rh,
+        jc: 'center',
+        r: on ? 14 : 20,
+        bg: on ? 'pc' : 's2',
+        ring: pe ? 'primary' : undefined,
+        op: d.gone ? 0.5 : 1,
+        act: d.gone || on ? undefined : { verb: 'main', id: d.id },
+        items: [icon],
+      })
     return stack({
       dir: 'row',
       flex: 1,
@@ -1053,11 +1078,7 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
       op: d.gone ? 0.5 : 1,
       act: d.gone || on ? undefined : { verb: 'main', id: d.id },
       items: [
-        {
-          k: 'ic',
-          z: big ? 32 : narrow ? 24 : 26,
-          ic: { glyph: d.glyph, bg: on ? 'none' : 's1', fg: on ? 'onPc' : 'on' },
-        },
+        icon,
         {
           k: 'tt',
           t1: useShort ? d.short : d.title,

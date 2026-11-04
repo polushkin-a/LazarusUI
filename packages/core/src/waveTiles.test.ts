@@ -404,6 +404,29 @@ describe('waveOutSwitch', () => {
     expect(rows(sw(4, 4, { pick: [] }))[0]).toMatchObject({ h: 52 })
   })
 
+  it('a 2×2 on small phone cells (~95 px): icon-only rows; switching / muted show in the icon', () => {
+    const tiny = (o: Partial<Parameters<typeof waveOutSwitch>[2]> = {}) =>
+      rows(
+        waveOutSwitch({ w: 2, h: 2, width: 95, height: 180 }, 'ok', {
+          outputs: REAL.map((x) => (x.id === 'omen' ? { ...x, muted: true } : x)),
+          mixes: ONE_MIX,
+          main: 'g733',
+          pick: ['g733', 'dock', 'omen'],
+          ...o,
+        }),
+      )
+    const r = tiny({ pending: 'dock' })
+    expect(r.map((x) => x.items.map((i) => i.k))).toEqual([['ic'], ['ic'], ['ic']])
+    expect(r[0]).toMatchObject({ bg: 'pc', jc: 'center', items: [{ ic: { glyph: 'headset_mic', fg: 'onPc' } }] })
+    expect(r[1]).toMatchObject({ ring: 'primary', items: [{ ic: { glyph: 'progress_activity' } }] })
+    const gone = tiny({ outputs: REAL.map((x) => (x.id === 'dock' ? { ...x, gone: true } : x)) })[1]
+    expect(gone).toMatchObject({ op: 0.5, act: undefined })
+    expect(r[2]).toMatchObject({
+      act: { verb: 'main', id: 'omen' },
+      items: [{ ic: { glyph: 'volume_off', fg: 'crit' } }],
+    })
+  })
+
   it('the main not offered: "Now on …" above the list, nothing marked', () => {
     const l = sw(2, 2, { main: 'omen' })
     expect(l.groups[0]).toMatchObject({ h: 22 })
