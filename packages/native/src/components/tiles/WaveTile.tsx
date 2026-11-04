@@ -24,6 +24,7 @@ import { Tile, TileStateContext } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Msg } from './spotifyParts'
 import { WaveFader } from './WaveFader'
+import { WaveSheet } from './WaveSheet'
 
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
 const LIGHT = '#f7f6fb'
@@ -517,27 +518,30 @@ export interface WaveTileData {
 /**
  * A Wave Link plugin tile. `assets` holds the channel icons by channel id (sent once, apart from the level data).
  * Picking the mix and paging are this device's own; everything else goes to the plugin via `onInput`:
- * `{set:{target,v}}`, `{mute:target}`, `{main:id}`, `{lock:true}`, `{fx:id}`. `onOpen` opens the detail sheet.
+ * `{set:{target,v}}`, `{mute:target}`, `{main:id}`, `{lock:true}`, `{fx:id}`, `{chfx:{ch,id}}`. A channel's icon
+ * opens the detail sheet (WaveSheet). `live.m` — level meters by channel id (and `mic`), 0…100 L/R — comes apart
+ * from `data` (the plugin's `setLive`), so a meter tick doesn't resend the whole tile.
  */
 export function WaveWidget({
   t,
   box,
   data,
   assets,
+  live,
   onInput,
   onStep,
-  onOpen,
 }: {
   t: Theme
   box: WidgetBox
   data: WaveTileData
   assets?: Record<string, string>
+  live?: { m?: Record<string, [number, number]> }
   onInput?: (payload: Record<string, unknown>) => void
   onStep?: (strength: 1 | 2) => void
-  onOpen?: (channelId: string, mixId: string) => void
 }) {
   const [mixPick, setMix] = useState<string | null>(null)
   const [page, setPage] = useState(0)
+  const [sheet, setSheet] = useState<{ ch: string; mix: string } | null>(null)
   // The output just tapped reads "Switching…" until Wave Link reports it main (or 3 s pass).
   const [pending, setPending] = useState<string | null>(null)
   useEffect(() => {
@@ -547,7 +551,9 @@ export function WaveWidget({
     return () => clearTimeout(tm)
   }, [pending, data.main])
   const b = { w: cells(box.width), h: cells(box.height), width: box.width, height: box.height }
-  const channels = (data.channels ?? []).map((c) => ({ ...c, uri: assets?.[c.id] }))
+  const met = live?.m
+  const channels = (data.channels ?? []).map((c) => ({ ...c, uri: assets?.[c.id], meter: met?.[c.id] }))
+  const mic = data.mic && met?.mic ? { ...data.mic, meter: met.mic } : data.mic
   const mix = mixPick ?? data.mix ?? data.mixes?.[0]?.id ?? ''
   const s = {
     conn: data.conn,
@@ -561,7 +567,7 @@ export function WaveWidget({
     data.view === 'mixer'
       ? waveMixer(b, { ...s, mix, show: data.show ?? channels.map((c) => c.id), page })
       : data.view === 'mic'
-        ? waveMicTile(b, data.conn, data.mic ?? null, { ...s, dbStep: data.dbStep })
+        ? waveMicTile(b, data.conn, mic ?? null, { ...s, dbStep: data.dbStep })
         : data.view === 'outsw'
           ? waveOutSwitch(b, data.conn, {
               outputs: s.outputs,
@@ -576,8 +582,10 @@ export function WaveWidget({
     if (a.verb === 'mix' && a.id) setMix(a.id)
     else if (a.verb === 'page') setPage(a.n ?? 0)
     else if (a.verb === 'open') {
+      // the mixer's column gives the channel id; a fader tile its target — only a channel's opens the sheet
       const id = a.id ?? ''
-      onOpen?.(id.startsWith('ch:') ? id.split(':')[1] : id, mix)
+      if (id.startsWith('ch:')) setSheet({ ch: id.split(':')[1], mix: id.split(':')[2] || mix })
+      else if (!id.includes(':')) setSheet({ ch: id, mix })
     } else if (a.verb === 'unmuteMix') onInput?.({ mute: `mix:${a.id}` })
     else if (a.verb === 'mute') onInput?.({ mute: a.id })
     else if (a.verb === 'main') {
@@ -587,13 +595,29 @@ export function WaveWidget({
     else if (a.verb === 'fx') onInput?.({ fx: a.id })
   }
   return (
-    <WaveTile
-      t={t}
-      box={box}
-      vm={vm}
-      onAct={onAct}
-      onSet={(target, v) => onInput?.({ set: { target, v } })}
-      onStep={onStep}
-    />
+    <>
+      <WaveTile
+        t={t}
+        box={box}
+        vm={vm}
+        onAct={onAct}
+        onSet={(target, v) => onInput?.({ set: { target, v } })}
+        onStep={onStep}
+      />
+      {sheet ? (
+        <WaveSheet
+          t={t}
+          ch={channels.find((c) => c.id === sheet.ch) ?? null}
+          mixes={s.mixes}
+          mix={sheet.mix}
+          step={data.step}
+          meters={data.meters}
+          onPickMix={(m) => setSheet({ ...sheet, mix: m })}
+          onClose={() => setSheet(null)}
+          onInput={onInput}
+          onStep={onStep}
+        />
+      ) : null}
+    </>
   )
 }
