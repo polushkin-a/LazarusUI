@@ -509,6 +509,8 @@ export interface WaveTileData {
   fid?: string
   pick?: string[]
   step?: number
+  /** The mic gain's step on a dB (Wave) mic, 1…5 dB. */
+  dbStep?: number
   meters?: boolean
 }
 
@@ -559,7 +561,7 @@ export function WaveWidget({
     data.view === 'mixer'
       ? waveMixer(b, { ...s, mix, show: data.show ?? channels.map((c) => c.id), page })
       : data.view === 'mic'
-        ? waveMicTile(b, data.conn, data.mic ?? null, s)
+        ? waveMicTile(b, data.conn, data.mic ?? null, { ...s, dbStep: data.dbStep })
         : data.view === 'outsw'
           ? waveOutSwitch(b, data.conn, {
               outputs: s.outputs,

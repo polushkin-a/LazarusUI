@@ -259,6 +259,10 @@ describe('waveMicTile', () => {
     expect(kinds(mic(2, 1))).toEqual(['btn', 'tl', 'f'])
     expect(items(mic(2, 1))[2]).toMatchObject({ target: 'gain', fd: { db: 75, badge: false } })
     expect(items(mic(2, 1))[1]).toMatchObject({ t2: '+47 dB' })
+    // a dB mic steps whole dB: 1 by default, else the tile's dbStep; a % mic keeps the % step
+    expect(items(mic(2, 1))[2]).toMatchObject({ fd: { step: 100 / 75 } })
+    expect(items(mic(2, 1, {}, { dbStep: 3 }))[2]).toMatchObject({ fd: { step: 4 } })
+    expect(items(mic(2, 1, { db: undefined }, { step: 10 }))[2]).toMatchObject({ fd: { step: 10 } })
     expect(kinds(mic(1, 3))).toEqual(['btn', 'tx', 'f', 'tx', 'btn'])
     expect(kinds(mic(2, 2))).toEqual(['btn', 'tt', 'btn', 'tl', 'f', 'tl', 'f'])
     expect(items(mic(2, 2))[6]).toMatchObject({ target: 'bal', fd: { bal: -20 } })

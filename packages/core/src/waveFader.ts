@@ -175,7 +175,8 @@ export function fader(o: FaderIn): FaderVM {
 export function faderValueAt(frac: number, o: { bal?: boolean; step?: number }): number {
   const st = o.step || 5
   const f = clamp(0, 1, frac)
-  if (!o.bal) return clamp(0, 100, Math.round((f * 100) / st) * st)
+  // a step can be fractional (1 dB of a +75 dB gain = 4/3 %); rounding keeps 75 × 4/3 at exactly 100
+  if (!o.bal) return clamp(0, 100, Math.round(Math.round((f * 100) / st) * st * 1e6) / 1e6)
   const v = Math.round((f * 200 - 100) / st) * st
   return Math.abs(v) <= st ? 0 : clamp(-100, 100, v)
 }

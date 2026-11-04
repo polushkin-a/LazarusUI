@@ -152,7 +152,7 @@ export interface WaveMicState {
   wave: boolean
   muted: boolean
   gain: number
-  /** The gain at 100, dB (Wave hardware: 75) — the gain then reads "+39 dB"; absent = %. */
+  /** The gain at 100, dB (Wave hardware: 75) — the gain then reads "+39 dB" and steps `dbStep` dB; absent = %. */
   db?: number
   /** Mic/PC balance, −100 (mic) … +100 (PC). */
   bal?: number
@@ -603,7 +603,7 @@ export function waveMicTile(
   b: WaveBox,
   conn: WaveConn,
   mic: WaveMicState | null,
-  o: { step?: number; meters?: boolean } = {},
+  o: { step?: number; dbStep?: number; meters?: boolean } = {},
 ): WaveVM {
   if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
   if (!mic)
@@ -620,7 +620,16 @@ export function waveMicTile(
     target: 'gain',
     locked: !!lock,
     flex: fd.dir === 'v' ? 1 : undefined,
-    fd: { v: gain, step, muted: m, badge: false, meter: met, db: mic.db, ...fd },
+    // a dB mic steps whole dB (default 1): one step = dbStep × 100 / db %
+    fd: {
+      v: gain,
+      step: mic.db ? ((o.dbStep || 1) * 100) / mic.db : step,
+      muted: m,
+      badge: false,
+      meter: met,
+      db: mic.db,
+      ...fd,
+    },
   })
   const B = (fd: Pick<FaderIn, 'dir' | 'th' | 'ticks'>): WvItem => ({
     k: 'f',

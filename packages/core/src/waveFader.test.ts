@@ -90,7 +90,10 @@ describe('fader', () => {
     expect(chip({ bal: 0, dir: 'h', th: 48 })?.text).toBe('Centre')
     expect(chip({ bal: -40, dir: 'h', th: 48 })?.text).toBe('Mic +40')
     expect(chip({ bal: 25, dir: 'h', th: 48 })?.text).toBe('PC +25')
-    // dB from the live position, muted or not (the mic gain)
+    // dB from the live position, muted or not (the mic gain); 1 dB steps of +75 dB land on whole dB and on 100
+    expect(chip({ v: faderValueAt(0.52, { step: 100 / 75 }), dir: 'v', th: 40, db: 75 })?.text).toBe('+39 dB')
+    expect(faderValueAt(1, { step: 100 / 75 })).toBe(100)
+    expect(faderValueAt(0.99, { step: 200 / 75 })).toBe(98.666667)
     expect(chip({ v: 52, dir: 'v', th: 40, db: 75 })?.text).toBe('+39 dB')
     expect(chip({ v: 52, dir: 'h', th: 26, db: 75, muted: true })?.text).toBe('+39 dB')
   })
