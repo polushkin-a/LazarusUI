@@ -50,7 +50,7 @@ const START: WaveTileData = {
     wave: true,
     muted: false,
     gain: 62,
-    gainText: '+46 dB',
+    db: 75,
     bal: -20,
     lock: false,
     fx: [
@@ -80,8 +80,7 @@ export function WaveLinkDemo({ t }: { t: Theme }) {
       if (set) {
         const x = at(set.target)
         if (x) x.level = set.v
-        if (set.target === 'gain' && n.mic)
-          n.mic = { ...n.mic, gain: set.v, gainText: `+${Math.round(set.v * 0.75)} dB` }
+        if (set.target === 'gain' && n.mic) n.mic.gain = set.v
         if (set.target === 'bal' && n.mic) n.mic.bal = set.v
       }
       if (typeof p.mute === 'string') {

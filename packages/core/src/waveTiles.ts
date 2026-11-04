@@ -2,7 +2,7 @@
 // stacks → items, which maps 1:1 onto views, built here from Wave Link's live state and the tile's size so the phone
 // and the PC draw it the same. Pure: no callbacks — a control carries an action (`WvAct`) that the renderer turns
 // into plugin input. Faders carry their `FaderIn` without the drag state (chip / catch), which the renderer adds.
-import type { FaderIn } from './waveFader'
+import { type FaderIn, gainText } from './waveFader'
 import { type OutName, outName, outShort } from './waveOutName'
 
 /** Theme tokens a Wave Link tile paints with (`light` = the near-white ink over an app icon). */
@@ -152,8 +152,8 @@ export interface WaveMicState {
   wave: boolean
   muted: boolean
   gain: number
-  /** Gain as Wave hardware shows it ("+46 dB"); else the %. */
-  gainText?: string
+  /** The gain at 100, dB (Wave hardware: 75) — the gain then reads "+39 dB"; absent = %. */
+  db?: number
   /** Mic/PC balance, −100 (mic) … +100 (PC). */
   bal?: number
   lock?: boolean
@@ -612,7 +612,7 @@ export function waveMicTile(
   const gain = mic.gain
   const bal = mic.bal ?? 0
   const step = o.step || 5
-  const gainT = mic.gainText ?? `${gain} %`
+  const gainT = gainText(gain, mic.db)
   const met = o.meters && mic.meter ? (m ? ([0, 0] as [number, number]) : mic.meter) : null
   const muteAct: WvAct = { verb: 'mute', id: 'mic' }
   const G = (fd: Pick<FaderIn, 'dir' | 'th' | 'ticks'>): WvItem => ({
@@ -620,7 +620,7 @@ export function waveMicTile(
     target: 'gain',
     locked: !!lock,
     flex: fd.dir === 'v' ? 1 : undefined,
-    fd: { v: gain, step, muted: m, badge: false, meter: met, chipT: gainT, ...fd },
+    fd: { v: gain, step, muted: m, badge: false, meter: met, db: mic.db, ...fd },
   })
   const B = (fd: Pick<FaderIn, 'dir' | 'th' | 'ticks'>): WvItem => ({
     k: 'f',

@@ -237,7 +237,7 @@ describe('waveMicTile', () => {
     wave: true,
     muted: false,
     gain: 62,
-    gainText: '+46 dB',
+    db: 75,
     bal: -20,
     lock: false,
     fx: [
@@ -257,7 +257,8 @@ describe('waveMicTile', () => {
 
   it('2×1, 1×3, 2×2, 2×4: mute + gain, then balance, lock and effects', () => {
     expect(kinds(mic(2, 1))).toEqual(['btn', 'tl', 'f'])
-    expect(items(mic(2, 1))[2]).toMatchObject({ target: 'gain', fd: { chipT: '+46 dB', badge: false } })
+    expect(items(mic(2, 1))[2]).toMatchObject({ target: 'gain', fd: { db: 75, badge: false } })
+    expect(items(mic(2, 1))[1]).toMatchObject({ t2: '+47 dB' })
     expect(kinds(mic(1, 3))).toEqual(['btn', 'tx', 'f', 'tx', 'btn'])
     expect(kinds(mic(2, 2))).toEqual(['btn', 'tt', 'btn', 'tl', 'f', 'tl', 'f'])
     expect(items(mic(2, 2))[6]).toMatchObject({ target: 'bal', fd: { bal: -20 } })
@@ -279,7 +280,7 @@ describe('waveMicTile', () => {
   })
 
   it('a non-Wave mic keeps the layout and says what it lacks', () => {
-    const plain = { wave: false, gainText: undefined, gain: 48 }
+    const plain = { wave: false, db: undefined, gain: 48 }
     expect(items(mic(2, 2, plain))[5]).toMatchObject({ k: 'tx', txt: 'Mic/PC mix · not supported by this device' })
     expect(items(mic(2, 2, plain))[2]).toMatchObject({ op: 0.45, act: undefined, fg: 'onVar' })
     expect(items(mic(2, 4, plain))[0]).toMatchObject({ t2: 'Standard mic' })

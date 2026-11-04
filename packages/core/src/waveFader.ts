@@ -22,8 +22,8 @@ export interface FaderIn {
   catch?: number
   /** Show the value chip (while dragging). */
   chip?: boolean
-  /** Override the chip's text (the mic gain shows dB). */
-  chipT?: string
+  /** Show dB, not %: the gain at 100 (the Wave mic's +75 dB). */
+  db?: number
   /** The crit mute badge riding the handle (default on when muted). */
   badge?: boolean
   /** The badge glyph. */
@@ -77,6 +77,8 @@ export interface FaderVM {
 }
 
 const clamp = (lo: number, hi: number, v: number) => Math.max(lo, Math.min(hi, v))
+/** A 0…100 gain as dB when `db` (the gain at 100) is known: "+39 dB"; else "52 %". */
+export const gainText = (v: number, db?: number) => (db ? `+${Math.round((v * db) / 100)} dB` : `${v} %`)
 
 /** Where the handle sits (%), from a level or a balance. */
 const posOf = (o: FaderIn) => (o.bal !== undefined ? 50 + o.bal / 2 : clamp(0, 100, o.v ?? 0))
@@ -132,10 +134,10 @@ export function fader(o: FaderIn): FaderVM {
   const small = !big
   const value = bal ? (o.bal as number) : p
   const balText = (b: number) => (b === 0 ? 'Centre' : b < 0 ? `Mic +${-b}` : `PC +${b}`)
-  const text =
-    o.chipT ??
-    (bal
-      ? balText(value)
+  const text = bal
+    ? balText(value)
+    : o.db
+      ? gainText(p, o.db)
       : o.muted
         ? small
           ? o.dir === 'v'
@@ -144,7 +146,7 @@ export function fader(o: FaderIn): FaderVM {
           : `${p} % · still muted`
         : small && o.dir === 'v'
           ? String(p)
-          : `${p} %`)
+          : `${p} %`
   const bz = clamp(18, 28, Math.round(th * 0.7))
   return {
     dir: o.dir,
