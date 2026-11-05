@@ -65,9 +65,11 @@ export function ValueWidget({
   const widest = useRef(0)
   widest.current = Math.max(widest.current, display.length)
   const chars = widest.current
-  /** The largest size ≤ `max` at which value + unit (unit at `uScale`) fit `avail` px. */
-  const fit = (max: number, avail: number, uScale: number) => {
-    const em = chars * 0.58 + unit.length * 0.6 * uScale
+  /** The largest size ≤ `max` at which value + unit (unit at `uScale`) fit `avail` px. The unit inherits the mono
+   * face (0.6 em a glyph, its leading space too) and the number's box gets its tracking back (`num` paddingRight,
+   * 0.07 em): leaving those out under-measured "28.6 ms" and the 2×2 clipped it to "28.6…". */
+  const fit = (max: number, avail: number, uScale: number, space = false) => {
+    const em = chars * 0.58 + 0.07 + (unit ? (unit.length + (space ? 1 : 0)) * 0.6 * uScale : 0)
     return Math.max(14, Math.min(max, Math.floor(avail / Math.max(1, em))))
   }
   const num = (fs: number, ls = -0.06) => ({
@@ -151,7 +153,7 @@ export function ValueWidget({
   }
 
   // ── 2×2+: label, big value, sparkline, secondary row ──
-  const fs = fit(60, box.width - 32, 0.38)
+  const fs = fit(60, box.width - 32, 0.38, true)
   const trend = history && history.length > 1 ? history : null
   const max = trend ? Math.max(...trend) : null
   // The secondary row: the caller's (FPS's 1% low), else the window's max — "max —" with no reading.
