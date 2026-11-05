@@ -216,7 +216,11 @@ export function DraggableTile({
       >
         <GestureDetector gesture={tileGesture}>
           <Wiggle index={index} enabled={editing && !lifted} style={FILL}>
-            {renderContent(p.w, p.h)}
+            {/* Editing: the tile's own buttons / faders / launchers are inert — a tap selects, never plays a game
+                (the PC grid's PointerNone). The tile gesture above still gets every touch. */}
+            <View pointerEvents={editing ? 'none' : 'auto'} style={FILL}>
+              {renderContent(p.w, p.h)}
+            </View>
             <Animated.View
               pointerEvents="none"
               style={[
