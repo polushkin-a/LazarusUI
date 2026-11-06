@@ -5,6 +5,7 @@ import { FONT, type Theme } from '../../theme'
 import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Fader } from './Fader'
+import { WaveFader } from './WaveFader'
 import { MAX_VOL } from './voiceGridParts'
 
 // One fader geometry for both orientations: a 48px hit block around a 24px groove, the detent overhanging it.
@@ -20,7 +21,8 @@ export interface MicVolumeProps {
   muted?: boolean
   /** 'input' (mic) or 'output' (speakers/headphones) — one tile serves both. */
   channel?: 'input' | 'output'
-  /** Debounced 250 ms while dragging; echo the confirmed value back through `volume`. */
+  /** Debounced 250 ms while dragging (0–200); every step at once on a 0–100 fader. Echo the value back through
+   * `volume`. */
   onVolume?: (volume: number) => void
   /** Top of the scale — 200 (Discord's boost, the default) or 100 for a plain 0–100% volume. */
   max?: number
@@ -28,6 +30,8 @@ export interface MicVolumeProps {
   icon?: string
   /** The fader's notch, % (tile setting; default 5). */
   step?: number
+  /** A plain 0–100 fader (Spotify) is the Wave Link one: this fires on every step crossed (haptic + click). */
+  onStep?: (strength: 1 | 2) => void
 }
 
 /**
@@ -44,6 +48,7 @@ export function MicVolume({
   max = MAX_VOL,
   icon: iconName,
   step = 5,
+  onStep,
 }: MicVolumeProps) {
   const vol = volume
   const isOutput = channel === 'output'
@@ -102,6 +107,40 @@ export function MicVolume({
       {vol}%
     </Text>
   )
+
+  // A plain 0–100 volume (Spotify) uses the Wave Link fader: stepped with haptics, a value chip while dragging, and
+  // it holds its value after release until the echo. Every step goes straight out — the plugin throttles the API.
+  // The 0–200 scale (Discord's boost, its 100 % detent) keeps the old fader.
+  if (max === 100) {
+    const wf = (dir: 'h' | 'v') => (
+      <WaveFader
+        t={t}
+        fd={{ v: vol, dir, th: dir === 'v' ? 36 : 30, step, ticks: 'major' }}
+        onChange={onVolume}
+        onStep={onStep}
+        style={dir === 'v' ? { flex: 1 } : undefined}
+      />
+    )
+    return (
+      <Tile t={t} style={box}>
+        {horizontal ? (
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 }}>
+            <View style={{ alignItems: 'center', gap: 4 }}>
+              {icon}
+              {pct}
+            </View>
+            <View style={{ flex: 1, minWidth: 0, justifyContent: 'center' }}>{wf('h')}</View>
+          </View>
+        ) : (
+          <View style={{ flex: 1, alignItems: 'center', gap: 10, paddingVertical: 14 }}>
+            {icon}
+            {wf('v')}
+            {pct}
+          </View>
+        )}
+      </Tile>
+    )
+  }
 
   return (
     <Tile t={t} style={box}>
