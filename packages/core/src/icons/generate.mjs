@@ -221,6 +221,24 @@ const MDI = {
   headset_mic: 'mdiHeadset',
   progress_activity: 'mdiLoading',
   speaker_group: 'mdiSpeakerMultiple',
+  // Weather (Material Symbols names, so they match the design canon)
+  sunny: 'mdiWeatherSunny',
+  clear_night: 'mdiWeatherNight',
+  partly_cloudy_day: 'mdiWeatherPartlyCloudy',
+  partly_cloudy_night: 'mdiWeatherNightPartlyCloudy',
+  cloud: 'mdiWeatherCloudy',
+  foggy: 'mdiWeatherFog',
+  rainy: 'mdiWeatherRainy',
+  rainy_heavy: 'mdiWeatherPouring',
+  weather_snowy: 'mdiWeatherSnowy',
+  weather_mix: 'mdiWeatherSnowyRainy',
+  thunderstorm: 'mdiWeatherLightning',
+  weather_hail: 'mdiWeatherHail',
+  air: 'mdiWeatherWindy',
+  humidity_percent: 'mdiWaterPercent',
+  umbrella: 'mdiUmbrellaOutline',
+  wb_twilight: 'mdiWeatherSunsetUp',
+  location_on: 'mdiMapMarkerOutline',
 }
 
 // our name -> simple-icons export (brand logos)
