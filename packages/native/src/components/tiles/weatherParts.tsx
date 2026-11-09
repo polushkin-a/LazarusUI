@@ -196,7 +196,9 @@ export function HoursBlock({ h, col }: { h: NonNullable<WxVM['hrs']>; col: Col }
         <Svg
           viewBox="0 0 100 40"
           preserveAspectRatio="none"
-          style={{ position: 'absolute', left: 0, right: 0, bottom: h.curve.b, height: h.curve.h }}
+          width="100%"
+          height={h.curve.h}
+          style={{ position: 'absolute', left: 0, bottom: h.curve.b }}
         >
           <Path d={h.curve.area} fill={col('pc')} opacity={0.55} />
           <Path
