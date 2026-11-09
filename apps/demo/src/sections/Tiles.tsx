@@ -24,8 +24,19 @@ import {
 import { ART, BOOSTED, FEED, LYRICS, NINE, NP, POG, USERS, wave } from '../data'
 import { Block, box, Pane, Section, Spec } from '../kit'
 import { WaveLinkDemo } from './WaveLink'
+import { WeatherDemo } from './Weather'
 
-const TABS = ['Metrics', 'Actions', 'Buttons', 'Voice', 'Media', 'Wave Link', 'Clock & feed', 'Disabled'] as const
+const TABS = [
+  'Metrics',
+  'Actions',
+  'Buttons',
+  'Voice',
+  'Media',
+  'Wave Link',
+  'Weather',
+  'Clock & feed',
+  'Disabled',
+] as const
 type Tab = (typeof TABS)[number]
 
 function Metrics({ t }: { t: Theme }) {
@@ -379,6 +390,7 @@ export function TilesSection({ t }: { t: Theme }) {
         {tab === 'Buttons' ? <Buttons t={t} /> : null}
         {tab === 'Voice' ? <Voice t={t} /> : null}
         {tab === 'Wave Link' ? <WaveLinkDemo t={t} /> : null}
+        {tab === 'Weather' ? <WeatherDemo t={t} /> : null}
         {tab === 'Media' ? <Media t={t} /> : null}
         {tab === 'Clock & feed' ? <ClockFeed t={t} /> : null}
         {tab === 'Disabled' ? <Disabled t={t} /> : null}

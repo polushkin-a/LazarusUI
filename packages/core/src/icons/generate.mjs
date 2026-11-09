@@ -235,10 +235,11 @@ const MDI = {
   thunderstorm: 'mdiWeatherLightning',
   weather_hail: 'mdiWeatherHail',
   air: 'mdiWeatherWindy',
-  humidity_percent: 'mdiWaterPercent',
+  humidity_percentage: 'mdiWaterPercent',
   umbrella: 'mdiUmbrellaOutline',
   wb_twilight: 'mdiWeatherSunsetUp',
   location_on: 'mdiMapMarkerOutline',
+  calendar_month: 'mdiCalendarMonth',
 }
 
 // our name -> simple-icons export (brand logos)
