@@ -4,6 +4,7 @@ import SvgDefault, {
   Rect as RectWeb,
   Defs as DefsWeb,
   LinearGradient as LinearGradientWeb,
+  RadialGradient as RadialGradientWeb,
   Stop as StopWeb,
   Path as PathWeb,
   Line as LineWeb,
@@ -14,6 +15,7 @@ export const Circle = CircleWeb;
 export const Rect = RectWeb;
 export const Defs = DefsWeb;
 export const LinearGradient = LinearGradientWeb;
+export const RadialGradient = RadialGradientWeb; // the weather scene's sun glow
 export const Stop = StopWeb;
 export const Path = PathWeb;
 export const Line = LineWeb;
