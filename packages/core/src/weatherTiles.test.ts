@@ -75,6 +75,11 @@ describe('wxWeather', () => {
     expect(t.det?.cells[3]).toMatchObject({ c: 'primary' })
     expect(t.foot).toMatchObject({ text: 'Updated 11:00', glyph: 'schedule' })
   })
+  it('wind in the tile’s own unit; a named place without a country', () => {
+    expect(wxWeather(box(4, 2), D, { wind: 'ms' }).det?.cells[2].v).toBe('7 m/s')
+    expect(wxWeather(box(4, 2), D, { units: 'f', wind: 'kn' }).det?.cells[2].v).toBe('7 kn')
+    expect(wxWeather(box(2, 1), { ...D, place: 'Home', cc: '' }).now?.l3?.text).toBe('Home')
+  })
   it('a storm tints the tile; snow, night, fog chips', () => {
     expect(wxWeather(box(2, 1), at('hail')).bg).toBe('critC')
     expect(wxWeather(box(2, 1), at('snow')).now?.chip).toMatchObject({ bg: 's3', c: 'on' })

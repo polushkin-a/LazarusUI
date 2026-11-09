@@ -28,6 +28,8 @@ export interface WxOpts {
   query?: string
   /** Hourly / Daily "How many": a ceiling on what the size shows. */
   cnt?: number
+  /** The wind unit (the value is already in it); unset: km/h for °C, mph for °F. */
+  wind?: 'kmh' | 'ms' | 'mph' | 'kn'
 }
 export interface WxBox {
   w: number
@@ -180,7 +182,10 @@ const cond = (k: WxCond, n: boolean) => {
 }
 /** −23° with a real minus. */
 export const wxTemp = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(Math.round(v))}°`
-const wind = (v: number, u: 'c' | 'f') => `${Math.round(v)} ${u === 'f' ? 'mph' : 'km/h'}`
+const WIND_LABEL = { kmh: 'km/h', ms: 'm/s', mph: 'mph', kn: 'kn' } as const
+/** Wind in the tile's unit — its own wind setting, else the one its °C / °F system implies. */
+const wind = (v: number, u: 'c' | 'f', w?: WxOpts['wind']) =>
+  `${Math.round(v)} ${WIND_LABEL[w ?? (u === 'f' ? 'mph' : 'kmh')]}`
 const cell = (k: string, v: string, g?: string, c = 'on'): WxCell => ({ k, v, g, c })
 const px = (n: number) => 74 * n + 16 * (n - 1)
 
@@ -280,7 +285,8 @@ function nowOf(d: WxData) {
     tn: tone(d.now.k, n),
     temp: wxTemp(d.now.t),
     hl: `${wxTemp(d.today.hi)} / ${wxTemp(d.today.lo)}`,
-    city: `${d.place} · ${d.cc}`,
+    // a place the user named ("Home") comes without a country
+    city: d.cc ? `${d.place} · ${d.cc}` : d.place,
   }
 }
 type NowIn = Partial<NonNullable<WxVM['now']>> & { tfs: number }
@@ -310,11 +316,11 @@ export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
   const rainOrWind =
     d.today.rain >= 20
       ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
-      : cell('Wind', wind(d.now.wind, u), 'air')
+      : cell('Wind', wind(d.now.wind, u, o.wind), 'air')
   const six = [
     cell('Feels', wxTemp(d.now.feels)),
     cell('Humidity', `${d.now.hum}%`, 'humidity_percentage'),
-    cell('Wind', wind(d.now.wind, u), 'air'),
+    cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
     cell('Rain', `${d.today.rain}%`, 'umbrella', d.today.rain >= 20 ? 'primary' : 'on'),
     cell('Sunrise', d.today.rise, 'wb_twilight'),
     cell('Sunset', d.today.set, 'wb_twilight'),
@@ -596,7 +602,7 @@ export function wxForecast(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM 
     cell('Feels', wxTemp(d.now.feels)),
     d.today.rain >= 20
       ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
-      : cell('Wind', wind(d.now.wind, u), 'air'),
+      : cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
   ]
   const now = nowBlock(N, 44, 15, 28, {
     tfs: wide ? 40 : 36,

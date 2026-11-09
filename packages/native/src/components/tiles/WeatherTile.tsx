@@ -283,6 +283,8 @@ export interface WeatherTileData {
   state: WxState
   wx: WxData | null
   units?: 'c' | 'f'
+  /** Wind unit (values already in it). */
+  wind?: 'kmh' | 'ms' | 'mph' | 'kn'
   scene?: boolean
   cnt?: number
   query?: string
@@ -293,7 +295,14 @@ const BUILD = { now: wxWeather, hours: wxHourly, days: wxDaily, cast: wxForecast
 /** A Weather plugin tile: the payload → the view-model for this footprint → the tile. */
 export function WeatherWidget({ t, box, data }: { t: Theme; box: WidgetBox; data: WeatherTileData }) {
   const b = { w: cells(box.width), h: cells(box.height), width: box.width, height: box.height }
-  const o: WxOpts = { state: data.state, units: data.units, scene: data.scene, cnt: data.cnt, query: data.query }
+  const o: WxOpts = {
+    state: data.state,
+    units: data.units,
+    wind: data.wind,
+    scene: data.scene,
+    cnt: data.cnt,
+    query: data.query,
+  }
   const vm = (BUILD[data.view] ?? wxWeather)(b, data.wx, o)
   return <WeatherTile t={t} box={box} vm={vm} />
 }
