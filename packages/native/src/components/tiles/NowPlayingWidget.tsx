@@ -24,6 +24,8 @@ export interface NowPlayingProps {
   liked?: boolean
   /** Progress style: the animated wave (default) or a plain 3.2px line. */
   progress?: 'wave' | 'line'
+  /** Extra controls the user turned off (the tile setting): their place stays, empty. */
+  hide?: ('shuffle' | 'repeat' | 'like')[]
   onPlay?: () => void
   onPrev?: () => void
   onNext?: () => void
@@ -47,6 +49,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
   const status = playing ? 'Playing on PC' : 'Paused'
   const line = p.progress === 'line'
   const seek = p.onSeek && len > 0 ? (f: number) => p.onSeek?.(Math.round(f * len)) : undefined
+  const hidden = (k: 'shuffle' | 'repeat' | 'like') => !!p.hide?.includes(k)
 
   // ── Cover 1×1 ──
   if (cw <= 1 && ch <= 1) return <NowPlayingCover t={t} box={box} art={p.art} pos={pos} len={len} playing={playing} />
@@ -146,15 +149,17 @@ export function NowPlayingWidget(p: NowPlayingProps) {
                 <Text numberOfLines={1} style={{ flex: 1, fontSize: 12, color: t.onVar }}>
                   {p.album ?? ''}
                 </Text>
-                <CtrlBtn
-                  icon="favorite"
-                  size={21}
-                  diameter={40}
-                  radius={likeOn ? 14 : 20}
-                  bg={likeOn ? t.critC : 'transparent'}
-                  color={likeOn ? t.crit : t.onVar}
-                  onPress={p.onLike}
-                />
+                {hidden('like') ? null : (
+                  <CtrlBtn
+                    icon="favorite"
+                    size={21}
+                    diameter={40}
+                    radius={likeOn ? 14 : 20}
+                    bg={likeOn ? t.critC : 'transparent'}
+                    color={likeOn ? t.crit : t.onVar}
+                    onPress={p.onLike}
+                  />
+                )}
               </View>
             </View>
           </View>
@@ -166,15 +171,19 @@ export function NowPlayingWidget(p: NowPlayingProps) {
             </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <CtrlBtn
-              icon="shuffle"
-              size={21}
-              diameter={40}
-              radius={shufOn ? 14 : 20}
-              bg={shufOn ? t.pc : 'transparent'}
-              color={shufOn ? t.onPc : t.onVar}
-              onPress={p.onShuffle}
-            />
+            {hidden('shuffle') ? (
+              <View style={{ width: 40 }} />
+            ) : (
+              <CtrlBtn
+                icon="shuffle"
+                size={21}
+                diameter={40}
+                radius={shufOn ? 14 : 20}
+                bg={shufOn ? t.pc : 'transparent'}
+                color={shufOn ? t.onPc : t.onVar}
+                onPress={p.onShuffle}
+              />
+            )}
             <CtrlBtn
               icon="skip_previous"
               size={24}
@@ -194,15 +203,19 @@ export function NowPlayingWidget(p: NowPlayingProps) {
               onPress={p.onPlay}
             />
             <CtrlBtn icon="skip_next" size={24} diameter={44} radius={22} bg={t.s2} color={t.on} onPress={p.onNext} />
-            <CtrlBtn
-              icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}
-              size={21}
-              diameter={40}
-              radius={repOn ? 14 : 20}
-              bg={repOn ? t.pc : 'transparent'}
-              color={repOn ? t.onPc : t.onVar}
-              onPress={p.onRepeat}
-            />
+            {hidden('repeat') ? (
+              <View style={{ width: 40 }} />
+            ) : (
+              <CtrlBtn
+                icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}
+                size={21}
+                diameter={40}
+                radius={repOn ? 14 : 20}
+                bg={repOn ? t.pc : 'transparent'}
+                color={repOn ? t.onPc : t.onVar}
+                onPress={p.onRepeat}
+              />
+            )}
           </View>
         </View>
       </Tile>

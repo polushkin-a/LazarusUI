@@ -55,7 +55,7 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
               {artist}
             </Text>
           </View>
-          {wide ? (
+          {wide && !p.hide?.includes('like') ? (
             <CtrlBtn
               icon="favorite"
               size={21}
@@ -83,7 +83,7 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
         </View>
         {/* Smaller than the 4×3 row's buttons, spread evenly — air around each in the narrow column. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' }}>
-          {wide ? (
+          {wide && !p.hide?.includes('shuffle') ? (
             <CtrlBtn
               icon="shuffle"
               size={18}
@@ -105,7 +105,7 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
             onPress={p.onPlay}
           />
           <CtrlBtn icon="skip_next" size={20} diameter={36} radius={18} bg={t.s2} color={t.on} onPress={p.onNext} />
-          {wide ? (
+          {wide && !p.hide?.includes('repeat') ? (
             <CtrlBtn
               icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}
               size={18}
