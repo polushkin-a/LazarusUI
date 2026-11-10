@@ -30,6 +30,8 @@ export interface WxOpts {
   cnt?: number
   /** The wind unit (the value is already in it); unset: km/h for °C, mph for °F. */
   wind?: 'kmh' | 'ms' | 'mph' | 'kn'
+  /** The details the tile shows (`WxDetail` keys, drawn in the canon order); unset = the size's own. */
+  details?: string[]
 }
 export interface WxBox {
   w: number
@@ -307,6 +309,23 @@ const nowBlock = (N: ReturnType<typeof nowOf>, z: number, r: number, fs: number,
   ...x,
 })
 
+/** A detail a tile may show (the "Details" setting picks and orders them). */
+export type WxDetail = 'feels' | 'hum' | 'wind' | 'rain' | 'rise' | 'set'
+/** Every detail cell, in the canon order. */
+function details(d: WxData, u: 'c' | 'f', o: WxOpts): Record<WxDetail, WxCell> {
+  return {
+    feels: cell('Feels', wxTemp(d.now.feels)),
+    hum: cell('Humidity', `${d.now.hum}%`, 'humidity_percentage'),
+    wind: cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
+    rain: cell('Rain', `${d.today.rain}%`, 'umbrella', d.today.rain >= 20 ? 'primary' : 'on'),
+    rise: cell('Sunrise', d.today.rise, 'wb_twilight'),
+    set: cell('Sunset', d.today.set, 'wb_twilight'),
+  }
+}
+/** The picked details, in the canon order (unknown keys ignored). */
+const pick = (all: Record<WxDetail, WxCell>, keys: string[]) =>
+  (Object.keys(all) as WxDetail[]).filter((k) => keys.includes(k)).map((k) => all[k])
+
 /** Weather — conditions now. 1×1 · 2×1◆ · 2×2 · 4×2 · 1×2 · 2×4. */
 export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
   const d = guard(b, data, o)
@@ -317,14 +336,9 @@ export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
     d.today.rain >= 20
       ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
       : cell('Wind', wind(d.now.wind, u, o.wind), 'air')
-  const six = [
-    cell('Feels', wxTemp(d.now.feels)),
-    cell('Humidity', `${d.now.hum}%`, 'humidity_percentage'),
-    cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
-    cell('Rain', `${d.today.rain}%`, 'umbrella', d.today.rain >= 20 ? 'primary' : 'on'),
-    cell('Sunrise', d.today.rise, 'wb_twilight'),
-    cell('Sunset', d.today.set, 'wb_twilight'),
-  ]
+  const all = details(d, u, o)
+  const six = o.details ? pick(all, o.details) : Object.values(all)
+  const pair = o.details ? six.slice(0, 2) : [all.feels, rainOrWind]
   const bg = N.tn.tile ?? 's1'
   const city = { text: N.city, fs: 11.5, mono: false }
   let vm: WxVM
@@ -374,7 +388,7 @@ export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
       pad: P(12),
       gap: 10,
       now,
-      det: { flex: 1, cols: 2, rowGap: 4, colGap: 8, vfs: 14, cells: [cell('Feels', wxTemp(d.now.feels)), rainOrWind] },
+      det: { flex: 1, cols: 2, rowGap: 4, colGap: 8, vfs: 14, cells: pair },
       foot: { text: N.city, glyph: 'location_on', c: 'onVar' },
     }
     sk = { boxes: [bx(null, '100%', 40, 14), bx(null, '70%', 14, 6), bx(1, '100%', 'auto', 10)] }
@@ -598,12 +612,14 @@ export function wxForecast(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM 
   const N = nowOf(d)
   const wide = b.w >= 4
   const tall = b.h >= 4
-  const nd = [
-    cell('Feels', wxTemp(d.now.feels)),
-    d.today.rain >= 20
-      ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
-      : cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
-  ]
+  const nd = o.details
+    ? pick(details(d, u, o), o.details).slice(0, 2)
+    : [
+        cell('Feels', wxTemp(d.now.feels)),
+        d.today.rain >= 20
+          ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
+          : cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
+      ]
   const now = nowBlock(N, 44, 15, 28, {
     tfs: wide ? 40 : 36,
     tr: { text: N.hl, mono: true, fs: 12, c: 'onVar' },

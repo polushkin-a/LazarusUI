@@ -75,6 +75,12 @@ describe('wxWeather', () => {
     expect(t.det?.cells[3]).toMatchObject({ c: 'primary' })
     expect(t.foot).toMatchObject({ text: 'Updated 11:00', glyph: 'schedule' })
   })
+  it('the tile’s own details, in the canon order', () => {
+    const keys = (v: { det: { cells: { k: string }[] } | null }) => v.det?.cells.map((c) => c.k)
+    expect(keys(wxWeather(box(4, 2), D, { details: ['set', 'hum', 'nope'] }))).toEqual(['Humidity', 'Sunset'])
+    expect(keys(wxWeather(box(2, 2), D, { details: ['rise', 'set', 'feels'] }))).toEqual(['Feels', 'Sunrise'])
+    expect(wxForecast(box(4, 4), D, { details: ['hum'] }).now?.nd?.cells.map((c) => c.k)).toEqual(['Humidity'])
+  })
   it('wind in the tile’s own unit; a named place without a country', () => {
     expect(wxWeather(box(4, 2), D, { wind: 'ms' }).det?.cells[2].v).toBe('7 m/s')
     expect(wxWeather(box(4, 2), D, { units: 'f', wind: 'kn' }).det?.cells[2].v).toBe('7 kn')

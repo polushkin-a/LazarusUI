@@ -243,6 +243,10 @@ export interface MixerIn {
   page: number
   meters?: boolean
   step?: number
+  /** Short columns (icon + value pill over the fader) even on a tall tile. */
+  compact?: boolean
+  /** A tall column's head: the icon only or the name only (default both). */
+  label?: 'icon' | 'name'
 }
 /** A mixer column's widest (wider tiles widen the gaps instead); +6 with meters. */
 const COL_MAX = 64
@@ -257,7 +261,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
     return msg('sync', 'Connecting…', b.w >= 4 || b.h >= 4 ? 'Looking for Wave Link on the PC' : '')
   const mix = o.mixes.find((m) => m.id === o.mix) ?? o.mixes[0]
   if (!mix) return msg('tune', 'No mixes', 'Add a mix in Wave Link')
-  const tall = b.h >= 3
+  const tall = b.h >= 3 && !o.compact
   const met = !!o.meters
   const gap = 6
   const aw = b.width - 24
@@ -366,8 +370,8 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
       gap: 7,
       op: mm ? 0.4 : 1,
       items: [
-        { k: 'ic', z: 32, ic: chIcon(c), act: open },
-        tx(c.name, { fs: 11, fw: 600, tone: 'onVar' }),
+        ...(o.label === 'name' ? [] : [{ k: 'ic', z: 32, ic: chIcon(c), act: open } as WvItem]),
+        ...(o.label === 'icon' ? [] : [tx(c.name, { fs: 11, fw: 600, tone: 'onVar' })]),
         fd('all'), // a column is ≥ 46 px (54 with meters), so a tall fader is always ≥ 34 thick
         tx(lv.level, { mono: true, fs: 14, tone: lv.muted ? 'onVar' : 'on' }),
         mute(lv.muted, 32, muteAct),
@@ -603,9 +607,12 @@ export function waveMicTile(
   b: WaveBox,
   conn: WaveConn,
   mic: WaveMicState | null,
-  o: { step?: number; dbStep?: number; meters?: boolean } = {},
+  o: { step?: number; dbStep?: number; meters?: boolean; hide?: ('bal' | 'fx')[] } = {},
 ): WaveVM {
   if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
+  // The tile's "Show" picks: the Mic/PC balance and the effect buttons can go; gain and mute always stay.
+  const noBal = !!o.hide?.includes('bal')
+  const noFx = !!o.hide?.includes('fx')
   if (!mic)
     return msg('mic_off', b.w * b.h <= 2 ? 'No mic' : 'No microphone', b.w * b.h >= 4 ? 'Connect one in Wave Link' : '')
   const { wave, muted: m, lock } = mic
@@ -776,18 +783,25 @@ export function waveMicTile(
             }),
           ],
         }),
-        group({
-          stacks: [
-            stack({
-              flex: 1,
-              ai: 'stretch',
-              gap: 5,
-              items: wave
-                ? [{ k: 'tl', t1: 'Mic', t2: 'PC', fs: 11.5, tone2: 'onVar' }, B({ dir: 'h', th: 22, ticks: 'major' })]
-                : [nos('Mic/PC mix')],
-            }),
-          ],
-        }),
+        ...(noBal
+          ? []
+          : [
+              group({
+                stacks: [
+                  stack({
+                    flex: 1,
+                    ai: 'stretch',
+                    gap: 5,
+                    items: wave
+                      ? [
+                          { k: 'tl', t1: 'Mic', t2: 'PC', fs: 11.5, tone2: 'onVar' } as WvItem,
+                          B({ dir: 'h', th: 22, ticks: 'major' }),
+                        ]
+                      : [nos('Mic/PC mix')],
+                  }),
+                ],
+              }),
+            ]),
       ],
     })
   // 2×4 (and anything taller)
@@ -819,27 +833,29 @@ export function waveMicTile(
               tx(gainT, { mono: true, fs: 13 }),
             ],
           }),
-          wave
-            ? stack({
-                flex: 1,
-                items: [
-                  tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
-                  B({ dir: 'v', th: 40, ticks: 'major' }),
-                  tx(balT, { mono: true, fs: 13 }),
-                ],
-              })
-            : stack({
-                flex: 1,
-                items: [
-                  tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
-                  { k: 'gone', txt: 'Not supported by this device', flex: 1 },
-                ],
-              }),
-        ],
+          noBal
+            ? null
+            : wave
+              ? stack({
+                  flex: 1,
+                  items: [
+                    tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
+                    B({ dir: 'v', th: 40, ticks: 'major' }),
+                    tx(balT, { mono: true, fs: 13 }),
+                  ],
+                })
+              : stack({
+                  flex: 1,
+                  items: [
+                    tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
+                    { k: 'gone', txt: 'Not supported by this device', flex: 1 },
+                  ],
+                }),
+        ].filter((x) => x !== null),
       }),
       group({
         gap: 6,
-        stacks: mic.fx.map((f) =>
+        stacks: (noFx ? [] : mic.fx).map((f) =>
           stack({
             flex: 1,
             ai: 'stretch',

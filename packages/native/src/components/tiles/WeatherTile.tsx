@@ -288,6 +288,8 @@ export interface WeatherTileData {
   scene?: boolean
   cnt?: number
   query?: string
+  /** The details the tile shows (feels / hum / wind / rain / rise / set); unset = the size's own. */
+  details?: string[]
 }
 
 const BUILD = { now: wxWeather, hours: wxHourly, days: wxDaily, cast: wxForecast }
@@ -302,6 +304,7 @@ export function WeatherWidget({ t, box, data }: { t: Theme; box: WidgetBox; data
     scene: data.scene,
     cnt: data.cnt,
     query: data.query,
+    details: data.details,
   }
   const vm = (BUILD[data.view] ?? wxWeather)(b, data.wx, o)
   return <WeatherTile t={t} box={box} vm={vm} />

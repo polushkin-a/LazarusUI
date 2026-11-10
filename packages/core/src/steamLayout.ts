@@ -247,6 +247,8 @@ export function steamGame(
     session: string
     pct?: number
     speed?: string
+    /** The tile's own art pick, over the footprint's (portrait capsule / wide header / big hero). */
+    art?: 'capsule' | 'header' | 'hero'
   },
 ): SteamVM {
   const { g, state: st, session } = o
@@ -286,7 +288,7 @@ export function steamGame(
   if (cw === 1)
     return vm({
       ...common,
-      art: art(g, 'capsule', 0, 0, W, H, { dim }),
+      art: art(g, o.art ?? 'capsule', 0, 0, W, H, { dim }),
       badge: run ? live(6) : undefined,
       corner: corn(6),
       ...thinBar,
@@ -295,7 +297,7 @@ export function steamGame(
     const fb = !g.art?.header
     return vm({
       ...common,
-      art: art(g, 'header', 0, 0, W, H, { dim, scrim: fb || upd ? 0.3 : undefined, initSmall: fb }),
+      art: art(g, o.art ?? 'header', 0, 0, W, H, { dim, scrim: fb || upd ? 0.3 : undefined, initSmall: fb }),
       ...(fb ? { box: box(12, 8, 12, 9, { tone: 'light', gap: 2 }), text: { title: g.name, titleFs: 14 } } : {}),
       ...(upd
         ? {
@@ -311,7 +313,7 @@ export function steamGame(
     const ah = H - 54
     return vm({
       ...common,
-      art: art(g, 'capsule', 0, 0, W, ah, { dim }),
+      art: art(g, o.art ?? 'capsule', 0, 0, W, ah, { dim }),
       box: box(14, ah + 8, 14, 12, { justify: 'center', gap: 5 }),
       text: {
         title: g.art?.capsule ? undefined : g.name,
@@ -326,7 +328,7 @@ export function steamGame(
   if (cw >= 4)
     return vm({
       ...common,
-      art: art(g, 'hero', 0, 0, W, H, { dim, scrim: 0.25, initSmall: true }),
+      art: art(g, o.art ?? 'hero', 0, 0, W, H, { dim, scrim: 0.25, initSmall: true }),
       box: box(16, 12, 16, 14, { tone: 'light', gap: 6 }),
       text: {
         logo: g.name,
@@ -344,7 +346,7 @@ export function steamGame(
   const ah = band(W)
   return vm({
     ...common,
-    art: art(g, 'header', 0, 0, W, ah, { dim }),
+    art: art(g, o.art ?? 'header', 0, 0, W, ah, { dim }),
     box: box(14, ah + 6, 14, 12, { justify: 'center', gap: 4 }),
     text: {
       title: g.name,
@@ -370,9 +372,18 @@ export function steamNow(
 ): SteamVM {
   const { state: st, session } = o
   if (st === 'closed' || !o.g) {
+    // Steam runs but the tile shows nothing while no game does (its "Without a game: empty").
+    const on = st !== 'closed'
     if (cw === 1 && ch === 1)
       return vm({
-        center: center({ icon: 'sports_esports', z: 40, iconFs: 22, fg: 'onVar', label: 'Steam off', labelFs: 11 }),
+        center: center({
+          icon: 'sports_esports',
+          z: 40,
+          iconFs: 22,
+          fg: 'onVar',
+          label: on ? 'No game' : 'Steam off',
+          labelFs: 11,
+        }),
       })
     const row = ch === 1
     return vm({
@@ -384,7 +395,7 @@ export function steamNow(
         dir: row ? 'row' : 'column',
         gap: row ? 12 : 10,
         start: row,
-        label: row && cw < 3 ? 'Steam closed' : 'Steam is closed',
+        label: on ? 'Nothing playing' : row && cw < 3 ? 'Steam closed' : 'Steam is closed',
         labelFs: row ? 14 : 15,
         sub: cw >= 3 || ch >= 3 ? 'Start a game on the PC and it shows up here' : undefined,
       }),

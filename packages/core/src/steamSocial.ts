@@ -365,6 +365,10 @@ export interface SteamTileData {
   caption?: 'hours' | 'last' | 'none'
   /** Epoch ms the running game started — the session timer counts from it. */
   startedAt?: number
+  /** The tile hides its session timer. */
+  noSession?: boolean
+  /** Game: the art the tile always uses (capsule / header / hero), over the footprint's pick. */
+  art?: 'capsule' | 'header' | 'hero'
   ach?: { n: number; m: number; latest?: SteamAch[]; rarest?: SteamAch[] }
   dl?: { pct: number; speed: string; done: string; total: string; queue: number }
   status?: SteamStatus
@@ -386,7 +390,7 @@ export const sessionOf = (startedAt: number | undefined, now: number) => {
 /** The layout for a Steam payload at `cw`×`cw` cells / `W`×`H` px, `now` = the clock for the session timer. */
 export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: number, now: number): SteamVM {
   if (d.needKey) return needKey(cw, ch, d.needKey)
-  const session = sessionOf(d.startedAt, now)
+  const session = d.noSession ? '' : sessionOf(d.startedAt, now)
   const g = d.game
   const none = (icon: string, title: string, sub?: string) => msg(null, icon, title, sub)
   switch (d.view) {
@@ -399,6 +403,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
             session,
             pct: d.dl?.pct,
             speed: d.dl?.speed,
+            art: d.art,
           })
         : none('sports_esports', 'Pick a game')
     case 'now':

@@ -97,6 +97,17 @@ describe('steamVM', () => {
     )
   })
 
+  it('tile options: no game while Steam runs, no session timer, a fixed art pick', () => {
+    expect(at({ view: 'now', state: 'idle' }, 1, 1).center?.label).toBe('No game')
+    expect(at({ view: 'now', state: 'idle' }, 4, 2).center?.label).toBe('Nothing playing')
+    expect(
+      at({ view: 'game', game: FULL, state: 'running', startedAt: 0, noSession: true }, 2, 1, 61_000).badge?.text,
+    ).toBe('')
+    for (const art of ['capsule', 'header', 'hero'] as const)
+      for (const v of each({ view: 'game', game: FULL, state: 'idle', art })) expect(v.art?.uri).toBeTruthy()
+    expect(at({ view: 'game', game: FULL, art: 'hero' }, 1, 1).art?.uri).toBe('r.jpg')
+  })
+
   it('downloads: every state, queue badge, idle message', () => {
     for (const state of ['downloading', 'updating', 'installing', 'paused'])
       for (const queue of [0, 2])

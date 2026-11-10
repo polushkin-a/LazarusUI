@@ -19,7 +19,15 @@ export interface LyricsProps {
   loading?: boolean
   /** Album art uri: drawn blurred behind the text as the song's colours (Spotify's lyrics card). */
   art?: string
+  /** Text size against the footprint's own: small / medium (default) / large. */
+  size?: 's' | 'm' | 'l'
+  /** Line alignment (default left, like Spotify). */
+  align?: 'left' | 'center'
+  /** Focus: only this many lines either side of the current one stay readable; the rest fade. Unset = all. */
+  around?: number
 }
+
+const SIZE_SCALE = { s: 0.82, m: 1, l: 1.2 } as const
 
 // Spotify's lyrics face is its own Spotify Mix; Figtree is the closest open grotesk. On the web, Onest covers what
 // Figtree lacks (Cyrillic); Android falls back per glyph by itself.
@@ -39,11 +47,11 @@ const BLUR = NATIVE ? 9 / PixelRatio.get() : 40
  * dimmed, the current one bright, the rest still readable — and as many lines as fit, wrapping. When the line
  * changes the text scrolls up to it (an eased slide, not a jump). With `art` the card takes the song's colours.
  */
-export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }: LyricsProps) {
+export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art, size, align, around }: LyricsProps) {
   const cw = Math.round((box.width + 16) / 90)
   const ch = Math.round((box.height + 16) / 90)
   // Narrow columns (2×3, 2×4, 3×4) read best a size down: more words per line.
-  const fs = cw >= 4 && ch >= 3 ? 23 : cw >= 3 ? 20 : 17
+  const fs = Math.round((cw >= 4 && ch >= 3 ? 23 : cw >= 3 ? 20 : 17) * SIZE_SCALE[size ?? 'm'])
   const pad = cw >= 3 ? 18 : 14
 
   // Line tops in the column, kept across songs: onLayout only fires when a line actually moves, and on native it
@@ -176,7 +184,8 @@ export function LyricsWidget({ t, box, track, artist, lines, idx, loading, art }
                 lineHeight: Math.round(fs * 1.18),
                 letterSpacing: -0.02 * fs,
                 color: i === idx ? now : i < idx ? sung : next,
-                opacity: i < idx ? 0.85 : 1,
+                opacity: around !== undefined && Math.abs(i - idx) > around ? 0.22 : i < idx ? 0.85 : 1,
+                textAlign: align === 'center' ? 'center' : 'left',
               }}
             >
               {line}

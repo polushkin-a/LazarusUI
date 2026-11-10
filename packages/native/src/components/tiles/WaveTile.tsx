@@ -517,6 +517,11 @@ export interface WaveTileData {
   /** The mic gain's step on a dB (Wave) mic, 1…5 dB. */
   dbStep?: number
   meters?: boolean
+  /** Mixer: short columns on a tall tile; a tall column's head as the icon only / the name only. */
+  compact?: boolean
+  label?: 'icon' | 'name'
+  /** Mic: the blocks the tile leaves out (the Mic/PC balance, the effect buttons). */
+  hide?: ('bal' | 'fx')[]
 }
 
 /**
@@ -569,9 +574,16 @@ export function WaveWidget({
   }
   const vm =
     data.view === 'mixer'
-      ? waveMixer(b, { ...s, mix, show: data.show ?? channels.map((c) => c.id), page })
+      ? waveMixer(b, {
+          ...s,
+          mix,
+          show: data.show ?? channels.map((c) => c.id),
+          page,
+          compact: data.compact,
+          label: data.label,
+        })
       : data.view === 'mic'
-        ? waveMicTile(b, data.conn, mic ?? null, { ...s, dbStep: data.dbStep })
+        ? waveMicTile(b, data.conn, mic ?? null, { ...s, dbStep: data.dbStep, hide: data.hide })
         : data.view === 'outsw'
           ? waveOutSwitch(b, data.conn, {
               outputs: s.outputs,

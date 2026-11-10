@@ -50,6 +50,14 @@ const items = (v: WaveVM): WvItem[] => v.groups.flatMap((g) => g.stacks.flatMap(
 const kinds = (v: WaveVM) => items(v).map((i) => i.k)
 
 describe('waveMixer', () => {
+  it('compact columns on a tall tile; a tall head as the icon or the name only', () => {
+    const col = (v: WaveVM) => v.groups[1].stacks[0].items.map((i) => i.k)
+    expect(col(mixer(4, 4))).toEqual(['ic', 'tx', 'f', 'tx', 'btn'])
+    expect(col(mixer(4, 4, { compact: true }))).toEqual(['pill', 'f'])
+    expect(col(mixer(4, 4, { label: 'icon' }))).toEqual(['ic', 'f', 'tx', 'btn'])
+    expect(col(mixer(4, 4, { label: 'name' }))).toEqual(['tx', 'f', 'tx', 'btn'])
+  })
+
   it('fits columns by width: six on 4×4, paged elsewhere', () => {
     expect(mixerPerPage(344)).toBe(6)
     expect(mixerPerPage(344, true)).toBe(5)
@@ -276,6 +284,12 @@ describe('waveMicTile', () => {
     expect(items(mic(2, 4, { bal: 0 }))[8]).toMatchObject({ txt: 'Centre' })
     expect(items(mic(2, 4, { bal: 30 }))[8]).toMatchObject({ txt: 'PC +30' })
     expect(items(mic(2, 4, { bal: undefined }))[8]).toMatchObject({ txt: 'Centre' })
+  })
+
+  it('the tile can leave out the balance and the effects', () => {
+    expect(kinds(mic(2, 2, {}, { hide: ['bal'] }))).toEqual(['btn', 'tt', 'btn', 'tl', 'f'])
+    expect(kinds(mic(2, 4, {}, { hide: ['bal', 'fx'] }))).toEqual(['tt', 'btn', 'btn', 'tx', 'f', 'tx'])
+    expect(kinds(mic(2, 4, {}, { hide: ['fx'] }))).toEqual(['tt', 'btn', 'btn', 'tx', 'f', 'tx', 'tx', 'f', 'tx'])
   })
 
   it('gain lock locks the gain fader', () => {
