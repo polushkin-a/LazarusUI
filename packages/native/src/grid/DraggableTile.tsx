@@ -14,7 +14,15 @@ import {
   snapMove,
   type Theme,
 } from '@lazarus-ui/core'
-import { DropGhost, RemoveBadge, ResizePad, RotateBadge, SelectedRing, SizeChip } from '../components/TileChrome'
+import {
+  DropGhost,
+  LockBadge,
+  RemoveBadge,
+  ResizePad,
+  RotateBadge,
+  SelectedRing,
+  SizeChip,
+} from '../components/TileChrome'
 import { Wiggle } from './editMode'
 import type { GridFeedback, GridItem } from './types'
 import { useTileGestures } from './useTileGestures'
@@ -125,6 +133,7 @@ export function DraggableTile({
     screenW,
     screenH,
     editing,
+    locked: p.locked,
     onSelect,
     onActivate,
     onFeedback,
@@ -232,16 +241,18 @@ export function DraggableTile({
             {selected && !lifted ? <SelectedRing t={t} /> : null}
           </Wiggle>
         </GestureDetector>
-        {editing && onRemove && !lifted ? <RemoveBadge t={t} onPress={onRemove} /> : null}
+        {editing && p.locked ? <LockBadge t={t} /> : null}
+        {editing && onRemove && !lifted && !p.locked ? <RemoveBadge t={t} onPress={onRemove} /> : null}
         {editing && selected && !lifted ? (
           <SizeChip t={t} label={sizeLabel(cand?.box.w ?? p.w, cand?.box.h ?? p.h)} />
         ) : null}
-        {editing && selected && !lifted && rotate !== undefined ? (
+        {editing && selected && !lifted && !p.locked && rotate !== undefined ? (
           <RotateBadge t={t} disabled={!rotate} onPress={() => rotate && onCommit(rotate)} />
         ) : null}
         {editing &&
           selected &&
           !lifted &&
+          !p.locked &&
           EDGES.map((edge) => (
             <EdgeHandle
               key={edge}

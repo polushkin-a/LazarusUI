@@ -10,6 +10,7 @@ import {
   pagesUsed,
   previewMove,
   refitLayout,
+  shiftsLocked,
   resolveAndFit,
   resolveCollisions,
 } from './collision'
@@ -55,6 +56,25 @@ describe('previewMove (live drag preview)', () => {
 
   it('an unknown key previews nothing', () => {
     expect(previewMove(items, 'zz', { x: 0, y: 0 }, 4, 4)).toEqual({ layout: items, valid: false })
+  })
+
+  it('never moves a locked tile — neither dragged nor pushed aside', () => {
+    const lockedB = [items[0], { ...items[1], locked: true }, items[2]]
+    expect(previewMove(lockedB, 'b', { x: 0, y: 3 }, 4, 4)).toEqual({ layout: lockedB, valid: false })
+    expect(previewMove(lockedB, 'a', { x: 2, y: 0 }, 4, 4)).toEqual({ layout: lockedB, valid: false })
+    // a move that leaves it alone goes through
+    expect(previewMove(lockedB, 'c', { x: 3, y: 3 }, 4, 4).valid).toBe(true)
+  })
+})
+
+describe('shiftsLocked', () => {
+  const a = { ...t('a', 0, 0, 1, 1), locked: true }
+  it('flags a locked tile that moved, resized or vanished; ignores unlocked ones', () => {
+    expect(shiftsLocked([a], [a])).toBe(false)
+    expect(shiftsLocked([a], [{ ...a, x: 1 }])).toBe(true)
+    expect(shiftsLocked([a], [{ ...a, h: 2 }])).toBe(true)
+    expect(shiftsLocked([a], [])).toBe(true)
+    expect(shiftsLocked([t('b', 0, 0, 1, 1)], [])).toBe(false)
   })
 })
 

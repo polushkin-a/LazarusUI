@@ -113,6 +113,19 @@ export function RemoveBadge({ t, hot, onPress }: { t: Theme; hot?: boolean; onPr
   )
 }
 
+/** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
+export function LockBadge({ t }: { t: Theme }) {
+  return (
+    <View pointerEvents="none" style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}>
+      <View
+        style={{ flex: 1, borderRadius: 14, backgroundColor: t.s3, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon name="lock" size={14} color={t.onVar} />
+      </View>
+    </View>
+  )
+}
+
 /** Rotate ↻ (edit mode, selected tile): 28px, 10px outside the bottom-left corner — turns a rotatable tile a
  * quarter (4×3 → 3×4). --s3, --primary while pressed; dimmed and inert (`disabled`) when there's no room. */
 export function RotateBadge({ t, disabled, onPress }: { t: Theme; disabled?: boolean; onPress?: () => void }) {

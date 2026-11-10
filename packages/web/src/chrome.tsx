@@ -80,6 +80,18 @@ export function RemoveBadge({
   )
 }
 
+/** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
+export function LockBadge() {
+  return (
+    <div
+      title="Locked"
+      style={{ ...ABS, ...halo(28), left: -8, top: -8, zIndex: 6, background: 'var(--s3)', pointerEvents: 'none' }}
+    >
+      <Icon name="lock" size={14} color="var(--on-var)" />
+    </div>
+  )
+}
+
 /** Rotate ↻: 28px, 8px outside the bottom-left corner — turns a rotatable tile a quarter (4×3 → 3×4). --s3 at
  * rest, --primary on hover; dimmed and inert (`disabled`) when the turned tile has no room. Hovering reports
  * (`onHover`) so the landing ghost can show where it ends up. */

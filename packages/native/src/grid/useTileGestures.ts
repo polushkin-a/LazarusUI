@@ -12,6 +12,8 @@ export interface TileGesturesConfig {
   screenW: number
   screenH: number
   editing: boolean
+  /** A locked tile: edit mode selects it but never lifts it. */
+  locked?: boolean
   onSelect: () => void
   /** Fire the tile (view mode): `hold` is true for a long-press. */
   onActivate?: (hold: boolean) => void
@@ -42,6 +44,7 @@ export function useTileGestures({
   screenW,
   screenH,
   editing,
+  locked = false,
   onSelect,
   onActivate,
   onFeedback,
@@ -121,7 +124,7 @@ export function useTileGestures({
   const tileGesture = useMemo(() => {
     // Drag only happens in edit mode; in view mode the tile never moves.
     const move = Gesture.Pan()
-      .enabled(editing)
+      .enabled(editing && !locked)
       .activateAfterLongPress(500)
       .onBegin(() => {
         sx.value = px.value
@@ -191,6 +194,7 @@ export function useTileGestures({
     return Gesture.Exclusive(move, hold, tap)
   }, [
     editing,
+    locked,
     isClickable,
     canActivate,
     hovers,

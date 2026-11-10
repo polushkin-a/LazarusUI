@@ -227,6 +227,11 @@ export function GridCanvas<T extends GridItem>({
       onActivate?.(w)
       return
     }
+    // A locked tile never lifts: a press only selects it (its settings can unlock it).
+    if (w.locked) {
+      onSelect?.(w.key)
+      return
+    }
     const sx = e.clientX
     const sy = e.clientY
     let done = false

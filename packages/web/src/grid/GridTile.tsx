@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
-import { HoverRing, RemoveBadge, ResizeArrowPair, ResizePad, RotateBadge, SelectedRing } from '../chrome'
+import { HoverRing, LockBadge, RemoveBadge, ResizeArrowPair, ResizePad, RotateBadge, SelectedRing } from '../chrome'
 import { PointerNone, TileWrapper } from './GridCanvas.styles'
 import type { GridItem, TileRenderState } from './types'
 
@@ -78,8 +78,9 @@ export function GridTile<T extends GridItem>({
     >
       <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
       {selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
-      {hover && onRemove ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
-      {hover && rotate !== undefined ? (
+      {hover && item.locked ? <LockBadge /> : null}
+      {hover && onRemove && !item.locked ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
+      {hover && !item.locked && rotate !== undefined ? (
         <RotateBadge
           disabled={!rotate}
           onHover={(on) => onResizeHover(on ? rotate : null)}
@@ -90,7 +91,7 @@ export function GridTile<T extends GridItem>({
         />
       ) : null}
 
-      {hover
+      {hover && !item.locked
         ? resizeEdges.map(({ edge, grow, shrink }) => {
             const live = !!(grow || shrink)
             if (hoverEdge === edge && live) {

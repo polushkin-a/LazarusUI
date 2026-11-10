@@ -253,9 +253,10 @@ export function refitLayout<T extends Box>(widgets: T[], cols: number, rows: num
  * The live drop preview while a tile is dragged: the whole layout as it would be if tile `key` dropped at `to`
  * (absolute cells, same w×h) — exactly the `resolveAndFit` the drop commits, so neighbours can slide aside
  * during the hover and the drop changes nothing more. `valid` is false when the dragged tile itself would be
- * pushed off `to`'s page (no room there) — the red "No room" ghost.
+ * pushed off `to`'s page (no room there) — the red "No room" ghost. A move that would shift a locked tile (or
+ * move a locked one) changes nothing: `layout` is `items` as they are, `valid` false.
  */
-export function previewMove<T extends Box & { key: string }>(
+export function previewMove<T extends Box & { key: string; locked?: boolean }>(
   items: T[],
   key: string,
   to: { x: number; y: number },
@@ -263,9 +264,19 @@ export function previewMove<T extends Box & { key: string }>(
   rows: number,
 ): { layout: T[]; valid: boolean } {
   const cur = items.find((w) => w.key === key)
-  if (!cur) return { layout: items, valid: false }
+  if (!cur || cur.locked) return { layout: items, valid: false }
   const others = items.filter((w) => w.key !== key)
   const layout = resolveAndFit({ ...cur, x: to.x, y: to.y }, { x: cur.x, y: cur.y }, others, cols, rows)
+  if (shiftsLocked(items, layout)) return { layout: items, valid: false }
   const me = layout.find((w) => w.key === key) as T
   return { layout, valid: Math.floor(me.y / rows) === Math.floor(to.y / rows) }
+}
+
+/** Whether `after` puts any tile that's locked in `before` somewhere else (or drops it). */
+export function shiftsLocked<T extends Box & { key: string; locked?: boolean }>(before: T[], after: T[]): boolean {
+  return before.some((b) => {
+    if (!b.locked) return false
+    const a = after.find((w) => w.key === b.key)
+    return !a || a.x !== b.x || a.y !== b.y || a.w !== b.w || a.h !== b.h
+  })
 }
