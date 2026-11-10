@@ -24,6 +24,8 @@ export interface GraphWidgetProps {
   budgetVal?: number
   digits?: number
   subLabels?: SubLabel[]
+  /** A fixed value axis [min, max] (e.g. 0–100 %) instead of fitting the data. */
+  range?: [number, number]
 }
 
 const VW = 100
@@ -81,7 +83,8 @@ const SubLabelText = styled.Text<{ $color: string }>`
 
 /** The chart's value domain (canon isGraph): 15% headroom over the max and 15% under the min. With a budget
  * line it starts at 0 and leaves the budget at ~70% height, so the frame-time budget reads the same everywhere. */
-function domain(data: number[], budget?: number): [number, number] {
+function domain(data: number[], budget?: number, range?: [number, number]): [number, number] {
+  if (range && range[1] > range[0]) return range
   if (budget !== undefined) return [0, Math.max(Math.max(...data) * 1.15, budget * 1.44)]
   const hi = Math.max(...data) * 1.15
   const lo = Math.min(...data) * 0.85
@@ -114,10 +117,11 @@ export function GraphWidget({
   budgetVal,
   digits = 0,
   subLabels = [],
+  range,
 }: GraphWidgetProps) {
   const stroke = strokeColor ?? t.primary
   const has = history.length > 1
-  const dom = has ? domain(history, budgetVal) : ([0, 1] as [number, number])
+  const dom = has ? domain(history, budgetVal, range) : (range ?? ([0, 1] as [number, number]))
   const pts = polyPoints(history, dom)
   const compact = !(box && box.height > 100)
   const wide = box ? Math.round((box.width + 16) / 90) >= 4 : false

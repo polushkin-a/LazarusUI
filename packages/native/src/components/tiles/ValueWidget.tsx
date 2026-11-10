@@ -22,8 +22,8 @@ export interface ValueWidgetProps {
   digits?: number
   /** Recent readings — the 2×2 tile draws them as a sparkline (and reads their max). */
   history?: number[]
-  /** The 2×2 secondary row; defaults to the history's max ("max 66°"). FPS passes its 1% low. */
-  sub?: SubLabel
+  /** The 2×2 secondary row; defaults to the history's max ("max 66°"). FPS passes its 1% low; null = no row. */
+  sub?: SubLabel | null
   /** Value tint when the metric is its own accent (fps below target). Defaults to neutral. */
   accent?: string
 }
@@ -158,12 +158,14 @@ export function ValueWidget({
   const max = trend ? Math.max(...trend) : null
   // The secondary row: the caller's (FPS's 1% low), else the window's max — "max —" with no reading.
   const second =
-    sub ??
-    (max !== null
-      ? { label: 'max', value: `${max.toFixed(digits)}${shortUnit(unit)}` }
-      : value === null
-        ? { label: 'max', value: null }
-        : null)
+    sub === null
+      ? null
+      : (sub ??
+        (max !== null
+          ? { label: 'max', value: `${max.toFixed(digits)}${shortUnit(unit)}` }
+          : value === null
+            ? { label: 'max', value: null }
+            : null))
   return (
     <Tile t={t} tint={tint} style={box}>
       <View style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 16 }}>

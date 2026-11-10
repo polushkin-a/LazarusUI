@@ -13,8 +13,15 @@ export interface BarWidgetProps {
   warn?: number
   crit?: number
   unit?: string
-  /** Draw the 90% detent mark (load/usage metrics). */
-  mark?: boolean
+  /** A detent: true = at 90 % (load/usage metrics), a number = at that value. */
+  mark?: boolean | number
+}
+
+/** Where a bar's detent sits, in % of the track — null for none. */
+export function markAt(mark: boolean | number | undefined, max: number): number | null {
+  if (mark === true) return 90
+  if (typeof mark !== 'number' || !(max > 0)) return null
+  return Math.min(100, Math.max(0, (mark / max) * 100))
 }
 
 // ── Inline bar (h = 1): label + value on a baseline row, 8px track below. ──
@@ -100,6 +107,7 @@ export function BarWidget({
   const isCrit = lv === 2
   const pct = value === null ? 0 : Math.min(1, Math.max(0, value / max))
   const display = value === null ? '—' : whole(value)
+  const markPct = markAt(mark, max)
 
   const cw = box ? Math.round((box.width + 16) / 90) : 2
   const ch = box ? Math.round((box.height + 16) / 90) : 1
@@ -149,7 +157,7 @@ export function BarWidget({
           </View>
           <BarTrack $bgColor={t.track}>
             <BarFill $pct={pct * 100} $bgColor={fillColor} />
-            {mark ? <BarNotch $leftPct={90} $bgColor={t.on} /> : null}
+            {markPct !== null ? <BarNotch $leftPct={markPct} $bgColor={t.on} /> : null}
           </BarTrack>
         </View>
       </TileCol>
@@ -171,7 +179,13 @@ export function BarWidget({
     const inl = Math.floor((W0 - 36 - lw - 8) / vch)
     const stack = inl < 30
     const tvfs = stack ? Math.max(22, Math.min(40, Math.floor((W0 - 36) / vch))) : Math.min(40, inl)
-    const sub = long ? `${display} ${uRaw.replace('/', 'of').trim()}` : mark ? 'Mark at 90%, no alert' : ''
+    const sub = long
+      ? `${display} ${uRaw.replace('/', 'of').trim()}`
+      : mark === true
+        ? 'Mark at 90%, no alert'
+        : typeof mark === 'number'
+          ? `Mark at ${whole(mark)}`
+          : ''
     return (
       <TileCol
         t={t}
@@ -213,7 +227,7 @@ export function BarWidget({
         <TBarRow>
           <TBarFill $pct={pct * 100} $bgColor={fillColor} />
           <TBarRest style={{ backgroundColor: t.track }} />
-          {mark ? <TBarMark style={{ backgroundColor: t.onVar }} /> : null}
+          {markPct !== null ? <TBarMark style={{ backgroundColor: t.onVar, left: `${markPct}%` }} /> : null}
         </TBarRow>
         {sub ? (
           <LabelText numberOfLines={1} $size={13} $color={t.onVar} style={{ fontWeight: '500' }}>
@@ -249,7 +263,7 @@ export function BarWidget({
       </View>
       <BarTrack $bgColor={t.track}>
         <BarFill $pct={pct * 100} $bgColor={fillColor} />
-        {mark ? <BarNotch $leftPct={90} $bgColor={t.on} /> : null}
+        {markPct !== null ? <BarNotch $leftPct={markPct} $bgColor={t.on} /> : null}
       </BarTrack>
     </TileCol>
   )

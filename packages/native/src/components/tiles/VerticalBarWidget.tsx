@@ -1,6 +1,7 @@
 import styled from 'styled-components/native'
 import { level, zone, zoneFill, type Theme } from '../../theme'
 import { whole, type WidgetBox } from './helpers'
+import { markAt } from './BarWidget'
 
 export interface VerticalBarWidgetProps {
   t: Theme
@@ -11,8 +12,8 @@ export interface VerticalBarWidgetProps {
   warn?: number
   crit?: number
   unit?: string
-  /** Draw the 90% detent (load/usage metrics). */
-  mark?: boolean
+  /** A detent: true = at 90 % (load/usage metrics), a number = at that value. */
+  mark?: boolean | number
 }
 
 import { TileCol, LabelText, UnitText, ValueTextMono } from './Widget.styles'
@@ -71,6 +72,7 @@ export function VerticalBarWidget({
   const fillColor = value === null ? t.track : zoneFill(t, value, warn, crit)
   const pct = value === null ? 0 : Math.min(1, Math.max(0, value / max))
   const alert = lv === 2
+  const markPct = markAt(mark, max)
 
   return (
     <StyledTile t={t} tint={alert ? t.critC : undefined} style={box}>
@@ -79,7 +81,7 @@ export function VerticalBarWidget({
       </LabelText>
       <BarTrack $bgColor={t.track}>
         <BarFill $pct={pct * 100} $bgColor={fillColor} />
-        {mark ? <BarNotch $bottomPct={90} style={{ backgroundColor: `${t.on}73` }} /> : null}
+        {markPct !== null ? <BarNotch $bottomPct={markPct} style={{ backgroundColor: `${t.on}73` }} /> : null}
       </BarTrack>
       <ValueTextMono $size={20} $lineHeight={20} $color={valueColor}>
         {value === null ? '—' : whole(value)}
