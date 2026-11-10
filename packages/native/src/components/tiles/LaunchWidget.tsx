@@ -52,6 +52,7 @@ const GLYPH: Record<string, { name: string; label: string }> = {
   text: { name: 'text_fields', label: 'Text' },
   command: { name: 'code', label: 'Command' },
   sound: { name: 'volume_up', label: 'Sound' },
+  multi: { name: 'bolt', label: 'Multi action' },
 }
 
 // Canon act() geometry per footprint: 1×1 stacks glyph over name; N×1 lays glyph beside a name (+ the target
@@ -78,7 +79,9 @@ export function LaunchWidget({
   const kind = action?.kind ?? ''
   const g = GLYPH[kind] ?? GLYPH.launch
   // Screenshot needs no target; every other kind is unconfigured until it has one.
-  const unset = state === 'unset' || (!!action && !action.target && !action.set && kind !== 'screenshot')
+  // screenshot needs no target; a multi action's steps are its target
+  const unset =
+    state === 'unset' || (!!action && !action.target && !action.set && kind !== 'screenshot' && kind !== 'multi')
   const pressed = state === 'pressed'
   const failed = state === 'failed'
 
