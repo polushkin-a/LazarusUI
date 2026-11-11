@@ -69,6 +69,10 @@ export interface GridViewProps<T extends GridItem> {
   canActivate?: (item: T) => boolean
   /** Which of those also take a double tap (their single tap then waits a beat for a second one). Default: none. */
   canDouble?: (item: T) => boolean
+  /** Tiles that report touch down / up through `onPressHold` instead of tap / hold / double (a key held while the
+   * finger stays). Default: none. */
+  canPressHold?: (item: T) => boolean
+  onPressHold?: (item: T, down: boolean) => void
   /** A tactile moment on a tile — `item` lets the app feel it the tile's own way. */
   onFeedback?: (kind: GridFeedback, item?: T) => void
   /** View mode: long-press on empty grid space — typically enters edit mode. */
@@ -107,6 +111,8 @@ export function GridView<T extends GridItem>({
   onActivate,
   canActivate,
   canDouble,
+  canPressHold,
+  onPressHold,
   onFeedback,
   onLongPressEmpty,
   renderTile,
@@ -209,6 +215,7 @@ export function GridView<T extends GridItem>({
                     ? () => onActivate(p, false, true)
                     : undefined
                 }
+                onPressHold={onPressHold && canPressHold?.(p) ? (down) => onPressHold(p, down) : undefined}
                 onRemove={onRemove ? () => onRemove(p.key) : undefined}
                 rotate={
                   editing && selectedKey === p.key && canRotate?.(p)

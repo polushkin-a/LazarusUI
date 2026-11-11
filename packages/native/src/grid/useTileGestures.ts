@@ -19,6 +19,9 @@ export interface TileGesturesConfig {
   onActivate?: (hold: boolean) => void
   /** View mode: the tile has a double-tap action. Only then a single tap waits a beat to rule a second one out. */
   onDouble?: () => void
+  /** View mode: the tile reports touch down (true) and up (false) instead of tap / hold / double — a key held for
+   * as long as the finger stays. */
+  onPressHold?: (down: boolean) => void
   /** Haptics / sound for a view-mode tap or hold — the app decides how it feels. */
   onFeedback?: (kind: GridFeedback) => void
   setDragging: (d: boolean) => void
@@ -50,6 +53,7 @@ export function useTileGestures({
   onSelect,
   onActivate,
   onDouble,
+  onPressHold,
   onFeedback,
   setDragging,
   onEdge,
@@ -90,13 +94,27 @@ export function useTileGestures({
     onSelect,
     onActivate,
     onDouble,
+    onPressHold,
     onFeedback,
     setDragging,
     onEdge,
     commitMove,
     onHoverCell,
   })
-  cb.current = { editing, onSelect, onActivate, onDouble, onFeedback, setDragging, onEdge, commitMove, onHoverCell }
+  cb.current = {
+    editing,
+    onSelect,
+    onActivate,
+    onDouble,
+    onPressHold,
+    onFeedback,
+    setDragging,
+    onEdge,
+    commitMove,
+    onHoverCell,
+  }
+  // Whether this touch reported a press — its release is sent once, and only then.
+  const pressed = useRef(false)
   const js = useMemo(
     () => ({
       beginDrag: () => cb.current.setDragging(true),
@@ -121,6 +139,18 @@ export function useTileGestures({
         c.onFeedback?.('tap')
         c.onDouble()
       },
+      pressDown: () => {
+        const c = cb.current
+        if (!c.onPressHold || pressed.current) return
+        pressed.current = true
+        c.onFeedback?.('tap')
+        c.onPressHold(true)
+      },
+      pressUp: () => {
+        if (!pressed.current) return
+        pressed.current = false
+        cb.current.onPressHold?.(false)
+      },
       // View mode: a long-press fires the tile's hold behaviour (it does NOT enter edit mode — that's a long-press
       // on empty grid space, or the app's own edit button).
       hold: () => {
@@ -140,6 +170,7 @@ export function useTileGestures({
   const isClickable = editing || canActivate
   const hovers = !!onHoverCell
   const hasDouble = !editing && !!onDouble
+  const pressHold = !editing && !!onPressHold
 
   const tileGesture = useMemo(() => {
     // Drag only happens in edit mode; in view mode the tile never moves.
@@ -214,11 +245,31 @@ export function useTileGestures({
     // A double tap (only on a tile that has one) wins over a single; the single then waits for it to fail.
     const double = Gesture.Tap().enabled(hasDouble).numberOfTaps(2).maxDelay(260).runOnJS(true).onEnd(js.double)
 
+    // A press-and-release tile: active the moment the finger lands, released when it lifts (or slides off) —
+    // with the same pressed look as a tap.
+    if (pressHold) {
+      const press = Gesture.LongPress()
+        .minDuration(0)
+        .maxDistance(40)
+        .onStart(() => {
+          tapScale.value = withTiming(0.95, { duration: 100 })
+          tapOpacity.value = withTiming(0.06, { duration: 100 })
+          runOnJS(js.pressDown)()
+        })
+        .onFinalize(() => {
+          tapScale.value = withTiming(1, { duration: 150 })
+          tapOpacity.value = withTiming(0, { duration: 150 })
+          runOnJS(js.pressUp)()
+        })
+      return Gesture.Exclusive(move, press)
+    }
+
     return Gesture.Exclusive(move, hold, double, tap)
   }, [
     editing,
     locked,
     hasDouble,
+    pressHold,
     isClickable,
     canActivate,
     hovers,

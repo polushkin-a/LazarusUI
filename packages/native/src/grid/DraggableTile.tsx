@@ -50,6 +50,8 @@ export interface DraggableTileProps {
   onActivate?: (hold: boolean) => void
   /** View mode: the tile's double-tap action (omit when it has none — a single tap then fires at once). */
   onDouble?: () => void
+  /** View mode: report touch down / up instead of tap / hold / double (useTileGestures `onPressHold`). */
+  onPressHold?: (down: boolean) => void
   /** Omit to hide the ✕ (a tile that can't be removed). */
   onRemove?: () => void
   /** Commit a move/resize. Return false when the owner refused it (e.g. busy) — the tile then settles back. */
@@ -96,6 +98,7 @@ export function DraggableTile({
   onSelect,
   onActivate,
   onDouble,
+  onPressHold,
   onRemove,
   onCommit,
   rotate,
@@ -140,6 +143,7 @@ export function DraggableTile({
     onSelect,
     onActivate,
     onDouble,
+    onPressHold,
     onFeedback,
     // onEnd (commitMove) runs before onFinalize (this, false): a drop that committed nothing — same cell, or
     // refused by the owner — would otherwise leave the tile wherever the finger let go, off the grid.
