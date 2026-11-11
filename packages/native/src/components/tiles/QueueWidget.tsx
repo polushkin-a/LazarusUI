@@ -29,6 +29,10 @@ export interface QueueProps {
   loading?: boolean
   /** A queued song was tapped (its index in `items`) — jump to it. The song spins until `now` changes. */
   onPick?: (index: number) => void
+  /** How many queued songs to show (1–20, default 20). */
+  max?: number
+  /** The standing list without the small covers (the strip lying down is covers by nature). */
+  noCovers?: boolean
 }
 
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
@@ -43,13 +47,13 @@ const seed = (s: QueueItem) => s.artist + s.title
  * edge it can still scroll towards fades, so a cut row peeks. Tapping a queued song jumps to it (`onPick`) — the
  * one departure from canon, which drew the queue read-only.
  */
-export function QueueWidget({ t, box, items, now, playing, loading, onPick }: QueueProps) {
+export function QueueWidget({ t, box, items, now, playing, loading, onPick, max: howMany = 20, noCovers }: QueueProps) {
   const cw = cells(box.width)
   const ch = cells(box.height)
   const H = box.height
   const compact = cw < 2 || ch < 2
   const strip = !compact && cw >= 2 * ch
-  const next = items.slice(0, 20)
+  const next = items.slice(0, Math.max(1, Math.min(20, howMany)))
   const ready = !loading
   const empty = ready && !next.length
   // Geometry (canon): the list's rows, the strip's covers.
@@ -283,7 +287,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick }: Qu
                           {String(i + 1).padStart(2, '0')}
                         </Text>
                       ) : null}
-                      <Art uri={s.cover} seed={seed(s)} size={36} radius={8} />
+                      {noCovers ? null : <Art uri={s.cover} seed={seed(s)} size={36} radius={8} />}
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text
                           numberOfLines={1}

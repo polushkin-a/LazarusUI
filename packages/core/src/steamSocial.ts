@@ -249,20 +249,24 @@ export function steamFriends(cw: number, ch: number, H: number, people: SteamPer
 }
 
 /** Friends online: a counter; tap opens Friends. */
-export function steamOnline(cw: number, people: SteamPerson[]): SteamVM {
+export function steamOnline(cw: number, people: SteamPerson[], ingameOnly = false): SteamVM {
   const on = [...people].filter((f) => f.status !== 'offline').sort((a, b) => ORDER[a.status] - ORDER[b.status])
-  const ig = on.filter((f) => f.status === 'ingame').length
+  const ingame = on.filter((f) => f.status === 'ingame')
+  // "Count: in game" — the figure is who's playing, the faces too; the line under it gives the online total.
+  const [n, faces, what, sub] = ingameOnly
+    ? [ingame.length, ingame, 'in game', `${on.length} online`]
+    : [on.length, on, 'online', `${ingame.length} in game`]
   if (cw === 1)
     return vm({
       tap: 'friends',
       box: box(8, 8, 8, 8, { justify: 'center', align: 'center', center: true }),
-      text: { big: String(on.length), bigFs: 30, bigTone: 'ok', sub: 'online', subFs: 11.5 },
+      text: { big: String(n), bigFs: 30, bigTone: 'ok', sub: what, subFs: 11.5 },
     })
   return vm({
     tap: 'friends',
     box: box(14, 8, 14, 8, { justify: 'flex-start', align: 'center', gap: 12, dir: 'row', auto: true }),
-    avatars: { faces: on.slice(0, 3).map((p) => face(p)), z: 32 },
-    text: { title: `${on.length} online`, titleFs: 15, sub: `${ig} in game`, subTone: 'ok' },
+    avatars: { faces: faces.slice(0, 3).map((p) => face(p)), z: 32 },
+    text: { title: `${n} ${what}`, titleFs: 15, sub, subTone: 'ok' },
   })
 }
 
@@ -277,21 +281,37 @@ export interface SteamAch {
 export function steamAch(
   cw: number,
   ch: number,
-  o: { game: string; n: number; m: number; latest: SteamAch[]; rarest: SteamAch[] },
+  o: {
+    game: string
+    n: number
+    m: number
+    latest: SteamAch[]
+    rarest: SteamAch[]
+    /** Still locked, the most-owned first — what's likely next. */
+    next?: SteamAch[]
+    /** The tall list: the rarest you have (default), your latest, or the likely next ones. */
+    list?: 'rare' | 'latest' | 'next'
+  },
 ): SteamVM {
   const pct = Math.round((o.n / o.m) * 100)
   const eye = { eye: o.game, eyeIcon: 'emoji_events' }
   const rare = o.rarest[0]
+  const [rows, order] =
+    o.list === 'latest'
+      ? [o.latest, 'latest first']
+      : o.list === 'next'
+        ? [o.next ?? [], 'up next']
+        : [o.rarest, 'rarest first']
   if (ch >= 4)
     return vm({
       box: box(14, 12, 14, 12, { justify: 'flex-start', align: 'stretch', gap: 6 }),
-      text: { ...eye, big: `${o.n} / ${o.m}`, bigFs: 26, bar: pct, barH: 6, sub: `${pct}% complete · rarest first` },
+      text: { ...eye, big: `${o.n} / ${o.m}`, bigFs: 26, bar: pct, barH: 6, sub: `${pct}% complete · ${order}` },
       rows: {
         h: 42,
         z: 34,
-        list: o.rarest.slice(0, 5).map((a, i) => ({
+        list: rows.slice(0, 5).map((a, i) => ({
           title: a.name,
-          sub: `${a.rarity}% of players`,
+          sub: o.list === 'next' ? `${a.rarity}% have it` : `${a.rarity}% of players`,
           subTone: i ? 'onVar' : 'tertiary',
           dim: false,
           icon: { img: a.icon, glyph: 'emoji_events', bg: i ? 's2' : 'tc', fg: i ? 'on' : 'tertiary' },
@@ -369,7 +389,13 @@ export interface SteamTileData {
   noSession?: boolean
   /** Game: the art the tile always uses (capsule / header / hero), over the footprint's pick. */
   art?: 'capsule' | 'header' | 'hero'
-  ach?: { n: number; m: number; latest?: SteamAch[]; rarest?: SteamAch[] }
+  ach?: { n: number; m: number; latest?: SteamAch[]; rarest?: SteamAch[]; next?: SteamAch[] }
+  /** Achievements: which list the tall tile shows. */
+  achList?: 'rare' | 'latest' | 'next'
+  /** Friends online: count those in game, not everyone online. */
+  ingameOnly?: boolean
+  /** Downloads: the percentage only, no speed or sizes. */
+  brief?: boolean
   dl?: { pct: number; speed: string; done: string; total: string; queue: number }
   status?: SteamStatus
   key?: boolean
@@ -423,6 +449,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
         total: '',
         queue: 0,
         ...d.dl,
+        brief: d.brief,
       })
     case 'status':
       return steamStatus(cw, ch, H, {
@@ -438,7 +465,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
       if (d.private) return msg('chat', 'lock', 'Friends list is private', 'Make it visible in Steam privacy settings')
       return steamFriends(cw, ch, H, d.friends ?? [])
     case 'online':
-      return steamOnline(cw, d.friends ?? [])
+      return steamOnline(cw, d.friends ?? [], d.ingameOnly)
     case 'ach':
       if (d.state === 'none')
         return none(
@@ -455,6 +482,8 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
         m: d.ach.m,
         latest: d.ach.latest ?? [],
         rarest: d.ach.rarest ?? [],
+        next: d.ach.next,
+        list: d.achList,
       })
     case 'pulse':
       return g

@@ -492,7 +492,17 @@ export function steamDownloads(
   ch: number,
   W: number,
   H: number,
-  o: { g?: SteamGame; state: DlState; pct: number; speed: string; done: string; total: string; queue: number },
+  o: {
+    g?: SteamGame
+    state: DlState
+    pct: number
+    speed: string
+    done: string
+    total: string
+    queue: number
+    /** Just the percentage: no speed, no sizes (the tile's "Details: progress only"). */
+    brief?: boolean
+  },
 ): SteamVM {
   if (o.state === 'idle' || !o.g)
     return msg(
@@ -504,7 +514,7 @@ export function steamDownloads(
   const { g, state: st, pct } = o
   const [icon, label] = DL[st]
   const col: StTok = st === 'paused' ? 'onVar' : st === 'updating' ? 'tertiary' : 'primary'
-  const rate = st === 'paused' ? 'Paused' : o.speed
+  const rate = st === 'paused' ? 'Paused' : o.brief ? '' : o.speed
   const badge: StBadge | undefined = o.queue
     ? {
         x: 8,
@@ -532,13 +542,13 @@ export function steamDownloads(
         bar: pct,
         barTone: col,
         barH: 5,
-        footR: cw >= 4 ? `${pct}% · ${rate}` : undefined,
+        footR: cw >= 4 ? (rate ? `${pct}% · ${rate}` : `${pct}%`) : undefined,
       },
     })
   }
   if (cw >= 4) {
     const ah = Math.round(H * 0.475)
-    const more = st === 'installing' ? ` · ${o.total}` : st === 'updating' ? ` · patch ${o.total}` : ''
+    const more = o.brief ? '' : st === 'installing' ? ` · ${o.total}` : st === 'updating' ? ` · patch ${o.total}` : ''
     return vm({
       tap,
       art: art(g, 'hero', 0, 0, W, ah, { scrim: 0.1 }),
@@ -552,7 +562,7 @@ export function steamDownloads(
         titleFs: 15,
         bar: pct,
         barTone: col,
-        footL: `${pct}% · ${o.done} / ${o.total}`,
+        footL: o.brief ? `${pct}%` : `${pct}% · ${o.done} / ${o.total}`,
         footR: rate,
       },
     })

@@ -127,6 +127,13 @@ describe('steamVM', () => {
     expect(at({ view: 'downloads' }, 4, 2).msg?.sub).toBeTruthy()
     expect(at({ view: 'downloads' }, 2, 2).msg?.sub).toBeUndefined()
     expect(at({ view: 'downloads', game: FULL, state: 'updating' }, 2, 2).text?.eyeTone).toBe('tertiary')
+    // progress only: no speed, no sizes
+    const dl = { pct: 40, speed: '18 MB/s', done: '1.4', total: '2.1 GB', queue: 0 }
+    const brief = (w: number, h: number) =>
+      at({ view: 'downloads', game: FULL, state: 'installing', dl, brief: true }, w, h).text
+    expect(brief(4, 2)).toMatchObject({ eye: 'Installing', footL: '40%', footR: '' })
+    expect(brief(4, 1)?.footR).toBe('40%')
+    expect(brief(2, 2)?.footR).toBe('')
   })
 
   it('status: cycles, picks, hollow without a key', () => {
@@ -163,6 +170,14 @@ describe('steamVM', () => {
     expect(at({ view: 'friends', friends: [people[5]] }, 4, 2).text?.eye).toBe("Everyone's offline")
     expect(at({ view: 'friends', friends: [people[1]] }, 4, 2).text?.eye).toBe('1 online')
     expect(at({ view: 'online', friends: people }, 1, 1).text?.big).toBe('6')
+    expect(at({ view: 'online', friends: people, ingameOnly: true }, 1, 1).text).toMatchObject({
+      big: '1',
+      sub: 'in game',
+    })
+    expect(at({ view: 'online', friends: people, ingameOnly: true }, 2, 1).text).toMatchObject({
+      title: '1 in game',
+      sub: '6 online',
+    })
   })
 
   it('achievements and game pulse', () => {
@@ -185,6 +200,13 @@ describe('steamVM', () => {
     each({ view: 'ach', ach: { n: 0, m: 0 } })
     expect(at({ view: 'ach', game: FULL, ach }, 4, 2).text?.footL).toBe('Rarest · Ghost')
     expect(at({ view: 'ach', game: FULL, ach }, 2, 2).text?.footL).toBe('Rarest')
+    // the tall list: latest / up next instead of the rarest
+    const tall = (achList?: 'latest' | 'next', a = ach) => at({ view: 'ach', game: FULL, ach: a, achList }, 2, 4)
+    expect(tall('latest').rows?.list.map((r) => r.title)).toEqual(['A', 'B'])
+    expect(tall('latest').text?.sub).toBe('35% complete · latest first')
+    const nx = tall('next', { ...ach, next: [{ name: 'Easy', rarity: 71 }] } as typeof ach)
+    expect(nx.rows?.list[0]).toMatchObject({ title: 'Easy', sub: '71% have it' })
+    expect(tall('next').rows?.list).toEqual([])
     each({ view: 'pulse', game: FULL, players: '48,213', news: 'Patch', date: '28 Oct' })
     each({ view: 'pulse', game: BARE })
     each({ view: 'pulse' })
