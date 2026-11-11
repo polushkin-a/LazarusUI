@@ -77,6 +77,8 @@ const OptionsSheet = styled.div`
 `
 const OptionRow = styled.div<{ $sel: boolean; $disabled?: boolean }>`
   min-height: 40px;
+  padding-block: 4px;
+  box-sizing: border-box;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -153,10 +155,37 @@ export interface SelectOption {
   value: string
   label: string
   icon?: string
+  /** A picture before the label (a game's art, a friend's avatar): a URL or data URI, drawn 28 px tall. */
+  image?: string
+  /** A second, quieter line under the label (hours played, status). */
+  sub?: string
   hint?: string
   group?: string
   disabled?: boolean
 }
+// The option's picture: 28 px tall, up to 60 wide (wide art stays wide, an avatar stays square).
+const Thumb = styled.img`
+  height: 28px;
+  max-width: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+  background: var(--s3);
+`
+const OptText = styled.span`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+`
+const OptSub = styled.span`
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--on-var);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`
 export function Select({
   value,
   placeholder,
@@ -201,8 +230,15 @@ export function Select({
           close()
         }}
       >
-        {o.icon && <Icon name={o.icon} size={18} color="var(--on-var)" />}
-        <OptName>{o.label}</OptName>
+        {o.image ? <Thumb src={o.image} alt="" /> : o.icon && <Icon name={o.icon} size={18} color="var(--on-var)" />}
+        {o.sub ? (
+          <OptText>
+            <OptName>{o.label}</OptName>
+            <OptSub>{o.sub}</OptSub>
+          </OptText>
+        ) : (
+          <OptName>{o.label}</OptName>
+        )}
         {o.hint && <OptHint>{o.hint}</OptHint>}
         {sel && <Icon name="check" size={19} color="var(--primary)" />}
       </OptionRow>
@@ -217,7 +253,11 @@ export function Select({
           $disabled={!!disabled}
           onClick={() => !disabled && setOpen((o) => !o)}
         >
-          {current?.icon && <Icon name={current.icon} size={18} color="var(--on-var)" />}
+          {current?.image ? (
+            <Thumb src={current.image} alt="" />
+          ) : (
+            current?.icon && <Icon name={current.icon} size={18} color="var(--on-var)" />
+          )}
           <SelectValue $set={!!current}>{current ? current.label : placeholder}</SelectValue>
           <Chevron $open={open && !disabled}>
             <Icon name="expand_more" size={22} />

@@ -216,6 +216,8 @@ export interface MultiItem {
   name: string
   sub?: string
   current?: boolean
+  /** A glyph before the name (an output's headphones / speaker). */
+  icon?: string
 }
 export function MultiSelect({
   items,
@@ -242,6 +244,7 @@ export function MultiSelect({
       {items.map((i) => (
         <MultiRow key={i.value} onClick={() => onToggle(i.value)}>
           <Check on={selected.includes(i.value)} />
+          {i.icon && <Icon name={i.icon} size={20} color="var(--on-var)" />}
           <MultiMeta>
             <MultiName>{i.name}</MultiName>
             {i.sub && <MultiSub>{i.sub}</MultiSub>}
