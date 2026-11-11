@@ -247,6 +247,10 @@ const MDI = {
   wb_twilight: 'mdiWeatherSunsetUp',
   location_on: 'mdiMapMarkerOutline',
   calendar_month: 'mdiCalendarMonth',
+  // action picker / multi action
+  drag_indicator: 'mdiDragVertical',
+  playlist_play: 'mdiPlaylistPlay',
+  help: 'mdiHelp',
 }
 
 // our name -> simple-icons export (brand logos)
