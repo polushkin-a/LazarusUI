@@ -62,12 +62,15 @@ export interface GridViewProps<T extends GridItem> {
   /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge while selected in edit mode (core `rotateStep`; the
    * turn commits through `onCommit`). Omit = none rotate. */
   canRotate?: (item: T) => boolean
-  /** View mode: the tile was tapped (`hold` false) or long-pressed (`hold` true). */
-  onActivate?: (item: T, hold: boolean) => void
+  /** View mode: the tile was tapped (`hold` false), long-pressed (`hold` true) or double-tapped (`double` true). */
+  onActivate?: (item: T, hold: boolean, double?: boolean) => void
   /** Which tiles fire `onActivate` (and get the press feedback) in view mode — e.g. buttons but not read-outs.
    * Default: all. */
   canActivate?: (item: T) => boolean
-  onFeedback?: (kind: GridFeedback) => void
+  /** Which of those also take a double tap (their single tap then waits a beat for a second one). Default: none. */
+  canDouble?: (item: T) => boolean
+  /** A tactile moment on a tile — `item` lets the app feel it the tile's own way. */
+  onFeedback?: (kind: GridFeedback, item?: T) => void
   /** View mode: long-press on empty grid space — typically enters edit mode. */
   onLongPressEmpty?: () => void
   /** Draw a tile's content at `size` (the live footprint in px). */
@@ -103,6 +106,7 @@ export function GridView<T extends GridItem>({
   canRotate,
   onActivate,
   canActivate,
+  canDouble,
   onFeedback,
   onLongPressEmpty,
   renderTile,
@@ -197,9 +201,14 @@ export function GridView<T extends GridItem>({
                 landscape={pager.landscape}
                 editing={editing}
                 index={i}
-                onFeedback={onFeedback}
+                onFeedback={onFeedback ? (kind) => onFeedback(kind, p) : undefined}
                 onSelect={() => onSelect?.(p.key)}
                 onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
+                onDouble={
+                  onActivate && (canActivate?.(p) ?? true) && canDouble?.(p)
+                    ? () => onActivate(p, false, true)
+                    : undefined
+                }
                 onRemove={onRemove ? () => onRemove(p.key) : undefined}
                 rotate={
                   editing && selectedKey === p.key && canRotate?.(p)

@@ -17,6 +17,8 @@ export interface TileGesturesConfig {
   onSelect: () => void
   /** Fire the tile (view mode): `hold` is true for a long-press. */
   onActivate?: (hold: boolean) => void
+  /** View mode: the tile has a double-tap action. Only then a single tap waits a beat to rule a second one out. */
+  onDouble?: () => void
   /** Haptics / sound for a view-mode tap or hold — the app decides how it feels. */
   onFeedback?: (kind: GridFeedback) => void
   setDragging: (d: boolean) => void
@@ -47,6 +49,7 @@ export function useTileGestures({
   locked = false,
   onSelect,
   onActivate,
+  onDouble,
   onFeedback,
   setDragging,
   onEdge,
@@ -82,8 +85,18 @@ export function useTileGestures({
   // the app's whole plugin state through `onActivate` — until the UI runtime's rare GC: a deck redrawing on every
   // telemetry tick grew the JS heap by ~360 KB per render (docs/mobile/CLIENT.md §8). So the worklets call these
   // stable trampolines, which read the latest callbacks from a ref.
-  const cb = useRef({ editing, onSelect, onActivate, onFeedback, setDragging, onEdge, commitMove, onHoverCell })
-  cb.current = { editing, onSelect, onActivate, onFeedback, setDragging, onEdge, commitMove, onHoverCell }
+  const cb = useRef({
+    editing,
+    onSelect,
+    onActivate,
+    onDouble,
+    onFeedback,
+    setDragging,
+    onEdge,
+    commitMove,
+    onHoverCell,
+  })
+  cb.current = { editing, onSelect, onActivate, onDouble, onFeedback, setDragging, onEdge, commitMove, onHoverCell }
   const js = useMemo(
     () => ({
       beginDrag: () => cb.current.setDragging(true),
@@ -101,6 +114,12 @@ export function useTileGestures({
           c.onFeedback?.('tap')
           c.onActivate(false)
         }
+      },
+      double: () => {
+        const c = cb.current
+        if (!c.onDouble) return
+        c.onFeedback?.('tap')
+        c.onDouble()
       },
       // View mode: a long-press fires the tile's hold behaviour (it does NOT enter edit mode — that's a long-press
       // on empty grid space, or the app's own edit button).
@@ -120,6 +139,7 @@ export function useTileGestures({
   const canActivate = !!onActivate
   const isClickable = editing || canActivate
   const hovers = !!onHoverCell
+  const hasDouble = !editing && !!onDouble
 
   const tileGesture = useMemo(() => {
     // Drag only happens in edit mode; in view mode the tile never moves.
@@ -191,10 +211,14 @@ export function useTileGestures({
       .runOnJS(true) // pure-JS callback (fires the tile's hold action) — no worklet needed
       .onStart(js.hold)
 
-    return Gesture.Exclusive(move, hold, tap)
+    // A double tap (only on a tile that has one) wins over a single; the single then waits for it to fail.
+    const double = Gesture.Tap().enabled(hasDouble).numberOfTaps(2).maxDelay(260).runOnJS(true).onEnd(js.double)
+
+    return Gesture.Exclusive(move, hold, double, tap)
   }, [
     editing,
     locked,
+    hasDouble,
     isClickable,
     canActivate,
     hovers,
