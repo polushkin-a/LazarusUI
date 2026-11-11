@@ -1,7 +1,7 @@
 import styled from 'styled-components/native'
 import { View } from 'react-native'
 import { level, zone, zoneFill, type Theme } from '../../theme'
-import { whole, type WidgetBox } from './helpers'
+import { fraction, whole, type WidgetBox } from './helpers'
 import { TileCol, LabelText, UnitText, ValueTextMono } from './Widget.styles'
 
 export interface BarWidgetProps {
@@ -10,6 +10,8 @@ export interface BarWidgetProps {
   label: string
   value: number | null
   max?: number
+  /** The empty end of the track (default 0). */
+  min?: number
   warn?: number
   crit?: number
   unit?: string
@@ -18,10 +20,10 @@ export interface BarWidgetProps {
 }
 
 /** Where a bar's detent sits, in % of the track — null for none. */
-export function markAt(mark: boolean | number | undefined, max: number): number | null {
+export function markAt(mark: boolean | number | undefined, max: number, min = 0): number | null {
   if (mark === true) return 90
-  if (typeof mark !== 'number' || !(max > 0)) return null
-  return Math.min(100, Math.max(0, (mark / max) * 100))
+  if (typeof mark !== 'number' || !(max > min)) return null
+  return fraction(mark, min, max) * 100
 }
 
 // ── Inline bar (h = 1): label + value on a baseline row, 8px track below. ──
@@ -96,6 +98,7 @@ export function BarWidget({
   label,
   value,
   max = 100,
+  min = 0,
   warn = 90,
   crit = Infinity,
   unit = '%',
@@ -105,9 +108,9 @@ export function BarWidget({
   const valueColor = value === null || lv === 0 ? t.on : zone(t, value, warn, crit)
   const fillColor = value === null ? t.track : zoneFill(t, value, warn, crit)
   const isCrit = lv === 2
-  const pct = value === null ? 0 : Math.min(1, Math.max(0, value / max))
+  const pct = value === null ? 0 : fraction(value, min, max)
   const display = value === null ? '—' : whole(value)
-  const markPct = markAt(mark, max)
+  const markPct = markAt(mark, max, min)
 
   const cw = box ? Math.round((box.width + 16) / 90) : 2
   const ch = box ? Math.round((box.height + 16) / 90) : 1

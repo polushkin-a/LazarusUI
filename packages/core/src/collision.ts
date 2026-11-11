@@ -272,6 +272,20 @@ export function previewMove<T extends Box & { key: string; locked?: boolean }>(
   return { layout, valid: Math.floor(me.y / rows) === Math.floor(to.y / rows) }
 }
 
+/**
+ * Drop a NEW tile (a catalog drop, a paste) at absolute cell `item.x/y`, pushing the tiles it lands on aside like
+ * any drop — or null when that would shift a locked tile, so the caller puts it somewhere free instead.
+ */
+export function dropNew<T extends Box & { key: string; locked?: boolean }>(
+  item: T,
+  items: T[],
+  cols: number,
+  rows: number,
+): T[] | null {
+  const layout = resolveAndFit(item, { x: item.x, y: item.y }, items, cols, rows)
+  return shiftsLocked(items, layout) ? null : layout
+}
+
 /** Whether `after` puts any tile that's locked in `before` somewhere else (or drops it). */
 export function shiftsLocked<T extends Box & { key: string; locked?: boolean }>(before: T[], after: T[]): boolean {
   return before.some((b) => {

@@ -1,6 +1,6 @@
 import styled from 'styled-components/native'
 import { level, zone, zoneFill, type Theme } from '../../theme'
-import { whole, type WidgetBox } from './helpers'
+import { fraction, whole, type WidgetBox } from './helpers'
 import { markAt } from './BarWidget'
 
 export interface VerticalBarWidgetProps {
@@ -9,6 +9,8 @@ export interface VerticalBarWidgetProps {
   label: string
   value: number | null
   max?: number
+  /** The empty end of the track (default 0). */
+  min?: number
   warn?: number
   crit?: number
   unit?: string
@@ -62,6 +64,7 @@ export function VerticalBarWidget({
   label,
   value,
   max = 100,
+  min = 0,
   warn = 90,
   crit = Infinity,
   unit = '%',
@@ -70,9 +73,9 @@ export function VerticalBarWidget({
   const lv = value === null ? 0 : level(value, warn, crit)
   const valueColor = value === null || lv === 0 ? t.on : zone(t, value, warn, crit)
   const fillColor = value === null ? t.track : zoneFill(t, value, warn, crit)
-  const pct = value === null ? 0 : Math.min(1, Math.max(0, value / max))
+  const pct = value === null ? 0 : fraction(value, min, max)
   const alert = lv === 2
-  const markPct = markAt(mark, max)
+  const markPct = markAt(mark, max, min)
 
   return (
     <StyledTile t={t} tint={alert ? t.critC : undefined} style={box}>

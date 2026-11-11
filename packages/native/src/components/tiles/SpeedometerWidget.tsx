@@ -2,7 +2,7 @@ import Svg, { Circle } from 'react-native-svg'
 import { Text, View } from 'react-native'
 import { FONT, level, zone, zoneFill, type Theme } from '../../theme'
 import { Tile } from '../Tile'
-import { whole, type WidgetBox } from './helpers'
+import { fraction, whole, type WidgetBox } from './helpers'
 
 export interface SpeedometerWidgetProps {
   t: Theme
@@ -10,6 +10,8 @@ export interface SpeedometerWidgetProps {
   label: string
   value: number | null
   max?: number
+  /** Where the arc starts (default 0). */
+  min?: number
   warn?: number
   crit?: number
   unit?: string
@@ -30,6 +32,7 @@ export function SpeedometerWidget({
   label,
   value,
   max = 100,
+  min = 0,
   warn = 75,
   crit = 85,
   unit = '',
@@ -41,7 +44,7 @@ export function SpeedometerWidget({
   const alert = lv === 2
   const statusColor = value === null ? t.onVar : zone(t, value, warn, crit)
   const valueColor = textColor ?? (lv === 0 ? t.on : statusColor)
-  const sweep = value === null ? 0 : Math.min(1, Math.max(0, value / max)) * ARC_FULL
+  const sweep = value === null ? 0 : fraction(value, min, max) * ARC_FULL
   const display = value === null ? '—' : whole(value)
   const ch = Math.round((box.height + 16) / 90)
 

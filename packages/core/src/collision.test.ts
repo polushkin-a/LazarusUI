@@ -3,6 +3,7 @@ import {
   type Box,
   compact,
   contentPages,
+  dropNew,
   findSlot,
   nearestAllowed,
   nearestFreeSlot,
@@ -75,6 +76,17 @@ describe('shiftsLocked', () => {
     expect(shiftsLocked([a], [{ ...a, h: 2 }])).toBe(true)
     expect(shiftsLocked([a], [])).toBe(true)
     expect(shiftsLocked([t('b', 0, 0, 1, 1)], [])).toBe(false)
+  })
+})
+
+describe('dropNew (catalog drop / paste)', () => {
+  const b = { ...t('b', 0, 0, 1, 1), locked: true }
+  it('pushes unlocked tiles aside, refuses to shift a locked one', () => {
+    const out = dropNew(t('n', 0, 0, 1, 1), [t('a', 0, 0, 1, 1)], 4, 4)
+    expect(out?.find((w) => w.key === 'n')).toMatchObject({ x: 0, y: 0 })
+    expect(noOverlap(out ?? [])).toBe(true)
+    expect(dropNew(t('n', 0, 0, 1, 1), [b], 4, 4)).toBeNull()
+    expect(dropNew(t('n', 2, 2, 1, 1), [b], 4, 4)).toHaveLength(2)
   })
 })
 
