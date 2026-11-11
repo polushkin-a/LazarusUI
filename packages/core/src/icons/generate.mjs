@@ -202,6 +202,12 @@ const MDI = {
   layers: 'mdiLayers',
   content_cut: 'mdiContentCut',
   content_paste: 'mdiContentPaste',
+  // OBS
+  live_tv: 'mdiBroadcast',
+  replay: 'mdiReplay',
+  save: 'mdiContentSave',
+  videocam_off: 'mdiVideoOff',
+  movie: 'mdiMovieOpen',
   bookmark: 'mdiBookmark',
   // Wave Link
   link_off: 'mdiLinkOff',
@@ -244,7 +250,7 @@ const MDI = {
 }
 
 // our name -> simple-icons export (brand logos)
-const BRAND = { discord: 'siDiscord', spotify: 'siSpotify', steam: 'siSteam' }
+const BRAND = { discord: 'siDiscord', spotify: 'siSpotify', steam: 'siSteam', obs: 'siObsstudio' }
 
 // Glyphs MDI lacks, derived by hand: stay_current_landscape = mdiCellphone rotated 90°.
 const CUSTOM = {
