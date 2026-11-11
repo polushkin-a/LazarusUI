@@ -201,6 +201,7 @@ const MDI = {
   verified_user: 'mdiShieldCheck',
   layers: 'mdiLayers',
   content_cut: 'mdiContentCut',
+  content_paste: 'mdiContentPaste',
   bookmark: 'mdiBookmark',
   // Wave Link
   link_off: 'mdiLinkOff',

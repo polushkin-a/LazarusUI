@@ -58,6 +58,9 @@ export interface GridCanvasProps<T extends GridItem> {
   onSelect?: (key: string | null) => void
   /** Ctrl/⌘+click "taps" a tile instead of selecting it — the desktop tap. */
   onActivate?: (item: T) => void
+  /** Right-click: the tile under the cursor (null on an empty spot) and the page-local cell, plus the screen point
+   * for a menu. The browser's own menu is suppressed only when this is set. */
+  onContextMenu?: (item: T | null, cell: { x: number; y: number }, at: { clientX: number; clientY: number }) => void
   renderTile: (item: T, state: TileRenderState) => ReactNode
   /** The element a drag must leave to flip pages (e.g. a phone-frame preview around the grid). Defaults to the
    * canvas itself. */
@@ -94,6 +97,7 @@ export function GridCanvas<T extends GridItem>({
   selectedKey = null,
   onSelect,
   onActivate,
+  onContextMenu,
   renderTile,
   flipZone,
   guides = true,
@@ -394,6 +398,19 @@ export function GridCanvas<T extends GridItem>({
         const el = e.target as HTMLElement
         if (el === e.currentTarget || el.classList.contains('lz-grid-guides') || el.classList.contains('lz-guide-cell'))
           onSelect?.(null)
+      }}
+      onContextMenu={(e) => {
+        if (!onContextMenu || dragKey) return
+        e.preventDefault()
+        const key = (e.target as HTMLElement).closest?.('[data-key]')?.getAttribute('data-key')
+        const r = areaRef.current?.getBoundingClientRect()
+        const s = screenScale()
+        const at = (v: number, n: number) => clampN(Math.floor(v / s / step), 0, n - 1)
+        onContextMenu(
+          (key && items.find((w) => w.key === key)) || null,
+          { x: at(e.clientX - (r?.left ?? 0), cols), y: at(e.clientY - (r?.top ?? 0), rows) },
+          { clientX: e.clientX, clientY: e.clientY },
+        )
       }}
       onDragOver={(e) => {
         if (!pendingItem) return
