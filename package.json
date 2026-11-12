@@ -15,7 +15,15 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "icons": "node packages/core/src/icons/generate.mjs"
+    "icons": "node packages/core/src/icons/generate.mjs",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs}": [
+      "biome check --write --no-errors-on-unmatched",
+      "node scripts/check-file-size.mjs"
+    ],
+    "*.{json,jsonc,md}": "biome check --write --no-errors-on-unmatched"
   },
   "comments": {
     "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks."
@@ -28,6 +36,8 @@
     "@biomejs/biome": "^2.5.6",
     "@mdi/js": "^7.4.47",
     "@vitest/coverage-v8": "4.1.10",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
     "simple-icons": "^16.29.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.10"
