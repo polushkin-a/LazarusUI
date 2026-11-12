@@ -3,6 +3,9 @@
   "private": true,
   "description": "Lazarus UI — tiles, controls and a paged drag-and-drop tile grid for React (DOM) and React Native.",
   "packageManager": "npm@11.6.2",
+  "engines": {
+    "node": ">=24"
+  },
   "workspaces": [
     "packages/*",
     "apps/*"

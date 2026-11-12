@@ -1,0 +1,20 @@
+# Weekly dependency PRs; CI must be green before anything merges. Expo / React Native move together
+# (an SDK is one set of versions), everything else is grouped into one PR of minor/patch bumps.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+        exclude-patterns: ["expo", "expo-*", "react-native", "react-native-*"]
+      expo:
+        patterns: ["expo", "expo-*", "react-native", "react-native-*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

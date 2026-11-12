@@ -15,6 +15,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Shipped dependencies only, and only high/critical: moderate dev-tool advisories go through Dependabot.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       # Warnings fail too: a clean lint is the bar, not "only errors".
       - run: npx biome check --error-on-warnings .
