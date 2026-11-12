@@ -70,11 +70,13 @@ import { getTheme, useThemeVars, LazarusGlobalStyle, Button, Select, GridCanvas 
 
 function App() {
   const t = getTheme('palenight', 'dark')
-  useThemeVars(t, 'dark')          // тема → CSS-переменные на <html>
+  useThemeVars(t, 'dark') // тема → CSS-переменные на <html>
   return (
     <>
-      <LazarusGlobalStyle />       {/* шрифты, пружины, keyframes */}
-      <Button variant="filled" icon="check">Save</Button>
+      <LazarusGlobalStyle /> {/* шрифты, пружины, keyframes */}
+      <Button variant="filled" icon="check">
+        Save
+      </Button>
     </>
   )
 }
@@ -102,23 +104,23 @@ Peer-зависимости: `react`, `react-dom`, `styled-components@6`.
 Каждый тайл — `({ t, box, ...props })`, где `box = { width, height }` в px. Тайлы презентационные: данные и колбэки
 приходят пропсами, никакой логики источника данных.
 
-| Тайл | Что | Ключевые пропсы |
-|---|---|---|
-| `ValueWidget` | число + единица; 2×2 — спарклайн и вторая строка | `label value unit warn crit digits history sub accent` |
-| `BarWidget` | полоса (h1) / высокая полоса (h≥2), метка 90% | `label value max unit warn crit mark` |
-| `VerticalBarWidget` | вертикальная колонка | как Bar |
-| `GraphWidget` | линия, оси min/max, avg/max, линия бюджета | `label value history unit digits budgetVal subLabels` |
-| `SpeedometerWidget` | дуга r42 | `label value max unit warn crit` |
-| `LaunchWidget` | ярлык действия: 1×1 / N×1 / 2×2, состояния | `action: LaunchSpec, displayName, w h, state: 'pressed'|'unset'|'failed'` |
-| `ButtonTile` | кнопка (1×1) / строка с чипом (2×1+) / текст | `data: ButtonTileData` (`icon primary secondary tone badge dim highlight pager imagePad`), `image`, `onPress` |
-| `ClockWidget` | время по размеру футпринта | `time ampm date` |
-| `NowPlayingWidget` | трек: compact / default / full, волна или линия | `track artist album art pos len playing shuffle repeat liked progress on*` |
-| `LyricsWidget` | синхронный текст | `track artist lines idx pos` |
-| `Feed` | лента уведомлений, «N new», состояние авторизации | `items unread needsAuth title authTitle onPress` |
-| `VoiceGrid` | ростер голосового канала, лист-микшер по тапу | `channel users joinTarget onJoin onUserVolume` |
-| `VoiceMixer` | фейдеры по участникам | `channel users onUserVolume` |
-| `MicVolume` | свой микрофон / выход, гориз./верт. | `volume muted channel onVolume` |
-| `OffVeil` | вуаль «отключено» над любым тайлом | `label children` |
+| Тайл                | Что                                               | Ключевые пропсы                                                                                               |
+| ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ValueWidget`       | число + единица; 2×2 — спарклайн и вторая строка  | `label value unit warn crit digits history sub accent`                                                        |
+| `BarWidget`         | полоса (h1) / высокая полоса (h≥2), метка 90%     | `label value max unit warn crit mark`                                                                         |
+| `VerticalBarWidget` | вертикальная колонка                              | как Bar                                                                                                       |
+| `GraphWidget`       | линия, оси min/max, avg/max, линия бюджета        | `label value history unit digits budgetVal subLabels`                                                         |
+| `SpeedometerWidget` | дуга r42                                          | `label value max unit warn crit`                                                                              |
+| `LaunchWidget`      | ярлык действия: 1×1 / N×1 / 2×2, состояния        | `action: LaunchSpec, displayName, w h, state: 'pressed'                                                       | 'unset' | 'failed'` |
+| `ButtonTile`        | кнопка (1×1) / строка с чипом (2×1+) / текст      | `data: ButtonTileData` (`icon primary secondary tone badge dim highlight pager imagePad`), `image`, `onPress` |
+| `ClockWidget`       | время по размеру футпринта                        | `time ampm date`                                                                                              |
+| `NowPlayingWidget`  | трек: compact / default / full, волна или линия   | `track artist album art pos len playing shuffle repeat liked progress on*`                                    |
+| `LyricsWidget`      | синхронный текст                                  | `track artist lines idx pos`                                                                                  |
+| `Feed`              | лента уведомлений, «N new», состояние авторизации | `items unread needsAuth title authTitle onPress`                                                              |
+| `VoiceGrid`         | ростер голосового канала, лист-микшер по тапу     | `channel users joinTarget onJoin onUserVolume`                                                                |
+| `VoiceMixer`        | фейдеры по участникам                             | `channel users onUserVolume`                                                                                  |
+| `MicVolume`         | свой микрофон / выход, гориз./верт.               | `volume muted channel onVolume`                                                                               |
+| `OffVeil`           | вуаль «отключено» над любым тайлом                | `label children`                                                                                              |
 
 Поверхность: `Tile` (`tint`, `onPress`; алерт-пульс при `tint === t.critC`), `TileStateContext` (`hover` → `--s2`),
 `useTileSurface`. Тайловые примитивы: `Fader` (фейдер внутри тайла), `Avatar`, `Icon`. Контролы — см. ниже.
@@ -140,17 +142,17 @@ SizeChip ResizePad ResizeArrow DropGhost UndoBar` (+ `liftStyle` в native, `Gho
 
 ### Движок (`core`)
 
-| | |
-|---|---|
-| `snapMove(cur, px, py, step, pageBase, cols, rows)` | куда падает свободно перетащенный тайл |
-| `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)` | ближайший разрешённый размер, противоположный край на месте |
-| `resizeStep(cur, edge, ±1, allowed, others, cols, rows)` | шаг стрелки: бокс или `null` (размер не разрешён / вне страницы / сосед) |
-| `resolveCollisions` / `resolveAndFit` | своп с единственным соседом или минимальный сдвиг задетых; не выталкивает на следующую страницу, пока на текущей есть место |
-| `previewMove(items, key, to, cols, rows)` | живой рефлоу: раскладка, которую оставит дроп, + `valid` (тайл остался на своей странице). Оба грида показывают её во время ховера (соседи плывут на spring) и коммитят её же |
-| `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout` | первое свободное место, ближайшее, «гравитация», перекладка под новую форму сетки |
-| `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage` | страницы |
-| `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | геометрия клеток под экран, поворот |
-| `EDGE_DWELL_MS` | сколько держать тайл у края до перелистывания |
+|                                                               |                                                                                                                                                                               |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapMove(cur, px, py, step, pageBase, cols, rows)`           | куда падает свободно перетащенный тайл                                                                                                                                        |
+| `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)`      | ближайший разрешённый размер, противоположный край на месте                                                                                                                   |
+| `resizeStep(cur, edge, ±1, allowed, others, cols, rows)`      | шаг стрелки: бокс или `null` (размер не разрешён / вне страницы / сосед)                                                                                                      |
+| `resolveCollisions` / `resolveAndFit`                         | своп с единственным соседом или минимальный сдвиг задетых; не выталкивает на следующую страницу, пока на текущей есть место                                                   |
+| `previewMove(items, key, to, cols, rows)`                     | живой рефлоу: раскладка, которую оставит дроп, + `valid` (тайл остался на своей странице). Оба грида показывают её во время ховера (соседи плывут на spring) и коммитят её же |
+| `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout`       | первое свободное место, ближайшее, «гравитация», перекладка под новую форму сетки                                                                                             |
+| `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage`         | страницы                                                                                                                                                                      |
+| `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | геометрия клеток под экран, поворот                                                                                                                                           |
+| `EDGE_DWELL_MS`                                               | сколько держать тайл у края до перелистывания                                                                                                                                 |
 
 ### `GridView` (React Native) — `@lazarus-ui/native/grid`
 
@@ -178,12 +180,23 @@ const pager = usePager({ items, rows, landscape, editing })   // stride?: шаг
 ### `GridCanvas` (React DOM)
 
 ```tsx
-<GridCanvas
-  items={items} onChange={setItems} cell={64} cols={4} rows={8}
-  page={page} onPageChange={setPage} maxPage={contentPages(items, 8)}
-  allowedSizes={(it) => SIZES[it.kind]} selectedKey={sel} onSelect={setSel}
-  onRemove={remove} onActivate={fire} flipZone={() => frameRef.current}
-  pendingItem={dragging} onDropExternal={(x, y) => add(x, y)}   // перетаскивание извне (HTML5 DnD)
+;<GridCanvas
+  items={items}
+  onChange={setItems}
+  cell={64}
+  cols={4}
+  rows={8}
+  page={page}
+  onPageChange={setPage}
+  maxPage={contentPages(items, 8)}
+  allowedSizes={(it) => SIZES[it.kind]}
+  selectedKey={sel}
+  onSelect={setSel}
+  onRemove={remove}
+  onActivate={fire}
+  flipZone={() => frameRef.current}
+  pendingItem={dragging}
+  onDropExternal={(x, y) => add(x, y)} // перетаскивание извне (HTML5 DnD)
   renderTile={(it, s) => <MyTile item={it} hover={s.hover} width={s.width} height={s.height} />}
 />
 ```

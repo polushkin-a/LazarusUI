@@ -265,11 +265,13 @@ const CUSTOM = {
 const out = { ...CUSTOM }
 const missing = []
 for (const [name, ex] of Object.entries(MDI)) {
+  // biome-ignore lint/performance/noDynamicNamespaceImportAccess: a dev-time generator picking icons by name, not a bundle
   const d = mdi[ex]
   if (typeof d === 'string' && d) out[name] = d
   else missing.push(`${name} -> @mdi/js:${ex}`)
 }
 for (const [name, ex] of Object.entries(BRAND)) {
+  // biome-ignore lint/performance/noDynamicNamespaceImportAccess: a dev-time generator picking icons by name, not a bundle
   const d = si[ex]?.path
   if (typeof d === 'string' && d) out[name] = d
   else missing.push(`${name} -> simple-icons:${ex}`)

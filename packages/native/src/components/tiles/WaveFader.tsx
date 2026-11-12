@@ -42,7 +42,13 @@ export function WaveFader({
   const [caught, setCaught] = useState(0)
   const last = useRef<number | null>(null)
   const timers = useRef<{ c?: ReturnType<typeof setTimeout>; h?: ReturnType<typeof setTimeout> }>({})
-  useEffect(() => () => (clearTimeout(timers.current.c), clearTimeout(timers.current.h)), [])
+  useEffect(
+    () => () => {
+      clearTimeout(timers.current.c)
+      clearTimeout(timers.current.h)
+    },
+    [],
+  )
   // The echo arrived: the plugin's value is ours again.
   useEffect(() => {
     if (!dragging && drag !== null && prop === drag) setDrag(null)

@@ -110,7 +110,7 @@ function fitChroma(L: number, C: number, H: number): number {
 }
 
 const enc = (x: number): number => {
-  const c = x <= 0 ? 0 : x >= 1 ? 1 : x
+  const c = Math.min(Math.max(x, 0), 1)
   return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
 }
 const hex2 = (v: number): string =>
