@@ -32,16 +32,16 @@
     "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks."
   },
   "dependencies": {
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.6",
+    "@biomejs/biome": "^2.6.6",
     "@mdi/js": "^7.4.47",
     "@vitest/coverage-v8": "4.1.10",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
-    "simple-icons": "^16.29.0",
+    "simple-icons": "^16.37.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.10"
   }
