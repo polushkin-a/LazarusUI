@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Fails the commit if a staged source file is too large — split it by responsibility (same rule as Lazarus,
-// docs/CLEAN_CODE.md §3 there). lint-staged passes the staged file paths.
+// Fails if a source file is too large — split it by responsibility (same rule as Lazarus, docs/CLEAN_CODE.md §3
+// there). lint-staged passes the staged files; `--all` (CI, `npm run check:size`) checks every tracked source file.
+import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { relative } from 'node:path'
 
@@ -26,8 +27,13 @@ const GRANDFATHERED = new Set([
   'apps/demo/src/sections/parityNative.tsx',
 ])
 
+const args = process.argv.slice(2)
+const files = args.includes('--all')
+  ? execSync('git ls-files -- "*.ts" "*.tsx" "*.js" "*.mjs" "*.cjs"', { encoding: 'utf8' }).split('\n').filter(Boolean)
+  : args
+
 const offenders = []
-for (const arg of process.argv.slice(2)) {
+for (const arg of files) {
   const rel = relative(process.cwd(), arg).replace(/\\/g, '/')
   if (GRANDFATHERED.has(rel) || rel.includes('.test.')) continue
   let lines

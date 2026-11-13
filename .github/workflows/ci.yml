@@ -20,5 +20,7 @@ jobs:
       - run: npm run typecheck
       # Warnings fail too: a clean lint is the bar, not "only errors".
       - run: npx biome check --error-on-warnings .
+      # The 400-line cap over every tracked file (the pre-commit hook only sees staged ones).
+      - run: npm run check:size
       # The suite, and 100% coverage on the pure engine (@lazarus-ui/core) — thresholds in vitest.config.ts.
       - run: npm run test:coverage

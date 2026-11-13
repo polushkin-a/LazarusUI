@@ -17,6 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
+    "check:size": "node scripts/check-file-size.mjs --all",
     "lint:fix": "biome check --write .",
     "icons": "node packages/core/src/icons/generate.mjs",
     "prepare": "husky"
