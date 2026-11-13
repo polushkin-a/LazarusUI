@@ -9,6 +9,9 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     groups:
+      # vitest and its coverage plugin only work at the same major: one PR.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       minor-and-patch:
         update-types: ["minor", "patch"]
         exclude-patterns: ["expo", "expo-*", "react-native", "react-native-*"]
