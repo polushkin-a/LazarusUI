@@ -10,6 +10,8 @@ updates:
     # The Expo SDK pins these to exact versions (React included); Dependabot only knows "newer", so it proposed
     # versions past the SDK's. They move with `npx expo install --fix` or an SDK upgrade, in both repos at once.
     ignore:
+      # Pinned to the exact prerelease rolldown's wasm build asks for — a bump breaks `npm ci` on Linux.
+      - dependency-name: "@emnapi/*"
       - dependency-name: "expo"
       - dependency-name: "expo-*"
       - dependency-name: "react"
