@@ -124,7 +124,16 @@ export function Toggle({
   card?: boolean
 }) {
   return (
-    <ToggleRow $op={disabled ? 0.45 : 1} $card={card} onClick={disabled ? undefined : onToggle}>
+    // A switch to assistive tech (and to tests): its state, its name, and whether it can be used.
+    <ToggleRow
+      role="switch"
+      aria-checked={on}
+      aria-disabled={disabled || undefined}
+      aria-label={title}
+      $op={disabled ? 0.45 : 1}
+      $card={card}
+      onClick={disabled ? undefined : onToggle}
+    >
       <ToggleMeta>
         <ToggleTitle $card={card}>{title}</ToggleTitle>
         {sub && <ToggleSub>{sub}</ToggleSub>}
@@ -151,7 +160,7 @@ const CheckBox = styled.div<{ $on: boolean; $required?: boolean }>`
 `
 export function Check({ on, mixed, required }: { on: boolean; mixed?: boolean; required?: boolean }) {
   return (
-    <CheckBox $on={on || !!mixed} $required={required}>
+    <CheckBox role="checkbox" aria-checked={mixed ? 'mixed' : on} $on={on || !!mixed} $required={required}>
       {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={17} color="var(--on-primary)" /> : null}
     </CheckBox>
   )
