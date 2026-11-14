@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "includes": [
@@ -11,7 +11,8 @@
       "!packages/native/vite",
       "!packages/core/src/icons/paths.ts",
       "!apps/demo/src/parity/designHtml.ts",
-      "!**/package-lock.json"
+      "!**/package-lock.json",
+      "!**/*.yml"
     ]
   },
   "formatter": {

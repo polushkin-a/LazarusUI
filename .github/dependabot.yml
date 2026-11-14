@@ -1,5 +1,4 @@
-# Weekly dependency PRs; CI must be green before anything merges. Expo / React Native move together
-# (an SDK is one set of versions), everything else is grouped into one PR of minor/patch bumps.
+# Weekly dependency PRs; CI must be green before anything merges; minor/patch bumps grouped into one PR.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,15 +7,22 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # The Expo SDK pins these to exact versions (React included); Dependabot only knows "newer", so it proposed
+    # versions past the SDK's. They move with `npx expo install --fix` or an SDK upgrade, in both repos at once.
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "@types/react"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
     groups:
       # vitest and its coverage plugin only work at the same major: one PR.
       vitest:
         patterns: ["vitest", "@vitest/*"]
       minor-and-patch:
         update-types: ["minor", "patch"]
-        exclude-patterns: ["expo", "expo-*", "react-native", "react-native-*"]
-      expo:
-        patterns: ["expo", "expo-*", "react-native", "react-native-*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
