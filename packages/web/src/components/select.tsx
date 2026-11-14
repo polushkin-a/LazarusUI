@@ -251,7 +251,8 @@ export function Select({
           style={{ boxShadow: headRing }}
           $open={open && !disabled}
           $disabled={!!disabled}
-          onClick={() => !disabled && setOpen((o) => !o)}
+          // Closing forgets the query too — reopened, the list starts whole, not on a stale "No matches".
+          onClick={() => !disabled && (open ? close() : setOpen(true))}
         >
           {current?.image ? (
             <Thumb src={current.image} alt="" />

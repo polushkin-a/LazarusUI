@@ -1,0 +1,91 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { SearchBar, SecretField, TextArea, TextField } from './inputs'
+
+describe('TextArea', () => {
+  it('the counter shows while focused, with the limit when there is one; an error replaces it', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <TextArea label="Notes" value="hello" placeholder="Write" max={20} onChange={onChange} />,
+    )
+    const area = screen.getByPlaceholderText('Write')
+    expect(screen.queryByText('5 / 20')).toBeNull()
+    fireEvent.focus(area)
+    expect(screen.getByText('5 / 20')).toBeTruthy()
+    fireEvent.change(area, { target: { value: 'hello!' } })
+    expect(onChange).toHaveBeenCalledWith('hello!')
+    rerender(<TextArea value="hello" placeholder="Write" onChange={onChange} />)
+    expect(screen.getByText('5')).toBeTruthy()
+    fireEvent.blur(area)
+    expect(screen.queryByText('5')).toBeNull()
+    rerender(<TextArea value="hello" placeholder="Write" error="Too long" onChange={onChange} />)
+    expect(screen.getByText('Too long')).toBeTruthy()
+  })
+})
+
+describe('TextField', () => {
+  it('label with the required mark; typing reports', () => {
+    const onChange = vi.fn()
+    render(<TextField label="Name" required value="" placeholder="Type" onChange={onChange} />)
+    expect(screen.getByText('*')).toBeTruthy()
+    fireEvent.change(screen.getByPlaceholderText('Type'), { target: { value: 'Bob' } })
+    expect(onChange).toHaveBeenCalledWith('Bob')
+  })
+
+  it('below the field: the error, else a counter, else the helper', () => {
+    const { rerender } = render(<TextField value="abc" helper="Help" onChange={vi.fn()} />)
+    expect(screen.getByText('Help')).toBeTruthy()
+    rerender(<TextField value="abc" helper="Help" maxLength={10} onChange={vi.fn()} />)
+    expect(screen.getByText('3 / 10')).toBeTruthy()
+    rerender(<TextField value="abc" helper="Help" maxLength={10} error="Too short" onChange={vi.fn()} />)
+    expect(screen.getByText('Too short')).toBeTruthy()
+    expect(screen.queryByText('3 / 10')).toBeNull()
+  })
+})
+
+describe('SecretField', () => {
+  it('a saved key is masked — only its first 4 characters show; Remove clears it', () => {
+    const onChange = vi.fn()
+    render(<SecretField value="abcd1234567890" onChange={onChange} />)
+    expect(screen.getByText(/^abcd•+$/)).toBeTruthy()
+    expect(screen.queryByText(/1234/)).toBeNull()
+    fireEvent.click(screen.getByText('Remove'))
+    expect(onChange).toHaveBeenCalledWith('')
+  })
+
+  it('Edit opens a password input; the eye toggles it; leaving with a value masks it again', () => {
+    render(<SecretField value="abcd1234" onChange={vi.fn()} />)
+    fireEvent.click(screen.getByText('Edit'))
+    const input = screen.getByDisplayValue('abcd1234') as HTMLInputElement
+    expect(input.type).toBe('password')
+    fireEvent.click(screen.getByTitle('Show'))
+    expect(input.type).toBe('text')
+    fireEvent.click(screen.getByTitle('Hide'))
+    expect(input.type).toBe('password')
+    fireEvent.blur(input)
+    expect(screen.getByText('Edit')).toBeTruthy()
+  })
+
+  it('empty: straight to the input, which stays open when left empty', () => {
+    const onChange = vi.fn()
+    render(<SecretField value="" onChange={onChange} />)
+    const input = screen.getByPlaceholderText('Paste from the dashboard')
+    fireEvent.change(input, { target: { value: 'k' } })
+    expect(onChange).toHaveBeenCalledWith('k')
+    fireEvent.blur(input)
+    expect(screen.getByPlaceholderText('Paste from the dashboard')).toBeTruthy()
+    expect(screen.queryByTitle('Show')).toBeNull() // no eye without a value
+  })
+})
+
+describe('SearchBar', () => {
+  it('match count and Clear appear only while there is a query', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<SearchBar value="" matches={3} onChange={onChange} />)
+    expect(screen.queryByTitle('Clear')).toBeNull()
+    rerender(<SearchBar value="cpu" matches={3} onChange={onChange} />)
+    expect(screen.getByText('3')).toBeTruthy()
+    fireEvent.click(screen.getByTitle('Clear'))
+    expect(onChange).toHaveBeenCalledWith('')
+  })
+})

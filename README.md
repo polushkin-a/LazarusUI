@@ -234,8 +234,8 @@ react-native-web; `Tooltip` — наведение на вебе, долгий �
 ## Разработка
 
 ```bash
-npm test                # юнит-тесты core (vitest)
-npm run test:coverage   # core держит 100% — это решения, которым верят оба рендерера
+npm test                # vitest: core (node) + DOM-контролы web (happy-dom + Testing Library)
+npm run test:coverage   # core держит 100% (решения, которым верят оба рендерера); проверенные контролы web — от 80%
 npm run typecheck       # все пакеты + демо
 npm run lint            # biome
 ```
