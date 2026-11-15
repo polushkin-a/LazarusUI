@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { FONT } from '../../theme'
 import { Tile } from '../Tile'
-import { Art, CtrlBtn, Equalizer, MONO, WaveProgress, fmt } from './nowPlayingParts'
+import { Art, CtrlBtn, Equalizer, JumpBtn, MONO, WaveProgress, fmt } from './nowPlayingParts'
 import type { NowPlayingProps } from './NowPlayingWidget'
 
 const PAD = 12
@@ -30,7 +30,7 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
           onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
           style={{ flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Art t={t} size={art} uri={p.art} />
+          {p.hide?.includes('art') ? null : <Art t={t} size={art} uri={p.art} />}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -94,6 +94,7 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
               onPress={p.onShuffle}
             />
           ) : null}
+          {wide ? <JumpBtn t={t} by={-10} size={18} diameter={32} onJump={p.onJump} /> : null}
           <CtrlBtn icon="skip_previous" size={20} diameter={36} radius={18} bg={t.s2} color={t.on} onPress={p.onPrev} />
           <CtrlBtn
             icon={playing ? 'pause' : 'play_arrow'}
@@ -105,6 +106,7 @@ export function NowPlayingTall(p: NowPlayingProps & { pct: number; status: strin
             onPress={p.onPlay}
           />
           <CtrlBtn icon="skip_next" size={20} diameter={36} radius={18} bg={t.s2} color={t.on} onPress={p.onNext} />
+          {wide ? <JumpBtn t={t} by={10} size={18} diameter={32} onJump={p.onJump} /> : null}
           {wide && !p.hide?.includes('repeat') ? (
             <CtrlBtn
               icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}

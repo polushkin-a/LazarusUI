@@ -278,3 +278,31 @@ export function CtrlBtn({
     </Pressable>
   )
 }
+
+/** The −10 s / +10 s button beside Prev / Next — only when the player takes jumps (`onJump`). */
+export function JumpBtn({
+  t,
+  by,
+  size,
+  diameter,
+  onJump,
+}: {
+  t: Theme
+  by: -10 | 10
+  size: number
+  diameter: number
+  onJump?: (seconds: -10 | 10) => void
+}) {
+  if (!onJump) return null
+  return (
+    <CtrlBtn
+      icon={by < 0 ? 'replay_10' : 'forward_10'}
+      size={size}
+      diameter={diameter}
+      radius={diameter / 2}
+      bg="transparent"
+      color={t.on}
+      onPress={() => onJump(by)}
+    />
+  )
+}

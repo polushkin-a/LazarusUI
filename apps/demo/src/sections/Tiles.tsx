@@ -285,6 +285,15 @@ function Media({ t }: { t: Theme }) {
         <Spec t={t} w={4} h={2} label="Paused · line progress">
           <NowPlayingWidget t={t} box={box(4, 2)} {...NP} playing={false} progress="line" />
         </Spec>
+        <Spec t={t} w={4} h={2} label="Media · no cover · ±10 s">
+          <NowPlayingWidget
+            t={t}
+            box={box(4, 2)}
+            {...NP}
+            hide={['shuffle', 'repeat', 'like', 'art']}
+            onJump={() => {}}
+          />
+        </Spec>
       </Block>
       <Block t={t} title="Lyrics" meta="current line emphasised, fades either side">
         <Spec t={t} w={2} h={2} label="2×2">

@@ -150,6 +150,8 @@ const MDI = {
   // Spotify actions
   fast_forward: 'mdiFastForward',
   fast_rewind: 'mdiRewind',
+  replay_10: 'mdiRewind10',
+  forward_10: 'mdiFastForward10',
   playlist_add: 'mdiPlaylistPlus',
   queue_music: 'mdiPlaylistMusic',
   speaker: 'mdiSpeaker',

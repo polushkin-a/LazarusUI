@@ -5,7 +5,7 @@ import { Tile } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { NowPlayingCover } from './NowPlayingCover'
 import { NowPlayingTall } from './NowPlayingTall'
-import { Art, CtrlBtn, Equalizer, MONO, Marquee, WaveProgress, fmt } from './nowPlayingParts'
+import { Art, CtrlBtn, Equalizer, JumpBtn, MONO, Marquee, WaveProgress, fmt } from './nowPlayingParts'
 
 export interface NowPlayingProps {
   t: Theme
@@ -24,8 +24,11 @@ export interface NowPlayingProps {
   liked?: boolean
   /** Progress style: the animated wave (default) or a plain 3.2px line. */
   progress?: 'wave' | 'line'
-  /** Extra controls the user turned off (the tile setting): their place stays, empty. */
-  hide?: ('shuffle' | 'repeat' | 'like')[]
+  /** Extra controls the user turned off (the tile setting): their place stays, empty. `art` drops the cover and gives
+   * its room to the text (the 1×1 keeps only the progress ring). */
+  hide?: ('shuffle' | 'repeat' | 'like' | 'art')[]
+  /** Given → −10 s / +10 s buttons beside Prev / Next (not on 1×1 or the narrow 2×4 — no room there). */
+  onJump?: (seconds: -10 | 10) => void
   onPlay?: () => void
   onPrev?: () => void
   onNext?: () => void
@@ -49,10 +52,12 @@ export function NowPlayingWidget(p: NowPlayingProps) {
   const status = playing ? 'Playing on PC' : 'Paused'
   const line = p.progress === 'line'
   const seek = p.onSeek && len > 0 ? (f: number) => p.onSeek?.(Math.round(f * len)) : undefined
-  const hidden = (k: 'shuffle' | 'repeat' | 'like') => !!p.hide?.includes(k)
+  const hidden = (k: 'shuffle' | 'repeat' | 'like' | 'art') => !!p.hide?.includes(k)
+  const noArt = hidden('art')
 
   // ── Cover 1×1 ──
-  if (cw <= 1 && ch <= 1) return <NowPlayingCover t={t} box={box} art={p.art} pos={pos} len={len} playing={playing} />
+  if (cw <= 1 && ch <= 1)
+    return <NowPlayingCover t={t} box={box} art={noArt ? undefined : p.art} pos={pos} len={len} playing={playing} />
 
   // ── Tall 2×4 / 3×4 ──
   if (cw >= 2 && cw <= 3 && ch >= 3) return <NowPlayingTall {...p} pct={pct} status={status} wide={cw >= 3} />
@@ -64,7 +69,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
         <View
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 15, paddingRight: 8 }}
         >
-          <Art t={t} size={44} uri={p.art} radius={12} />
+          {noArt ? null : <Art t={t} size={44} uri={p.art} radius={12} />}
           <View style={{ flex: 1, minWidth: 0, gap: 7 }}>
             <Marquee>
               <Text
@@ -76,6 +81,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
             <WaveProgress t={t} pct={pct} playing={playing} trackH={3} line={line} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <JumpBtn t={t} by={-10} size={20} diameter={32} onJump={p.onJump} />
             <CtrlBtn
               icon="skip_previous"
               size={21}
@@ -103,6 +109,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
               color={t.on}
               onPress={p.onNext}
             />
+            <JumpBtn t={t} by={10} size={20} diameter={32} onJump={p.onJump} />
           </View>
         </View>
       </Tile>
@@ -122,7 +129,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
       <Tile t={t} style={box}>
         <View style={{ flex: 1, padding: 12, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 14, height: art }}>
-            <Art t={t} size={art} uri={p.art} />
+            {noArt ? null : <Art t={t} size={art} uri={p.art} />}
             <View style={{ flex: 1, minWidth: 0, paddingTop: tight ? 0 : 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 {playing ? <Equalizer color={t.ok} /> : null}
@@ -171,8 +178,11 @@ export function NowPlayingWidget(p: NowPlayingProps) {
             </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            {/* A hidden control keeps its place — unless the jumps take the row's room. */}
             {hidden('shuffle') ? (
-              <View style={{ width: 40 }} />
+              p.onJump ? null : (
+                <View style={{ width: 40 }} />
+              )
             ) : (
               <CtrlBtn
                 icon="shuffle"
@@ -184,6 +194,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
                 onPress={p.onShuffle}
               />
             )}
+            <JumpBtn t={t} by={-10} size={22} diameter={40} onJump={p.onJump} />
             <CtrlBtn
               icon="skip_previous"
               size={24}
@@ -203,8 +214,11 @@ export function NowPlayingWidget(p: NowPlayingProps) {
               onPress={p.onPlay}
             />
             <CtrlBtn icon="skip_next" size={24} diameter={44} radius={22} bg={t.s2} color={t.on} onPress={p.onNext} />
+            <JumpBtn t={t} by={10} size={22} diameter={40} onJump={p.onJump} />
             {hidden('repeat') ? (
-              <View style={{ width: 40 }} />
+              p.onJump ? null : (
+                <View style={{ width: 40 }} />
+              )
             ) : (
               <CtrlBtn
                 icon={p.repeat === 'one' ? 'repeat_one' : 'repeat'}
@@ -226,7 +240,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
   return (
     <Tile t={t} style={box}>
       <View style={{ flex: 1, flexDirection: 'row', gap: 14, padding: 10 }}>
-        <Art t={t} size={Math.min(144, Math.floor(box.height - 20))} uri={p.art} />
+        {noArt ? null : <Art t={t} size={Math.min(144, Math.floor(box.height - 20))} uri={p.art} />}
         <View style={{ flex: 1, minWidth: 0, paddingTop: 2, paddingRight: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             {playing ? <Equalizer color={t.ok} /> : null}
@@ -255,6 +269,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
             <Text style={{ fontFamily: MONO, fontSize: 11, color: t.onVar }}>{fmt(len)}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 }}>
+            <JumpBtn t={t} by={-10} size={22} diameter={40} onJump={p.onJump} />
             <CtrlBtn
               icon="skip_previous"
               size={22}
@@ -274,6 +289,7 @@ export function NowPlayingWidget(p: NowPlayingProps) {
               onPress={p.onPlay}
             />
             <CtrlBtn icon="skip_next" size={22} diameter={40} radius={20} bg={t.s2} color={t.on} onPress={p.onNext} />
+            <JumpBtn t={t} by={10} size={22} diameter={40} onJump={p.onJump} />
           </View>
         </View>
       </View>
