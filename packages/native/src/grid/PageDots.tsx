@@ -40,7 +40,14 @@ export function PageDots({ t, totalPages, page, goToPage, landscape = false }: P
         // landscape side column (vertical pager).
         const long = active ? 20 : 6
         return (
-          <Pressable key={i} onPress={() => goToPage(i)} hitSlop={8}>
+          <Pressable
+            key={i}
+            onPress={() => goToPage(i)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Page ${i + 1}`}
+            accessibilityState={{ selected: active }}
+          >
             <Dot
               width={landscape ? 6 : long}
               height={landscape ? long : 6}
