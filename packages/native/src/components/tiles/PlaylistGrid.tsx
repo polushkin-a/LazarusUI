@@ -271,6 +271,8 @@ const CoverButton = memo(function CoverButton(p: {
       onPress={() => p.onPick(p.i)}
       // With a hold handler a long press is its own gesture — without one, Pressable fires onPress on release.
       onLongPress={p.onHold ? () => p.onHold?.(p.i) : undefined}
+      accessibilityRole="button"
+      accessibilityLabel={it.title}
       style={{ width: p.c, gap: 8 }}
     >
       <Animated.View
@@ -347,7 +349,14 @@ function AllowTile({ t, box, onAllow }: { t: Theme; box: WidgetBox; onAllow?: ()
   }
   return (
     <Tile t={t} style={box} tint={t.pc} alert={false}>
-      <Pressable onPressIn={() => press(true)} onPressOut={() => press(false)} onPress={onAllow} style={FILL}>
+      <Pressable
+        onPressIn={() => press(true)}
+        onPressOut={() => press(false)}
+        onPress={onAllow}
+        accessibilityRole="button"
+        accessibilityLabel="Show my playlists"
+        style={FILL}
+      >
         <Animated.View
           style={[
             FILL,
@@ -561,6 +570,8 @@ export function PlaylistGrid(props: PlaylistGridProps) {
                 <Pressable
                   key={d.i}
                   onPress={() => go(d.i)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Page ${d.i + 1}`}
                   style={{ width: d.on ? 26 : 16, height: 20, alignItems: 'center', justifyContent: 'center' }}
                 >
                   <View

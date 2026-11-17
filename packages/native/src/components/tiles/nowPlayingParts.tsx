@@ -227,6 +227,20 @@ export function Marquee({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** What a screen reader (and a test) calls a transport button, by its glyph. */
+const LABELS: Record<string, string> = {
+  skip_previous: 'Previous',
+  skip_next: 'Next',
+  play_arrow: 'Play',
+  pause: 'Pause',
+  shuffle: 'Shuffle',
+  repeat: 'Repeat',
+  repeat_one: 'Repeat one',
+  favorite: 'Like',
+  replay_10: 'Back 10 seconds',
+  forward_10: 'Forward 10 seconds',
+}
+
 /** A round/squircle transport button. Pressed it reacts like the canon buttons: it springs down (.9) and its
  * corners square off; a bare (transparent) one also dims. The press lives here — the Now Playing tile itself
  * isn't a button (`pluginTileTappable`). */
@@ -259,6 +273,8 @@ export function CtrlBtn({
       onPressIn={() => press(true)}
       onPressOut={() => press(false)}
       hitSlop={4}
+      accessibilityRole="button"
+      accessibilityLabel={LABELS[icon] ?? icon}
       style={WEB ? ({ cursor: 'pointer' } as object) : undefined}
     >
       <Animated.View
