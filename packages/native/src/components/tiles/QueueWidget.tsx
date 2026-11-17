@@ -97,6 +97,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
       <Tile t={t} style={box}>
         <Pressable
           onPress={n0 ? pick(0) : undefined}
+          accessibilityRole="button"
           style={({ pressed }) => [
             FILL,
             {
@@ -268,6 +269,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
                     <Pressable
                       key={`${i}:${s.title}`}
                       onPress={pick(i)}
+                      accessibilityRole="button"
                       style={({ pressed }) => [
                         { height: ROW, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
                         pressed || pending === i ? { backgroundColor: t.s2, borderRadius: 12 } : null,
@@ -376,6 +378,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
                   <Pressable
                     key={`${i}:${s.title}`}
                     onPress={pick(i)}
+                    accessibilityRole="button"
                     style={({ pressed }) => ({ width: sc, opacity: pressed ? 0.7 : 1 })}
                   >
                     {card(s)}

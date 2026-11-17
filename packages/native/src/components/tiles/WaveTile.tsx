@@ -40,6 +40,22 @@ interface Handlers {
   onStep?: (strength: 1 | 2) => void
 }
 
+/** A screen reader's name for an icon-only control; the rest (an effect, an output, a mix) are named by their text. */
+const actLabel = (a: WvAct): string | undefined =>
+  a.verb === 'mute'
+    ? a.id === 'mic'
+      ? 'Mute mic'
+      : 'Mute'
+    : a.verb === 'unmuteMix'
+      ? 'Unmute mix'
+      : a.verb === 'lock'
+        ? 'Lock gain'
+        : a.verb === 'page'
+          ? `Page ${(a.n ?? 0) + 1}`
+          : a.verb === 'open'
+            ? 'Details'
+            : undefined
+
 /** Anything pressable inside a tile: sinks to .92 while pressed. */
 function Press({
   act,
@@ -56,6 +72,8 @@ function Press({
   return (
     <Pressable
       onPress={() => h.onAct?.(act)}
+      accessibilityRole="button"
+      accessibilityLabel={actLabel(act)}
       style={({ pressed }) => [style, pressed && { transform: [{ scale: 0.92 }] }]}
     >
       {children}

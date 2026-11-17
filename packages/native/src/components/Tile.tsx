@@ -62,6 +62,8 @@ export function Tile({ t, style, children, onPress, tint, alert: alertOn = tint 
     return (
       <StyledTilePressable
         onPress={onPress}
+        // A pressable tile is a button to a screen reader (its name: the tile's text).
+        accessibilityRole="button"
         bg={bg}
         style={() => [style, alert, Platform.OS === 'web' && ({ cursor: 'pointer' } as unknown as ViewStyle)]}
       >

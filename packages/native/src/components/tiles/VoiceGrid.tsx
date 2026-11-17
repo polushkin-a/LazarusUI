@@ -118,6 +118,7 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
           {joinTarget ? (
             <Pressable
               onPress={onJoin}
+              accessibilityRole="button"
               style={{
                 height: 44,
                 paddingHorizontal: 16,
@@ -173,7 +174,12 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
           }}
         >
           {users.map((u) => (
-            <Pressable key={u.id} onPress={() => setOpenId(u.id)}>
+            <Pressable
+              key={u.id}
+              onPress={() => setOpenId(u.id)}
+              accessibilityRole="button"
+              accessibilityLabel={u.self ? `${u.name} (you)` : u.name}
+            >
               <Avatar
                 t={t}
                 user={u}

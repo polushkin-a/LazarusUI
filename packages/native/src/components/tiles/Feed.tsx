@@ -136,6 +136,7 @@ export function Feed({
           </Text>
           <Pressable
             onPress={onPress}
+            accessibilityRole="button"
             style={{
               height: 40,
               paddingHorizontal: 16,
