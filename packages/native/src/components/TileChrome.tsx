@@ -96,6 +96,8 @@ export function RemoveBadge({ t, hot, onPress }: { t: Theme; hot?: boolean; onPr
       onHoverIn={() => setHover(true)}
       onHoverOut={() => setHover(false)}
       hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel="Remove tile"
       style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}
     >
       <View
