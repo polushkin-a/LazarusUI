@@ -103,6 +103,12 @@ describe('WaveWidget', () => {
     fireEvent.click(btn('Lock gain') as HTMLElement)
     expect(onInput.mock.calls.map((c) => c[0])).toEqual([{ mute: 'mic' }, { lock: true }])
   })
+  it('the effect buttons (2×4 and taller) toggle an effect', () => {
+    const onInput = vi.fn()
+    render(<WaveWidget t={t} box={box(2, 4)} data={wave as unknown as WaveTileData} onInput={onInput} />)
+    fireEvent.click(btn(/Clipguard/) as HTMLElement)
+    expect(onInput).toHaveBeenCalledWith({ fx: 'clip' })
+  })
   it('Wave Link closed: the tile says so', () => {
     expect(
       text(<WaveWidget t={t} box={box(2, 2)} data={{ ...wave, conn: 'closed' } as unknown as WaveTileData} />),
