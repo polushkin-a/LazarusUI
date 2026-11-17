@@ -6,6 +6,7 @@ import { Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, ui, useT, useTrack } from './base'
+import { sliderA11y } from './sliderA11y'
 
 /** Two halves of a track that each stop `gap` px short of the handle at `pct` (fill left, rest right). */
 function Halves({
@@ -144,6 +145,7 @@ export function Slider({
   const showReadout = readout ?? (!compact && !label)
   const track = useTrack(min, max, step, disabled ? undefined : onChange, setDrag)
   const off = { opacity: disabled ? 0.4 : 1 }
+  const a11y = sliderA11y(label, min, max, step, value, display, disabled ? undefined : onChange)
   const read = (
     <Text
       numberOfLines={1}
@@ -174,7 +176,7 @@ export function Slider({
         }}
       >
         {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
-        <View {...track} style={{ flex: 1, height: 32 }}>
+        <View {...track} {...a11y} style={{ flex: 1, height: 32 }}>
           <Halves pct={pct} gap={5} h={8} top={12} rOut={4} rIn={2} fill={t.primary} rest={t.pc} />
           {/* 3×24 at rest; thins and lengthens to 2×28 while dragging */}
           <View
@@ -199,7 +201,7 @@ export function Slider({
   if (inline) {
     return (
       <View style={{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }}>
-        <View {...track} style={{ flex: 1, height: 40 }}>
+        <View {...track} {...a11y} style={{ flex: 1, height: 40 }}>
           <Halves pct={pct} gap={5} h={16} top={12} rOut={8} rIn={3} fill={c} rest={t.pc} />
           {/* 4×32 at rest; thins and lengthens to 3×36 while dragging */}
           <View
@@ -230,7 +232,7 @@ export function Slider({
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View {...track} style={{ flex: 1, height: 48, justifyContent: 'center' }}>
+        <View {...track} {...a11y} style={{ flex: 1, height: 48, justifyContent: 'center' }}>
           {/* fill (--tone) and rest (--pc) each stop 7px short of the handle, asymmetric 16/6 radii */}
           <Halves pct={pct} gap={7} h={32} top={8} rOut={16} rIn={6} fill={c} rest={t.pc} />
           <View
@@ -319,6 +321,7 @@ export function VolumeFader({
   const tone = value <= min ? t.crit : value > 150 ? t.warn : t.primary
   const detentPct = max > min ? ((100 - min) / (max - min)) * 100 : 50
   const track = useTrack(min, max, step, readOnly ? undefined : onChange, setDrag)
+  const a11y = sliderA11y(name, min, max, step, value, `${value} %`, readOnly ? undefined : onChange)
   // ticks 2×12 at .5; the 100% detent 3×24 at .9 (hidden while the handle sits on it)
   const tick = (at: number, long?: boolean) => (
     <View
@@ -356,7 +359,7 @@ export function VolumeFader({
           <Text style={{ fontSize: 13, letterSpacing: 0, color: t.onVar }}>%</Text>
         </Text>
       </View>
-      <View {...track} style={{ height: 64 }}>
+      <View {...track} {...a11y} style={{ height: 64 }}>
         <Halves pct={pct} gap={8} h={undefined} top={0} rOut={22} rIn={8} fill={tone} rest={t.track} />
         {TICKS.map((k) => tick(k))}
         {value !== 100 ? tick(detentPct, true) : null}

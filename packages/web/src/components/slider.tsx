@@ -43,6 +43,11 @@ const Track = styled.div`
   align-items: center;
   cursor: ew-resize;
   touch-action: none;
+  border-radius: 999px;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 `
 const Fill = styled.div<{ $pct: number; $c: string }>`
   position: absolute;
@@ -138,6 +143,11 @@ const CTrack = styled.div`
   position: relative;
   cursor: ew-resize;
   touch-action: none;
+  border-radius: 999px;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 `
 const CFill = styled.div<{ $pct: number }>`
   position: absolute;
@@ -175,6 +185,11 @@ const ITrack = styled.div`
   position: relative;
   cursor: ew-resize;
   touch-action: none;
+  border-radius: 999px;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 `
 const IFill = styled.div<{ $pct: number; $c: string }>`
   position: absolute;
@@ -267,7 +282,34 @@ export function Slider({
     const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
     onChange(Math.round((min + f * (max - min)) / step) * step)
   }
+  // Keyboard, as a native range input: arrows by a step, Page keys by a tenth, Home / End to the ends.
+  const big = Math.max(step, (max - min) / 10)
+  const keys: Record<string, number> = {
+    ArrowRight: step,
+    ArrowUp: step,
+    ArrowLeft: -step,
+    ArrowDown: -step,
+    PageUp: big,
+    PageDown: -big,
+    Home: -Infinity,
+    End: Infinity,
+  }
   const handlers = {
+    role: 'slider',
+    tabIndex: disabled ? -1 : 0,
+    'aria-label': label,
+    'aria-valuemin': min,
+    'aria-valuemax': max,
+    'aria-valuenow': value,
+    'aria-valuetext': display,
+    'aria-disabled': disabled || undefined,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      const d = keys[e.key]
+      if (d === undefined) return
+      e.preventDefault()
+      const v = Math.max(min, Math.min(max, Math.round((value + d) / step) * step))
+      if (v !== value) onChange(v)
+    },
     onPointerDown: (e: React.PointerEvent) => {
       e.currentTarget.setPointerCapture?.(e.pointerId)
       setDrag(true)
