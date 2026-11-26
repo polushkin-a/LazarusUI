@@ -2,7 +2,7 @@ import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'reac
 import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, GRID, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
+import { type Box, gapFor, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
 import { DraggableTile } from './DraggableTile'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
@@ -100,7 +100,7 @@ export function GridView<T extends GridItem>({
   cols,
   rows,
   cell,
-  gap = GRID.gap,
+  gap = gapFor(cell),
   editing,
   selectedKey = null,
   onSelect,

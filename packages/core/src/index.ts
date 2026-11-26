@@ -1,6 +1,7 @@
 export * from './palettes'
 export * from './theme'
 export * from './grid'
+export * from './tileFit'
 export * from './collision'
 export * from './layout'
 export * from './chrome'

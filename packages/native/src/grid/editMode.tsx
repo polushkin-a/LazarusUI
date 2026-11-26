@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect, useRef } from 'react'
 import { View, Animated, Easing, type StyleProp, type ViewStyle } from 'react-native'
-import { GRID, RADII, type Theme } from '@lazarus-ui/core'
+import { GRID, gapFor, RADII, type Theme } from '@lazarus-ui/core'
 
 /**
  * Edit-mode pieces around the grid. Edit mode is a separate state, not an always-editable grid: a stray swipe
@@ -16,7 +16,7 @@ export function Guides({
   cell,
   cols = GRID.cols,
   rows = GRID.rows,
-  gap = GRID.gap,
+  gap = gapFor(cell),
 }: {
   t: Theme
   cell: number

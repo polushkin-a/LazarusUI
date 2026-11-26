@@ -1,4 +1,4 @@
-import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD } from './grid'
+import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD, maxCellFor } from './grid'
 import { genTokens, PALETTE_ORDER, type PaletteV2, SEEDS, type TokensV2 } from './palettes'
 
 // Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
@@ -243,9 +243,7 @@ export const TYPE = {
 } as const
 
 export function cellSize(w: number, h: number, cols: number = GRID.cols, rows: number = GRID.rows): number {
-  const byWidth = (w - 2 * GRID.pad - (cols - 1) * GRID.gap) / cols
-  const byHeight = (h - 2 * GRID.pad - (rows - 1) * GRID.gap) / rows
-  return Math.floor(Math.min(byWidth, byHeight))
+  return maxCellFor(cols, rows, w, h)
 }
 
 /** A reading's status: 0 ok, 1 warn, 2 crit. Thresholds normally ascend (higher is worse — temperatures);

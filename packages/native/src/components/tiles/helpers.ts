@@ -1,4 +1,4 @@
-import { GRID } from '../../theme'
+import { gapFor, spanPx } from '@lazarus-ui/core'
 
 /** A widget's on-screen box: its size, and (when placed on a canvas) its absolute cell position. */
 export interface WidgetBox {
@@ -18,13 +18,13 @@ export const fraction = (v: number, min: number, max: number) =>
   max > min ? Math.min(1, Math.max(0, (v - min) / (max - min))) : 0
 
 export function cellBox(x: number, y: number, w: number, h: number, cell: number) {
-  const step = cell + GRID.gap
+  const step = cell + gapFor(cell)
   return {
     position: 'absolute' as const,
     left: x * step,
     top: y * step,
-    width: w * cell + (w - 1) * GRID.gap,
-    height: h * cell + (h - 1) * GRID.gap,
+    width: spanPx(w, cell),
+    height: spanPx(h, cell),
   }
 }
 
