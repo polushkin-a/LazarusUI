@@ -1,169 +1,109 @@
-import { useRef } from 'react'
-import { View, Text } from 'react-native'
-import { Icon } from '../../icons/Icon'
-import { FONT, type Theme } from '../../theme'
-import { Tile } from '../Tile'
+import { KINDS, frameTile } from '@lazarus-ui/core'
+import { useEffect, useRef, useState } from 'react'
+import type { Theme } from '../../theme'
+import { SizedTile } from '../SizedTile'
 import type { WidgetBox } from './helpers'
-import { Fader } from './Fader'
-import { WaveFader } from './WaveFader'
 import { MAX_VOL } from './voiceGridParts'
 
-// One fader geometry for both orientations: a 48px hit block around a 24px groove, the detent overhanging it.
-const FADER_BOX = 48
-const FADER_GROOVE = { inset: 12, detentInset: 6, radius: 12 }
+/** After a drag the shown value stays until the plugin echoes it (or this long), so the handle doesn't jump back. */
+const HOLD_MS = 700
+/** A 0–200 fader (Discord) sends at most this often while dragging. */
+const SEND_MS = 250
 
 export interface MicVolumeProps {
   t: Theme
   box: WidgetBox
-  /** 0–200 (%); 100 is unity, past 150 reads warn. */
+  /** The grid cell, px — the tile's radius and layout follow it. */
+  cell?: number
+  /** 0–max (%); 100 is unity. */
   volume?: number
-  /** A muted input has no fader — it reads "Mic muted · Tap to unmute" (wire the tap on the grid). */
+  /** A muted input reads muted (greyed fader, volume_off); an output never is. */
   muted?: boolean
   /** 'input' (mic) or 'output' (speakers/headphones) — one tile serves both. */
   channel?: 'input' | 'output'
-  /** Debounced 250 ms while dragging (0–200); every step at once on a 0–100 fader. Echo the value back through
-   * `volume`. */
+  /** The tile's name (default Mic / Output). */
+  name?: string
+  /** Debounced 250 ms while dragging on a 0–200 fader; every step at once on a 0–100 one. Echo it back as `volume`. */
   onVolume?: (volume: number) => void
+  /** The mute button (layouts that have one). */
+  onMute?: () => void
   /** Top of the scale — 200 (Discord's boost, the default) or 100 for a plain 0–100% volume. */
   max?: number
   /** Glyph override (default: mic / headphones by channel). */
   icon?: string
   /** The fader's notch, % (tile setting; default 5). */
   step?: number
-  /** A plain 0–100 fader (Spotify) is the Wave Link one: this fires on every step crossed (haptic + click). */
+  /** Each step crossed (1), or an end reached (2) — haptic + click. */
   onStep?: (strength: 1 | 2) => void
 }
 
 /**
- * Your own mic (or output) volume (canon isFader): an icon, a fader, the percentage. Wide tiles lay the fader
- * horizontal, tall ones vertical, so one widget covers both.
+ * A volume tile (canon «Tile sizing» §01, the Slider kind): one fat fader with the icon and value inside it, laid out
+ * for the tile's box by the sizing engine. Shared by Spotify / Media volume (0–100) and Discord mic / output (0–200).
  */
 export function MicVolume({
   t,
   box,
+  cell = 74,
   volume = 100,
   muted: mutedIn = false,
   channel = 'input',
+  name,
   onVolume,
+  onMute,
   max = MAX_VOL,
-  icon: iconName,
+  icon,
   step = 5,
   onStep,
 }: MicVolumeProps) {
-  const vol = volume
   const isOutput = channel === 'output'
-  const muted = mutedIn && !isOutput
-  const horizontal = box.width > box.height * 1.4
-  const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const set = (v: number) => {
-    if (sendTimer.current) clearTimeout(sendTimer.current)
-    sendTimer.current = setTimeout(() => onVolume?.(v), 250)
-  }
-
-  if (muted) {
-    return (
-      <Tile t={t} style={box}>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 }}>
-          <View
-            style={{
-              width: 46,
-              height: 46,
-              borderRadius: 15,
-              backgroundColor: t.critC,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="mic_off" size={23} color={t.crit} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-            <Text numberOfLines={1} style={{ fontFamily: FONT.uiBold, fontSize: 14, fontWeight: '700', color: t.crit }}>
-              Mic muted
-            </Text>
-            <Text numberOfLines={1} style={{ fontFamily: FONT.ui, fontSize: 12, color: t.onVar }}>
-              Tap to unmute
-            </Text>
-          </View>
-        </View>
-      </Tile>
-    )
-  }
-
-  const icon = <Icon name={iconName ?? (isOutput ? 'headphones' : 'mic')} size={22} color={t.on} />
-  const pctColor = vol === 0 ? t.crit : vol > 150 ? t.warn : t.on
-  const pct = (
-    <Text
-      style={{
-        minWidth: 44,
-        textAlign: 'center',
-        fontFamily: FONT.monoBold,
-        fontSize: 15,
-        fontWeight: '700',
-        letterSpacing: -0.75,
-        color: pctColor,
-      }}
-    >
-      {vol}%
-    </Text>
+  const [drag, setDrag] = useState<number | null>(null)
+  const timers = useRef<{ hold?: ReturnType<typeof setTimeout>; send?: ReturnType<typeof setTimeout> }>({})
+  useEffect(
+    () => () => {
+      clearTimeout(timers.current.hold)
+      clearTimeout(timers.current.send)
+    },
+    [],
   )
+  // The echo arrived: the plugin's value is ours again.
+  useEffect(() => {
+    if (drag !== null && volume === drag) setDrag(null)
+  }, [volume, drag])
 
-  // A plain 0–100 volume (Spotify) uses the Wave Link fader: stepped with haptics, a value chip while dragging, and
-  // it holds its value after release until the echo. Every step goes straight out — the plugin throttles the API.
-  // The 0–200 scale (Discord's boost, its 100 % detent) keeps the old fader.
-  if (max === 100) {
-    const wf = (dir: 'h' | 'v') => (
-      <WaveFader
-        t={t}
-        fd={{ v: vol, dir, th: dir === 'v' ? 36 : 30, step, ticks: 'major' }}
-        onChange={onVolume}
-        onStep={onStep}
-        style={dir === 'v' ? { flex: 1 } : undefined}
-      />
-    )
-    return (
-      <Tile t={t} style={box}>
-        {horizontal ? (
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 }}>
-            <View style={{ alignItems: 'center', gap: 4 }}>
-              {icon}
-              {pct}
-            </View>
-            <View style={{ flex: 1, minWidth: 0, justifyContent: 'center' }}>{wf('h')}</View>
-          </View>
-        ) : (
-          <View style={{ flex: 1, alignItems: 'center', gap: 10, paddingVertical: 14 }}>
-            {icon}
-            {wf('v')}
-            {pct}
-          </View>
-        )}
-      </Tile>
-    )
+  const shown = drag ?? volume
+  const frame = frameTile(KINDS.slider, box.width, box.height, {
+    cell,
+    d: {
+      name: name ?? (isOutput ? 'Output' : 'Mic'),
+      g: icon ?? (isOutput ? 'headphones' : 'mic'),
+      v: Math.max(0, Math.min(1, shown / max)),
+      val: String(shown),
+      muted: mutedIn && !isOutput,
+    },
+  })
+
+  const onFader = (_: string, v: number) => {
+    const next = Math.max(0, Math.min(max, Math.round((v * max) / step) * step))
+    if (next === shown) return
+    onStep?.(next === 0 || next === max ? 2 : 1)
+    setDrag(next)
+    clearTimeout(timers.current.hold)
+    timers.current.hold = setTimeout(() => setDrag(null), HOLD_MS)
+    if (max <= 100) onVolume?.(next)
+    else {
+      clearTimeout(timers.current.send)
+      timers.current.send = setTimeout(() => onVolume?.(next), SEND_MS)
+    }
   }
 
   return (
-    <Tile t={t} style={box}>
-      {horizontal ? (
-        // Icon over the value in one column, so the fader gets the rest of the width.
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            {icon}
-            {pct}
-          </View>
-          <View style={{ flex: 1, height: FADER_BOX, minWidth: 0 }}>
-            <Fader t={t} value={vol} max={max} step={step} orientation="h" onChange={set} {...FADER_GROOVE} />
-          </View>
-        </View>
-      ) : (
-        <View style={{ flex: 1, alignItems: 'center', gap: 10, paddingVertical: 14 }}>
-          {icon}
-          <View style={{ flex: 1, width: FADER_BOX, minHeight: 0 }}>
-            <Fader t={t} value={vol} max={max} step={step} orientation="v" onChange={set} {...FADER_GROOVE} />
-          </View>
-          {pct}
-        </View>
-      )}
-    </Tile>
+    <SizedTile
+      t={t}
+      box={box}
+      frame={frame}
+      onFader={onVolume ? onFader : undefined}
+      onTap={(id) => id === 'mute' && onMute?.()}
+    />
   )
 }

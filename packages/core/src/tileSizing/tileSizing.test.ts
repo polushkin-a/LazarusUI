@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { gapFor, spanPx } from '../grid'
 import { MIN_SCALE, shapeOf } from '../tileFit'
-import { deviceSlider, fitLabel, fitName, frameTile, KINDS, type Kind, NAMED_COVER, shortName, type TileNode } from '.'
+import {
+  deviceSlider,
+  faderAt,
+  fitLabel,
+  fitName,
+  frameTile,
+  KINDS,
+  type Kind,
+  NAMED_COVER,
+  shortName,
+  type TileNode,
+} from '.'
 
 const box = (w: number, h: number, cell: number) => [spanPx(w, cell), spanPx(h, cell)] as const
 const real = <D>(k: Kind<D>, w: number, h: number, cell: number, o: { d?: D; scale?: number; edit?: boolean } = {}) =>
@@ -116,21 +127,39 @@ describe('sliders and mixers', () => {
     expect(tones(0.03, 2, 1)).toEqual(['var(--on-pc)', 'var(--on-pc)'])
   })
   it('few channels get wide columns with a bigger value', () => {
-    const n = real(KINDS.mixer, 4, 4, 52, { d: KINDS.mixer.d.slice(0, 2) }).nodes
+    const n = real(KINDS.mixer, 4, 4, 52, { d: { channels: KINDS.mixer.d.channels.slice(0, 2) } }).nodes
     expect(n.some((x) => x.k === 't' && x.mono && x.fs === 16)).toBe(true)
   })
   it('a one-word channel name too long for its column turns to initials, in mono', () => {
-    const d = KINDS.mixer.d.map((c, i) => (i ? c : { ...c, name: 'Microphones' }))
+    const d = { channels: KINDS.mixer.d.channels.map((c, i) => (i ? c : { ...c, name: 'Microphones' })) }
     const n = real(KINDS.mixer, 4, 4, 52, { d }).nodes
     expect(n.some((x) => x.k === 't' && x.txt === 'M' && x.mono)).toBe(true)
   })
   it('fader zones and mute buttons are touch zones', () => {
     expect(hits(real(KINDS.slider, 2, 2, 52).nodes)).toEqual(['tap:mute', 'fader:v'])
-    expect(hits(real(KINDS.mixer, 4, 2, 52).nodes).length).toBe(4)
+    // No button: the icon in the fader is the mute button, on top of the fader's zone.
+    expect(hits(real(KINDS.slider, 1, 3, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
+    expect(hits(real(KINDS.slider, 2, 1, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
+    expect(hits(real(KINDS.mixer, 4, 2, 52).nodes)).toEqual([
+      'fader:0',
+      'tap:mute.0',
+      'fader:1',
+      'tap:mute.1',
+      'fader:2',
+      'tap:mute.2',
+      'fader:3',
+      'tap:mute.3',
+      'tap:page',
+    ])
   })
-  it('extra channels page (dots); names come back under tall columns', () => {
+  it('extra channels page (dots, the row turns the page, wrapping); names come back under tall columns', () => {
     const rows = real(KINDS.mixer, 2, 2, 52).nodes
     expect(rows.filter((n) => n.k === 'r' && n.w === 14 && n.h === 6)).toHaveLength(1) // the current-page pill
+    const p2 = (page: number) => hits(real(KINDS.mixer, 4, 2, 52, { d: { ...KINDS.mixer.d, page } }).nodes)
+    expect(p2(1)).toEqual(['fader:4', 'tap:mute.4', 'fader:5', 'tap:mute.5', 'tap:page'])
+    expect(p2(2)).toEqual(p2(0))
+    expect(p2(-1)).toEqual(p2(1))
+    expect(hits(real(KINDS.mixer, 1, 4, 52, { d: { ...KINDS.mixer.d, page: 1 } }).nodes)).toContain('fader:1')
     expect(texts(real(KINDS.mixer, 2, 4, 74).nodes)).toContain('Mic')
     expect(texts(real(KINDS.mixer, 1, 4, 52).nodes).every((t) => /^\d*$/.test(t))).toBe(true)
   })
@@ -204,6 +233,19 @@ describe('collections and media', () => {
     expect(texts(real(KINDS.lyrics, 2, 2, 74, { d: { ...KINDS.lyrics.d, at: 0 } }).nodes)[0]).toBe(
       KINDS.lyrics.d.lines[0],
     )
+  })
+})
+
+describe('faderAt', () => {
+  it('reads the finger along the fader: upright bottom → top, flat left → right, clamped', () => {
+    const up = { x: 10, y: 100, w: 40, h: 200 }
+    expect(faderAt(up, 30, 300)).toBe(0)
+    expect(faderAt(up, 30, 150)).toBe(0.75)
+    expect(faderAt(up, 30, 50)).toBe(1)
+    const flat = { x: 0, y: 0, w: 200, h: 40 }
+    expect(faderAt(flat, 50, 20)).toBe(0.25)
+    expect(faderAt(flat, -9, 20)).toBe(0)
+    expect(faderAt({ x: 0, y: 0, w: 0, h: 0 }, 1, 1)).toBeNull()
   })
 })
 

@@ -29,26 +29,21 @@ describe('TransportRow', () => {
 })
 
 describe('MicVolume', () => {
-  it('shows the level; a muted mic is "Mic muted · Tap to unmute" with no fader (an output never is)', () => {
+  it('shows the level; a muted mic hides it (an output is never muted)', () => {
     const { rerender } = render(<MicVolume t={t} box={box(1, 3)} volume={120} />)
-    expect(screen.getByText('120%')).toBeTruthy()
+    expect(screen.getByText('120')).toBeTruthy()
     rerender(<MicVolume t={t} box={box(1, 3)} volume={120} muted />)
-    expect(screen.getByText('Mic muted')).toBeTruthy()
-    expect(screen.getByText('Tap to unmute')).toBeTruthy()
-    expect(screen.queryByText('120%')).toBeNull()
+    expect(screen.queryByText('120')).toBeNull()
     rerender(<MicVolume t={t} box={box(1, 3)} volume={120} muted channel="output" />)
-    expect(screen.getByText('120%')).toBeTruthy()
+    expect(screen.getByText('120')).toBeTruthy()
   })
 
-  it('the % reads the level: crit at 0, warn past 150, plain between', () => {
-    const color = (v: number) => {
-      const r = render(<MicVolume t={t} box={box(2, 1)} volume={v} />)
-      const c = getComputedStyle(screen.getByText(`${v}%`)).color
-      r.unmount()
-      return c
-    }
-    const [zero, mid, loud] = [color(0), color(100), color(180)]
-    expect(new Set([zero, mid, loud]).size).toBe(3)
+  it('the square layout names the tile and its mute button calls back', () => {
+    const onMute = vi.fn()
+    render(<MicVolume t={t} box={box(2, 2)} volume={64} max={100} name="Spotify" onMute={onMute} />)
+    expect(screen.getByText('Spotify')).toBeTruthy()
+    fireEvent.click(btn('mute') as HTMLElement)
+    expect(onMute).toHaveBeenCalled()
   })
 })
 

@@ -1,163 +1,114 @@
-import { useRef } from 'react'
-import { View, Text, ScrollView } from 'react-native'
+import { KINDS, frameTile, radiusFor } from '@lazarus-ui/core'
+import { useEffect, useRef, useState } from 'react'
+import { Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
-import type { WidgetBox } from './helpers'
-import { Fader } from './Fader'
+import { SizedTile } from '../SizedTile'
 import { useTileSurface } from '../Tile'
-import { Avatar, isDarkBg, MAX_VOL, surfaceTokens, volColorFor, type VoiceUser } from './voiceGridParts'
+import type { WidgetBox } from './helpers'
+import { MAX_VOL, type VoiceUser } from './voiceGridParts'
 
-const COL_W = 56 // one member column (canon); the row scrolls only if they don't all fit
-
-// Module-level (NOT inline in render): an inline component makes a new function type each render, remounting
-// the subtree and reloading the avatar <Image>s — the flicker the voice grid already fixed the same way.
-function Shell({ t, box, children }: { t: Theme; box: WidgetBox; children: React.ReactNode }) {
-  return (
-    <View
-      style={[box, { backgroundColor: useTileSurface(t), borderRadius: 24, padding: 10, gap: 10, overflow: 'hidden' }]}
-    >
-      {children}
-    </View>
-  )
-}
-function Header({ t, meta }: { t: Theme; meta?: string }) {
-  return (
-    <View
-      style={{
-        height: 34,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingHorizontal: 12,
-        borderRadius: 14,
-        backgroundColor: t.s2,
-      }}
-    >
-      <Icon name="tune" size={17} color={t.onVar} />
-      <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.on }}>Voice mixer</Text>
-      {meta ? (
-        <Text
-          numberOfLines={1}
-          style={{
-            marginLeft: 'auto',
-            flexShrink: 1,
-            fontFamily: FONT.monoBold,
-            fontSize: 12.5,
-            fontWeight: '600',
-            color: t.onVar,
-          }}
-        >
-          {meta}
-        </Text>
-      ) : null}
-    </View>
-  )
-}
+/** A dragged level shows until its echo arrives (or this long). */
+const HOLD_MS = 700
+/** Each channel's level goes out at most this often while dragging. */
+const SEND_MS = 250
 
 export interface VoiceMixerProps {
   t: Theme
   box: WidgetBox
+  /** The grid cell, px — the tile's radius and layout follow it. */
+  cell?: number
   /** The voice channel you're in; null/empty = not in voice. */
   channel?: string | null
-  users?: VoiceUser[]
-  /** A member's fader moved (0–200), debounced 250 ms per member. */
+  /** The channels: voice members (Discord) or audio sources (OBS). A user's `icon` overrides the person glyph. */
+  users?: (VoiceUser & { icon?: string })[]
+  /** A channel's fader moved (0–200), debounced 250 ms per channel. */
   onUserVolume?: (userId: string, volume: number) => void
+  /** A channel's icon tapped (canon: tap = mute). */
+  onUserMute?: (userId: string) => void
   /** The faders' notch, % (tile setting; default 5). */
   step?: number
 }
 
 /**
- * The whole voice channel as a bank of vertical faders (canon isMixer) — one column per member: avatar,
- * fader, percentage — so you set everyone's volume right in the tile. Your own column is read-only: a quiet
- * fill and a lock.
+ * A bank of faders (canon «Tile sizing» §01, the Mixer kind): Discord's voice channel or OBS's audio sources — vertical
+ * columns while they fit at least 40 × 120, rows otherwise; extra channels page (tap the dots). Your own Discord column
+ * is read-only (a lock).
  */
-export function VoiceMixer({ t, box, channel, users = [], onUserVolume, step = 5 }: VoiceMixerProps) {
-  const s = surfaceTokens(t, isDarkBg(t.bg))
-  const inVoice = !!channel
-  // One debounce timer per user (a single finger drags one column at a time, but keep them independent).
+export function VoiceMixer({
+  t,
+  box,
+  cell = 74,
+  channel,
+  users = [],
+  onUserVolume,
+  onUserMute,
+  step = 5,
+}: VoiceMixerProps) {
+  const surface = useTileSurface(t)
+  const [page, setPage] = useState(0)
+  const [drag, setDrag] = useState<Record<string, number>>({})
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), [])
+  // Echoes: a level the plugin confirmed is its own again.
+  useEffect(() => {
+    const done = users.filter((u) => drag[u.id] !== undefined && u.volume === drag[u.id]).map((u) => u.id)
+    if (done.length) setDrag((d) => Object.fromEntries(Object.entries(d).filter(([k]) => !done.includes(k))))
+  }, [users, drag])
 
-  const set = (userId: string, volume: number) => {
-    clearTimeout(timers.current[userId])
-    timers.current[userId] = setTimeout(() => onUserVolume?.(userId, volume), 250)
-  }
-
-  if (!inVoice) {
+  if (!channel)
     return (
-      <Shell t={t} box={box}>
-        <Header t={t} />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <Icon name="headset_off" size={26} color={t.onVar} />
-          <Text style={{ fontFamily: FONT.ui, fontSize: 13.5, color: t.onVar }}>Not in a voice channel</Text>
-        </View>
-      </Shell>
-    )
-  }
-
-  const columns = users.map((u) => {
-    const vol = u.volume ?? 100
-    return (
-      <View key={u.id} style={{ width: COL_W, alignItems: 'center', gap: 6 }}>
-        <Avatar
-          t={t}
-          user={u}
-          size={30}
-          ok={s.ok}
-          cardColor={t.s1}
-          badge={13}
-          ring={u.speaking ? undefined : { color: 'transparent', width: 0 }}
-        />
-        <View style={{ flex: 1, width: 44, minHeight: 0 }}>
-          <Fader
-            t={t}
-            value={vol}
-            max={MAX_VOL}
-            orientation="v"
-            step={step}
-            onChange={(v) => set(u.id, v)}
-            disabled={!!u.self}
-            color={u.self ? t.onVar : undefined}
-          />
-          {u.self ? (
-            <View
-              style={{ position: 'absolute', top: 8, left: 0, right: 0, alignItems: 'center' }}
-              pointerEvents="none"
-            >
-              <Icon name="lock" size={15} color={t.onVar} />
-            </View>
-          ) : null}
-        </View>
-        <Text
-          style={{
-            fontFamily: FONT.monoBold,
-            fontSize: 12.5,
-            fontWeight: '700',
-            letterSpacing: -0.5,
-            color: u.self ? t.onVar : volColorFor(t, vol),
-          }}
-        >
-          {vol}%
+      <View
+        style={[
+          box,
+          {
+            backgroundColor: surface,
+            borderRadius: radiusFor(cell),
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            padding: 10,
+          },
+        ]}
+      >
+        <Icon name="headset_off" size={26} color={t.onVar} />
+        <Text style={{ fontFamily: FONT.ui, fontSize: 13.5, color: t.onVar, textAlign: 'center' }}>
+          Not in a voice channel
         </Text>
       </View>
     )
-  })
-  const fits = users.length * COL_W <= box.width - 20
 
-  return (
-    <Shell t={t} box={box}>
-      <Header t={t} meta={`${channel} · ${users.length}`} />
-      {fits ? (
-        <View style={{ flex: 1, minHeight: 0, flexDirection: 'row', justifyContent: 'space-around' }}>{columns}</View>
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flex: 1 }}
-          contentContainerStyle={{ gap: 4 }}
-        >
-          {columns}
-        </ScrollView>
-      )}
-    </Shell>
-  )
+  const level = (u: VoiceUser) => drag[u.id] ?? u.volume ?? 100
+  const frame = frameTile(KINDS.mixer, box.width, box.height, {
+    cell,
+    d: {
+      page,
+      channels: users.map((u) => ({
+        name: u.name,
+        g: u.self ? 'lock' : (u.icon ?? 'person'),
+        v: Math.max(0, Math.min(1, level(u) / MAX_VOL)),
+        val: String(level(u)),
+        muted: !!u.muted,
+      })),
+    },
+  })
+
+  const onFader = (id: string, v: number) => {
+    const u = users[Number(id)]
+    if (!u || u.self) return
+    const next = Math.max(0, Math.min(MAX_VOL, Math.round((v * MAX_VOL) / step) * step))
+    if (next === level(u)) return
+    setDrag((d) => ({ ...d, [u.id]: next }))
+    clearTimeout(timers.current[u.id])
+    timers.current[u.id] = setTimeout(() => onUserVolume?.(u.id, next), SEND_MS)
+    clearTimeout(timers.current[`h${u.id}`])
+    timers.current[`h${u.id}`] = setTimeout(() => setDrag(({ [u.id]: _, ...rest }) => rest), HOLD_MS + SEND_MS)
+  }
+  const onTap = (id: string) => {
+    if (id === 'page') return setPage((p) => p + 1)
+    const u = users[Number(id.replace('mute.', ''))]
+    if (u && !u.self) onUserMute?.(u.id)
+  }
+
+  return <SizedTile t={t} box={box} frame={frame} onFader={onUserVolume ? onFader : undefined} onTap={onTap} />
 }

@@ -1,4 +1,4 @@
-import { type Frame, type TileNode, themeCssVars } from '@lazarus-ui/core'
+import { type Frame, faderAt, type TileNode, themeCssVars } from '@lazarus-ui/core'
 import { useMemo, useRef } from 'react'
 import { Platform, Pressable, Text, View, type ViewInstance, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -104,12 +104,9 @@ function Node({ n, paint }: { n: TileNode; paint: (p: string) => string }) {
 function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: string, v: number) => void }) {
   const ref = useRef<ViewInstance>(null)
   const rect = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
-  const vertical = n.h > n.w
   const send = (ax: number, ay: number) => {
-    const r = rect.current
-    if (!r || r.w <= 0 || r.h <= 0) return
-    const v = vertical ? 1 - (ay - r.y) / r.h : (ax - r.x) / r.w
-    onFader(id, Math.max(0, Math.min(1, v)))
+    const v = rect.current && faderAt(rect.current, ax, ay)
+    if (v !== null) onFader(id, v)
   }
   const pan = Gesture.Pan()
     .minDistance(0)

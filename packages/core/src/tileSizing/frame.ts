@@ -64,6 +64,16 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
   }
 }
 
+/**
+ * The value 0–1 under a finger at screen point (ax, ay) on a fader zone measured on screen: upright zones run
+ * bottom → top, flat ones left → right; clamped to the ends. Null for a zone not laid out yet.
+ */
+export function faderAt(z: { x: number; y: number; w: number; h: number }, ax: number, ay: number): number | null {
+  if (z.w <= 0 || z.h <= 0) return null
+  const v = z.h > z.w ? 1 - (ay - z.y) / z.h : (ax - z.x) / z.w
+  return Math.max(0, Math.min(1, v))
+}
+
 /** The tile is too small for any layout: it says so (canon §05). Edit Mode offers the two fixes. */
 function blocked(W: number, H: number, name: string, o: { edit?: boolean; need?: string }): TileNode[] {
   const need = o.need ?? 'more room'

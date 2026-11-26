@@ -73,6 +73,8 @@ export interface FaderLabOpts extends FaderOpts {
   vfs?: number
   /** false hides the value (horizontal faders). */
   val?: boolean
+  /** The icon is a button (canon: tap = mute): its zone id, on top of the fader's. */
+  mute?: string
 }
 
 /** A fader with its icon at the start and value at the end, inside it; both flip colour with the side they're on. */
@@ -111,6 +113,15 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
           c: q ?? (x + w - 20 < sp ? onFill : onTr),
         }),
       )
+  }
+  // A thumb-sized zone around the icon (kept inside the fader), above the fader's own.
+  if (o.mute) {
+    const z = Math.min(40, V ? w : h)
+    const cx = V ? x + w / 2 : x + 10 + iz / 2
+    const cy = V ? y + 8 + iz / 2 : y + h / 2
+    const zx = Math.max(x, Math.min(x + w - z, cx - z / 2))
+    const zy = Math.max(y, Math.min(y + h - z, cy - z / 2))
+    out.push(R(zx, zy, z, z, 'transparent', 0, { hit: `tap:${o.mute}` }))
   }
   return out
 }
