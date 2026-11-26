@@ -8,6 +8,7 @@ export * from './overlay'
 // surfaces + chrome
 export * from './components/Tile'
 export * from './components/TileChrome'
+export * from './components/SizedTile'
 
 // controls (twins of @lazarus-ui/web)
 export * from './controls'
