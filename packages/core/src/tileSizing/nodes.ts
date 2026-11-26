@@ -130,8 +130,8 @@ export const P = (d: string, st: Paint, sw: number, op = 1): PathNode => ({
   op,
 })
 
-/** A text's width estimate: 0.6 em a character. */
-export const textW = (s: string, fs: number) => s.length * fs * 0.6
+/** A text's width estimate: 0.6 em a character, capitals 0.72 (they are wider in Onest). */
+export const textW = (s: string, fs: number) => (s.length + (s.match(/[A-Z]/g)?.length ?? 0) * 0.2) * fs * 0.6
 
 /**
  * A name that fits `w` in `lines` lines, whole: the full name, then without its first word (the brand), then the
@@ -139,13 +139,29 @@ export const textW = (s: string, fs: number) => s.length * fs * 0.6
  */
 export function fitName(s: string, w: number, lines = 1, fs = 14): string {
   const words = s.split(' ')
-  const ok = (x: string) => textW(x, fs) <= w * lines * 0.92 && !x.split(' ').some((y) => textW(y, fs) > w)
+  const ok = (x: string) => wraps(x, w, fs) <= lines
   for (const c of [s, words.slice(1).join(' '), words.slice(-2).join(' '), words[0]]) if (c && ok(c)) return c
   return words
     .map((y) => y[0])
     .join('')
     .toUpperCase()
     .slice(0, 3)
+}
+
+/** Lines `s` takes at width `w`, broken between words only; Infinity when a word alone is too wide. */
+function wraps(s: string, w: number, fs: number): number {
+  let n = 1
+  let line = ''
+  for (const word of s.split(' ').filter(Boolean)) {
+    if (textW(word, fs) > w) return Number.POSITIVE_INFINITY
+    const next = line ? `${line} ${word}` : word
+    if (textW(next, fs) <= w) line = next
+    else {
+      n++
+      line = word
+    }
+  }
+  return n
 }
 
 /** A label that fits, else its short form, else a tiny one. */
@@ -161,6 +177,21 @@ export function fitLabel(d: Labelled, w: number, fs = 14, lines = 1): string {
   if (fitsIn(d.short, w, fs, lines)) return d.short
   return d.tiny ?? d.short.slice(0, 3)
 }
+
+/**
+ * A metric label with its fallbacks for tight boxes: "GPU temp" → short "Temp"; one long word → its first five
+ * letters ("Frametime" → "Frame"); `tiny` the first word when it's an abbreviation ("CPU"), else three letters.
+ */
+export function labelled(label: string): Labelled {
+  const words = label.split(' ').filter(Boolean)
+  const second = words[1] && /^[\p{L}]/u.test(words[1]) ? words[1] : ''
+  const short = second ? second[0].toUpperCase() + second.slice(1) : label.length > 6 ? label.slice(0, 5) : label
+  return { label, short, tiny: words[0] && words[0].length <= 3 ? words[0] : label.slice(0, 3) }
+}
+
+/** The font size, at most `fs`, at which `text` fits `w` (mono digits are 0.6 em) — a long reading shrinks instead of
+ * clipping. */
+export const fitFs = (text: string, w: number, fs: number) => Math.min(fs, w / Math.max(1, text.length * 0.6))
 
 /** Windows "Role (Device)" names: the device in brackets is the title (numeric prefix dropped), the role the subtitle. */
 export function shortName(n: string): { title: string; sub: string } {

@@ -9,6 +9,7 @@ import {
   frameTile,
   KINDS,
   type Kind,
+  labelled,
   NAMED_COVER,
   shortName,
   type TileNode,
@@ -112,8 +113,7 @@ describe('sliders and mixers', () => {
     const dev = deviceSlider('Speakers (2- Logitech G733 Gaming Headset)', 'headphones', 0.8)
     expect(dev).toMatchObject({ title: 'Logitech G733 Gaming Headset', sub: 'Speakers', val: '80' })
     expect(texts(real(KINDS.slider, 3, 1, 52, { d: dev }).nodes)[0]).toBe('Gaming Headset')
-    expect(texts(real(KINDS.slider, 2, 2, 74, { d: dev }).nodes)).toContain('G733 Gaming Headset')
-    expect(texts(real(KINDS.slider, 1, 2, 52, { d: { ...dev, muted: true } }).nodes)).toEqual([''])
+    expect(texts(real(KINDS.slider, 2, 2, 74, { d: dev }).nodes)).toContain('Gaming Headset') // 2 lines, by word    expect(texts(real(KINDS.slider, 1, 2, 52, { d: { ...dev, muted: true } }).nodes)).toEqual([''])
     expect(texts(real(KINDS.slider, 2, 1, 52, { d: { ...dev, muted: true } }).nodes)).toEqual(['Muted'])
   })
   it('icon and value take the colour of the half they sit on', () => {
@@ -175,15 +175,35 @@ describe('metrics', () => {
     expect(texts(real(KINDS.value, 1, 1, 52, { d: pw }).nodes)[0]).toBe('W') // 40 units: "CPU W" needs 42
     expect(texts(real(KINDS.value, 2, 1, 52, { d: pw }).nodes)[0]).toBe('CPU W')
   })
-  it('uses real history and threshold when given, warn tones past them', () => {
-    const d = { ...KINDS.graph.d, hist: [0.1, 0.9], warnAt: 0.5 }
-    expect(real(KINDS.graph, 2, 2, 52, { d }).nodes.some((n) => n.k === 'p' && n.d === 'M8.0 21.4 L106.0 6.6')).toBe(
-      false,
-    )
-    const hot = real(KINDS.speedo, 2, 2, 52, { d: { ...KINDS.speedo.d, f: 0.95 } }).nodes
-    expect(hot.some((n) => n.k === 'p' && n.st === 'var(--warn)')).toBe(true)
-    const full = real(KINDS.bar, 2, 2, 52, { d: { ...KINDS.bar.d, f: 0.95, u: '' } }).nodes
+  it('labelled: the second word, a long word cut to five letters, an abbreviation as the tiny form', () => {
+    expect(labelled('GPU temp')).toEqual({ label: 'GPU temp', short: 'Temp', tiny: 'GPU' })
+    expect(labelled('Frametime')).toEqual({ label: 'Frametime', short: 'Frame', tiny: 'Fra' })
+    expect(labelled('CPU power / voltage')).toMatchObject({ short: 'Power', tiny: 'CPU' })
+    expect(labelled('FPS')).toEqual({ label: 'FPS', short: 'FPS', tiny: 'FPS' })
+    expect(labelled('CPU 2')).toMatchObject({ short: 'CPU 2' })
+    expect(labelled('')).toEqual({ label: '', short: '', tiny: '' })
+  })
+  it('a long reading shrinks to fit instead of clipping', () => {
+    const v = (val: string) =>
+      real(KINDS.value, 1, 1, 52, { d: { ...KINDS.value.d, val } }).nodes.find((n) => n.k === 't' && n.txt === val)
+    expect(v('6.8')).toMatchObject({ fs: 22 })
+    expect((v('1240') as { fs: number }).fs).toBeCloseTo(40 / 2.4)
+  })
+  it('history and the warn line only when there are some; the zone colours value, bar and arc', () => {
+    const paths = (d: object) =>
+      real(KINDS.graph, 2, 2, 52, { d: { ...KINDS.graph.d, ...d } }).nodes.filter((n) => n.k === 'p')
+    expect(paths({})).toHaveLength(2)
+    expect(paths({ hist: [], warnAt: undefined })).toHaveLength(0)
+    expect(
+      real(KINDS.value, 2, 2, 52, { d: { ...KINDS.value.d, hist: undefined } }).nodes.some((n) => n.k === 'p'),
+    ).toBe(false)
+    const hot = real(KINDS.speedo, 2, 2, 52, { d: { ...KINDS.speedo.d, c: 'var(--crit)' } }).nodes
+    expect(hot.filter((n) => (n.k === 'p' ? n.st : n.k === 't' ? n.c : '') === 'var(--crit)')).toHaveLength(2)
+    const full = real(KINDS.bar, 2, 2, 52, { d: { ...KINDS.bar.d, f: 0.95, u: '', c: 'var(--warn)' } }).nodes
     expect(full.some((n) => n.k === 'r' && n.bg === 'var(--warn)')).toBe(true)
+    expect(
+      real(KINDS.bar, 3, 1, 52, { d: { ...KINDS.bar.d, mark: undefined } }).nodes.filter((n) => n.k === 'r'),
+    ).toHaveLength(2)
     expect(texts(real(KINDS.value, 2, 2, 52, { d: { label: 'Ping', short: 'Ping', val: '12', u: '' } }).nodes)).toEqual(
       ['Ping', '12', ''],
     )

@@ -14,7 +14,7 @@ export type { Ctx, Kind, Layout } from './kind'
 export type { LyricsData, NowPlayingData } from './media'
 export type { MetricData } from './metrics'
 export type { IconNode, Paint, PathNode, RectNode, TextNode, TileNode } from './nodes'
-export { fitLabel, fitName, shortName } from './nodes'
+export { fitLabel, fitName, labelled, shortName } from './nodes'
 export type { Channel, Member } from './parts'
 
 /** Every kind the design defines, in its order (review, tests). */
