@@ -13,7 +13,8 @@ interface Base {
   w: number
   h: number
   op: number
-  /** A touch zone the renderer wires: `tap:<id>` or `fader:<id>` (the node's box is the zone). */
+  /** A touch zone the renderer wires: `tap:<id>` (a long press reports the same id as a hold) or `fader:<id>` (the
+   * node's box is the zone). */
   hit?: string
 }
 export interface RectNode extends Base {
@@ -44,6 +45,8 @@ export interface IconNode extends Base {
   k: 'i'
   g: string
   c: Paint
+  /** A picture (data / http URI) drawn instead of the glyph — a channel's own icon from its app. */
+  src?: string
 }
 /** A stroked, unfilled path. */
 export interface PathNode extends Base {

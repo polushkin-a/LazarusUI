@@ -95,18 +95,18 @@ describe('WaveWidget', () => {
     mix: 'p',
     step: 5,
   }
-  it('the Wave mic: its gain in dB; mute and lock send their input', () => {
+  it('the Wave mic (drawn by the sizing engine): its gain in dB; mute and lock send their input', () => {
     const onInput = vi.fn()
     const r = render(<WaveWidget t={t} box={box(2, 2)} data={wave as unknown as WaveTileData} onInput={onInput} />)
-    expect(r.container.textContent).toContain('Gain+47 dB')
-    fireEvent.click(btn('Mute mic') as HTMLElement)
-    fireEvent.click(btn('Lock gain') as HTMLElement)
+    expect(r.container.textContent).toContain('47')
+    fireEvent.click(btn('mute') as HTMLElement)
+    fireEvent.click(btn('lock') as HTMLElement)
     expect(onInput.mock.calls.map((c) => c[0])).toEqual([{ mute: 'mic' }, { lock: true }])
   })
-  it('the effect buttons (2×4 and taller) toggle an effect', () => {
+  it('the effect buttons (big tiles) toggle an effect', () => {
     const onInput = vi.fn()
-    render(<WaveWidget t={t} box={box(2, 4)} data={wave as unknown as WaveTileData} onInput={onInput} />)
-    fireEvent.click(btn(/Clipguard/) as HTMLElement)
+    render(<WaveWidget t={t} box={box(4, 4)} data={wave as unknown as WaveTileData} onInput={onInput} />)
+    fireEvent.click(btn('fx.0') as HTMLElement)
     expect(onInput).toHaveBeenCalledWith({ fx: 'clip' })
   })
   it('Wave Link closed: the tile says so', () => {

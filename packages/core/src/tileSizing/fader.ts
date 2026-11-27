@@ -21,6 +21,10 @@ export interface Channel {
   lv?: [number, number]
   /** A finger is on it: the value gets the room before the icon, the handle thins. */
   drag?: boolean
+  /** Its own picture (a Wave Link channel's app icon), drawn instead of the glyph. */
+  src?: string
+  /** The glyph when muted (default volume_off; a mic: mic_off). */
+  gOff?: string
 }
 
 /** Halves stop GP short of an HD-wide handle that overhangs the track by OV on each side. */
@@ -103,7 +107,8 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
         : R(x + L / 2 - 1.5, y + (t - dl) / 2, 3, dl, c, 1.5, { op: 0.8 }),
     )
   }
-  const hc = m ? 'var(--on-var)' : vv <= 0 ? 'var(--crit)' : 'var(--fader-hd)'
+  // A fader in its own colour (the balance) has a handle in that colour too.
+  const hc = m ? 'var(--on-var)' : vv <= 0 ? 'var(--crit)' : (o.fillC ?? 'var(--fader-hd)')
   const hd = o.drag ? 4 : HD
   out.push(
     V
@@ -207,7 +212,7 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
     skip.push([p, p + it.len])
     const c = col(k)
     if (it.k === 'i') {
-      const g = m ? 'volume_off' : d.g
+      const g = m ? (d.gOff ?? 'volume_off') : d.g
       // On the fill: the container colour; on the rest: the tile surface.
       const [bg, ic] = m
         ? ['var(--s1)', 'var(--on-var)']
@@ -215,7 +220,10 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
           ? ['var(--pc)', 'var(--on-pc)']
           : ['var(--s1)', 'var(--on)']
       const [cx, cy] = V ? [x + e, y + L - p - cz] : [x + p, y + e]
-      out.push(R(cx, cy, cz, cz, bg, cz / 2), I(cx + (cz - iz) / 2, cy + (cz - iz) / 2, iz, g, ic))
+      out.push(
+        R(cx, cy, cz, cz, bg, cz / 2),
+        pic(cx + (cz - iz) / 2, cy + (cz - iz) / 2, iz, g, ic, m ? undefined : d.src),
+      )
       muteAt = p + cz / 2
     } else {
       const to = { mono: true, fs: it.fs, fw: 700, ta: 'center', c } as const
@@ -250,12 +258,23 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
   return { nodes: [...f, ...out], shown }
 }
 
+/** A glyph, or the channel's own picture in its place. */
+const pic = (x: number, y: number, z: number, g: string, c: string, src?: string): TileNode =>
+  src ? { ...I(x, y, z, g, c), src } : I(x, y, z, g, c)
+
 /** «Icons outside»: the channel's icon as a round mute button centred on (cx, cy), drawn `z` wide, its zone ≥ 40 real. */
 export function iconOut(cx: number, cy: number, z: number, d: Channel, mute: string): TileNode[] {
   const Z = Math.max(z, TZ())
   return [
     R(cx - z / 2, cy - z / 2, z, z, d.muted ? 'var(--crit)' : 'var(--s2)', z / 2),
-    I(cx - 11, cy - 11, 22, d.muted ? 'volume_off' : d.g, d.muted ? 'var(--on-status)' : 'var(--on)'),
+    pic(
+      cx - 11,
+      cy - 11,
+      22,
+      d.muted ? (d.gOff ?? 'volume_off') : d.g,
+      d.muted ? 'var(--on-status)' : 'var(--on)',
+      d.muted ? undefined : d.src,
+    ),
     R(cx - Z / 2, cy - Z / 2, Z, Z, 'transparent', 0, { hit: `tap:${mute}` }),
   ]
 }

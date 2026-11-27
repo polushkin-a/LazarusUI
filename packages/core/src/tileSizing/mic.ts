@@ -11,8 +11,8 @@ export interface MicData {
   /** Gain, dB, 0–gmax. */
   gain: number
   gmax: number
-  /** Mic / PC mix, 0 (all mic) – 1 (all PC). */
-  mix: number
+  /** Mic / PC mix, 0 (all mic) – 1 (all PC); absent = no balance (the tile hides it): gain takes its room. */
+  mix?: number
   locked: boolean
   muted: boolean
   lv?: [number, number]
@@ -160,6 +160,7 @@ const down = (ns: TileNode[], dy: number) => ns.map((n) => ({ ...n, y: n.y + dy 
 
 /** Gain and balance side by side (upright) or stacked (flat; the balance's labels beside it when it's short). */
 function micFaders(x: number, y: number, w: number, h: number, d: MicData, c: Ctx, V: boolean, valIn: boolean) {
+  if (d.mix === undefined) return gainOr(x, y, w, h, d, c, V, valIn)
   if (V) {
     const gw = Math.round((w - 10) * 0.55)
     return [...gainOr(x, y, gw, h, d, c, true, valIn), ...bal(x + gw + 10, y, w - 10 - gw, h, d.mix, true)]
@@ -245,11 +246,11 @@ export const MIC: Kind<MicData> = {
       const p = 4
       const z = TZ()
       const g = 8
-      const gw = Math.round((W - 2 * p - g) * 0.52)
+      const gw = d.mix === undefined ? W - 2 * p : Math.round((W - 2 * p - g) * 0.52)
       return [
         ...gainF(p, p, gw, H - 2 * p - z - 6, d, c, true),
         ...muteBtn(p + (gw - z) / 2, H - p - z, z, d),
-        ...bal(p + gw + g, p, W - 2 * p - g - gw, H - 2 * p, d.mix, true),
+        ...(d.mix === undefined ? [] : bal(p + gw + g, p, W - 2 * p - g - gw, H - 2 * p, d.mix, true)),
       ]
     }),
     L('gain-mix-sq', 'square', 176, 176, (W, H, d, c) => {

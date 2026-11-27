@@ -24,7 +24,9 @@ import { Tile, TileStateContext } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Msg } from './spotifyParts'
 import { WaveFader } from './WaveFader'
+import { SizedTile } from '../SizedTile'
 import { WaveSheet } from './WaveSheet'
+import { useWaveEngine } from './WaveSized'
 
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
 const LIGHT = '#f7f6fb'
@@ -557,9 +559,14 @@ export function WaveWidget({
   live,
   onInput,
   onStep,
+  cell = 74,
+  iconsOut,
 }: {
   t: Theme
   box: WidgetBox
+  /** The grid cell (the engine-drawn views' layout and radius follow it) and «Icons outside». */
+  cell?: number
+  iconsOut?: boolean
   data: WaveTileData
   assets?: Record<string, string>
   live?: { m?: Record<string, [number, number]> }
@@ -582,6 +589,50 @@ export function WaveWidget({
   const channels = (data.channels ?? []).map((c) => ({ ...c, uri: assets?.[c.id], meter: met?.[c.id] }))
   const mic = data.mic && met?.mic ? { ...data.mic, meter: met.mic } : data.mic
   const mix = mixPick ?? data.mix ?? data.mixes?.[0]?.id ?? ''
+  // Mixer, fader and mic are drawn by the sizing engine; the output switch and status messages below.
+  const eng = useWaveEngine({
+    box,
+    cell,
+    iconsOut,
+    data: { ...data, mixes: data.mixes ?? [], outputs: data.outputs ?? [] },
+    channels,
+    mic,
+    mix,
+    page,
+    setMix,
+    setPage,
+    open: (ch, m) => setSheet({ ch, mix: m }),
+    onInput,
+    onStep,
+  })
+  const sheetEl = sheet ? (
+    <WaveSheet
+      t={t}
+      ch={channels.find((c) => c.id === sheet.ch) ?? null}
+      mixes={data.mixes ?? []}
+      mix={sheet.mix}
+      step={data.step}
+      meters={data.meters}
+      onPickMix={(m) => setSheet({ ...sheet, mix: m })}
+      onClose={() => setSheet(null)}
+      onInput={onInput}
+      onStep={onStep}
+    />
+  ) : null
+  if (eng)
+    return (
+      <>
+        <SizedTile
+          t={t}
+          box={box}
+          frame={eng.frame}
+          onFader={onInput ? eng.onFader : undefined}
+          onTap={eng.onTap}
+          onHold={eng.onHold}
+        />
+        {sheetEl}
+      </>
+    )
   const s = {
     conn: data.conn,
     channels,
@@ -638,20 +689,7 @@ export function WaveWidget({
         onSet={(target, v) => onInput?.({ set: { target, v } })}
         onStep={onStep}
       />
-      {sheet ? (
-        <WaveSheet
-          t={t}
-          ch={channels.find((c) => c.id === sheet.ch) ?? null}
-          mixes={s.mixes}
-          mix={sheet.mix}
-          step={data.step}
-          meters={data.meters}
-          onPickMix={(m) => setSheet({ ...sheet, mix: m })}
-          onClose={() => setSheet(null)}
-          onInput={onInput}
-          onStep={onStep}
-        />
-      ) : null}
+      {sheetEl}
     </>
   )
 }

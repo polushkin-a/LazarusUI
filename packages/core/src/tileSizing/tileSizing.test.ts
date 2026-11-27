@@ -273,6 +273,27 @@ describe('mixers', () => {
     expect(p(3)).toEqual(p(0))
     expect(p(-1)).toEqual(p(2))
   })
+  it('the header chip (Wave Link mix switch): name and glyph, red when that mix is muted, glyph only when narrow', () => {
+    const head = (w: number, h: number, alert = false) =>
+      real(KINDS.mixer, w, h, 52, { d: { ...KINDS.mixer.d, head: { txt: 'Personal', g: 'headphones', alert } } }).nodes
+    const big = head(4, 4)
+    expect(hits(big)[0]).toBe('tap:mix')
+    expect(texts(big)).toContain('Personal')
+    expect(head(4, 4, true).some((n) => n.k === 'r' && n.bg === 'var(--crit)')).toBe(true)
+    const narrow = head(1, 4)
+    expect(hits(narrow)[0]).toBe('tap:mix')
+    expect(texts(narrow)).not.toContain('Personal')
+    expect(hits(head(2, 2))).not.toContain('tap:mix') // the faders would drop under 120: no header
+  })
+  it('a channel picture instead of the glyph, inside the fader and outside it', () => {
+    const d = { ...KINDS.slider.d, src: 'data:image/png;base64,AA' }
+    expect(real(KINDS.slider, 1, 3, 52, { d }).nodes.some((n) => n.k === 'i' && n.src === d.src)).toBe(true)
+    const out = real(KINDS.slider, 1, 4, 52, { d, iconsOut: true } as never).nodes
+    expect(out.some((n) => n.k === 'i' && n.src === d.src)).toBe(true)
+    const muted = real(KINDS.slider, 1, 3, 52, { d: { ...d, muted: true, gOff: 'mic_off' } }).nodes
+    expect(icons(muted)).toEqual(['mic_off'])
+    expect(muted.some((n) => n.k === 'i' && n.src)).toBe(false)
+  })
   it('names: every full name at one size, or none', () => {
     const d4 = { channels: ch.slice(0, 4) }
     expect(texts(real(KINDS.mixer, 4, 4, 52, { d: d4 }).nodes)).toEqual(
@@ -350,6 +371,7 @@ describe('Wave Link mic', () => {
     const head = frameTile(KINDS.mic, 90, 300, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
     expect(head.nodes.length).toBeGreaterThan(0)
     const flat = frameTile(KINDS.mic, 176, 114, { cell: 52, layout: KINDS.mic.layouts[6], scale: 1 })
+    expect(flat.nodes.filter((n) => n.k === 'r' && n.bg === 'var(--tertiary)').length).toBeGreaterThan(1) // fill + handle
     const mx = flat.nodes.find((n) => n.k === 't' && n.txt === 'Mic')
     const pc = flat.nodes.find((n) => n.k === 't' && n.txt === 'PC')
     expect(mx && pc && mx.y === pc.y).toBe(true)
@@ -358,6 +380,19 @@ describe('Wave Link mic', () => {
     const f = frameTile(KINDS.mic, 126, 300, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
     expect(f.nodes.filter((n) => n.k === 't' && n.y < 50)).toEqual([])
     expect(texts(f.nodes).some((t) => /^32( dB)?$/.test(t))).toBe(true)
+  })
+  it('no balance (the tile hides it): the gain takes its room', () => {
+    const { mix: _, ...noMix } = mic
+    for (const [w, h] of [
+      [2, 3],
+      [3, 2],
+      [2, 4],
+      [4, 4],
+    ]) {
+      const n = real(KINDS.mic, w, h, 52, { d: noMix }).nodes
+      expect(hits(n), `${w}x${h}`).not.toContain('fader:mix')
+      expect(hits(n), `${w}x${h}`).toContain('fader:gain')
+    }
   })
   it('a short flat gain fader puts the dB value just before it', () => {
     const f = frameTile(KINDS.mic, 120, 52, { cell: 52, layout: KINDS.mic.layouts[3], scale: 1 })

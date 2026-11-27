@@ -2,7 +2,7 @@
 // tile. Touch zones: the fader `fader:v` (mixer `fader:<i>`), mute `tap:mute` (`tap:mute.<i>`), pages `tap:page`.
 import { type Channel, type FmOpts, fm, iconOut, METER_ONE, metSpace } from './fader'
 import { type Ctx, type Kind, L } from './kind'
-import { EF, fitName, fits, kk, minT, nLines, R, shortName, T, type TileNode, TZ, tw } from './nodes'
+import { EF, fitName, fits, I, kk, minT, nLines, R, shortName, T, type TileNode, TZ, tw } from './nodes'
 import { btn, PH, paged, pager, pagerV } from './parts'
 
 export interface SliderData extends Channel {}
@@ -147,6 +147,21 @@ export interface MixerData {
   channels: Channel[]
   /** The page shown when they don't all fit (wraps). */
   page?: number
+  /** A header chip (`tap:mix`) — Wave Link's mix switch: its glyph and name; `alert` = that mix is muted. Drawn
+   * only while the faders keep ≥ 120 real below it. */
+  head?: { txt: string; g: string; alert?: boolean }
+}
+
+/** The header chip: glyph + name on a pill as wide as the name needs. */
+function mixHead(x: number, y: number, w: number, z: number, h: NonNullable<MixerData['head']>): TileNode[] {
+  const nm = fitName(h.txt, w - z - 12, 1, 13, false)
+  const cw = nm ? Math.min(w, tw(nm, 13) + z + 12) : z
+  const fg = h.alert ? 'var(--on-status)' : 'var(--on)'
+  return [
+    R(x, y, cw, z, h.alert ? 'var(--crit)' : 'var(--s2)', z / 2, { hit: 'tap:mix' }),
+    I(x + (z - 18) / 2, y + (z - 18) / 2, 18, h.g, fg),
+    ...(nm ? [T(x + z - 4, y, cw - z - 4, z, nm, { fs: 13, fw: 700, c: fg })] : []),
+  ]
 }
 
 /** Upright columns at least 28 real thick (+ meters); names under them all at one size (14 → the 11 floor) or none. */
@@ -170,12 +185,15 @@ function mixCols(W: number, H: number, d: MixerData, c: Ctx, names: boolean): Ti
         break
       }
   const nh = nfs ? EF(nfs) * 1.2 + 4 : 0
-  const fh = H - 2 * p - nh - (pg ? PH + 4 : 0)
-  const out: TileNode[] = []
+  const fh0 = H - 2 * p - nh - (pg ? PH + 4 : 0)
+  const z = TZ()
+  const hh = d.head && fh0 - z - 6 >= 120 * kk() ? z + 6 : 0
+  const fh = fh0 - hh
+  const out: TileNode[] = d.head && hh ? mixHead(p, p, W - 2 * p, z, d.head) : []
   page.items.forEach(({ it: ch, i }, k) => {
     const x = x0 + k * (cw + g)
-    out.push(...lane(x, p, cw, fh, ch, c, { met: c.met, iz: 18, hit: String(i), mute: `mute.${i}` }))
-    if (nfs) out.push(T(x + cw / 2 - sw / 2, p + fh + 4, sw, nh - 4, ch.name, { fs: nfs, ta: 'center', fw: 700 }))
+    out.push(...lane(x, p + hh, cw, fh, ch, c, { met: c.met, iz: 18, hit: String(i), mute: `mute.${i}` }))
+    if (nfs) out.push(T(x + cw / 2 - sw / 2, p + hh + fh + 4, sw, nh - 4, ch.name, { fs: nfs, ta: 'center', fw: 700 }))
   })
   if (pg) out.push(...pager(p, H - p - PH, W - 2 * p, page.pages, page.cur))
   return out

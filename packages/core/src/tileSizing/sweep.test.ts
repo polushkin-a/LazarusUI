@@ -69,11 +69,13 @@ const VARIANTS: Record<string, [string, unknown, boolean?, boolean?][]> = {
     ['6ch', KINDS.mixer.d],
     ['meters', { channels: KINDS.mixer.d.channels.map((c, i) => ({ ...c, lv: LOUD[i] })) }, true],
     ['icons out', KINDS.mixer.d, false, true],
+    ['mix switch', { ...KINDS.mixer.d, head: { txt: 'Personal muted', g: 'headphones', alert: true } }],
   ],
   mic: [
     ['mic', KINDS.mic.d],
     ['muted', { ...KINDS.mic.d, muted: true }],
     ['meters', KINDS.mic.d, true],
+    ['no balance', { ...KINDS.mic.d, mix: undefined }],
   ],
 }
 /** Sizes the app offers (catalog / plugin manifests): none may be blocked. */
