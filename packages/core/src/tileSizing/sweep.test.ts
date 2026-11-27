@@ -56,16 +56,19 @@ const LOUD: [number, number][] = [
   [0.4, 0.36],
   [0.72, 0.68],
 ]
-const VARIANTS: Record<string, [string, unknown, boolean?][]> = {
+const VARIANTS: Record<string, [string, unknown, boolean?, boolean?][]> = {
   slider: [
     ['spotify', KINDS.slider.d],
     ['device', dev],
     ['muted', { ...dev, muted: true }],
     ['meters', { ...dev, lv: [0.62, 0.58] }, true],
+    ['dragging', { ...dev, drag: true }],
+    ['icons out', dev, false, true],
   ],
   mixer: [
     ['6ch', KINDS.mixer.d],
     ['meters', { channels: KINDS.mixer.d.channels.map((c, i) => ({ ...c, lv: LOUD[i] })) }, true],
+    ['icons out', KINDS.mixer.d, false, true],
   ],
   mic: [
     ['mic', KINDS.mic.d],
@@ -106,11 +109,11 @@ function sweep() {
           issues.push(`${kid} | offered size blocked :: ${w}x${h}@${cell}`)
       }
   for (const [kid, k] of Object.entries(KINDS) as [string, Kind<unknown>][])
-    for (const [vn, d, met] of VARIANTS[kid] ?? [['default', k.d]])
+    for (const [vn, d, met, iconsOut] of VARIANTS[kid] ?? [['default', k.d]])
       for (const cell of CELLS)
         for (let w = 1; w <= Math.min(4, colsOf(cell)); w++)
           for (let h = 1; h <= Math.min(8, rowsOf(cell)); h++) {
-            const f = frameTile(k, spanPx(w, cell), spanPx(h, cell), { cell, d, met })
+            const f = frameTile(k, spanPx(w, cell), spanPx(h, cell), { cell, d, met, iconsOut })
             frames++
             const at = (what: string, ex: string) =>
               issues.push(`${kid}/${f.id} | ${what} :: ${vn} ${w}x${h}@${cell} ${ex}`)

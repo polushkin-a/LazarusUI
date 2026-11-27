@@ -1,6 +1,6 @@
 // Slider and mixer kinds (canon «Tile sizing» §01, `tile-sizing.js` round 11): one canon-fader family for every volume
 // tile. Touch zones: the fader `fader:v` (mixer `fader:<i>`), mute `tap:mute` (`tap:mute.<i>`), pages `tap:page`.
-import { type Channel, fm, METER_ONE, metSpace } from './fader'
+import { type Channel, type FmOpts, fm, iconOut, METER_ONE, metSpace } from './fader'
 import { type Ctx, type Kind, L } from './kind'
 import { EF, fitName, fits, kk, minT, nLines, R, shortName, T, type TileNode, TZ, tw } from './nodes'
 import { btn, PH, paged, pager, pagerV } from './parts'
@@ -11,6 +11,19 @@ const nmOf = (d: Channel) => d.title ?? d.name
 const glyph = (d: Channel) => (d.muted ? 'volume_off' : d.g)
 const valC = (d: Channel) => (d.muted ? 'var(--on-var)' : 'var(--on)')
 const zones = { hit: 'v', mute: 'mute' }
+/**
+ * A labelled fader. With «Icons outside» (tile setting) and room for a fader ≥ 120 real upright / 140 flat after it, the
+ * icon is a round mute button before it — above an upright fader, left of a flat one.
+ */
+function lane(x: number, y: number, w: number, h: number, d: Channel, c: Ctx, o: FmOpts & { mute: string }) {
+  const V = o.dir !== 'h'
+  const z = Math.min(V ? w : h, TZ())
+  if (!c.iconsOut || (V ? h : w) - z - 8 < (V ? 120 : 140) * kk()) return fm(x, y, w, h, d.v, d, o).nodes
+  const f = V
+    ? fm(x, y + z + 8, w, h - z - 8, d.v, d, { ...o, icon: false })
+    : fm(x + z + 8, y, w - z - 8, h, d.v, d, { ...o, icon: false })
+  return [...iconOut(V ? x + w / 2 : x + z / 2, V ? y + z / 2 : y + h / 2, z, d, o.mute), ...f.nodes]
+}
 /** The fader alone, flat, under a header that holds the mute button and the value. */
 const bare = (c: Ctx) => ({ dir: 'h', met: c.met, icon: false, val: false, hit: 'v' }) as const
 
@@ -19,7 +32,7 @@ export const SLIDER: Kind<SliderData> = {
   name: 'Slider',
   d: { name: 'Spotify', g: 'music_note', v: 0.64, val: '64' },
   layouts: [
-    L('col', 'tall', 52, 114, (W, H, d, c) => fm(5, 5, W - 10, H - 10, d.v, d, { met: c.met, ...zones }).nodes),
+    L('col', 'tall', 52, 114, (W, H, d, c) => lane(5, 5, W - 10, H - 10, d, c, { met: c.met, ...zones })),
     // Fader length first (≥ 120 real); one name line joins only while the fader keeps ≥ 80 % of the height.
     L('tall', 'tall', 114, 176, (W, H, d, c) => {
       const p = 8
@@ -33,9 +46,9 @@ export const SLIDER: Kind<SliderData> = {
         y += nh + 6
       }
       const tt = Math.min(W - 2 * p, 64)
-      return [...out, ...fm((W - tt) / 2, y, tt, H - p - y, d.v, d, { met: c.met, ...zones }).nodes]
+      return [...out, ...lane((W - tt) / 2, y, tt, H - p - y, d, c, { met: c.met, ...zones })]
     }),
-    L('col', 'column', 52, 176, (W, H, d, c) => fm(5, 5, W - 10, H - 10, d.v, d, { met: c.met, ...zones }).nodes),
+    L('col', 'column', 52, 176, (W, H, d, c) => lane(5, 5, W - 10, H - 10, d, c, { met: c.met, ...zones })),
     L('square', 'square', 114, 114, (W, H, d, c) => {
       const p = 7
       const z = TZ()
@@ -68,13 +81,7 @@ export const SLIDER: Kind<SliderData> = {
       }
       return [...out, ...fm(p, fy, W - 2 * p, th, d.v, d, bare(c)).nodes]
     }),
-    L(
-      'wide',
-      'wide',
-      114,
-      52,
-      (W, H, d, c) => fm(5, 6, W - 10, H - 12, d.v, d, { dir: 'h', met: c.met, ...zones }).nodes,
-    ),
+    L('wide', 'wide', 114, 52, (W, H, d, c) => lane(5, 6, W - 10, H - 12, d, c, { dir: 'h', met: c.met, ...zones })),
     L('wide-name', 'wide', 163, 74, (W, H, d, c) => {
       const p = 6
       const vw = tw(d.val, 16, true) + 6
@@ -101,14 +108,9 @@ export const SLIDER: Kind<SliderData> = {
       return [...out, ...fm(p, y0, W - 2 * p, H - p - y0, d.v, d, bare(c)).nodes]
     }),
     // Strips build at s ≤ 1: the free length goes to the fader, never to bigger text. Icon and value inside it.
-    L(
-      'strip',
-      'strip',
-      176,
-      52,
-      (W, H, d, c) => fm(5, 6, W - 10, H - 12, d.v, d, { dir: 'h', met: c.met, ...zones }).nodes,
-      { cap: 1 },
-    ),
+    L('strip', 'strip', 176, 52, (W, H, d, c) => lane(5, 6, W - 10, H - 12, d, c, { dir: 'h', met: c.met, ...zones }), {
+      cap: 1,
+    }),
     L(
       'strip-name',
       'strip',
@@ -125,7 +127,7 @@ export const SLIDER: Kind<SliderData> = {
           out.push(T(p + 4, 4, nw - 4, H - 8, nm, { fw: 700, lc: nLines(nm, nw - 4, EF(14)) }))
           fx = p + nw + 6
         }
-        return [...out, ...fm(fx, 6, W - p - fx, H - 12, d.v, d, { dir: 'h', met: c.met, ...zones }).nodes]
+        return [...out, ...lane(fx, 6, W - p - fx, H - 12, d, c, { dir: 'h', met: c.met, ...zones })]
       },
       { cap: 1 },
     ),
@@ -172,7 +174,7 @@ function mixCols(W: number, H: number, d: MixerData, c: Ctx, names: boolean): Ti
   const out: TileNode[] = []
   page.items.forEach(({ it: ch, i }, k) => {
     const x = x0 + k * (cw + g)
-    out.push(...fm(x, p, cw, fh, ch.v, ch, { met: c.met, iz: 18, hit: String(i), mute: `mute.${i}` }).nodes)
+    out.push(...lane(x, p, cw, fh, ch, c, { met: c.met, iz: 18, hit: String(i), mute: `mute.${i}` }))
     if (nfs) out.push(T(x + cw / 2 - sw / 2, p + fh + 4, sw, nh - 4, ch.name, { fs: nfs, ta: 'center', fw: 700 }))
   })
   if (pg) out.push(...pager(p, H - p - PH, W - 2 * p, page.pages, page.cur))
@@ -218,7 +220,7 @@ function mixRows(W: number, H: number, d: MixerData, c: Ctx): TileNode[] {
   page.items.forEach(({ it: ch, i }, k) => {
     const x = p + (k % cols) * (cw + g)
     const y = y0 + Math.floor(k / cols) * (rh + g)
-    out.push(...fm(x, y, cw, rh, ch.v, ch, { dir: 'h', met: c.met, hit: String(i), mute: `mute.${i}` }).nodes)
+    out.push(...lane(x, y, cw, rh, ch, c, { dir: 'h', met: c.met, hit: String(i), mute: `mute.${i}` }))
   })
   if (page.pages > 1) {
     const counter = () => [

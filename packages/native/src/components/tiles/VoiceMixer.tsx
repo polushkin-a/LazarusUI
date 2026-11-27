@@ -28,6 +28,8 @@ export interface VoiceMixerProps {
   onUserMute?: (userId: string) => void
   /** The faders' notch, % (tile setting; default 5). */
   step?: number
+  /** Tile setting «Icons outside»: each channel's icon as a button above its fader on big tiles. */
+  iconsOut?: boolean
 }
 
 /**
@@ -44,10 +46,13 @@ export function VoiceMixer({
   onUserVolume,
   onUserMute,
   step = 5,
+  iconsOut,
 }: VoiceMixerProps) {
   const surface = useTileSurface(t)
   const [page, setPage] = useState(0)
   const [drag, setDrag] = useState<Record<string, number>>({})
+  // The channel a finger is on (until it rests): its value gets the room before its icon.
+  const [active, setActive] = useState<string | null>(null)
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), [])
   // Echoes: a level the plugin confirmed is its own again.
@@ -81,6 +86,7 @@ export function VoiceMixer({
   const level = (u: VoiceUser) => drag[u.id] ?? u.volume ?? 100
   const frame = frameTile(KINDS.mixer, box.width, box.height, {
     cell,
+    iconsOut,
     d: {
       page,
       channels: users.map((u) => ({
@@ -90,6 +96,7 @@ export function VoiceMixer({
         val: String(level(u)),
         muted: !!u.muted,
         s200: true,
+        drag: active === u.id,
       })),
     },
   })
@@ -103,7 +110,11 @@ export function VoiceMixer({
     clearTimeout(timers.current[u.id])
     timers.current[u.id] = setTimeout(() => onUserVolume?.(u.id, next), SEND_MS)
     clearTimeout(timers.current[`h${u.id}`])
-    timers.current[`h${u.id}`] = setTimeout(() => setDrag(({ [u.id]: _, ...rest }) => rest), HOLD_MS + SEND_MS)
+    setActive(u.id)
+    timers.current[`h${u.id}`] = setTimeout(() => {
+      setDrag(({ [u.id]: _, ...rest }) => rest)
+      setActive((a) => (a === u.id ? null : a))
+    }, HOLD_MS + SEND_MS)
   }
   const onTap = (id: string) => {
     if (id === 'page') return setPage((p) => p + 1)

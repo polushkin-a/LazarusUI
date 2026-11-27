@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { genTokens, oklch, PALETTE_ORDER, type TokensV2 } from './palettes'
+import { ACCENT_HUES, type AccentHue, accentTones, genTokens, oklch, PALETTE_ORDER, type TokensV2 } from './palettes'
+import { getTheme, themeCssVars } from './theme'
 
 const HEX = /^#[0-9a-f]{6}$/
 const rgb = (h: string): [number, number, number] => [
@@ -97,5 +98,24 @@ describe('genTokens', () => {
     const [pr, , pb] = rgb(genTokens('palenight', 'dark').crit)
     expect(cb).toBeGreaterThan(pb) // crimson crit (hue 350) carries far more blue than a plain red crit
     expect(pr).toBeGreaterThan(pb) // … and that plain red crit stays red-dominant
+  })
+})
+
+describe('tile accent hues and the fader handle (WIDGET_SETTINGS §5c)', () => {
+  it('a hue is bright on dark with dark ink, deep on light with light ink', () => {
+    for (const h of Object.keys(ACCENT_HUES) as AccentHue[]) {
+      const d = accentTones(h, true)
+      const l = accentTones(h, false)
+      expect(lum(d.primary)).toBeGreaterThan(lum(d.onPrimary))
+      expect(lum(l.primary)).toBeLessThan(lum(l.onPrimary))
+      expect(lum(d.pc)).toBeLessThan(lum(d.onPc))
+      expect(lum(l.pc)).toBeGreaterThan(lum(l.onPc))
+    }
+  })
+  it('the handle is the light ink on dark and the slider colour on light', () => {
+    const dark = getTheme('palenight', 'dark')
+    const light = getTheme('palenight', 'light')
+    expect(themeCssVars(dark)['--fader-hd']).toBe(dark.on)
+    expect(themeCssVars(light)['--fader-hd']).toBe(light.primary)
   })
 })

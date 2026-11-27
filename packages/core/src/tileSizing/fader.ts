@@ -19,6 +19,8 @@ export interface Channel {
   s200?: boolean
   /** Level meters, 0–1, left / right (Wave Link). */
   lv?: [number, number]
+  /** A finger is on it: the value gets the room before the icon, the handle thins. */
+  drag?: boolean
 }
 
 /** Halves stop GP short of an HD-wide handle that overhangs the track by OV on each side. */
@@ -39,18 +41,21 @@ export interface FaderOpts {
   skip?: [number, number][]
   /** Touch zone: the fader's box becomes `fader:<hit>`. */
   hit: string
+  /** Being dragged: a 4-wide handle. */
+  drag?: boolean
 }
 
 /**
- * Two halves around a 6-wide --on handle: the fill --primary (--warn past 150 %, --crit at 0), the rest --track;
- * outer radius half the thickness, inner 8; ticks every 12.5 %; a detent at 100 % on 0–200 scales.
+ * Two halves around a 6-wide handle (--fader-hd: light on dark, the slider's colour on light): the fill --primary (the
+ * tile accent; --warn past 150 %, --crit at 0), the rest --track; outer radius half the thickness but at most 12 (fat
+ * faders are squarer), inner 4; ticks every 12.5 %; a detent at 100 % on 0–200 scales.
  */
 export function fader(x: number, y: number, w: number, h: number, v: number, o: FaderOpts): TileNode[] {
   const V = o.dir !== 'h'
   const t = V ? w : h
   const L = V ? h : w
-  const Rr = t / 2
-  const ri = Math.min(8, Rr)
+  const Rr = Math.min(t / 2, 12)
+  const ri = Math.min(4, Rr)
   const m = !!o.muted
   const vv = Math.max(0, Math.min(1, v))
   const a = L * vv
@@ -98,11 +103,12 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
         : R(x + L / 2 - 1.5, y + (t - dl) / 2, 3, dl, c, 1.5, { op: 0.8 }),
     )
   }
-  const hc = m ? 'var(--on-var)' : vv <= 0 ? 'var(--crit)' : 'var(--on)'
+  const hc = m ? 'var(--on-var)' : vv <= 0 ? 'var(--crit)' : 'var(--fader-hd)'
+  const hd = o.drag ? 4 : HD
   out.push(
     V
-      ? R(x - OV, y + L - a - HD / 2, t + 2 * OV, HD, hc, HD / 2)
-      : R(x + a - HD / 2, y - OV, HD, t + 2 * OV, hc, HD / 2),
+      ? R(x - OV, y + L - a - hd / 2, t + 2 * OV, hd, hc, hd / 2)
+      : R(x + a - hd / 2, y - OV, hd, t + 2 * OV, hc, hd / 2),
   )
   out.push(R(x, y, w, h, 'transparent', 0, { hit: `fader:${o.hit}` }))
   return out
@@ -138,8 +144,11 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
   const m = !!d.muted
   const iz = o.iz ?? 20
   const vfs = EF(o.vfs ?? 14)
+  // The icon sits on its own round chip, as far from the fader's end as from its sides.
+  const cz = Math.min(t - 8, iz + 12)
+  const e = (t - cz) / 2
   const items: Item[] = []
-  if (o.icon !== false) items.push({ k: 'i', len: iz })
+  if (o.icon !== false) items.push({ k: 'i', len: cz })
   if (o.val !== false) {
     const vals = [d.val, d.valS].filter((s): s is string => !!s)
     const capMax = Math.max(a - GP - HD / 2 - 10, L - 10 - a - GP - HD / 2)
@@ -153,19 +162,25 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
     const pick = cands.find((c) => c.len <= capMax) ?? cands[0]
     if (pick) items.push(pick)
   }
-  const zA = [5, a - GP - HD / 2 - 5]
-  const zB = [a + GP + HD / 2 + 5, L - 5]
+  const zA = [e, a - GP - HD / 2 - 5]
+  const zB = [a + GP + HD / 2 + 5, L - e]
   const cap = (z: number[]) => z[1] - z[0]
-  // [where the icon goes, where the value goes]
+  // [where the icon goes, where the value goes]. Room for only one: the icon at rest (it is the mute button), the value
+  // while a finger drags.
+  const valueOnly: ('A' | 'B' | null)[][] = [
+    [null, 'B'],
+    [null, 'A'],
+  ]
+  const iconOnly: ('A' | 'B' | null)[][] = [
+    ['A', null],
+    ['B', null],
+  ]
   const plans: ('A' | 'B' | null)[][] = [
     ['A', 'B'],
     ['A', 'A'],
     ['B', 'B'],
     ['B', 'A'],
-    [null, 'B'],
-    [null, 'A'],
-    ['A', null],
-    ['B', null],
+    ...(d.drag ? [...valueOnly, ...iconOnly] : [...iconOnly, ...valueOnly]),
   ]
   let best: { A: Item[]; B: Item[] } = { A: [], B: [] }
   for (const pl of plans) {
@@ -193,8 +208,15 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
     const c = col(k)
     if (it.k === 'i') {
       const g = m ? 'volume_off' : d.g
-      out.push(V ? I(x + (t - iz) / 2, y + L - p - iz, iz, g, c) : I(x + p, y + (t - iz) / 2, iz, g, c))
-      muteAt = p + iz / 2
+      // On the fill: the container colour; on the rest: the tile surface.
+      const [bg, ic] = m
+        ? ['var(--s1)', 'var(--on-var)']
+        : k === 'A'
+          ? ['var(--pc)', 'var(--on-pc)']
+          : ['var(--s1)', 'var(--on)']
+      const [cx, cy] = V ? [x + e, y + L - p - cz] : [x + p, y + e]
+      out.push(R(cx, cy, cz, cz, bg, cz / 2), I(cx + (cz - iz) / 2, cy + (cz - iz) / 2, iz, g, ic))
+      muteAt = p + cz / 2
     } else {
       const to = { mono: true, fs: it.fs, fw: 700, ta: 'center', c } as const
       out.push(V ? T(x, y + L - p - it.len, t, it.len, it.s, to) : T(x + p, y, it.len, t, it.s, to))
@@ -211,7 +233,7 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
     put(it, p, 'B')
     p -= 6
   }
-  const f = fader(x, y, w, h, v, { ...o, muted: m, s200: d.s200, skip })
+  const f = fader(x, y, w, h, v, { ...o, muted: m, s200: d.s200, drag: d.drag, skip })
   if (o.mute && muteAt !== null) {
     // A thumb-sized zone centred on the icon, kept inside the fader.
     const z = Math.min(TZ(), t)
@@ -226,6 +248,16 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
   const all = [...best.A, ...best.B]
   const shown: Shown = { i: all.some((i) => i.k === 'i'), v: all.some((i) => i.k === 'v') }
   return { nodes: [...f, ...out], shown }
+}
+
+/** «Icons outside»: the channel's icon as a round mute button centred on (cx, cy), drawn `z` wide, its zone ≥ 40 real. */
+export function iconOut(cx: number, cy: number, z: number, d: Channel, mute: string): TileNode[] {
+  const Z = Math.max(z, TZ())
+  return [
+    R(cx - z / 2, cy - z / 2, z, z, d.muted ? 'var(--crit)' : 'var(--s2)', z / 2),
+    I(cx - 11, cy - 11, 22, d.muted ? 'volume_off' : d.g, d.muted ? 'var(--on-status)' : 'var(--on)'),
+    R(cx - Z / 2, cy - Z / 2, Z, Z, 'transparent', 0, { hit: `tap:${mute}` }),
+  ]
 }
 
 // ---------- level meters: two 5-wide bars 2 apart, 5 from the fader; one bar (the louder side) when two would thin the

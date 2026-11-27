@@ -18,6 +18,8 @@ export interface Shadow {
 }
 
 export interface Theme extends TokensV2 {
+  /** A dark scheme (some tokens derive differently: the fader handle). */
+  dark: boolean
   // shadows (RN elevation — not expressible as an oklch token)
   shadowCard: Shadow
   shadowButton: Shadow
@@ -57,6 +59,7 @@ function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
   const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
   return {
     ...t,
+    dark,
     shadowCard: shadow(sh, dark ? 12 : 10, dark ? 28 : 24, dark ? 0.35 : 0.16, dark ? 8 : 5),
     shadowButton: shadow(sh, 4, 14, dark ? 0.25 : 0.3, dark ? 4 : 3),
     // aliases
@@ -113,6 +116,8 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--crit-c': t.critC,
     '--on-status': t.onStatus,
     '--scrim': t.scrim,
+    // The fader handle: a light bar on dark, the slider's own colour on light (never black).
+    '--fader-hd': t.dark ? t.on : t.primary,
     '--shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${alpha(sc.shadowColor, sc.shadowOpacity)}`,
     // ── compat CSS vars: the hand-written PC chrome still references these names. Emit them from the v2
     // tokens so every palette renders in v2 colours without touching the chrome yet (migrate in Phase 5). ──

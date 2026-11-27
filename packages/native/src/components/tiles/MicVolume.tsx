@@ -35,6 +35,8 @@ export interface MicVolumeProps {
   step?: number
   /** Each step crossed (1), or an end reached (2) — haptic + click. */
   onStep?: (strength: 1 | 2) => void
+  /** Tile setting «Icons outside»: the icon as a button beside the fader on big tiles. */
+  iconsOut?: boolean
 }
 
 /**
@@ -55,9 +57,12 @@ export function MicVolume({
   icon,
   step = 5,
   onStep,
+  iconsOut,
 }: MicVolumeProps) {
   const isOutput = channel === 'output'
   const [drag, setDrag] = useState<number | null>(null)
+  // A finger on the fader (until it rests HOLD_MS): the value gets the room before the icon.
+  const [active, setActive] = useState(false)
   const timers = useRef<{ hold?: ReturnType<typeof setTimeout>; send?: ReturnType<typeof setTimeout> }>({})
   useEffect(
     () => () => {
@@ -74,6 +79,7 @@ export function MicVolume({
   const shown = drag ?? volume
   const frame = frameTile(KINDS.slider, box.width, box.height, {
     cell,
+    iconsOut,
     d: {
       name: name ?? (isOutput ? 'Output' : 'Mic'),
       g: icon ?? (isOutput ? 'headphones' : 'mic'),
@@ -81,6 +87,7 @@ export function MicVolume({
       val: String(shown),
       muted: mutedIn && !isOutput,
       s200: max > 100,
+      drag: active,
     },
   })
 
@@ -89,8 +96,12 @@ export function MicVolume({
     if (next === shown) return
     onStep?.(next === 0 || next === max ? 2 : 1)
     setDrag(next)
+    setActive(true)
     clearTimeout(timers.current.hold)
-    timers.current.hold = setTimeout(() => setDrag(null), HOLD_MS)
+    timers.current.hold = setTimeout(() => {
+      setDrag(null)
+      setActive(false)
+    }, HOLD_MS)
     if (max <= 100) onVolume?.(next)
     else {
       clearTimeout(timers.current.send)

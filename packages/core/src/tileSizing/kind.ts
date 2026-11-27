@@ -8,6 +8,8 @@ export interface Ctx {
   s: number
   cell: number
   met: boolean
+  /** «Icons outside» (tile setting): sliders show their icon as a button beside the fader when it fits. */
+  iconsOut: boolean
 }
 /** One layout, drawn 1:1 for W0×H0. `b` builds it for the stretched design box W×H (≥ W0×H0 on one axis). */
 export interface Layout<D> {

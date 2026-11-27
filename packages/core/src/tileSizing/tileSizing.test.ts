@@ -134,10 +134,10 @@ describe('the blocked tile', () => {
 describe('the canon fader', () => {
   const nodes = (v: number, d = {}) => real(KINDS.slider, 1, 3, 52, { d: { ...KINDS.slider.d, v, ...d } }).nodes
   const plates = (n: TileNode[]) => n.flatMap((x) => (x.k === 'r' && x.bg !== 'transparent' ? [x.bg] : []))
-  it('fill --primary, rest --track, an --on handle; --crit at 0; greyed when muted', () => {
+  it('fill --primary, rest --track, the --fader-hd handle; --crit at 0; greyed when muted', () => {
     expect(plates(nodes(0.5))).toContain('var(--primary)')
     expect(plates(nodes(0.5))).toContain('var(--track)')
-    expect(plates(nodes(0.5))).toContain('var(--on)')
+    expect(plates(nodes(0.5))).toContain('var(--fader-hd)')
     expect(plates(nodes(0))).toContain('var(--crit)')
     const m = plates(nodes(0.5, { muted: true }))
     expect(m).toContain('var(--s3)')
@@ -150,22 +150,55 @@ describe('the canon fader', () => {
     expect(hot.some((n) => n.k === 'r' && n.h === 3)).toBe(true)
   })
   it('icon on the fill side, value on the track side, both clear of the handle', () => {
+    // The icon on its chip: the container colour on the fill, the surface on the rest.
     const lo = nodes(0.05).filter((n) => n.k === 'i' || n.k === 't')
     expect(lo.map((n) => n.c)).toEqual(['var(--on)', 'var(--on)'])
+    expect(plates(nodes(0.05))).toContain('var(--s1)')
     const hi = nodes(0.95).filter((n) => n.k === 'i' || n.k === 't')
-    expect(hi.map((n) => n.c)).toEqual(['var(--on-primary)', 'var(--on-primary)'])
+    expect(hi.map((n) => n.c)).toEqual(['var(--on-pc)', 'var(--on-primary)'])
+    expect(plates(nodes(0.95))).toContain('var(--pc)')
+    // As far from the end as from the sides.
+    const chip = nodes(0.95).find((n) => n.k === 'r' && n.bg === 'var(--pc)')
+    expect(chip && chip.x - 5).toBeCloseTo(chip ? 176 - 5 - (chip.y + chip.h) : 0)
     // A reading too wide for the column is left out, the icon stays.
     expect(nodes(0.5, { val: '1234567' }).filter((n) => n.k === 't')).toEqual([])
   })
   it('zones: the fader, and the icon as the mute button on top of it', () => {
     expect(hits(real(KINDS.slider, 1, 3, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
     expect(hits(real(KINDS.slider, 4, 1, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
-    // Room for one: the value wins over the icon (canon), so no mute zone.
-    expect(hits(real(KINDS.slider, 2, 1, 52).nodes)).toEqual(['fader:v'])
+    // Room for one: the icon (the mute button) at rest, the value while dragging.
+    expect(hits(real(KINDS.slider, 2, 1, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
+    const drag = real(KINDS.slider, 2, 1, 52, { d: { ...KINDS.slider.d, drag: true } }).nodes
+    expect(hits(drag)).toEqual(['fader:v'])
+    expect(texts(drag)).toEqual(['64'])
+    expect(drag.some((n) => n.k === 'r' && n.bg === 'var(--fader-hd)' && n.w === 4)).toBe(true)
     expect(hits(real(KINDS.slider, 2, 2, 52).nodes)).toEqual(['tap:mute', 'fader:v'])
     // No room for the icon (a short flat fader): no mute zone.
-    const tiny = frameTile(KINDS.slider, 60, 46, { cell: 52, layout: KINDS.slider.layouts[5], scale: 1 })
+    const tiny = frameTile(KINDS.slider, 40, 46, { cell: 52, layout: KINDS.slider.layouts[5], scale: 1 })
     expect(hits(tiny.nodes)).toEqual(['fader:v'])
+  })
+  it('fat faders are squarer: the outer radius stops at 12, the inner is 4', () => {
+    const fill = nodes(0.5).find((n) => n.k === 'r' && n.bg === 'var(--primary)')
+    expect(fill && fill.k === 'r' && fill.rad).toEqual([4, 4, 12, 12])
+  })
+  it('icons outside: a round mute button before the fader when the fader keeps its length', () => {
+    const out = (w: number, h: number, cell = 52) => real(KINDS.slider, w, h, cell, { iconsOut: true } as never).nodes
+    const up = out(1, 4)
+    expect(hits(up)).toEqual(['tap:mute', 'fader:v'])
+    expect(up.find((n) => n.k === 'r' && n.bg === 'var(--s2)')).toMatchObject({ y: 5 })
+    const strip = frameTile(KINDS.slider, 244, 52, {
+      cell: 52,
+      layout: KINDS.slider.layouts[8],
+      scale: 1,
+      iconsOut: true,
+    })
+    expect(hits(strip.nodes)).toEqual(['tap:mute', 'fader:v'])
+    expect(hits(out(1, 2))).toEqual(['fader:v', 'tap:mute']) // too short: the icon stays inside
+    const muted = real(KINDS.slider, 1, 4, 52, { d: { ...KINDS.slider.d, muted: true }, iconsOut: true } as never)
+    expect(muted.nodes.some((n) => n.k === 'r' && n.bg === 'var(--crit)')).toBe(true)
+    const mix = real(KINDS.mixer, 4, 4, 52, { iconsOut: true } as never).nodes
+    expect(hits(mix).filter((h) => h.startsWith('tap:mute')).length).toBe(5)
+    expect(hits(real(KINDS.mixer, 4, 1, 52, { iconsOut: true } as never).nodes)[0]).toBe('tap:mute.0')
   })
   it('level meters beside the fader: two bars, one (the louder) when tight, toned by level', () => {
     const lv = (v: [number, number], w: number) =>

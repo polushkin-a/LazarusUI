@@ -40,6 +40,8 @@ export interface FrameOpts<D> {
   scale?: number
   /** Level meters on (Wave Link). */
   met?: boolean
+  /** Sliders: the icon as a button beside the fader, when the tile is big enough. */
+  iconsOut?: boolean
   /** Blocked tile: draw the Edit Mode variant, and what it needs ("2×2"). */
   edit?: boolean
   need?: string
@@ -66,7 +68,9 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
   const s = o.scale ?? scaleFor(kind, l, W, H, o.cell)
   const dw = W / s
   const dh = H / s
-  const nodes = atScale(s, () => l.b(dw, dh, o.d ?? kind.d, { R: radius / s, s, cell: o.cell, met: !!o.met }))
+  const nodes = atScale(s, () =>
+    l.b(dw, dh, o.d ?? kind.d, { R: radius / s, s, cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut }),
+  )
   return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes }
 }
 

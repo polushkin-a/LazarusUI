@@ -159,6 +159,27 @@ export interface TokensV2 {
   scrim: string
 }
 
+/** Tile accent hues (Lazarus docs/WIDGET_SETTINGS.md §5c): a slider / tile in its own colour, beside the theme's. */
+export const ACCENT_HUES = { orange: 50, teal: 190, blue: 250, violet: 295, pink: 350 } as const
+export type AccentHue = keyof typeof ACCENT_HUES
+/** A hue's primary / on-primary / container / on-container, with the palettes' lightness for the scheme. */
+export function accentTones(hue: AccentHue, dark: boolean) {
+  const h = ACCENT_HUES[hue]
+  return dark
+    ? {
+        primary: oklch(0.8, 0.14, h),
+        onPrimary: oklch(0.22, 0.1, h),
+        pc: oklch(0.34, 0.1, h),
+        onPc: oklch(0.92, 0.07, h),
+      }
+    : {
+        primary: oklch(0.56, 0.17, h),
+        onPrimary: oklch(0.99, 0.01, h),
+        pc: oklch(0.9, 0.07, h),
+        onPc: oklch(0.28, 0.12, h),
+      }
+}
+
 /** Resolve one palette+scheme to concrete sRGB tokens. Formulas are 1:1 with the v2 `[data-theme]` blocks. */
 export function genTokens(name: PaletteV2, scheme: SchemeV2): TokensV2 {
   const { h, c, h2, c2 } = SEEDS[name]
