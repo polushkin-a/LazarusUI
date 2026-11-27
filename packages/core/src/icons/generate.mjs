@@ -223,6 +223,8 @@ const MDI = {
   add_to_queue: 'mdiApplicationImport',
   shield: 'mdiShield',
   filter_alt: 'mdiFilter',
+  noise_aware: 'mdiWaveform',
+  compress: 'mdiArrowCollapseVertical',
   select_all: 'mdiSelectAll',
   touch_app: 'mdiGestureTap',
   settings_input_component: 'mdiAudioInputRca',
