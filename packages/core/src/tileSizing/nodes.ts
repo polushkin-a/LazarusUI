@@ -24,6 +24,8 @@ export interface RectNode extends Base {
   rad: number | [number, number, number, number]
   /** CSS box-shadow (rings), may hold `var(--token)`. */
   sh?: string
+  /** A picture filling the plate (cover art; a URL / data URI), cropped to it, over `bg`. */
+  img?: string
 }
 export interface TextNode extends Base {
   k: 't'
@@ -85,7 +87,7 @@ export const R = (
   h: number,
   bg: Paint,
   rad: RectNode['rad'] = 0,
-  o: { sh?: string; op?: number; hit?: string } = {},
+  o: { sh?: string; op?: number; hit?: string; img?: string } = {},
 ): RectNode => ({
   k: 'r',
   x,
@@ -97,6 +99,7 @@ export const R = (
   op: o.op ?? 1,
   ...(o.sh ? { sh: o.sh } : {}),
   ...(o.hit ? { hit: o.hit } : {}),
+  ...(o.img ? { img: o.img } : {}),
 })
 
 export interface TextOpts {

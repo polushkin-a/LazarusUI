@@ -3,7 +3,7 @@
 // Zones: an item `tap:<i>` (its index in the whole list), pages `tap:page`.
 import { each, type Kind, L } from './kind'
 import { EF, fits, I, kk, nLines, R, T, type TextNode, type TileNode, TZ, tw } from './nodes'
-import { avatar, GR, gridFit, type Member, pageMark, paged } from './parts'
+import { avatar, GR, gridFit, type Member, pageMark, paged, pbar } from './parts'
 
 const COLL = [
   'square:52:52',
@@ -90,30 +90,66 @@ export const SCENES: Kind<ScenesData> = {
   }),
 }
 
-/** A playlist: name and a cover hue (no image), or the two Spotify specials. */
-export type Playlist = [string, number]
-function cover(x: number, y: number, s: number, nm: string, hue: number, r: number, hit: string): TileNode[] {
-  if (nm === 'Liked Songs')
-    return [
-      R(x, y, s, s, 'var(--primary)', r, { hit }),
-      I(x + s * 0.3, y + s * 0.3, s * 0.4, 'favorite', 'var(--on-primary)'),
-    ]
-  if (nm === 'DJ')
-    return [
-      R(x, y, s, s, 'var(--tc)', r, { hit }),
-      I(x + s * 0.3, y + s * 0.3, s * 0.4, 'graphic_eq', 'var(--tertiary)'),
-    ]
-  return [R(x, y, s, s, GR(hue), r, { hit })]
+/** A cover's extras: Spotify's specials (drawn from tokens), a status glyph (a Steam game running), dimmed (not
+ * installed), a progress 0–1 along its foot (downloading). */
+export interface CoverMark {
+  sp?: 'liked' | 'dj'
+  g?: string
+  dim?: boolean
+  pct?: number
+}
+/** A cover: its name, a hue for the placeholder art, the picture when there is one (a URL / data URI), its marks. */
+export type Playlist = [string, number, string?, CoverMark?]
+export interface CoversData {
+  items: Playlist[]
+  /** Cover height ÷ width — Steam's portrait art is 1.5; default square. */
+  aspect?: number
+  /** The item playing now (an equaliser badge on it) and the page shown when they don't all fit. */
+  playing?: number
+  page?: number
+}
+/** One cover: the picture, or (none) Spotify's two specials, or the placeholder hue; the playing one wears a badge. */
+function cover(x: number, y: number, w: number, h: number, it: Playlist, r: number, hit: string, playing: boolean) {
+  const [nm, hue, img, mk = {}] = it
+  const g = Math.min(w, h) * 0.4
+  const op = mk.dim ? 0.45 : 1
+  const out: TileNode[] = img
+    ? [R(x, y, w, h, 'var(--s2)', r, { hit, img, op })]
+    : mk.sp === 'liked' || nm === 'Liked Songs'
+      ? [
+          R(x, y, w, h, 'var(--primary)', r, { hit }),
+          I(x + (w - g) / 2, y + (h - g) / 2, g, 'favorite', 'var(--on-primary)'),
+        ]
+      : mk.sp === 'dj' || nm === 'DJ'
+        ? [
+            R(x, y, w, h, 'var(--tc)', r, { hit }),
+            I(x + (w - g) / 2, y + (h - g) / 2, g, 'graphic_eq', 'var(--tertiary)'),
+          ]
+        : [R(x, y, w, h, GR(hue), r, { hit, op })]
+  const badge = playing ? 'graphic_eq' : mk.g
+  if (badge) {
+    const b = Math.max(16, Math.min(28, w * 0.3))
+    out.push(
+      R(x + w - b - 4, y + 4, b, b, 'var(--primary)', b / 2, { sh: '0 0 0 2px var(--s1)' }),
+      I(x + w - b - 4 + b * 0.2, y + 4 + b * 0.2, b * 0.6, badge, 'var(--on-primary)'),
+    )
+  }
+  if (mk.pct !== undefined) {
+    const bh = Math.max(4, h * 0.04)
+    out.push(...pbar(x + 6, y + h - bh - 6, w - 12, bh, mk.pct))
+  }
+  return out
 }
 /** Names under the covers from this cover size, real px (decision 2026-11-26). */
 export const NAMED_COVER = 96
 
-/** The column count that gives the largest covers with every playlist on one page, names under them from 96 real
- * (a two-line box kept in the grid). Only when even that drops covers under 40 real does it page. */
-function playlists(W: number, H: number, d: Playlist[], s: number, page = 0): TileNode[] {
+/** The column count that gives the largest covers with every item on one page, names under them from 96 real (a
+ * two-line box kept in the grid). Only when even that drops covers under 40 real does it page. */
+function covers(W: number, H: number, d: CoversData, s: number): TileNode[] {
   const p = 6
   const g = 6
-  const n = d.length
+  const A = d.aspect ?? 1
+  const n = d.items.length
   const lh = 2 * EF(14) * 1.2 + 4
   const m40 = 40 * kk()
   type Fit = { cols: number; rows: number; sz: number; lab: number }
@@ -122,7 +158,7 @@ function playlists(W: number, H: number, d: Playlist[], s: number, page = 0): Ti
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols)
     for (const lab of [lh, 0]) {
-      const sz = Math.min((W - 2 * p - (cols - 1) * g) / cols, (H - 2 * p - (rows - 1) * g) / rows - lab)
+      const sz = Math.min((W - 2 * p - (cols - 1) * g) / cols, ((H - 2 * p - (rows - 1) * g) / rows - lab) / A)
       const o = { cols, rows, sz, lab }
       if (lab) {
         if (sz * s >= NAMED_COVER && (!named || sz > named.sz)) named = o
@@ -133,56 +169,60 @@ function playlists(W: number, H: number, d: Playlist[], s: number, page = 0): Ti
   const out: TileNode[] = []
   if (best && best.sz >= m40) {
     const { cols, rows, sz, lab } = best
+    const ch = sz * A
     const gx = (W - 2 * p - cols * sz) / Math.max(1, cols - 1)
-    const gy = (H - 2 * p - rows * (sz + lab)) / Math.max(1, rows - 1)
+    const gy = (H - 2 * p - rows * (ch + lab)) / Math.max(1, rows - 1)
     const sx = Math.min(gx, Math.max(g, sz * 0.12))
     const sy = Math.min(gy, Math.max(g, sz * 0.12))
     const x0 = (W - (cols * sz + (cols - 1) * sx)) / 2
-    const y0 = (H - (rows * (sz + lab) + (rows - 1) * sy)) / 2
-    d.forEach(([nm, h], i) => {
+    const y0 = (H - (rows * (ch + lab) + (rows - 1) * sy)) / 2
+    d.items.forEach((it, i) => {
       const x = x0 + (i % cols) * (sz + sx)
-      const y = y0 + Math.floor(i / cols) * (sz + lab + sy)
-      out.push(...cover(x, y, sz, nm, h, Math.min(10, sz * 0.16), `tap:${i}`))
+      const y = y0 + Math.floor(i / cols) * (ch + lab + sy)
+      out.push(...cover(x, y, sz, ch, it, Math.min(10, sz * 0.16), `tap:${i}`, i === d.playing))
       if (!lab) return
       // Capped at 14 real; smaller until the longest word fits.
+      const nm = it[0]
       let fs = Math.min(14, 14 * kk())
       const wd = Math.max(...nm.split(' ').map((y) => tw(y, 1)))
       while (fs > 11 * kk() && wd * fs > sz * 0.88) fs -= 0.5
       const lc = Math.min(2, nLines(nm, sz * 0.88, fs))
-      out.push(T(x, y + sz + 4, sz, lc * fs * 1.2, nm, { fs, fw: 700, lc, lh: 1.2, ai: 'flex-start' }))
+      out.push(T(x, y + ch + 4, sz, lc * fs * 1.2, nm, { fs, fw: 700, lc, lh: 1.2, ai: 'flex-start' }))
     })
     return out
   }
-  const G = gridFit(W, H, n, m40, m40, p, g, 1)
-  const pg = paged(d, G.per, page)
-  pg.items.forEach(({ it: [nm, h], i }, k) => {
+  const G = gridFit(W, H, n, m40, m40 * A, p, g, A)
+  const pg = paged(d.items, G.per, d.page)
+  pg.items.forEach(({ it, i }, k) => {
     const x = G.x0 + (k % G.cols) * (G.iw + g)
     const y = G.y0 + Math.floor(k / G.cols) * (G.ih + g)
-    out.push(...cover(x, y, G.iw, nm, h, Math.min(10, G.iw * 0.16), `tap:${i}`))
+    out.push(...cover(x, y, G.iw, G.ih, it, Math.min(10, G.iw * 0.16), `tap:${i}`, i === d.playing))
   })
   return [...out, ...pageMark(W, H, G, p, pg.cur)]
 }
 
-export const PLAYLISTS: Kind<Playlist[]> = {
+export const PLAYLISTS: Kind<CoversData> = {
   name: 'Spotify Playlists',
   grow: 'stretch',
-  d: [
-    ['Liked Songs', 280],
-    ['DJ', 200],
-    ['Daily Mix 1', 20],
-    ['Discover Weekly', 150],
-    ['Night drive', 300],
-    ['Lo-fi focus', 90],
-    ['This Is Kavinsky', 330],
-    ['Synthwave Radio', 260],
-    ['Release Radar', 120],
-    ['Daily Mix 2', 45],
-    ['On repeat', 0],
-    ['Gym', 60],
-  ],
-  layouts: each('even', COLL, (W, H, d, c) => playlists(W, H, d, c.s)),
+  d: {
+    items: [
+      ['Liked Songs', 280],
+      ['DJ', 200],
+      ['Daily Mix 1', 20],
+      ['Discover Weekly', 150],
+      ['Night drive', 300],
+      ['Lo-fi focus', 90],
+      ['This Is Kavinsky', 330],
+      ['Synthwave Radio', 260],
+      ['Release Radar', 120],
+      ['Daily Mix 2', 45],
+      ['On repeat', 0],
+      ['Gym', 60],
+    ],
+    playing: 4,
+  },
+  layouts: each('even', COLL, (W, H, d, c) => covers(W, H, d, c.s)),
 }
-
 export interface VoiceData {
   channel: string
   members: Member[]

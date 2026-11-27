@@ -63,8 +63,16 @@ function Node({ n, paint }: { n: TileNode; paint: (p: string) => string }) {
     return (
       <View
         pointerEvents="none"
-        style={[at, rad, fillStyle(paint(n.bg)), n.sh ? ({ boxShadow: paint(n.sh) } as ViewStyle) : null]}
-      />
+        style={[
+          at,
+          rad,
+          fillStyle(paint(n.bg)),
+          n.sh ? ({ boxShadow: paint(n.sh) } as ViewStyle) : null,
+          n.img ? { overflow: 'hidden' } : null,
+        ]}
+      >
+        {n.img ? <Image source={{ uri: n.img }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : null}
+      </View>
     )
   }
   if (n.k === 'i')

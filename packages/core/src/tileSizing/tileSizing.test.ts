@@ -469,12 +469,37 @@ describe('collections', () => {
   it(`playlists: covers fill the tile; names under them from ${NAMED_COVER} px; pages when covers would be < 40`, () => {
     expect(texts(real(KINDS.playlists, 2, 2, 52).nodes)).toEqual([])
     expect(texts(real(KINDS.playlists, 4, 8, 96).nodes)).toContain('Liked Songs')
-    expect(icons(real(KINDS.playlists, 4, 8, 52).nodes)).toEqual(['favorite', 'graphic_eq'])
-    const many = Array.from({ length: 40 }, (_, i): [string, number] => [`List ${i}`, i * 9])
+    // the two specials, then the playing one's badge
+    expect(icons(real(KINDS.playlists, 4, 8, 52).nodes)).toEqual(['favorite', 'graphic_eq', 'graphic_eq'])
+    const many = { items: Array.from({ length: 40 }, (_, i): [string, number] => [`List ${i}`, i * 9]), playing: 39 }
     expect(hits(real(KINDS.playlists, 2, 1, 52, { d: many }).nodes)).toContain('tap:page')
-    expect(hits(real(KINDS.playlists, 1, 2, 52, { d: many }).nodes)).toContain('tap:page')
-    const long = [['Supercalifragilisticexpialidocious', 10] as [string, number]]
+    const p2 = real(KINDS.playlists, 1, 2, 52, { d: { ...many, page: 99 } }).nodes
+    expect(hits(p2)).toContain('tap:page')
+    expect(icons(p2)).toContain('graphic_eq') // the last page holds the playing one
+    const long = { items: [['Supercalifragilisticexpialidocious', 10] as [string, number]] }
     expect(real(KINDS.playlists, 2, 3, 74, { d: long }).nodes.find((n) => n.k === 't')).toBeDefined()
+  })
+  it('covers: the picture fills its plate; portrait art (Steam, 2:3) keeps its shape', () => {
+    const art = { items: [['Hollow Reach', 0, 'https://x/a.jpg'] as [string, number, string]], aspect: 1.5 }
+    const n = real(KINDS.playlists, 2, 2, 74, { d: art }).nodes
+    const c = n.find((x) => x.k === 'r' && x.img)
+    expect(c && c.k === 'r' && [c.img, Math.round((c.h / c.w) * 10) / 10]).toEqual(['https://x/a.jpg', 1.5])
+    const wall = { items: Array.from({ length: 30 }, (_, i): [string, number] => [`G ${i}`, i]), aspect: 1.5 }
+    const g = real(KINDS.playlists, 2, 2, 52, { d: wall }).nodes.find((x) => x.k === 'r' && x.hit === 'tap:0')
+    expect(g && Math.round((g.h / g.w) * 10) / 10).toBe(1.5)
+    // marks: a special by flag, a status glyph, dimmed, a progress bar
+    const marked = {
+      items: [
+        ['Gefällt mir', 0, undefined, { sp: 'liked' }],
+        ['Mix', 0, undefined, { sp: 'dj' }],
+        ['Run', 0, 'https://x/b.jpg', { g: 'play_arrow' }],
+        ['Off', 0, undefined, { dim: true, pct: 0.4 }],
+      ] as [string, number, string?, object?][],
+    }
+    const m = real(KINDS.playlists, 4, 4, 52, { d: marked as never }).nodes
+    expect(icons(m)).toEqual(['favorite', 'graphic_eq', 'play_arrow'])
+    expect(m.some((x) => x.k === 'r' && x.op === 0.45)).toBe(true)
+    expect(m.filter((x) => x.k === 'r' && x.bg === 'var(--track)')).toHaveLength(1)
   })
   it('voice: the speaker at 1×1, avatars ≥ 28 real, the rest a +N chip; a long channel name gives way', () => {
     expect(icons(real(KINDS.voice, 1, 1, 52).nodes)).toEqual([])
