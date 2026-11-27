@@ -1,51 +1,134 @@
-// Slider and mixer kinds (canon «Tile sizing» §01): one fat-fader family for every volume tile.
-import { type Kind, L } from './kind'
-import { fitName, R, shortName, T, type TileNode } from './nodes'
-import { btn, type Channel, dots, fader, faderLab } from './parts'
+// Slider and mixer kinds (canon «Tile sizing» §01, `tile-sizing.js` round 11): one canon-fader family for every volume
+// tile. Touch zones: the fader `fader:v` (mixer `fader:<i>`), mute `tap:mute` (`tap:mute.<i>`), pages `tap:page`.
+import { type Channel, fm, METER_ONE, metSpace } from './fader'
+import { type Ctx, type Kind, L } from './kind'
+import { EF, fitName, fits, kk, minT, nLines, R, shortName, T, type TileNode, TZ, tw } from './nodes'
+import { btn, PH, paged, pager, pagerV } from './parts'
 
 export interface SliderData extends Channel {}
 
-const name = (d: SliderData) => d.title ?? d.name
-const glyph = (d: SliderData) => (d.muted ? 'volume_off' : d.g)
+const nmOf = (d: Channel) => d.title ?? d.name
+const glyph = (d: Channel) => (d.muted ? 'volume_off' : d.g)
+const valC = (d: Channel) => (d.muted ? 'var(--on-var)' : 'var(--on)')
+const zones = { hit: 'v', mute: 'mute' }
+/** The fader alone, flat, under a header that holds the mute button and the value. */
+const bare = (c: Ctx) => ({ dir: 'h', met: c.met, icon: false, val: false, hit: 'v' }) as const
 
+// Names never get initials; they drop to the short form or disappear.
 export const SLIDER: Kind<SliderData> = {
   name: 'Slider',
   d: { name: 'Spotify', g: 'music_note', v: 0.64, val: '64' },
   layouts: [
-    L('col', 'tall', 52, 114, (W, H, d, c) =>
-      faderLab(6, 6, W - 12, H - 12, d.v, d, { r: c.R - 6, hw: W, hit: 'v', mute: 'mute' }),
+    L('col', 'tall', 52, 114, (W, H, d, c) => fm(5, 5, W - 10, H - 10, d.v, d, { met: c.met, ...zones }).nodes),
+    // Fader length first (≥ 120 real); one name line joins only while the fader keeps ≥ 80 % of the height.
+    L('tall', 'tall', 114, 176, (W, H, d, c) => {
+      const p = 8
+      const minL = Math.max(120 * kk(), 0.8 * (H - 2 * p))
+      const out: TileNode[] = []
+      const nm = fitName(nmOf(d), W - 2 * p, 1, 14, false)
+      const nh = EF(14) * 1.2
+      let y = p
+      if (nm && H - 2 * p - nh - 6 >= minL) {
+        out.push(T(p, y, W - 2 * p, nh, nm, { fw: 700, ta: 'center' }))
+        y += nh + 6
+      }
+      const tt = Math.min(W - 2 * p, 64)
+      return [...out, ...fm((W - tt) / 2, y, tt, H - p - y, d.v, d, { met: c.met, ...zones }).nodes]
+    }),
+    L('col', 'column', 52, 176, (W, H, d, c) => fm(5, 5, W - 10, H - 10, d.v, d, { met: c.met, ...zones }).nodes),
+    L('square', 'square', 114, 114, (W, H, d, c) => {
+      const p = 7
+      const z = TZ()
+      const x1 = p + z + 8
+      const w1 = W - p - x1
+      const nm = fitName(nmOf(d), w1, 1, 14, false)
+      const vh = nm ? z - 18 : z
+      const out = [
+        ...btn(p, p, z, glyph(d), { hit: 'mute' }),
+        T(x1, p, w1, vh, d.val, { mono: true, fs: nm ? 18 : 22, fw: 700, ta: 'right', c: valC(d) }),
+      ]
+      if (nm) out.push(T(x1, p + vh, w1, 18, nm, { fw: 700, c: 'var(--on-var)', ta: 'right' }))
+      const y0 = p + z + 8
+      return [...out, ...fm(p, y0, W - 2 * p, H - p - y0, d.v, d, bare(c)).nodes]
+    }),
+    L('square-l', 'square', 176, 176, (W, H, d, c) => {
+      const p = 10
+      const z = TZ()
+      const out = [
+        ...btn(p, p, z, glyph(d), { hit: 'mute' }),
+        T(p + z + 8, p, W - 2 * p - z - 8, z, d.val, { mono: true, fs: 30, fw: 700, ta: 'right', c: valC(d) }),
+      ]
+      const y1 = p + z + 8
+      const th = Math.min(64, Math.max(minT(), H - p - y1 - 44))
+      const fy = H - p - th
+      const nm = fitName(nmOf(d), W - 2 * p, 2, 16, false, fy - 8 - y1)
+      if (nm) {
+        const nl = nLines(nm, W - 2 * p, EF(16))
+        out.push(T(p, y1, W - 2 * p, nl * EF(16) * 1.15, nm, { fs: 16, fw: 700, lc: nl }))
+      }
+      return [...out, ...fm(p, fy, W - 2 * p, th, d.v, d, bare(c)).nodes]
+    }),
+    L(
+      'wide',
+      'wide',
+      114,
+      52,
+      (W, H, d, c) => fm(5, 6, W - 10, H - 12, d.v, d, { dir: 'h', met: c.met, ...zones }).nodes,
     ),
-    L('col-name', 'tall', 74, 163, (W, H, d, c) => [
-      T(6, 6, W - 12, 34, fitName(name(d), W - 12, 2), { lc: 2, ta: 'center', fw: 700 }),
-      ...faderLab(6, 46, W - 12, H - 52, d.v, d, { r: c.R - 6, hw: W, hit: 'v', mute: 'mute' }),
-    ]),
-    L('tall', 'tall', 114, 176, (W, H, d, c) => [
-      T(10, 8, W - 20, 34, fitName(name(d), W - 20, 2), { lc: 2, fw: 700 }),
-      ...faderLab(8, 48, W - 16, H - 56, d.v, d, { r: c.R - 8, iz: 24, vfs: 18, hit: 'v', mute: 'mute' }),
-    ]),
-    L('col', 'column', 52, 176, (W, H, d, c) =>
-      faderLab(6, 6, W - 12, H - 12, d.v, d, { r: c.R - 6, hw: W, hit: 'v', mute: 'mute' }),
+    L('wide-name', 'wide', 163, 74, (W, H, d, c) => {
+      const p = 6
+      const vw = tw(d.val, 16, true) + 6
+      const nw = W - 2 * p - 8 - vw - 6
+      const nm = fitName(nmOf(d), nw, 1, 14, false)
+      const out: TileNode[] = []
+      if (nm) out.push(T(p + 4, 2, nw, 26, nm, { fw: 700 }))
+      out.push(T(W - p - 4 - vw, 2, vw, 26, d.val, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d) }))
+      return [...out, ...fm(p, 32, W - 2 * p, H - 38, d.v, d, { dir: 'h', met: c.met, val: false, ...zones }).nodes]
+    }),
+    L('wide-rich', 'wide', 176, 114, (W, H, d, c) => {
+      const p = 8
+      const z = TZ()
+      const vw = tw(d.val, 22, true) + 6
+      const out = [
+        ...btn(p, p, z, glyph(d), { hit: 'mute' }),
+        T(W - p - vw, p, vw, z, d.val, { mono: true, fs: 22, fw: 700, ta: 'right', c: valC(d) }),
+      ]
+      const x1 = p + z + 8
+      const w1 = W - p - vw - 8 - x1
+      const nm = fitName(nmOf(d), w1, 2, 14, false, z)
+      if (nm) out.push(T(x1, p, w1, z, nm, { fw: 700, lc: nLines(nm, w1, EF(14)) }))
+      const y0 = p + z + 8
+      return [...out, ...fm(p, y0, W - 2 * p, H - p - y0, d.v, d, bare(c)).nodes]
+    }),
+    // Strips build at s ≤ 1: the free length goes to the fader, never to bigger text. Icon and value inside it.
+    L(
+      'strip',
+      'strip',
+      176,
+      52,
+      (W, H, d, c) => fm(5, 6, W - 10, H - 12, d.v, d, { dir: 'h', met: c.met, ...zones }).nodes,
+      { cap: 1 },
     ),
-    L('square', 'square', 114, 114, (W, H, d, c) => [
-      ...btn(8, 8, 40, glyph(d), { hit: 'mute' }),
-      T(52, 8, W - 60, 40, d.val, { mono: true, fs: 26, fw: 700, ta: 'right' }),
-      T(10, 50, W - 20, 36, fitName(name(d), W - 20, 2), { fw: 700, lc: 2, ai: 'flex-start' }),
-      ...faderLab(8, H - 44, W - 16, 36, d.v, d, { dir: 'h', r: c.R - 8, val: false, hit: 'v' }),
-    ]),
-    L('wide', 'wide', 114, 52, (W, H, d, c) =>
-      faderLab(6, 6, W - 12, H - 12, d.v, d, { dir: 'h', r: c.R - 6, hw: H, hit: 'v', mute: 'mute' }),
+    L(
+      'strip-name',
+      'strip',
+      238,
+      52,
+      (W, H, d, c) => {
+        const p = 5
+        const fl = Math.max(140 * kk(), 0.6 * (W - 2 * p))
+        const nw = Math.min(110, W - 2 * p - 6 - fl)
+        const nm = fitName(nmOf(d), nw - 4, 2, 14, false, H - 8)
+        const out: TileNode[] = []
+        let fx = p
+        if (nm) {
+          out.push(T(p + 4, 4, nw - 4, H - 8, nm, { fw: 700, lc: nLines(nm, nw - 4, EF(14)) }))
+          fx = p + nw + 6
+        }
+        return [...out, ...fm(fx, 6, W - p - fx, H - 12, d.v, d, { dir: 'h', met: c.met, ...zones }).nodes]
+      },
+      { cap: 1 },
     ),
-    L('wide-name', 'wide', 163, 74, (W, H, d, c) => [
-      T(12, 2, W - 80, 32, fitName(name(d), W - 80, 2), { fw: 700, lc: 2, lh: 1.05 }),
-      T(W - 66, 6, 54, 24, d.val, { mono: true, fs: 16, fw: 700, ta: 'right' }),
-      ...faderLab(6, 34, W - 12, H - 40, d.v, d, { dir: 'h', r: c.R - 6, val: false, hit: 'v', mute: 'mute' }),
-    ]),
-    L('strip', 'strip', 176, 52, (W, _H, d, c) => [
-      ...btn(6, 6, 40, glyph(d), { hit: 'mute' }),
-      T(52, 2, 64, 34, fitName(name(d), 64, 2), { fw: 700, lc: 2, lh: 1.05 }),
-      T(52, 34, 64, 16, d.val, { mono: true, fw: 700, c: 'var(--on-var)' }),
-      ...fader(120, 6, W - 126, 40, d.v, { dir: 'h', r: c.R - 6, hit: 'v' }).nodes,
-    ]),
   ],
 }
 
@@ -64,86 +147,97 @@ export interface MixerData {
   page?: number
 }
 
-/** The channels of the current page (zone ids keep their index in the whole list), and its page dots — tapping the
- * dots row turns the page (`tap:page`). */
-function paged(d: MixerData, per: number) {
-  const pages = Math.max(1, Math.ceil(d.channels.length / per))
-  const cur = (((d.page ?? 0) % pages) + pages) % pages
-  return { pages, cur, items: d.channels.slice(cur * per, cur * per + per).map((ch, i) => ({ ch, i: cur * per + i })) }
-}
-const pageDots = (W: number, y: number, pages: number, cur: number): TileNode[] => [
-  ...dots(W, y, pages, cur),
-  R(0, y - 8, W, 22, 'transparent', 0, { hit: 'tap:page' }),
-]
-
-/** Rows of horizontal faders, `cols` across; pages when they don't fit. Names are carried by the icons. */
-function mixRows(W: number, H: number, d: MixerData, R0: number, cols: number): TileNode[] {
-  const p = 7
-  const g = 6
-  const rh = 40
-  const n0 = d.channels.length
-  let rows = Math.max(1, Math.floor((H - 2 * p + g) / (rh + g)))
-  let per = rows * cols
-  let dh = 0
-  if (n0 > per) {
-    rows = Math.max(1, Math.floor((H - 2 * p - 14 + g) / (rh + g)))
-    per = rows * cols
-    dh = 14
-  }
-  const cw = (W - 2 * p - (cols - 1) * 8) / cols
-  const used = Math.min(rows, Math.ceil(Math.min(n0, per) / cols)) * (rh + g) - g
-  const y0 = p + (H - 2 * p - dh - used) / 2
+/** Upright columns at least 28 real thick (+ meters); names under them all at one size (14 → the 11 floor) or none. */
+function mixCols(W: number, H: number, d: MixerData, c: Ctx, names: boolean): TileNode[] {
+  const p = W < 80 ? 5 : 8
+  const g = 8
+  const N0 = d.channels.length
+  const minC = Math.max(34, minT() + 6) + (c.met ? METER_ONE : 0)
+  let n = Math.max(1, Math.floor((W - 2 * p + g) / (minC + g)))
+  const pg = N0 > n
+  n = Math.min(n, N0)
+  const cw = Math.min(72, (W - 2 * p - (n - 1) * g) / n)
+  const x0 = (W - (n * cw + (n - 1) * g)) / 2
+  const sw = cw + g - 4 // 4 between neighbouring names
+  const page = paged(d.channels, n, d.page)
+  let nfs = 0
+  if (names)
+    for (let fs = 14; fs >= Math.min(14, Math.ceil(11 * kk())); fs--)
+      if (page.items.every(({ it }) => fits(it.name, sw * 0.9, fs * 1.3, fs, 1))) {
+        nfs = fs
+        break
+      }
+  const nh = nfs ? EF(nfs) * 1.2 + 4 : 0
+  const fh = H - 2 * p - nh - (pg ? PH + 4 : 0)
   const out: TileNode[] = []
-  const pg = paged(d, per)
-  pg.items.forEach(({ ch, i }, k) => {
-    const cx = p + (k % cols) * (cw + 8)
-    const cy = y0 + Math.floor(k / cols) * (rh + g)
-    out.push(
-      ...faderLab(cx, cy, cw, rh, ch.v, ch, {
-        dir: 'h',
-        r: Math.min(R0 - p, rh / 2),
-        hit: String(i),
-        mute: `mute.${i}`,
-      }),
-    )
+  page.items.forEach(({ it: ch, i }, k) => {
+    const x = x0 + k * (cw + g)
+    out.push(...fm(x, p, cw, fh, ch.v, ch, { met: c.met, iz: 18, hit: String(i), mute: `mute.${i}` }).nodes)
+    if (nfs) out.push(T(x + cw / 2 - sw / 2, p + fh + 4, sw, nh - 4, ch.name, { fs: nfs, ta: 'center', fw: 700 }))
   })
-  if (dh) out.push(...pageDots(W, H - p - 6, pg.pages, pg.cur))
+  if (pg) out.push(...pager(p, H - p - PH, W - 2 * p, page.pages, page.cur))
   return out
 }
 
-/** Vertical faders side by side (≥ 40 wide), names under them when asked; pages when they don't fit. */
-function mixCols(W: number, H: number, d: MixerData, R0: number, names: boolean): TileNode[] {
-  const p = 8
+/** Flat rows, each fader ≥ 140 long; extra channels page — dots under them, else down the edge, else a counter. */
+function mixRows(W: number, H: number, d: MixerData, c: Ctx): TileNode[] {
+  const p = 6
   const g = 8
-  const n0 = d.channels.length
-  let n = Math.max(1, Math.floor((W - 2 * p + g) / (40 + g)))
-  const pg = n0 > n
-  n = Math.min(n, n0)
-  const cw = Math.min(72, (W - 2 * p - (n - 1) * g) / n)
-  const x0 = (W - (n * cw + (n - 1) * g)) / 2
-  const nh = names ? 22 : 0
-  const dh = pg ? 14 : 0
-  const fh = H - 2 * p - nh - dh
-  const out: TileNode[] = []
-  const pgs = paged(d, n)
-  pgs.items.forEach(({ ch, i }, k) => {
-    const x = x0 + k * (cw + g)
-    out.push(
-      ...faderLab(x, p, cw, fh, ch.v, ch, {
-        r: Math.min(R0 - p, cw / 2),
-        hw: cw + g - 2,
-        vfs: cw >= 56 ? 16 : 13,
-        hit: String(i),
-        mute: `mute.${i}`,
-      }),
-    )
-    if (names) {
-      const nm = fitName(ch.name, cw + 6)
-      const ini = nm === nm.toUpperCase() && nm.length <= 3
-      out.push(T(x - 3, p + fh + 2, cw + 6, 20, nm, { ta: 'center', fw: 700, mono: ini }))
+  const N0 = d.channels.length
+  const rh0 = Math.max(36, minT() + metSpace(99, c.met))
+  const minL = Math.max(140, 140 * kk())
+  const fitC = (sd: number) => Math.max(1, Math.floor((W - 2 * p - sd + g) / (minL + g)))
+  let cols = fitC(0)
+  let rows = Math.max(1, Math.floor((H - 2 * p + g) / (rh0 + g)))
+  let side = 0
+  let dh = 0
+  let vd = false
+  if (N0 > rows * cols) {
+    if (H - 2 * p - rows * (rh0 + g) + g >= PH + 2) {
+      dh = PH
+      rows = Math.max(1, Math.floor((H - 2 * p - dh + g) / (rh0 + g)))
+    } else {
+      cols = fitC(10)
+      const pg = Math.ceil(N0 / (rows * cols))
+      if (pg * 4 + (pg - 1) * 3 <= H - 2 * p) {
+        side = 10
+        vd = true
+      } else {
+        side = 36
+        cols = fitC(36)
+      }
     }
+  }
+  const per = rows * cols
+  const cw = (W - 2 * p - side - (cols - 1) * g) / cols
+  const nr = Math.min(rows, Math.ceil(Math.min(N0, per) / cols))
+  const rh = Math.max(rh0, Math.min(64, (H - 2 * p - dh - (nr - 1) * g) / nr))
+  const y0 = p + (H - 2 * p - dh - (nr * (rh + g) - g)) / 2
+  const page = paged(d.channels, per, d.page)
+  const out: TileNode[] = []
+  page.items.forEach(({ it: ch, i }, k) => {
+    const x = p + (k % cols) * (cw + g)
+    const y = y0 + Math.floor(k / cols) * (rh + g)
+    out.push(...fm(x, y, cw, rh, ch.v, ch, { dir: 'h', met: c.met, hit: String(i), mute: `mute.${i}` }).nodes)
   })
-  if (pg) out.push(...pageDots(W, H - p - 6, pgs.pages, pgs.cur))
+  if (page.pages > 1) {
+    const counter = () => [
+      T(W - p - side, 0, side, H, `${page.cur + 1}/${page.pages}`, {
+        mono: true,
+        fw: 700,
+        ta: 'center',
+        c: 'var(--on-var)',
+      }),
+      R(W - p - side, 0, side, H, 'transparent', 0, { hit: 'tap:page' }),
+    ]
+    out.push(
+      ...(vd
+        ? pagerV(W - p - 4, p, H - 2 * p, page.pages, page.cur)
+        : side
+          ? counter()
+          : pager(p, H - p - PH, W - 2 * p, page.pages, page.cur)),
+    )
+  }
   return out
 }
 
@@ -160,15 +254,14 @@ export const MIXER: Kind<MixerData> = {
   name: 'Mixer',
   d: { channels: CH.map(([n, g, v, m]) => ({ name: n, g, v, val: String(Math.round(v * 100)), muted: !!m })) },
   layouts: [
-    L('rows', 'square', 114, 114, (W, H, d, c) => mixRows(W, H, d, c.R, 1)),
-    L('cols', 'square', 238, 176, (W, H, d, c) => mixCols(W, H, d, c.R, false)),
-    L('cols-names', 'square', 238, 238, (W, H, d, c) => mixCols(W, H, d, c.R, true)),
-    L('rows-2', 'wide', 238, 114, (W, H, d, c) => mixRows(W, H, d, c.R, 2)),
-    L('rows-strip', 'strip', 238, 52, (W, H, d, c) =>
-      mixRows(W, H, d, c.R, Math.max(1, Math.floor((W - 14 + 8) / 108))),
-    ),
-    L('cols', 'tall', 114, 176, (W, H, d, c) => mixCols(W, H, d, c.R, false)),
-    L('cols-names', 'tall', 163, 300, (W, H, d, c) => mixCols(W, H, d, c.R, true)),
-    L('cols', 'column', 52, 176, (W, H, d, c) => mixCols(W, H, d, c.R, false)),
+    L('cols', 'square', 114, 114, (W, H, d, c) => mixCols(W, H, d, c, false)),
+    L('cols', 'square', 176, 176, (W, H, d, c) => mixCols(W, H, d, c, false)),
+    L('cols-names', 'square', 238, 238, (W, H, d, c) => mixCols(W, H, d, c, true)),
+    L('cols', 'wide', 176, 114, (W, H, d, c) => mixCols(W, H, d, c, false)),
+    L('cols-names', 'wide', 238, 163, (W, H, d, c) => mixCols(W, H, d, c, true)),
+    L('rows-strip', 'strip', 176, 52, (W, H, d, c) => mixRows(W, H, d, c), { cap: 1 }),
+    L('cols', 'tall', 114, 176, (W, H, d, c) => mixCols(W, H, d, c, false)),
+    L('cols-names', 'tall', 163, 300, (W, H, d, c) => mixCols(W, H, d, c, true)),
+    L('cols', 'column', 52, 176, (W, H, d, c) => mixCols(W, H, d, c, false)),
   ],
 }

@@ -1,5 +1,5 @@
 /**
- * Tile sizing engine — the node model (canon `v2/Block - Tile Sizing`, `tile-sizing.js`; Lazarus
+ * Tile sizing engine — the node model and text fitting (canon `v2/tile-sizing.js`, round 11; Lazarus
  * docs/design/TILE_SIZING.md §2 «Движок»). A layout is drawn 1:1 for a design box and returns absolute nodes in design
  * units: a plate, a text, an icon or an SVG path. Colours are theme tokens written `var(--token)` (the renderer resolves
  * them), plain colours or gradients. One node maps to one RN View / Text / Icon / Path.
@@ -54,6 +54,27 @@ export interface PathNode extends Base {
 }
 export type TileNode = RectNode | TextNode | IconNode | PathNode
 
+// Real-size floors. While a layout builds, KK = 1/s, so a minimum in real px is KK × it in design units: a touch
+// target 40, a fader 28 thick, type 11. Set only by `atScale` (frame.ts) around one synchronous build.
+let KK = 1
+export function atScale<T>(s: number, build: () => T): T {
+  const k0 = KK
+  KK = 1 / s
+  try {
+    return build()
+  } finally {
+    KK = k0
+  }
+}
+/** 1 / s of the layout being built. */
+export const kk = () => KK
+/** A touch target, design units (≥ 40 real). */
+export const TZ = () => Math.max(40, Math.ceil(40 * KK))
+/** A fader's least thickness (≥ 28 real). */
+export const minT = () => Math.max(24, 28 * KK)
+/** A font size floored at 11 real. */
+export const EF = (fs: number) => Math.max(fs, 11 * KK)
+
 export const R = (
   x: number,
   y: number,
@@ -87,24 +108,30 @@ export interface TextOpts {
   lh?: number
   op?: number
 }
-export const T = (x: number, y: number, w: number, h: number, txt: string | number, o: TextOpts = {}): TextNode => ({
-  k: 't',
-  x,
-  y,
-  w,
-  h,
-  txt: String(txt),
-  fs: o.fs ?? 14,
-  fw: o.fw ?? 600,
-  c: o.c ?? 'var(--on)',
-  mono: !!o.mono,
-  ai: o.ai ?? 'center',
-  ta: o.ta ?? 'left',
-  lc: o.lc ?? 1,
-  ls: o.ls ?? (o.mono ? -0.05 : -0.01),
-  lh: o.lh ?? 1.1,
-  op: o.op ?? 1,
-})
+/** A text box. Its size is floored at 11 real; a one-line box grows to 1.2 × the size, about its centre. */
+export function T(x: number, y: number, w: number, h0: number, txt: string | number, o: TextOpts = {}): TextNode {
+  const fs = EF(o.fs ?? 14)
+  const lc = o.lc ?? 1
+  const h = Math.max(h0, lc === 1 ? fs * 1.2 : 0)
+  return {
+    k: 't',
+    x,
+    y: y - (h - h0) / 2,
+    w,
+    h,
+    txt: String(txt),
+    fs,
+    fw: o.fw ?? 600,
+    c: o.c ?? 'var(--on)',
+    mono: !!o.mono,
+    ai: o.ai ?? 'center',
+    ta: o.ta ?? 'left',
+    lc,
+    ls: o.ls ?? (o.mono ? -0.04 : -0.01),
+    lh: o.lh ?? 1.15,
+    op: o.op ?? 1,
+  }
+}
 
 export const I = (x: number, y: number, size: number, g: string, c: Paint = 'var(--on)', op = 1): IconNode => ({
   k: 'i',
@@ -130,57 +157,96 @@ export const P = (d: string, st: Paint, sw: number, op = 1): PathNode => ({
   op,
 })
 
-/** A text's width estimate: 0.6 em a character, capitals 0.72 (they are wider in Onest). */
-export const textW = (s: string, fs: number) => (s.length + (s.match(/[A-Z]/g)?.length ?? 0) * 0.2) * fs * 0.6
+// ---------- text estimate (a little wide for capitals) and wrap
+const cwd = (ch: string, mono?: boolean) =>
+  mono
+    ? 0.6
+    : /[%@&WM]/.test(ch)
+      ? 1.1
+      : /[A-Z0-9°]/.test(ch)
+        ? 0.72
+        : ch === ' '
+          ? 0.32
+          : /[.,:;·'!|il]/.test(ch)
+            ? 0.34
+            : /[mw]/.test(ch)
+              ? 0.92
+              : 0.6
+/** A text's width estimate at `fs`. */
+export const tw = (s: string, fs: number, mono?: boolean) => [...s].reduce((a, ch) => a + cwd(ch, mono), 0) * fs
 
-/**
- * A name that fits `w` in `lines` lines, whole: the full name, then without its first word (the brand), then the
- * last two words, then the first word — never broken inside a word. Nothing fits → its initials.
- */
-export function fitName(s: string, w: number, lines = 1, fs = 14): string {
-  const words = s.split(' ')
-  const ok = (x: string) => wraps(x, w, fs) <= lines
-  for (const c of [s, words.slice(1).join(' '), words.slice(-2).join(' '), words[0]]) if (c && ok(c)) return c
-  return words
-    .map((y) => y[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 3)
-}
-
-/** Lines `s` takes at width `w`, broken between words only; Infinity when a word alone is too wide. */
-function wraps(s: string, w: number, fs: number): number {
+/** Lines `s` takes at width `w`, broken between words only; 99 when a word alone is too wide. */
+export function nLines(s: string, w: number, fs: number, mono?: boolean): number {
   let n = 1
-  let line = ''
-  for (const word of s.split(' ').filter(Boolean)) {
-    if (textW(word, fs) > w) return Number.POSITIVE_INFINITY
-    const next = line ? `${line} ${word}` : word
-    if (textW(next, fs) <= w) line = next
-    else {
+  let cur = 0
+  for (const x of s.split(' ')) {
+    const xw = tw(x, fs, mono)
+    if (xw > w + 0.5) return 99
+    const add = cur ? tw(' ', fs) + xw : xw
+    if (cur + add > w + 0.5) {
       n++
-      line = word
-    }
+      cur = xw
+    } else cur += add
   }
   return n
 }
 
-/** A label that fits, else its short form, else a tiny one. */
+/** `s` fits w×h in ≤ `lc` lines at `fs` (floored). */
+export function fits(s: string, w: number, h: number, fs: number, lc = 1, mono?: boolean, lh = 1.15): boolean {
+  const f = EF(fs)
+  const n = nLines(s, w, f, mono)
+  return n <= lc && n * f * lh <= h + 0.5
+}
+
+/** The size (≤ fsMax, never below 14) and line count that fit; null if none. */
+export function fitT(s: string, w: number, h: number, fsMax = 14, lcMax = 1, mono?: boolean) {
+  for (let fs = fsMax; fs >= Math.min(fsMax, 14); fs -= 1)
+    for (let lc = 1; lc <= lcMax; lc++) if (fits(s, w, h, fs, lc, mono)) return { fs, lc }
+  return null
+}
+
+/**
+ * A name that fits, whole words only: the full name → without its first word (the brand) → the model token (a word
+ * with a digit) → the last two words → the first word (two-word names only) → the last word → its initials, or ''
+ * when `abbr` is false.
+ */
+export function fitName(s: string, w: number, lc = 1, fs = 14, abbr = true, h?: number): string {
+  const H = h ?? lc * EF(fs) * 1.15
+  const ws = s.split(' ')
+  const tries = [
+    s,
+    ws.slice(1).join(' '),
+    ws.find((y) => /\d/.test(y)),
+    ws.slice(-2).join(' '),
+    ws.length <= 2 ? ws[0] : '',
+    ws[ws.length - 1],
+  ]
+  for (const c of tries) if (c && fits(c, w, H, fs, lc)) return c
+  if (!abbr) return ''
+  const ini = ws
+    .map((y) => y.charAt(0))
+    .join('')
+    .toUpperCase()
+    .slice(0, 3)
+  return fits(ini, w, H, fs, 1, true) ? ini : ''
+}
+
+/** A label with its fallbacks for tight boxes. */
 export interface Labelled {
   label: string
   short: string
   tiny?: string
 }
-const fitsIn = (s: string, w: number, fs: number, lines: number) =>
-  textW(s, fs) <= w * lines && !s.split(' ').some((x) => textW(x, fs) > w)
-export function fitLabel(d: Labelled, w: number, fs = 14, lines = 1): string {
-  if (fitsIn(d.label, w, fs, lines)) return d.label
-  if (fitsIn(d.short, w, fs, lines)) return d.short
-  return d.tiny ?? d.short.slice(0, 3)
+/** The label, its short form, its first word or the tiny form — whichever fits first; '' if none. */
+export function fitLab(d: Labelled, w: number, fs = 14, lines = 1, h?: number): string {
+  const H = h ?? lines * EF(fs) * 1.15
+  for (const s of [d.label, d.short, d.label.split(' ')[0], d.tiny]) if (s && fits(s, w, H, fs, lines)) return s
+  return ''
 }
 
 /**
- * A metric label with its fallbacks for tight boxes: "GPU temp" → short "Temp"; one long word → its first five
- * letters ("Frametime" → "Frame"); `tiny` the first word when it's an abbreviation ("CPU"), else three letters.
+ * A metric label with its fallbacks: "GPU temp" → short "Temp"; one long word → its first five letters ("Frametime" →
+ * "Frame"); `tiny` the first word when it's an abbreviation ("CPU"), else three letters.
  */
 export function labelled(label: string): Labelled {
   const words = label.split(' ').filter(Boolean)
@@ -188,10 +254,6 @@ export function labelled(label: string): Labelled {
   const short = second ? second[0].toUpperCase() + second.slice(1) : label.length > 6 ? label.slice(0, 5) : label
   return { label, short, tiny: words[0] && words[0].length <= 3 ? words[0] : label.slice(0, 3) }
 }
-
-/** The font size, at most `fs`, at which `text` fits `w` (mono digits are 0.6 em) — a long reading shrinks instead of
- * clipping. */
-export const fitFs = (text: string, w: number, fs: number) => Math.min(fs, w / Math.max(1, text.length * 0.6))
 
 /** Windows "Role (Device)" names: the device in brackets is the title (numeric prefix dropped), the role the subtitle. */
 export function shortName(n: string): { title: string; sub: string } {

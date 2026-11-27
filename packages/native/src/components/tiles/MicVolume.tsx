@@ -80,6 +80,7 @@ export function MicVolume({
       v: Math.max(0, Math.min(1, shown / max)),
       val: String(shown),
       muted: mutedIn && !isOutput,
+      s200: max > 100,
     },
   })
 

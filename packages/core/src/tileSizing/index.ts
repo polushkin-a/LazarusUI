@@ -1,25 +1,31 @@
-import { ACTION, FRIEND, GAME, PLAYLISTS, SCENES, VOICE } from './collections'
+import { PLAYLISTS, SCENES, VOICE } from './collections'
 import { MIXER, SLIDER } from './controls'
 import { LYRICS, NOW_PLAYING } from './media'
 import { BAR, GRAPH, SPEEDO, VALUE } from './metrics'
+import { MIC } from './mic'
+import { ACTION, FRIEND, GAME } from './people'
 
 // The public face of the engine: the kinds, their data types, `frameTile` and the node model for renderers. The
 // builders (R / T / fader…) stay inside.
-export type { ActionData, FriendData, GameData, Playlist, ScenesData, VoiceData } from './collections'
+export type { Playlist, ScenesData, VoiceData } from './collections'
 export { NAMED_COVER } from './collections'
 export type { MixerData, SliderData } from './controls'
 export { deviceSlider } from './controls'
+export type { Channel } from './fader'
 export { type Frame, type FrameOpts, faderAt, frameTile, pickFor } from './frame'
 export type { Ctx, Kind, Layout } from './kind'
 export type { LyricsData, NowPlayingData } from './media'
 export type { MetricData } from './metrics'
+export type { MicData } from './mic'
 export type { IconNode, Paint, PathNode, RectNode, TextNode, TileNode } from './nodes'
-export { fitLabel, fitName, labelled, shortName } from './nodes'
-export type { Channel, Member } from './parts'
+export { fitLab, fitName, labelled, shortName } from './nodes'
+export type { Member } from './parts'
+export type { ActionData, FriendData, GameData } from './people'
 
 /** Every kind the design defines, in its order (review, tests). */
 export const KINDS = {
   slider: SLIDER,
+  mic: MIC,
   mixer: MIXER,
   value: VALUE,
   graph: GRAPH,

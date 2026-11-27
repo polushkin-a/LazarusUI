@@ -2,21 +2,35 @@
 import { radiusFor } from '../grid'
 import { MIN_SCALE, type Shape, shapeOf } from '../tileFit'
 import type { Kind, Layout } from './kind'
-import { I, R, T, type TileNode, textW } from './nodes'
+import { atScale, fits, I, R, T, type TileNode } from './nodes'
+
+/** A kind with nothing for the box's shape borrows the nearest one; its free axis stretches. */
+const NEAR: Record<Shape, Shape[]> = {
+  column: ['column', 'tall', 'square'],
+  tall: ['tall', 'square'],
+  strip: ['strip', 'wide', 'square'],
+  wide: ['wide', 'square'],
+  square: ['square'],
+}
 
 /**
- * The richest layout of the box's shape at s ≥ MIN_SCALE — or, with a fixed `scale` (Adaptive size off; it replaces
- * s), the richest of the shape that fits at that scale. Null = blocked.
+ * The richest layout of the box's shape (else the nearest shape) at s ≥ MIN_SCALE — or, with a fixed `scale`
+ * (Adaptive size off; it replaces s), the richest that fits at that scale. Null = blocked.
  */
-export function pickFor<D>(kind: Kind<D>, W: number, H: number, scale?: number): { l: Layout<D>; s: number } | null {
-  const sh = shapeOf(W, H)
-  let best: { l: Layout<D>; s: number } | null = null
-  for (const l of kind.layouts) {
-    if (l.shape !== sh) continue
-    const fit = Math.min(W / l.W0, H / l.H0)
-    if (scale === undefined ? fit >= MIN_SCALE : fit >= scale) best = { l, s: scale ?? fit }
+export function pickFor<D>(kind: Kind<D>, W: number, H: number, scale?: number): Layout<D> | null {
+  for (const sh of NEAR[shapeOf(W, H)]) {
+    let best: Layout<D> | null = null
+    for (const l of kind.layouts) if (l.shape === sh && Math.min(W / l.W0, H / l.H0) >= (scale ?? MIN_SCALE)) best = l
+    if (best) return best
   }
-  return best
+  return null
+}
+
+/** The scale a layout builds at: the fit, held to the cell for stretching kinds, at most 1 for capped layouts. */
+function scaleFor<D>(kind: Kind<D>, l: Layout<D>, W: number, H: number, cell: number) {
+  const s0 = Math.min(W / l.W0, H / l.H0)
+  const s1 = kind.grow === 'stretch' ? Math.min(s0, Math.max(1, cell / 74)) : s0
+  return l.cap ? Math.min(s1, Math.max(l.cap, Math.min(s1, 1))) : s1
 }
 
 export interface FrameOpts<D> {
@@ -24,6 +38,8 @@ export interface FrameOpts<D> {
   d?: D
   /** Adaptive size off: the scale, 0.5–2. */
   scale?: number
+  /** Level meters on (Wave Link). */
+  met?: boolean
   /** Blocked tile: draw the Edit Mode variant, and what it needs ("2×2"). */
   edit?: boolean
   need?: string
@@ -45,23 +61,13 @@ export interface Frame {
 
 export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D>): Frame {
   const radius = radiusFor(o.cell)
-  const hit = o.layout
-    ? { l: o.layout, s: o.scale ?? Math.min(W / o.layout.W0, H / o.layout.H0) }
-    : pickFor(kind, W, H, o.scale)
-  if (!hit)
-    return { id: 'blocked', shape: shapeOf(W, H), s: 1, dw: W, dh: H, radius, nodes: blocked(W, H, kind.name, o) }
-  const { l, s } = hit
+  const l = o.layout ?? pickFor(kind, W, H, o.scale)
+  if (!l) return { id: 'blocked', shape: shapeOf(W, H), s: 1, dw: W, dh: H, radius, nodes: blocked(W, H, kind.name, o) }
+  const s = o.scale ?? scaleFor(kind, l, W, H, o.cell)
   const dw = W / s
   const dh = H / s
-  return {
-    id: l.id,
-    shape: l.shape,
-    s,
-    dw,
-    dh,
-    radius,
-    nodes: l.b(dw, dh, o.d ?? kind.d, { R: radius / s, s, cell: o.cell }),
-  }
+  const nodes = atScale(s, () => l.b(dw, dh, o.d ?? kind.d, { R: radius / s, s, cell: o.cell, met: !!o.met }))
+  return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes }
 }
 
 /**
@@ -76,36 +82,35 @@ export function faderAt(z: { x: number; y: number; w: number; h: number }, ax: n
 
 /** The tile is too small for any layout: it says so (canon §05). Edit Mode offers the two fixes. */
 function blocked(W: number, H: number, name: string, o: { edit?: boolean; need?: string }): TileNode[] {
-  const need = o.need ?? 'more room'
-  const glyph = 'open_in_full'
-  if (W < 100) return [I((W - 26) / 2, (H - 26) / 2, 26, glyph, o.edit ? 'var(--warn)' : 'var(--on-var)')]
-  const say = (room: number) => (textW(`${name} needs ${need}`, 14) <= room ? `${name} needs ${need}` : `Needs ${need}`)
-  if (o.edit) {
-    const out: TileNode[] = [I(10, 8, 20, glyph, 'var(--warn)'), T(36, 6, W - 46, 24, say(W - 46), { fw: 700 })]
-    if (H >= 100)
-      out.push(
-        R(10, H - 96, W - 20, 40, 'var(--primary)', 20, { hit: 'tap:bigger-tile' }),
-        T(10, H - 96, W - 20, 40, 'Bigger tile', { ta: 'center', fw: 700, c: 'var(--on-primary)' }),
-        R(10, H - 50, W - 20, 40, 'var(--s2)', 20, { hit: 'tap:bigger-cells' }),
-        T(10, H - 50, W - 20, 40, 'Bigger cells', { ta: 'center', fw: 700 }),
-      )
-    else
-      out.push(
-        R(W - 64, H - 42, 56, 36, 'var(--primary)', 18, { hit: 'tap:fix' }),
-        T(W - 64, H - 42, 56, 36, 'Fix', { ta: 'center', fw: 700, c: 'var(--on-primary)' }),
-      )
-    return out
+  const need = o.need ?? '2×2'
+  const g = 'open_in_full'
+  const tone = o.edit ? 'var(--warn)' : 'var(--on-var)'
+  if (W < 100) return [I((W - 26) / 2, (H - 26) / 2, 26, g, tone)]
+  if (H < 100) {
+    const tx = W - 44
+    // "Too small" always fits a tile ≥ 100 wide.
+    const msg = [`${name} needs ${need}`, `Needs ${need}`, 'Too small'].find(
+      (s, i) => i === 2 || fits(s, tx, H - 8, 14, 2),
+    )
+    return [
+      I(10, (H - 20) / 2, 20, g, tone),
+      T(36, 4, tx, H - 8, msg as string, { fw: 700, lc: 2, c: o.edit ? 'var(--on)' : 'var(--on-var)' }),
+    ]
   }
-  const dim = { fw: 700, c: 'var(--on-var)' } as const
-  if (H < 100) return [I(12, (H - 24) / 2, 24, glyph, 'var(--on-var)'), T(42, 0, W - 52, H, 'Too small', dim)]
+  const msg = [`${name} needs ${need}`, `Needs ${need}`].find((s) => fits(s, W - 20, 40, 14, 2)) ?? 'Too small'
+  if (o.edit)
+    return [
+      I(10, 10, 20, g, 'var(--warn)'),
+      T(36, 8, W - 46, 40, msg, { fw: 700, lc: 2, ai: 'flex-start' }),
+      R(10, H - 96, W - 20, 40, 'var(--primary)', 20, { hit: 'tap:bigger-tile' }),
+      T(10, H - 96, W - 20, 40, 'Bigger tile', { ta: 'center', fw: 700, c: 'var(--on-primary)' }),
+      R(10, H - 50, W - 20, 40, 'var(--s2)', 20, { hit: 'tap:bigger-cells' }),
+      T(10, H - 50, W - 20, 40, 'Bigger cells', { ta: 'center', fw: 700 }),
+    ]
+  const fix = fits('Tap to see how to fix it', W - 16, 20, 14) ? 'Tap to see how to fix it' : 'Tap to fix'
   return [
-    I((W - 24) / 2, H / 2 - 34, 24, glyph, 'var(--on-var)'),
-    T(6, H / 2 - 6, W - 12, 22, say(W - 12), { ...dim, ta: 'center' }),
-    T(8, H / 2 + 16, W - 16, 36, 'Tap to see how to fix it', {
-      ta: 'center',
-      c: 'var(--on-var)',
-      lc: 2,
-      ai: 'flex-start',
-    }),
+    I((W - 24) / 2, H / 2 - 40, 24, g, 'var(--on-var)'),
+    T(8, H / 2 - 10, W - 16, 40, msg, { ta: 'center', fw: 700, c: 'var(--on-var)', lc: 2, ai: 'flex-start' }),
+    T(8, H / 2 + 30, W - 16, 20, fix, { ta: 'center', c: 'var(--on-var)' }),
   ]
 }

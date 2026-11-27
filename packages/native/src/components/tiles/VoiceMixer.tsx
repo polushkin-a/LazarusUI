@@ -89,6 +89,7 @@ export function VoiceMixer({
         v: Math.max(0, Math.min(1, level(u) / MAX_VOL)),
         val: String(level(u)),
         muted: !!u.muted,
+        s200: true,
       })),
     },
   })

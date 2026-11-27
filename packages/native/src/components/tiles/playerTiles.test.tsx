@@ -29,11 +29,11 @@ describe('TransportRow', () => {
 })
 
 describe('MicVolume', () => {
-  it('shows the level; a muted mic hides it (an output is never muted)', () => {
+  it('shows the level, greyed when muted (an output is never muted)', () => {
     const { rerender } = render(<MicVolume t={t} box={box(1, 3)} volume={120} />)
     expect(screen.getByText('120')).toBeTruthy()
     rerender(<MicVolume t={t} box={box(1, 3)} volume={120} muted />)
-    expect(screen.queryByText('120')).toBeNull()
+    expect(screen.getByText('120')).toBeTruthy()
     rerender(<MicVolume t={t} box={box(1, 3)} volume={120} muted channel="output" />)
     expect(screen.getByText('120')).toBeTruthy()
   })

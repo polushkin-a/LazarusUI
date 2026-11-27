@@ -16,7 +16,8 @@ describe('SizedTile', () => {
     const { container } = render(<SizedTile t={t} box={box} frame={f} />)
     expect(screen.getByText('64')).toBeTruthy()
     expect(screen.getByText('Spotify')).toBeTruthy()
-    expect(container.innerHTML).toMatch(/scale\(1\.4\d+\)/)
+    expect(f.id).toBe('square-l')
+    expect(container.innerHTML).toMatch(/scale\(0\.9\d+\)/)
     expect(container.innerHTML).toContain('border-radius: 22px')
   })
   it('tap zones call back with their id; paths and gradients draw', () => {

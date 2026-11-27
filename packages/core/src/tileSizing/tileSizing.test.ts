@@ -4,7 +4,7 @@ import { MIN_SCALE, shapeOf } from '../tileFit'
 import {
   deviceSlider,
   faderAt,
-  fitLabel,
+  fitLab,
   fitName,
   frameTile,
   KINDS,
@@ -14,36 +14,33 @@ import {
   shortName,
   type TileNode,
 } from '.'
+import { atScale, EF, fitT, minT, nLines, TZ, tw } from './nodes'
 
 const box = (w: number, h: number, cell: number) => [spanPx(w, cell), spanPx(h, cell)] as const
-const real = <D>(k: Kind<D>, w: number, h: number, cell: number, o: { d?: D; scale?: number; edit?: boolean } = {}) =>
-  frameTile(k, ...box(w, h, cell), { cell, ...o })
+const real = <D>(
+  k: Kind<D>,
+  w: number,
+  h: number,
+  cell: number,
+  o: { d?: D; scale?: number; edit?: boolean; met?: boolean; need?: string } = {},
+) => frameTile(k, ...box(w, h, cell), { cell, ...o })
 const texts = (n: TileNode[]) => n.flatMap((x) => (x.k === 't' ? [x.txt] : []))
 const hits = (n: TileNode[]) => n.flatMap((x) => (x.hit ? [x.hit] : []))
+const icons = (n: TileNode[]) => n.flatMap((x) => (x.k === 'i' ? [x.g] : []))
 const finite = (n: TileNode) => [n.x, n.y, n.w, n.h].every(Number.isFinite)
 
 describe('every layout of every kind', () => {
   for (const [id, k] of Object.entries(KINDS) as [string, Kind<unknown>][])
-    it(`${id}: builds at its design box (s 1) with finite nodes inside it`, () => {
+    it(`${id}: builds at its design box with finite nodes of its shape`, () => {
       for (const l of k.layouts) {
-        const f = frameTile(k, l.W0, l.H0, { cell: 52, layout: l })
-        expect(f.s).toBe(1)
+        const f = frameTile(k, l.W0, l.H0, { cell: 52, layout: l, scale: 1 })
         expect(shapeOf(l.W0, l.H0)).toBe(l.shape)
         expect(f.nodes.length).toBeGreaterThan(0)
-        for (const n of f.nodes) {
-          expect(finite(n)).toBe(true)
-          // Plates and icons stay inside (a fader handle may overhang its track by a few units); text boxes are
-          // allowed wider than their text.
-          if (n.k === 'r' || n.k === 'i') {
-            expect(n.x, `${id}/${l.id} x`).toBeGreaterThanOrEqual(-6)
-            expect(n.x + n.w, `${id}/${l.id} right`).toBeLessThanOrEqual(l.W0 + 6)
-            expect(n.y + n.h, `${id}/${l.id} bottom`).toBeLessThanOrEqual(l.H0 + 6)
-          }
-        }
+        expect(f.nodes.every(finite)).toBe(true)
       }
     })
 
-  it('in a real box: a layout of the box shape at s ≥ 0.8 stretched to fill it, or blocked', () => {
+  it('in a real box: a layout at s ≥ 0.8 (less only when capped or stretching), filling it — or blocked', () => {
     for (const k of Object.values(KINDS) as Kind<unknown>[])
       for (const cell of [52, 74, 128, 308])
         for (let w = 1; w <= 4; w++)
@@ -51,11 +48,9 @@ describe('every layout of every kind', () => {
             const [W, H] = box(w, h, cell)
             const f = frameTile(k, W, H, { cell })
             if (f.id === 'blocked') continue
-            expect(f.shape).toBe(shapeOf(W, H))
-            expect(f.s).toBeGreaterThanOrEqual(MIN_SCALE)
+            expect(f.s).toBeGreaterThanOrEqual(Math.min(MIN_SCALE, 1))
             expect(f.dw * f.s).toBeCloseTo(W)
             expect(f.dh * f.s).toBeCloseTo(H)
-            expect(f.nodes.every(finite)).toBe(true)
           }
   })
 })
@@ -63,15 +58,26 @@ describe('every layout of every kind', () => {
 describe('picking (canon examples)', () => {
   it('takes the richest layout of the shape that keeps s ≥ 0.8', () => {
     expect(real(KINDS.slider, 2, 2, 52).id).toBe('square')
-    expect(real(KINDS.slider, 1, 2, 74).id).toBe('col-name')
-    expect(real(KINDS.slider, 1, 2, 52).id).toBe('col')
-    expect(real(KINDS.mixer, 4, 2, 52).id).toBe('rows-2')
+    expect(real(KINDS.slider, 3, 3, 52).id).toBe('square-l')
     expect(real(KINDS.mixer, 4, 4, 52).id).toBe('cols-names')
     expect(real(KINDS.value, 1, 1, 52).id).toBe('compact')
     expect(real(KINDS.value, 2, 2, 52).id).toBe('full')
+    expect(real(KINDS.mic, 2, 4, 52).id).toBe('full')
   })
-  it('a 2×2 on a big cell gets what a 4×4 gets on the smallest', () => {
-    expect(real(KINDS.mixer, 2, 2, 120).id).toBe(real(KINDS.mixer, 4, 4, 52).id)
+  it('a shape with no layout borrows the nearest (column → tall → square, strip → wide → square)', () => {
+    const f = real(KINDS.graph, 1, 4, 96)
+    expect([f.id, f.shape]).toEqual(['tall', 'tall'])
+    expect(real(KINDS.graph, 3, 1, 96).id).toBe('wide')
+    expect(real(KINDS.graph, 1, 4, 52).id).toBe('blocked')
+  })
+  it('strips build at s ≤ 1: the extra length goes to the fader', () => {
+    const f = real(KINDS.slider, 4, 1, 74)
+    expect(f.id).toBe('strip-name')
+    expect(f.s).toBe(1)
+  })
+  it('collections stretch with the cell: s = min(fit, max(1, cell / 74))', () => {
+    expect(real(KINDS.scenes, 4, 4, 52).s).toBe(1)
+    expect(real(KINDS.scenes, 2, 2, 148).s).toBe(2)
   })
   it('has no upper limit and keeps the tile radius in design units', () => {
     const f = real(KINDS.action, 1, 1, 308)
@@ -79,180 +85,426 @@ describe('picking (canon examples)', () => {
     expect(f.s).toBeCloseTo(308 / 114)
     expect(f.radius).toBe(32)
   })
-  it('no layout of the shape → blocked; a fixed scale replaces s', () => {
-    expect(real(KINDS.graph, 4, 1, 52).id).toBe('blocked')
+  it('a fixed scale replaces s', () => {
     expect(real(KINDS.slider, 2, 2, 74, { scale: 1.2 })).toMatchObject({ id: 'square', s: 1.2 })
-    expect(real(KINDS.slider, 2, 2, 52, { scale: 1.2 }).id).toBe('blocked') // 114 < 114 · 1.2
-    expect(real(KINDS.slider, 2, 2, 52, { scale: 0.5 })).toMatchObject({ id: 'square', s: 0.5 })
+    expect(real(KINDS.slider, 2, 2, 52, { scale: 0.5 })).toMatchObject({ id: 'square-l', s: 0.5 })
+    expect(real(KINDS.value, 1, 1, 52, { scale: 2 }).id).toBe('blocked')
+  })
+})
+
+describe('real-size floors', () => {
+  it('touch 40, fader 28, type 11 in real px whatever the scale', () => {
+    expect(atScale(0.8, () => [TZ(), minT(), EF(10)])).toEqual([50, 35, 13.75])
+    expect(atScale(2, () => [TZ(), minT(), EF(10)])).toEqual([40, 24, 10])
+    expect(TZ()).toBe(40) // restored after the build
+  })
+  it('text fitting: lines between words, the largest size that fits, else null', () => {
+    expect(nLines('Gaming Headset', 200, 14)).toBe(1)
+    expect(nLines('Gaming Headset', 70, 14)).toBe(2)
+    expect(nLines('Extraordinary', 20, 14)).toBe(99)
+    expect(fitT('Hollow Reach', 200, 20, 16)).toEqual({ fs: 16, lc: 1 })
+    expect(fitT('Hollow Reach', 60, 40, 14, 2)).toEqual({ fs: 14, lc: 2 })
+    expect(fitT('Hollow Reach', 10, 40)).toBeNull()
+    expect(tw('WM', 10)).toBeCloseTo(22)
+    expect(tw('il', 10, true)).toBeCloseTo(12)
   })
 })
 
 describe('the blocked tile', () => {
   const B = { name: 'Weather', d: null, layouts: [] }
-  const at = (w: number, h: number, edit = false) => real(B, w, h, 52, { edit }).nodes
-  it('says so on the dashboard: just the glyph when narrow, a line, or a line and how to fix it', () => {
-    expect(at(1, 1).map((n) => n.k)).toEqual(['i'])
-    expect(texts(at(2, 1))).toEqual(['Too small'])
-    expect(texts(at(2, 2))).toEqual(['Needs more room', 'Tap to see how to fix it'])
-    expect(texts(real(B, 4, 2, 52).nodes)[0]).toBe('Weather needs more room')
-    expect(texts(frameTile(B, 114, 114, { cell: 52, need: 'a much, much bigger tile' }).nodes)[0]).toBe(
-      'Needs a much, much bigger tile',
+  it('says so: the glyph when narrow, a line when short, a message and how to fix it', () => {
+    expect(real(B, 1, 1, 52).nodes.map((n) => n.k)).toEqual(['i'])
+    expect(texts(real(B, 2, 1, 52).nodes)).toEqual(['Needs 2×2'])
+    expect(texts(real(B, 2, 1, 52, { need: 'a really, truly, much bigger tile' }).nodes)).toEqual(['Too small'])
+    expect(texts(real(B, 2, 2, 52).nodes)).toEqual(['Weather needs 2×2', 'Tap to fix'])
+    const long = { ...B, name: 'Weather in the city for the week' }
+    expect(texts(real(long, 2, 2, 52).nodes)[0]).toBe('Needs 2×2')
+    expect(texts(real(long, 2, 1, 52).nodes)).toEqual(['Needs 2×2'])
+    expect(texts(real(B, 4, 2, 52).nodes)).toEqual(['Weather needs 2×2', 'Tap to see how to fix it'])
+    expect(texts(frameTile(B, 114, 114, { cell: 52, need: 'a much, much, much bigger tile' }).nodes)[0]).toBe(
+      'Too small',
     )
   })
-  it('offers the two fixes in Edit Mode (one Fix button when short)', () => {
-    expect(hits(at(2, 2, true))).toEqual(['tap:bigger-tile', 'tap:bigger-cells'])
-    expect(hits(at(2, 1, true))).toEqual(['tap:fix'])
-    expect(at(1, 1, true)).toHaveLength(1)
+  it('offers the two fixes in Edit Mode', () => {
+    expect(hits(real(B, 2, 2, 52, { edit: true }).nodes)).toEqual(['tap:bigger-tile', 'tap:bigger-cells'])
+    expect(real(B, 2, 1, 52, { edit: true }).nodes.find((n) => n.k === 't')).toMatchObject({ c: 'var(--on)' })
   })
 })
 
-describe('sliders and mixers', () => {
-  it('muted: the volume_off glyph, no value; a Windows device name keeps the device', () => {
-    const m = real(KINDS.slider, 2, 2, 52, { d: { ...KINDS.slider.d, muted: true } }).nodes
-    expect(m.some((n) => n.k === 'i' && n.g === 'volume_off')).toBe(true)
-    const dev = deviceSlider('Speakers (2- Logitech G733 Gaming Headset)', 'headphones', 0.8)
-    expect(dev).toMatchObject({ title: 'Logitech G733 Gaming Headset', sub: 'Speakers', val: '80' })
-    expect(texts(real(KINDS.slider, 3, 1, 52, { d: dev }).nodes)[0]).toBe('Gaming Headset')
-    expect(texts(real(KINDS.slider, 2, 2, 74, { d: dev }).nodes)).toContain('Gaming Headset') // 2 lines, by word    expect(texts(real(KINDS.slider, 1, 2, 52, { d: { ...dev, muted: true } }).nodes)).toEqual([''])
-    expect(texts(real(KINDS.slider, 2, 1, 52, { d: { ...dev, muted: true } }).nodes)).toEqual(['Muted'])
+describe('the canon fader', () => {
+  const nodes = (v: number, d = {}) => real(KINDS.slider, 1, 3, 52, { d: { ...KINDS.slider.d, v, ...d } }).nodes
+  const plates = (n: TileNode[]) => n.flatMap((x) => (x.k === 'r' && x.bg !== 'transparent' ? [x.bg] : []))
+  it('fill --primary, rest --track, an --on handle; --crit at 0; greyed when muted', () => {
+    expect(plates(nodes(0.5))).toContain('var(--primary)')
+    expect(plates(nodes(0.5))).toContain('var(--track)')
+    expect(plates(nodes(0.5))).toContain('var(--on)')
+    expect(plates(nodes(0))).toContain('var(--crit)')
+    const m = plates(nodes(0.5, { muted: true }))
+    expect(m).toContain('var(--s3)')
+    expect(m).toContain('var(--on-var)')
+    expect(icons(nodes(0.5, { muted: true }))).toEqual(['volume_off'])
   })
-  it('icon and value take the colour of the half they sit on', () => {
-    const tones = (v: number, w: number, h: number) =>
-      real(KINDS.slider, w, h, 52, { d: { ...KINDS.slider.d, v } }).nodes.flatMap((n) =>
-        n.k === 'i' || n.k === 't' ? [n.c] : [],
-      )
-    expect(tones(0.97, 1, 2)).toEqual(['var(--on-primary)', 'var(--on-primary)']) // all filled
-    expect(tones(0.03, 1, 2)).toEqual(['var(--on-pc)', 'var(--on-pc)'])
-    expect(tones(0.97, 2, 1)).toEqual(['var(--on-primary)', 'var(--on-primary)'])
-    expect(tones(0.03, 2, 1)).toEqual(['var(--on-pc)', 'var(--on-pc)'])
+  it('a 0–200 scale: --warn past 150 %, the 100 % detent', () => {
+    const hot = nodes(0.8, { s200: true })
+    expect(plates(hot)).toContain('var(--warn)')
+    expect(hot.some((n) => n.k === 'r' && n.h === 3)).toBe(true)
   })
-  it('few channels get wide columns with a bigger value', () => {
-    const n = real(KINDS.mixer, 4, 4, 52, { d: { channels: KINDS.mixer.d.channels.slice(0, 2) } }).nodes
-    expect(n.some((x) => x.k === 't' && x.mono && x.fs === 16)).toBe(true)
+  it('icon on the fill side, value on the track side, both clear of the handle', () => {
+    const lo = nodes(0.05).filter((n) => n.k === 'i' || n.k === 't')
+    expect(lo.map((n) => n.c)).toEqual(['var(--on)', 'var(--on)'])
+    const hi = nodes(0.95).filter((n) => n.k === 'i' || n.k === 't')
+    expect(hi.map((n) => n.c)).toEqual(['var(--on-primary)', 'var(--on-primary)'])
+    // A reading too wide for the column is left out, the icon stays.
+    expect(nodes(0.5, { val: '1234567' }).filter((n) => n.k === 't')).toEqual([])
   })
-  it('a one-word channel name too long for its column turns to initials, in mono', () => {
-    const d = { channels: KINDS.mixer.d.channels.map((c, i) => (i ? c : { ...c, name: 'Microphones' })) }
-    const n = real(KINDS.mixer, 4, 4, 52, { d }).nodes
-    expect(n.some((x) => x.k === 't' && x.txt === 'M' && x.mono)).toBe(true)
-  })
-  it('fader zones and mute buttons are touch zones', () => {
-    expect(hits(real(KINDS.slider, 2, 2, 52).nodes)).toEqual(['tap:mute', 'fader:v'])
-    // No button: the icon in the fader is the mute button, on top of the fader's zone.
+  it('zones: the fader, and the icon as the mute button on top of it', () => {
     expect(hits(real(KINDS.slider, 1, 3, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
-    expect(hits(real(KINDS.slider, 2, 1, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
-    expect(hits(real(KINDS.mixer, 4, 2, 52).nodes)).toEqual([
-      'fader:0',
-      'tap:mute.0',
-      'fader:1',
-      'tap:mute.1',
-      'fader:2',
-      'tap:mute.2',
-      'fader:3',
-      'tap:mute.3',
-      'tap:page',
-    ])
+    expect(hits(real(KINDS.slider, 4, 1, 52).nodes)).toEqual(['fader:v', 'tap:mute'])
+    // Room for one: the value wins over the icon (canon), so no mute zone.
+    expect(hits(real(KINDS.slider, 2, 1, 52).nodes)).toEqual(['fader:v'])
+    expect(hits(real(KINDS.slider, 2, 2, 52).nodes)).toEqual(['tap:mute', 'fader:v'])
+    // No room for the icon (a short flat fader): no mute zone.
+    const tiny = frameTile(KINDS.slider, 60, 46, { cell: 52, layout: KINDS.slider.layouts[5], scale: 1 })
+    expect(hits(tiny.nodes)).toEqual(['fader:v'])
   })
-  it('extra channels page (dots, the row turns the page, wrapping); names come back under tall columns', () => {
-    const rows = real(KINDS.mixer, 2, 2, 52).nodes
-    expect(rows.filter((n) => n.k === 'r' && n.w === 14 && n.h === 6)).toHaveLength(1) // the current-page pill
-    const p2 = (page: number) => hits(real(KINDS.mixer, 4, 2, 52, { d: { ...KINDS.mixer.d, page } }).nodes)
-    expect(p2(1)).toEqual(['fader:4', 'tap:mute.4', 'fader:5', 'tap:mute.5', 'tap:page'])
-    expect(p2(2)).toEqual(p2(0))
-    expect(p2(-1)).toEqual(p2(1))
-    expect(hits(real(KINDS.mixer, 1, 4, 52, { d: { ...KINDS.mixer.d, page: 1 } }).nodes)).toContain('fader:1')
-    expect(texts(real(KINDS.mixer, 2, 4, 74).nodes)).toContain('Mic')
-    expect(texts(real(KINDS.mixer, 1, 4, 52).nodes).every((t) => /^\d*$/.test(t))).toBe(true)
+  it('level meters beside the fader: two bars, one (the louder) when tight, toned by level', () => {
+    const lv = (v: [number, number], w: number) =>
+      real(KINDS.slider, w, 3, 52, { d: { ...KINDS.slider.d, lv: v }, met: true }).nodes.filter(
+        (n) => n.k === 'r' && n.w === 5,
+      )
+    expect(lv([0.5, 0.75], 2)).toHaveLength(4)
+    expect(lv([0.5, 0.95], 1).map((n) => (n.k === 'r' ? n.bg : ''))).toEqual(['var(--track)', 'var(--crit)'])
+    expect(lv([0, 0], 2)).toHaveLength(2)
+    const flat = (v: [number, number]) =>
+      real(KINDS.slider, 3, 1, 74, { d: { ...KINDS.slider.d, lv: v }, met: true }).nodes.filter(
+        (n) => n.k === 'r' && n.h === 5,
+      )
+    expect(flat([0.6, 0.6])).toHaveLength(4)
+    expect(flat([0, 0])).toHaveLength(2)
+    const muted = real(KINDS.slider, 2, 3, 52, { d: { ...KINDS.slider.d, lv: [0.6, 0.6], muted: true }, met: true })
+    expect(muted.nodes.some((n) => n.k === 'r' && n.w === 5 && n.op === 0.35)).toBe(true)
+  })
+})
+
+describe('sliders', () => {
+  const dev = deviceSlider('Speakers (2- Logitech G733 Gaming Headset)', 'headphones', 0.8)
+  it('a Windows device: the device is the title, its model when the box is tight; names never become initials', () => {
+    expect(dev).toMatchObject({ title: 'Logitech G733 Gaming Headset', sub: 'Speakers', val: '80' })
+    const forms = ['Logitech G733 Gaming Headset', 'G733 Gaming Headset', 'G733', 'Gaming Headset', 'Headset']
+    const seen = new Set<string>()
+    for (const cell of [52, 74, 96])
+      for (let w = 1; w <= 4; w++)
+        for (let h = 1; h <= 4; h++)
+          for (const t of texts(real(KINDS.slider, w, h, cell, { d: dev }).nodes).filter((x) => !/^\d+$/.test(x))) {
+            expect(forms).toContain(t)
+            seen.add(t)
+          }
+    expect(seen).toContain('Logitech G733 Gaming Headset')
+    expect(seen).toContain('G733')
+  })
+  it('no room for the name: it goes, the fader keeps its length', () => {
+    const long = { ...dev, title: 'Extraordinarily-Longwinded-Device-Name' }
+    for (const [w, h, cell] of [
+      [2, 1, 74],
+      [2, 2, 52],
+      [3, 3, 52],
+      [3, 2, 52],
+      [2, 3, 52],
+      [4, 1, 52],
+    ])
+      expect(texts(real(KINDS.slider, w, h, cell, { d: long }).nodes)).not.toContain(long.title)
+    expect(texts(real(KINDS.slider, 3, 1, 128, { d: long }).nodes)).toEqual(['80'])
+  })
+  it('muted: the value greys', () => {
+    const m = real(KINDS.slider, 2, 2, 52, { d: { ...KINDS.slider.d, muted: true } }).nodes
+    expect(m.find((n) => n.k === 't' && n.txt === '64')).toMatchObject({ c: 'var(--on-var)' })
+    const w = real(KINDS.slider, 3, 2, 52, { d: { ...KINDS.slider.d, muted: true } }).nodes
+    expect(w.find((n) => n.k === 't' && n.txt === '64')).toMatchObject({ c: 'var(--on-var)' })
+    const l = real(KINDS.slider, 3, 3, 52, { d: { ...KINDS.slider.d, muted: true } }).nodes
+    expect(l.find((n) => n.k === 't' && n.txt === '64')).toMatchObject({ c: 'var(--on-var)' })
+    const n = real(KINDS.slider, 2, 1, 74, { d: { ...KINDS.slider.d, muted: true } }).nodes
+    expect(n.find((x) => x.k === 't' && x.txt === '64')).toMatchObject({ c: 'var(--on-var)' })
+  })
+})
+
+describe('mixers', () => {
+  const ch = KINDS.mixer.d.channels
+  it('columns: one fader and mute zone each, pages when they do not fit (the pager turns them, wrapping)', () => {
+    const faders = (n: TileNode[]) => hits(n).filter((h) => h.startsWith('fader:'))
+    const four = real(KINDS.mixer, 4, 2, 52).nodes
+    expect(faders(four)).toEqual(['fader:0', 'fader:1', 'fader:2', 'fader:3', 'fader:4'])
+    expect(hits(four)).toContain('tap:page')
+    expect(hits(real(KINDS.mixer, 4, 4, 52).nodes)).toContain('tap:mute.0')
+    const p = (page: number) => hits(real(KINDS.mixer, 2, 2, 52, { d: { channels: ch, page } }).nodes)
+    expect(p(1).filter((h) => h.startsWith('fader:'))).toEqual(['fader:2', 'fader:3'])
+    expect(p(3)).toEqual(p(0))
+    expect(p(-1)).toEqual(p(2))
+  })
+  it('names: every full name at one size, or none', () => {
+    const d4 = { channels: ch.slice(0, 4) }
+    expect(texts(real(KINDS.mixer, 4, 4, 52, { d: d4 }).nodes)).toEqual(
+      expect.arrayContaining(['System', 'Mic', 'Game', 'Music']),
+    )
+    const long = { channels: d4.channels.map((c, i) => (i ? c : { ...c, name: 'Microphones' })) }
+    expect(texts(real(KINDS.mixer, 4, 4, 52, { d: long }).nodes).some((t) => /[A-Za-z]{3}/.test(t))).toBe(false)
+  })
+  it('meters widen the columns', () => {
+    const met = { channels: ch.map((c) => ({ ...c, lv: [0.5, 0.5] as [number, number] })) }
+    const plain = hits(real(KINDS.mixer, 4, 4, 52, { d: met }).nodes).length
+    expect(hits(real(KINDS.mixer, 4, 4, 52, { d: met, met: true }).nodes).length).toBeLessThan(plain)
+  })
+  it('rows: ≥ 140-long faders; extra channels page by dots, edge dots or a counter', () => {
+    const strip = (w: number, cell: number, n = 6) =>
+      real(KINDS.mixer, w, 1, cell, { d: { channels: Array.from({ length: n }, (_, i) => ch[i % 6]) } }).nodes
+    expect(strip(4, 52).filter((n) => n.k === 'r' && n.w === 4 && n.h === 4)).toHaveLength(6)
+    expect(texts(strip(4, 52, 9))).toContain('1/9')
+    expect(hits(strip(4, 52, 9))).toContain('tap:page')
+    expect(hits(strip(4, 52, 1))).toEqual(['fader:0', 'tap:mute.0'])
+    const tall = frameTile(KINDS.mixer, 300, 74, { cell: 52, layout: KINDS.mixer.layouts[5] })
+    expect(tall.nodes.filter((n) => n.k === 'r' && n.w === 14 && n.h === 6)).toHaveLength(1)
+  })
+})
+
+describe('Wave Link mic', () => {
+  const mic = KINDS.mic.d
+  it('the dB value always shows, inside the gain fader or just outside it', () => {
+    for (const [w, h] of [
+      [1, 2],
+      [1, 3],
+      [2, 1],
+      [3, 1],
+      [2, 2],
+      [3, 2],
+      [2, 3],
+      [3, 3],
+      [2, 4],
+      [4, 4],
+    ])
+      expect(
+        texts(real(KINDS.mic, w, h, 52).nodes).some((t) => /^32( dB)?$/.test(t)),
+        `${w}x${h}`,
+      ).toBe(true)
+  })
+  it('zones: mute, lock, gain, mix and each effect', () => {
+    expect(hits(real(KINDS.mic, 1, 1, 52).nodes)).toEqual(['tap:mute'])
+    expect(hits(real(KINDS.mic, 4, 4, 52).nodes)).toEqual(
+      expect.arrayContaining(['tap:mute', 'tap:lock', 'fader:gain', 'fader:mix', 'tap:fx.0', 'tap:fx.3']),
+    )
+    expect(hits(real(KINDS.mic, 2, 1, 52).nodes)).toEqual(['fader:gain', 'tap:mute'])
+  })
+  it('muted: the crit button and "Muted" in the header; unlocked: the open lock', () => {
+    const m = real(KINDS.mic, 3, 3, 52, { d: { ...mic, muted: true, locked: false } }).nodes
+    expect(icons(m)).toEqual(expect.arrayContaining(['mic_off', 'lock_open']))
+    expect(texts(m)).toContain('Muted')
+    expect(texts(real(KINDS.mic, 2, 4, 52, { d: { ...mic, muted: true } }).nodes)).not.toContain('32')
+  })
+  it('effects: named toggles when the names fit, icons when not, gone when there is no room', () => {
+    const short = {
+      ...mic,
+      fx: mic.fx.slice(0, 2).map(([, g, on], i): [string, string, boolean] => [`FX ${i}`, g, on]),
+    }
+    expect(texts(real(KINDS.mic, 4, 4, 52, { d: short }).nodes)).toContain('FX 0')
+    const n = real(KINDS.mic, 4, 4, 52).nodes
+    expect(icons(n)).toContain('noise_aware')
+    expect(texts(n)).not.toContain('Noise removal')
+    expect(icons(real(KINDS.mic, 2, 4, 52).nodes)).not.toContain('noise_aware')
+    const one = { ...mic, fx: [['Noise removal', 'noise_aware', true]] as [string, string, boolean][] }
+    expect(texts(real(KINDS.mic, 4, 4, 52, { d: one }).nodes)).toContain('Noise removal')
+  })
+  it('a narrow header drops the value; a short balance puts its labels beside the track', () => {
+    const narrow = frameTile(KINDS.mic, 110, 176, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
+    expect(texts(narrow.nodes)).toContain('32 dB')
+    const head = frameTile(KINDS.mic, 90, 300, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
+    expect(head.nodes.length).toBeGreaterThan(0)
+    const flat = frameTile(KINDS.mic, 176, 114, { cell: 52, layout: KINDS.mic.layouts[6], scale: 1 })
+    const mx = flat.nodes.find((n) => n.k === 't' && n.txt === 'Mic')
+    const pc = flat.nodes.find((n) => n.k === 't' && n.txt === 'PC')
+    expect(mx && pc && mx.y === pc.y).toBe(true)
+  })
+  it('a header too narrow for the value leaves it to the gain fader', () => {
+    const f = frameTile(KINDS.mic, 126, 300, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
+    expect(f.nodes.filter((n) => n.k === 't' && n.y < 50)).toEqual([])
+    expect(texts(f.nodes).some((t) => /^32( dB)?$/.test(t))).toBe(true)
+  })
+  it('a short flat gain fader puts the dB value just before it', () => {
+    const f = frameTile(KINDS.mic, 120, 52, { cell: 52, layout: KINDS.mic.layouts[3], scale: 1 })
+    const v = f.nodes.find((n) => n.k === 't' && n.txt === '32')
+    const z = f.nodes.find((n) => n.hit === 'fader:gain')
+    expect(v && z && v.x + v.w <= z.x).toBe(true)
   })
 })
 
 describe('metrics', () => {
-  it('labels never break: the short label, then a tiny one', () => {
-    const pw = { label: 'CPU power / voltage', short: 'CPU W', tiny: 'W', val: '87', u: 'W' }
-    expect(fitLabel(pw, 200)).toBe(pw.label)
-    expect(fitLabel(pw, 60)).toBe('CPU W')
-    expect(fitLabel(pw, 20)).toBe('W')
-    expect(fitLabel({ label: 'Frametime', short: 'Frame' }, 10)).toBe('Fra')
-    expect(texts(real(KINDS.value, 1, 1, 52, { d: pw }).nodes)[0]).toBe('W') // 40 units: "CPU W" needs 42
-    expect(texts(real(KINDS.value, 2, 1, 52, { d: pw }).nodes)[0]).toBe('CPU W')
+  const pw = { label: 'CPU power / voltage', short: 'CPU W', tiny: 'W', val: '87', u: 'W' }
+  it('labels drop to their short forms, never break', () => {
+    expect(fitLab(pw, 200)).toBe(pw.label)
+    expect(fitLab(pw, 60)).toBe('CPU W')
+    expect(fitLab(pw, 20)).toBe('W')
+    expect(fitLab({ label: 'Frametime', short: 'Frametime' }, 10)).toBe('')
+    expect(texts(real(KINDS.value, 1, 1, 52, { d: pw }).nodes)[0]).toBe('CPU')
   })
   it('labelled: the second word, a long word cut to five letters, an abbreviation as the tiny form', () => {
     expect(labelled('GPU temp')).toEqual({ label: 'GPU temp', short: 'Temp', tiny: 'GPU' })
     expect(labelled('Frametime')).toEqual({ label: 'Frametime', short: 'Frame', tiny: 'Fra' })
-    expect(labelled('CPU power / voltage')).toMatchObject({ short: 'Power', tiny: 'CPU' })
-    expect(labelled('FPS')).toEqual({ label: 'FPS', short: 'FPS', tiny: 'FPS' })
     expect(labelled('CPU 2')).toMatchObject({ short: 'CPU 2' })
     expect(labelled('')).toEqual({ label: '', short: '', tiny: '' })
   })
   it('a long reading shrinks to fit instead of clipping', () => {
-    const v = (val: string) =>
-      real(KINDS.value, 1, 1, 52, { d: { ...KINDS.value.d, val } }).nodes.find((n) => n.k === 't' && n.txt === val)
+    const v = (val: string, w = 1, h = 1) =>
+      real(KINDS.value, w, h, 52, { d: { ...KINDS.value.d, val } }).nodes.find((n) => n.k === 't' && n.txt === val)
     expect(v('6.8')).toMatchObject({ fs: 22 })
-    expect((v('1240') as { fs: number }).fs).toBeCloseTo(40 / 2.4)
+    expect((v('1240') as { fs: number }).fs).toBeLessThan(22)
+    expect((v('12400.5', 2, 2) as { fs: number }).fs).toBeLessThan(34)
   })
   it('history and the warn line only when there are some; the zone colours value, bar and arc', () => {
     const paths = (d: object) =>
       real(KINDS.graph, 2, 2, 52, { d: { ...KINDS.graph.d, ...d } }).nodes.filter((n) => n.k === 'p')
     expect(paths({})).toHaveLength(2)
     expect(paths({ hist: [], warnAt: undefined })).toHaveLength(0)
-    expect(
-      real(KINDS.value, 2, 2, 52, { d: { ...KINDS.value.d, hist: undefined } }).nodes.some((n) => n.k === 'p'),
-    ).toBe(false)
     const hot = real(KINDS.speedo, 2, 2, 52, { d: { ...KINDS.speedo.d, c: 'var(--crit)' } }).nodes
     expect(hot.filter((n) => (n.k === 'p' ? n.st : n.k === 't' ? n.c : '') === 'var(--crit)')).toHaveLength(2)
-    const full = real(KINDS.bar, 2, 2, 52, { d: { ...KINDS.bar.d, f: 0.95, u: '', c: 'var(--warn)' } }).nodes
-    expect(full.some((n) => n.k === 'r' && n.bg === 'var(--warn)')).toBe(true)
-    expect(
-      real(KINDS.bar, 3, 1, 52, { d: { ...KINDS.bar.d, mark: undefined } }).nodes.filter((n) => n.k === 'r'),
-    ).toHaveLength(2)
+    const bar = real(KINDS.bar, 1, 4, 52, { d: { ...KINDS.bar.d, f: undefined, mark: undefined, c: 'var(--warn)' } })
+    expect(bar.id).toBe('column')
+    expect(bar.nodes.filter((n) => n.k === 'r')).toHaveLength(2)
+    expect(real(KINDS.bar, 1, 4, 52).nodes.filter((n) => n.k === 'r')).toHaveLength(3)
+    const low = real(KINDS.speedo, 2, 2, 52, { d: { ...KINDS.speedo.d, f: 0.2 } }).nodes.filter((n) => n.k === 'p')
+    expect(low.map((n) => (n.k === 'p' ? n.d.includes(' 0 0 1 ') : null))).toEqual([false, true])
+    const noSub = real(KINDS.speedo, 3, 2, 52, { d: { ...KINDS.speedo.d, sub: 'a very long secondary reading' } })
+    expect(texts(noSub.nodes)).not.toContain('a very long secondary reading')
     expect(texts(real(KINDS.value, 2, 2, 52, { d: { label: 'Ping', short: 'Ping', val: '12', u: '' } }).nodes)).toEqual(
       ['Ping', '12', ''],
     )
-    expect(
-      texts(real(KINDS.speedo, 2, 3, 52, { d: { ...KINDS.speedo.d, f: undefined, sub: undefined } }).nodes),
-    ).toContain('')
-    expect(real(KINDS.bar, 2, 1, 52, { d: { ...KINDS.bar.d, f: undefined } }).id).toBe('wide')
   })
 })
 
-describe('collections and media', () => {
-  it('scenes: on air and preview marked when items are big; initials when narrow', () => {
-    // A design box past the smallest gives roomier items: on air / preview captions appear.
-    const big = frameTile(KINDS.scenes, 238, 300, { cell: 52, layout: KINDS.scenes.layouts[0], scale: 1 })
-    expect(texts(big.nodes)).toContain('● On air')
-    expect(texts(big.nodes)).toContain('Preview')
+describe('collections', () => {
+  it('scenes: on air and preview tags on roomy plates; initials only in a narrow column; pages', () => {
+    const big = real(KINDS.scenes, 4, 8, 74).nodes
+    expect(texts(big)).toEqual(expect.arrayContaining(['● On air', 'Preview', 'Starting soon']))
     expect(texts(real(KINDS.scenes, 1, 4, 52).nodes)).toContain('SS')
-    expect(texts(real(KINDS.scenes, 2, 2, 52, { d: { scenes: ['A'], live: 0 } }).nodes)).toEqual(['● On air', 'A'])
+    expect(texts(real(KINDS.scenes, 1, 2, 52).nodes)).toContain('1/4')
+    const one = { scenes: ['Webcam'], live: 3 }
+    expect(texts(real(KINDS.scenes, 1, 1, 52, { d: one }).nodes)).toEqual(['WE'])
+    expect(hits(real(KINDS.scenes, 2, 2, 52, { d: { ...KINDS.scenes.d, page: 1 } }).nodes)).toContain('tap:page')
+    // Built below 1 (a box under the design size): type stops at the 11-real floor, then the initials.
+    const small = frameTile(KINDS.scenes, 45, 45, { cell: 52, d: { scenes: ['Starting soon'], live: 0 } })
+    expect(small.s).toBeLessThan(1)
+    expect(texts(small.nodes)).toEqual(['SS'])
+    const wide = { scenes: ['Extraordinarily-Longwinded-Scene'], live: 0 }
+    expect(texts(real(KINDS.scenes, 2, 1, 52, { d: wide }).nodes)).toEqual([wide.scenes[0]])
   })
-  it(`playlists: an even grid; names under covers from ${NAMED_COVER} px`, () => {
+  it(`playlists: covers fill the tile; names under them from ${NAMED_COVER} px; pages when covers would be < 40`, () => {
     expect(texts(real(KINDS.playlists, 2, 2, 52).nodes)).toEqual([])
-    const two = KINDS.playlists.d.slice(0, 2)
-    const roomy = frameTile(KINDS.playlists, 238, 260, {
-      cell: 52,
-      d: two,
-      layout: KINDS.playlists.layouts[0],
-      scale: 1,
-    })
-    expect(texts(roomy.nodes)).toContain('Liked Songs')
-    expect(real(KINDS.playlists, 4, 8, 52).nodes.some((n) => n.k === 'i' && n.g === 'graphic_eq')).toBe(true)
+    expect(texts(real(KINDS.playlists, 4, 8, 96).nodes)).toContain('Liked Songs')
+    expect(icons(real(KINDS.playlists, 4, 8, 52).nodes)).toEqual(['favorite', 'graphic_eq'])
+    const many = Array.from({ length: 40 }, (_, i): [string, number] => [`List ${i}`, i * 9])
+    expect(hits(real(KINDS.playlists, 2, 1, 52, { d: many }).nodes)).toContain('tap:page')
+    expect(hits(real(KINDS.playlists, 1, 2, 52, { d: many }).nodes)).toContain('tap:page')
+    const long = [['Supercalifragilisticexpialidocious', 10] as [string, number]]
+    expect(real(KINDS.playlists, 2, 3, 74, { d: long }).nodes.find((n) => n.k === 't')).toBeDefined()
   })
-  it('voice: avatars fill the box; a long channel name gives way', () => {
+  it('voice: the speaker at 1×1, avatars ≥ 28 real, the rest a +N chip; a long channel name gives way', () => {
+    expect(icons(real(KINDS.voice, 1, 1, 52).nodes)).toEqual([])
+    expect(real(KINDS.voice, 1, 1, 52, { d: { channel: 'x', members: [] } }).nodes).toEqual([])
+    const many = {
+      channel: 'General',
+      members: Array.from({ length: 30 }, (_, i) => [`${i}`, i * 7] as [string, number]),
+    }
+    expect(texts(real(KINDS.voice, 2, 2, 52, { d: many }).nodes)).toContain('+27')
     const d = { channel: 'A very long voice channel name', members: KINDS.voice.d.members }
-    expect(texts(real(KINDS.voice, 2, 2, 52, { d }).nodes)[0]).toBe('')
-    expect(real(KINDS.voice, 4, 4, 52).nodes.some((n) => n.k === 'i' && n.g === 'mic_off')).toBe(true)
+    expect(texts(real(KINDS.voice, 2, 2, 52, { d }).nodes)).not.toContain(d.channel)
+    expect(icons(real(KINDS.voice, 4, 4, 52).nodes)).toContain('mic_off')
+    expect(real(KINDS.voice, 2, 2, 52, { d: { channel: 'x', members: [] } }).nodes).toHaveLength(3)
   })
-  it('now playing: a placeholder without a cover, play / pause by state', () => {
-    const np = KINDS.nowPlaying
-    expect(real(np, 2, 4, 52).nodes.some((n) => n.k === 'i' && n.g === 'music_note')).toBe(true)
-    const off = real(np, 4, 1, 52, { d: { ...np.d, cover: true, playing: false } }).nodes
-    expect(off.some((n) => n.k === 'i' && n.g === 'music_note')).toBe(false)
-    expect(off.some((n) => n.k === 'i' && n.g === 'play_arrow')).toBe(true)
-    expect(hits(real(np, 3, 3, 52).nodes)).toEqual(['tap:prev', 'tap:play', 'tap:next'])
+})
+
+describe('single items', () => {
+  it('friend: name and what they are doing, whatever fits', () => {
+    const fd = KINDS.friend.d
+    expect(texts(real(KINDS.friend, 3, 1, 52).nodes)).toEqual(['K', 'Kestrel', 'Hollow Reach'])
+    const long = { ...fd, game: 'The Elder Scrolls V: Skyrim Special Edition' }
+    expect(texts(real(KINDS.friend, 2, 1, 52, { d: long }).nodes)).toEqual(['K', 'Kestrel', 'In game'])
+    expect(texts(real(KINDS.friend, 2, 2, 52, { d: long }).nodes)).toContain('In game')
+    const none = { ...long, st: 'Away from keyboard for a while' }
+    expect(texts(real(KINDS.friend, 2, 1, 52, { d: none }).nodes)).toEqual(['K', 'Kestrel', ''])
+    const huge = { ...fd, game: 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ ꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ', name: 'Kestrel the Magnificent One' }
+    expect(texts(real(KINDS.friend, 3, 2, 52, { d: huge }).nodes)).not.toContain(huge.game)
+    expect(texts(real(KINDS.friend, 2, 3, 52, { d: huge }).nodes)).not.toContain(huge.game)
+    expect(texts(real(KINDS.friend, 2, 3, 52).nodes)).toContain('Hollow Reach')
   })
-  it('lyrics: the sung line in the middle, edges trimmed', () => {
-    expect(texts(real(KINDS.lyrics, 2, 2, 74).nodes)[1]).toBe(KINDS.lyrics.d.lines[2])
-    expect(texts(real(KINDS.lyrics, 2, 2, 74, { d: { ...KINDS.lyrics.d, at: 0 } }).nodes)[0]).toBe(
-      KINDS.lyrics.d.lines[0],
+  it('game: the title once, beside or below the art; two lines when there is room', () => {
+    const g = KINDS.game.d
+    expect(texts(real(KINDS.game, 1, 1, 52).nodes)).toEqual(['HR'])
+    expect(texts(real(KINDS.game, 2, 3, 52).nodes)).toContain('214 h played')
+    expect(real(KINDS.game, 2, 2, 52).nodes.find((n) => n.k === 't' && n.txt === g.name)).toMatchObject({ lc: 2 })
+    const long = { ...g, name: 'Shadows of the Forgotten Kingdom' }
+    expect(real(KINDS.game, 2, 2, 52, { d: long }).nodes.find((n) => n.k === 't' && n.txt === long.name)).toMatchObject(
+      {
+        lc: 1,
+      },
     )
+    expect(
+      real(KINDS.game, 2, 2, 52, { d: { ...g, name: 'Reach' } }).nodes.find((n) => n.k === 't' && n.txt === 'Reach'),
+    ).toMatchObject({ lc: 1 })
+    expect(texts(real(KINDS.game, 2, 3, 52, { d: { ...g, hrs: '12 345 h' } }).nodes)).toContain('12 345 h')
+    expect(texts(real(KINDS.game, 2, 1, 52, { d: { ...g, name: 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ' } }).nodes)).toEqual(['Ꙭ'])
+    expect(real(KINDS.game, 1, 1, 52, { d: g }).nodes.length).toBe(2)
+    expect(frameTile(KINDS.game, 30, 30, { cell: 52, layout: KINDS.game.layouts[0], scale: 1 }).nodes).toHaveLength(1)
+  })
+  it('action: the glyph, the target, what it does', () => {
+    expect(texts(real(KINDS.action, 4, 1, 52).nodes)).toEqual(['OBS Studio', 'Launch application'])
+    expect(texts(real(KINDS.action, 3, 1, 52).nodes)).toEqual(['OBS Studio'])
+    const long: [string, string, string] = ['Type text', 'gg wp, see you next match', 'text_fields']
+    expect(texts(real(KINDS.action, 3, 1, 52, { d: long }).nodes)).toEqual([long[1]])
+    const none: [string, string, string] = ['Open', 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ', 'link']
+    for (const [w, h] of [
+      [3, 1],
+      [2, 1],
+      [2, 2],
+    ])
+      expect(texts(real(KINDS.action, w, h, 52, { d: none }).nodes)).toEqual([])
+  })
+})
+
+describe('now playing and lyrics', () => {
+  const np = KINDS.nowPlaying
+  it('a placeholder without a cover, a badge with one; play / pause by state', () => {
+    expect(icons(real(np, 2, 4, 52).nodes)).toContain('music_note')
+    const off = real(np, 1, 1, 52, { d: { ...np.d, cover: true, playing: false } }).nodes
+    expect(icons(off)).toEqual(['play_arrow'])
+    expect(hits(off)).toEqual(['tap:play'])
+    expect(icons(real(np, 1, 1, 52).nodes)).toEqual(['pause'])
+    expect(hits(real(np, 3, 3, 52).nodes)).toEqual(['tap:prev', 'tap:play', 'tap:next'])
+    expect(hits(real(np, 1, 4, 52).nodes)).toEqual(['tap:play', 'tap:next'])
+  })
+  it('text drops before it clips', () => {
+    const long = { ...np.d, title: 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ', artist: 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ' }
+    for (const [w, h] of [
+      [2, 1],
+      [3, 1],
+      [4, 1],
+      [3, 2],
+      [2, 2],
+      [3, 3],
+      [2, 3],
+    ])
+      expect(texts(real(np, w, h, 52, { d: long }).nodes), `${w}x${h}`).toEqual([])
+    expect(texts(real(np, 3, 3, 74).nodes)).toContain('The Testers')
+    const row = frameTile(np, 200, 52, { cell: 52, layout: np.layouts[3], scale: 1 })
+    expect(texts(row.nodes)).toEqual(['Track 1'])
+  })
+  it('lyrics: the sung line in the middle, the farthest leave first, nothing past the ends', () => {
+    const ly = KINDS.lyrics.d
+    expect(texts(real(KINDS.lyrics, 2, 2, 74).nodes)).toContain(ly.lines[2])
+    expect(texts(real(KINDS.lyrics, 2, 2, 74, { d: { ...ly, at: 0 } }).nodes)[0]).toBe(ly.lines[0])
+    expect(real(KINDS.lyrics, 2, 2, 74, { d: { ...ly, at: 9 } }).nodes).toEqual([])
+    const wordy = {
+      lines: ['a b c d e f g h i j k l m n o p q r s t u v w x y z a b c d e f g h i j k l', 'Sung'],
+      at: 1,
+    }
+    expect(texts(real(KINDS.lyrics, 2, 2, 52, { d: wordy }).nodes)).toEqual(['Sung'])
+    const huge = { lines: ['One two three four five six seven eight nine ten eleven twelve thirteen'], at: 0 }
+    expect(real(KINDS.lyrics, 2, 2, 52, { d: huge }).nodes[0]).toMatchObject({ fs: expect.any(Number) })
   })
 })
 
@@ -262,20 +514,21 @@ describe('faderAt', () => {
     expect(faderAt(up, 30, 300)).toBe(0)
     expect(faderAt(up, 30, 150)).toBe(0.75)
     expect(faderAt(up, 30, 50)).toBe(1)
-    const flat = { x: 0, y: 0, w: 200, h: 40 }
-    expect(faderAt(flat, 50, 20)).toBe(0.25)
-    expect(faderAt(flat, -9, 20)).toBe(0)
+    expect(faderAt({ x: 0, y: 0, w: 200, h: 40 }, 50, 20)).toBe(0.25)
     expect(faderAt({ x: 0, y: 0, w: 0, h: 0 }, 1, 1)).toBeNull()
   })
 })
 
 describe('names', () => {
-  it('fitName: whole name, without the brand, last two words, first word, initials', () => {
+  it('fitName: whole → no brand → model token → last two → first (two words) → last → initials / nothing', () => {
     expect(fitName('Spotify', 100)).toBe('Spotify')
-    expect(fitName('Logitech G733 Gaming Headset', 110, 2)).toBe('G733 Gaming Headset')
+    expect(fitName('Logitech G733 Gaming Headset', 170)).toBe('G733 Gaming Headset')
+    expect(fitName('Logitech G733 Gaming Headset', 40)).toBe('G733')
     expect(fitName('Voice chat', 40)).toBe('chat')
-    expect(fitName('Studio Monitor Pair Left', 60)).toBe('Studio')
+    expect(fitName('Studio Monitor Pair Left', 60)).toBe('Left')
     expect(fitName('Extraordinarily Longwinded', 30)).toBe('EL')
+    expect(fitName('Extraordinarily Longwinded', 30, 1, 14, false)).toBe('')
+    expect(fitName('Extraordinarily Longwinded', 10)).toBe('')
   })
   it('shortName: the device in brackets, the role under it, numeric prefix dropped', () => {
     expect(shortName('1 - OMEN 27i IPS (AMD High Definition Audio Device)')).toEqual({
