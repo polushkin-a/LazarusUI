@@ -561,12 +561,15 @@ export function WaveWidget({
   onStep,
   cell = 74,
   iconsOut,
+  channelHues,
 }: {
   t: Theme
   box: WidgetBox
   /** The grid cell (the engine-drawn views' layout and radius follow it) and «Icons outside». */
   cell?: number
   iconsOut?: boolean
+  /** Channels in their own colours (default true; false when the tile has its own accent). */
+  channelHues?: boolean
   data: WaveTileData
   assets?: Record<string, string>
   live?: { m?: Record<string, [number, number]> }
@@ -594,6 +597,7 @@ export function WaveWidget({
     box,
     cell,
     iconsOut,
+    hues: channelHues,
     data: { ...data, mixes: data.mixes ?? [], outputs: data.outputs ?? [] },
     channels,
     mic,

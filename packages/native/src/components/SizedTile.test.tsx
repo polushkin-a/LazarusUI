@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { frameTile, KINDS, spanPx } from '@lazarus-ui/core'
+import { frameTile, huePaint, KINDS, spanPx } from '@lazarus-ui/core'
 import { getTheme } from '../theme'
 import { SizedTile } from './SizedTile'
 
@@ -19,6 +19,16 @@ describe('SizedTile', () => {
     expect(f.id).toBe('square-l')
     expect(container.innerHTML).toMatch(/scale\(0\.9\d+\)/)
     expect(container.innerHTML).toContain('border-radius: 22px')
+  })
+  it("an item's own hue paints in this theme's tone; a picture icon draws as an image", () => {
+    const box = at(1, 3)
+    const d = { ...KINDS.slider.d, v: 0.9, hue: 30, src: 'data:image/png;base64,AA' }
+    const f = frameTile(KINDS.slider, box.width, box.height, { cell: 52, d })
+    const { container } = render(<SizedTile t={t} box={box} frame={f} />)
+    const rgb = (hex: string) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, 1.00)`
+    const bgs = [...container.querySelectorAll('div')].map((el) => getComputedStyle(el).backgroundColor)
+    expect(bgs).toContain(rgb(huePaint(t, 30, 'primary')))
+    expect(container.querySelector('img, [style*="background-image"]')).toBeTruthy()
   })
   it('tap zones call back with their id; paths and gradients draw', () => {
     const onTap = vi.fn()

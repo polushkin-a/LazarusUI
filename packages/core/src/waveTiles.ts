@@ -136,6 +136,8 @@ export interface WaveChannel {
   mixes: Record<string, { level: number; muted: boolean }>
   effects: { id: string; name: string; on: boolean }[]
   meter?: [number, number]
+  /** The channel's colour, from its Wave Link icon (the plugin reads the PNG); absent for a grey icon. */
+  hue?: number
 }
 export interface WaveOutput {
   id: string
@@ -402,6 +404,8 @@ export interface FaderTileIn {
   target: string
   step?: number
   meter?: [number, number] | null
+  /** A channel's colour (`WaveChannel.hue`). */
+  hue?: number
 }
 
 export function waveFaderTile(b: WaveBox, o: FaderTileIn): WaveVM {
@@ -599,6 +603,7 @@ export function faderTileIn(
     muted: (!all || own) && !!lv?.muted,
     target: `ch:${id}:${mixId}`,
     meter: s.meters ? (c?.meter ?? [0, 0]) : null,
+    hue: c?.hue,
   }
 }
 

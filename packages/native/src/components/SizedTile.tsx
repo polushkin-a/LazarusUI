@@ -1,4 +1,4 @@
-import { type Frame, faderAt, type TileNode, themeCssVars } from '@lazarus-ui/core'
+import { type Frame, faderAt, huePaint, type TileNode, themeCssVars } from '@lazarus-ui/core'
 import { useMemo, useRef } from 'react'
 import { Image, Platform, Pressable, Text, View, type ViewInstance, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -28,7 +28,12 @@ const VAR = /var\(--([\w-]+)\)/g
 /** A node colour: theme tokens resolved, gradients split into a fill + (native) background image. */
 function usePaint(t: Theme) {
   const vars = useMemo(() => themeCssVars(t) as Record<string, string>, [t])
-  return (p: string) => p.replace(VAR, (_, n: string) => vars[`--${n}`] ?? 'transparent')
+  return (p: string) =>
+    p.replace(VAR, (_, n: string) => {
+      // An item's own hue (`--hue-<h>-<part>`) resolves for this theme; the rest are theme tokens.
+      const h = n.match(/^hue-(\d+)-(.+)$/)
+      return h ? huePaint(t, Number(h[1]), h[2]) : (vars[`--${n}`] ?? 'transparent')
+    })
 }
 function fillStyle(p: string): ViewStyle {
   if (!p.startsWith('linear-gradient')) return { backgroundColor: p }

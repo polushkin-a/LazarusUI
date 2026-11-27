@@ -31,6 +31,8 @@ export interface WaveMixerIn {
   show: string[]
   page: number
   drag?: WaveDrag
+  /** Channels in their own colours (off when the tile has its own accent). */
+  hues?: boolean
 }
 /** The mixer: each shown channel in the mix (a muted mix greys every fader), the mix switch when there are several
  * mixes or the mix is muted. `targets[i]` is what fader `i` sets (`ch:<id>:<mix>`), '' for a removed one. */
@@ -53,6 +55,7 @@ export function waveMixerData(o: WaveMixerIn): MixerData & { targets: string[] }
       muted: lv.muted || o.mix.muted,
       lv: lvl(c.meter),
       drag: dr.active === target,
+      hue: o.hues === false ? undefined : c.hue,
     }
   })
   const head =
@@ -67,7 +70,7 @@ export function waveMixerData(o: WaveMixerIn): MixerData & { targets: string[] }
 }
 
 /** One channel / mix / output as a slider (the fader tile). Null when it's gone (the old renderer says so). */
-export function waveFaderData(f: FaderTileIn, drag: WaveDrag = NO_DRAG): SliderData | null {
+export function waveFaderData(f: FaderTileIn, drag: WaveDrag = NO_DRAG, hues = true): SliderData | null {
   if (f.name === undefined) return null
   const level = drag.vals[f.target] ?? f.level
   return {
@@ -79,6 +82,7 @@ export function waveFaderData(f: FaderTileIn, drag: WaveDrag = NO_DRAG): SliderD
     muted: f.muted,
     lv: lvl(f.meter ?? undefined),
     drag: drag.active === f.target,
+    hue: hues ? f.hue : undefined,
   }
 }
 

@@ -25,7 +25,13 @@ export interface Channel {
   src?: string
   /** The glyph when muted (default volume_off; a mic: mic_off). */
   gOff?: string
+  /** Its own colour (a Wave Link channel, from its icon): the fill, chip and handle in this hue. */
+  hue?: number
 }
+
+/** A fill-side paint: the theme's, or the channel's own hue (the renderer resolves `--hue-<h>-<part>` per theme). */
+const tone = (part: 'primary' | 'on-primary' | 'pc' | 'on-pc' | 'hd', hue?: number) =>
+  hue === undefined ? `var(--${part === 'hd' ? 'fader-hd' : part})` : `var(--hue-${Math.round(hue)}-${part})`
 
 /** Halves stop GP short of an HD-wide handle that overhangs the track by OV on each side. */
 const GP = 8
@@ -47,6 +53,8 @@ export interface FaderOpts {
   hit: string
   /** Being dragged: a 4-wide handle. */
   drag?: boolean
+  /** Its own colour (see `Channel.hue`). */
+  hue?: number
 }
 
 /**
@@ -72,7 +80,7 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
           ? 'var(--crit)'
           : o.s200 && vv > 0.75
             ? 'var(--warn)'
-            : 'var(--primary)'
+            : tone('primary', o.hue)
   const trC = m ? 'var(--s2)' : 'var(--track)'
   const out: TileNode[] = []
   const seg = (p0: number, p1: number, c: string, sR: boolean, eR: boolean) => {
@@ -91,7 +99,7 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
   for (let k = 1; k < 8; k++) {
     const p = (L * k) / 8
     if (near(p) || (det && k === 4)) continue
-    const c = p < a ? 'var(--on-primary)' : 'var(--on-var)'
+    const c = p < a ? tone('on-primary', o.hue) : 'var(--on-var)'
     out.push(
       V
         ? R(x + (t - 12) / 2, y + L - p - 1, 12, 2, c, 1, { op: 0.5 })
@@ -100,7 +108,7 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
   }
   if (det && !near(L / 2)) {
     const dl = Math.min(24, t - 4)
-    const c = L / 2 < a ? 'var(--on-primary)' : 'var(--on)'
+    const c = L / 2 < a ? tone('on-primary', o.hue) : 'var(--on)'
     out.push(
       V
         ? R(x + (t - dl) / 2, y + L / 2 - 1.5, dl, 3, c, 1.5, { op: 0.8 })
@@ -108,7 +116,7 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
     )
   }
   // A fader in its own colour (the balance) has a handle in that colour too.
-  const hc = m ? 'var(--on-var)' : vv <= 0 ? 'var(--crit)' : (o.fillC ?? 'var(--fader-hd)')
+  const hc = m ? 'var(--on-var)' : vv <= 0 ? 'var(--crit)' : (o.fillC ?? tone('hd', o.hue))
   const hd = o.drag ? 4 : HD
   out.push(
     V
@@ -207,7 +215,7 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
   const out: TileNode[] = []
   const skip: [number, number][] = []
   let muteAt: number | null = null
-  const col = (k: 'A' | 'B') => (m ? 'var(--on-var)' : k === 'A' ? 'var(--on-primary)' : 'var(--on)')
+  const col = (k: 'A' | 'B') => (m ? 'var(--on-var)' : k === 'A' ? tone('on-primary', d.hue) : 'var(--on)')
   const put = (it: Item, p: number, k: 'A' | 'B') => {
     skip.push([p, p + it.len])
     const c = col(k)
@@ -217,7 +225,7 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
       const [bg, ic] = m
         ? ['var(--s1)', 'var(--on-var)']
         : k === 'A'
-          ? ['var(--pc)', 'var(--on-pc)']
+          ? [tone('pc', d.hue), tone('on-pc', d.hue)]
           : ['var(--s1)', 'var(--on)']
       const [cx, cy] = V ? [x + e, y + L - p - cz] : [x + p, y + e]
       out.push(
@@ -241,7 +249,7 @@ export function faderLab(x: number, y: number, w: number, h: number, v: number, 
     put(it, p, 'B')
     p -= 6
   }
-  const f = fader(x, y, w, h, v, { ...o, muted: m, s200: d.s200, drag: d.drag, skip })
+  const f = fader(x, y, w, h, v, { ...o, muted: m, s200: d.s200, drag: d.drag, hue: d.hue, skip })
   if (o.mute && muteAt !== null) {
     // A thumb-sized zone centred on the icon, kept inside the fader.
     const z = Math.min(TZ(), t)

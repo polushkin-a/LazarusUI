@@ -38,7 +38,7 @@ describe('positions → values', () => {
 })
 
 describe('the mixer', () => {
-  const channels = [ch('a', 40, { uri: 'data:x', meter: [50, 60] }), ch('b', 10)]
+  const channels = [ch('a', 40, { uri: 'data:x', meter: [50, 60], hue: 210 }), ch('b', 10)]
   it('each shown channel in the mix, a removed one greyed; what each fader sets', () => {
     const d = waveMixerData({ channels, mixes: [P], mix: P, show: ['a', 'gone', 'b'], page: 2 })
     expect(d.targets).toEqual(['ch:a:p', '', 'ch:b:p'])
@@ -46,6 +46,9 @@ describe('the mixer', () => {
     expect(d.channels[1]).toMatchObject({ name: 'Removed', g: 'link_off', muted: true })
     expect(d.page).toBe(2)
     expect(d.head).toBeUndefined() // one mix, not muted: no switch
+    expect(d.channels[0].hue).toBe(210)
+    const plain = waveMixerData({ channels, mixes: [P], mix: P, show: ['a'], page: 0, hues: false })
+    expect(plain.channels[0].hue).toBeUndefined()
   })
   it('the mix switch with several mixes; a muted mix greys every fader and says so', () => {
     expect(waveMixerData({ channels, mixes: [P, S], mix: P, show: ['a'], page: 0 }).head).toEqual({
@@ -85,10 +88,13 @@ describe('the fader tile', () => {
     muted: false,
     target: 'ch:m:p',
     meter: [20, 40],
+    hue: 30,
   }
   it('a slider with the channel picture and meters; gone → null; the drag wins', () => {
     expect(waveFaderData(f)).toMatchObject({ name: 'Music', src: 'data:y', v: 0.3, val: '30', lv: [0.2, 0.4] })
     expect(waveFaderData({ ...f, name: undefined })).toBeNull()
+    expect(waveFaderData(f)?.hue).toBe(30)
+    expect(waveFaderData(f, undefined, false)?.hue).toBeUndefined()
     expect(waveFaderData({ ...f, meter: null }, { vals: { 'ch:m:p': 55 }, active: 'ch:m:p' })).toMatchObject({
       val: '55',
       drag: true,

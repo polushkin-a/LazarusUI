@@ -162,9 +162,11 @@ export interface TokensV2 {
 /** Tile accent hues (Lazarus docs/WIDGET_SETTINGS.md §5c): a slider / tile in its own colour, beside the theme's. */
 export const ACCENT_HUES = { orange: 50, teal: 190, blue: 250, violet: 295, pink: 350 } as const
 export type AccentHue = keyof typeof ACCENT_HUES
-/** A hue's primary / on-primary / container / on-container, with the palettes' lightness for the scheme. */
-export function accentTones(hue: AccentHue, dark: boolean) {
-  const h = ACCENT_HUES[hue]
+/** A named accent hue's tones. */
+export const accentTones = (hue: AccentHue, dark: boolean) => hueTones(ACCENT_HUES[hue], dark)
+
+/** Any hue's primary / on-primary / container / on-container, with the palettes' lightness for the scheme. */
+export function hueTones(h: number, dark: boolean) {
   return dark
     ? {
         primary: oklch(0.8, 0.14, h),

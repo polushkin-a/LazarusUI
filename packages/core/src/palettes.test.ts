@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ACCENT_HUES, type AccentHue, accentTones, genTokens, oklch, PALETTE_ORDER, type TokensV2 } from './palettes'
-import { getTheme, themeCssVars } from './theme'
+import { getTheme, huePaint, themeCssVars } from './theme'
 
 const HEX = /^#[0-9a-f]{6}$/
 const rgb = (h: string): [number, number, number] => [
@@ -117,5 +117,14 @@ describe('tile accent hues and the fader handle (WIDGET_SETTINGS §5c)', () => {
     const light = getTheme('palenight', 'light')
     expect(themeCssVars(dark)['--fader-hd']).toBe(dark.on)
     expect(themeCssVars(light)['--fader-hd']).toBe(light.primary)
+  })
+  it("an item's own hue resolves per theme; its handle follows the same rule", () => {
+    const dark = getTheme('palenight', 'dark')
+    const light = getTheme('palenight', 'light')
+    expect(huePaint(dark, 210, 'primary')).toBe(oklch(0.8, 0.14, 210))
+    expect(huePaint(light, 210, 'on-pc')).toBe(oklch(0.28, 0.12, 210))
+    expect(huePaint(dark, 210, 'hd')).toBe(dark.on)
+    expect(huePaint(light, 210, 'hd')).toBe(oklch(0.56, 0.17, 210))
+    expect(huePaint(light, 210, 'nope')).toBe('transparent')
   })
 })

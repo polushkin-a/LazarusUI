@@ -1,5 +1,5 @@
 import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD, maxCellFor } from './grid'
-import { genTokens, PALETTE_ORDER, type PaletteV2, SEEDS, type TokensV2 } from './palettes'
+import { genTokens, hueTones, PALETTE_ORDER, type PaletteV2, SEEDS, type TokensV2 } from './palettes'
 
 // Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
 // `Theme` from those tokens: it adds the things the generator doesn't carry (shadows), and — for now —
@@ -130,6 +130,17 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--sheet-border': t.outline,
     '--guide': alpha(t.on, 0.14),
   }
+}
+
+/**
+ * A per-item colour the sizing engine writes `var(--hue-<h>-<part>)` (a Wave Link channel in its own colour): the hue's
+ * tone for this theme — `primary`, `on-primary`, `pc`, `on-pc`, or `hd` (the fader handle: light ink on dark, the colour
+ * itself on light). Unknown parts → transparent.
+ */
+export function huePaint(t: Theme, h: number, part: string): string {
+  const x = hueTones(h, t.dark)
+  const map: Record<string, string> = { primary: x.primary, 'on-primary': x.onPrimary, pc: x.pc, 'on-pc': x.onPc }
+  return part === 'hd' ? (t.dark ? t.on : x.primary) : (map[part] ?? 'transparent')
 }
 
 /** Type guard for a persisted palette string (localStorage / phone intent) → falls back to the default. */

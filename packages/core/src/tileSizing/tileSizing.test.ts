@@ -285,6 +285,11 @@ describe('mixers', () => {
     expect(texts(narrow)).not.toContain('Personal')
     expect(hits(head(2, 2))).not.toContain('tap:mix') // the faders would drop under 120: no header
   })
+  it('a channel in its own hue: fill, ticks, chip and handle take --hue-<h>-* paints', () => {
+    const n = real(KINDS.slider, 1, 3, 52, { d: { ...KINDS.slider.d, v: 0.9, hue: 210.4 } }).nodes
+    const paints = new Set(n.flatMap((x) => (x.k === 'r' ? [x.bg] : x.k === 'i' || x.k === 't' ? [x.c] : [])))
+    for (const p of ['primary', 'on-primary', 'pc', 'on-pc', 'hd']) expect(paints).toContain(`var(--hue-210-${p})`)
+  })
   it('a channel picture instead of the glyph, inside the fader and outside it', () => {
     const d = { ...KINDS.slider.d, src: 'data:image/png;base64,AA' }
     expect(real(KINDS.slider, 1, 3, 52, { d }).nodes.some((n) => n.k === 'i' && n.src === d.src)).toBe(true)

@@ -42,6 +42,8 @@ export interface WaveEngineIn {
   box: WidgetBox
   cell: number
   iconsOut?: boolean
+  /** Channels in their own colours (default; off when the tile has its own accent). */
+  hues?: boolean
   data: WaveTileData
   /** The channels with their icons and meters merged in, the mic with its meter. */
   channels: WaveChannel[]
@@ -93,6 +95,7 @@ export function useWaveEngine(o: WaveEngineIn): WaveEngine | null {
       show: d.show ?? o.channels.map((c) => c.id),
       page: o.page,
       drag,
+      hues: o.hues,
     })
     const chOf = (id: string) => md.targets[Number(id.replace('mute.', ''))] ?? ''
     return {
@@ -127,7 +130,7 @@ export function useWaveEngine(o: WaveEngineIn): WaveEngine | null {
       step: d.step,
       meters: d.meters,
     })
-    const sd = waveFaderData(fin, drag)
+    const sd = waveFaderData(fin, drag, o.hues !== false)
     if (!sd) return null
     return {
       frame: frameTile(KINDS.slider, box.width, box.height, { ...at, d: sd }),
