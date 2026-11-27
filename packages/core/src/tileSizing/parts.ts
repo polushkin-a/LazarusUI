@@ -171,15 +171,25 @@ export function pageMark(W: number, H: number, G: GridFit, p: number, page = 0):
   return G.dh ? pager(p, H - p - PH, W - 2 * p, G.pages, page) : []
 }
 
-/** A member: initials, hue, speaking, muted. */
-export type Member = [string, number, boolean?, boolean?]
-export function avatar(x: number, y: number, s: number, [ini, hue, sp, mu]: Member): TileNode[] {
+/** A member: initials, hue, speaking, muted, and their picture when there is one. */
+export type Member = [string, number, boolean?, boolean?, string?]
+export function avatar(x: number, y: number, s: number, [ini, hue, sp, mu, img]: Member): TileNode[] {
   return [
     R(x, y, s, s, GR(hue), s / 2, {
       sh: sp ? `0 0 0 ${Math.max(2, s * 0.05)}px var(--s1), 0 0 0 ${Math.max(4, s * 0.1)}px var(--ok)` : undefined,
       op: mu ? 0.55 : 1,
+      img,
     }),
-    T(x + s * 0.2, y + s * 0.2, s * 0.52, s * 0.52, ini, { fs: Math.round(s * 0.4), fw: 800, ta: 'center', c: ON_ART }),
+    ...(img
+      ? []
+      : [
+          T(x + s * 0.2, y + s * 0.2, s * 0.52, s * 0.52, ini, {
+            fs: Math.round(s * 0.4),
+            fw: 800,
+            ta: 'center',
+            c: ON_ART,
+          }),
+        ]),
     ...(mu
       ? [
           R(x + s * 0.72, y + s * 0.72, s * 0.32, s * 0.32, 'var(--crit)', s * 0.17),

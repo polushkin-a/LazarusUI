@@ -19,6 +19,8 @@ export interface SizedTileProps {
   onTap?: (id: string) => void
   /** A long press on a tap zone (Wave Link: a channel's icon opens its sheet). */
   onHold?: (id: string) => void
+  /** What a screen reader calls a tap zone (a member's name), by its id; default the id. */
+  labels?: Record<string, string>
   /** A fader moved: its id and the value 0–1 under the finger. */
   onFader?: (id: string, v: number) => void
   tint?: string
@@ -150,7 +152,7 @@ function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: 
   )
 }
 
-export function SizedTile({ t, box, frame, onTap, onHold, onFader, tint }: SizedTileProps) {
+export function SizedTile({ t, box, frame, onTap, onHold, onFader, tint, labels }: SizedTileProps) {
   const paint = usePaint(t)
   const paths = frame.nodes.filter((n) => n.k === 'p')
   const zones = frame.nodes.filter((n) => n.hit)
@@ -202,7 +204,7 @@ export function SizedTile({ t, box, frame, onTap, onHold, onFader, tint }: Sized
               <Pressable
                 key={`z${i}`}
                 accessibilityRole="button"
-                accessibilityLabel={id}
+                accessibilityLabel={labels?.[id] ?? id}
                 onPress={() => onTap(id)}
                 onLongPress={onHold ? () => onHold(id) : undefined}
                 style={{ position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h }}

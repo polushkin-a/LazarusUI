@@ -1,9 +1,11 @@
+import { frameTile, KINDS, type Member } from '@lazarus-ui/core'
 import { type ReactNode, useState } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
+import { SizedTile } from '../SizedTile'
 import type { WidgetBox } from './helpers'
-import { Avatar, isDarkBg, surfaceTokens, type VoiceUser } from './voiceGridParts'
+import type { VoiceUser } from './voiceGridParts'
 import { VoiceGridPopup } from './VoiceGridPopup'
 import { useTileSurface } from '../Tile'
 
@@ -61,18 +63,16 @@ function Header({
   )
 }
 
-const ONE_ROW_GAP = 14
-const TWO_ROW_GAP = 8
-
-/** Largest avatar (≤ cap) that fits `n` members in a `W×H` flex-wrap at `gap` — so the roster never spills. */
-function fitAvatar(n: number, W: number, H: number, gap: number, cap: number): number {
-  for (let sz = cap; sz >= 20; sz -= 2) {
-    const cols = Math.max(1, Math.floor((W + gap) / (sz + gap)))
-    const rows = Math.ceil(n / cols)
-    if (rows * sz + (rows - 1) * gap <= H) return sz
-  }
-  return 20
-}
+/** A member's initials (two words → two letters) and a stable hue from their id, for faces without a picture. */
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+const hueOf = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 11)
 
 /** The speaking line for the header: "Sasha is speaking", "Sasha and Dmitri are speaking", "3 are speaking". */
 function speakingTitle(names: string[]): string {
@@ -84,6 +84,8 @@ function speakingTitle(names: string[]): string {
 export interface VoiceGridProps {
   t: Theme
   box: WidgetBox
+  /** The grid cell, px — the tile's radius and layout follow it. */
+  cell?: number
   /** The voice channel you're in; null/empty = not in voice. */
   channel?: string | null
   users?: VoiceUser[]
@@ -101,9 +103,18 @@ export interface VoiceGridProps {
  * speaking (else the channel); each speaking avatar gets an --ok ring and morphs toward a rounded square, muted
  * members dim with a --crit badge. Tapping a face opens the bottom-sheet mixer on that member.
  */
-export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onUserVolume, step }: VoiceGridProps) {
+export function VoiceGrid({
+  t,
+  box,
+  cell = 74,
+  channel,
+  users = [],
+  joinTarget,
+  onJoin,
+  onUserVolume,
+  step,
+}: VoiceGridProps) {
   const [openId, setOpenId] = useState<string | null>(null)
-  const s = surfaceTokens(t, isDarkBg(t.bg))
   const inVoice = !!channel && users.length > 0
 
   // ── Not in voice ── With a join target, a primary "Join <channel>" pill connects you to it.
@@ -140,60 +151,30 @@ export function VoiceGrid({ t, box, channel, users = [], joinTarget, onJoin, onU
     )
   }
 
-  // ── Roster ── A few members fill the tile with big faces (no empty card); more shrink to fit. The cap only
-  // keeps one or two faces from turning into posters; `fitAvatar` picks the largest size that fits.
+  // ── Roster ── on the sizing engine (canon «Tile sizing» §03, the voice grid): faces as big as fit, never under
+  // 28 px, the rest a "+N" chip; the header says who's speaking (else the channel). A face opens its volume sheet.
   const speaking = users.filter((u) => u.speaking).map((u) => (u.self ? 'You' : u.name.split(' ')[0]))
-  const n = users.length
-  const gap = n > 5 ? TWO_ROW_GAP : ONE_ROW_GAP
-  const cap = n === 1 ? 96 : n <= 2 ? 84 : n <= 4 ? 72 : n <= 6 ? 60 : 50
-  // Roster area = tile minus padding (20), the 34px header, the roster's 4px top pad — and the speaking ring
-  // (4 px outside the face) on every side, so it never touches the tile's edge.
-  const avatar = fitAvatar(n, box.width - 28, box.height - 66, gap, cap)
+  const frame = frameTile(KINDS.voice, box.width, box.height, {
+    cell,
+    d: {
+      channel: speaking.length ? speakingTitle(speaking) : (channel ?? ''),
+      members: users.map((u): Member => [initialsOf(u.name), hueOf(u.id), !!u.speaking, !!u.muted, u.avatar]),
+    },
+  })
+  const shown = frame.nodes.filter((n) => /^tap:\d+$/.test(n.hit ?? '')).length
 
   return (
     <>
-      <Shell t={t} box={box}>
-        <Header
-          t={t}
-          icon="graphic_eq"
-          title={speaking.length ? speakingTitle(speaking) : (channel ?? '')}
-          color={s.ok}
-          count={users.length}
-        />
-        <View
-          style={{
-            flex: 1,
-            minHeight: 0,
-            paddingTop: 4,
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            alignContent: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap,
-          }}
-        >
-          {users.map((u) => (
-            <Pressable
-              key={u.id}
-              onPress={() => setOpenId(u.id)}
-              accessibilityRole="button"
-              accessibilityLabel={u.self ? `${u.name} (you)` : u.name}
-            >
-              <Avatar
-                t={t}
-                user={u}
-                size={avatar}
-                ok={s.ok}
-                cardColor={t.s1}
-                badge={Math.min(28, Math.max(16, avatar * 0.36))}
-                ring={u.speaking ? undefined : { color: 'transparent', width: 0 }}
-              />
-            </Pressable>
-          ))}
-        </View>
-      </Shell>
-
+      <SizedTile
+        t={t}
+        box={box}
+        frame={frame}
+        onTap={(id) => setOpenId(users[id === 'more' ? shown : Number(id)]?.id ?? null)}
+        labels={{
+          ...Object.fromEntries(users.map((u, i) => [String(i), u.self ? `${u.name} (you)` : u.name])),
+          more: `${users.length - shown} more`,
+        }}
+      />
       <VoiceGridPopup
         t={t}
         users={users}

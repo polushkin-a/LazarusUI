@@ -509,6 +509,15 @@ describe('collections', () => {
       members: Array.from({ length: 30 }, (_, i) => [`${i}`, i * 7] as [string, number]),
     }
     expect(texts(real(KINDS.voice, 2, 2, 52, { d: many }).nodes)).toContain('+27')
+    expect(hits(real(KINDS.voice, 2, 2, 52, { d: many }).nodes)).toEqual(['tap:0', 'tap:1', 'tap:2', 'tap:more'])
+    // a member's picture replaces the initials
+    const pic = {
+      channel: 'General',
+      members: [['S', 190, true, false, 'https://x/s.png'] as [string, number, boolean, boolean, string]],
+    }
+    const pn = real(KINDS.voice, 2, 2, 52, { d: pic }).nodes
+    expect(pn.some((n) => n.k === 'r' && n.img === 'https://x/s.png')).toBe(true)
+    expect(texts(pn)).not.toContain('S')
     const d = { channel: 'A very long voice channel name', members: KINDS.voice.d.members }
     expect(texts(real(KINDS.voice, 2, 2, 52, { d }).nodes)).not.toContain(d.channel)
     expect(icons(real(KINDS.voice, 4, 4, 52).nodes)).toContain('mic_off')

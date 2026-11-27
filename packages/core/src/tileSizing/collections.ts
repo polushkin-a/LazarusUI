@@ -227,7 +227,8 @@ export interface VoiceData {
   channel: string
   members: Member[]
 }
-/** Avatars never below 28 real (initials ≥ 11 real); the rest becomes a "+N" chip. */
+/** Avatars never below 28 real (initials ≥ 11 real); the rest becomes a "+N" chip. Zones: a face `tap:<i>`, the chip
+ * `tap:more`. The header reads `channel` (the caller may put who's speaking there). */
 function voice(W: number, H: number, d: VoiceData): TileNode[] {
   const p = 10
   const g = 10
@@ -256,10 +257,11 @@ function voice(W: number, H: number, d: VoiceData): TileNode[] {
   for (let i = 0; i < best.tot; i++) {
     const x = x0 + (i % best.cols) * (a + g)
     const y = y0 + Math.floor(i / best.cols) * (a + g)
-    if (i < best.n) out.push(...avatar(x, y, a, d.members[i]))
+    // Each face is a button (the member's volume sheet); the chip opens the ones that didn't fit.
+    if (i < best.n) out.push(...avatar(x, y, a, d.members[i]), R(x, y, a, a, 'transparent', 0, { hit: `tap:${i}` }))
     else
       out.push(
-        R(x, y, a, a, 'var(--s2)', a / 2),
+        R(x, y, a, a, 'var(--s2)', a / 2, { hit: 'tap:more' }),
         T(x, y, a, a, `+${n0 - best.n}`, { mono: true, fs: Math.round(a * 0.36), fw: 700, ta: 'center' }),
       )
   }
