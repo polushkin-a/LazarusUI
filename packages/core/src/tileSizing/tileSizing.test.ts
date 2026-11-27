@@ -596,6 +596,13 @@ describe('now playing and lyrics', () => {
     expect(texts(real(KINDS.lyrics, 2, 2, 74).nodes)).toContain(ly.lines[2])
     expect(texts(real(KINDS.lyrics, 2, 2, 74, { d: { ...ly, at: 0 } }).nodes)[0]).toBe(ly.lines[0])
     expect(real(KINDS.lyrics, 2, 2, 74, { d: { ...ly, at: 9 } }).nodes).toEqual([])
+    // the tile's settings: bigger text, centred, more lines bright
+    const big = real(KINDS.lyrics, 2, 4, 74, { d: { ...ly, size: 1.2, ta: 'center', near: 3 } }).nodes
+    const base = real(KINDS.lyrics, 2, 4, 74).nodes
+    const least = (ns: TileNode[]) => Math.min(...ns.map((n) => (n.k === 't' ? n.fs : 99)))
+    expect(least(big)).toBeGreaterThan(least(base))
+    expect(big.every((n) => n.k === 't' && n.ta === 'center' && n.op === 1)).toBe(true)
+    expect(base.some((n) => n.op === 0.55)).toBe(true)
     const wordy = {
       lines: ['a b c d e f g h i j k l m n o p q r s t u v w x y z a b c d e f g h i j k l', 'Sung'],
       at: 1,

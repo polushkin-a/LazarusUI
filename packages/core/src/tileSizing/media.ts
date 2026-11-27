@@ -174,6 +174,11 @@ export interface LyricsData {
   lines: string[]
   /** The line being sung. */
   at: number
+  /** Tile settings: text size (0.85 small · 1 · 1.2 large), centred lines, how many lines each side of the sung one
+   * stay bright (default 1; the rest dim). */
+  size?: number
+  ta?: 'left' | 'center'
+  near?: number
 }
 /**
  * `n` lines around the sung one, boxed at 1.2 line height, 6 apart; lines are counted at 90 % of the width (the
@@ -188,9 +193,11 @@ function lyr(W: number, H: number, d: LyricsData, n: number): TileNode[] {
   const mid = Math.floor(n / 2)
   const G = 6
   const wc = w * 0.8
-  let cfs = 14
-  let cl = nLines(sung, wc, EF(14))
-  for (let fs = 18; fs >= 14; fs--) {
+  const k0 = d.size ?? 1
+  const base = Math.round(14 * k0)
+  let cfs = base
+  let cl = nLines(sung, wc, EF(base))
+  for (let fs = Math.round(18 * k0); fs >= base; fs--) {
     const k = nLines(sung, wc, EF(fs))
     if (k <= 3) {
       cfs = fs
@@ -208,8 +215,8 @@ function lyr(W: number, H: number, d: LyricsData, n: number): TileNode[] {
     const txt = d.lines[j]
     if (txt === undefined) continue
     const cur = k === mid
-    const fs = cur ? cfs : 14
-    const lc = cur ? cl : nLines(txt, w * 0.9, EF(14))
+    const fs = cur ? cfs : base
+    const lc = cur ? cl : nLines(txt, w * 0.9, EF(base))
     if (!cur && lc > 3) continue
     rows.push({ txt, fs, lc, h: lc * EF(fs) * 1.2, cur, dist: Math.abs(k - mid) })
   }
@@ -234,7 +241,8 @@ function lyr(W: number, H: number, d: LyricsData, n: number): TileNode[] {
       c: r.cur ? 'var(--on)' : 'var(--on-var)',
       lc: r.lc,
       lh: 1.2,
-      op: r.dist > 1 ? 0.55 : 1,
+      ta: d.ta ?? 'left',
+      op: r.dist > (d.near ?? 1) ? 0.55 : 1,
     })
     y += r.h + G
     return node
