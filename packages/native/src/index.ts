@@ -16,6 +16,7 @@ export * from './controls'
 // tiles
 export * from './components/tiles/helpers'
 export * from './components/tiles/MetricTile'
+export * from './components/tiles/ScenesTile'
 export * from './components/tiles/ValueWidget'
 export * from './components/tiles/NetWidget'
 export * from './components/tiles/BarWidget'
