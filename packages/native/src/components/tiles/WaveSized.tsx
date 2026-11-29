@@ -14,6 +14,7 @@ import {
   waveMixerData,
 } from '@lazarus-ui/core'
 import { useEffect, useRef, useState } from 'react'
+import { useTileScale } from '../Tile'
 import type { WidgetBox } from './helpers'
 import type { WaveTileData } from './WaveTile'
 
@@ -71,11 +72,12 @@ export interface WaveEngine {
  */
 export function useWaveEngine(o: WaveEngineIn): WaveEngine | null {
   const drag = useDrag()
+  const scale = useTileScale()
   const d = o.data
   if (d.conn !== 'ok') return null
   const { box, cell, iconsOut } = o
   const met = !!d.meters
-  const at = { cell, met, iconsOut }
+  const at = { scale, cell, met, iconsOut }
   /** A new value: shown at once (held while it rests), a step felt, sent. */
   const send = (target: string, v: number, prev: number, ends: [number, number] = [0, 100]) => {
     if (v === prev) return
