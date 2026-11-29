@@ -1,5 +1,5 @@
 // Render a kind in a real box: pick the layout, scale it, build it for the stretched design box — or the blocked tile.
-import { CELL_MAX, CELL_MIN, radiusFor, spanPx } from '../grid'
+import { CELL_MAX, CELL_MIN, gapFor, radiusFor, spanPx } from '../grid'
 import { MIN_SCALE, type Shape, shapeOf } from '../tileFit'
 import type { Kind, Layout } from './kind'
 import { atScale, fits, I, R, T, type TileNode } from './nodes'
@@ -55,7 +55,7 @@ export interface FrameOpts<D> {
   met?: boolean
   /** Sliders: the icon as a button beside the fader, when the tile is big enough. */
   iconsOut?: boolean
-  /** Blocked tile: draw the Edit Mode variant, and what it needs ("2×2"). */
+  /** Blocked tile: draw the Edit Mode variant; what it needs (default: the nearest size that fits, "2×2"). */
   edit?: boolean
   need?: string
   /** Force a layout (review: show each one at its design box). */
@@ -72,12 +72,17 @@ export interface Frame {
   /** The tile's corner radius, px. */
   radius: number
   nodes: TileNode[]
+  /** Blocked only (TILE_SIZING §4): the nearest footprint ≥ the tile's that fits at this cell, the least cell at
+   * which its own footprint fits, and the Edit Mode variant ("Bigger tile" / "Bigger cells"). */
+  need?: [number, number]
+  minCell?: number
+  editNodes?: TileNode[]
 }
 
 export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D>): Frame {
   const radius = radiusFor(o.cell)
   const l = o.layout ?? pickFor(kind, W, H, o.scale)
-  if (!l) return { id: 'blocked', shape: shapeOf(W, H), s: 1, dw: W, dh: H, radius, nodes: blocked(W, H, kind.name, o) }
+  if (!l) return blockedFrame(kind, W, H, radius, o)
   const s = o.scale ?? scaleFor(kind, l, W, H, o.cell)
   const dw = W / s
   const dh = H / s
@@ -85,6 +90,31 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
     l.b(dw, dh, o.d ?? kind.d, { R: radius / s, s, cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut }),
   )
   return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes }
+}
+
+/** The blocked tile and how to fix it: its footprint is read back from the box. */
+function blockedFrame<D>(kind: Kind<D>, W: number, H: number, radius: number, o: FrameOpts<D>): Frame {
+  const g = gapFor(o.cell)
+  const fw = Math.max(1, Math.round((W + g) / (o.cell + g)))
+  const fh = Math.max(1, Math.round((H + g) / (o.cell + g)))
+  const need = kindSizes(kind, o.cell)
+    .filter(([a, b]) => a >= fw && b >= fh)
+    .sort((p, q) => p[0] * p[1] - q[0] * q[1])[0]
+  const minCell = minCellFor(kind, fw, fh) ?? undefined
+  const say = { need: o.need ?? (need ? `${need[0]}×${need[1]}` : 'more room') }
+  const editNodes = blocked(W, H, kind.name, { ...say, edit: true })
+  return {
+    id: 'blocked',
+    shape: shapeOf(W, H),
+    s: 1,
+    dw: W,
+    dh: H,
+    radius,
+    nodes: o.edit ? editNodes : blocked(W, H, kind.name, say),
+    editNodes,
+    ...(need ? { need } : {}),
+    ...(minCell ? { minCell } : {}),
+  }
 }
 
 /**
@@ -98,11 +128,13 @@ export function faderAt(z: { x: number; y: number; w: number; h: number }, ax: n
 }
 
 /** The tile is too small for any layout: it says so (canon §05). Edit Mode offers the two fixes. */
-function blocked(W: number, H: number, name: string, o: { edit?: boolean; need?: string }): TileNode[] {
-  const need = o.need ?? '2×2'
+function blocked(W: number, H: number, name: string, o: { edit?: boolean; need: string }): TileNode[] {
+  const need = o.need
   const g = 'open_in_full'
   const tone = o.edit ? 'var(--warn)' : 'var(--on-var)'
-  if (W < 100) return [I((W - 26) / 2, (H - 26) / 2, 26, g, tone)]
+  // No room for two buttons: in Edit Mode the whole tile is "Bigger tile".
+  const whole = o.edit ? [R(0, 0, W, H, 'transparent', 0, { hit: 'tap:bigger-tile' })] : []
+  if (W < 100) return [I((W - 26) / 2, (H - 26) / 2, 26, g, tone), ...whole]
   if (H < 100) {
     const tx = W - 44
     // "Too small" always fits a tile ≥ 100 wide.
@@ -112,6 +144,7 @@ function blocked(W: number, H: number, name: string, o: { edit?: boolean; need?:
     return [
       I(10, (H - 20) / 2, 20, g, tone),
       T(36, 4, tx, H - 8, msg as string, { fw: 700, lc: 2, c: o.edit ? 'var(--on)' : 'var(--on-var)' }),
+      ...whole,
     ]
   }
   const msg = [`${name} needs ${need}`, `Needs ${need}`].find((s) => fits(s, W - 20, 40, 14, 2)) ?? 'Too small'

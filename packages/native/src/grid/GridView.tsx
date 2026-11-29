@@ -62,6 +62,8 @@ export interface GridViewProps<T extends GridItem> {
   /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge while selected in edit mode (core `rotateStep`; the
    * turn commits through `onCommit`). Omit = none rotate. */
   canRotate?: (item: T) => boolean
+  /** Tiles whose content keeps its touches in edit mode (a blocked tile's fixes, TILE_SIZING §4). Default: none. */
+  liveTile?: (item: T) => boolean
   /** View mode: the tile was tapped (`hold` false), long-pressed (`hold` true) or double-tapped (`double` true). */
   onActivate?: (item: T, hold: boolean, double?: boolean) => void
   /** Which tiles fire `onActivate` (and get the press feedback) in view mode — e.g. buttons but not read-outs.
@@ -108,6 +110,7 @@ export function GridView<T extends GridItem>({
   onCommit,
   onRemove,
   canRotate,
+  liveTile,
   onActivate,
   canActivate,
   canDouble,
@@ -206,6 +209,7 @@ export function GridView<T extends GridItem>({
                 screenH={screenH}
                 landscape={pager.landscape}
                 editing={editing}
+                live={liveTile?.(p)}
                 index={i}
                 onFeedback={onFeedback ? (kind) => onFeedback(kind, p) : undefined}
                 onSelect={() => onSelect?.(p.key)}

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { frameTile, huePaint, KINDS, spanPx } from '@lazarus-ui/core'
 import { getTheme } from '../theme'
 import { SizedTile } from './SizedTile'
+import { TileStateContext } from './Tile'
 
 // The tile-sizing renderer: a frame's nodes drawn in its design box, scaled; tap zones press.
 
@@ -29,6 +30,23 @@ describe('SizedTile', () => {
     const bgs = [...container.querySelectorAll('div')].map((el) => getComputedStyle(el).backgroundColor)
     expect(bgs).toContain(rgb(huePaint(t, 30, 'primary')))
     expect(container.querySelector('img, [style*="background-image"]')).toBeTruthy()
+  })
+  it('a blocked tile in Edit Mode offers its fixes and reports them; outside Edit Mode it only says so', () => {
+    const onFix = vi.fn()
+    const box = { width: spanPx(2, 52), height: spanPx(2, 52) }
+    const f = frameTile(KINDS.lyrics, box.width, box.height, { cell: 52, scale: 2 })
+    expect(f.id).toBe('blocked')
+    const plain = render(<SizedTile t={t} box={box} frame={f} />)
+    expect(plain.queryByText('Bigger tile')).toBeNull()
+    plain.unmount()
+    render(
+      <TileStateContext.Provider value={{ editing: true, onFix }}>
+        <SizedTile t={t} box={box} frame={f} />
+      </TileStateContext.Provider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'bigger-tile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'bigger-cells' }))
+    expect(onFix.mock.calls.map((c) => c[0])).toEqual([{ tile: f.need }, { cell: f.minCell }])
   })
   it('tap zones call back with their id; paths and gradients draw', () => {
     const onTap = vi.fn()

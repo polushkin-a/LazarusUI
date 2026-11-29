@@ -44,6 +44,8 @@ export interface DraggableTileProps {
   screenH: number
   landscape: boolean
   editing: boolean
+  /** Its content keeps its touches in edit mode (a blocked tile's "Bigger tile" / "Bigger cells", TILE_SIZING §4). */
+  live?: boolean
   index: number
   onFeedback?: (kind: GridFeedback) => void
   onSelect: () => void
@@ -93,6 +95,7 @@ export function DraggableTile({
   screenH,
   landscape,
   editing,
+  live,
   index,
   onFeedback,
   onSelect,
@@ -235,7 +238,7 @@ export function DraggableTile({
           <Wiggle index={index} enabled={editing && !lifted} style={FILL}>
             {/* Editing: the tile's own buttons / faders / launchers are inert — a tap selects, never plays a game
                 (the PC grid's PointerNone). The tile gesture above still gets every touch. */}
-            <View pointerEvents={editing ? 'none' : 'auto'} style={FILL}>
+            <View pointerEvents={editing && !live ? 'none' : 'auto'} style={FILL}>
               {renderContent(p.w, p.h)}
             </View>
             <Animated.View

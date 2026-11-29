@@ -47,6 +47,8 @@ export interface GridCanvasProps<T extends GridItem> {
   allowedSizes: (item: T) => [number, number][]
   /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge (core `rotateStep`). Omit = none rotate. */
   canRotate?: (item: T) => boolean
+  /** Tiles whose content keeps its clicks (a blocked tile's fixes, TILE_SIZING §4). Default: none. */
+  liveTile?: (item: T) => boolean
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
   onDragActiveChange?: (active: boolean, key?: string) => void
@@ -90,6 +92,7 @@ export function GridCanvas<T extends GridItem>({
   vertical = false,
   allowedSizes,
   canRotate,
+  liveTile,
   onRemove,
   onDragActiveChange,
   pendingItem,
@@ -482,6 +485,7 @@ export function GridCanvas<T extends GridItem>({
           onRemove={onRemove}
           resizeEdges={resizeEdges(w)}
           rotate={hoverKey === w.key ? rotateOf(w) : undefined}
+          live={liveTile?.(w)}
           onResizeHover={setResizePreview}
           onResizeCommit={(box) => commitResize(w, box)}
         />

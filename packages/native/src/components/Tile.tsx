@@ -22,6 +22,12 @@ export const TileStateContext = createContext<{
   hover?: boolean
   /** The alert ring of a tile over its limit: pulsing (default), steady, or none (the crit fill stays). */
   ring?: 'pulse' | 'static' | 'none'
+  /** The grid is in Edit Mode: a blocked tile (TILE_SIZING §4) shows its two fixes. */
+  editing?: boolean
+  /** A blocked tile's fix: grow it to `tile` (w×h) or set the grid's cell to `cell`. */
+  onFix?: (fix: { tile?: [number, number]; cell?: number }) => void
+  /** The tile reports whether it is blocked now — the grid keeps a blocked tile's content live in edit mode. */
+  onBlocked?: (blocked: boolean) => void
 }>({})
 
 /** The tile surface colour under the current interaction state — for tiles that paint their own shell. */

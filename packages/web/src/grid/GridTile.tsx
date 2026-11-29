@@ -29,6 +29,8 @@ interface GridTileProps<T extends GridItem> {
   /** A rotatable tile: its quarter-turned box (core `rotateStep`), or null when there's no room. Undefined = the
    * tile doesn't rotate (no ↻ badge). */
   rotate?: Box | null
+  /** Its content keeps its clicks (a blocked tile's fixes, TILE_SIZING §4); every other tile's content is inert. */
+  live?: boolean
   onResizeHover: (box: Box | null) => void
   onResizeCommit: (box: Box) => void
 }
@@ -51,6 +53,7 @@ export function GridTile<T extends GridItem>({
   onRemove,
   resizeEdges,
   rotate,
+  live,
   onResizeHover,
   onResizeCommit,
 }: GridTileProps<T>) {
@@ -76,7 +79,11 @@ export function GridTile<T extends GridItem>({
       $h={H}
       $selected={selected}
     >
-      <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
+      {live ? (
+        renderTile(item, { hover, selected, width: W, height: H })
+      ) : (
+        <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
+      )}
       {selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {hover && item.locked ? <LockBadge /> : null}
       {hover && onRemove && !item.locked ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}

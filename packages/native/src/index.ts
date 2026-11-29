@@ -9,6 +9,7 @@ export * from './overlay'
 export * from './components/Tile'
 export * from './components/TileChrome'
 export * from './components/SizedTile'
+export * from './components/useBlockedTiles'
 
 // controls (twins of @lazarus-ui/web)
 export * from './controls'

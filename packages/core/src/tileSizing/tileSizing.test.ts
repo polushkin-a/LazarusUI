@@ -114,22 +114,41 @@ describe('real-size floors', () => {
 
 describe('the blocked tile', () => {
   const B = { name: 'Weather', d: null, layouts: [] }
+  const real2 = (k: Kind<null>, w: number, h: number, cell: number, o: { need?: string; edit?: boolean } = {}) =>
+    real(k, w, h, cell, { need: '2×2', ...o })
   it('says so: the glyph when narrow, a line when short, a message and how to fix it', () => {
-    expect(real(B, 1, 1, 52).nodes.map((n) => n.k)).toEqual(['i'])
-    expect(texts(real(B, 2, 1, 52).nodes)).toEqual(['Needs 2×2'])
-    expect(texts(real(B, 2, 1, 52, { need: 'a really, truly, much bigger tile' }).nodes)).toEqual(['Too small'])
-    expect(texts(real(B, 2, 2, 52).nodes)).toEqual(['Weather needs 2×2', 'Tap to fix'])
+    expect(real2(B, 1, 1, 52).nodes.map((n) => n.k)).toEqual(['i'])
+    expect(texts(real2(B, 2, 1, 52).nodes)).toEqual(['Needs 2×2'])
+    expect(texts(real2(B, 2, 1, 52, { need: 'a really, truly, much bigger tile' }).nodes)).toEqual(['Too small'])
+    expect(texts(real2(B, 2, 2, 52).nodes)).toEqual(['Weather needs 2×2', 'Tap to fix'])
     const long = { ...B, name: 'Weather in the city for the week' }
-    expect(texts(real(long, 2, 2, 52).nodes)[0]).toBe('Needs 2×2')
-    expect(texts(real(long, 2, 1, 52).nodes)).toEqual(['Needs 2×2'])
-    expect(texts(real(B, 4, 2, 52).nodes)).toEqual(['Weather needs 2×2', 'Tap to see how to fix it'])
+    expect(texts(real2(long, 2, 2, 52).nodes)[0]).toBe('Needs 2×2')
+    expect(texts(real2(long, 2, 1, 52).nodes)).toEqual(['Needs 2×2'])
+    expect(texts(real2(B, 4, 2, 52).nodes)).toEqual(['Weather needs 2×2', 'Tap to see how to fix it'])
+    expect(texts(real(B, 4, 2, 52).nodes)[0]).toBe('Weather needs more room') // nothing ever fits
     expect(texts(frameTile(B, 114, 114, { cell: 52, need: 'a much, much, much bigger tile' }).nodes)[0]).toBe(
       'Too small',
     )
   })
   it('offers the two fixes in Edit Mode', () => {
-    expect(hits(real(B, 2, 2, 52, { edit: true }).nodes)).toEqual(['tap:bigger-tile', 'tap:bigger-cells'])
-    expect(real(B, 2, 1, 52, { edit: true }).nodes.find((n) => n.k === 't')).toMatchObject({ c: 'var(--on)' })
+    expect(hits(real2(B, 2, 2, 52, { edit: true }).nodes)).toEqual(['tap:bigger-tile', 'tap:bigger-cells'])
+    expect(real2(B, 2, 1, 52, { edit: true }).nodes.find((n) => n.k === 't')).toMatchObject({ c: 'var(--on)' })
+  })
+  it('knows its fixes: the nearest size that fits, the least cell for its own size, the Edit Mode variant', () => {
+    const f = real(KINDS.graph, 1, 2, 52)
+    expect(f.id).toBe('blocked')
+    expect(f.need).toEqual([2, 2])
+    expect(f.minCell).toBeGreaterThan(52)
+    expect(real(KINDS.graph, 1, 2, f.minCell as number).id).not.toBe('blocked')
+    expect(hits(f.editNodes ?? [])).toEqual(['tap:bigger-tile']) // narrow: the whole tile
+    expect(hits(real(KINDS.graph, 3, 1, 52).editNodes ?? [])).toEqual(['tap:bigger-tile']) // short: the same
+    expect(hits(real(KINDS.lyrics, 2, 2, 52, { scale: 2 }).editNodes ?? [])).toEqual([
+      'tap:bigger-tile',
+      'tap:bigger-cells',
+    ])
+    expect(texts(f.nodes)).not.toContain('Bigger tile')
+    const none = real(B, 2, 2, 52)
+    expect([none.need, none.minCell]).toEqual([undefined, undefined])
   })
 })
 

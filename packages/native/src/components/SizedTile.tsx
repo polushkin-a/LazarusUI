@@ -1,11 +1,11 @@
 import { type Frame, faderAt, huePaint, type TileNode, themeCssVars } from '@lazarus-ui/core'
-import { useMemo, useRef } from 'react'
+import { useContext, useEffect, useMemo, useRef } from 'react'
 import { Image, Platform, Pressable, Text, View, type ViewInstance, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '../icons/Icon'
 import { FONT, type Theme } from '../theme'
-import { Tile } from './Tile'
+import { Tile, TileStateContext } from './Tile'
 import type { WidgetBox } from './tiles/helpers'
 
 // The tile-sizing renderer (Lazarus docs/design/TILE_SIZING.md §2 «Движок»): draws a core `frameTile` result — the
@@ -152,10 +152,22 @@ function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: 
   )
 }
 
-export function SizedTile({ t, box, frame, onTap, onHold, onFader, tint, labels }: SizedTileProps) {
+export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint, labels }: SizedTileProps) {
   const paint = usePaint(t)
-  const paths = frame.nodes.filter((n) => n.k === 'p')
-  const zones = frame.nodes.filter((n) => n.hit)
+  const { editing, onFix, onBlocked } = useContext(TileStateContext)
+  const isBlocked = frame.id === 'blocked'
+  useEffect(() => onBlocked?.(isBlocked), [isBlocked, onBlocked])
+  // A blocked tile in Edit Mode shows its fixes (TILE_SIZING §4) and answers them itself.
+  const fixing = frame.id === 'blocked' && editing && frame.editNodes
+  const nodes = fixing ? (frame.editNodes as TileNode[]) : frame.nodes
+  const onTap = fixing
+    ? (id: string) =>
+        id === 'bigger-tile'
+          ? frame.need && onFix?.({ tile: frame.need })
+          : id === 'bigger-cells' && frame.minCell && onFix?.({ cell: frame.minCell })
+    : tileTap
+  const paths = nodes.filter((n) => n.k === 'p')
+  const zones = nodes.filter((n) => n.hit)
   return (
     <Tile t={t} tint={tint} style={[box, { borderRadius: frame.radius }]}>
       <View
@@ -169,7 +181,7 @@ export function SizedTile({ t, box, frame, onTap, onHold, onFader, tint, labels 
           transform: [{ scale: frame.s }],
         }}
       >
-        {frame.nodes.map((n, i) => (
+        {nodes.map((n, i) => (
           <Node key={i} n={n} paint={paint} />
         ))}
         {paths.length ? (
