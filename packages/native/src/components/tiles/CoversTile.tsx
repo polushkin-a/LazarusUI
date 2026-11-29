@@ -2,6 +2,7 @@ import { type CoverMark, frameTile, KINDS, type Playlist } from '@lazarus-ui/cor
 import { useEffect, useState } from 'react'
 import type { Theme } from '../../theme'
 import { SizedTile } from '../SizedTile'
+import { useTileScale } from '../Tile'
 import type { PlaylistItem } from './PlaylistGrid'
 import type { WidgetBox } from './helpers'
 
@@ -43,6 +44,7 @@ function markOf(it: PlaylistItem): CoverMark | undefined {
  * and the Steam Library (portrait art). The paging and the "just started" badge are this device's own.
  */
 export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick, onHold }: CoversTileProps) {
+  const scale = useTileScale()
   const [page, setPage] = useState(0)
   const [starting, setStarting] = useState<string | null>(null)
   useEffect(() => {
@@ -54,6 +56,7 @@ export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick
   const now = starting ?? playingId
   const at = items.findIndex((it, i) => (it.id ?? String(i)) === now)
   const frame = frameTile(KINDS.playlists, box.width, box.height, {
+    scale,
     cell,
     d: {
       items: items.map((it): Playlist => [it.title, hueOf(it.title), it.cover, markOf(it)]),

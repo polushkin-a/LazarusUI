@@ -2,6 +2,7 @@ import { frameTile, KINDS } from '@lazarus-ui/core'
 import { useState } from 'react'
 import type { Theme } from '../../theme'
 import { SizedTile } from '../SizedTile'
+import { useTileScale } from '../Tile'
 import type { WidgetBox } from './helpers'
 
 export interface ScenesTileProps {
@@ -22,8 +23,10 @@ export interface ScenesTileProps {
  * the one in preview outlined; more scenes than fit page (tap the dots). The paging is this device's own.
  */
 export function ScenesTile({ t, box, cell = 74, scenes, live, preview, onPick }: ScenesTileProps) {
+  const scale = useTileScale()
   const [page, setPage] = useState(0)
   const frame = frameTile(KINDS.scenes, box.width, box.height, {
+    scale,
     cell,
     d: {
       scenes,

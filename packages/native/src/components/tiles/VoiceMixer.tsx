@@ -4,7 +4,7 @@ import { Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
 import { SizedTile } from '../SizedTile'
-import { useTileSurface } from '../Tile'
+import { useTileSurface, useTileScale } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { MAX_VOL, type VoiceUser } from './voiceGridParts'
 
@@ -48,6 +48,7 @@ export function VoiceMixer({
   step = 5,
   iconsOut,
 }: VoiceMixerProps) {
+  const scale = useTileScale()
   const surface = useTileSurface(t)
   const [page, setPage] = useState(0)
   const [drag, setDrag] = useState<Record<string, number>>({})
@@ -85,6 +86,7 @@ export function VoiceMixer({
 
   const level = (u: VoiceUser) => drag[u.id] ?? u.volume ?? 100
   const frame = frameTile(KINDS.mixer, box.width, box.height, {
+    scale,
     cell,
     iconsOut,
     d: {

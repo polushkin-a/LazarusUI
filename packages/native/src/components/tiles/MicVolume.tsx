@@ -2,6 +2,7 @@ import { KINDS, frameTile } from '@lazarus-ui/core'
 import { useEffect, useRef, useState } from 'react'
 import type { Theme } from '../../theme'
 import { SizedTile } from '../SizedTile'
+import { useTileScale } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { MAX_VOL } from './voiceGridParts'
 
@@ -59,6 +60,7 @@ export function MicVolume({
   onStep,
   iconsOut,
 }: MicVolumeProps) {
+  const scale = useTileScale()
   const isOutput = channel === 'output'
   const [drag, setDrag] = useState<number | null>(null)
   // A finger on the fader (until it rests HOLD_MS): the value gets the room before the icon.
@@ -78,6 +80,7 @@ export function MicVolume({
 
   const shown = drag ?? volume
   const frame = frameTile(KINDS.slider, box.width, box.height, {
+    scale,
     cell,
     iconsOut,
     d: {

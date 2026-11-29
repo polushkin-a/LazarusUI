@@ -28,7 +28,12 @@ export const TileStateContext = createContext<{
   onFix?: (fix: { tile?: [number, number]; cell?: number }) => void
   /** The tile reports whether it is blocked now — the grid keeps a blocked tile's content live in edit mode. */
   onBlocked?: (blocked: boolean) => void
+  /** The tile's own scale (TILE_SIZING §2, Adaptive size off): replaces the engine's s. */
+  scale?: number
 }>({})
+
+/** The tile's fixed scale (Adaptive size off), for `frameTile`; undefined = adaptive. */
+export const useTileScale = () => useContext(TileStateContext).scale
 
 /** The tile surface colour under the current interaction state — for tiles that paint their own shell. */
 export function useTileSurface(t: Theme): string {

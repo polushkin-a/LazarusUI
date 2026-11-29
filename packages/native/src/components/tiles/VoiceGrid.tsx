@@ -7,7 +7,7 @@ import { SizedTile } from '../SizedTile'
 import type { WidgetBox } from './helpers'
 import type { VoiceUser } from './voiceGridParts'
 import { VoiceGridPopup } from './VoiceGridPopup'
-import { useTileSurface } from '../Tile'
+import { useTileSurface, useTileScale } from '../Tile'
 
 // NB: these are MODULE-LEVEL components. Defining them inside VoiceGrid would make them new function types on
 // every render, so React would remount the subtree each telemetry tick — reloading the avatar <Image>s and
@@ -114,6 +114,7 @@ export function VoiceGrid({
   onUserVolume,
   step,
 }: VoiceGridProps) {
+  const scale = useTileScale()
   const [openId, setOpenId] = useState<string | null>(null)
   const inVoice = !!channel && users.length > 0
 
@@ -155,6 +156,7 @@ export function VoiceGrid({
   // 28 px, the rest a "+N" chip; the header says who's speaking (else the channel). A face opens its volume sheet.
   const speaking = users.filter((u) => u.speaking).map((u) => (u.self ? 'You' : u.name.split(' ')[0]))
   const frame = frameTile(KINDS.voice, box.width, box.height, {
+    scale,
     cell,
     d: {
       channel: speaking.length ? speakingTitle(speaking) : (channel ?? ''),
