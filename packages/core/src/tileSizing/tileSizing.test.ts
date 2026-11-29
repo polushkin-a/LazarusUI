@@ -9,6 +9,8 @@ import {
   frameTile,
   KINDS,
   type Kind,
+  kindSizes,
+  minCellFor,
   labelled,
   NAMED_COVER,
   shortName,
@@ -619,6 +621,28 @@ describe('now playing and lyrics', () => {
     expect(texts(real(KINDS.lyrics, 2, 2, 52, { d: wordy }).nodes)).toEqual(['Sung'])
     const huge = { lines: ['One two three four five six seven eight nine ten eleven twelve thirteen'], at: 0 }
     expect(real(KINDS.lyrics, 2, 2, 52, { d: huge }).nodes[0]).toMatchObject({ fs: expect.any(Number) })
+  })
+})
+
+describe('sizes from the cell', () => {
+  it('a size is offered when a layout fits its box at this cell; the least cell that opens it', () => {
+    const at52 = kindSizes(KINDS.graph, 52)
+    const at128 = kindSizes(KINDS.graph, 128)
+    expect(at52).toContainEqual([2, 2])
+    expect(at52).not.toContainEqual([1, 1])
+    expect(at128).toContainEqual([1, 1])
+    expect(kindSizes(KINDS.value, 52, 2)).toEqual([
+      [1, 1],
+      [1, 2],
+      [2, 1],
+      [2, 2],
+    ])
+    const c = minCellFor(KINDS.graph, 1, 1) as number
+    expect(c).toBeGreaterThan(52)
+    expect(kindSizes(KINDS.graph, c)).toContainEqual([1, 1])
+    expect(kindSizes(KINDS.graph, c - 1)).not.toContainEqual([1, 1])
+    expect(minCellFor(KINDS.value, 1, 1)).toBe(52)
+    expect(minCellFor({ name: 'x', d: null, layouts: [] }, 1, 1)).toBeNull()
   })
 })
 

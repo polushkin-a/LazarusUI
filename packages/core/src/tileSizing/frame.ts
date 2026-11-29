@@ -1,5 +1,5 @@
 // Render a kind in a real box: pick the layout, scale it, build it for the stretched design box — or the blocked tile.
-import { radiusFor } from '../grid'
+import { CELL_MAX, CELL_MIN, radiusFor, spanPx } from '../grid'
 import { MIN_SCALE, type Shape, shapeOf } from '../tileFit'
 import type { Kind, Layout } from './kind'
 import { atScale, fits, I, R, T, type TileNode } from './nodes'
@@ -23,6 +23,19 @@ export function pickFor<D>(kind: Kind<D>, W: number, H: number, scale?: number):
     for (const l of kind.layouts) if (l.shape === sh && Math.min(W / l.W0, H / l.H0) >= (scale ?? MIN_SCALE)) best = l
     if (best) return best
   }
+  return null
+}
+
+/** Footprints (up to `max`×`max` cells) a kind can draw at this cell: a layout fits their box at s ≥ 0.8. */
+export function kindSizes<D>(kind: Kind<D>, cell: number, max = 8): [number, number][] {
+  const out: [number, number][] = []
+  for (let w = 1; w <= max; w++)
+    for (let h = 1; h <= max; h++) if (pickFor(kind, spanPx(w, cell), spanPx(h, cell))) out.push([w, h])
+  return out
+}
+/** The smallest cell (whole px, `CELL_MIN`–`CELL_MAX`) at which `w×h` gets a layout; null if none does. */
+export function minCellFor<D>(kind: Kind<D>, w: number, h: number): number | null {
+  for (let c = CELL_MIN; c <= CELL_MAX; c++) if (pickFor(kind, spanPx(w, c), spanPx(h, c))) return c
   return null
 }
 
