@@ -18,7 +18,7 @@ export type { LyricsData, NowPlayingData } from './media'
 export type { MetricData } from './metrics'
 export type { MicData } from './mic'
 export type { IconNode, Paint, PathNode, RectNode, TextNode, TileNode } from './nodes'
-export { fitLab, fitName, labelled, shortName } from './nodes'
+export { fitLab, fitName, shortName } from './nodes'
 export type { Member } from './parts'
 export type { ActionData, FriendData, GameData } from './people'
 

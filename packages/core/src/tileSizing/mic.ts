@@ -53,7 +53,7 @@ function micHead(W: number, p: number, z: number, d: MicData, o: { name?: boolea
   const x1 = p + z + 8
   const w1 = W - p - z - 8 - x1
   if (w1 < 20) return { out, shown: false }
-  const nm = o.name ? fitName(d.name, w1, 1, 14, false) : ''
+  const nm = o.name ? fitName(d.name, w1) : ''
   const vfs = nm ? 16 : 20
   const vt = d.muted
     ? fits('Muted', w1, z, 14)

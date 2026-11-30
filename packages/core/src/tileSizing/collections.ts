@@ -25,21 +25,15 @@ export interface ScenesData {
   page?: number
 }
 
-/** A scene's name on its plate: 14 → the 11 floor in up to 3 lines; then, on a plate ≥ 72 real, one line with an
- * ellipsis; else its initials (two mono letters always fit a 40-real plate). */
-function sceneLabel(x: number, y: number, w: number, h: number, nm: string, c: string, noIni: boolean): TextNode {
-  for (let fs = 14; fs >= Math.min(11, Math.ceil(11 * kk())); fs--) {
-    const f = EF(fs)
-    if (f > fs + 0.01) break
-    const lc = Math.max(1, Math.min(3, Math.floor(h / (f * 1.15))))
-    if (fits(nm, w * 0.88, h, fs, lc))
-      return T(x, y, w, h, nm, { fs, fw: 800, lc: nLines(nm, w * 0.88, f), ta: 'center', c })
-  }
-  if (noIni) return T(x, y, w, h, nm, { fs: Math.min(11, Math.ceil(11 * kk())), fw: 800, ta: 'center', c })
-  const ws = nm.split(' ')
-  const ini = (ws.length > 1 ? ws.map((s) => s[0]).join('') : nm).slice(0, 2).toUpperCase()
-  return T(x, y, w, h, ini, { fs: 15, fw: 800, ta: 'center', mono: true, c })
-}
+/** A scene's name on its plate, whole: 14 → the 11 floor in up to 3 lines, then one scrolling line (`T`). Bold runs
+ * wide, so it sets in the middle 88 %. */
+const sceneLabel = (x: number, y: number, w: number, h: number, nm: string, c: string): TextNode =>
+  T(x + w * 0.06, y, w * 0.88, h, nm, {
+    fw: 800,
+    lc: Math.max(1, Math.min(3, Math.floor(h / (EF(0) * 1.15)))),
+    ta: 'center',
+    c,
+  })
 /** The plate width every name needs: each in ≤ 2 lines down to the 11 floor (bold runs wide → 88 %), + 10 inset. */
 function nameNeed(names: string[]) {
   for (let w = 40; w <= 400; w += 2)
@@ -55,7 +49,7 @@ export const SCENES: Kind<ScenesData> = {
     live: 1,
     preview: 3,
   },
-  // Columns as wide as the names need, extra height to rows, then pages; initials only below a 72-real single column.
+  // Columns as wide as the names need, extra height to rows, then pages; a name too long even then scrolls.
   layouts: each('grid', COLL, (W, H, d, c) => {
     const p = 6
     const need = Math.max(nameNeed(d.scenes), TZ())
@@ -84,7 +78,7 @@ export const SCENES: Kind<ScenesData> = {
             c: air ? 'var(--on-primary)' : 'var(--tertiary)',
           }),
         )
-      out.push(sceneLabel(x + 5, y + (tag ? 24 : 3), G.iw - 10, G.ih - (tag ? 28 : 6), nm, fg, G.iw >= 72 * kk()))
+      out.push(sceneLabel(x + 5, y + (tag ? 24 : 3), G.iw - 10, G.ih - (tag ? 28 : 6), nm, fg))
     })
     return [...out, ...pageMark(W, H, G, p, pg.cur)]
   }),

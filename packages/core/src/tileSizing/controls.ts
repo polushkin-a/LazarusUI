@@ -27,7 +27,7 @@ function lane(x: number, y: number, w: number, h: number, d: Channel, c: Ctx, o:
 /** The fader alone, flat, under a header that holds the mute button and the value. */
 const bare = (c: Ctx) => ({ dir: 'h', met: c.met, icon: false, val: false, hit: 'v' }) as const
 
-// Names never get initials; they drop to the short form or disappear.
+// Names are never shortened: whole, smaller, then scrolling (`T`); gone only from a box narrower than 24.
 export const SLIDER: Kind<SliderData> = {
   name: 'Slider',
   d: { name: 'Spotify', g: 'music_note', v: 0.64, val: '64' },
@@ -38,10 +38,10 @@ export const SLIDER: Kind<SliderData> = {
       const p = 8
       const minL = Math.max(120 * kk(), 0.8 * (H - 2 * p))
       const out: TileNode[] = []
-      const nm = fitName(nmOf(d), W - 2 * p, 1, 14, false)
+      const nm = nmOf(d)
       const nh = EF(14) * 1.2
       let y = p
-      if (nm && H - 2 * p - nh - 6 >= minL) {
+      if (H - 2 * p - nh - 6 >= minL) {
         out.push(T(p, y, W - 2 * p, nh, nm, { fw: 700, ta: 'center' }))
         y += nh + 6
       }
@@ -54,15 +54,14 @@ export const SLIDER: Kind<SliderData> = {
       const z = TZ()
       const x1 = p + z + 8
       const w1 = W - p - x1
-      const nm = fitName(nmOf(d), w1, 1, 14, false)
-      const vh = nm ? z - 18 : z
-      const out = [
-        ...btn(p, p, z, glyph(d), { hit: 'mute' }),
-        T(x1, p, w1, vh, d.val, { mono: true, fs: nm ? 18 : 22, fw: 700, ta: 'right', c: valC(d) }),
-      ]
-      if (nm) out.push(T(x1, p + vh, w1, 18, nm, { fw: 700, c: 'var(--on-var)', ta: 'right' }))
+      const vh = z - 18
       const y0 = p + z + 8
-      return [...out, ...fm(p, y0, W - 2 * p, H - p - y0, d.v, d, bare(c)).nodes]
+      return [
+        ...btn(p, p, z, glyph(d), { hit: 'mute' }),
+        T(x1, p, w1, vh, d.val, { mono: true, fs: 18, fw: 700, ta: 'right', c: valC(d) }),
+        T(x1, p + vh, w1, 18, nmOf(d), { fw: 700, c: 'var(--on-var)', ta: 'right' }),
+        ...fm(p, y0, W - 2 * p, H - p - y0, d.v, d, bare(c)).nodes,
+      ]
     }),
     L('square-l', 'square', 176, 176, (W, H, d, c) => {
       const p = 10
@@ -74,11 +73,9 @@ export const SLIDER: Kind<SliderData> = {
       const y1 = p + z + 8
       const th = Math.min(64, Math.max(minT(), H - p - y1 - 44))
       const fy = H - p - th
-      const nm = fitName(nmOf(d), W - 2 * p, 2, 16, false, fy - 8 - y1)
-      if (nm) {
-        const nl = nLines(nm, W - 2 * p, EF(16))
-        out.push(T(p, y1, W - 2 * p, nl * EF(16) * 1.15, nm, { fs: 16, fw: 700, lc: nl }))
-      }
+      const nm = nmOf(d)
+      const nl = Math.min(2, nLines(nm, W - 2 * p, EF(16)))
+      out.push(T(p, y1, W - 2 * p, nl * EF(16) * 1.15, nm, { fs: 16, fw: 700, lc: nl }))
       return [...out, ...fm(p, fy, W - 2 * p, th, d.v, d, bare(c)).nodes]
     }),
     L('wide', 'wide', 114, 52, (W, H, d, c) => lane(5, 6, W - 10, H - 12, d, c, { dir: 'h', met: c.met, ...zones })),
@@ -86,11 +83,11 @@ export const SLIDER: Kind<SliderData> = {
       const p = 6
       const vw = tw(d.val, 16, true) + 6
       const nw = W - 2 * p - 8 - vw - 6
-      const nm = fitName(nmOf(d), nw, 1, 14, false)
-      const out: TileNode[] = []
-      if (nm) out.push(T(p + 4, 2, nw, 26, nm, { fw: 700 }))
-      out.push(T(W - p - 4 - vw, 2, vw, 26, d.val, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d) }))
-      return [...out, ...fm(p, 32, W - 2 * p, H - 38, d.v, d, { dir: 'h', met: c.met, val: false, ...zones }).nodes]
+      return [
+        T(p + 4, 2, nw, 26, nmOf(d), { fw: 700 }),
+        T(W - p - 4 - vw, 2, vw, 26, d.val, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d) }),
+        ...fm(p, 32, W - 2 * p, H - 38, d.v, d, { dir: 'h', met: c.met, val: false, ...zones }).nodes,
+      ]
     }),
     L('wide-rich', 'wide', 176, 114, (W, H, d, c) => {
       const p = 8
@@ -102,8 +99,7 @@ export const SLIDER: Kind<SliderData> = {
       ]
       const x1 = p + z + 8
       const w1 = W - p - vw - 8 - x1
-      const nm = fitName(nmOf(d), w1, 2, 14, false, z)
-      if (nm) out.push(T(x1, p, w1, z, nm, { fw: 700, lc: nLines(nm, w1, EF(14)) }))
+      out.push(T(x1, p, w1, z, nmOf(d), { fw: 700, lc: 2 }))
       const y0 = p + z + 8
       return [...out, ...fm(p, y0, W - 2 * p, H - p - y0, d.v, d, bare(c)).nodes]
     }),
@@ -120,14 +116,11 @@ export const SLIDER: Kind<SliderData> = {
         const p = 5
         const fl = Math.max(140 * kk(), 0.6 * (W - 2 * p))
         const nw = Math.min(110, W - 2 * p - 6 - fl)
-        const nm = fitName(nmOf(d), nw - 4, 2, 14, false, H - 8)
-        const out: TileNode[] = []
-        let fx = p
-        if (nm) {
-          out.push(T(p + 4, 4, nw - 4, H - 8, nm, { fw: 700, lc: nLines(nm, nw - 4, EF(14)) }))
-          fx = p + nw + 6
-        }
-        return [...out, ...lane(fx, 6, W - p - fx, H - 12, d, c, { dir: 'h', met: c.met, ...zones })]
+        const fx = p + nw + 6
+        return [
+          T(p + 4, 4, nw - 4, H - 8, nmOf(d), { fw: 700, lc: 2 }),
+          ...lane(fx, 6, W - p - fx, H - 12, d, c, { dir: 'h', met: c.met, ...zones }),
+        ]
       },
       { cap: 1 },
     ),
@@ -154,7 +147,7 @@ export interface MixerData {
 
 /** The header chip: glyph + name on a pill as wide as the name needs. */
 function mixHead(x: number, y: number, w: number, z: number, h: NonNullable<MixerData['head']>): TileNode[] {
-  const nm = fitName(h.txt, w - z - 12, 1, 13, false)
+  const nm = fitName(h.txt, w - z - 12)
   const cw = nm ? Math.min(w, tw(nm, 13) + z + 12) : z
   const fg = h.alert ? 'var(--on-status)' : 'var(--on)'
   return [

@@ -96,8 +96,6 @@ const OFFERED: Record<string, string> = {
   nowPlaying: '1x1 4x1 4x2 4x3 2x4 3x4',
   lyrics: '2x2 4x2 4x3 4x4',
 }
-/** Accepted by design (review round 11): a scene name that ends in an ellipsis in a one-column 80-px plate. */
-const ACCEPTED = [/^scenes\/grid \| text clipped :: default 1x[56]@96 "Intermission"/]
 
 function sweep() {
   const issues: string[] = []
@@ -123,7 +121,8 @@ function sweep() {
             const rs = f.nodes.filter((n) => n.k === 'r' && n.bg !== 'transparent' && n.op > 0.2)
             const is = f.nodes.filter((n) => n.k === 'i')
             for (const { n, b } of ts) {
-              if (b.clip) at('text clipped', `"${n.txt}"`)
+              // Too long at 11 px scrolls whole (`mq`, user 2026-11-30): only one line is allowed then.
+              if (b.clip && !(n.mq && n.lc === 1)) at('text clipped', `"${n.txt}"`)
               if (b.vclip) at('text taller than its box', `"${n.txt}"`)
               if (n.fs * f.s < 10.5) at('text under 11px', `"${n.txt}" ${(n.fs * f.s).toFixed(1)}px`)
               if (b.x < -1 || b.y < -1 || b.x + b.w > f.dw + 1 || b.y + b.h > f.dh + 1)
@@ -146,15 +145,13 @@ function sweep() {
                 if (thick < 27.5) at('fader thinner than 28px', `${thick.toFixed(0)}px`)
               }
           }
-  const accepted = issues.filter((s) => ACCEPTED.some((re) => re.test(s)))
-  return { frames, accepted, issues: issues.filter((s) => !accepted.includes(s)) }
+  return { frames, issues }
 }
 
 describe('the design sweep (tile-sizing-lint.js)', () => {
   it('finds nothing in any kind, size, cell or data variant', () => {
-    const { frames, accepted, issues } = sweep()
+    const { frames, issues } = sweep()
     expect(frames).toBeGreaterThan(2700)
-    expect(accepted.length).toBeGreaterThan(0)
     // Grouped, a few examples each, so a failure reads like the lint's report.
     const groups = new Map<string, string[]>()
     for (const s of issues) {

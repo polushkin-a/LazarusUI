@@ -32,7 +32,7 @@ export const FRIEND: Kind<FriendData> = {
       const g2 = fits(d.game, w1, 18, 14) ? d.game : fits(d.st, w1, 18, 14) ? d.st : ''
       return [
         ...face(6, (H - a) / 2, a, d),
-        T(x1, 6, w1, 20, fitName(d.name, w1, 1, 14, false), { fw: 800 }),
+        T(x1, 6, w1, 20, fitName(d.name, w1), { fw: 800 }),
         T(x1, 26, w1, 20, g2, ok),
       ]
     }),

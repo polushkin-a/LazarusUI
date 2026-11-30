@@ -37,11 +37,13 @@ export interface TextNode extends Base {
   /** Vertical placement in the box. */
   ai: 'flex-start' | 'center' | 'flex-end'
   ta: 'left' | 'center' | 'right'
-  /** Lines before the ellipsis. */
+  /** Lines it wraps to. */
   lc: number
   /** Letter spacing, em. */
   ls: number
   lh: number
+  /** Too long even at 11 px: one line, whole, scrolling (or cut with an ellipsis when the app's Scrolling text is off). */
+  mq?: boolean
 }
 export interface IconNode extends Base {
   k: 'i'
@@ -113,11 +115,30 @@ export interface TextOpts {
   ls?: number
   lh?: number
   op?: number
+  /** The tile's reading (a metric's number): it grows with the tile; all other text keeps its layout size. */
+  big?: boolean
 }
-/** A text box. Its size is floored at 11 real; a one-line box grows to 1.2 × the size, about its centre. */
+/** The size text draws at, design units: never above its layout size in real px (`big` excepted), never below 11. */
+const tfs = (fs: number, big?: boolean) => EF(big ? fs : Math.min(fs, fs * KK))
+
+/**
+ * A text box, whole: too long for it, the text steps down to 11 real; still too long, it stays whole on one line and
+ * scrolls (`mq`). A one-line box grows to 1.2 × the size, about its centre.
+ */
 export function T(x: number, y: number, w: number, h0: number, txt: string | number, o: TextOpts = {}): TextNode {
-  const fs = EF(o.fs ?? 14)
-  const lc = o.lc ?? 1
+  const s = String(txt)
+  const lc0 = o.lc ?? 1
+  const lh = o.lh ?? 1.15
+  // 4 % spare for proportional type: its width is an estimate (mono's 0.6 em is exact), and a text that only just fits
+  // is the one that clips on the real font.
+  const ok = (f: number) => {
+    const n = nLines(s, o.mono ? w : w * 0.96, f, o.mono)
+    return n <= lc0 && (lc0 === 1 || n * f * lh <= h0 + 0.5)
+  }
+  let fs = tfs(o.fs ?? 14, o.big)
+  while (fs > EF(0) && !ok(fs)) fs = Math.max(EF(0), fs - KK)
+  const mq = !ok(fs)
+  const lc = mq ? 1 : lc0
   const h = Math.max(h0, lc === 1 ? fs * 1.2 : 0)
   return {
     k: 't',
@@ -125,7 +146,7 @@ export function T(x: number, y: number, w: number, h0: number, txt: string | num
     y: y - (h - h0) / 2,
     w,
     h,
-    txt: String(txt),
+    txt: s,
     fs,
     fw: o.fw ?? 600,
     c: o.c ?? 'var(--on)',
@@ -134,8 +155,9 @@ export function T(x: number, y: number, w: number, h0: number, txt: string | num
     ta: o.ta ?? 'left',
     lc,
     ls: o.ls ?? (o.mono ? -0.04 : -0.01),
-    lh: o.lh ?? 1.15,
+    lh,
     op: o.op ?? 1,
+    ...(mq ? { mq } : {}),
   }
 }
 
@@ -197,9 +219,9 @@ export function nLines(s: string, w: number, fs: number, mono?: boolean): number
   return n
 }
 
-/** `s` fits w×h in ≤ `lc` lines at `fs` (floored). */
+/** `s` fits w×h in ≤ `lc` lines at `fs` (as `T` draws it). */
 export function fits(s: string, w: number, h: number, fs: number, lc = 1, mono?: boolean, lh = 1.15): boolean {
-  const f = EF(fs)
+  const f = tfs(fs)
   const n = nLines(s, w, f, mono)
   return n <= lc && n * f * lh <= h + 0.5
 }
@@ -211,55 +233,17 @@ export function fitT(s: string, w: number, h: number, fsMax = 14, lcMax = 1, mon
   return null
 }
 
-/**
- * A name that fits, whole words only: the full name → without its first word (the brand) → the model token (a word
- * with a digit) → the last two words → the first word (two-word names only) → the last word → its initials, or ''
- * when `abbr` is false.
- */
-export function fitName(s: string, w: number, lc = 1, fs = 14, abbr = true, h?: number): string {
-  const H = h ?? lc * EF(fs) * 1.15
-  const ws = s.split(' ')
-  const tries = [
-    s,
-    ws.slice(1).join(' '),
-    ws.find((y) => /\d/.test(y)),
-    ws.slice(-2).join(' '),
-    ws.length <= 2 ? ws[0] : '',
-    ws[ws.length - 1],
-  ]
-  for (const c of tries) if (c && fits(c, w, H, fs, lc)) return c
-  if (!abbr) return ''
-  const ini = ws
-    .map((y) => y.charAt(0))
-    .join('')
-    .toUpperCase()
-    .slice(0, 3)
-  return fits(ini, w, H, fs, 1, true) ? ini : ''
-}
+/** A box narrower than this (design units) gets no name: too little for even a scrolling one. */
+const NAME_MIN = 24
+/** A name is never shortened (user 2026-11-30): whole — `T` shrinks or scrolls it — or '' in a box too narrow. */
+export const fitName = (s: string, w: number) => (w >= NAME_MIN ? s : '')
 
-/** A label with its fallbacks for tight boxes. */
+/** A tile's label. */
 export interface Labelled {
   label: string
-  short: string
-  tiny?: string
 }
-/** The label, its short form, its first word or the tiny form — whichever fits first; '' if none. */
-export function fitLab(d: Labelled, w: number, fs = 14, lines = 1, h?: number): string {
-  const H = h ?? lines * EF(fs) * 1.15
-  for (const s of [d.label, d.short, d.label.split(' ')[0], d.tiny]) if (s && fits(s, w, H, fs, lines)) return s
-  return ''
-}
-
-/**
- * A metric label with its fallbacks: "GPU temp" → short "Temp"; one long word → its first five letters ("Frametime" →
- * "Frame"); `tiny` the first word when it's an abbreviation ("CPU"), else three letters.
- */
-export function labelled(label: string): Labelled {
-  const words = label.split(' ').filter(Boolean)
-  const second = words[1] && /^[\p{L}]/u.test(words[1]) ? words[1] : ''
-  const short = second ? second[0].toUpperCase() + second.slice(1) : label.length > 6 ? label.slice(0, 5) : label
-  return { label, short, tiny: words[0] && words[0].length <= 3 ? words[0] : label.slice(0, 3) }
-}
+/** The label, whole, or '' in a box too narrow (see `fitName`). */
+export const fitLab = (d: Labelled, w: number) => fitName(d.label, w)
 
 /** Windows "Role (Device)" names: the device in brackets is the title (numeric prefix dropped), the role the subtitle. */
 export function shortName(n: string): { title: string; sub: string } {

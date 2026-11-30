@@ -11,7 +11,6 @@ import {
   type Kind,
   kindSizes,
   minCellFor,
-  labelled,
   NAMED_COVER,
   shortName,
   type TileNode,
@@ -242,32 +241,24 @@ describe('the canon fader', () => {
 
 describe('sliders', () => {
   const dev = deviceSlider('Speakers (2- Logitech G733 Gaming Headset)', 'headphones', 0.8)
-  it('a Windows device: the device is the title, its model when the box is tight; names never become initials', () => {
+  it('a Windows device: the device is the title, always whole — scrolling when it is too long', () => {
     expect(dev).toMatchObject({ title: 'Logitech G733 Gaming Headset', sub: 'Speakers', val: '80' })
-    const forms = ['Logitech G733 Gaming Headset', 'G733 Gaming Headset', 'G733', 'Gaming Headset', 'Headset']
-    const seen = new Set<string>()
+    let scrolls = 0
     for (const cell of [52, 74, 96])
       for (let w = 1; w <= 4; w++)
         for (let h = 1; h <= 4; h++)
-          for (const t of texts(real(KINDS.slider, w, h, cell, { d: dev }).nodes).filter((x) => !/^\d+$/.test(x))) {
-            expect(forms).toContain(t)
-            seen.add(t)
-          }
-    expect(seen).toContain('Logitech G733 Gaming Headset')
-    expect(seen).toContain('G733')
+          for (const n of real(KINDS.slider, w, h, cell, { d: dev }).nodes)
+            if (n.k === 't' && !/^\d+$/.test(n.txt)) {
+              expect(n.txt).toBe(dev.title)
+              if (n.mq) scrolls++
+            }
+    expect(scrolls).toBeGreaterThan(0)
   })
-  it('no room for the name: it goes, the fader keeps its length', () => {
-    const long = { ...dev, title: 'Extraordinarily-Longwinded-Device-Name' }
-    for (const [w, h, cell] of [
-      [2, 1, 74],
-      [2, 2, 52],
-      [3, 3, 52],
-      [3, 2, 52],
-      [2, 3, 52],
-      [4, 1, 52],
-    ])
-      expect(texts(real(KINDS.slider, w, h, cell, { d: long }).nodes)).not.toContain(long.title)
-    expect(texts(real(KINDS.slider, 3, 1, 128, { d: long }).nodes)).toEqual(['80'])
+  it('tall: the name leaves before the fader drops under 120 real', () => {
+    const f = frameTile(KINDS.slider, 97, 150, { cell: 52 })
+    expect(f.id).toBe('tall')
+    expect(texts(f.nodes)).not.toContain('Spotify')
+    expect(texts(real(KINDS.slider, 2, 3, 52).nodes)).toContain('Spotify')
   })
   it('muted: the value greys', () => {
     const m = real(KINDS.slider, 2, 2, 52, { d: { ...KINDS.slider.d, muted: true } }).nodes
@@ -429,19 +420,42 @@ describe('Wave Link mic', () => {
 })
 
 describe('metrics', () => {
-  const pw = { label: 'CPU power / voltage', short: 'CPU W', tiny: 'W', val: '87', u: 'W' }
-  it('labels drop to their short forms, never break', () => {
-    expect(fitLab(pw, 200)).toBe(pw.label)
-    expect(fitLab(pw, 60)).toBe('CPU W')
-    expect(fitLab(pw, 20)).toBe('W')
-    expect(fitLab({ label: 'Frametime', short: 'Frametime' }, 10)).toBe('')
-    expect(texts(real(KINDS.value, 1, 1, 52, { d: pw }).nodes)[0]).toBe('CPU')
+  const pw = { label: 'CPU power / voltage', val: '87', u: 'W' }
+  it('labels are never shortened: whole, smaller, then scrolling; none only in a box narrower than 24', () => {
+    expect(fitLab(pw, 60)).toBe(pw.label)
+    expect(fitLab(pw, 20)).toBe('')
+    const lab = real(KINDS.value, 1, 1, 52, { d: pw }).nodes[0]
+    expect(lab).toMatchObject({ txt: pw.label, mq: true, lc: 1, fs: 11 })
+    const fits = real(KINDS.value, 2, 2, 74).nodes[0]
+    expect(fits).toMatchObject({ txt: 'Frametime' })
+    expect(fits).not.toHaveProperty('mq')
   })
-  it('labelled: the second word, a long word cut to five letters, an abbreviation as the tiny form', () => {
-    expect(labelled('GPU temp')).toEqual({ label: 'GPU temp', short: 'Temp', tiny: 'GPU' })
-    expect(labelled('Frametime')).toEqual({ label: 'Frametime', short: 'Frame', tiny: 'Fra' })
-    expect(labelled('CPU 2')).toMatchObject({ short: 'CPU 2' })
-    expect(labelled('')).toEqual({ label: '', short: '', tiny: '' })
+  it('text keeps its layout size as the tile grows; only the reading (big) grows', () => {
+    const f = real(KINDS.value, 2, 2, 74)
+    expect(f.s).toBeGreaterThan(1.3)
+    const [lab, val] = f.nodes
+    expect(lab.k === 't' && lab.fs * f.s).toBeCloseTo(14)
+    expect(val.k === 't' && val.fs * f.s).toBeGreaterThan(40)
+  })
+  it('Value 2×1: label 13, the number ≤ 36 on the right with its unit, the line on its left', () => {
+    const f = real(KINDS.value, 2, 1, 74)
+    expect(f.id).toBe('wide-full')
+    const t = f.nodes.filter((n) => n.k === 't')
+    expect(t.map((n) => [n.txt, n.fs])).toEqual([
+      ['Frametime', 13],
+      ['6.9', 36],
+      ['ms', 19.8],
+    ])
+    // The number keeps its size; the line takes what's left on its left.
+    const fps = real(KINDS.value, 2, 1, 74, { d: { ...KINDS.value.d, label: 'FPS', val: '141', u: '' } }).nodes
+    expect(fps.some((n) => n.k === 'p')).toBe(true)
+    // A long reading steps down (not below 14) rather than run into the label.
+    const long = real(KINDS.value, 2, 1, 74, { d: { ...KINDS.value.d, val: '12345.6' } }).nodes
+    expect(long.find((n) => n.k === 't' && n.txt === '12345.6')).toMatchObject({ fs: expect.any(Number) })
+    expect((long[1] as { fs: number }).fs).toBeLessThan(36)
+    // No unit, no history: just the number, right-aligned.
+    const bare = real(KINDS.value, 2, 1, 74, { d: { label: 'FPS', val: '141', u: '' } }).nodes
+    expect(bare.map((n) => n.k)).toEqual(['t', 't'])
   })
   it('a long reading shrinks to fit instead of clipping', () => {
     const v = (val: string, w = 1, h = 1) =>
@@ -465,25 +479,27 @@ describe('metrics', () => {
     expect(low.map((n) => (n.k === 'p' ? n.d.includes(' 0 0 1 ') : null))).toEqual([false, true])
     const noSub = real(KINDS.speedo, 3, 2, 52, { d: { ...KINDS.speedo.d, sub: 'a very long secondary reading' } })
     expect(texts(noSub.nodes)).not.toContain('a very long secondary reading')
-    expect(texts(real(KINDS.value, 2, 2, 52, { d: { label: 'Ping', short: 'Ping', val: '12', u: '' } }).nodes)).toEqual(
-      ['Ping', '12', ''],
-    )
+    expect(texts(real(KINDS.value, 2, 2, 52, { d: { label: 'Ping', val: '12', u: '' } }).nodes)).toEqual([
+      'Ping',
+      '12',
+      '',
+    ])
   })
 })
 
 describe('collections', () => {
-  it('scenes: on air and preview tags on roomy plates; initials only in a narrow column; pages', () => {
+  it('scenes: on air and preview tags on roomy plates; names whole, scrolling in a narrow column; pages', () => {
     const big = real(KINDS.scenes, 4, 8, 74).nodes
     expect(texts(big)).toEqual(expect.arrayContaining(['● On air', 'Preview', 'Starting soon']))
-    expect(texts(real(KINDS.scenes, 1, 4, 52).nodes)).toContain('SS')
+    expect(real(KINDS.scenes, 1, 4, 52).nodes.find((n) => n.k === 't' && n.txt === 'Starting soon')).toMatchObject({
+      mq: true,
+    })
     expect(texts(real(KINDS.scenes, 1, 2, 52).nodes)).toContain('1/4')
-    const one = { scenes: ['Webcam'], live: 3 }
-    expect(texts(real(KINDS.scenes, 1, 1, 52, { d: one }).nodes)).toEqual(['WE'])
     expect(hits(real(KINDS.scenes, 2, 2, 52, { d: { ...KINDS.scenes.d, page: 1 } }).nodes)).toContain('tap:page')
-    // Built below 1 (a box under the design size): type stops at the 11-real floor, then the initials.
+    // Built below 1 (a box under the design size): type stops at the 11-real floor, then scrolls.
     const small = frameTile(KINDS.scenes, 45, 45, { cell: 52, d: { scenes: ['Starting soon'], live: 0 } })
     expect(small.s).toBeLessThan(1)
-    expect(texts(small.nodes)).toEqual(['SS'])
+    expect(small.nodes.find((n) => n.k === 't')).toMatchObject({ txt: 'Starting soon', mq: true })
     const wide = { scenes: ['Extraordinarily-Longwinded-Scene'], live: 0 }
     expect(texts(real(KINDS.scenes, 2, 1, 52, { d: wide }).nodes)).toEqual([wide.scenes[0]])
   })
@@ -677,14 +693,8 @@ describe('faderAt', () => {
 })
 
 describe('names', () => {
-  it('fitName: whole → no brand → model token → last two → first (two words) → last → initials / nothing', () => {
-    expect(fitName('Spotify', 100)).toBe('Spotify')
-    expect(fitName('Logitech G733 Gaming Headset', 170)).toBe('G733 Gaming Headset')
-    expect(fitName('Logitech G733 Gaming Headset', 40)).toBe('G733')
-    expect(fitName('Voice chat', 40)).toBe('chat')
-    expect(fitName('Studio Monitor Pair Left', 60)).toBe('Left')
-    expect(fitName('Extraordinarily Longwinded', 30)).toBe('EL')
-    expect(fitName('Extraordinarily Longwinded', 30, 1, 14, false)).toBe('')
+  it('fitName: whole, never cut to a word or initials; nothing in a box narrower than 24', () => {
+    expect(fitName('Logitech G733 Gaming Headset', 40)).toBe('Logitech G733 Gaming Headset')
     expect(fitName('Extraordinarily Longwinded', 10)).toBe('')
   })
   it('shortName: the device in brackets, the role under it, numeric prefix dropped', () => {

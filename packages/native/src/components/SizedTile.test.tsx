@@ -21,6 +21,25 @@ describe('SizedTile', () => {
     expect(container.innerHTML).toMatch(/scale\(0\.9\d+\)/)
     expect(container.innerHTML).toContain('border-radius: 22px')
   })
+  it('a too-long text scrolls on one line; Scrolling text off ends it in an ellipsis instead', () => {
+    const box = at(1, 1)
+    const f = frameTile(KINDS.value, box.width, box.height, {
+      cell: 52,
+      d: { label: 'CPU power / voltage', val: '87', u: 'W' },
+    })
+    expect(f.nodes[0]).toMatchObject({ mq: true })
+    const strip = (c: HTMLElement) => c.querySelector('[style*="width: 10000px"]')
+    const on = render(<SizedTile t={t} box={box} frame={f} />)
+    expect(strip(on.container)).toBeTruthy()
+    on.unmount()
+    const off = render(
+      <TileStateContext.Provider value={{ marquee: false }}>
+        <SizedTile t={t} box={box} frame={f} />
+      </TileStateContext.Provider>,
+    )
+    expect(strip(off.container)).toBeNull()
+    expect(screen.getByText('CPU power / voltage')).toBeTruthy()
+  })
   it("an item's own hue paints in this theme's tone; a picture icon draws as an image", () => {
     const box = at(1, 3)
     const d = { ...KINDS.slider.d, v: 0.9, hue: 30, src: 'data:image/png;base64,AA' }

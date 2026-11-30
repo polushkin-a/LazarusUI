@@ -30,6 +30,8 @@ export const TileStateContext = createContext<{
   onBlocked?: (blocked: boolean) => void
   /** The tile's own scale (TILE_SIZING §2, Adaptive size off): replaces the engine's s. */
   scale?: number
+  /** The app's Scrolling text (default on): a text too long for its box scrolls; off — it ends in an ellipsis. */
+  marquee?: boolean
 }>({})
 
 /** The tile's fixed scale (Adaptive size off), for `frameTile`; undefined = adaptive. */

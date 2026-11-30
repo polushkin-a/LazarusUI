@@ -1,6 +1,18 @@
 import { type Frame, faderAt, huePaint, type TileNode, themeCssVars } from '@lazarus-ui/core'
-import { useContext, useEffect, useMemo, useRef } from 'react'
-import { Image, Platform, Pressable, Text, View, type ViewInstance, type ViewStyle } from 'react-native'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Image,
+  Platform,
+  Pressable,
+  Text,
+  type TextStyle,
+  View,
+  type ViewInstance,
+  type ViewStyle,
+} from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '../icons/Icon'
@@ -49,7 +61,7 @@ function fillStyle(p: string): ViewStyle {
 const font = (mono: boolean, fw: number) =>
   mono ? (fw >= 700 ? FONT.monoBold : FONT.monoReg) : fw >= 700 ? FONT.uiBold : fw >= 600 ? FONT.uiMed : FONT.ui
 
-function Node({ n, paint }: { n: TileNode; paint: (p: string) => string }) {
+function Node({ n, paint, marquee }: { n: TileNode; paint: (p: string) => string; marquee: boolean }) {
   const at = { position: 'absolute' as const, left: n.x, top: n.y, width: n.w, height: n.h, opacity: n.op }
   if (n.k === 'r') {
     const r = n.rad
@@ -87,7 +99,17 @@ function Node({ n, paint }: { n: TileNode; paint: (p: string) => string }) {
         )}
       </View>
     )
-  if (n.k === 't')
+  if (n.k === 't') {
+    const style: TextStyle = {
+      fontFamily: font(n.mono, n.fw),
+      fontWeight: String(n.fw) as '400',
+      fontSize: n.fs,
+      letterSpacing: n.ls * n.fs,
+      lineHeight: n.lh * n.fs,
+      color: paint(n.c),
+      textAlign: n.ta,
+    }
+    if (n.mq && marquee) return <Marquee n={n} at={at} style={style} />
     return (
       <View
         pointerEvents="none"
@@ -100,25 +122,75 @@ function Node({ n, paint }: { n: TileNode; paint: (p: string) => string }) {
           },
         ]}
       >
-        <Text
-          numberOfLines={n.lc}
-          ellipsizeMode="tail"
-          style={{
-            maxWidth: '100%',
-            fontFamily: font(n.mono, n.fw),
-            fontWeight: String(n.fw) as '400',
-            fontSize: n.fs,
-            letterSpacing: n.ls * n.fs,
-            lineHeight: n.lh * n.fs,
-            color: paint(n.c),
-            textAlign: n.ta,
-          }}
-        >
+        <Text numberOfLines={n.lc} ellipsizeMode="tail" style={[{ maxWidth: '100%' }, style]}>
           {n.txt}
         </Text>
       </View>
     )
+  }
   return null // paths are drawn together in one Svg
+}
+
+/** Scroll speed, px/s, and the rest at each end, ms. */
+const MQ_SPEED = 30
+const MQ_REST = 1500
+
+/**
+ * A text too long for its box (`mq`), whole on one line: it rests at the start, slides to its end, rests, jumps back.
+ * Measured on the real font, so a text that does fit after all just sits in place (as `ta` puts it). Reduce Motion: it
+ * ends in an ellipsis instead.
+ */
+function Marquee({ n, at, style }: { n: Extract<TileNode, { k: 't' }>; at: ViewStyle; style: TextStyle }) {
+  const [tw, setTw] = useState(0)
+  const [still, setStill] = useState(false)
+  const x = useRef(new Animated.Value(0)).current
+  const over = tw - n.w
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setStill, () => {})
+  }, [])
+  useEffect(() => {
+    if (over <= 0 || still) return
+    const native = Platform.OS !== 'web'
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(MQ_REST),
+        Animated.timing(x, {
+          toValue: -over,
+          duration: (over / MQ_SPEED) * 1000,
+          easing: Easing.linear,
+          useNativeDriver: native,
+        }),
+        Animated.delay(MQ_REST),
+        Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: native }),
+      ]),
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [over, still, x])
+  if (still)
+    return (
+      <View pointerEvents="none" style={[at, { justifyContent: 'center' }]}>
+        <Text numberOfLines={1} ellipsizeMode="tail" style={style}>
+          {n.txt}
+        </Text>
+      </View>
+    )
+  // Fits after all: placed as `ta` says; else from the start, scrolling.
+  const x0 = over >= 0 ? 0 : n.ta === 'right' ? -over : n.ta === 'center' ? -over / 2 : 0
+  return (
+    <View pointerEvents="none" style={[at, { overflow: 'hidden', flexDirection: 'row', alignItems: n.ai }]}>
+      {/* A wide strip so the text lays out at its own width, measured once. */}
+      <View style={{ width: 10000, flexDirection: 'row', alignItems: n.ai }}>
+        <Animated.Text
+          numberOfLines={1}
+          onLayout={(e) => setTw(e.nativeEvent.layout.width)}
+          style={[style, { textAlign: 'left', transform: [{ translateX: over > 0 ? x : x0 }] }]}
+        >
+          {n.txt}
+        </Animated.Text>
+      </View>
+    </View>
+  )
 }
 
 /** A fader zone: press and drag anywhere on it; the value follows the finger (start = 0, end = 1). */
@@ -154,7 +226,7 @@ function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: 
 
 export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint, labels }: SizedTileProps) {
   const paint = usePaint(t)
-  const { editing, onFix, onBlocked } = useContext(TileStateContext)
+  const { editing, onFix, onBlocked, marquee = true } = useContext(TileStateContext)
   const isBlocked = frame.id === 'blocked'
   useEffect(() => onBlocked?.(isBlocked), [isBlocked, onBlocked])
   // A blocked tile in Edit Mode shows its fixes (TILE_SIZING §4) and answers them itself.
@@ -182,7 +254,7 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint
         }}
       >
         {nodes.map((n, i) => (
-          <Node key={i} n={n} paint={paint} />
+          <Node key={i} n={n} paint={paint} marquee={marquee} />
         ))}
         {paths.length ? (
           <Svg

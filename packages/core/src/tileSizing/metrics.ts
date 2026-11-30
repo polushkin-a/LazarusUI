@@ -1,7 +1,7 @@
 // Metric kinds (canon «Tile sizing» §02, `tile-sizing.js` round 11): labels drop to their short forms, never break
 // inside a word; the number keeps its unit right after it and shrinks before it clips; lines are the real history.
 import { type Kind, L } from './kind'
-import { EF, fitLab, fits, type Labelled, nLines, P, type Paint, R, T, type TextOpts, type TileNode, tw } from './nodes'
+import { EF, fitLab, fits, type Labelled, P, type Paint, R, T, type TextOpts, type TileNode, tw } from './nodes'
 import { arc, pbar, spark } from './parts'
 
 export interface MetricData extends Labelled {
@@ -44,14 +44,13 @@ function unitAfter(x: number, y: number, w: number, h: number, d: MetricData, fs
   let fs = fs0
   while (fs > 11 && (wide(fs) || (fs > 14 && EF(fs) * 1.05 > h))) fs--
   const vw = tw(d.val, EF(fs), true) + 2
-  const out: TileNode[] = [T(x, y, vw, h, d.val, { mono: true, fs, fw: 700, c: valC(d), ...o })]
+  const out: TileNode[] = [T(x, y, vw, h, d.val, { mono: true, fs, fw: 700, c: valC(d), big: true, ...o })]
   if (uw) out.push(T(x + vw + 4, y, uw, h, d.u, { fs: 14, c: 'var(--on-var)', ai: o.ai }))
   return out
 }
 
 export const FRAMETIME: MetricData = {
   label: 'Frametime',
-  short: 'Frame',
   val: '6.9',
   u: 'ms',
   sub: 'max',
@@ -59,10 +58,39 @@ export const FRAMETIME: MetricData = {
   hist: SPK,
 }
 
+/**
+ * 2×1 (user 2026-11-30: the old tile's type): the label 13 top-left; the number up to 36 bottom-right with its unit at
+ * 0.55 of it; the recent line on the number's left when there's room for one.
+ */
+function wideVal(W: number, H: number, d: MetricData): TileNode[] {
+  const p = 14
+  const uw = (fs: number) => (d.u ? tw(d.u, fs * 0.55) * 1.05 + 3 : 0)
+  const need = (fs: number) => tw(d.val, fs, true) + uw(fs)
+  let fs = Math.min(36, H - 32)
+  while (fs > 14 && need(fs) > W - 2 * p) fs--
+  const vw = tw(d.val, fs, true)
+  const x = W - p - need(fs)
+  const y = H - 8 - fs
+  const lw = x - p - 10
+  return [
+    T(p, 6, W - 2 * p, 18, fitLab(d, W - 2 * p), { ...dim, fs: 13 }),
+    T(x, y, vw, fs, d.val, { mono: true, fs, fw: 700, c: valC(d), ai: 'flex-end' }),
+    ...(d.u ? [T(x + vw + 3, y, uw(fs) - 3, fs, d.u, { fs: fs * 0.55, c: 'var(--on-var)', ai: 'flex-end' })] : []),
+    ...(lw >= 24 ? line(p, y + fs * 0.25, lw, fs * 0.6, d) : []),
+  ]
+}
+
 /** A narrow column: two-line label, the number, its unit, the line under them. */
 const column = (dy: number) => (W: number, H: number, d: MetricData) => [
-  T(4, 6, W - 8, 34, fitLab(d, W - 8, 14, 2), { ...dim, lc: 2, ta: 'center', ai: 'flex-start' }),
-  T(2, 42 + dy, W - 4, 28, d.val, { mono: true, fs: vfs(d.val, W - 4, 22), fw: 700, ta: 'center', c: valC(d) }),
+  T(4, 6, W - 8, 34, fitLab(d, W - 8), { ...dim, lc: 2, ta: 'center', ai: 'flex-start' }),
+  T(2, 42 + dy, W - 4, 28, d.val, {
+    mono: true,
+    fs: vfs(d.val, W - 4, 22),
+    fw: 700,
+    ta: 'center',
+    c: valC(d),
+    big: true,
+  }),
   T(4, 70 + dy, W - 8, 18, d.u, { ta: 'center', c: 'var(--on-var)' }),
   ...line(8, 92 + 2 * dy, W - 16, H - 100 - 3 * dy, d),
 ]
@@ -73,7 +101,14 @@ export const VALUE: Kind<MetricData> = {
   layouts: [
     L('compact', 'square', 52, 52, (W, H, d) => [
       T(6, 6, W - 12, 18, fitLab(d, W - 12), dim),
-      T(6, H - 28, W - 12, 27, d.val, { mono: true, fs: vfs(d.val, W - 12, 22), fw: 700, ai: 'flex-end', c: valC(d) }),
+      T(6, H - 28, W - 12, 27, d.val, {
+        mono: true,
+        fs: vfs(d.val, W - 12, 22),
+        fw: 700,
+        ai: 'flex-end',
+        c: valC(d),
+        big: true,
+      }),
     ]),
     L('full', 'square', 114, 114, (W, H, d) => [
       T(10, 8, W - 20, 20, fitLab(d, W - 20), dim),
@@ -81,24 +116,16 @@ export const VALUE: Kind<MetricData> = {
       ...line(10, 74, W - 20, 14, d),
       T(10, H - 22, W - 20, 18, sub(d), mono),
     ]),
-    L('wide', 'wide', 114, 52, (W, _H, d) => [
-      T(8, 4, W - 16, 20, fitLab(d, W - 16), dim),
-      ...unitAfter(8, 25, W * 0.55, 26.4, d, 22, { ai: 'flex-end' }),
-      ...line(W * 0.62, 28, W * 0.38 - 10, 14, d),
-    ]),
-    L('wide-full', 'wide', 163, 74, (W, _H, d) => [
-      T(10, 6, W - 20, 20, fitLab(d, W - 20), dim),
-      ...unitAfter(10, 28, W * 0.52, 34, d, 30, { ai: 'flex-end' }),
-      ...line(W * 0.58, 32, W * 0.42 - 12, 24, d),
-    ]),
+    L('wide', 'wide', 114, 52, wideVal),
+    L('wide-full', 'wide', 163, 74, wideVal),
     L('strip', 'strip', 176, 52, (W, H, d) => [
-      T(10, 2, W * 0.45 - 6, H - 4, fitLab(d, W * 0.45 - 6, 14, 2, H - 4), { ...dim, lc: 2 }),
+      T(10, 2, W * 0.45 - 6, H - 4, fitLab(d, W * 0.45 - 6), { ...dim, lc: 2 }),
       ...unitAfter(W * 0.45 + 8, 12, W * 0.55 - 18, 28, d, 24, { ai: 'flex-end' }),
     ]),
     L('column', 'tall', 52, 114, column(0)),
     L('column', 'column', 52, 176, column(4)),
     L('tall', 'tall', 114, 176, (W, H, d) => [
-      T(10, 8, W - 20, 34, fitLab(d, W - 20, 14, 2), { ...dim, lc: 2, ai: 'flex-start' }),
+      T(10, 8, W - 20, 34, fitLab(d, W - 20), { ...dim, lc: 2, ai: 'flex-start' }),
       ...unitAfter(10, 46, W - 20, 38, d, 34, { ai: 'flex-end' }),
       ...line(10, 96, W - 20, H - 140, d),
       T(10, H - 26, W - 20, 18, sub(d), mono),
@@ -146,7 +173,7 @@ export const GRAPH: Kind<MetricData> = {
   ],
 }
 
-export const GPU_LOAD: MetricData = { label: 'GPU load', short: 'Load', val: '71', u: '%', f: 0.71, mark: 0.9 }
+export const GPU_LOAD: MetricData = { label: 'GPU load', val: '71', u: '%', f: 0.71, mark: 0.9 }
 
 export const BAR: Kind<MetricData> = {
   name: 'Bar',
@@ -156,7 +183,7 @@ export const BAR: Kind<MetricData> = {
       const vw = tw(d.val + d.u, 16, true) + 6
       return [
         T(10, 3, W - 24 - vw, 26, fitLab(d, W - 24 - vw), dim),
-        T(W - 10 - vw, 3, vw, 26, d.val + d.u, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d) }),
+        T(W - 10 - vw, 3, vw, 26, d.val + d.u, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d), big: true }),
         ...pbar(10, 34, W - 20, 10, fill(d), d.mark, barC(d)),
       ]
     }),
@@ -169,13 +196,13 @@ export const BAR: Kind<MetricData> = {
       const vw = tw(d.val + d.u, 16, true) + 6
       const lw = Math.min(70, W * 0.3)
       return [
-        T(10, 2, lw, H - 4, fitLab(d, lw, 14, 2, H - 4), { ...dim, lc: 2 }),
+        T(10, 2, lw, H - 4, fitLab(d, lw), { ...dim, lc: 2 }),
         ...pbar(lw + 18, 20, W - lw - 36 - vw, 12, fill(d), d.mark, barC(d)),
-        T(W - 10 - vw, 0, vw, H, d.val + d.u, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d) }),
+        T(W - 10 - vw, 0, vw, H, d.val + d.u, { mono: true, fs: 16, fw: 700, ta: 'right', c: valC(d), big: true }),
       ]
     }),
     L('tall', 'tall', 114, 176, (W, H, d) => [
-      T(10, 8, W - 20, 34, fitLab(d, W - 20, 14, 2), { ...dim, lc: 2, ai: 'flex-start' }),
+      T(10, 8, W - 20, 34, fitLab(d, W - 20), { ...dim, lc: 2, ai: 'flex-start' }),
       ...unitAfter(10, 46, W - 20, 40, d, 36, { ai: 'flex-end' }),
       ...pbar(10, H - 34, W - 20, 20, fill(d), d.mark, barC(d)),
     ]),
@@ -187,8 +214,15 @@ export const BAR: Kind<MetricData> = {
       const bx = (W - bw) / 2
       const f = fill(d)
       return [
-        T(4, 6, W - 8, 34, fitLab(d, W - 8, 14, 2), { ...dim, lc: 2, ta: 'center', ai: 'flex-start' }),
-        T(2, 42, W - 4, 26, d.val, { mono: true, fs: vfs(d.val, W - 4, 20), fw: 700, ta: 'center', c: valC(d) }),
+        T(4, 6, W - 8, 34, fitLab(d, W - 8), { ...dim, lc: 2, ta: 'center', ai: 'flex-start' }),
+        T(2, 42, W - 4, 26, d.val, {
+          mono: true,
+          fs: vfs(d.val, W - 4, 20),
+          fw: 700,
+          ta: 'center',
+          c: valC(d),
+          big: true,
+        }),
         T(2, 68, W - 4, 18, d.u, { ta: 'center', c: 'var(--on-var)' }),
         R(bx, by, bw, bh, 'var(--track)', bw / 2),
         R(bx, by + bh * (1 - f), bw, bh * f, barC(d), bw / 2),
@@ -200,7 +234,6 @@ export const BAR: Kind<MetricData> = {
 
 export const GPU_TEMP: MetricData = {
   label: 'GPU temp',
-  short: 'Temp',
   val: '77',
   u: '°',
   f: 77 / 95,
@@ -217,6 +250,7 @@ function gauge(cx: number, cy: number, r: number, sw: number, d: MetricData, fs:
       fw: 700,
       ta: 'center',
       c: valC(d),
+      big: true,
     }),
   ]
 }
@@ -229,6 +263,7 @@ const mini = (x0: number, cy: number, r: number, vfs0: number, w: number, d: Met
     fs: vfs(d.val + d.u, w, vfs0),
     fw: 700,
     c: valC(d),
+    big: true,
   }),
   T(x0 + 2 * r + 12, cy + 1.5, w, 20, fitLab(d, w), dim),
 ]
@@ -246,11 +281,11 @@ export const SPEEDO: Kind<MetricData> = {
       const cx = 10 + r + 4
       const x1 = cx + r + 12
       const w1 = W - x1 - 8
-      const lab = fitLab(d, w1, 16, 2, 40)
+      const lab = fitLab(d, w1)
       const s = sub(d)
       return [
         ...gauge(cx, H / 2 + 4, r, 9, d, 22),
-        T(x1, H / 2 - 30, w1, 40, lab, { fs: 16, fw: 700, lc: nLines(lab, w1, EF(16)), ai: 'flex-end' }),
+        T(x1, H / 2 - 30, w1, 40, lab, { fs: 16, fw: 700, lc: 2, ai: 'flex-end' }),
         ...(fits(s, w1, 18, 14) ? [T(x1, H / 2 + 12, w1, 18, s, { c: 'var(--on-var)' })] : []),
       ]
     }),
