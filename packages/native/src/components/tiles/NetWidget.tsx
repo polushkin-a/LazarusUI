@@ -65,6 +65,8 @@ export function NetWidget({ t, box, label, down, up }: NetWidgetProps) {
           lineHeight: fs * 1.1,
           color: t.on,
           letterSpacing: -0.05 * fs,
+          // the clipped (one-line) value ends inside its last glyph without this: give the tracking back
+          paddingRight: Math.ceil(0.05 * fs),
         }}
       >
         {text(r)}

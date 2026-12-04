@@ -21,6 +21,14 @@ describe('SizedTile', () => {
     expect(container.innerHTML).toMatch(/scale\(0\.9\d+\)/)
     expect(container.innerHTML).toContain('border-radius: 22px')
   })
+  it('a tightly tracked value gets its tracking back as padding, so the clip never shaves its last digit', () => {
+    const box = at(2, 2, 74)
+    const f = frameTile(KINDS.value, box.width, box.height, { cell: 74 })
+    const n = f.nodes.find((x) => x.k === 't' && x.mono && x.ls < 0) as Extract<(typeof f.nodes)[number], { k: 't' }>
+    render(<SizedTile t={t} box={box} frame={f} />)
+    const el = screen.getByText(n.txt)
+    expect(getComputedStyle(el).paddingRight).toBe(`${Math.ceil(-n.ls * n.fs)}px`)
+  })
   it('a too-long text scrolls on one line; Scrolling text off ends it in an ellipsis instead', () => {
     const box = at(1, 1)
     const f = frameTile(KINDS.value, box.width, box.height, {

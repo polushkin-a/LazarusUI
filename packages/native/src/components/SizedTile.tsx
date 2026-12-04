@@ -105,6 +105,9 @@ function Node({ n, paint, marquee }: { n: TileNode; paint: (p: string) => string
       fontWeight: String(n.fw) as '400',
       fontSize: n.fs,
       letterSpacing: n.ls * n.fs,
+      // A negative spacing is taken after the LAST glyph too: the text box ends inside it and the clip shaves the
+      // last digit's right edge ("6.9" → the 9 cut). Give that spacing back as padding, as ValueWidget's `num` does.
+      paddingRight: Math.max(0, Math.ceil(-n.ls * n.fs)),
       lineHeight: n.lh * n.fs,
       color: paint(n.c),
       textAlign: n.ta,
