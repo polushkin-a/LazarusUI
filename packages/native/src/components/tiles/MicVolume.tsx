@@ -1,4 +1,4 @@
-import { KINDS, frameTile } from '@lazarus-ui/core'
+import { KINDS, frameTile, type SliderSource } from '@lazarus-ui/core'
 import { useEffect, useRef, useState } from 'react'
 import type { Theme } from '../../theme'
 import { SizedTile } from '../SizedTile'
@@ -38,6 +38,8 @@ export interface MicVolumeProps {
   onStep?: (strength: 1 | 2) => void
   /** Tile setting «Icons outside»: the icon as a button beside the fader on big tiles. */
   iconsOut?: boolean
+  /** Whose volume it is (Media / Spotify): the engine draws each its own way per footprint. */
+  source?: SliderSource
 }
 
 /**
@@ -59,6 +61,7 @@ export function MicVolume({
   step = 5,
   onStep,
   iconsOut,
+  source,
 }: MicVolumeProps) {
   const scale = useTileScale()
   const isOutput = channel === 'output'
@@ -91,7 +94,7 @@ export function MicVolume({
       muted: mutedIn && !isOutput,
       s200: max > 100,
       drag: active,
-      ...(isOutput ? { id: 'media.volume' as const } : {}),
+      id: source,
     },
   })
 

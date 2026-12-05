@@ -10,7 +10,7 @@ import { SPEEDO } from './speedo'
 // builders (R / T / fader…) stay inside.
 export type { CoverMark, CoversData, Playlist, ScenesData, VoiceData } from './collections'
 export { NAMED_COVER } from './collections'
-export type { MixerData, SliderData } from './controls'
+export type { MixerData, SliderData, SliderSource } from './controls'
 export { deviceSlider } from './controls'
 export type { Channel } from './fader'
 export { type Frame, type FrameOpts, faderAt, frameTile, kindSizes, minCellFor, pickFor } from './frame'
