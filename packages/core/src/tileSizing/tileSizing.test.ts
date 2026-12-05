@@ -11,7 +11,6 @@ import {
   type Kind,
   kindSizes,
   minCellFor,
-  NAMED_COVER,
   shortName,
   type TileNode,
 } from '.'
@@ -534,18 +533,31 @@ describe('collections', () => {
     const wide = { scenes: ['Extraordinarily-Longwinded-Scene'], live: 0 }
     expect(texts(real(KINDS.scenes, 2, 1, 52, { d: wide }).nodes)).toEqual([wide.scenes[0]])
   })
-  it(`playlists: covers fill the tile; names under them from ${NAMED_COVER} px; pages when covers would be < 40`, () => {
-    expect(texts(real(KINDS.playlists, 2, 2, 52).nodes)).toEqual([])
-    expect(texts(real(KINDS.playlists, 4, 8, 96).nodes)).toContain('Liked Songs')
-    // the two specials, then the playing one's badge
-    expect(icons(real(KINDS.playlists, 4, 8, 52).nodes)).toEqual(['favorite', 'graphic_eq', 'graphic_eq'])
+  it('playlists (the old wall): a cover per cell, names inside from 90 and under from 120, pages, the mosaic', () => {
+    expect(texts(real(KINDS.playlists, 2, 2, 52).nodes)).toEqual(['DJ'])
+    expect(texts(real(KINDS.playlists, 4, 8, 96).nodes)).toContain('Liked Songs') // fill: three columns, names under
+    // A glyph per kind of playlist; the playing one wears the equaliser.
+    const wall = real(KINDS.playlists, 4, 4, 74).nodes
+    expect(icons(wall)).toEqual(expect.arrayContaining(['favorite', 'auto_awesome', 'explore']))
+    expect(texts(wall)).toContain('Daily Mix 1') // inside its cover
     const many = { items: Array.from({ length: 40 }, (_, i): [string, number] => [`List ${i}`, i * 9]), playing: 39 }
     expect(hits(real(KINDS.playlists, 2, 1, 52, { d: many }).nodes)).toContain('tap:page')
     const p2 = real(KINDS.playlists, 1, 2, 52, { d: { ...many, page: 99 } }).nodes
-    expect(hits(p2)).toContain('tap:page')
-    expect(icons(p2)).toContain('graphic_eq') // the last page holds the playing one
+    expect(hits(p2)).toEqual(expect.arrayContaining(['tap:page', 'tap:39'])) // the last page holds the playing one
+    expect(hits(real(KINDS.playlists, 2, 2, 52, { d: many }).nodes)).toContain('tap:page')
+    // 1×1: one cover, "1/n" turns the page.
+    const one = real(KINDS.playlists, 1, 1, 74, { d: { ...many, page: 2 } }).nodes
+    expect([hits(one), texts(one)]).toEqual([['tap:2', 'tap:page'], ['3/40']])
+    expect(texts(real(KINDS.playlists, 1, 1, 74, { d: { items: [['Solo', 1]] } }).nodes)).toEqual([])
     const long = { items: [['Supercalifragilisticexpialidocious', 10] as [string, number]] }
-    expect(real(KINDS.playlists, 2, 3, 74, { d: long }).nodes.find((n) => n.k === 't')).toBeDefined()
+    expect(real(KINDS.playlists, 4, 4, 96, { d: long }).nodes.find((n) => n.k === 't')).toBeDefined()
+    // The mosaic: covers of 1–3 units, the first the biggest; more than a page, dots.
+    const mos = real(KINDS.playlists, 4, 4, 74, { d: { ...KINDS.playlists.d, mosaic: true } }).nodes
+    const sizes = mos.filter((n) => n.k === 'r' && n.hit?.startsWith('tap:') && n.hit !== 'tap:page').map((n) => n.w)
+    expect(sizes[0]).toBe(Math.max(...sizes))
+    expect(new Set(sizes).size).toBeGreaterThan(1)
+    expect(hits(real(KINDS.playlists, 2, 2, 52, { d: { ...many, mosaic: true, page: 1 } }).nodes)).toContain('tap:page')
+    expect(hits(real(KINDS.playlists, 4, 2, 74, { d: { ...many, mosaic: true } }).nodes)).toContain('tap:0')
   })
   it('covers: the picture fills its plate; portrait art (Steam, 2:3) keeps its shape', () => {
     const art = { items: [['Hollow Reach', 0, 'https://x/a.jpg'] as [string, number, string]], aspect: 1.5 }
@@ -565,9 +577,39 @@ describe('collections', () => {
       ] as [string, number, string?, object?][],
     }
     const m = real(KINDS.playlists, 4, 4, 52, { d: marked as never }).nodes
-    expect(icons(m)).toEqual(['favorite', 'graphic_eq', 'play_arrow'])
-    expect(m.some((x) => x.k === 'r' && x.op === 0.45)).toBe(true)
+    expect(icons(m)).toEqual(['favorite', 'queue_music', 'download'])
+    expect(texts(m)).toContain('DJ')
+    expect(m.some((x) => x.k === 'r' && x.op === 0.55)).toBe(true)
+    expect(m.some((x) => x.k === 'r' && x.bg === 'var(--ok)')).toBe(true) // running
     expect(m.filter((x) => x.k === 'r' && x.bg === 'var(--track)')).toHaveLength(1)
+    // The Steam Library: the name baked on art-less capsules, under them from 88 wide; 1×1 one capsule and its page.
+    const lib = { items: wall.items.slice(0, 6), aspect: 1.5, playing: 0 }
+    expect(texts(real(KINDS.playlists, 4, 4, 96, { d: lib }).nodes)).toEqual(
+      expect.arrayContaining(['G 0', 'G 0'.toUpperCase()]),
+    )
+    const lib1 = real(KINDS.playlists, 1, 1, 74, {
+      d: { ...lib, items: [...lib.items, ['Off', 0, undefined, { dim: true }]] as never },
+    })
+    expect(texts(lib1.nodes)).toEqual(['1/7'])
+    // Small: a not-installed capsule keeps its dim, no chip; a box under 100 is one capsule; too short for 40, still one.
+    const off = { ...lib, items: [['Off', 0, undefined, { dim: true }]] as never }
+    expect(icons(real(KINDS.playlists, 1, 1, 52, { d: off }).nodes)).toEqual([])
+    expect(hits(frameTile(KINDS.playlists, 90, 90, { cell: 52, d: lib }).nodes)).toEqual(['tap:0', 'tap:page'])
+    expect(hits(frameTile(KINDS.playlists, 110, 50, { cell: 52, d: lib }).nodes)).toContain('tap:0')
+    // The mosaic at every count: finite, one page or dots.
+    for (let n = 1; n <= 30; n++)
+      for (const [w, h, cell] of [
+        [4, 4, 74],
+        [4, 2, 52],
+        [4, 2, 74],
+        [4, 3, 74],
+        [2, 3, 96],
+      ]) {
+        const d = { items: wall.items.slice(0, n), mosaic: true }
+        expect(real(KINDS.playlists, w, h, cell, { d }).nodes.every((x) => Number.isFinite(x.x + x.y))).toBe(true)
+      }
+    expect(KINDS.playlists.reject?.(4, 1, lib)).toBe(true)
+    expect(KINDS.playlists.reject?.(4, 1, KINDS.playlists.d)).toBe(false)
   })
   it('voice: the speaker at 1×1, avatars ≥ 28 real, the rest a +N chip; a long channel name gives way', () => {
     expect(icons(real(KINDS.voice, 1, 1, 52).nodes)).toEqual([])

@@ -1,9 +1,10 @@
 // Collections that grow with the tile (canon «Tile sizing» §03, `tile-sizing.js` round 11): item size comes from the
 // box, and they build at s = min(fit, max(1, cell / 74)) — a bigger cell shows more items, not just bigger ones.
 // Zones: an item `tap:<i>` (its index in the whole list), pages `tap:page`.
+import { playlistsB, playlistsReject, playlistsRoute } from './coversReal'
 import { each, type Kind, L } from './kind'
-import { EF, fits, I, kk, nLines, R, T, type TextNode, type TileNode, TZ, tw } from './nodes'
-import { avatar, GR, gridFit, type Member, pageMark, paged, pbar } from './parts'
+import { EF, fits, I, kk, R, T, type TextNode, type TileNode, TZ, tw } from './nodes'
+import { avatar, gridFit, type Member, PH, pageMark, paged, pager } from './parts'
 
 const COLL = [
   'square:52:52',
@@ -41,9 +42,43 @@ function nameNeed(names: string[]) {
   return 400
 }
 
+/** 4×4 and up (canon round 13 `K.scenes.old`): a list of wide rows, the tag on the right, pages below. */
+function scenesOld(W: number, H: number, d: ScenesData): TileNode[] {
+  const p = 10
+  const g = 8
+  const n = d.scenes.length
+  const fitN = (hh: number) => Math.max(1, Math.floor((H - 2 * p - hh + g) / (44 + g)))
+  const per = n > fitN(0) ? fitN(PH + 4) : n
+  const pg = paged(d.scenes, per, d.page)
+  const many = pg.pages > 1
+  const rh = Math.min(64, (H - 2 * p - (many ? PH + 4 : 0) - (per - 1) * g) / per)
+  const out: TileNode[] = []
+  pg.items.forEach(({ it: nm, i }, k) => {
+    const y = p + k * (rh + g)
+    const air = i === d.live
+    const prv = i === d.preview
+    const fg = air ? 'var(--on-primary)' : 'var(--on)'
+    const tag = air ? '● On air' : prv ? 'Preview' : ''
+    const tgw = tag ? tw(tag, 12) + 6 : 0
+    out.push(
+      R(p, y, W - 2 * p, rh, air ? 'var(--primary)' : 'var(--s2)', 14, {
+        sh: prv ? 'inset 0 0 0 2px var(--tertiary)' : undefined,
+        hit: `tap:${i}`,
+      }),
+      T(p + 14, y, W - 2 * p - 28 - (tgw ? tgw + 10 : 0), rh, nm, { fs: 15, fw: 700, c: fg }),
+    )
+    if (tag)
+      out.push(T(W - p - 14 - tgw, y, tgw, rh, tag, { fs: 12, fw: 700, ta: 'right', c: air ? fg : 'var(--tertiary)' }))
+  })
+  return many ? [...out, ...pager(p, H - p - PH, W - 2 * p, pg.pages, pg.cur)] : out
+}
+
 export const SCENES: Kind<ScenesData> = {
   name: 'OBS Scenes',
   grow: 'stretch',
+  realText: true,
+  route: (fw, fh) => (fw >= 4 && fh >= 4 ? 'old' : null),
+  old: scenesOld,
   d: {
     scenes: ['Starting soon', 'Gameplay', 'Just chatting', 'BRB', 'Webcam full', 'Desktop', 'Ending', 'Intermission'],
     live: 1,
@@ -101,103 +136,15 @@ export interface CoversData {
   /** The item playing now (an equaliser badge on it) and the page shown when they don't all fit. */
   playing?: number
   page?: number
+  /** The mosaic (round 16, a tile setting): covers 1–3 units square by a per-item hash, from 2×2. */
+  mosaic?: boolean
 }
-/** One cover: the picture, or (none) Spotify's two specials, or the placeholder hue; the playing one wears a badge. */
-function cover(x: number, y: number, w: number, h: number, it: Playlist, r: number, hit: string, playing: boolean) {
-  const [nm, hue, img, mk = {}] = it
-  const g = Math.min(w, h) * 0.4
-  const op = mk.dim ? 0.45 : 1
-  const out: TileNode[] = img
-    ? [R(x, y, w, h, 'var(--s2)', r, { hit, img, op })]
-    : mk.sp === 'liked' || nm === 'Liked Songs'
-      ? [
-          R(x, y, w, h, 'var(--primary)', r, { hit }),
-          I(x + (w - g) / 2, y + (h - g) / 2, g, 'favorite', 'var(--on-primary)'),
-        ]
-      : mk.sp === 'dj' || nm === 'DJ'
-        ? [
-            R(x, y, w, h, 'var(--tc)', r, { hit }),
-            I(x + (w - g) / 2, y + (h - g) / 2, g, 'graphic_eq', 'var(--tertiary)'),
-          ]
-        : [R(x, y, w, h, GR(hue), r, { hit, op })]
-  const badge = playing ? 'graphic_eq' : mk.g
-  if (badge) {
-    const b = Math.max(16, Math.min(28, w * 0.3))
-    out.push(
-      R(x + w - b - 4, y + 4, b, b, 'var(--primary)', b / 2, { sh: '0 0 0 2px var(--s1)' }),
-      I(x + w - b - 4 + b * 0.2, y + 4 + b * 0.2, b * 0.6, badge, 'var(--on-primary)'),
-    )
-  }
-  if (mk.pct !== undefined) {
-    const bh = Math.max(4, h * 0.04)
-    out.push(...pbar(x + 6, y + h - bh - 6, w - 12, bh, mk.pct))
-  }
-  return out
-}
-/** Names under the covers from this cover size, real px (decision 2026-11-26). */
-export const NAMED_COVER = 96
-
-/** The column count that gives the largest covers with every item on one page, names under them from 96 real (a
- * two-line box kept in the grid). Only when even that drops covers under 40 real does it page. */
-function covers(W: number, H: number, d: CoversData, s: number): TileNode[] {
-  const p = 6
-  const g = 6
-  const A = d.aspect ?? 1
-  const n = d.items.length
-  const lh = 2 * EF(14) * 1.2 + 4
-  const m40 = 40 * kk()
-  type Fit = { cols: number; rows: number; sz: number; lab: number }
-  let bare: Fit | null = null
-  let named: Fit | null = null
-  for (let cols = 1; cols <= n; cols++) {
-    const rows = Math.ceil(n / cols)
-    for (const lab of [lh, 0]) {
-      const sz = Math.min((W - 2 * p - (cols - 1) * g) / cols, ((H - 2 * p - (rows - 1) * g) / rows - lab) / A)
-      const o = { cols, rows, sz, lab }
-      if (lab) {
-        if (sz * s >= NAMED_COVER && (!named || sz > named.sz)) named = o
-      } else if (!bare || sz > bare.sz) bare = o
-    }
-  }
-  const best = named ?? bare
-  const out: TileNode[] = []
-  if (best && best.sz >= m40) {
-    const { cols, rows, sz, lab } = best
-    const ch = sz * A
-    const gx = (W - 2 * p - cols * sz) / Math.max(1, cols - 1)
-    const gy = (H - 2 * p - rows * (ch + lab)) / Math.max(1, rows - 1)
-    const sx = Math.min(gx, Math.max(g, sz * 0.12))
-    const sy = Math.min(gy, Math.max(g, sz * 0.12))
-    const x0 = (W - (cols * sz + (cols - 1) * sx)) / 2
-    const y0 = (H - (rows * (ch + lab) + (rows - 1) * sy)) / 2
-    d.items.forEach((it, i) => {
-      const x = x0 + (i % cols) * (sz + sx)
-      const y = y0 + Math.floor(i / cols) * (ch + lab + sy)
-      out.push(...cover(x, y, sz, ch, it, Math.min(10, sz * 0.16), `tap:${i}`, i === d.playing))
-      if (!lab) return
-      // Capped at 14 real; smaller until the longest word fits.
-      const nm = it[0]
-      let fs = Math.min(14, 14 * kk())
-      const wd = Math.max(...nm.split(' ').map((y) => tw(y, 1)))
-      while (fs > 11 * kk() && wd * fs > sz * 0.88) fs -= 0.5
-      const lc = Math.min(2, nLines(nm, sz * 0.88, fs))
-      out.push(T(x, y + ch + 4, sz, lc * fs * 1.2, nm, { fs, fw: 700, lc, lh: 1.2, ai: 'flex-start' }))
-    })
-    return out
-  }
-  const G = gridFit(W, H, n, m40, m40 * A, p, g, A)
-  const pg = paged(d.items, G.per, d.page)
-  pg.items.forEach(({ it, i }, k) => {
-    const x = G.x0 + (k % G.cols) * (G.iw + g)
-    const y = G.y0 + Math.floor(k / G.cols) * (G.ih + g)
-    out.push(...cover(x, y, G.iw, G.ih, it, Math.min(10, G.iw * 0.16), `tap:${i}`, i === d.playing))
-  })
-  return [...out, ...pageMark(W, H, G, p, pg.cur)]
-}
-
 export const PLAYLISTS: Kind<CoversData> = {
   name: 'Spotify Playlists',
   grow: 'stretch',
+  real: playlistsB,
+  route: playlistsRoute,
+  reject: playlistsReject,
   d: {
     items: [
       ['Liked Songs', 280],
@@ -215,7 +162,8 @@ export const PLAYLISTS: Kind<CoversData> = {
     ],
     playing: 4,
   },
-  layouts: each('even', COLL, (W, H, d, c) => covers(W, H, d, c.s)),
+  // The engine draws every footprint (`playlistsB`): these only size the tile.
+  layouts: each('even', COLL),
 }
 export interface VoiceData {
   channel: string

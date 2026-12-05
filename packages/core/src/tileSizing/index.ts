@@ -9,7 +9,6 @@ import { SPEEDO } from './speedo'
 // The public face of the engine: the kinds, their data types, `frameTile` and the node model for renderers. The
 // builders (R / T / fader…) stay inside.
 export type { CoverMark, CoversData, Playlist, ScenesData, VoiceData } from './collections'
-export { NAMED_COVER } from './collections'
 export type { MixerData, SliderData, SliderSource } from './controls'
 export { deviceSlider } from './controls'
 export type { Channel } from './fader'

@@ -22,6 +22,8 @@ export interface CoversTileProps {
   onPick?: (i: number) => void
   /** Long press on a cover (Steam: close a running game / open its page). */
   onHold?: (i: number) => void
+  /** Tile setting «Mosaic» (canon round 16): covers 1–3 units by a per-item hash instead of the even grid. */
+  mosaic?: boolean
 }
 
 /** A stable hue from a name, for covers without art. */
@@ -39,11 +41,10 @@ function markOf(it: PlaylistItem): CoverMark | undefined {
 }
 
 /**
- * A wall of covers on the sizing engine (canon «Tile sizing» §03, Spotify Playlists): the largest covers that fit
- * every item on one page, names under them from 96 px, pages only when covers would drop under 40. Spotify playlists
- * and the Steam Library (portrait art). The paging and the "just started" badge are this device's own.
+ * A wall of covers on the sizing engine (canon rounds 13–16): Spotify playlists as the old wall (a cover per cell,
+ * names inside from 90 / under from 120, or the mosaic) and the Steam Library (2:3 capsules, names under from 88). The paging and the "just started" badge are this device's own.
  */
-export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick, onHold }: CoversTileProps) {
+export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick, onHold, mosaic }: CoversTileProps) {
   const scale = useTileScale()
   const [page, setPage] = useState(0)
   const [starting, setStarting] = useState<string | null>(null)
@@ -62,6 +63,7 @@ export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick
       items: items.map((it): Playlist => [it.title, hueOf(it.title), it.cover, markOf(it)]),
       ...(aspect ? { aspect } : {}),
       ...(at >= 0 ? { playing: at } : {}),
+      ...(mosaic ? { mosaic } : {}),
       page,
     },
   })

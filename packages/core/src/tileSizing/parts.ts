@@ -94,16 +94,7 @@ export interface GridFit {
 }
 /** A collection grid: as many items of at least minW×minH as fit, stretched evenly; pages (a band under it, else a
  * counter at the side) when they don't. */
-export function gridFit(
-  W: number,
-  H: number,
-  n: number,
-  minW: number,
-  minH: number,
-  p: number,
-  g: number,
-  aspect?: number,
-): GridFit {
+export function gridFit(W: number, H: number, n: number, minW: number, minH: number, p: number, g: number): GridFit {
   const fitC = (w: number, h: number) => [
     Math.max(1, Math.floor((w - 2 * p + g) / (minW + g))),
     Math.max(1, Math.floor((h - 2 * p + g) / (minH + g))),
@@ -123,13 +114,8 @@ export function gridFit(
     cols = Math.min(cols, n)
     rows = Math.ceil(n / cols)
   }
-  let iw = (W - 2 * p - side - (cols - 1) * g) / cols
-  let ih = (H - 2 * p - dh - (rows - 1) * g) / rows
-  if (aspect) {
-    const s = Math.min(iw, ih / aspect)
-    iw = s
-    ih = s * aspect
-  }
+  const iw = (W - 2 * p - side - (cols - 1) * g) / cols
+  const ih = (H - 2 * p - dh - (rows - 1) * g) / rows
   const gw = cols * iw + (cols - 1) * g
   const gh = rows * ih + (rows - 1) * g
   const per = cols * rows
