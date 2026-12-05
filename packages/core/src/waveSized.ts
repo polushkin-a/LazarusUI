@@ -83,6 +83,8 @@ export function waveFaderData(f: FaderTileIn, drag: WaveDrag = NO_DRAG, hues = t
     lv: lvl(f.meter ?? undefined),
     drag: drag.active === f.target,
     hue: hues ? f.hue : undefined,
+    id: f.kind === 'ch' ? 'wl.channel' : f.kind === 'mix' ? 'wl.mix' : 'wl.out',
+    sub: f.sub || undefined,
   }
 }
 

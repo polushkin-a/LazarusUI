@@ -91,6 +91,7 @@ export function MicVolume({
       muted: mutedIn && !isOutput,
       s200: max > 100,
       drag: active,
+      ...(isOutput ? { id: 'media.volume' as const } : {}),
     },
   })
 

@@ -94,6 +94,9 @@ describe('the fader tile', () => {
     expect(waveFaderData(f)).toMatchObject({ name: 'Music', src: 'data:y', v: 0.3, val: '30', lv: [0.2, 0.4] })
     expect(waveFaderData({ ...f, name: undefined })).toBeNull()
     expect(waveFaderData(f)?.hue).toBe(30)
+    expect(waveFaderData(f)?.id).toBe('wl.channel')
+    expect(waveFaderData({ ...f, kind: 'mix', sub: '' })).toMatchObject({ id: 'wl.mix', sub: undefined })
+    expect(waveFaderData({ ...f, kind: 'out' })?.id).toBe('wl.out')
     expect(waveFaderData(f, undefined, false)?.hue).toBeUndefined()
     expect(waveFaderData({ ...f, meter: null }, { vals: { 'ch:m:p': 55 }, active: 'ch:m:p' })).toMatchObject({
       val: '55',
