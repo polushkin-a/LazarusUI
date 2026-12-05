@@ -66,14 +66,14 @@ const valB = (x: number, y: number, w: number, h: number, d: Channel, fs = 14): 
     ? I(x + (w - 18) / 2, y + (h - 18) / 2, 18, 'volume_off', 'var(--on-status)')
     : T(x + 2, y, w - 4, h, d.val, { ...VAL, fs }),
 ]
-/** Name over sub, centred in `h`. */
-function two(x: number, y: number, w: number, h: number, t1: string, t2: string): TileNode[] {
-  const h1 = 13.5 * 1.15
-  const h2 = t2 ? 11.5 * 1.2 + 1 : 0
+/** Name over sub, centred in `h` (canon `wtt2`). */
+export function two(x: number, y: number, w: number, h: number, t1: string, t2: string, f1 = 13.5, f2 = 11.5) {
+  const h1 = f1 * 1.15
+  const h2 = t2 ? f2 * 1.2 + 1 : 0
   const y0 = y + (h - h1 - h2) / 2
   return [
-    T(x, y0, w, h1, t1, { fs: 13.5, fw: 700, ls: -0.015 }),
-    ...(t2 ? [T(x, y0 + h1 + 1, w, 11.5 * 1.2, t2, { fs: 11.5, fw: 500, c: 'var(--on-var)' })] : []),
+    T(x, y0, w, h1, t1, { fs: f1, fw: 700, ls: -0.015 }),
+    ...(t2 ? [T(x, y0 + h1 + 1, w, f2 * 1.2, t2, { fs: f2, fw: 500, c: 'var(--on-var)' })] : []),
   ]
 }
 

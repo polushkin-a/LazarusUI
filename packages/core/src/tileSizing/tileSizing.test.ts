@@ -365,12 +365,25 @@ describe('Wave Link mic', () => {
         `${w}x${h}`,
       ).toBe(true)
   })
+  // A round-11 layout's own builder (the engine draws 1×1 / 2×1 / 2×2 with them; the rest pick sizes).
+  const lay = (i: number, W: number, H: number, d = mic) =>
+    KINDS.mic.layouts[i].b?.(W, H, d, {
+      R: 12,
+      s: 1,
+      cell: 52,
+      met: false,
+      iconsOut: false,
+      fw: 2,
+      fh: 2,
+      rt: 'r12',
+    }) ?? []
   it('zones: mute, lock, gain, mix and each effect', () => {
     expect(hits(real(KINDS.mic, 1, 1, 52).nodes)).toEqual(['tap:mute'])
-    expect(hits(real(KINDS.mic, 4, 4, 52).nodes)).toEqual(
-      expect.arrayContaining(['tap:mute', 'tap:lock', 'fader:gain', 'fader:mix', 'tap:fx.0', 'tap:fx.3']),
+    expect(hits(real(KINDS.mic, 4, 6, 74).nodes)).toEqual(
+      expect.arrayContaining(['tap:mute', 'tap:lock', 'fader:gain', 'fader:mix', 'tap:fx.0', 'tap:fx.1']),
     )
     expect(hits(real(KINDS.mic, 2, 1, 52).nodes)).toEqual(['fader:gain', 'tap:mute'])
+    expect(hits(lay(10, 238, 238))).toEqual(expect.arrayContaining(['tap:fx.0', 'tap:fx.3']))
   })
   it('muted: the crit button and "Muted" in the header; unlocked: the open lock', () => {
     const m = real(KINDS.mic, 3, 3, 52, { d: { ...mic, muted: true, locked: false } }).nodes
@@ -383,29 +396,40 @@ describe('Wave Link mic', () => {
       ...mic,
       fx: mic.fx.slice(0, 2).map(([, g, on], i): [string, string, boolean] => [`FX ${i}`, g, on]),
     }
-    expect(texts(real(KINDS.mic, 4, 4, 52, { d: short }).nodes)).toContain('FX 0')
-    const n = real(KINDS.mic, 4, 4, 52).nodes
-    expect(icons(n)).toContain('noise_aware')
-    expect(texts(n)).not.toContain('Noise removal')
+    expect(texts(real(KINDS.mic, 4, 6, 74, { d: short }).nodes)).toContain('FX 0')
+    // Too narrow for a name: glyph toggles.
+    expect(icons(frameTile(KINDS.mic, 104, 480, { cell: 52 }).nodes)).toContain('noise_aware')
     expect(icons(real(KINDS.mic, 2, 4, 52).nodes)).not.toContain('noise_aware')
     const one = { ...mic, fx: [['Noise removal', 'noise_aware', true]] as [string, string, boolean][] }
-    expect(texts(real(KINDS.mic, 4, 4, 52, { d: one }).nodes)).toContain('Noise removal')
+    expect(texts(real(KINDS.mic, 4, 6, 74, { d: one }).nodes)).toContain('Noise removal')
+    expect(texts(lay(10, 238, 238, short))).toContain('FX 0')
   })
-  it('a narrow header drops the value; a short balance puts its labels beside the track', () => {
-    const narrow = frameTile(KINDS.mic, 110, 176, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
-    expect(texts(narrow.nodes)).toContain('32 dB')
-    const head = frameTile(KINDS.mic, 90, 300, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
-    expect(head.nodes.length).toBeGreaterThan(0)
-    const flat = frameTile(KINDS.mic, 176, 114, { cell: 52, layout: KINDS.mic.layouts[6], scale: 1 })
-    expect(flat.nodes.filter((n) => n.k === 'r' && n.bg === 'var(--tertiary)').length).toBeGreaterThan(1) // fill + handle
-    const mx = flat.nodes.find((n) => n.k === 't' && n.txt === 'Mic')
-    const pc = flat.nodes.find((n) => n.k === 't' && n.txt === 'PC')
+  it('round 11: a short balance puts its labels beside the track; unlocked: the open lock', () => {
+    const flat = lay(6, 176, 114)
+    expect(flat.filter((n) => n.k === 'r' && n.bg === 'var(--tertiary)').length).toBeGreaterThan(1) // fill + handle
+    const mx = flat.find((n) => n.k === 't' && n.txt === 'Mic')
+    const pc = flat.find((n) => n.k === 't' && n.txt === 'PC')
     expect(mx && pc && mx.y === pc.y).toBe(true)
+    expect(icons(lay(4, 114, 114, { ...mic, locked: false }))).toContain('lock_open')
+    // Twelve effects have no room even as glyphs: the sheet keeps them.
+    const many = { ...mic, fx: Array.from({ length: 12 }, () => mic.fx[0]) }
+    expect(hits(lay(10, 238, 238, many))).not.toContain('tap:fx.0')
   })
-  it('a header too narrow for the value leaves it to the gain fader', () => {
-    const f = frameTile(KINDS.mic, 126, 300, { cell: 52, layout: KINDS.mic.layouts[9], scale: 1 })
-    expect(f.nodes.filter((n) => n.k === 't' && n.y < 50)).toEqual([])
-    expect(texts(f.nodes).some((t) => /^32( dB)?$/.test(t))).toBe(true)
+  it('the engine: a tiny 1×2 is one mute button; a short tall tile drops the values; the balance reads its side', () => {
+    const tiny = frameTile(KINDS.mic, 44, 96, { cell: 44 })
+    expect(hits(tiny.nodes)).toEqual(['tap:mute'])
+    expect(texts(frameTile(KINDS.mic, 44, 96, { cell: 44, d: { ...mic, muted: true } }).nodes)).toEqual(['Muted'])
+    expect(texts(frameTile(KINDS.mic, 150, 232, { cell: 74 }).nodes)).not.toContain('32 dB')
+    // A short column: no room for the dB line, so the gain fader carries "32" (inside or just above it).
+    expect(texts(frameTile(KINDS.mic, 52, 105, { cell: 52 }).nodes)).toContain('32')
+    const mutedCol = frameTile(KINDS.mic, 52, 105, { cell: 52, d: { ...mic, muted: true } }).nodes
+    expect(mutedCol.find((n) => n.k === 't' && n.txt === '32')).toMatchObject({ c: 'var(--on-var)' })
+    const side = (mix: number) => texts(frameTile(KINDS.mic, 150, 400, { cell: 74, d: { ...mic, mix } }).nodes)
+    expect([side(0.5), side(0.7), side(0.4)].map((t) => t.find((s) => /Centre|\+/.test(s)))).toEqual([
+      'Centre',
+      'PC +40',
+      'Mic +20',
+    ])
   })
   it('no balance (the tile hides it): the gain takes its room', () => {
     const { mix: _, ...noMix } = mic
