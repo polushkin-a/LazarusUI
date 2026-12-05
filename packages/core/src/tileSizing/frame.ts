@@ -1,8 +1,9 @@
 // Render a kind in a real box: pick the layout, scale it, build it for the stretched design box — or the blocked tile.
 import { CELL_MAX, CELL_MIN, gapFor, radiusFor, spanPx } from '../grid'
 import { MIN_SCALE, type Shape, shapeOf } from '../tileFit'
-import type { Kind, Layout } from './kind'
+import type { Builder, Kind, Layout } from './kind'
 import { atScale, fits, I, R, T, type TileNode } from './nodes'
+import { relax } from './relax'
 
 /** A kind with nothing for the box's shape borrows the nearest one; its free axis stretches. */
 const NEAR: Record<Shape, Shape[]> = {
@@ -30,11 +31,13 @@ export function pickFor<D>(kind: Kind<D>, W: number, H: number, scale?: number):
 export function kindSizes<D>(kind: Kind<D>, cell: number, max = 8): [number, number][] {
   const out: [number, number][] = []
   for (let w = 1; w <= max; w++)
-    for (let h = 1; h <= max; h++) if (pickFor(kind, spanPx(w, cell), spanPx(h, cell))) out.push([w, h])
+    for (let h = 1; h <= max; h++)
+      if (!kind.reject?.(w, h, kind.d) && pickFor(kind, spanPx(w, cell), spanPx(h, cell))) out.push([w, h])
   return out
 }
 /** The smallest cell (whole px, `CELL_MIN`–`CELL_MAX`) at which `w×h` gets a layout; null if none does. */
 export function minCellFor<D>(kind: Kind<D>, w: number, h: number): number | null {
+  if (kind.reject?.(w, h, kind.d)) return null
   for (let c = CELL_MIN; c <= CELL_MAX; c++) if (pickFor(kind, spanPx(w, c), spanPx(h, c))) return c
   return null
 }
@@ -79,24 +82,39 @@ export interface Frame {
   editNodes?: TileNode[]
 }
 
+/** A box's footprint in cells, read back from its px at this cell. */
+function footprint(W: number, H: number, cell: number): [number, number] {
+  const g = gapFor(cell)
+  return [Math.max(1, Math.round((W + g) / (cell + g))), Math.max(1, Math.round((H + g) / (cell + g)))]
+}
+
 export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D>): Frame {
   const radius = radiusFor(o.cell)
-  const l = o.layout ?? pickFor(kind, W, H, o.scale)
+  const d = o.d ?? kind.d
+  const [fw, fh] = footprint(W, H, o.cell)
+  const l = kind.reject?.(fw, fh, d) ? null : (o.layout ?? pickFor(kind, W, H, o.scale))
   if (!l) return blockedFrame(kind, W, H, radius, o)
+  const rt = kind.route?.(fw, fh, d) ?? null
+  const real = rt === 'old' && kind.old ? kind.old : rt === 'r12' && l.b ? undefined : kind.real
+  const ctx = { cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut, fw, fh, rt }
+  if (real) {
+    // Real px (TILE_SIZING §8): built at s = 1; a fixed scale builds for the box / scale and draws it scaled.
+    const s = o.scale ?? 1
+    const nodes = atScale(1, () => real(W / s, H / s, d, { ...ctx, R: radius / s, s: 1 }))
+    return { id: l.id, shape: l.shape, s, dw: W / s, dh: H / s, radius, nodes: relax(nodes, W / s, H / s) }
+  }
   const s = o.scale ?? scaleFor(kind, l, W, H, o.cell)
   const dw = W / s
   const dh = H / s
-  const nodes = atScale(s, () =>
-    l.b(dw, dh, o.d ?? kind.d, { R: radius / s, s, cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut }),
-  )
-  return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes }
+  // A kind without `real` gives every layout a builder.
+  const b = l.b as Builder<D>
+  const nodes = atScale(s, () => b(dw, dh, d, { ...ctx, R: radius / s, s }), !!kind.realText || rt === 'r12')
+  return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes: relax(nodes, dw, dh) }
 }
 
 /** The blocked tile and how to fix it: its footprint is read back from the box. */
 function blockedFrame<D>(kind: Kind<D>, W: number, H: number, radius: number, o: FrameOpts<D>): Frame {
-  const g = gapFor(o.cell)
-  const fw = Math.max(1, Math.round((W + g) / (o.cell + g)))
-  const fh = Math.max(1, Math.round((H + g) / (o.cell + g)))
+  const [fw, fh] = footprint(W, H, o.cell)
   const need = kindSizes(kind, o.cell)
     .filter(([a, b]) => a >= fw && b >= fh)
     .sort((p, q) => p[0] * p[1] - q[0] * q[1])[0]

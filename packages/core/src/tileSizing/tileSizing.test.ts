@@ -430,12 +430,12 @@ describe('metrics', () => {
     expect(fits).toMatchObject({ txt: 'Frametime' })
     expect(fits).not.toHaveProperty('mq')
   })
-  it('text keeps its layout size as the tile grows; only the reading (big) grows', () => {
+  it('metrics draw in real px: the label keeps 13, only the reading grows with the tile', () => {
     const f = real(KINDS.value, 2, 2, 74)
-    expect(f.s).toBeGreaterThan(1.3)
+    expect(f.s).toBe(1)
     const [lab, val] = f.nodes
-    expect(lab.k === 't' && lab.fs * f.s).toBeCloseTo(14)
-    expect(val.k === 't' && val.fs * f.s).toBeGreaterThan(40)
+    expect(lab.k === 't' && lab.fs).toBe(13)
+    expect(val.k === 't' && val.fs).toBeGreaterThan(40)
   })
   it('Value 2×1: label 13, the number ≤ 36 on the right with its unit, the line on its left', () => {
     const f = real(KINDS.value, 2, 1, 74)
@@ -460,30 +460,28 @@ describe('metrics', () => {
   it('a long reading shrinks to fit instead of clipping', () => {
     const v = (val: string, w = 1, h = 1) =>
       real(KINDS.value, w, h, 52, { d: { ...KINDS.value.d, val } }).nodes.find((n) => n.k === 't' && n.txt === val)
-    expect(v('6.8')).toMatchObject({ fs: 22 })
-    expect((v('1240') as { fs: number }).fs).toBeLessThan(22)
+    expect(v('6.8')).toMatchObject({ fs: 15 })
+    expect((v('1240') as { fs: number }).fs).toBeLessThan(15)
     expect((v('12400.5', 2, 2) as { fs: number }).fs).toBeLessThan(34)
   })
   it('history and the warn line only when there are some; the zone colours value, bar and arc', () => {
     const paths = (d: object) =>
       real(KINDS.graph, 2, 2, 52, { d: { ...KINDS.graph.d, ...d } }).nodes.filter((n) => n.k === 'p')
-    expect(paths({})).toHaveLength(2)
-    expect(paths({ hist: [], warnAt: undefined })).toHaveLength(0)
+    // The two rules always; the budget dash and the line only with a budget / a history.
+    expect(paths({})).toHaveLength(3)
+    expect(paths({ hist: [], warnAt: undefined })).toHaveLength(1)
     const hot = real(KINDS.speedo, 2, 2, 52, { d: { ...KINDS.speedo.d, c: 'var(--crit)' } }).nodes
     expect(hot.filter((n) => (n.k === 'p' ? n.st : n.k === 't' ? n.c : '') === 'var(--crit)')).toHaveLength(2)
     const bar = real(KINDS.bar, 1, 4, 52, { d: { ...KINDS.bar.d, f: undefined, mark: undefined, c: 'var(--warn)' } })
     expect(bar.id).toBe('column')
-    expect(bar.nodes.filter((n) => n.k === 'r')).toHaveLength(2)
+    // No reading: the column is all empty part, no fill, no mark.
+    expect(bar.nodes.filter((n) => n.k === 'r')).toHaveLength(1)
     expect(real(KINDS.bar, 1, 4, 52).nodes.filter((n) => n.k === 'r')).toHaveLength(3)
     const low = real(KINDS.speedo, 2, 2, 52, { d: { ...KINDS.speedo.d, f: 0.2 } }).nodes.filter((n) => n.k === 'p')
     expect(low.map((n) => (n.k === 'p' ? n.d.includes(' 0 0 1 ') : null))).toEqual([false, true])
     const noSub = real(KINDS.speedo, 3, 2, 52, { d: { ...KINDS.speedo.d, sub: 'a very long secondary reading' } })
     expect(texts(noSub.nodes)).not.toContain('a very long secondary reading')
-    expect(texts(real(KINDS.value, 2, 2, 52, { d: { label: 'Ping', val: '12', u: '' } }).nodes)).toEqual([
-      'Ping',
-      '12',
-      '',
-    ])
+    expect(texts(real(KINDS.value, 2, 2, 52, { d: { label: 'Ping', val: '12', u: '' } }).nodes)).toEqual(['Ping', '12'])
   })
 })
 

@@ -130,7 +130,9 @@ function sweep() {
             }
             for (let i = 0; i < ts.length; i++)
               for (let j = i + 1; j < ts.length; j++)
-                if (inter(ts[i].b, ts[j].b) > 6) at('text over text', `"${ts[i].n.txt}" / "${ts[j].n.txt}"`)
+                // A deco text is glyph art (a gauge's number, initials): its line box may touch the label under it.
+                if (!ts[i].n.deco && !ts[j].n.deco && inter(ts[i].b, ts[j].b) > 6)
+                  at('text over text', `"${ts[i].n.txt}" / "${ts[j].n.txt}"`)
             for (const { n, b } of ts)
               for (const p of rs) if (inter(b, p) > 6 && !inside(b, p)) at('text crosses a plate', `"${n.txt}"`)
             for (const ic of is)

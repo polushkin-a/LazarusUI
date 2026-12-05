@@ -44,6 +44,8 @@ export interface TextNode extends Base {
   lh: number
   /** Too long even at 11 px: one line, whole, scrolling (or cut with an ellipsis when the app's Scrolling text is off). */
   mq?: boolean
+  /** Decoration (a glyph drawn as text): never rewrapped, never moved off a fader. */
+  deco?: boolean
 }
 export interface IconNode extends Base {
   k: 'i'
@@ -64,13 +66,18 @@ export type TileNode = RectNode | TextNode | IconNode | PathNode
 // Real-size floors. While a layout builds, KK = 1/s, so a minimum in real px is KK × it in design units: a touch
 // target 40, a fader 28 thick, type 11. Set only by `atScale` (frame.ts) around one synchronous build.
 let KK = 1
-export function atScale<T>(s: number, build: () => T): T {
+// Real text (a kind's `realText`, or the round-12 route): measured sizes don't grow with s either, as T draws them.
+let TXR = false
+export function atScale<T>(s: number, build: () => T, realText = false): T {
   const k0 = KK
+  const x0 = TXR
   KK = 1 / s
+  TXR = realText
   try {
     return build()
   } finally {
     KK = k0
+    TXR = x0
   }
 }
 /** 1 / s of the layout being built. */
@@ -80,7 +87,7 @@ export const TZ = () => Math.max(40, Math.ceil(40 * KK))
 /** A fader's least thickness (≥ 28 real). */
 export const minT = () => Math.max(24, 28 * KK)
 /** A font size floored at 11 real. */
-export const EF = (fs: number) => Math.max(fs, 11 * KK)
+export const EF = (fs: number) => Math.max(TXR ? fs * Math.min(1, KK) : fs, 11 * KK)
 
 export const R = (
   x: number,
@@ -117,29 +124,49 @@ export interface TextOpts {
   op?: number
   /** The tile's reading (a metric's number): it grows with the tile; all other text keeps its layout size. */
   big?: boolean
+  /** false: drawn at its size as is — no stepping down, no scrolling (a reading the builder already fitted). */
+  fit?: boolean
+  /** A one-line box of 1.15 × the size instead of 1.2 (big numbers set tight). */
+  tight?: boolean
+  /** Decoration drawn as text (see `TextNode.deco`). */
+  deco?: boolean
 }
 /** The size text draws at, design units: never above its layout size in real px (`big` excepted), never below 11. */
-const tfs = (fs: number, big?: boolean) => EF(big ? fs : Math.min(fs, fs * KK))
+const tfs = (fs: number, big?: boolean) => Math.max(big ? fs : Math.min(fs, fs * KK), 11 * KK)
+
+/** A stricter one-line width estimate (round 15): 4 % spare, or the spaces at 0.58 em, whichever is wider. */
+const wd = (l: string, f: number, mono: boolean) =>
+  Math.max(tw(l, f, mono) * 1.04, tw(l, f, mono) + (mono ? 0 : (l.split(' ').length - 1) * 0.26 * f))
 
 /**
- * A text box, whole: too long for it, the text steps down to 11 real; still too long, it stays whole on one line and
- * scrolls (`mq`). A one-line box grows to 1.2 × the size, about its centre.
+ * A text box, whole (canon round 15): too long for it, the text steps down to 11 real; still too long, it stays whole
+ * on one line and scrolls (`mq`). `\n` breaks lines. A one-line box grows to 1.2 × the size (1.15 tight, + 8 % for big
+ * mono digits), about its centre.
  */
 export function T(x: number, y: number, w: number, h0: number, txt: string | number, o: TextOpts = {}): TextNode {
-  const s = String(txt)
-  const lc0 = o.lc ?? 1
-  const lh = o.lh ?? 1.15
-  // 4 % spare for proportional type: its width is an estimate (mono's 0.6 em is exact), and a text that only just fits
-  // is the one that clips on the real font.
-  const ok = (f: number) => {
-    const n = nLines(s, o.mono ? w : w * 0.96, f, o.mono)
-    return n <= lc0 && (lc0 === 1 || n * f * lh <= h0 + 0.5)
-  }
+  let s = String(txt)
+  const mono = !!o.mono
+  let lc = o.lc ?? 1
   let fs = tfs(o.fs ?? 14, o.big)
-  while (fs > EF(0) && !ok(fs)) fs = Math.max(EF(0), fs - KK)
-  const mq = !ok(fs)
-  const lc = mq ? 1 : lc0
-  const h = Math.max(h0, lc === 1 ? fs * 1.2 : 0)
+  let mq = false
+  if (o.fit !== false && s && w <= 0) mq = true
+  else if (o.fit !== false && s) {
+    const ls = s.split('\n')
+    const over = (f: number) =>
+      ls.reduce(
+        (t, l) => t + (lc === 1 && ls.length === 1 ? (wd(l, f, mono) > w + 0.5 ? 2 : 1) : nLines(l, w, f, mono)),
+        0,
+      ) > lc
+    const f11 = EF(0)
+    while (over(fs) && fs > f11 + 0.01) fs = Math.max(f11, fs - 0.5 * Math.min(1, KK))
+    if (over(fs)) {
+      mq = true
+      lc = 1
+      s = ls.join(' ')
+    }
+  }
+  const need = lc === 1 ? fs * (o.tight ? 1.15 : 1.2) + (mono && fs >= 26 ? fs * 0.08 : 0) : 0
+  const h = Math.max(h0, need)
   return {
     k: 't',
     x,
@@ -150,14 +177,15 @@ export function T(x: number, y: number, w: number, h0: number, txt: string | num
     fs,
     fw: o.fw ?? 600,
     c: o.c ?? 'var(--on)',
-    mono: !!o.mono,
+    mono,
     ai: o.ai ?? 'center',
     ta: o.ta ?? 'left',
     lc,
-    ls: o.ls ?? (o.mono ? -0.04 : -0.01),
-    lh,
+    ls: o.ls ?? (mono ? -0.04 : -0.01),
+    lh: o.lh ?? 1.15,
     op: o.op ?? 1,
     ...(mq ? { mq } : {}),
+    ...(o.deco ? { deco: true } : {}),
   }
 }
 

@@ -73,19 +73,10 @@ export function arc(cx: number, cy: number, r: number, f: number) {
   return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`
 }
 
-/** A progress bar filled to `f` in `c`; `mark` (0–1) adds a tick there (a bar's 90 % detent). */
-export const pbar = (
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  f: number,
-  mark?: number,
-  c: Paint = 'var(--primary)',
-): TileNode[] => [
+/** A progress bar filled to `f`. */
+export const pbar = (x: number, y: number, w: number, h: number, f: number): TileNode[] => [
   R(x, y, w, h, 'var(--track)', h / 2),
-  R(x, y, w * Math.max(0, Math.min(1, f)), h, c, h / 2),
-  ...(mark !== undefined ? [R(x + w * mark - 1, y - 4, 2, h + 8, 'var(--on-var)', 1)] : []),
+  R(x, y, w * Math.max(0, Math.min(1, f)), h, 'var(--primary)', h / 2),
 ]
 
 export interface GridFit {

@@ -1,9 +1,10 @@
 import { PLAYLISTS, SCENES, VOICE } from './collections'
 import { MIXER, SLIDER } from './controls'
 import { LYRICS, NOW_PLAYING } from './media'
-import { BAR, GRAPH, SPEEDO, VALUE } from './metrics'
+import { BAR, GRAPH, VALUE } from './metrics'
 import { MIC } from './mic'
 import { ACTION, FRIEND, GAME } from './people'
+import { SPEEDO } from './speedo'
 
 // The public face of the engine: the kinds, their data types, `frameTile` and the node model for renderers. The
 // builders (R / T / fader…) stay inside.
