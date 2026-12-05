@@ -13,7 +13,8 @@ const at = (w: number, h: number, cell = 52) => ({ width: spanPx(w, cell), heigh
 describe('SizedTile', () => {
   it('draws the texts, scales the design box and rounds by the cell', () => {
     const box = at(2, 2, 74)
-    const f = frameTile(KINDS.slider, box.width, box.height, { cell: 74 })
+    // «Icons outside» keeps the round-12 layout, built in its design box and scaled.
+    const f = frameTile(KINDS.slider, box.width, box.height, { cell: 74, iconsOut: true })
     const { container } = render(<SizedTile t={t} box={box} frame={f} />)
     expect(screen.getByText('64')).toBeTruthy()
     expect(screen.getByText('Spotify')).toBeTruthy()

@@ -2,7 +2,7 @@
 // the metric kinds over every footprint with odd data.
 import { describe, expect, it } from 'vitest'
 import { spanPx } from '../grid'
-import { frameTile, KINDS, type Kind, kindSizes, type MetricData, minCellFor, type TileNode } from '.'
+import { frameTile, KINDS, type Kind, kindSizes, type MetricData, minCellFor, type SliderData, type TileNode } from '.'
 import { L } from './kind'
 import { atScale, EF, R, T } from './nodes'
 import { relax } from './relax'
@@ -155,6 +155,61 @@ describe('text blocks', () => {
         { all: false },
       )?.n,
     ).toBe(1)
+  })
+})
+
+describe('sliders (rounds 13–15)', () => {
+  const wlCh: SliderData = {
+    name: 'Music',
+    sub: 'Personal',
+    g: 'music_note',
+    hue: 150,
+    v: 0.3,
+    val: '30',
+    id: 'wl.channel',
+  }
+  const S = KINDS.slider as Kind<SliderData>
+  const DATA: SliderData[] = [
+    { name: 'Media', g: 'volume_up', v: 0.64, val: '64', id: 'media.volume' },
+    { name: 'Media', g: 'volume_up', v: 0.64, val: '64', id: 'media.volume', muted: true },
+    { ...wlCh, src: 'data:image/png;base64,AA' },
+    { ...wlCh, sub: undefined },
+    { ...wlCh, hue: undefined, muted: true },
+    { name: 'Stream Mix', sub: 'Mix master', g: 'podcasts', v: 0.65, val: '65', id: 'wl.mix' },
+    { name: 'Stream Mix', g: 'podcasts', v: 0.65, val: '65', id: 'wl.mix', muted: true },
+    { name: 'Headphones', sub: 'Wave:XLR out', g: 'headphones', v: 0.72, val: '72', id: 'wl.out', lv: [0.5, 0.6] },
+    { name: 'Spotify', g: 'music_note', v: 0.64, val: '64', id: 'spotify.volume', muted: true },
+    { name: 'A device', title: 'A long device name here', g: 'speaker', v: 0.1, val: '10' },
+  ]
+  it('every source, footprint and cell: finite nodes, a fader zone', () => {
+    for (const d of DATA)
+      for (const cell of [44, 52, 74, 120])
+        for (let w = 1; w <= 4; w++)
+          for (let h = 1; h <= 8; h++)
+            for (const o of [{}, { met: true }, { iconsOut: true }]) {
+              const f = frameTile(S, spanPx(w, cell), spanPx(h, cell), { cell, d, ...o })
+              if (f.id === 'blocked') continue
+              expect(f.nodes.every((n) => [n.x, n.y, n.w, n.h].every(Number.isFinite))).toBe(true)
+              expect(f.nodes.some((n) => n.hit === 'fader:v')).toBe(true)
+            }
+    // Boxes off the cell grid (Adaptive size off): the in-between heights and widths.
+    const box = (W: number, H: number, d: SliderData, cell = 120) => frameTile(S, W, H, { cell, d }).nodes
+    expect(texts(box(60, 185, DATA[0]))).toEqual(['64']) // a short column: the value pill over the fader
+    expect(texts(box(180, 70, DATA[0]))).toContain('Media') // a short row: the name over the fader
+  })
+  it('the route per source and footprint', () => {
+    const r = (fw: number, fh: number, d: SliderData, iconsOut = false) => S.route?.(fw, fh, d, { iconsOut })
+    expect(r(1, 2, wlCh)).toBe('old')
+    expect([r(1, 2, DATA[0]), r(2, 1, wlCh)]).toEqual(['inside', 'inside'])
+    expect([r(3, 1, DATA[0]), r(4, 1, wlCh), r(3, 1, DATA[7])]).toEqual(['valUnder', 'old', null])
+    expect([r(1, 4, DATA[5]), r(1, 4, wlCh), r(2, 2, wlCh, true)]).toEqual(['old', null, 'r12'])
+  })
+  it('Wave Link 1×2: the pill (plate + value) over the fader; too narrow, the plate alone on top', () => {
+    const pill = at(S, 1, 2, 74, { d: wlCh }).nodes
+    expect(pill.find((n) => n.k === 'r' && n.bg === 'var(--hue-150-pc)')).toBeTruthy()
+    expect(texts(pill)).toEqual(['30'])
+    const narrow = at(S, 1, 2, 44, { d: wlCh }).nodes
+    expect(narrow.some((n) => n.hit === 'tap:mute')).toBe(true)
   })
 })
 

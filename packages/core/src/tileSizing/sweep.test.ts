@@ -41,9 +41,12 @@ function textBox(n: Extract<TileNode, { k: 't' }>) {
   const y = n.ai === 'flex-end' ? n.y + n.h - th : n.ai === 'flex-start' ? n.y : n.y + (n.h - th) / 2
   return { x, y, w: maxW, h: th, clip, vclip: th > n.h + 1 }
 }
-const inter = (a: Box, b: Box) =>
-  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
-  Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+// The overlap's area; a touch under 0.5 deep on either axis (as `relax` allows) counts as none.
+const inter = (a: Box, b: Box) => {
+  const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)
+  const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)
+  return ox < 0.5 || oy < 0.5 ? 0 : ox * oy
+}
 const inside = (a: Box, b: Box) =>
   a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.w <= b.x + b.w + 0.5 && a.y + a.h <= b.y + b.h + 0.5
 
@@ -64,6 +67,10 @@ const VARIANTS: Record<string, [string, unknown, boolean?, boolean?][]> = {
     ['meters', { ...dev, lv: [0.62, 0.58] }, true],
     ['dragging', { ...dev, drag: true }],
     ['icons out', dev, false, true],
+    ['media', { ...dev, id: 'media.volume' }],
+    ['wl channel', { name: 'Music', sub: 'Personal', g: 'music_note', hue: 150, v: 0.3, val: '30', id: 'wl.channel' }],
+    ['wl mix', { name: 'Stream Mix', sub: 'Mix master', g: 'podcasts', v: 0.65, val: '65', id: 'wl.mix', muted: true }],
+    ['wl out', { name: 'Headphones', sub: 'Wave:XLR out', g: 'headphones', v: 0.72, val: '72', id: 'wl.out' }],
   ],
   mixer: [
     ['6ch', KINDS.mixer.d],
@@ -118,7 +125,11 @@ function sweep() {
             const at = (what: string, ex: string) =>
               issues.push(`${kid}/${f.id} | ${what} :: ${vn} ${w}x${h}@${cell} ${ex}`)
             const ts = f.nodes.flatMap((n) => (n.k === 't' && n.txt ? [{ n, b: textBox(n) }] : []))
-            const rs = f.nodes.filter((n) => n.k === 'r' && n.bg !== 'transparent' && n.op > 0.2)
+            // A fader's handle (drawn just before its zone) overhangs the track: not a plate (canon lint: `hd`).
+            const rs = f.nodes.filter(
+              (n, i) =>
+                n.k === 'r' && n.bg !== 'transparent' && n.op > 0.2 && !f.nodes[i + 1]?.hit?.startsWith('fader:'),
+            )
             const is = f.nodes.filter((n) => n.k === 'i')
             for (const { n, b } of ts) {
               // Too long at 11 px scrolls whole (`mq`, user 2026-11-30): only one line is allowed then.

@@ -4,8 +4,9 @@ import { type Channel, type FmOpts, fm, iconOut, METER_ONE, metSpace } from './f
 import { type Ctx, type Kind, L } from './kind'
 import { EF, fitName, fits, I, kk, minT, nLines, R, shortName, T, type TileNode, TZ, tw } from './nodes'
 import { btn, PH, paged, pager, pagerV } from './parts'
+import { type SliderData, sliderB, sliderOld, sliderRoute } from './sliderReal'
 
-export interface SliderData extends Channel {}
+export type { SliderData, SliderSource } from './sliderReal'
 
 const nmOf = (d: Channel) => d.title ?? d.name
 const glyph = (d: Channel) => (d.muted ? 'volume_off' : d.g)
@@ -27,10 +28,14 @@ function lane(x: number, y: number, w: number, h: number, d: Channel, c: Ctx, o:
 /** The fader alone, flat, under a header that holds the mute button and the value. */
 const bare = (c: Ctx) => ({ dir: 'h', met: c.met, icon: false, val: false, hit: 'v' }) as const
 
-// Names are never shortened: whole, smaller, then scrolling (`T`); gone only from a box narrower than 24.
+// Rounds 13–15 draw in real px (`sliderReal.ts`); the round-11 layouts below decide which sizes have room and draw the
+// «Icons outside» look. Names are never shortened: whole, smaller, then scrolling (`T`).
 export const SLIDER: Kind<SliderData> = {
   name: 'Slider',
   d: { name: 'Spotify', g: 'music_note', v: 0.64, val: '64' },
+  real: sliderB,
+  old: sliderOld,
+  route: sliderRoute,
   layouts: [
     L('col', 'tall', 52, 114, (W, H, d, c) => lane(5, 5, W - 10, H - 10, d, c, { met: c.met, ...zones })),
     // Fader length first (≥ 120 real); one name line joins only while the fader keeps ≥ 80 % of the height.

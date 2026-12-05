@@ -66,8 +66,9 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
   const V = o.dir !== 'h'
   const t = V ? w : h
   const L = V ? h : w
-  const Rr = Math.min(t / 2, 12)
-  const ri = Math.min(4, Rr)
+  // Round 14: the outer radius .34 of the thickness, the inner .16 (3–8).
+  const Rr = Math.min(t / 2, Math.round(t * 0.34))
+  const ri = Math.min(Rr, Math.max(3, Math.min(8, Math.round(t * 0.16))))
   const m = !!o.muted
   const vv = Math.max(0, Math.min(1, v))
   const a = L * vv
@@ -95,8 +96,8 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
   const near = (p: number) =>
     Math.abs(p - a) < GP + HD / 2 + 3 || p < 8 || p > L - 8 || skip.some(([s0, s1]) => p > s0 - 4 && p < s1 + 4)
   const det = o.s200 || o.detent
-  // Ticks (a fader is never thinner than minT ≥ 24, so they always have room across it).
-  for (let k = 1; k < 8; k++) {
+  // Ticks across a fader ≥ 20 thick (a thinner one is too small for them).
+  for (let k = 1; k < 8 && t >= 20; k++) {
     const p = (L * k) / 8
     if (near(p) || (det && k === 4)) continue
     const c = p < a ? tone('on-primary', o.hue) : 'var(--on-var)'

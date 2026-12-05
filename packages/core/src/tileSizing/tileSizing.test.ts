@@ -15,6 +15,7 @@ import {
   shortName,
   type TileNode,
 } from '.'
+import { fader, fm } from './fader'
 import { atScale, EF, fitT, minT, nLines, TZ, tw } from './nodes'
 
 const box = (w: number, h: number, cell: number) => [spanPx(w, cell), spanPx(h, cell)] as const
@@ -197,9 +198,12 @@ describe('the canon fader', () => {
     const tiny = frameTile(KINDS.slider, 40, 46, { cell: 52, layout: KINDS.slider.layouts[5], scale: 1 })
     expect(hits(tiny.nodes)).toEqual(['fader:v'])
   })
-  it('fat faders are squarer: the outer radius stops at 12, the inner is 4', () => {
+  it('round 14: the outer radius .34 of the thickness, the inner .16 (3–8)', () => {
     const fill = nodes(0.5).find((n) => n.k === 'r' && n.bg === 'var(--primary)')
-    expect(fill && fill.k === 'r' && fill.rad).toEqual([4, 4, 12, 12])
+    expect(fill && fill.k === 'r' && fill.rad).toEqual([6, 6, 12, 12])
+    const thin = fader(0, 0, 100, 16, 0.5, { dir: 'h', hit: 'v' })
+    expect(thin.some((n) => n.k === 'r' && n.w === 2)).toBe(false) // no ticks under 20
+    expect(thin[0]).toMatchObject({ rad: [5, 3, 3, 5] })
   })
   it('icons outside: a round mute button before the fader when the fader keeps its length', () => {
     const out = (w: number, h: number, cell = 52) => real(KINDS.slider, w, h, cell, { iconsOut: true } as never).nodes
@@ -221,35 +225,40 @@ describe('the canon fader', () => {
     expect(hits(real(KINDS.mixer, 4, 1, 52, { iconsOut: true } as never).nodes)[0]).toBe('tap:mute.0')
   })
   it('level meters beside the fader: two bars, one (the louder) when tight, toned by level', () => {
-    const lv = (v: [number, number], w: number) =>
-      real(KINDS.slider, w, 3, 52, { d: { ...KINDS.slider.d, lv: v }, met: true }).nodes.filter(
-        (n) => n.k === 'r' && n.w === 5,
-      )
-    expect(lv([0.5, 0.75], 2)).toHaveLength(4)
-    expect(lv([0.5, 0.95], 1).map((n) => (n.k === 'r' ? n.bg : ''))).toEqual(['var(--track)', 'var(--crit)'])
-    expect(lv([0, 0], 2)).toHaveLength(2)
-    const flat = (v: [number, number]) =>
-      real(KINDS.slider, 3, 1, 74, { d: { ...KINDS.slider.d, lv: v }, met: true }).nodes.filter(
-        (n) => n.k === 'r' && n.h === 5,
-      )
-    expect(flat([0.6, 0.6])).toHaveLength(4)
-    expect(flat([0, 0])).toHaveLength(2)
-    const muted = real(KINDS.slider, 2, 3, 52, { d: { ...KINDS.slider.d, lv: [0.6, 0.6], muted: true }, met: true })
-    expect(muted.nodes.some((n) => n.k === 'r' && n.w === 5 && n.op === 0.35)).toBe(true)
+    const d = KINDS.slider.d
+    const lv = (v: [number, number], w: number, o: { dir?: 'h'; muted?: boolean } = {}) =>
+      fm(
+        0,
+        0,
+        o.dir ? 200 : w,
+        o.dir ? w : 200,
+        0.5,
+        { ...d, lv: v, muted: o.muted },
+        { met: true, hit: 'v', dir: o.dir },
+      ).nodes.filter((n) => n.k === 'r' && (o.dir ? n.h : n.w) === 5)
+    expect(lv([0.5, 0.75], 60)).toHaveLength(4)
+    expect(lv([0.5, 0.95], 40).map((n) => (n.k === 'r' ? n.bg : ''))).toEqual(['var(--track)', 'var(--crit)'])
+    expect(lv([0, 0], 60)).toHaveLength(2)
+    expect(lv([0.6, 0.6], 60, { dir: 'h' })).toHaveLength(4)
+    expect(lv([0, 0], 60, { dir: 'h' })).toHaveLength(2)
+    expect(lv([0.6, 0.6], 60, { muted: true }).some((n) => n.op === 0.35)).toBe(true)
+    // In a tile: a tall tile's upright fader (40 thick) has room for one.
+    const col = real(KINDS.slider, 2, 4, 52, { d: { ...d, lv: [0.5, 0.6] }, met: true }).nodes
+    expect(col.filter((n) => n.k === 'r' && n.w === 5)).toHaveLength(2)
   })
 })
 
 describe('sliders', () => {
   const dev = deviceSlider('Speakers (2- Logitech G733 Gaming Headset)', 'headphones', 0.8)
-  it('a Windows device: the device is the title, always whole — scrolling when it is too long', () => {
+  it('a Windows device: the device is the title (its kind the second line), always whole — scrolling when too long', () => {
     expect(dev).toMatchObject({ title: 'Logitech G733 Gaming Headset', sub: 'Speakers', val: '80' })
     let scrolls = 0
     for (const cell of [52, 74, 96])
       for (let w = 1; w <= 4; w++)
         for (let h = 1; h <= 4; h++)
           for (const n of real(KINDS.slider, w, h, cell, { d: dev }).nodes)
-            if (n.k === 't' && !/^\d+$/.test(n.txt)) {
-              expect(n.txt).toBe(dev.title)
+            if (n.k === 't' && !/^\d+$|^%$/.test(n.txt)) {
+              expect([dev.title, dev.sub]).toContain(n.txt)
               if (n.mq) scrolls++
             }
     expect(scrolls).toBeGreaterThan(0)

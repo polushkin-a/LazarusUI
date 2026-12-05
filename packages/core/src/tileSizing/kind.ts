@@ -43,7 +43,7 @@ export interface Kind<D> {
    */
   real?: Builder<D>
   /** The look a footprint takes: 'r12' the layout, 'old' `old`, anything else reaches `real` as `c.rt`. */
-  route?: (fw: number, fh: number, d: D) => string | null
+  route?: (fw: number, fh: number, d: D, o: { iconsOut: boolean }) => string | null
   /** The previous tile for the footprints `route` sends here ('old'), real px. */
   old?: Builder<D>
   /** Footprints the owner rejected: drawn blocked at any cell. */

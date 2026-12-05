@@ -94,7 +94,7 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
   const [fw, fh] = footprint(W, H, o.cell)
   const l = kind.reject?.(fw, fh, d) ? null : (o.layout ?? pickFor(kind, W, H, o.scale))
   if (!l) return blockedFrame(kind, W, H, radius, o)
-  const rt = kind.route?.(fw, fh, d) ?? null
+  const rt = kind.route?.(fw, fh, d, { iconsOut: !!o.iconsOut }) ?? null
   const real = rt === 'old' && kind.old ? kind.old : rt === 'r12' && l.b ? undefined : kind.real
   const ctx = { cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut, fw, fh, rt }
   if (real) {
