@@ -124,6 +124,7 @@ function lyr(W: number, H: number, d: LyricsData, n: number): TileNode[] {
   })
 }
 
+/** Sizes the lyrics tile (round 11). The app draws the old `LyricsWidget` at every size — the owner's pick in round 14. */
 export const LYRICS: Kind<LyricsData> = {
   name: 'Spotify Lyrics',
   d: {
