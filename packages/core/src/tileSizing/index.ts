@@ -11,7 +11,8 @@ import { WEATHER } from './wxReal'
 // The public face of the engine: the kinds, their data types, `frameTile` and the node model for renderers. The
 // builders (R / T / fader…) stay inside.
 export type { ClockData, NetData } from './clockNet'
-export type { CoverMark, CoversData, Playlist, ScenesData, VoiceData } from './collections'
+export type { CoverMark, CoversData, Playlist, ScenesData } from './collections'
+export type { VoiceData } from './voiceReal'
 export type { MixerData, SliderData, SliderSource } from './controls'
 export { deviceSlider } from './controls'
 export type { Channel } from './fader'

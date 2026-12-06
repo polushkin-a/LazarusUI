@@ -152,11 +152,13 @@ function sweep() {
                 // A deco text is glyph art (a gauge's number, initials): its line box may touch the label under it.
                 if (!ts[i].n.deco && !ts[j].n.deco && inter(ts[i].b, ts[j].b) > 6)
                   at('text over text', `"${ts[i].n.txt}" / "${ts[j].n.txt}"`)
+            // …and a badge may sit on its corner (the voice grid's mic_off on a face).
             for (const { n, b } of ts)
-              for (const p of rs) if (inter(b, p) > 6 && !inside(b, p)) at('text crosses a plate', `"${n.txt}"`)
+              for (const p of rs)
+                if (!n.deco && inter(b, p) > 6 && !inside(b, p)) at('text crosses a plate', `"${n.txt}"`)
             for (const ic of is)
               for (const { n, b } of ts)
-                if (inter(ic, b) > 6) at('icon over text', `${ic.k === 'i' && ic.g} / "${n.txt}"`)
+                if (!n.deco && inter(ic, b) > 6) at('icon over text', `${ic.k === 'i' && ic.g} / "${n.txt}"`)
             for (const p of [...rs, ...is])
               if (p.x < -3 || p.y < -3 || p.x + p.w > f.dw + 3 || p.y + p.h > f.dh + 3) at('element outside tile', '')
             // Faders (their whole box — the `fader:` zone, not a half that is short beside the handle): ≥ 28 px thick.

@@ -150,29 +150,11 @@ export function pageMark(W: number, H: number, G: GridFit, p: number, page = 0):
 
 /** A member: initials, hue, speaking, muted, and their picture when there is one. */
 export type Member = [string, number, boolean?, boolean?, string?]
-export function avatar(x: number, y: number, s: number, [ini, hue, sp, mu, img]: Member): TileNode[] {
+/** A person's initials on a gradient disc (the Steam friend; the voice grid draws its own faces, `voiceReal.ts`). */
+export function avatar(x: number, y: number, s: number, [ini, hue]: Member): TileNode[] {
   return [
-    R(x, y, s, s, GR(hue), s / 2, {
-      sh: sp ? `0 0 0 ${Math.max(2, s * 0.05)}px var(--s1), 0 0 0 ${Math.max(4, s * 0.1)}px var(--ok)` : undefined,
-      op: mu ? 0.55 : 1,
-      img,
-    }),
-    ...(img
-      ? []
-      : [
-          T(x + s * 0.2, y + s * 0.2, s * 0.52, s * 0.52, ini, {
-            fs: Math.round(s * 0.4),
-            fw: 800,
-            ta: 'center',
-            c: ON_ART,
-          }),
-        ]),
-    ...(mu
-      ? [
-          R(x + s * 0.72, y + s * 0.72, s * 0.32, s * 0.32, 'var(--crit)', s * 0.17),
-          I(x + s * 0.76, y + s * 0.76, s * 0.24, 'mic_off', 'var(--on-status)'),
-        ]
-      : []),
+    R(x, y, s, s, GR(hue), s / 2),
+    T(x + s * 0.2, y + s * 0.2, s * 0.52, s * 0.52, ini, { fs: Math.round(s * 0.4), fw: 800, ta: 'center', c: ON_ART }),
   ]
 }
 /** The online dot on an avatar's corner. */

@@ -1,67 +1,11 @@
 import { frameTile, KINDS, type Member } from '@lazarus-ui/core'
-import { type ReactNode, useState } from 'react'
-import { View, Text, Pressable } from 'react-native'
-import { Icon } from '../../icons/Icon'
-import { FONT, type Theme } from '../../theme'
+import { useState } from 'react'
+import type { Theme } from '../../theme'
 import { SizedTile } from '../SizedTile'
 import type { WidgetBox } from './helpers'
 import type { VoiceUser } from './voiceGridParts'
 import { VoiceGridPopup } from './VoiceGridPopup'
-import { useTileSurface, useTileScale } from '../Tile'
-
-// NB: these are MODULE-LEVEL components. Defining them inside VoiceGrid would make them new function types on
-// every render, so React would remount the subtree each telemetry tick — reloading the avatar <Image>s and
-// making the icons flicker on the PC.
-function Shell({ t, box, children }: { t: Theme; box: WidgetBox; children: ReactNode }) {
-  return (
-    <View style={[box, { backgroundColor: useTileSurface(t), borderRadius: 24, padding: 10, overflow: 'hidden' }]}>
-      {children}
-    </View>
-  )
-}
-
-// Canon isVoice header: a 34px --s2 pill — icon + title (13.5/700) + member count. In voice it's all --ok (the
-// channel, or who's speaking); out of voice it's a quiet "Voice".
-function Header({
-  t,
-  icon,
-  title,
-  color,
-  count,
-}: {
-  t: Theme
-  icon: string
-  title: string
-  color: string
-  count?: number
-}) {
-  return (
-    <View
-      style={{
-        height: 34,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingHorizontal: 12,
-        borderRadius: 14,
-        backgroundColor: t.s2,
-      }}
-    >
-      <Icon name={icon} size={17} color={color} />
-      <Text
-        numberOfLines={1}
-        style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color, flexShrink: 1 }}
-      >
-        {title}
-      </Text>
-      <Text
-        style={{ marginLeft: 'auto', fontFamily: FONT.monoBold, fontSize: 12.5, fontWeight: '600', color: t.onVar }}
-      >
-        {count ?? ''}
-      </Text>
-    </View>
-  )
-}
+import { useTileScale } from '../Tile'
 
 /** A member's initials (two words → two letters) and a stable hue from their id, for faces without a picture. */
 const initialsOf = (name: string) =>
@@ -118,49 +62,18 @@ export function VoiceGrid({
   const [openId, setOpenId] = useState<string | null>(null)
   const inVoice = !!channel && users.length > 0
 
-  // ── Not in voice ── With a join target, a primary "Join <channel>" pill connects you to it.
-  if (!inVoice) {
-    return (
-      <Shell t={t} box={box}>
-        <Header t={t} icon="headset_off" title="Voice" color={t.onVar} />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-          <Text style={{ fontFamily: FONT.ui, fontSize: 13.5, color: t.onVar, textAlign: 'center' }}>
-            Not in a voice channel
-          </Text>
-          {joinTarget ? (
-            <Pressable
-              onPress={onJoin}
-              accessibilityRole="button"
-              style={{
-                height: 44,
-                paddingHorizontal: 16,
-                borderRadius: 22,
-                backgroundColor: t.primary,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Icon name="call" size={18} color={t.onPrimary} />
-              <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.onPrimary }}>
-                Join {joinTarget}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </Shell>
-    )
-  }
-
-  // ── Roster ── on the sizing engine (canon «Tile sizing» §03, the voice grid): faces as big as fit, never under
-  // 28 px, the rest a "+N" chip; the header says who's speaking (else the channel). A face opens its volume sheet.
-  const speaking = users.filter((u) => u.speaking).map((u) => (u.self ? 'You' : u.name.split(' ')[0]))
+  // On the sizing engine (canon round 16 `voiceOld`, every size): the header says who's speaking (else the channel),
+  // faces as big as fit, the rest a "+N" chip; out of voice a "Join <channel>" pill. A face opens its volume sheet.
+  const speaking = inVoice ? users.filter((u) => u.speaking).map((u) => (u.self ? 'You' : u.name.split(' ')[0])) : []
   const frame = frameTile(KINDS.voice, box.width, box.height, {
     scale,
     cell,
     d: {
       channel: speaking.length ? speakingTitle(speaking) : (channel ?? ''),
-      members: users.map((u): Member => [initialsOf(u.name), hueOf(u.id), !!u.speaking, !!u.muted, u.avatar]),
+      members: inVoice
+        ? users.map((u): Member => [initialsOf(u.name), hueOf(u.id), !!u.speaking, !!u.muted, u.avatar])
+        : [],
+      join: joinTarget ?? undefined,
     },
   })
   const shown = frame.nodes.filter((n) => /^tap:\d+$/.test(n.hit ?? '')).length
@@ -171,10 +84,19 @@ export function VoiceGrid({
         t={t}
         box={box}
         frame={frame}
-        onTap={(id) => setOpenId(users[id === 'more' ? shown : Number(id)]?.id ?? null)}
+        onTap={(id) =>
+          id === 'join'
+            ? onJoin?.()
+            : setOpenId(
+                (id === 'tap' ? (users.find((u) => u.speaking) ?? users[0]) : users[id === 'more' ? shown : Number(id)])
+                  ?.id ?? null,
+              )
+        }
         labels={{
           ...Object.fromEntries(users.map((u, i) => [String(i), u.self ? `${u.name} (you)` : u.name])),
           more: `${users.length - shown} more`,
+          join: `Join ${joinTarget ?? ''}`,
+          tap: channel ?? 'Voice',
         }}
       />
       <VoiceGridPopup

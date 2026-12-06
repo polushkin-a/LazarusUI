@@ -127,9 +127,12 @@ describe('VoiceGrid', () => {
   })
   it('a face opens its volume sheet; the +N chip opens the first one that did not fit', () => {
     const users = Array.from({ length: 30 }, (_, i) => ({ id: `u${i}`, name: `Member ${i}`, volume: 100 }))
-    render(<VoiceGrid t={t} box={box(2, 2)} channel="Lounge" users={users} />)
+    const few = render(<VoiceGrid t={t} box={box(2, 2)} channel="Lounge" users={users.slice(0, 3)} />)
     fireEvent.click(btn('Member 0') as HTMLElement)
     expect(screen.getAllByText('Member 0').length).toBeGreaterThan(0)
+    few.unmount()
+    // thirty on a 2×2: faces under 40 px aren't buttons; the chip opens the first that didn't fit
+    render(<VoiceGrid t={t} box={box(2, 2)} channel="Lounge" users={users} />)
     const more = screen.getByRole('button', { name: /more$/ })
     const n = 30 - Number(more.getAttribute('aria-label')?.split(' ')[0])
     fireEvent.click(more)

@@ -3,8 +3,9 @@
 // Zones: an item `tap:<i>` (its index in the whole list), pages `tap:page`.
 import { playlistsB, playlistsReject, playlistsRoute } from './coversReal'
 import { each, type Kind, L } from './kind'
-import { EF, fits, I, kk, R, T, type TextNode, type TileNode, TZ, tw } from './nodes'
-import { avatar, gridFit, type Member, PH, pageMark, paged, pager } from './parts'
+import { type VoiceData, voiceB } from './voiceReal'
+import { EF, fits, kk, R, T, type TextNode, type TileNode, TZ, tw } from './nodes'
+import { gridFit, PH, pageMark, paged, pager } from './parts'
 
 const COLL = [
   'square:52:52',
@@ -165,50 +166,7 @@ export const PLAYLISTS: Kind<CoversData> = {
   // The engine draws every footprint (`playlistsB`): these only size the tile.
   layouts: each('even', COLL),
 }
-export interface VoiceData {
-  channel: string
-  members: Member[]
-}
-/** Avatars never below 28 real (initials ≥ 11 real); the rest becomes a "+N" chip. Zones: a face `tap:<i>`, the chip
- * `tap:more`. The header reads `channel` (the caller may put who's speaking there). */
-function voice(W: number, H: number, d: VoiceData): TileNode[] {
-  const p = 10
-  const g = 10
-  const hh = 28
-  const aMin = 28 * kk()
-  const n0 = d.members.length
-  let best: { a: number; cols: number; rows: number; n: number; tot: number } | null = null
-  for (let n = n0; n >= 1 && !best; n--) {
-    const tot = n < n0 ? n + 1 : n
-    for (let cols = 1; cols <= tot; cols++) {
-      const rows = Math.ceil(tot / cols)
-      const a = Math.min((W - 2 * p - (cols - 1) * g) / cols, (H - 2 * p - hh - (rows - 1) * g) / rows)
-      if (a >= aMin && (!best || a > best.a)) best = { a, cols, rows, n, tot }
-    }
-  }
-  const out: TileNode[] = [
-    I(p, p + 2, 18, 'graphic_eq', 'var(--ok)'),
-    T(W - p - 34, p - 2, 34, 24, String(n0), { mono: true, fw: 700, ta: 'right' }),
-  ]
-  const gw0 = W - 2 * p - 60
-  if (fits(d.channel, gw0, 24, 14)) out.push(T(p + 24, p - 2, gw0, 24, d.channel, { fw: 700, c: 'var(--on-var)' }))
-  if (!best) return out
-  const a = Math.min(best.a, 140)
-  const x0 = (W - (best.cols * a + (best.cols - 1) * g)) / 2
-  const y0 = p + hh + (H - 2 * p - hh - (best.rows * a + (best.rows - 1) * g)) / 2
-  for (let i = 0; i < best.tot; i++) {
-    const x = x0 + (i % best.cols) * (a + g)
-    const y = y0 + Math.floor(i / best.cols) * (a + g)
-    // Each face is a button (the member's volume sheet); the chip opens the ones that didn't fit.
-    if (i < best.n) out.push(...avatar(x, y, a, d.members[i]), R(x, y, a, a, 'transparent', 0, { hit: `tap:${i}` }))
-    else
-      out.push(
-        R(x, y, a, a, 'var(--s2)', a / 2, { hit: 'tap:more' }),
-        T(x, y, a, a, `+${n0 - best.n}`, { mono: true, fs: Math.round(a * 0.36), fw: 700, ta: 'center' }),
-      )
-  }
-  return out
-}
+/** The voice grid: these only size the tile; `voiceB` draws every footprint (round 16 «Old, all sizes»). */
 export const VOICE: Kind<VoiceData> = {
   name: 'Discord Voice grid',
   d: {
@@ -219,13 +177,6 @@ export const VOICE: Kind<VoiceData> = {
       ['D', 22, false, true],
     ],
   },
-  layouts: [
-    // 1×1: whoever is speaking (else the first).
-    L('speaker', 'square', 52, 52, (W, H, d) => {
-      const sp = d.members.find((m) => m[2]) ?? d.members[0]
-      const a = Math.min(W, H) - 16
-      return sp ? avatar((W - a) / 2, (H - a) / 2, a, sp) : []
-    }),
-    ...each('fit', ['square:114:114', 'wide:238:114', 'tall:114:176'], voice),
-  ],
+  layouts: [L('speaker', 'square', 52, 52), ...each('fit', ['square:114:114', 'wide:238:114', 'tall:114:176'])],
+  real: voiceB,
 }

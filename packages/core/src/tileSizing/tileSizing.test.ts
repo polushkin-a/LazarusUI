@@ -611,15 +611,36 @@ describe('collections', () => {
     expect(KINDS.playlists.reject?.(4, 1, lib)).toBe(true)
     expect(KINDS.playlists.reject?.(4, 1, KINDS.playlists.d)).toBe(false)
   })
-  it('voice: the speaker at 1×1, avatars ≥ 28 real, the rest a +N chip; a long channel name gives way', () => {
+  it('voice (round 16 voiceOld): the speaker at 1×1, a strip, the grid with a +N chip, out of voice a Join pill', () => {
     expect(icons(real(KINDS.voice, 1, 1, 52).nodes)).toEqual([])
-    expect(real(KINDS.voice, 1, 1, 52, { d: { channel: 'x', members: [] } }).nodes).toEqual([])
+    expect(hits(real(KINDS.voice, 1, 1, 52).nodes)).toEqual(['tap:tap'])
+    const out = { channel: '', members: [], join: 'Lounge' }
+    expect(icons(real(KINDS.voice, 1, 1, 52, { d: out }).nodes)).toEqual(['headset_off'])
+    expect(hits(real(KINDS.voice, 2, 1, 74, { d: out }).nodes)).toEqual(['tap:join'])
+    expect(hits(real(KINDS.voice, 2, 1, 74, { d: { ...out, join: undefined } }).nodes)).toEqual([])
+    expect(texts(real(KINDS.voice, 4, 2, 74, { d: out }).nodes)).toEqual([
+      'Voice',
+      'Not in a voice channel',
+      'Join Lounge',
+    ])
+    expect(texts(real(KINDS.voice, 2, 2, 52, { d: out }).nodes)).toEqual(['Voice', 'Join Lounge']) // no room for both
+    expect(texts(real(KINDS.voice, 2, 2, 74, { d: { ...out, join: undefined } }).nodes)).toContain(
+      'Not in a voice channel',
+    )
     const many = {
       channel: 'General',
       members: Array.from({ length: 30 }, (_, i) => [`${i}`, i * 7] as [string, number]),
     }
-    expect(texts(real(KINDS.voice, 2, 2, 52, { d: many }).nodes)).toContain('+27')
-    expect(hits(real(KINDS.voice, 2, 2, 52, { d: many }).nodes)).toEqual(['tap:0', 'tap:1', 'tap:2', 'tap:more'])
+    expect(hits(real(KINDS.voice, 4, 4, 74, { d: many }).nodes)).toHaveLength(30) // 4×4 seats all thirty
+    const five = { channel: 'General', members: many.members.slice(0, 5) }
+    expect(real(KINDS.voice, 4, 2, 74, { d: five }).nodes.find((n) => n.hit === 'tap:0')?.w).toBe(50) // 4–6: 50
+    const g = real(KINDS.voice, 4, 2, 74, { d: many }).nodes
+    expect(texts(g)).toContain('General')
+    expect(hits(g)).toContain('tap:more')
+    expect(texts(real(KINDS.voice, 4, 1, 74, { d: many }).nodes).at(-1)).toMatch(/^\+\d+$/) // a strip ends in the chip
+    expect(texts(real(KINDS.voice, 1, 3, 52, { d: many }).nodes).at(-1)).toMatch(/^\+\d+$/)
+    expect(hits(real(KINDS.voice, 1, 3, 52, { d: many }).nodes)).toEqual(['tap:more', 'tap:tap']) // faces under 40: the tile
+    expect(hits(real(KINDS.voice, 1, 2, 74, { d: KINDS.voice.d }).nodes)).toEqual(['tap:0', 'tap:more'])
     // a member's picture replaces the initials
     const pic = {
       channel: 'General',
@@ -628,10 +649,7 @@ describe('collections', () => {
     const pn = real(KINDS.voice, 2, 2, 52, { d: pic }).nodes
     expect(pn.some((n) => n.k === 'r' && n.img === 'https://x/s.png')).toBe(true)
     expect(texts(pn)).not.toContain('S')
-    const d = { channel: 'A very long voice channel name', members: KINDS.voice.d.members }
-    expect(texts(real(KINDS.voice, 2, 2, 52, { d }).nodes)).not.toContain(d.channel)
     expect(icons(real(KINDS.voice, 4, 4, 52).nodes)).toContain('mic_off')
-    expect(real(KINDS.voice, 2, 2, 52, { d: { channel: 'x', members: [] } }).nodes).toHaveLength(3)
   })
 })
 
