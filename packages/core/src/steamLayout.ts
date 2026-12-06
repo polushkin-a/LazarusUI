@@ -1,6 +1,9 @@
 // Steam tiles — canon "Block - Steam Tiles" (tiles.js `LZT.steam.*`). Every Steam tile is one data-driven layout
 // (art rect + text box + centre piece + badge / corner / veil), built here from the plugin's data and the tile's
 // size so the phone and the PC draw it the same. Pure: the renderer (`SteamTile`) only paints a `SteamVM`.
+// Round 16 kept these views (the engine's `steamO` is their copy); its px thresholds pick the cells (`stCells`).
+
+import { nLines } from './tileSizing/nodes'
 
 /** Game art as Steam ships it: header 460×215, capsule 600×900, hero 3840×1240 (no title), logo PNG. */
 export interface SteamArtSet {
@@ -230,6 +233,12 @@ export const msg = (tap: string | null, icon: string, title: string, sub?: strin
   vm({ msg: { icon, title, sub: sub || undefined }, tap })
 /** The header band across the top of a square-ish tile (header art is ≈2.14:1). */
 export const band = (W: number) => Math.round(W / 2.14)
+/** The cells a Steam tile lays out as, by its real size (the engine's `steamO`, round 15): 100 / 220 / 300 px wide,
+ * 100 / 230 / 300 tall — the canon's 1–4 cells at 74 px, and the same look on 52 or 64 px cells. */
+export const stCells = (W: number, H: number): [number, number] => [
+  W < 100 ? 1 : W < 220 ? 2 : W < 300 ? 3 : 4,
+  H < 100 ? 1 : H < 230 ? 2 : H < 300 ? 3 : 4,
+]
 const playedOf = (g: SteamGame) => `${g.hours ?? 0} h`
 
 export type GameState = 'idle' | 'running' | 'launching' | 'updating' | 'notInstalled' | 'steamOff'
@@ -309,23 +318,7 @@ export function steamGame(
       corner: corn(8),
     })
   }
-  if (ch >= 3) {
-    const ah = H - 54
-    return vm({
-      ...common,
-      art: art(g, o.art ?? 'capsule', 0, 0, W, ah, { dim }),
-      box: box(14, ah + 8, 14, 12, { justify: 'center', gap: 5 }),
-      text: {
-        title: g.art?.capsule ? undefined : g.name,
-        sub: sub(false),
-        subTone: run ? 'ok' : 'onVar',
-        bar: upd ? pct : undefined,
-      },
-      badge: run ? live(8) : undefined,
-      corner: corn(8),
-    })
-  }
-  if (cw >= 4)
+  if (cw >= 4 && ch <= 2)
     return vm({
       ...common,
       art: art(g, o.art ?? 'hero', 0, 0, W, H, { dim, scrim: 0.25, initSmall: true }),
@@ -343,16 +336,23 @@ export function steamGame(
       badge: run ? live(8, 'Playing') : undefined,
       corner: corn(8),
     })
-  const ah = band(W)
+  // Round 15: the title is always text under the art (a tall tile's cover crop cut the art's own logo). A tall tile
+  // gives the art all but the text; the rest ~47 %. The art is the capsule when its slot is portrait.
+  const s0 = sub(false)
+  const tl = Math.min(2, nLines(g.name, W - 28, 15))
+  const ah =
+    H >= 1.4 * W
+      ? Math.max(77, H - 30 - tl * 15 * 1.15 - (s0 ? 4 + 12.5 * 1.3 : 0) - (upd ? 9 : 0))
+      : Math.round(Math.max(77, H * 0.47))
   return vm({
     ...common,
-    art: art(g, o.art ?? 'header', 0, 0, W, ah, { dim }),
+    art: art(g, o.art ?? (W / ah < 0.9 ? 'capsule' : 'header'), 0, 0, W, ah, { dim }),
     box: box(14, ah + 6, 14, 12, { justify: 'center', gap: 4 }),
     text: {
       title: g.name,
       titleFs: 15,
       titleLines: 2,
-      sub: sub(false),
+      sub: s0,
       subTone: run ? 'ok' : 'onVar',
       bar: upd ? pct : undefined,
       barH: 5,

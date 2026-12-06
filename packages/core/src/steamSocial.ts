@@ -142,7 +142,7 @@ export function steamStatus(
 }
 
 /** Friend: one person — avatar, status ring, the game they're in. Tap opens chat. */
-export function steamFriend(cw: number, ch: number, W: number, f: SteamPerson): SteamVM {
+export function steamFriend(cw: number, ch: number, W: number, H: number, f: SteamPerson): SteamVM {
   const ig = f.status === 'ingame'
   const fc = face(f)
   const tap = 'chat'
@@ -168,11 +168,12 @@ export function steamFriend(cw: number, ch: number, W: number, f: SteamPerson): 
         subTone: fc.subTone,
       }),
     })
-  if (ig) {
+  // The game's art band only from 150 px tall (`steamO`): under it the face and the lines fill the tile.
+  if (ig && H >= 150) {
     const g: SteamGame = { id: '', name: f.game ?? '', art: { header: f.gameArt } }
     return vm({
       tap,
-      art: art(g, 'header', 0, 0, W, band(W), { scrim: 0.3 }),
+      art: art(g, 'header', 0, 0, W, Math.min(band(W), 77, H * 0.47), { scrim: 0.3 }),
       center: center({
         face: fc,
         z: 52,
@@ -187,7 +188,16 @@ export function steamFriend(cw: number, ch: number, W: number, f: SteamPerson): 
   }
   return vm({
     tap,
-    center: center({ face: fc, z: 56, ring: fc.ring, gap: 10, label: f.name, labelFs: 15, sub: fc.sub }),
+    center: center({
+      face: fc,
+      z: Math.max(24, Math.min(56, W - 28, H - 60)),
+      ring: fc.ring,
+      gap: 10,
+      label: f.name,
+      labelFs: 15,
+      sub: fc.sub,
+      subTone: fc.subTone,
+    }),
   })
 }
 
@@ -460,7 +470,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
     case 'friend':
       if (d.private)
         return none('lock', cw < 2 ? 'Private' : 'Friends list is private', 'Make it visible in Steam privacy settings')
-      return d.friend ? steamFriend(cw, ch, W, d.friend) : none('person', 'Pick a friend')
+      return d.friend ? steamFriend(cw, ch, W, H, d.friend) : none('person', 'Pick a friend')
     case 'friends':
       if (d.private) return msg('chat', 'lock', 'Friends list is private', 'Make it visible in Steam privacy settings')
       return steamFriends(cw, ch, H, d.friends ?? [])

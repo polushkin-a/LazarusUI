@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { artUri, initials, type SteamGame } from './steamLayout'
+import { artUri, initials, type SteamGame, stCells } from './steamLayout'
 import { ringOf, type SteamPerson, type SteamTileData, sessionOf, steamVM } from './steamSocial'
 
 const px = (n: number) => 74 * n + 16 * (n - 1)
@@ -81,6 +81,21 @@ describe('steamVM', () => {
     expect(at({ view: 'game', game: BARE }, 2, 1).text?.title).toBe('Kettle Hill')
     expect(at({ view: 'game', game: FULL }, 4, 2).text?.logoUri).toBe('l.png')
     expect(at({ view: 'game' }, 2, 2).msg?.title).toBe('Pick a game')
+  })
+
+  it('round 15: px thresholds pick the cells; the title always sits under the art', () => {
+    expect(stCells(74, 74)).toEqual([1, 1])
+    expect(stCells(110, 168)).toEqual([2, 2]) // 2×3 on 52 px cells
+    expect(stCells(238, 238)).toEqual([3, 3])
+    expect(stCells(320, 656)).toEqual([4, 4])
+    const tall = at({ view: 'game', game: FULL }, 2, 4)
+    expect(tall.text?.title).toBe('Ashfall Protocol')
+    expect(tall.art?.uri).toBe('c.jpg') // a portrait slot takes the capsule
+    expect(at({ view: 'game', game: FULL, state: 'updating' }, 2, 4).text?.bar).toBe(64)
+    expect(at({ view: 'game', game: FULL }, 2, 2).art?.uri).toBe('h.jpg')
+    const f = { id: 'a', name: 'Mika', status: 'ingame' as const, game: 'Ashfall' }
+    expect(steamVM({ view: 'friend', friend: f }, 2, 2, 110, 110, 0).art).toBeUndefined() // under 150 tall: no band
+    expect(steamVM({ view: 'friend', friend: f }, 2, 2, 156, 156, 0).art?.h).toBe(73)
   })
 
   it('now playing: running / idle / closed at every size', () => {

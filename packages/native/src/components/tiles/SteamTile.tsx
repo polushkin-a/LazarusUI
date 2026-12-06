@@ -1,4 +1,4 @@
-import { type SteamTileData, type SteamVM, type StTok, steamVM } from '@lazarus-ui/core'
+import { type SteamTileData, type SteamVM, type StTok, stCells, steamVM } from '@lazarus-ui/core'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
@@ -8,8 +8,6 @@ import type { WidgetBox } from './helpers'
 import { Msg, NATIVE } from './spotifyParts'
 import { ArtRect, Badge, Corner, FILL, Face, Logo, shadow, tok, Veil } from './steamParts'
 import { DragScrollY } from './wallParts'
-
-const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
 
 /** The pill button inside a tile (Resume): squares off and sinks to .94 while pressed. */
 function Act({
@@ -223,8 +221,7 @@ function FriendPress({
 
 /** A Steam tile from its layout (core `steamVM`; canon "Block - Steam Tiles"). */
 export function SteamTile({ t, box, vm, onPress, onAct, onPick, onFriend }: SteamTileProps) {
-  const cw = cells(box.width)
-  const ch = cells(box.height)
+  const [cw, ch] = stCells(box.width, box.height)
   if (vm.msg)
     return (
       <Tile t={t} style={box} onPress={vm.tap ? onPress : undefined}>
@@ -544,7 +541,7 @@ export interface SteamWidgetProps {
 /** A Steam plugin tile: lays the payload out for this size (core `steamVM`) and draws it. */
 export function SteamWidget({ t, box, data, onInput }: SteamWidgetProps) {
   const now = useNow(!!data.startedAt)
-  const vm = steamVM(data, cells(box.width), cells(box.height), box.width, box.height, now)
+  const vm = steamVM(data, ...stCells(box.width, box.height), box.width, box.height, now)
   return (
     <SteamTile
       t={t}
