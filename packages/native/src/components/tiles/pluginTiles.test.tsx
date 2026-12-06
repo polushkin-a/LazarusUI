@@ -91,6 +91,11 @@ describe('QueueWidget', () => {
     rerender(<QueueWidget t={t} box={box(2, 3)} items={items} />)
     expect(screen.getByText('Nothing playing')).toBeTruthy()
   })
+  it('the footprint is read at the real cell: 2×2 at 52 px is the list, not the next song alone', () => {
+    const now = { title: 'Now Song', artist: 'A' }
+    render(<QueueWidget t={t} box={{ width: 114, height: 114 }} cell={52} now={now} items={items} />)
+    expect(screen.getByText('Up next')).toBeTruthy()
+  })
 })
 
 describe('VoiceGrid', () => {

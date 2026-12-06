@@ -1,3 +1,4 @@
+import { gapFor } from '@lazarus-ui/core'
 import { LinearGradient } from 'expo-linear-gradient'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
@@ -19,6 +20,8 @@ export interface QueueItem {
 export interface QueueProps {
   t: Theme
   box: WidgetBox
+  /** The grid cell, px — the footprint (next song / list / strip) is read back from the box at it. */
+  cell?: number
   /** What plays next, in order (up to 20 are drawn). */
   items: QueueItem[]
   /** The song playing now — first, on its own card. None → "Nothing playing". */
@@ -35,7 +38,6 @@ export interface QueueProps {
   noCovers?: boolean
 }
 
-const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
 const ROW = 48
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 const seed = (s: QueueItem) => s.artist + s.title
@@ -47,10 +49,24 @@ const seed = (s: QueueItem) => s.artist + s.title
  * edge it can still scroll towards fades, so a cut row peeks. Tapping a queued song jumps to it (`onPick`) — the
  * one departure from canon, which drew the queue read-only.
  */
-export function QueueWidget({ t, box, items, now, playing, loading, onPick, max: howMany = 20, noCovers }: QueueProps) {
+export function QueueWidget({
+  t,
+  box,
+  cell = 74,
+  items,
+  now,
+  playing,
+  loading,
+  onPick,
+  max: howMany = 20,
+  noCovers,
+}: QueueProps) {
+  const g = gapFor(cell)
+  const cells = (px: number) => Math.max(1, Math.round((px + g) / (cell + g)))
   const cw = cells(box.width)
   const ch = cells(box.height)
   const H = box.height
+  const roomy = box.width >= 250 // numbered rows and the bigger now card (canon queueB)
   const compact = cw < 2 || ch < 2
   const strip = !compact && cw >= 2 * ch
   const next = items.slice(0, Math.max(1, Math.min(20, howMany)))
@@ -58,7 +74,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
   const empty = ready && !next.length
   // Geometry (canon): the list's rows, the strip's covers.
   const p = 12
-  const sc = H - 2 * p - 22 - (H >= 300 ? 44 : 34)
+  const sc = Math.max(24, H - 2 * p - 22 - (H >= 300 ? 44 : 34))
   const sg = H >= 300 ? 16 : 12
   const [vp, setVp] = useState(0)
   const max = Math.max(0, strip ? next.length * (sc + sg) - sg + p - vp : next.length * ROW + 10 - vp)
@@ -186,7 +202,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
 
   // ── Standing: a list ──
   if (!strip) {
-    const nc = cw >= 3 ? 56 : 44
+    const nc = roomy ? 56 : 44
     return (
       <Tile t={t} style={box}>
         <View style={[FILL, { paddingTop: p, paddingHorizontal: p }]}>
@@ -209,7 +225,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
                     numberOfLines={1}
                     style={{
                       fontFamily: FONT.uiBold,
-                      fontSize: cw >= 3 ? 16 : 14,
+                      fontSize: roomy ? 16 : 14,
                       fontWeight: '700',
                       letterSpacing: -0.3,
                       marginTop: 2,
@@ -275,7 +291,7 @@ export function QueueWidget({ t, box, items, now, playing, loading, onPick, max:
                         pressed || pending === i ? { backgroundColor: t.s2, borderRadius: 12 } : null,
                       ]}
                     >
-                      {cw >= 3 ? (
+                      {roomy ? (
                         <Text
                           style={{
                             width: 18,
