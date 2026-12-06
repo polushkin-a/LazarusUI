@@ -1,8 +1,12 @@
-// The Weather plugin's tiles (canon "Block - Weather Tiles", renderer "Block - Tile" isWx): Weather · Hourly · Daily ·
-// Forecast, drawn from the core view-models (weatherTiles). A scene background swaps the text tokens for its fixed
-// white palette (WX_TEXT). The whole tile is one button (tap = refresh) — the grid owns the press.
+// The Weather plugin's tiles: Weather · Hourly · Daily · Forecast. The weather draws on the sizing engine
+// (`WeatherWidget`); the board's view-models (weatherTiles, canon "Block - Weather Tiles") draw the states — messages
+// and the loading skeleton (`WeatherTile`) — and say what the engine's tile carries (scene, refreshing, stale). A scene
+// swaps the text tokens for its fixed white palette (WX_TEXT). The whole tile is one button (tap = refresh) — the grid
+// owns the press.
 import {
-  type WxCell,
+  frameTile,
+  gapFor,
+  KINDS,
   type WxData,
   type WxOpts,
   type WxState,
@@ -11,175 +15,24 @@ import {
   wxDaily,
   wxForecast,
   wxHourly,
+  wxTileData,
   wxWeather,
 } from '@lazarus-ui/core'
 import { Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { FONT, type Theme } from '../../theme'
-import { Tile } from '../Tile'
+import { SizedTile } from '../SizedTile'
+import { Tile, useTileScale, useTileSurface } from '../Tile'
 import type { WidgetBox } from './helpers'
 import { Msg } from './spotifyParts'
-import { type Col, DaysBlock, HoursBlock, SceneLayer, Skeleton, Spin } from './weatherParts'
+import { SceneLayer, Skeleton, Spin } from './weatherParts'
 
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
-const flexOf = (f: number | null) => (f !== null ? { flex: f } : { flexGrow: 0, flexShrink: 0 })
-
-function Cells({
-  cells: list,
-  cols,
-  rowGap,
-  colGap,
-  vfs,
-  ai,
-  col,
-}: {
-  cells: WxCell[]
-  cols: number
-  rowGap: number
-  colGap: number
-  vfs: number
-  ai: 'flex-start' | 'flex-end'
-  col: Col
-}) {
-  const rows: WxCell[][] = []
-  for (let i = 0; i < list.length; i += cols) rows.push(list.slice(i, i + cols))
-  return (
-    <View style={{ gap: rowGap, justifyContent: 'center' }}>
-      {rows.map((r, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: colGap }}>
-          {r.map((c) => (
-            <View key={c.k} style={{ flex: 1, minWidth: 0, gap: 1, alignItems: ai }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' }}>
-                {c.g ? <Icon name={c.g} size={14} color={col('onVar')} /> : null}
-                <Text
-                  numberOfLines={1}
-                  style={{ fontFamily: FONT.uiMed, fontSize: 11, fontWeight: '600', color: col('onVar') }}
-                >
-                  {c.k}
-                </Text>
-              </View>
-              <Text
-                numberOfLines={1}
-                style={{
-                  fontFamily: FONT.monoBold,
-                  fontSize: vfs,
-                  fontWeight: '700',
-                  letterSpacing: -0.05 * vfs,
-                  lineHeight: vfs * 1.1,
-                  color: col(c.c),
-                }}
-              >
-                {c.v}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ))}
-    </View>
-  )
-}
-
-function Now({ n, col }: { n: NonNullable<WxVM['now']>; col: Col }) {
-  return (
-    <View
-      style={{
-        ...flexOf(n.flex),
-        minWidth: 0,
-        minHeight: 0,
-        flexDirection: n.dir,
-        alignItems: n.ai,
-        justifyContent: n.jc,
-        gap: n.gap,
-      }}
-    >
-      <View
-        style={{
-          width: n.chip.z,
-          height: n.chip.z,
-          borderRadius: n.chip.r,
-          backgroundColor: col(n.chip.bg),
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name={n.chip.glyph} size={n.chip.fs} color={col(n.chip.c)} />
-      </View>
-      <View
-        style={{ ...flexOf(n.mFlex), minWidth: 0, overflow: 'hidden', alignItems: n.mAi, gap: 2, maxWidth: '100%' }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, minWidth: 0, maxWidth: '100%' }}>
-          <Text
-            style={{
-              fontFamily: FONT.monoBold,
-              fontSize: n.tfs,
-              fontWeight: '700',
-              letterSpacing: -0.07 * n.tfs,
-              lineHeight: n.tfs * 1.05,
-              paddingRight: Math.ceil(0.07 * n.tfs),
-              color: col('on'),
-            }}
-          >
-            {n.temp}
-          </Text>
-          {n.tr ? (
-            <Text
-              numberOfLines={1}
-              style={{
-                flexShrink: 1,
-                fontFamily: n.tr.mono ? FONT.monoBold : FONT.uiBold,
-                fontSize: n.tr.fs,
-                fontWeight: '700',
-                letterSpacing: -0.02 * n.tr.fs,
-                color: col(n.tr.c),
-              }}
-            >
-              {n.tr.text}
-            </Text>
-          ) : null}
-        </View>
-        {n.l2 ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: FONT.uiBold,
-              fontSize: n.l2.fs,
-              fontWeight: '700',
-              lineHeight: n.l2.fs * 1.2,
-              color: col('on'),
-            }}
-          >
-            {n.l2.text}
-          </Text>
-        ) : null}
-        {n.l3 ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: n.l3.mono ? FONT.monoBold : FONT.uiMed,
-              fontSize: n.l3.fs,
-              fontWeight: '600',
-              lineHeight: n.l3.fs * 1.2,
-              color: col('onVar'),
-            }}
-          >
-            {n.l3.text}
-          </Text>
-        ) : null}
-      </View>
-      {n.nd ? (
-        <View style={{ flexShrink: 0 }}>
-          <Cells cells={n.nd.cells} cols={1} rowGap={4} colGap={0} vfs={n.nd.vfs} ai="flex-end" col={col} />
-        </View>
-      ) : null}
-    </View>
-  )
-}
-
-/** Paints a weather view-model. */
+/** The board's states the engine doesn't draw: a message (set a city, not found, offline) or the loading skeleton. */
 export function WeatherTile({ t, box, vm }: { t: Theme; box: WidgetBox; vm: WxVM }) {
-  if (vm.msg)
-    return (
-      <Tile t={t} style={box}>
+  return (
+    <Tile t={t} style={box}>
+      {vm.msg ? (
         <Msg
           t={t}
           cw={cells(box.width)}
@@ -188,90 +41,8 @@ export function WeatherTile({ t, box, vm }: { t: Theme; box: WidgetBox; vm: WxVM
           title={vm.msg.title}
           sub={vm.msg.sub}
         />
-      </Tile>
-    )
-  const ts = (vm.scene ? { ...t, ...WX_TEXT } : t) as unknown as Record<string, string>
-  const col: Col = (x) => ts[x] ?? x
-  const [pt, pr, pb, pl] = vm.pad
-  return (
-    <Tile t={t} style={box} tint={vm.scene ? 'transparent' : col(vm.bg)} alert={false}>
-      {vm.scene ? <SceneLayer scene={vm.scene} /> : null}
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0,
-          paddingTop: pt,
-          paddingRight: pr,
-          paddingBottom: pb,
-          paddingLeft: pl,
-          flexDirection: vm.dir,
-          gap: vm.gap,
-          opacity: vm.op,
-        }}
-      >
-        {vm.now ? <Now n={vm.now} col={col} /> : null}
-        {vm.det ? (
-          <View style={{ flex: vm.det.flex, minWidth: 0, justifyContent: 'center' }}>
-            <Cells
-              cells={vm.det.cells}
-              cols={vm.det.cols}
-              rowGap={vm.det.rowGap}
-              colGap={vm.det.colGap}
-              vfs={vm.det.vfs}
-              ai="flex-start"
-              col={col}
-            />
-          </View>
-        ) : null}
-        {vm.hrs ? <HoursBlock h={vm.hrs} col={col} /> : null}
-        {vm.days ? <DaysBlock d={vm.days} col={col} /> : null}
-        {vm.foot ? (
-          <View style={{ flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 0 }}>
-            <Icon name={vm.foot.glyph} size={14} color={col(vm.foot.c)} />
-            <Text
-              numberOfLines={1}
-              style={{ flexShrink: 1, fontFamily: FONT.uiMed, fontSize: 11, fontWeight: '600', color: col(vm.foot.c) }}
-            >
-              {vm.foot.text}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      {vm.sk ? <Skeleton sk={vm.sk} bg={t.s2} /> : null}
-      {vm.refr ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: 6,
-            right: 6,
-            width: 24,
-            height: 24,
-            borderRadius: 12,
-            backgroundColor: t.s3,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Spin color={t.primary} />
-        </View>
-      ) : null}
-      {vm.staleDot ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: 7,
-            right: 7,
-            width: 12,
-            height: 12,
-            borderRadius: 6,
-            borderWidth: 2,
-            borderColor: vm.scene ? 'transparent' : col(vm.bg),
-            backgroundColor: col('warn'),
-          }}
-        />
+      ) : vm.sk ? (
+        <Skeleton sk={vm.sk} bg={t.s2} />
       ) : null}
     </Tile>
   )
@@ -293,9 +64,29 @@ export interface WeatherTileData {
 }
 
 const BUILD = { now: wxWeather, hours: wxHourly, days: wxDaily, cast: wxForecast }
+const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 
-/** A Weather plugin tile: the payload → the view-model for this footprint → the tile. */
-export function WeatherWidget({ t, box, data }: { t: Theme; box: WidgetBox; data: WeatherTileData }) {
+/**
+ * A Weather plugin tile. The weather itself draws on the sizing engine (canon rounds 15–16: every footprint; Forecast
+ * is the engine's now, which turns into the forecast from 240 × 330). The states stay the board's, from the view-model:
+ * the messages (set a city, not found, offline) and the loading skeleton draw the old tile; the scene sits under the
+ * engine's nodes (their tokens swapped for its palette), refreshing dims it under a spinner, stale marks it.
+ */
+export function WeatherWidget({
+  t,
+  box,
+  cell = 74,
+  data,
+}: {
+  t: Theme
+  box: WidgetBox
+  cell?: number
+  data: WeatherTileData
+}) {
+  const scale = useTileScale()
+  const surface = useTileSurface(t)
+  const g = gapFor(cell)
+  const cells = (px: number) => Math.max(1, Math.round((px + g) / (cell + g)))
   const b = { w: cells(box.width), h: cells(box.height), width: box.width, height: box.height }
   const o: WxOpts = {
     state: data.state,
@@ -307,5 +98,55 @@ export function WeatherWidget({ t, box, data }: { t: Theme; box: WidgetBox; data
     details: data.details,
   }
   const vm = (BUILD[data.view] ?? wxWeather)(b, data.wx, o)
-  return <WeatherTile t={t} box={box} vm={vm} />
+  if (vm.msg || vm.sk || !data.wx) return <WeatherTile t={t} box={box} vm={vm} />
+  const view = data.view === 'hours' || data.view === 'days' ? data.view : 'now'
+  const frame = frameTile(KINDS.weather, box.width, box.height, { scale, cell, d: wxTileData(data.wx, view, o) })
+  // A scene: the sky under the nodes, the text in its fixed white palette, plates a dark veil.
+  const tt = vm.scene ? ({ ...t, ...WX_TEXT, s2: WX_TEXT.s1 } as Theme) : t
+  const tint = vm.scene ? 'transparent' : ((t as unknown as Record<string, string>)[vm.bg] ?? undefined)
+  return (
+    <SizedTile t={tt} box={box} frame={frame} tint={tint} under={vm.scene ? <SceneLayer scene={vm.scene} /> : null}>
+      {vm.refr ? (
+        <>
+          <View pointerEvents="none" style={[FILL, { backgroundColor: surface, opacity: 0.5 }]} />
+          <View style={[DOT, { top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: t.s3 }]}>
+            <Spin color={t.primary} />
+          </View>
+        </>
+      ) : null}
+      {vm.staleDot ? (
+        <View
+          style={[
+            DOT,
+            { top: 7, right: 7, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: surface },
+            { backgroundColor: t.warn },
+          ]}
+        />
+      ) : data.state === 'stale' && vm.foot ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            backgroundColor: vm.scene ? WX_TEXT.s1 : surface,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+          }}
+        >
+          <Icon name={vm.foot.glyph} size={14} color={t.warn} />
+          <Text
+            numberOfLines={1}
+            style={{ flexShrink: 1, fontFamily: FONT.uiMed, fontSize: 11, fontWeight: '600', color: t.warn }}
+          >
+            {vm.foot.text}
+          </Text>
+        </View>
+      ) : null}
+    </SizedTile>
+  )
 }
+const DOT = { position: 'absolute', alignItems: 'center', justifyContent: 'center' } as const

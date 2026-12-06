@@ -5,6 +5,7 @@ import { BAR, GRAPH, VALUE } from './metrics'
 import { MIC } from './mic'
 import { ACTION, FRIEND, GAME } from './people'
 import { SPEEDO } from './speedo'
+import { WEATHER } from './wxReal'
 
 // The public face of the engine: the kinds, their data types, `frameTile` and the node model for renderers. The
 // builders (R / T / fader…) stay inside.
@@ -21,6 +22,7 @@ export type { IconNode, Paint, PathNode, RectNode, TextNode, TileNode } from './
 export { fitLab, fitName, shortName } from './nodes'
 export type { Member } from './parts'
 export type { ActionData, FriendData, GameData } from './people'
+export { type WeatherData, type WxDayRow, type WxHourRow, wxTileData } from './wxParts'
 
 /** Every kind the design defines, in its order (review, tests). */
 export const KINDS = {
@@ -39,5 +41,6 @@ export const KINDS = {
   action: ACTION,
   nowPlaying: NOW_PLAYING,
   lyrics: LYRICS,
+  weather: WEATHER,
 } as const
 export type KindId = keyof typeof KINDS

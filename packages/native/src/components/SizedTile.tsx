@@ -1,5 +1,5 @@
-import { type Frame, faderAt, huePaint, type TileNode, themeCssVars } from '@lazarus-ui/core'
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { type Frame, huePaint, type TileNode, themeCssVars } from '@lazarus-ui/core'
+import { type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AccessibilityInfo,
   Animated,
@@ -10,13 +10,12 @@ import {
   Text,
   type TextStyle,
   View,
-  type ViewInstance,
   type ViewStyle,
 } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '../icons/Icon'
 import { FONT, type Theme } from '../theme'
+import { FaderZone, SeekZone, WEB, within } from './sizedZones'
 import { Tile, TileStateContext } from './Tile'
 import type { WidgetBox } from './tiles/helpers'
 
@@ -41,6 +40,10 @@ export interface SizedTileProps {
   /** A seek zone tapped: its id and the point 0–1 along it. */
   onSeek?: (id: string, v: number) => void
   tint?: string
+  /** Drawn behind the nodes (a weather scene). */
+  under?: ReactNode
+  /** Drawn over them, unscaled (a state: refreshing, stale). */
+  children?: ReactNode
 }
 
 const VAR = /var\(--([\w-]+)\)/g
@@ -224,74 +227,19 @@ function Marquee({ n, at, style }: { n: Extract<TileNode, { k: 't' }>; at: ViewS
   )
 }
 
-/** A seek zone: a tap reports the point along it, 0–1 (measured on screen, so every scale is in it). */
-function SeekZone({
-  n,
-  id,
-  label,
+export function SizedTile({
+  t,
+  box,
+  frame,
+  onTap: tileTap,
+  onHold,
+  onFader,
   onSeek,
-}: {
-  n: TileNode
-  id: string
-  label: string
-  onSeek: (id: string, v: number) => void
-}) {
-  const ref = useRef<ViewInstance>(null)
-  return (
-    <Pressable
-      ref={ref}
-      accessibilityRole="adjustable"
-      accessibilityLabel={label}
-      onPress={(e) => {
-        const x = e.nativeEvent.pageX
-        ref.current?.measure((_x, _y, w, _h, left) => {
-          if (w > 0) onSeek(id, Math.max(0, Math.min(1, (x - left) / w)))
-        })
-      }}
-      style={[
-        { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h },
-        WEB ? ({ cursor: 'pointer' } as object) : null,
-      ]}
-    />
-  )
-}
-const WEB = Platform.OS === 'web'
-/** `n` lies inside zone `z`. */
-const within = (n: TileNode, z: TileNode) =>
-  n.k !== 'p' && n.x >= z.x - 0.5 && n.y >= z.y - 0.5 && n.x + n.w <= z.x + z.w + 0.5 && n.y + n.h <= z.y + z.h + 0.5
-
-/** A fader zone: press and drag anywhere on it; the value follows the finger (start = 0, end = 1). */
-function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: string, v: number) => void }) {
-  const ref = useRef<ViewInstance>(null)
-  const rect = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
-  const send = (ax: number, ay: number) => {
-    const v = rect.current && faderAt(rect.current, ax, ay)
-    if (v !== null) onFader(id, v)
-  }
-  const pan = Gesture.Pan()
-    .minDistance(0)
-    .shouldCancelWhenOutside(false)
-    .runOnJS(true)
-    .onBegin((e) => {
-      // Measured on screen, so the zone's scale and the canvas's own CSS scale are both in it.
-      ref.current?.measureInWindow((x, y, w, h) => {
-        rect.current = { x, y, w, h }
-        send(e.absoluteX, e.absoluteY)
-      })
-    })
-    .onUpdate((e) => send(e.absoluteX, e.absoluteY))
-  return (
-    <GestureDetector gesture={pan}>
-      <View
-        ref={ref}
-        accessibilityRole="adjustable"
-        style={{ position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h }}
-      />
-    </GestureDetector>
-  )
-}
-
-export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, onSeek, tint, labels }: SizedTileProps) {
+  tint,
+  labels,
+  under,
+  children,
+}: SizedTileProps) {
   const paint = usePaint(t)
   const [down, setDown] = useState<TileNode | null>(null)
   const { editing, onFix, onBlocked, marquee = true } = useContext(TileStateContext)
@@ -323,6 +271,7 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, onSe
       : null
   return (
     <Tile t={t} tint={tint} style={[box, { borderRadius: frame.radius }]}>
+      {under}
       <View
         style={{
           position: 'absolute',
@@ -387,6 +336,7 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, onSe
           return null
         })}
       </View>
+      {children}
     </Tile>
   )
 }

@@ -188,6 +188,8 @@ const WIND_LABEL = { kmh: 'km/h', ms: 'm/s', mph: 'mph', kn: 'kn' } as const
 /** Wind in the tile's unit — its own wind setting, else the one its °C / °F system implies. */
 const wind = (v: number, u: 'c' | 'f', w?: WxOpts['wind']) =>
   `${Math.round(v)} ${WIND_LABEL[w ?? (u === 'f' ? 'mph' : 'kmh')]}`
+/** The glyph and label of a condition, and the wind in the tile's unit — the sizing engine's weather uses them too. */
+export { cond as wxCondOf, wind as wxWind }
 const cell = (k: string, v: string, g?: string, c = 'on'): WxCell => ({ k, v, g, c })
 const px = (n: number) => 74 * n + 16 * (n - 1)
 

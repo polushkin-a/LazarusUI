@@ -34,11 +34,18 @@ describe('WeatherWidget', () => {
   const W = (d: Partial<WeatherTileData>, w = 2, h = 2) => (
     <WeatherWidget t={t} box={box(w, h)} data={{ view: 'now', state: 'ok', wx, units: 'c', ...d } as WeatherTileData} />
   )
-  it("now: the temperature, condition, today's range, feels-like, wind and the place", () => {
-    expect(text(W({}))).toBe('4°Overcast7° / 2°Feels1°Wind7 km/hBerlin · DE')
+  it("now (on the sizing engine): the temperature, condition, today's range, the details and the place", () => {
+    expect(text(W({}))).toBe('4°Overcast7° / 2°Berlin · DE')
   })
-  it('the days: each with its rain chance and range', () => {
-    expect(text(W({ view: 'days' }))).toBe('Today60%2°7°Mon0°5°')
+  it('the days: the head, then each day with its range', () => {
+    expect(text(W({ view: 'days' }))).toBe('Berlin4°Today7° / 2°Mon5° / 0°')
+  })
+  it('the states over the engine: a scene, refreshing (spinner), stale (the dot small, the note big)', () => {
+    expect(text(W({ scene: true }))).toBe('4°Overcast7° / 2°Berlin · DE')
+    expect(text(W({ state: 'refreshing' }))).toBe('4°Overcast7° / 2°Berlin · DE')
+    expect(text(W({ state: 'stale' }, 1, 1))).toBe('4°')
+    expect(text(W({ state: 'stale' }))).toBe('4°Overcast7° / 2°Berlin · DEUpdated 11:00 · couldn’t refresh')
+    expect(text(W({ state: 'loading', wx: null }))).toBe('')
   })
   it('no city / not found say what to do', () => {
     expect(text(W({ state: 'nocity', wx: null }))).toBe('Set a cityIn tile settings')
