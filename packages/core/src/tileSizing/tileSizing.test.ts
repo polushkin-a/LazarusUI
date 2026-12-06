@@ -685,30 +685,156 @@ describe('single items', () => {
 
 describe('now playing and lyrics', () => {
   const np = KINDS.nowPlaying
-  it('a placeholder without a cover, a badge with one; play / pause by state', () => {
-    expect(icons(real(np, 2, 4, 52).nodes)).toContain('music_note')
-    const off = real(np, 1, 1, 52, { d: { ...np.d, cover: true, playing: false } }).nodes
-    expect(icons(off)).toEqual(['play_arrow'])
-    expect(hits(off)).toEqual(['tap:play'])
-    expect(icons(real(np, 1, 1, 52).nodes)).toEqual(['pause'])
-    expect(hits(real(np, 3, 3, 52).nodes)).toEqual(['tap:prev', 'tap:play', 'tap:next'])
-    expect(hits(real(np, 1, 4, 52).nodes)).toEqual(['tap:play', 'tap:next'])
+  // Media's data: no like / shuffle / repeat, the plugin hides them and the cover.
+  const media = {
+    title: 'Song',
+    artist: 'Band',
+    album: 'Album',
+    pos: 30,
+    len: 200,
+    playing: true,
+    vol: 0.5,
+    showCover: false,
+    showLike: false,
+    showShuffle: false,
+    showRepeat: false,
+  }
+  it('1×1: the ring, the whole tile plays; idle says so', () => {
+    const one = real(np, 1, 1, 52).nodes
+    expect(icons(one)).toEqual(['pause'])
+    expect(hits(one)).toEqual(['tap:play'])
+    expect(one.filter((n) => n.k === 'p')).toHaveLength(2)
+    const idle = real(np, 1, 1, 52, { d: { ...np.d, idle: true } }).nodes
+    expect(icons(idle)).toEqual(['music_off'])
+    expect(idle.filter((n) => n.k === 'p')).toHaveLength(1)
+    const art = real(np, 1, 1, 52, { d: { ...np.d, art: 'x.jpg', showCover: false } }).nodes
+    expect(art[0]).toMatchObject({ bg: 'var(--s2)' })
+    expect(real(np, 1, 1, 52, { d: { ...np.d, art: 'x.jpg' } }).nodes[0]).toMatchObject({ img: 'x.jpg' })
   })
-  it('text drops before it clips', () => {
-    const long = { ...np.d, title: 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ', artist: 'Ꙭꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮꙮ' }
-    for (const [w, h] of [
-      [2, 1],
-      [3, 1],
-      [4, 1],
-      [3, 2],
-      [2, 2],
-      [3, 3],
-      [2, 3],
-    ])
-      expect(texts(real(np, w, h, 52, { d: long }).nodes), `${w}x${h}`).toEqual([])
-    expect(texts(real(np, 3, 3, 74).nodes)).toContain('The Testers')
-    const row = frameTile(np, 200, 52, { cell: 52, layout: np.layouts[3], scale: 1 })
-    expect(texts(row.nodes)).toEqual(['Track 1'])
+  it('every footprint, cell, scale and data variant draws finite nodes', () => {
+    const long = 'A very long title that keeps on going and going'
+    const vs = [
+      np.d,
+      media,
+      { ...np.d, idle: true },
+      { ...media, idle: true },
+      { ...np.d, title: 'Hi', artist: 'Yo' },
+      { ...np.d, playing: false, art: 'x.jpg', repeat: 'one' as const, shuffle: true, like: false },
+      { ...np.d, showCover: false, wave: false, len: 0, title: long, artist: long },
+      { ...media, showCover: true, skip10: false, seekable: false, album: undefined },
+      {
+        ...np.d,
+        showLike: false,
+        showShuffle: false,
+        showRepeat: false,
+        pos: 240,
+        vol: 0.3,
+        title: long,
+        seekable: false,
+      },
+    ]
+    for (const d of vs)
+      for (const cell of [52, 64, 96])
+        for (const scale of [undefined, 1.2, 1.5, 2])
+          for (let w = 1; w <= 4; w++)
+            for (let h = 1; h <= 5; h++) {
+              const f = real(np, w, h, cell, { d, scale })
+              expect(f.nodes.every(finite), `${w}x${h}@${cell}`).toBe(true)
+            }
+  })
+  it('routes by footprint and data; the owner rejects', () => {
+    expect(np.route?.(4, 1, np.d, { iconsOut: false })).toBe('old')
+    expect(np.route?.(4, 2, np.d, { iconsOut: false })).toBeNull()
+    expect(np.route?.(4, 4, np.d, { iconsOut: false })).toBe('old')
+    expect(np.route?.(4, 2, media, { iconsOut: false })).toBe('old')
+    expect(np.route?.(2, 3, np.d, { iconsOut: false })).toBe('old')
+    expect(np.route?.(2, 3, media, { iconsOut: false })).toBeNull()
+    expect(np.route?.(3, 3, np.d, { iconsOut: false })).toBe('like')
+    expect(np.route?.(3, 4, media, { iconsOut: false })).toBe('old')
+    expect(np.route?.(3, 3, media, { iconsOut: false })).toBeNull()
+    expect(np.route?.(2, 2, np.d, { iconsOut: false })).toBeNull()
+    expect(real(np, 4, 5, 64).id).toBe('blocked')
+    expect(real(np, 2, 6, 64, { d: media }).id).toBe('blocked')
+    expect(real(np, 4, 5, 64, { d: media }).id).not.toBe('blocked')
+  })
+  it('the engine builder: column, 4×3-like, wide / stacked, the like beside the title', () => {
+    expect(hits(real(np, 1, 3, 52).nodes)).toEqual(['tap:prev', 'tap:play', 'tap:next'])
+    const short = hits(real(np, 1, 2, 52, { d: { ...np.d, showCover: false, len: 0 } }).nodes)
+    expect(short).toContain('tap:play')
+    const sq = real(np, 3, 3, 96).nodes
+    expect(hits(sq)).toEqual(expect.arrayContaining(['tap:like', 'tap:shuffle', 'tap:repeat', 'seek:track']))
+    const like = real(np, 3, 3, 64).nodes
+    expect(hits(like)).toContain('tap:like')
+    expect(texts(real(np, 2, 2, 74, { d: { ...np.d, len: 0, idle: true, player: 'Spotify' } }).nodes)).toContain(
+      'Nothing playing',
+    )
+    // ±10 at 420 wide
+    const wide = frameTile(np, 440, 300, { cell: 96, d: { ...media, showShuffle: true } })
+    expect(hits(wide.nodes)).toEqual(expect.arrayContaining(['tap:back10', 'tap:fwd10']))
+    const tight = frameTile(np, 300, 300, { cell: 140, d: { ...np.d, title: 'A', artist: 'B' } })
+    expect(hits(tight.nodes)).not.toContain('tap:back10')
+    // a narrow wide box: three small buttons, a third of the tile each
+    const thin = real(np, 2, 2, 64, { d: { ...np.d, playing: false } })
+    expect(hits(thin.nodes).filter((h) => h.startsWith('tap:'))).toEqual(['tap:prev', 'tap:play', 'tap:next'])
+    const thinP = real(np, 2, 2, 64)
+    expect(icons(thinP.nodes)).toContain('pause')
+    const stacked = frameTile(np, 150, 260, { cell: 140, d: { ...media, showCover: true } })
+    expect(hits(stacked.nodes)).toContain('seek:track')
+  })
+  it('the old tile: strip, Media 4×2, Spotify 2-wide, the big one', () => {
+    const strip = real(np, 4, 1, 74).nodes
+    expect(hits(strip)).toEqual(['tap:prev', 'tap:play', 'tap:next'])
+    expect(texts(strip)).toEqual(['Midnight City', 'M83'])
+    expect(texts(real(np, 4, 1, 96).nodes)).toEqual(['Midnight City', '· M83'])
+    const long = { ...np.d, title: 'A very long title of a song', artist: 'Somebody and their band' }
+    expect(texts(real(np, 4, 1, 52, { d: long }).nodes)).toEqual([long.title, long.artist])
+    expect(texts(real(np, 4, 1, 96, { d: long }).nodes)).toEqual([`${long.title} · ${long.artist}`])
+    const narrow = real(np, 2, 1, 52).nodes
+    expect(narrow[0]).toMatchObject({ op: 0.35 })
+    expect(hits(narrow)).toEqual(['tap:play'])
+    const idle = real(np, 4, 1, 74, { d: { ...np.d, idle: true, player: 'Spotify' } }).nodes
+    expect(texts(idle)).toEqual(['Nothing playing'])
+    expect(real(np, 2, 1, 52, { d: { ...np.d, showCover: false } }).nodes[0].k).not.toBe('r')
+    expect(real(np, 2, 1, 52, { d: { ...np.d, art: 'x.jpg' } }).nodes[0]).toMatchObject({ img: 'x.jpg' })
+    // Media 4×2
+    const two = real(np, 4, 2, 74, { d: media }).nodes
+    expect(texts(two)).toEqual(['Playing on PC', 'Song', 'Band', '0:30', '3:20'])
+    expect(hits(two)).toEqual(['seek:track', 'tap:prev', 'tap:play', 'tap:next'])
+    const small = real(np, 4, 2, 52, { d: { ...media, showCover: true } }).nodes
+    expect(hits(small)).toContain('tap:play')
+    expect(texts(real(np, 4, 2, 52, { d: { ...media, showCover: true, len: 0, idle: true } }).nodes)).not.toContain(
+      'Band',
+    )
+    // Spotify 2-wide
+    for (const [cell, h] of [
+      [52, 3],
+      [52, 4],
+      [74, 4],
+      [96, 4],
+    ]) {
+      const st = real(np, 2, h, cell).nodes
+      expect(hits(st), `${cell} ${h}`).toContain('tap:play')
+    }
+    expect(hits(real(np, 2, 4, 96).nodes)).toEqual(expect.arrayContaining(['tap:shuffle', 'tap:like', 'tap:repeat']))
+    const one = real(np, 2, 4, 74, { d: { ...np.d, showShuffle: false, showRepeat: false } }).nodes
+    expect(hits(one)).toContain('tap:like')
+    expect(
+      texts(real(np, 2, 3, 74, { d: { ...np.d, idle: true, player: 'Spotify', showCover: false } }).nodes),
+    ).toContain('Nothing playing')
+    // the big one: Media with its volume and ±10, Spotify 4×4 with its row and heart
+    const big = real(np, 4, 4, 74, { d: { ...media, showCover: true } }).nodes
+    expect(hits(big)).toEqual(expect.arrayContaining(['fader:vol', 'seek:track', 'tap:back10', 'tap:fwd10']))
+    expect(hits(real(np, 3, 4, 52, { d: media }).nodes)).not.toContain('tap:back10')
+    const sp = real(np, 4, 4, 74, { d: { ...np.d, vol: 0.4 } }).nodes
+    expect(hits(sp)).toEqual(expect.arrayContaining(['tap:like', 'tap:shuffle', 'tap:repeat', 'fader:vol']))
+    const sq = real(np, 4, 3, 52, { d: { ...media, showCover: true, vol: undefined } }).nodes
+    expect(hits(sq)).not.toContain('fader:vol')
+    const idleBig = real(np, 4, 4, 74, { d: { ...np.d, idle: true, player: 'Spotify' } }).nodes
+    expect(hits(idleBig)).not.toContain('tap:like')
+    expect(texts(real(np, 4, 5, 96, { d: { ...media, showCover: true, len: 0 } }).nodes)).toContain('Album')
+    // adaptive size off: a 2-high box scaled down draws the strip
+    expect(hits(real(np, 4, 2, 52, { d: media, scale: 1.4 }).nodes)).toContain('tap:play')
+    expect(hits(real(np, 4, 2, 52, { scale: 1.6 }).nodes)).toContain('tap:play')
   })
   it('lyrics: the sung line in the middle, the farthest leave first, nothing past the ends', () => {
     const ly = KINDS.lyrics.d

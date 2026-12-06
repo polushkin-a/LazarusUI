@@ -22,7 +22,10 @@ import type { WidgetBox } from './tiles/helpers'
 
 // The tile-sizing renderer (Lazarus docs/design/TILE_SIZING.md §2 «Движок»): draws a core `frameTile` result — the
 // nodes in their design box, scaled by `s` from the top-left corner — on the tile surface with the cell's radius.
-// Nodes with a `hit` become touch zones: `tap:<id>` a press, `fader:<id>` a drag (0–1 along the fader).
+// Nodes with a `hit` become touch zones: `tap:<id>` a press, `fader:<id>` a drag (0–1 along the fader), `seek:<id>`
+// a tap at a point (0–1 along the zone: a track's position). A pressed button reacts as the canon's do (the old
+// CtrlBtn): what it holds shrinks to .9 and its corners square off, a bare one dims; a big zone (a whole tile, a cover)
+// and a hovered one (PC) get a state layer instead.
 
 export interface SizedTileProps {
   t: Theme
@@ -35,6 +38,8 @@ export interface SizedTileProps {
   labels?: Record<string, string>
   /** A fader moved: its id and the value 0–1 under the finger. */
   onFader?: (id: string, v: number) => void
+  /** A seek zone tapped: its id and the point 0–1 along it. */
+  onSeek?: (id: string, v: number) => void
   tint?: string
 }
 
@@ -61,10 +66,33 @@ function fillStyle(p: string): ViewStyle {
 const font = (mono: boolean, fw: number) =>
   mono ? (fw >= 700 ? FONT.monoBold : FONT.monoReg) : fw >= 700 ? FONT.uiBold : fw >= 600 ? FONT.uiMed : FONT.ui
 
-function Node({ n, paint, marquee }: { n: TileNode; paint: (p: string) => string; marquee: boolean }) {
-  const at = { position: 'absolute' as const, left: n.x, top: n.y, width: n.w, height: n.h, opacity: n.op }
+/** How a node looks under a pressed button: shrunk, dimmed (a bare button), its corners squarer (the button's plate). */
+interface Press {
+  dim: boolean
+  plate: boolean
+}
+function Node({
+  n,
+  paint,
+  marquee,
+  press,
+}: {
+  n: TileNode
+  paint: (p: string) => string
+  marquee: boolean
+  press?: Press
+}) {
+  const at: ViewStyle = {
+    position: 'absolute',
+    left: n.x,
+    top: n.y,
+    width: n.w,
+    height: n.h,
+    opacity: n.op * (press?.dim ? 0.55 : 1),
+    ...(press ? { transform: [{ scale: 0.9 }] } : {}),
+  }
   if (n.k === 'r') {
-    const r = n.rad
+    const r = typeof n.rad === 'number' && press?.plate ? n.rad * 0.6 : n.rad
     const rad: ViewStyle =
       typeof r === 'number'
         ? { borderRadius: r }
@@ -196,6 +224,42 @@ function Marquee({ n, at, style }: { n: Extract<TileNode, { k: 't' }>; at: ViewS
   )
 }
 
+/** A seek zone: a tap reports the point along it, 0–1 (measured on screen, so every scale is in it). */
+function SeekZone({
+  n,
+  id,
+  label,
+  onSeek,
+}: {
+  n: TileNode
+  id: string
+  label: string
+  onSeek: (id: string, v: number) => void
+}) {
+  const ref = useRef<ViewInstance>(null)
+  return (
+    <Pressable
+      ref={ref}
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      onPress={(e) => {
+        const x = e.nativeEvent.pageX
+        ref.current?.measure((_x, _y, w, _h, left) => {
+          if (w > 0) onSeek(id, Math.max(0, Math.min(1, (x - left) / w)))
+        })
+      }}
+      style={[
+        { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h },
+        WEB ? ({ cursor: 'pointer' } as object) : null,
+      ]}
+    />
+  )
+}
+const WEB = Platform.OS === 'web'
+/** `n` lies inside zone `z`. */
+const within = (n: TileNode, z: TileNode) =>
+  n.k !== 'p' && n.x >= z.x - 0.5 && n.y >= z.y - 0.5 && n.x + n.w <= z.x + z.w + 0.5 && n.y + n.h <= z.y + z.h + 0.5
+
 /** A fader zone: press and drag anywhere on it; the value follows the finger (start = 0, end = 1). */
 function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: string, v: number) => void }) {
   const ref = useRef<ViewInstance>(null)
@@ -227,8 +291,9 @@ function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: 
   )
 }
 
-export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint, labels }: SizedTileProps) {
+export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, onSeek, tint, labels }: SizedTileProps) {
   const paint = usePaint(t)
+  const [down, setDown] = useState<TileNode | null>(null)
   const { editing, onFix, onBlocked, marquee = true } = useContext(TileStateContext)
   const isBlocked = frame.id === 'blocked'
   useEffect(() => onBlocked?.(isBlocked), [isBlocked, onBlocked])
@@ -243,6 +308,19 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint
     : tileTap
   const paths = nodes.filter((n) => n.k === 'p')
   const zones = nodes.filter((n) => n.hit)
+  // A button (a zone up to a quarter of the tile) shrinks what it holds; a bigger one gets the state layer.
+  const small = (z: TileNode) => z.w * z.h <= frame.dw * frame.dh * 0.25
+  const held = down && small(down) ? down : null
+  const pressOf = (n: TileNode): Press | undefined =>
+    held && within(n, held) ? { dim: held.k === 'r' && held.bg === 'transparent', plate: n === held } : undefined
+  const layer = (z: TileNode, pressed: boolean, hovered: boolean): ViewStyle | null =>
+    (pressed && !small(z)) || hovered
+      ? {
+          backgroundColor: paint('var(--on)'),
+          opacity: pressed ? 0.1 : 0.06,
+          borderRadius: z.k === 'r' && typeof z.rad === 'number' ? z.rad : 0,
+        }
+      : null
   return (
     <Tile t={t} tint={tint} style={[box, { borderRadius: frame.radius }]}>
       <View
@@ -257,7 +335,7 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint
         }}
       >
         {nodes.map((n, i) => (
-          <Node key={i} n={n} paint={paint} marquee={marquee} />
+          <Node key={i} n={n} paint={paint} marquee={marquee} press={pressOf(n)} />
         ))}
         {paths.length ? (
           <Svg
@@ -286,6 +364,8 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint
         {zones.map((n, i) => {
           const [kind, id] = (n.hit as string).split(':')
           if (kind === 'fader' && onFader) return <FaderZone key={`z${i}`} n={n} id={id} onFader={onFader} />
+          if (kind === 'seek' && onSeek)
+            return <SeekZone key={`z${i}`} n={n} id={id} label={labels?.[id] ?? id} onSeek={onSeek} />
           if (kind === 'tap' && onTap)
             return (
               <Pressable
@@ -293,8 +373,15 @@ export function SizedTile({ t, box, frame, onTap: tileTap, onHold, onFader, tint
                 accessibilityRole="button"
                 accessibilityLabel={labels?.[id] ?? id}
                 onPress={() => onTap(id)}
+                onPressIn={() => setDown(n)}
+                onPressOut={() => setDown(null)}
                 onLongPress={onHold ? () => onHold(id) : undefined}
-                style={{ position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h }}
+                style={(st) => [
+                  { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h },
+                  WEB ? ({ cursor: 'pointer' } as object) : null,
+                  // RN Web reports `hovered` too.
+                  layer(n, st.pressed, !!(st as { hovered?: boolean }).hovered),
+                ]}
               />
             )
           return null

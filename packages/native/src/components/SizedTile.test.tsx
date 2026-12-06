@@ -8,6 +8,8 @@ import { TileStateContext } from './Tile'
 // The tile-sizing renderer: a frame's nodes drawn in its design box, scaled; tap zones press.
 
 const t = getTheme('palenight', 'dark')
+// A key press runs the same press-in / press-out as a finger (react-native-web's PressResponder).
+const KEY = { key: 'Enter' }
 const at = (w: number, h: number, cell = 52) => ({ width: spanPx(w, cell), height: spanPx(h, cell) })
 
 describe('SizedTile', () => {
@@ -75,6 +77,26 @@ describe('SizedTile', () => {
     fireEvent.click(screen.getByRole('button', { name: 'bigger-tile' }))
     fireEvent.click(screen.getByRole('button', { name: 'bigger-cells' }))
     expect(onFix.mock.calls.map((c) => c[0])).toEqual([{ tile: f.need }, { cell: f.minCell }])
+  })
+  it('a pressed button shrinks and squares off (a bare one dims); a big zone gets a state layer', () => {
+    const box = at(4, 4, 74)
+    const np = frameTile(KINDS.nowPlaying, box.width, box.height, { cell: 74 })
+    const { container } = render(<SizedTile t={t} box={box} frame={np} onTap={vi.fn()} />)
+    const next = screen.getByRole('button', { name: 'next' })
+    const shrunk = () => container.innerHTML.match(/scale\(0\.9\)/g)?.length ?? 0
+    expect(shrunk()).toBe(0)
+    fireEvent.keyDown(next, KEY)
+    expect(shrunk()).toBe(2)
+    fireEvent.keyUp(next, KEY)
+    expect(shrunk()).toBe(0)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'shuffle' }), KEY)
+    expect(container.innerHTML).toContain('opacity: 0.55')
+    const one = at(1, 1)
+    const ring = frameTile(KINDS.nowPlaying, one.width, one.height, { cell: 52 })
+    const r = render(<SizedTile t={t} box={one} frame={ring} onTap={vi.fn()} />)
+    const play = r.getAllByRole('button', { name: 'play' }).at(-1) as HTMLElement
+    fireEvent.keyDown(play, KEY)
+    expect(play.style.opacity).toBe('0.1')
   })
   it('tap zones call back with their id; paths and gradients draw', () => {
     const onTap = vi.fn()

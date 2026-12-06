@@ -178,13 +178,3 @@ export function avatar(x: number, y: number, s: number, [ini, hue, sp, mu, img]:
 /** The online dot on an avatar's corner. */
 export const statusDot = (x: number, y: number, a: number) =>
   R(x + a * 0.72, y + a * 0.72, a * 0.26, a * 0.26, 'var(--ok)', a * 0.13, { sh: '0 0 0 3px var(--s1)' })
-
-/** Album art, or the palette placeholder with a music glyph — never an empty half. */
-export function art(x: number, y: number, w: number, h: number, has: boolean, r: number): TileNode[] {
-  if (has) return [R(x, y, w, h, GR(300), r)]
-  const g = Math.min(w, h) * 0.4
-  return [
-    R(x, y, w, h, 'linear-gradient(145deg, var(--pc), var(--tc))', r),
-    I(x + (w - g) / 2, y + (h - g) / 2, g, 'music_note', 'var(--on-pc)'),
-  ]
-}

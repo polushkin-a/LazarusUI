@@ -10,7 +10,7 @@ import {
   LaunchWidget,
   LyricsWidget,
   MicVolume,
-  NowPlayingWidget,
+  NowPlayingTile,
   SpeedometerWidget,
   type Theme,
   ValueWidget,
@@ -269,30 +269,62 @@ function Voice({ t }: { t: Theme }) {
   )
 }
 
+// Now Playing's engine data: Spotify's (shuffle / repeat / like) and Media's (no cover, ±10 s, the volume).
+const NPD = {
+  title: NP.track,
+  artist: NP.artist,
+  album: NP.album,
+  pos: NP.pos,
+  len: NP.len,
+  playing: true,
+  shuffle: false,
+  repeat: 'all' as const,
+  like: true,
+}
+const NPM = {
+  ...NPD,
+  shuffle: undefined,
+  repeat: undefined,
+  like: undefined,
+  showCover: false,
+  skip10: true,
+  vol: 0.45,
+}
+
 function Media({ t }: { t: Theme }) {
   return (
     <>
-      <Block t={t} title="NowPlaying" meta="compact · default · full (shuffle, repeat, like) · wave or line progress">
-        <Spec t={t} w={4} h={1} label="4×1 · compact">
-          <NowPlayingWidget t={t} box={box(4, 1)} {...NP} />
+      <Block
+        t={t}
+        title="NowPlaying"
+        meta="sizing engine · Spotify (shuffle, repeat, like) · Media (±10 s, volume) · idle"
+      >
+        <Spec t={t} w={1} h={1} label="1×1 · ring">
+          <NowPlayingTile t={t} box={box(1, 1)} d={NPD} />
         </Spec>
-        <Spec t={t} w={4} h={2} label="4×2">
-          <NowPlayingWidget t={t} box={box(4, 2)} {...NP} />
+        <Spec t={t} w={4} h={1} label="4×1 · strip">
+          <NowPlayingTile t={t} box={box(4, 1)} d={NPD} />
         </Spec>
-        <Spec t={t} w={4} h={3} label="4×3 · full">
-          <NowPlayingWidget t={t} box={box(4, 3)} {...NP} shuffle repeat="all" liked />
+        <Spec t={t} w={4} h={2} label="Spotify 4×2">
+          <NowPlayingTile t={t} box={box(4, 2)} d={NPD} />
         </Spec>
-        <Spec t={t} w={4} h={2} label="Paused · line progress">
-          <NowPlayingWidget t={t} box={box(4, 2)} {...NP} playing={false} progress="line" />
+        <Spec t={t} w={3} h={3} label="Spotify 3×3 · like">
+          <NowPlayingTile t={t} box={box(3, 3)} d={NPD} />
         </Spec>
-        <Spec t={t} w={4} h={2} label="Media · no cover · ±10 s">
-          <NowPlayingWidget
-            t={t}
-            box={box(4, 2)}
-            {...NP}
-            hide={['shuffle', 'repeat', 'like', 'art']}
-            onJump={() => {}}
-          />
+        <Spec t={t} w={4} h={4} label="Spotify 4×4">
+          <NowPlayingTile t={t} box={box(4, 4)} d={{ ...NPD, vol: 0.6 }} />
+        </Spec>
+        <Spec t={t} w={2} h={4} label="Spotify 2×4 · paused · line">
+          <NowPlayingTile t={t} box={box(2, 4)} d={{ ...NPD, playing: false, wave: false }} />
+        </Spec>
+        <Spec t={t} w={4} h={2} label="Media 4×2">
+          <NowPlayingTile t={t} box={box(4, 2)} d={NPM} />
+        </Spec>
+        <Spec t={t} w={4} h={3} label="Media 4×3 · ±10 s · volume">
+          <NowPlayingTile t={t} box={box(4, 3)} d={NPM} />
+        </Spec>
+        <Spec t={t} w={2} h={2} label="Idle">
+          <NowPlayingTile t={t} box={box(2, 2)} d={{ ...NPD, idle: true, player: 'Spotify' }} />
         </Spec>
       </Block>
       <Block t={t} title="Lyrics" meta="current line emphasised, fades either side">
