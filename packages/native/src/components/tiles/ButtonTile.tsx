@@ -142,13 +142,13 @@ const Overlay = styled.Text`
 
 /** Button fill / foreground for a tone (canon isBtn). */
 function buttonColors(t: Theme, d: ButtonTileData) {
-  if (d.tone === 'crit') return { bg: t.crit, fg: t.onStatus, glyph: t.onStatus }
-  if (d.tone === 'critC') return { bg: t.critC, fg: t.crit, glyph: t.crit }
-  if (d.tone === 'ok') return { bg: t.okC, fg: t.ok, glyph: t.ok }
-  if (d.tone === 'pc') return { bg: t.pc, fg: t.onPc, glyph: t.onPc }
+  if (d.tone === 'crit') return { bg: t.crit, fg: t.onStatus, glyph: t.onStatus, sub: t.onStatus }
+  if (d.tone === 'critC') return { bg: t.critC, fg: t.crit, glyph: t.crit, sub: t.onVar }
+  if (d.tone === 'ok') return { bg: t.okC, fg: t.ok, glyph: t.ok, sub: t.onVar }
+  if (d.tone === 'pc') return { bg: t.pc, fg: t.onPc, glyph: t.onPc, sub: t.onPc }
   const fg = d.dim ? t.onVar : t.on
   const glyph = d.dim ? fg : d.tone === 'accent' ? t.primary : d.tone === 'critGlyph' ? t.crit : fg
-  return { bg: t.s1, fg, glyph }
+  return { bg: t.s1, fg, glyph, sub: t.onVar }
 }
 /** Row icon-chip fill / glyph for a tone (canon isRow). */
 function chipColors(t: Theme, d: ButtonTileData) {
@@ -196,40 +196,59 @@ function Button({
   onPress?: () => void
 }) {
   const c = buttonColors(t, d)
-  const glyph = Math.round(Math.min(64, Math.min(box.width, box.height) * 0.39))
   // With an icon/art face the label is the main line; with an emoji face the emoji IS the main line.
   const label = d.icon || art ? (d.primary ?? d.secondary) : d.secondary
+  const sub = (d.icon || art) && d.primary ? d.secondary : undefined
+  // Sizes from the engine's old button (canon round 16 `K.button.old`): on a big tile the face is a share of the
+  // smaller side (48 / 64 px its floor), the label 17 with the second line under it; small, 29 / 40 and 11.5.
+  const big = box.width >= 100 && box.height >= 100
+  const m0 = Math.min(box.width, box.height)
+  const emoji = !art && !d.icon
+  const iz = art ? (big ? Math.max(64, m0 * 0.42) : 40) : big ? Math.max(48, m0 * (emoji ? 0.4 : 0.36)) : 29
+  const lf = big ? 17 : 11.5
+  const gap = big ? 10 : 2
+  const showSub = !!sub && (big || box.height >= 120)
+  const showLabel = !!label && iz + gap + lf * 1.2 + (showSub ? 2 + 11.5 * 1.25 : 0) <= box.height - 6
+  const efs = d.fontSize ?? iz * 0.72
   return (
     <Tile t={t} tint={c.bg} alert={false} onPress={onPress} style={box}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 6 }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap, paddingHorizontal: big ? 14 : 6 }}>
         {art ? (
           <Image
             source={{ uri: art }}
             resizeMode="contain"
-            style={{ width: glyph + 11, height: glyph + 11, borderRadius: 10 }}
+            style={{ width: iz, height: iz, borderRadius: big ? 20 : 12 }}
           />
         ) : d.icon ? (
-          <Icon name={d.icon} size={glyph} color={c.glyph} />
+          <Icon name={d.icon} size={iz} color={c.glyph} />
         ) : (
           // An emoji (or any short glyph) the plugin chose as the tile's face.
-          <Text style={{ fontSize: d.fontSize ?? 34, lineHeight: (d.fontSize ?? 34) * 1.1, color: c.fg }}>
-            {d.primary}
-          </Text>
+          <Text style={{ fontSize: efs, lineHeight: efs * 1.1, color: c.fg }}>{d.primary}</Text>
         )}
-        {label ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              maxWidth: '100%',
-              fontFamily: FONT.uiBold,
-              fontSize: 11.5,
-              fontWeight: '700',
-              letterSpacing: -0.12,
-              color: c.fg,
-            }}
-          >
-            {label}
-          </Text>
+        {showLabel ? (
+          <View style={{ maxWidth: '100%', alignItems: 'center', gap: 2 }}>
+            <Text
+              numberOfLines={1}
+              style={{
+                maxWidth: '100%',
+                fontFamily: FONT.uiBold,
+                fontSize: lf,
+                fontWeight: '700',
+                letterSpacing: -0.01 * lf,
+                color: c.fg,
+              }}
+            >
+              {label}
+            </Text>
+            {showSub ? (
+              <Text
+                numberOfLines={1}
+                style={{ maxWidth: '100%', fontFamily: FONT.monoReg, fontSize: 11.5, color: c.sub }}
+              >
+                {sub}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
       </View>
       {d.badge === 'lock' ? <LockBadge t={t} /> : null}
@@ -297,7 +316,7 @@ function Row({ t, box, d, onPress }: { t: Theme; box: WidgetBox; d: ButtonTileDa
 
 export function ButtonTile({ t, box, color = t.on, displayName, data, image, title, onPress }: ButtonTileProps) {
   const d = data ?? {}
-  const wide = box.width > box.height * 1.6 // a 2×1+ strip
+  const wide = box.width >= 100 && box.height < 100 // one cell high, two or more wide (the engine's px rule)
   // A full-bleed image the plugin rendered, optionally captioned. SVG data URIs (the common Stream Deck
   // case) go through react-native-svg; raster/remote images through <Image>. An inset (imagePad) image is an
   // icon instead — the tile renders as a button around it.

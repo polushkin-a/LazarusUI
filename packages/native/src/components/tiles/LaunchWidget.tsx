@@ -85,16 +85,30 @@ export function LaunchWidget({
   const pressed = state === 'pressed'
   const failed = state === 'failed'
 
-  const shape: Shape = h >= 2 ? 'big' : w >= 2 ? 'wide' : 'square'
+  // The engine's act tile (canon round 16 `actF`), by real size: one cell high and two wide → a row; 100 px both
+  // ways → big; else the small stack. The target shows from 3 wide in a row, on a big or 120 px tall stack.
+  const W = box.width
+  const H = box.height
+  const shape: Shape = W >= 100 && H < 100 ? 'wide' : W >= 100 && H >= 100 ? 'big' : 'square'
   const m = SHAPE[shape]
   const bare = !!action?.iconOnly && !unset
-  const showTarget = !bare && !unset && !!action?.target && (w >= 3 || shape === 'big')
+  const showTarget = !bare && !unset && !!action?.target && (shape === 'wide' ? w >= 3 : shape === 'big' || H >= 120)
   const grow = bare ? 1.3 : 1
+  // The stack drops its text when the glyph and the lines don't fit.
+  const textH = m.name * 1.2 + (showTarget ? 2 + 11.5 * 1.25 : 0)
+  const showText = !bare && (shape === 'wide' || m.glyph * grow + m.gap + textH <= H - 6)
+  // The owner's round-16 picks: the old glyph (--on; launch --primary) for folders, a 1×1 link, a 2×2 / 3×1 file and
+  // a 3×1 text; --primary elsewhere.
+  const oldIcon =
+    kind === 'folder' ||
+    (kind === 'url' && w === 1 && h === 1) ||
+    (kind === 'file' && ((w === 2 && h === 2) || (w === 3 && h === 1))) ||
+    (kind === 'text' && w === 3 && h === 1)
 
   // Colours by state: pressed fills --primary; failed sits on --crit-c with an error glyph; unset goes quiet.
   const bg = pressed ? t.primary : failed ? t.critC : t.s1
   const fg = pressed ? t.onPrimary : unset ? t.onVar : t.on
-  const glyphColor = pressed ? t.onPrimary : failed ? t.crit : unset ? t.onVar : color
+  const glyphColor = pressed ? t.onPrimary : failed ? t.crit : unset ? t.onVar : oldIcon ? t.on : color
 
   // A shortcut reads as its key combo; everything else as the user's name, else the kind's default.
   const name = unset
@@ -147,7 +161,7 @@ export function LaunchWidget({
         }}
       >
         {art}
-        {bare ? null : text}
+        {showText ? text : null}
       </View>
     </Tile>
   )

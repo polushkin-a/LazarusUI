@@ -32,6 +32,15 @@ describe('ButtonTile', () => {
     render(<ButtonTile t={t} box={box(1, 1)} displayName="My tile" />)
     expect(screen.getByText('My tile')).toBeTruthy()
   })
+  it('round 16 sizes: the second line under a big stack, none on a 1×1; a 1-high 52-cell 2×1 is still a row', () => {
+    const d = { primary: 'Go Live', secondary: 'OBS Studio', icon: 'videocam' }
+    const { container, rerender } = render(<ButtonTile t={t} box={box(2, 2)} data={d} />)
+    expect(container.textContent).toBe('Go LiveOBS Studio')
+    rerender(<ButtonTile t={t} box={box(1, 1)} data={d} />)
+    expect(container.textContent).toBe('Go Live')
+    rerender(<ButtonTile t={t} box={{ width: 110, height: 52 }} data={d} />)
+    expect(container.textContent).toBe('Go LiveOBS Studio')
+  })
 })
 
 describe('ClockWidget', () => {
