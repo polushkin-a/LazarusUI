@@ -35,8 +35,10 @@ describe('ButtonTile', () => {
 })
 
 describe('ClockWidget', () => {
-  it('the time, AM / PM and date; the analog face draws hands instead of digits', () => {
+  it('the time, AM / PM and date (from 100 tall); the analog face draws hands instead of digits', () => {
     const { container, rerender } = render(<ClockWidget t={t} box={box(2, 1)} time="9:41" ampm="PM" date="Thu 1 Oct" />)
+    expect(container.textContent).toBe('9:41 PM')
+    rerender(<ClockWidget t={t} box={box(2, 2)} time="9:41" ampm="PM" date="Thu 1 Oct" />)
     expect(container.textContent).toBe('9:41 PMThu 1 Oct')
     rerender(<ClockWidget t={t} box={box(2, 2)} time="9:41" analog={{ h: 9, m: 41 }} />)
     expect(container.textContent).toBe('')

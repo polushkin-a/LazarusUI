@@ -1,3 +1,4 @@
+import { CLOCK, NET } from './clockNet'
 import { PLAYLISTS, SCENES, VOICE } from './collections'
 import { MIXER, SLIDER } from './controls'
 import { LYRICS, NOW_PLAYING } from './media'
@@ -9,6 +10,7 @@ import { WEATHER } from './wxReal'
 
 // The public face of the engine: the kinds, their data types, `frameTile` and the node model for renderers. The
 // builders (R / T / fader…) stay inside.
+export type { ClockData, NetData } from './clockNet'
 export type { CoverMark, CoversData, Playlist, ScenesData, VoiceData } from './collections'
 export type { MixerData, SliderData, SliderSource } from './controls'
 export { deviceSlider } from './controls'
@@ -42,5 +44,7 @@ export const KINDS = {
   nowPlaying: NOW_PLAYING,
   lyrics: LYRICS,
   weather: WEATHER,
+  clock: CLOCK,
+  net: NET,
 } as const
 export type KindId = keyof typeof KINDS

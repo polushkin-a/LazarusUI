@@ -23,18 +23,26 @@ function textBox(n: Extract<TileNode, { k: 't' }>) {
     const t = tw(n.txt, n.fs, n.mono)
     clip = t > n.w + 0.5
     maxW = Math.min(t, n.w)
-  } else
-    for (const wd of n.txt.split(' ').filter(Boolean)) {
-      const ww = tw(wd, n.fs, n.mono)
-      if (ww > n.w + 0.5) clip = true
-      const add = cur ? tw(' ', n.fs, n.mono) + ww : ww
-      if (cur + add <= n.w + 0.5) cur += add
-      else {
+  }
+  // `\n` breaks a line (a clock's hours over minutes).
+  else
+    n.txt.split('\n').forEach((para, pi) => {
+      if (pi) {
         lines++
-        cur = ww
+        cur = 0
       }
-      maxW = Math.max(maxW, Math.min(cur, n.w))
-    }
+      for (const wd of para.split(' ').filter(Boolean)) {
+        const ww = tw(wd, n.fs, n.mono)
+        if (ww > n.w + 0.5) clip = true
+        const add = cur ? tw(' ', n.fs, n.mono) + ww : ww
+        if (cur + add <= n.w + 0.5) cur += add
+        else {
+          lines++
+          cur = ww
+        }
+        maxW = Math.max(maxW, Math.min(cur, n.w))
+      }
+    })
   if (lines > n.lc) clip = true
   const th = Math.min(lines, n.lc) * n.fs * n.lh
   const x = n.ta === 'right' ? n.x + n.w - maxW : n.ta === 'center' ? n.x + (n.w - maxW) / 2 : n.x
