@@ -2,6 +2,7 @@
   "name": "lazarus-ui",
   "private": true,
   "description": "Lazarus UI — tiles, controls and a paged drag-and-drop tile grid for React (DOM) and React Native.",
+  "license": "MIT",
   "packageManager": "npm@11.6.2",
   "engines": {
     "node": ">=24"
@@ -32,7 +33,8 @@
     "*.{json,jsonc,md}": "biome check --write --no-errors-on-unmatched"
   },
   "comments": {
-    "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks."
+    "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks.",
+    "overrides": "Security patches for transitive dependencies until upstream catches up: minimatch <11.0.8 (ReDoS, GHSA-g3hv-75wg-m249) in @expo/fingerprint, css-what <8.1.0 (GHSA-4x64-245j-54h4) in react-native-svg's optional css entry."
   },
   "dependencies": {
     "react": "19.3.0",
@@ -52,5 +54,13 @@
     "simple-icons": "^16.37.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.12"
+    },
+    "css-select": {
+      "css-what": "^8.1.0"
+    }
   }
 }
