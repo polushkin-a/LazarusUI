@@ -44,9 +44,9 @@ export const NAVIGATION: DocPage[] = [
       {
         title: 'Basics',
         code: `<Stack gap={16}>
-  <Breadcrumbs path={['Settings', 'Plugins', 'Discord']} onNavigate={(i) => console.log(i)} />
-  <Breadcrumbs collapse separator="›" path={['Root', 'Games', 'Steam', 'Library', 'Favourites']} onDeeper={() => {}} />
-  <Breadcrumbs hideBack path={['Home', 'Docs']} />
+  <Breadcrumbs aria-label="Plugin path" path={['Settings', 'Plugins', 'Discord']} onNavigate={(i) => console.log(i)} />
+  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Games', 'Steam', 'Library', 'Favourites']} onDeeper={() => {}} />
+  <Breadcrumbs aria-label="Docs path" hideBack path={['Home', 'Docs']} />
 </Stack>`,
       },
     ],

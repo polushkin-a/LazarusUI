@@ -75,7 +75,8 @@ const Bar = styled.div`
   font: 600 12px var(--font-ui);
   color: var(--on-var);
 `
-export const Pre = styled.pre`
+// Focusable, so a keyboard user can scroll a wide snippet.
+export const Pre = styled.pre.attrs({ tabIndex: 0 })`
   margin: 0;
   padding: 16px 20px;
   overflow: auto;
@@ -188,20 +189,21 @@ export function Code({ children, lang }: { children: string; lang?: string }) {
   const [copied, setCopied] = useState(false)
   return (
     <Frame style={{ position: 'relative', margin: '12px 0 20px' }}>
-      {lang && (
-        <span
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 48,
-            font: '600 11px var(--font-mono)',
-            color: 'var(--on-var)',
-          }}
-        >
-          {lang}
-        </span>
-      )}
-      <div style={{ position: 'absolute', top: 4, right: 4 }}>
+      {/* One opaque chip for the language and the copy button, so a long line scrolls under it, not through it. */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 4,
+          right: 4,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          paddingLeft: lang ? 10 : 0,
+          borderRadius: 12,
+          background: 'color-mix(in srgb, var(--bg) 60%, var(--s1))',
+        }}
+      >
+        {lang && <span style={{ font: '600 11px var(--font-mono)', color: 'var(--on-var)' }}>{lang}</span>}
         <Lz.IconButton
           icon={copied ? 'check' : 'content_copy'}
           size={32}

@@ -133,19 +133,30 @@ const Spinner = styled.span`
 export type ButtonColor = 'primary' | 'tertiary' | 'ok' | 'warn' | 'crit' | (string & {})
 const ROLE: Record<string, [string, string]> = {
   primary: ['var(--primary)', 'var(--on-primary)'],
-  tertiary: ['var(--tertiary)', 'var(--on-tc)'],
+  tertiary: ['var(--tertiary)', 'var(--on-tertiary)'],
   ok: ['var(--ok)', 'var(--on-status)'],
   warn: ['var(--warn)', 'var(--on-status)'],
   crit: ['var(--crit)', 'var(--on-status)'],
+}
+// Tonal fill + ink per role: the theme's container pairs, which every palette keeps at AA contrast.
+const TONAL: Record<string, [string, string]> = {
+  primary: ['var(--pc)', 'var(--on-pc)'],
+  tertiary: ['var(--tc)', 'var(--on-tc)'],
+  ok: ['var(--ok-c)', 'var(--ok)'],
+  warn: ['var(--warn-c)', 'var(--warn)'],
+  crit: ['var(--crit-c)', 'var(--crit)'],
 }
 /** `color` / `textColor` → inline overrides for the variant's paint (filled: background + ink; others: ink). */
 function paint(v: BtnVariant, color?: string, textColor?: string): CSSVars | undefined {
   if (!color && !textColor) return undefined
   const [bg, on] = color ? (ROLE[color] ?? [color, 'var(--on-primary)']) : [undefined, undefined]
   const solid = v === 'filled' || v === 'danger'
+  if (v === 'tonal' && color) {
+    const [fill, ink] = TONAL[color] ?? [`color-mix(in srgb, ${color} 22%, var(--s2))`, color]
+    return { background: fill, color: textColor ?? ink }
+  }
   return {
     ...(solid && bg ? { background: bg } : null),
-    ...(v === 'tonal' && bg ? { background: `color-mix(in srgb, ${bg} 22%, var(--s2))` } : null),
     color: textColor ?? (solid ? on : bg),
   }
 }

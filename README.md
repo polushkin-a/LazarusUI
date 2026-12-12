@@ -101,7 +101,8 @@ Everything is customizable at four levels — details in [docs/customization.md]
 - **Layout** — `View`, `Stack`, `Row`, `Grid`, `Text`, `Divider` instead of hand-written CSS.
 
 Subpaths: `@lazarus-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
-`/chrome`, `/grid`; `@lazarus-ui/core/<module>`. `sideEffects: false`.
+`/all-icons`, `/chrome`, `/grid`; `@lazarus-ui/core/<module>`, `@lazarus-ui/core/icons`. Everything is tree-shakable;
+the root entry also registers the whole icon set (see [Icons](#icons)).
 Peer dependencies: `react`, `react-dom`, `styled-components@6`.
 
 ---
@@ -109,9 +110,9 @@ Peer dependencies: `react`, `react-dom`, `styled-components@6`.
 ## Theme (`core`)
 
 - **23 palettes** (`PALETTE_LIST`, `PALETTE_ORDER`) — each defined by 4 oklch numbers (`SEEDS`); `genTokens` derives
-  ~23 tokens per scheme (`dark` / `light`) and returns **ready sRGB** — native RN does not understand `oklch()`.
+  ~24 tokens per scheme (`dark` / `light`) and returns **ready sRGB** — native RN does not understand `oklch()`.
 - `getTheme(palette, scheme) → Theme`: tokens `bg s1 s2 s3 on onVar outline track primary onPrimary pc onPc tertiary
-  tc onTc ok okC warn warnC crit critC onStatus scrim` + shadows `shadowCard / shadowButton`.
+  onTertiary tc onTc ok okC warn warnC crit critC onStatus scrim` + shadows `shadowCard / shadowButton`.
   Legacy aliases (`card`, `sheet`, `blue`, `cyan`, `orange`, …) are kept for compatibility and marked `@deprecated`.
 - `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — a theme of your own: a built-in palette, your
   own oklch seed (`{ h, c, h2?, c2? }`) and/or exact token overrides.
@@ -247,9 +248,17 @@ side by side, is on the demo's Controls page.
 
 ## Icons
 
-235 icons (Material Design Icons + simple-icons brands) — inline 24×24 paths in `core` (`ICON_PATHS`), no icon font.
-`Icon` exists in both renderers. To add one, extend the mapping in `packages/core/src/icons/generate.mjs` and run
-`npm run icons`.
+235 icons (Material Design Icons + simple-icons brands) — inline 24×24 paths in `core`, no icon font. Each icon is a
+named export (`iconBolt`) and `ICON_PATHS` maps every name to its path. `Icon` exists in both renderers and draws by
+name from a registry:
+
+- the root entry `@lazarus-ui/web` registers the whole set, so any name works;
+- per-component imports carry only the glyphs the components draw themselves; register the rest with
+  `registerIcons({ bolt: iconBolt })` (or your own 24×24 paths), draw one directly with `<Icon path={iconBolt} />`,
+  or `import '@lazarus-ui/web/all-icons'`;
+- an unregistered name draws a generic glyph and warns once.
+
+To add an icon to the set, extend the mapping in `packages/core/src/icons/generate.mjs` and run `npm run icons`.
 
 ---
 

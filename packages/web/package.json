@@ -1,23 +1,31 @@
 {
   "name": "@lazarus-ui/web",
   "version": "0.1.0",
-  "description": "Lazarus UI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and the mouse-driven paged GridCanvas.",
+  "description": "Lazarus UI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs\u2026), the DOM tile chrome, and the mouse-driven paged GridCanvas.",
   "license": "MIT",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/index.ts",
+    "./src/all-icons.ts"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./system": "./src/system.ts",
     "./theme": "./src/theme.tsx",
     "./icon": "./src/Icon.tsx",
+    "./all-icons": "./src/all-icons.ts",
     "./chrome": "./src/chrome.tsx",
     "./grid": "./src/grid/GridCanvas.tsx",
     "./*": "./src/components/*.tsx",
+    "./*.test": null,
     "./package.json": "./package.json"
   },
   "files": [
-    "src"
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "LICENSE"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit -p ."

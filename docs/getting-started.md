@@ -95,8 +95,23 @@ import { Select } from '@lazarus-ui/web/select'
 import { Toggle } from '@lazarus-ui/web/toggle'
 ```
 
-The root import (`@lazarus-ui/web`) is tree-shakable too (`"sideEffects": false`), so with a modern bundler both
-styles end up with the same bundle. The module names are listed at the top of every component page.
+The root import (`@lazarus-ui/web`) is tree-shakable too: components you don't import are dropped. The one thing it
+adds is the **whole icon set** (about 70 KB), so that any `icon="…"` name draws. The module names are listed at the top
+of every component page.
+
+## Icons with per-component imports
+
+With per-component imports only the glyphs the components draw by themselves (close, chevrons, check, the status icons
+…) are bundled. Register the other icons you use once, at startup — each icon is its own export:
+
+```tsx
+import { iconBolt, iconRocketLaunch, registerIcons } from '@lazarus-ui/core/icons'
+
+registerIcons({ bolt: iconBolt, rocket_launch: iconRocketLaunch, logo: 'M12 2 …' /* any 24×24 path */ })
+```
+
+`<Icon path={iconBolt} />` draws a path without registering it, and `import '@lazarus-ui/web/all-icons'` registers the
+whole set. A name that is not registered draws a generic glyph and logs a warning that says how to register it.
 
 ## Fonts
 

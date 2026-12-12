@@ -57,6 +57,7 @@ describe('genTokens', () => {
     'pc',
     'onPc',
     'tertiary',
+    'onTertiary',
     'tc',
     'onTc',
     'ok',

@@ -1,9 +1,10 @@
 import type { StyleProp, ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { ICON_FALLBACK, ICON_PATHS } from '@lazarus-ui/core'
+import { ICON_FALLBACK, ICON_PATHS, normalizeIconName, iconPath } from '@lazarus-ui/core'
 
 export interface IconProps {
-  /** Icon name from the Lazarus UI set (see `ICON_PATHS`); unknown names fall back to a generic glyph. */
+  /** Icon name from the Lazarus UI set (see `ICON_PATHS`) or one added with `registerIcons`; unknown names fall back
+   * to a generic glyph. */
   name: string
   size?: number
   color?: string
@@ -14,8 +15,9 @@ export interface IconProps {
  * and the phone, so a glyph looks identical everywhere and there's no vendor icon-font dependency. */
 export function Icon({ name, size = 24, color = 'currentColor', style }: IconProps) {
   // Accept mobile-style hyphen names (arrow-back) as well as underscore names (arrow_back).
-  const key = name.replace(/-/g, '_')
-  const d = ICON_PATHS[key] ?? ICON_PATHS[ICON_FALLBACK]
+  // React Native bundles don't tree-shake, so the whole set is always here; registered icons come first.
+  const key = normalizeIconName(name)
+  const d = iconPath(key) ?? ICON_PATHS[key] ?? ICON_PATHS[ICON_FALLBACK]
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={style}>
       {/* MDI / simple-icons paths are authored for the default nonzero fill-rule (holes come from opposite

@@ -72,7 +72,12 @@ export default defineConfig({
         'packages/web/src/components/field.tsx',
         'packages/web/src/components/toggle.tsx',
       ],
-      exclude: ['**/*.test.{ts,tsx}', 'packages/core/src/index.ts', 'packages/core/src/icons/paths.ts'],
+      exclude: [
+        '**/*.test.{ts,tsx}',
+        'packages/core/src/index.ts',
+        'packages/core/src/icons/index.ts',
+        'packages/core/src/icons/paths.ts',
+      ],
       reporter: ['text', 'text-summary'],
       thresholds: {
         'packages/core/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },

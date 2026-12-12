@@ -25,6 +25,10 @@ const Bar = styled.header`
   gap: 16px;
   padding: 0 20px;
   background: color-mix(in srgb, var(--bg) 78%, transparent);
+  @media (max-width: 720px) {
+    gap: 8px;
+    padding: 0 12px;
+  }
   backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--outline) 60%, transparent);
 `
@@ -46,6 +50,19 @@ const Logo = styled.a`
     color: var(--on-primary);
     font-style: normal;
   }
+  @media (max-width: 420px) {
+    & span {
+      display: none;
+    }
+  }
+`
+const Nav = styled.nav`
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+  @media (max-width: 720px) {
+    display: none;
+  }
 `
 const NavLink = styled.a<{ $on?: boolean }>`
   padding: 8px 12px;
@@ -57,9 +74,6 @@ const NavLink = styled.a<{ $on?: boolean }>`
   &:hover {
     color: var(--on);
   }
-  @media (max-width: 720px) {
-    display: none;
-  }
 `
 const PaletteSelect = styled.select`
   height: 36px;
@@ -70,6 +84,11 @@ const PaletteSelect = styled.select`
   color: var(--on);
   font: 600 13px var(--font-ui);
   cursor: pointer;
+  min-width: 0;
+  max-width: 160px;
+  @media (max-width: 480px) {
+    max-width: 112px;
+  }
 `
 const Layout = styled.div`
   display: grid;
@@ -77,7 +96,7 @@ const Layout = styled.div`
   max-width: 1440px;
   margin: 0 auto;
   @media (max-width: 960px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `
 const Side = styled.nav<{ $open: boolean }>`
@@ -99,7 +118,6 @@ const SideHead = styled.div`
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--on-var);
-  opacity: 0.8;
   margin: 22px 12px 8px;
 `
 const SideLink = styled.a<{ $on: boolean }>`
@@ -135,13 +153,13 @@ export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }
           <IconButton icon="apps" aria-label="Open navigation" onClick={onMenu} />
         </Menu>
       )}
-      <Logo href={href('/')}>
+      <Logo href={href('/')} aria-label="Lazarus UI home">
         <i>
           <Icon name="apps" size={18} />
         </i>
-        Lazarus UI
+        <span>Lazarus UI</span>
       </Logo>
-      <Row gap={4} margin="0 0 0 12px">
+      <Nav aria-label="Site">
         <NavLink href={href('/docs/getting-started')} $on={route.startsWith('/docs')}>
           Docs
         </NavLink>
@@ -154,8 +172,8 @@ export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }
         >
           Playground
         </NavLink>
-      </Row>
-      <Row gap={8} margin="0 0 0 auto">
+      </Nav>
+      <Row gap={8} margin="0 0 0 auto" style={{ minWidth: 0 }}>
         <PaletteSelect aria-label="Palette" value={palette} onChange={(e) => setPalette(e.target.value as Palette)}>
           {PALETTE_LIST.map((p) => (
             <option key={p.name} value={p.name}>

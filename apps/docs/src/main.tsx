@@ -53,7 +53,9 @@ function App() {
     return (
       <>
         <TopBar route={path} />
-        <Landing />
+        <main>
+          <Landing />
+        </main>
         <Footer />
       </>
     )
@@ -66,7 +68,11 @@ function App() {
     const page = pageBySlug(path.slice(12))
     return <DocsLayout route={path}>{page ? <ComponentPage key={page.slug} page={page} /> : <NotFound />}</DocsLayout>
   }
-  return <NotFound />
+  return (
+    <main>
+      <NotFound />
+    </main>
+  )
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(

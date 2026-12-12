@@ -1,6 +1,6 @@
 # Theming
 
-A theme is a flat set of about 23 colour **tokens** — surfaces, ink, the accent roles and the status colours. On the DOM
+A theme is a flat set of about 24 colour **tokens** — surfaces, ink, the accent roles and the status colours. On the DOM
 they become CSS variables, so every component (and your own CSS) reads the same source.
 
 | Token                          | CSS variable                            | Used for                                   |
@@ -11,8 +11,10 @@ they become CSS variables, so every component (and your own CSS) reads the same 
 | `outline` `track`              | `--outline` `--track`                   | Hairlines, slider and progress tracks      |
 | `primary` `onPrimary`          | `--primary` `--on-primary`              | The accent and the ink on it               |
 | `pc` `onPc`                    | `--pc` `--on-pc`                        | Primary container (tonal fills, selection) |
-| `tertiary` `tc` `onTc`         | `--tertiary` `--tc` `--on-tc`           | The second accent                          |
+| `tertiary` `onTertiary`        | `--tertiary` `--on-tertiary`            | The second accent and the ink on it        |
+| `tc` `onTc`                    | `--tc` `--on-tc`                        | Tertiary container (tonal fills, FAB)      |
 | `ok` `warn` `crit` (+ `okC` …) | `--ok` `--warn` `--crit` (+ `--ok-c` …) | Status colours and their containers        |
+| `onStatus`                     | `--on-status`                           | Ink on a solid status fill                 |
 | `scrim`                        | `--scrim`                               | Behind dialogs                             |
 
 ## Built-in palettes
@@ -56,6 +58,20 @@ const brand = createTheme({
 | `scheme`      | `'dark'` (default) or `'light'`.                                           |
 | `tokens`      | Exact colours for any token, applied last.                                 |
 | `shadowColor` | Colour of the card and button shadows.                                     |
+
+## Contrast
+
+Every built-in palette keeps its text pairs at **WCAG AA (4.5:1)** in both schemes — ink on every surface, `onPrimary`
+on `primary`, `onTertiary` on `tertiary`, ink on each container, status colours on surfaces and containers, `onStatus` on
+a status fill. A test holds all 23 palettes to it. A seed of your own or a pinned token can break a pair, so check it with
+`contrastRatio`:
+
+```tsx
+import { contrastRatio, createTheme } from '@lazarus-ui/web'
+
+const t = createTheme({ seed: { h: 95, c: 0.2 }, scheme: 'light' })
+contrastRatio(t.onPrimary, t.primary) // ≥ 4.5 for body text, ≥ 3 for large text and icons
+```
 
 ## Several themes on one page
 

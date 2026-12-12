@@ -1,10 +1,16 @@
 import type { Ref, SVGAttributes } from 'react'
-import { ICON_FALLBACK, ICON_PATHS } from '@lazarus-ui/core'
+import { resolveIcon } from '@lazarus-ui/core'
 import { type NativeProps, rootProps, type Size, type StyleProps, toCss } from './system'
 
 export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGElement>> {
-  /** Icon name from the Lazarus UI set (`ICON_PATHS`); hyphen names (arrow-back) work too. Unknown → a generic glyph. */
-  name: string
+  /**
+   * Icon name (`'bolt'`; hyphen names like `arrow-back` work too). The root entry `@lazarus-ui/web` registers the
+   * whole set; with per-component imports, register what you use — `registerIcons({ bolt: iconBolt })` — or import
+   * `@lazarus-ui/web/all-icons`. An unregistered name warns once and draws a generic glyph.
+   */
+  name?: string
+  /** A 24×24 SVG path to draw instead of a name: `<Icon path={iconBolt} />` bundles exactly that one icon. */
+  path?: string
   /** Box size: a number (px) or any CSS length (`'1em'` follows the surrounding text). Default 24. */
   size?: Size
   /** Fill colour — any CSS colour or theme var (`'var(--primary)'`). Default `currentColor`. */
@@ -15,8 +21,8 @@ export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGE
 }
 
 /** The Lazarus UI icon as a plain DOM <svg> — same 24×24 paths as the React Native `Icon`. */
-export function Icon({ name, size = 24, color = 'currentColor', title, ...props }: IconProps) {
-  const d = ICON_PATHS[name.replace(/-/g, '_')] ?? ICON_PATHS[ICON_FALLBACK]
+export function Icon({ name = '', path, size = 24, color = 'currentColor', title, ...props }: IconProps) {
+  const d = path ?? resolveIcon(name)
   const box = toCss(size)
   const { className, style, rest } = rootProps('lz-Icon', props, {
     flexShrink: 0,
