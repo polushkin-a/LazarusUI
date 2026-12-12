@@ -2,7 +2,7 @@
   "name": "@lazarus-ui/core",
   "version": "0.1.0",
   "description": "Pure engine behind Lazarus UI: oklch palettes + theme tokens, grid geometry, collisions, paging, snap/resize math, icon paths. No React.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "sideEffects": false,

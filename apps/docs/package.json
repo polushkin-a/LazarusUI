@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Lazarus UI documentation site and landing page: live, editable examples of every DOM component, API tables generated from the TypeScript sources, and a theme / token playground.",
+  "license": "MIT",
   "scripts": {
     "api": "node scripts/gen-api.mjs",
     "dev": "npm run api && vite",

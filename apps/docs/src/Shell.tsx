@@ -220,6 +220,10 @@ export function Footer() {
         Lazarus UI · React 19 · DOM + Native ·{' '}
         <a href={REPO_URL} style={{ color: 'var(--primary)' }}>
           GitHub
+        </a>{' '}
+        · Released under the{' '}
+        <a href={`${REPO_URL}/blob/main/LICENSE`} style={{ color: 'var(--primary)' }}>
+          MIT License
         </a>
       </Text>
     </footer>

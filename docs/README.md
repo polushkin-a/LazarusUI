@@ -9,3 +9,5 @@
 
 The same guides, plus a live, editable page for every component and API tables generated from the sources, are on the
 docs site: `npm run docs` (dev) / `npm run docs:build` (static build in `apps/docs/dist`).
+
+Lazarus UI is released under the [MIT License](../LICENSE).
