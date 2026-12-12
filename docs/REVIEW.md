@@ -1,108 +1,116 @@
-# Ревью репозитория (tech lead)
+# Repository review (tech lead)
 
-Цель: библиотека должна быть **независимой и гибкой** — любой компонент импортируется отдельно, настраивается всё
-(размеры, единицы, flex, тексты, кегль, цвета), есть понятная документация и демо-сайт.
+Goal: the library should be **independent and flexible** — every component importable on its own, everything
+customizable (sizes, units, flex, texts, font sizes, colours), with clear documentation and a demo site.
 
-Состояние до ревью: сильная основа — чистый движок `core` со 100% покрытием, два рендерера с одинаковыми именами,
-23 oklch-палитры, жёсткие проверки в CI (typecheck, biome без предупреждений, лимит 400 строк, coverage). Слабое место
-— **внешний API DOM-компонентов**: он был сделан под одно приложение (Lazarus), а не под чужой код.
-
----
-
-## 1. Найденные проблемы
-
-| #   | Проблема                                                                                                                                                                                                                                                                  | Серьёзность | Статус                                          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------- |
-| 1   | Ни один DOM-компонент не принимал `className`, `style`, `ref` и нативные атрибуты (`id`, `data-*`, `aria-*`, обработчики)                                                                                                                                                 | высокая     | исправлено                                      |
-| 2   | ~640 захардкоженных `px` в стилях: нельзя поменять высоту, отступы, кегль, радиусы ни глобально, ни точечно                                                                                                                                                               | высокая     | исправлено (web)                                |
-| 3   | Размеры — только числа в px; нет `%`, `rem`, `auto`, `fit-content`, flex-пропсов                                                                                                                                                                                          | высокая     | исправлено                                      |
-| 4   | Компоненты сгруппированы в крупные файлы (`inputs`, `fields`, `nav`, `groups`, `feedback`, `surfaces`), в `package.json` нет `exports` — отдельный импорт невозможен                                                                                                      | высокая     | исправлено                                      |
-| 5   | Нельзя сделать свою тему: только 23 встроенные палитры                                                                                                                                                                                                                    | средняя     | исправлено — `createTheme`                      |
-| 6   | Доступность: `Select` — `div` без клавиатуры, список в потоке и не закрывается кликом снаружи; `Toggle`/`Check`/`MultiSelect`/`ListRow` не фокусируются; `VolumeFader` без клавиатуры; `Dialog` без `role`/Esc; `Tooltip` только по hover; у `Progress`/`Toast` нет ролей | высокая     | исправлено                                      |
-| 7   | Захардкоженные английские строки («Search», «Browse», «Cancel», «Back», …)                                                                                                                                                                                                | средняя     | исправлено — пропсы `labels` и др.              |
-| 8   | Многие инпуты только controlled: без `onChange` компонент «мёртвый»                                                                                                                                                                                                       | средняя     | исправлено — `value`/`defaultValue`             |
-| 9   | Цвета — только фиксированные `tone`; произвольный цвет на один экземпляр не задать                                                                                                                                                                                        | средняя     | исправлено — `color`, `bg`, `textColor`         |
-| 10  | Нет примитивов раскладки и типографики — пользователю приходится писать CSS                                                                                                                                                                                               | средняя     | исправлено — `View/Stack/Row/Grid/Text/Divider` |
-| 11  | Нет пользовательской документации и демо-сайта                                                                                                                                                                                                                            | средняя     | исправлено — `docs/`, `apps/docs`               |
-| 12  | Глобальные CSS-переменные без префикса (`--bg`, `--on`, `--track`, `--primary`) могут конфликтовать с CSS приложения-хоста                                                                                                                                                | средняя     | roadmap (ломает Lazarus)                        |
-| 13  | Пакеты публикуются только исходниками TS: нет сборки `dist`, `.d.ts`, ESM/CJS; не опубликованы в npm                                                                                                                                                                      | высокая     | roadmap                                         |
-| 14  | `UNLICENSED` и нет файла `LICENSE` — для портфолио и чужого использования нужна лицензия                                                                                                                                                                                  | высокая     | решение владельца                               |
-| 15  | `@lazarus-ui/native`: у контролов тоже нет `style`/layout-пропсов и токенов                                                                                                                                                                                               | средняя     | следующий этап                                  |
-| 16  | `THEMES` (23 × 2 темы) считается при загрузке модуля — мешает tree-shaking `core`                                                                                                                                                                                         | низкая      | roadmap                                         |
-| 17  | Шрифты грузятся с Google Fonts в рантайме                                                                                                                                                                                                                                 | низкая      | есть опция `fonts={false}`                      |
-| 18  | `npm audit --omit=dev --audit-level=high` падал на `cross-spawn` 7.0.6 (critical, транзитивно из Expo CLI; было до ревью)                                                                                                                                                 | средняя     | исправлено — 7.1.2                              |
+State before the review: a strong foundation — a pure `core` engine at 100% coverage, two renderers with matching
+names, 23 oklch palettes, strict CI gates (typecheck, biome with no warnings, a 400-line cap, coverage). The weak spot
+was the **public API of the DOM components**: it was built for one app (Lazarus), not for other people's code.
 
 ---
 
-## 2. Что сделано
+## 1. Findings
 
-### Система кастомизации (`packages/web/src/system.ts`)
+| #   | Finding                                                                                                                                                                                                                                                                                                         | Severity | Status                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------ |
+| 1   | No DOM component accepted `className`, `style`, `ref` or native attributes (`id`, `data-*`, `aria-*`, handlers)                                                                                                                                                                                                 | high     | fixed                                      |
+| 2   | ~640 hard-coded `px` in styles: height, padding, font size and radii could not be changed, globally or per instance                                                                                                                                                                                             | high     | fixed (web)                                |
+| 3   | Sizes were px numbers only; no `%`, `rem`, `auto`, `fit-content`, no flex props                                                                                                                                                                                                                                 | high     | fixed                                      |
+| 4   | Components grouped into large files (`inputs`, `fields`, `nav`, `groups`, `feedback`, `surfaces`) and no `exports` in `package.json` — importing one component on its own was impossible                                                                                                                        | high     | fixed                                      |
+| 5   | No way to build your own theme: only the 23 built-in palettes                                                                                                                                                                                                                                                   | medium   | fixed — `createTheme`                      |
+| 6   | Accessibility: `Select` was a `div` with no keyboard support, its list was in the flow and did not close on an outside click; `Toggle`/`Check`/`MultiSelect`/`ListRow` were not focusable; `VolumeFader` had no keyboard; `Dialog` had no `role`/Esc; `Tooltip` was hover-only; `Progress`/`Toast` had no roles | high     | fixed                                      |
+| 7   | Hard-coded English strings ("Search", "Browse", "Cancel", "Back", …)                                                                                                                                                                                                                                            | medium   | fixed — `labels` and similar props         |
+| 8   | Many inputs were controlled-only: without `onChange` the component was dead                                                                                                                                                                                                                                     | medium   | fixed — `value` / `defaultValue`           |
+| 9   | Colours were fixed `tone`s only; no arbitrary colour for one instance                                                                                                                                                                                                                                           | medium   | fixed — `color`, `bg`, `textColor`         |
+| 10  | No layout or typography primitives — users had to write CSS                                                                                                                                                                                                                                                     | medium   | fixed — `View/Stack/Row/Grid/Text/Divider` |
+| 11  | No user documentation and no demo site                                                                                                                                                                                                                                                                          | medium   | fixed — `docs/`, `apps/docs`               |
+| 12  | Unprefixed global CSS variables (`--bg`, `--on`, `--track`, `--primary`) can clash with the host app's CSS                                                                                                                                                                                                      | medium   | roadmap (breaking for Lazarus)             |
+| 13  | Packages ship as TS sources only: no `dist`, `.d.ts` or ESM/CJS build; not published to npm                                                                                                                                                                                                                     | high     | roadmap                                    |
+| 14  | `UNLICENSED` and no `LICENSE` file — a portfolio project others may use needs a licence                                                                                                                                                                                                                         | high     | fixed — MIT                                |
+| 15  | `@lazarus-ui/native`: its controls also lack `style` / layout props and tokens                                                                                                                                                                                                                                  | medium   | next phase                                 |
+| 16  | `THEMES` (23 × 2 themes) is computed at module load — hurts tree-shaking of `core`                                                                                                                                                                                                                              | low      | roadmap                                    |
+| 17  | Fonts are loaded from Google Fonts at runtime                                                                                                                                                                                                                                                                   | low      | opt-out with `fonts={false}`               |
+| 18  | `npm audit` failed: `cross-spawn` 7.0.6 (critical) via the Expo CLI, plus moderate/low advisories in `minimatch`, `css-what`, `node-forge` and `terser` (all transitive; present before the review)                                                                                                             | high     | fixed — 0 vulnerabilities                  |
 
-- `Size = number | string` — число = px, строка = любая CSS-единица (`'100%'`, `'12rem'`, `'auto'`, `'min(100%, 320px)'`).
-- Все размеры в стилях идут через `calc(Npx * var(--lz-scale, 1))`; текст — ещё и через `--lz-font-scale`, радиусы —
-  через `--lz-radius-scale`. Одно число масштабирует всю библиотеку или её часть (переменные каскадируются).
-- Токены компонентов: `var(--lz-button-height, <канон × scale>)` — каждую размерность можно задать в CSS, на
-  родителе или прямо на экземпляре через `style`.
-- `LayoutProps` у каждого корня: `width`, `height`, `min/maxWidth`, `min/maxHeight`, `flex`, `grow`, `shrink`, `basis`,
+---
+
+## 2. What changed
+
+### Customization system (`packages/web/src/system.ts`)
+
+- `Size = number | string` — a number is px, a string is any CSS value (`'100%'`, `'12rem'`, `'auto'`,
+  `'min(100%, 320px)'`).
+- Every size in the styles goes through `calc(Npx * var(--lz-scale, 1))`; text also through `--lz-font-scale`, radii
+  through `--lz-radius-scale`. One number scales the whole library or any part of it (the variables cascade).
+- Component tokens: `var(--lz-button-height, <canon × scale>)` — every dimension can be set in CSS, on a parent or on
+  the instance itself through `style`.
+- `LayoutProps` on every root: `width`, `height`, `min/maxWidth`, `min/maxHeight`, `flex`, `grow`, `shrink`, `basis`,
   `alignSelf`, `justifySelf`, `order`, `margin`.
-- `rootProps()` — один путь слияния: базовый стиль → layout-пропсы → `style` пользователя (побеждает последний);
-  стабильный класс `lz-<Name>` + модификаторы для глобального CSS и тестов; остальное уходит в корень как нативные
-  атрибуты. `ref` — обычный проп (React 19).
-- `useControlled` — controlled/uncontrolled для всех инпутов.
+- `rootProps()` — one merge path: base style → layout props → the user's `style` (the last one wins); a stable
+  `lz-<Name>` class + modifiers for global CSS and tests; everything else goes to the root as native attributes.
+  `ref` is a plain prop (React 19).
+- `useControlled` — controlled / uncontrolled for every input.
 
-### Отдельные импорты
+### Separate imports
 
-- Один модуль на компонент; старые групповые файлы оставлены как реэкспорты (обратная совместимость с Lazarus).
-- `exports` в `package.json`: `@lazarus-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/chrome`, `/grid`;
+- One module per component; the old group files stay as re-exports (backwards compatible with Lazarus).
+- `exports` in `package.json`: `@lazarus-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/chrome`, `/grid`;
   `@lazarus-ui/core/<module>`. `sideEffects: false`.
 
-### Тема
+### Theme
 
-- `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — встроенная палитра, свой oklch-seed и/или точные
-  токены. `LazarusProvider` = глобальные стили + `ThemeScope` с ручками `scale`, `fontScale`, `radiusScale`,
-  `fontFamily`, `monoFamily`.
+- `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — a built-in palette, your own oklch seed and/or
+  exact tokens. `LazarusProvider` = global styles + a `ThemeScope` with the knobs `scale`, `fontScale`,
+  `radiusScale`, `fontFamily`, `monoFamily`.
 
-### Доступность
+### Accessibility
 
-Роли и клавиатура: `Select` (кнопка + `listbox`, стрелки/Enter/Esc, клик снаружи, режим `floating`), `Tabs` и
-`Segmented` (стрелки), `Menu` (стрелки, disabled), `Toggle`/`Check` (Space/Enter), `Slider`/`VolumeFader`/`Stepper`
-(`slider`/`spinbutton`, стрелки; у `Slider` ещё PageUp/Down, Home/End), `Dialog` (`role="dialog"`, `aria-modal`, Esc), `Tooltip`
-(фокус), `Progress`/`Loader` (`progressbar`/`status`), `Breadcrumbs` (`nav`, `aria-current`), `Icon` (`title` →
-`role="img"`, иначе `aria-hidden`).
+Roles and keyboard: `Select` (a button + `listbox`, arrows/Enter/Esc, outside click, `floating` mode), `Tabs` and
+`Segmented` (arrows), `Menu` (arrows, disabled items), `Toggle`/`Check` (Space/Enter), `Slider`/`VolumeFader`/
+`Stepper` (`slider`/`spinbutton`, arrows; `Slider` also PageUp/Down, Home/End), `Dialog` (`role="dialog"`,
+`aria-modal`, Esc), `Tooltip` (focus), `Progress`/`Loader` (`progressbar`/`status`), `Breadcrumbs` (`nav`,
+`aria-current`), `Icon` (`title` → `role="img"`, otherwise `aria-hidden`).
 
-### Документация и сайт
+### Documentation and site
 
-- `docs/getting-started.md`, `docs/customization.md`, `docs/theming.md` — гайды (на английском: проект для
-  портфолио и внешней аудитории).
-- `apps/docs` — сайт в духе MUI: лендинг (живой showcase, переключатель 23 палитр для всего сайта, плейграунд
-  seed/scale/font/radius с генерацией кода), страница на каждый компонент с живыми **редактируемыми** примерами,
-  таблицей токенов, заметками по доступности и таблицами пропсов, **сгенерированными из TypeScript-исходников**
-  (`scripts/gen-api.mjs`). Гайды рендерятся из тех же `docs/*.md`.
-- Деплой: `.github/workflows/docs.yml` → GitHub Pages (включить: Settings → Pages → Source: GitHub Actions).
+- `docs/getting-started.md`, `docs/customization.md`, `docs/theming.md` — the guides.
+- `apps/docs` — an MUI-style site: a landing page (live showcase, a switcher of the 23 palettes for the whole site, a
+  seed/scale/font/radius playground that prints its code), a page per component with live **editable** examples, a
+  token table, accessibility notes and props tables **generated from the TypeScript sources**
+  (`scripts/gen-api.mjs`). The guides are rendered from the same `docs/*.md`.
+- Deploy: `.github/workflows/docs.yml` → GitHub Pages (enable: Settings → Pages → Source: GitHub Actions).
 
-### Проверки
+### Licence and dependencies
 
-typecheck всех воркспейсов, `biome --error-on-warnings`, лимит 400 строк, 392 теста (+ новые на систему
-кастомизации, uncontrolled-режимы, клавиатуру `Select`/`Toggle`, Esc в `Dialog`, примитивы раскладки), пороги покрытия
-— всё зелёное.
+- MIT: `LICENSE` at the root and in each publishable package, `"license": "MIT"` in every `package.json`.
+- `npm audit`: 0 vulnerabilities. `cross-spawn`, `node-forge` and `terser` were updated in the lockfile within their
+  ranges; `minimatch` (in `@expo/fingerprint`) and `css-what` (in `react-native-svg`'s optional css entry, which the
+  library does not import) are pinned to patched versions with `overrides` in the root `package.json` until upstream
+  catches up.
 
-### Изменения поведения (заметить при обновлении Lazarus)
+### Checks
 
-- `Toast`: кнопка закрытия рисуется только если передан `onClose`.
-- `Select`: голова — `<button>`; всплывающий список поверх контента — опционально (`floating`), по умолчанию как было.
-- Компонент раскладки называется `View` (имя `Box` занято типом из `core`).
+typecheck of every workspace, `biome --error-on-warnings`, the 400-line cap, 392 tests (+ new ones for the
+customization system, uncontrolled modes, `Select`/`Toggle` keyboard, Esc in `Dialog`, layout primitives), coverage
+thresholds, `npm audit` — all green.
+
+### Behaviour changes (note when updating Lazarus)
+
+- `Toast`: the close button renders only when `onClose` is given.
+- `Select`: the head is a `<button>`; the sheet floating over the content is opt-in (`floating`), the default is as
+  before.
+- The layout component is called `View` (the name `Box` is taken by a type in `core`).
 
 ---
 
 ## 3. Roadmap
 
-1. **Сборка и публикация**: `tsup`/`tsc` → `dist` (ESM + `.d.ts`), `files`, `publishConfig`, changesets; затем
-   `npm i @lazarus-ui/web` в README и на сайте.
-2. **Лицензия**: выбрать (MIT — стандарт для UI-библиотек в портфолио) и добавить `LICENSE`.
-3. **Префикс CSS-переменных**: `--lz-bg`, `--lz-primary`, … с алиасами старых имён на переходный период; затем
-   обновить Lazarus.
-4. **`native`**: тот же контракт — `style`, layout-пропсы, токены через тему (`theme.components.Button.height`),
-   `labels`.
-5. **Ленивая тема**: считать палитру по запросу вместо `THEMES` при загрузке.
-6. **Визуальные регресс-тесты** (Playwright-скриншоты страниц сайта) и a11y-проверки (axe) в CI.
-7. Закрыть оставшиеся moderate-уязвимости в транзитивных зависимостях Expo (`npm audit`).
+1. **Build and publish**: `tsup`/`tsc` → `dist` (ESM + `.d.ts`), `files`, `publishConfig`, changesets; then
+   `npm i @lazarus-ui/web` in the README and on the site.
+2. **Prefixed CSS variables**: `--lz-bg`, `--lz-primary`, … with aliases for the old names during a transition; then
+   update Lazarus.
+3. **`native`**: the same contract — `style`, layout props, tokens through the theme
+   (`theme.components.Button.height`), `labels`.
+4. **Lazy theme**: compute a palette on demand instead of `THEMES` at load.
+5. **Visual regression tests** (Playwright screenshots of the site's pages) and accessibility checks (axe) in CI.
+6. Drop the `overrides` once Expo and `react-native-svg` ship the patched `minimatch` / `css-what`.
