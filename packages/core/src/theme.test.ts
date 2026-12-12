@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   asPalette,
   cellSize,
+  createTheme,
   DEFAULT_PALETTE,
   getTheme,
   level,
@@ -29,6 +30,20 @@ describe('theme', () => {
     const v = themeCssVars(dark)
     expect(v['--primary']).toBe(dark.primary)
     expect(v['--shadow']).toMatch(/^0 \d+px \d+px rgba/)
+  })
+
+  it('creates themes from a palette, a custom seed and token overrides', () => {
+    expect(createTheme()).toEqual(getTheme(DEFAULT_PALETTE, 'dark'))
+    expect(createTheme({ palette: 'oceanic', scheme: 'light' }).primary).toBe(getTheme('oceanic', 'light').primary)
+    const green = createTheme({ seed: { h: 150 }, scheme: 'light' })
+    expect(green.dark).toBe(false)
+    expect(green.tertiary).toBe(green.primary) // the secondary seed copies the primary
+    const full = createTheme({ seed: { h: 150, c: 0.1, h2: 30, c2: 0.2 } })
+    expect(full.tertiary).not.toBe(full.primary)
+    expect(createTheme({ seed: { h: 40, c: 0.2 } }).dark).toBe(true)
+    const pinned = createTheme({ tokens: { crit: '#e11d48' }, shadowColor: '#112233' })
+    expect(pinned.crit).toBe('#e11d48')
+    expect(pinned.shadowCard.shadowColor).toBe('#112233')
   })
 
   it('falls back to the default palette for unknown input', () => {

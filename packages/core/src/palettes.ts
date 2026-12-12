@@ -33,10 +33,15 @@ export type PaletteV2 =
   | 'crimson'
 export type SchemeV2 = 'dark' | 'light'
 
-interface Seed {
+/** A palette as four oklch numbers: the primary hue/chroma and the secondary (tertiary) hue/chroma. */
+export interface Seed {
+  /** Primary hue, degrees 0–360. */
   h: number
+  /** Primary chroma, 0–0.37 (0 = grey, ~0.15 = vivid). */
   c: number
+  /** Secondary hue, degrees. */
   h2: number
+  /** Secondary chroma. */
   c2: number
 }
 
@@ -184,8 +189,15 @@ export function hueTones(h: number, dark: boolean) {
 
 /** Resolve one palette+scheme to concrete sRGB tokens. Formulas are 1:1 with the v2 `[data-theme]` blocks. */
 export function genTokens(name: PaletteV2, scheme: SchemeV2): TokensV2 {
-  const { h, c, h2, c2 } = SEEDS[name]
-  const crimsonCrit = name === 'crimson'
+  return genTokensFromSeed(SEEDS[name], scheme, { critHue: name === 'crimson' ? 350 : undefined })
+}
+
+/** Any seed → concrete sRGB tokens with the same formulas as the 23 built-in palettes. `critHue` moves the
+ * error colour (the crimson palette pushes it to 350 so it doesn't collide with its own red primary). */
+export function genTokensFromSeed(seed: Seed, scheme: SchemeV2, opts: { critHue?: number } = {}): TokensV2 {
+  const { h, c, h2, c2 } = seed
+  const crimsonCrit = opts.critHue !== undefined
+  const ch = opts.critHue ?? 350
   if (scheme === 'dark') {
     return {
       bg: oklch(0.14, c * 0.12, h),
@@ -207,8 +219,8 @@ export function genTokens(name: PaletteV2, scheme: SchemeV2): TokensV2 {
       okC: oklch(0.31, 0.07, 148),
       warn: oklch(0.86, 0.15, 85),
       warnC: oklch(0.33, 0.07, 80),
-      crit: crimsonCrit ? oklch(0.74, 0.19, 350) : oklch(0.71, 0.19, 22),
-      critC: crimsonCrit ? oklch(0.32, 0.09, 350) : oklch(0.32, 0.09, 22),
+      crit: crimsonCrit ? oklch(0.74, 0.19, ch) : oklch(0.71, 0.19, 22),
+      critC: crimsonCrit ? oklch(0.32, 0.09, ch) : oklch(0.32, 0.09, 22),
       onStatus: oklch(0.2, 0.03, h),
       scrim: oklcha(0.08, 0.01, h, 0.62),
     }
@@ -233,8 +245,8 @@ export function genTokens(name: PaletteV2, scheme: SchemeV2): TokensV2 {
     okC: oklch(0.92, 0.06, 148),
     warn: oklch(0.64, 0.15, 70),
     warnC: oklch(0.93, 0.07, 85),
-    crit: crimsonCrit ? oklch(0.55, 0.22, 350) : oklch(0.56, 0.2, 25),
-    critC: crimsonCrit ? oklch(0.93, 0.05, 350) : oklch(0.92, 0.05, 22),
+    crit: crimsonCrit ? oklch(0.55, 0.22, ch) : oklch(0.56, 0.2, 25),
+    critC: crimsonCrit ? oklch(0.93, 0.05, ch) : oklch(0.92, 0.05, 22),
     onStatus: oklch(0.99, 0, 0),
     scrim: oklcha(0.2, 0.02, h, 0.35),
   }
