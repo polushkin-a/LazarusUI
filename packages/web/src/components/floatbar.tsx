@@ -1,9 +1,10 @@
 // v2 floating tab bar (canon §03 "Floating tab bar"; colours as ScrollableTabs). A 64·r32 --s2 pill; the selected
 // tab grows to fit its label and a --pc indicator slides under it on a spring (canon "live · indicator slides on a
 // spring": left/width 430ms --sp-def, colour 230ms --fx); others are 56 icon-only and lift to --s3 on hover.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, type StyleProps, sc, fs } from '../system'
 
 const PAD = 6
 const GAP = 4
@@ -13,7 +14,7 @@ const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
 
 const Bar = styled.div`
   position: relative;
-  height: 64px;
+  height: ${sc(64)};
   box-sizing: border-box;
   padding: ${PAD}px;
   border-radius: 32px;
@@ -24,7 +25,7 @@ const Bar = styled.div`
 const Indicator = styled.div`
   position: absolute;
   top: ${PAD}px;
-  height: 52px;
+  height: ${sc(52)};
   border-radius: 26px;
   background: var(--pc);
   transition:
@@ -33,7 +34,7 @@ const Indicator = styled.div`
 `
 const Tab = styled.button<{ $sel: boolean }>`
   position: relative;
-  height: 52px;
+  height: ${sc(52)};
   flex: none;
   box-sizing: border-box;
   border: none;
@@ -45,12 +46,12 @@ const Tab = styled.button<{ $sel: boolean }>`
   display: flex;
   align-items: center;
   justify-content: ${(p) => (p.$sel ? 'flex-start' : 'center')};
-  gap: 6px;
+  gap: ${sc(6)};
   cursor: pointer;
   background: transparent;
   color: ${(p) => (p.$sel ? 'var(--on-pc)' : 'var(--on-var)')};
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: ${fs(14)};
   font-weight: 700;
   transition:
     width 0.43s var(--sp-def),
@@ -70,19 +71,20 @@ const Measure = styled.span`
   visibility: hidden;
   white-space: nowrap;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: ${fs(14)};
   font-weight: 700;
 `
 
-export function FloatingTabBar({
-  items,
-  value,
-  onChange,
-}: {
+export interface FloatingTabBarProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'items' | 'value' | 'onChange'> {
   items: { value: string; label: string; icon: string; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
-}) {
+}
+
+export function FloatingTabBar({ items, value, onChange, ...props }: FloatingTabBarProps) {
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-FloatingTabBar', props)
   // label widths, measured off-screen (and again once the web font lands) so the widths can animate in px
   const ref = useRef<HTMLDivElement>(null)
   const [labelW, setLabelW] = useState<number[]>([])
@@ -96,7 +98,7 @@ export function FloatingTabBar({
   const at = items.findIndex((it) => it.value === value)
   const left = PAD + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + GAP, 0)
   return (
-    <Bar ref={ref}>
+    <Bar {...lzRest} className={lzClass} style={lzStyle} ref={ref}>
       {items.map((it) => (
         <Measure key={it.value} data-m>
           {it.label}

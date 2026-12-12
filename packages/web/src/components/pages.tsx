@@ -2,25 +2,26 @@
 // (current = --pc + 2px --primary ring, a drop target while dragging = --primary) and a dashed "add page" card.
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
 // drags along the strip to reorder pages (Lazarus docs/interactions/PAGES.md §6); DOM only, the RN twin doesn't.
-import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react'
+import { type PointerEvent as ReactPointerEvent, type HTMLAttributes, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, type StyleProps, sc, fs } from '../system'
 
 const Strip = styled.div`
-  height: 64px;
+  height: ${sc(64)};
   box-sizing: border-box;
-  padding: 6px;
+  padding: ${sc(6)};
   border-radius: 24px;
   background: var(--s1);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: ${sc(6)};
 `
 const Card = styled.button<{ $on: boolean; $hot: boolean }>`
-  width: 34px;
-  height: 52px;
+  width: ${sc(34)};
+  height: ${sc(52)};
   box-sizing: border-box;
-  padding: 5px;
+  padding: ${sc(5)};
   border: none;
   border-radius: 12px;
   background: ${(p) => (p.$hot ? 'var(--primary)' : p.$on ? 'var(--pc)' : 'var(--s2)')};
@@ -31,7 +32,7 @@ const Card = styled.button<{ $on: boolean; $hot: boolean }>`
   justify-content: flex-end;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: ${fs(11)};
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -46,8 +47,8 @@ const Card = styled.button<{ $on: boolean; $hot: boolean }>`
   }
 `
 const Add = styled.button`
-  width: 34px;
-  height: 52px;
+  width: ${sc(34)};
+  height: ${sc(52)};
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -64,17 +65,12 @@ const Add = styled.button`
 
 const SLOT = 40 // a card (34) + the gap (6)
 
-export function PageStrip({
-  pages,
-  page,
-  onPage,
-  onAdd,
-  hot,
-  label = (i) => String(i + 1),
-  title = (i) => `Page ${i + 1}`,
-  onMove,
-  movable = pages,
-}: {
+export interface PageStripProps
+  extends StyleProps,
+    NativeProps<
+      HTMLAttributes<HTMLDivElement>,
+      'pages' | 'page' | 'onPage' | 'onAdd' | 'hot' | 'label' | 'title' | 'onMove' | 'movable'
+    > {
   pages: number
   page: number
   onPage: (i: number) => void
@@ -87,7 +83,25 @@ export function PageStrip({
   onMove?: (from: number, to: number) => void
   /** Only the first `movable` pages drag and take a dragged one (the rest — an empty page — stay put). */
   movable?: number
-}) {
+}
+
+export function PageStrip({
+  pages,
+  page,
+  onPage,
+  onAdd,
+  hot,
+  label = (i) => String(i + 1),
+  title = (i) => `Page ${i + 1}`,
+  onMove,
+  movable = pages,
+  ...props
+}: PageStripProps) {
+  const {
+    className: lzClass,
+    style: lzStyle,
+    rest: lzRest,
+  } = rootProps('lz-PageStrip', props as typeof props & { ref?: unknown })
   const strip = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
   const dragged = useRef(false) // swallow the click that ends a drag
@@ -116,7 +130,7 @@ export function PageStrip({
   const order = Array.from({ length: pages }, (_, i) => i)
   if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
   return (
-    <Strip ref={strip}>
+    <Strip {...lzRest} className={lzClass} style={lzStyle} ref={strip}>
       {order.map((i) => (
         <Card
           key={i}

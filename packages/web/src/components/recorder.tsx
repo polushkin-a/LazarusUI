@@ -1,9 +1,10 @@
 // v2 CSV recorder (canon: Ref - Components §20 / PC - Telemetry). The Telemetry diagnostic log card:
 // while recording the card turns --crit-c, a timer and a moving wave appear, and the button squares
 // off into "Stop & save". Self-timed — the Telemetry tab passes its own start/stop handlers.
-import { useEffect, useState } from 'react'
+import { type HTMLAttributes, type Ref, useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, type StyleProps, sc, fs } from '../system'
 
 const WAVE = (() => {
   let d = 'M 0 5'
@@ -13,58 +14,58 @@ const WAVE = (() => {
 
 const Card = styled.div<{ $rec: boolean }>`
   border-radius: 20px;
-  padding: 14px;
+  padding: ${sc(14)};
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: ${sc(10)};
   background: ${(p) => (p.$rec ? 'var(--crit-c)' : 'var(--s2)')};
   transition: background-color 0.23s var(--fx);
 `
 const Head = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: ${sc(10)};
 `
 const Title = styled.div`
-  font-size: 14px;
+  font-size: ${fs(14)};
   font-weight: 700;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: ${sc(8)};
 `
 const OkBadge = styled.span`
-  height: 20px;
-  padding: 0 8px;
+  height: ${sc(20)};
+  padding: 0 ${sc(8)};
   border-radius: 10px;
   background: var(--ok-c);
   color: var(--ok);
-  font-size: 11px;
+  font-size: ${fs(11)};
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: ${sc(3)};
 `
 const Sub = styled.div`
-  font-size: 12px;
+  font-size: ${fs(12)};
   color: var(--on-var);
 `
 const Timer = styled.span`
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: ${fs(15)};
   font-weight: 700;
   color: var(--crit);
 `
 const WaveBox = styled.div`
-  height: 10px;
+  height: ${sc(10)};
   border-radius: 999px;
   overflow: hidden;
   position: relative;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 3px, #000 calc(100% - 3px), transparent);
-  mask-image: linear-gradient(90deg, transparent 0, #000 3px, #000 calc(100% - 3px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 ${sc(3)}, #000 calc(100% - ${sc(3)}), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 ${sc(3)}, #000 calc(100% - ${sc(3)}), transparent);
 `
 const Btn = styled.button<{ $rec: boolean }>`
-  height: 44px;
+  height: ${sc(44)};
   border: none;
   border-radius: ${(p) => (p.$rec ? '14px' : '22px')};
   background: ${(p) => (p.$rec ? 'var(--crit)' : 'var(--primary)')};
@@ -72,9 +73,9 @@ const Btn = styled.button<{ $rec: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: ${sc(8)};
   font-family: var(--font-ui);
-  font-size: 14.5px;
+  font-size: ${fs(14.5)};
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -95,14 +96,14 @@ const Btn = styled.button<{ $rec: boolean }>`
 const ResultRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: ${sc(10)};
+  padding: ${sc(8)} ${sc(10)};
   border-radius: 14px;
   background: var(--s1);
 `
 const ResultChip = styled.div<{ $ok: boolean }>`
-  width: 32px;
-  height: 32px;
+  width: ${sc(32)};
+  height: ${sc(32)};
   flex: none;
   border-radius: 10px;
   background: ${(p) => (p.$ok ? 'var(--ok-c)' : 'var(--crit-c)')};
@@ -110,12 +111,12 @@ const ResultChip = styled.div<{ $ok: boolean }>`
   place-items: center;
 `
 const ResultTitle = styled.div`
-  font-size: 13px;
+  font-size: ${fs(13)};
   font-weight: 700;
 `
 const ResultDetail = styled.div`
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: ${fs(11)};
   color: var(--on-var);
   white-space: nowrap;
   overflow: hidden;
@@ -128,19 +129,26 @@ export interface CsvResult {
 }
 
 /** Self-managed by default; pass `recording` + `onToggle` to drive it from real logging state. */
+export interface CsvRecorderProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'recording' | 'onToggle' | 'result' | 'disabled' | 'sub'> {
+  recording?: boolean
+  onToggle?: () => void
+  result?: CsvResult
+  disabled?: boolean
+  sub?: string
+  ref?: Ref<HTMLDivElement>
+}
+
 export function CsvRecorder({
   recording,
   onToggle,
   result,
   disabled,
   sub = 'Compare against HWiNFO · active pool only',
-}: {
-  recording?: boolean
-  onToggle?: () => void
-  result?: CsvResult
-  disabled?: boolean
-  sub?: string
-} = {}) {
+  ...props
+}: CsvRecorderProps) {
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-CsvRecorder', props)
   const [own, setOwn] = useState(false)
   const rec = recording ?? own
   const [secs, setSecs] = useState(0)
@@ -154,7 +162,7 @@ export function CsvRecorder({
   const mm = String(Math.floor(secs / 60)).padStart(2, '0')
   const ss = String(secs % 60).padStart(2, '0')
   return (
-    <Card $rec={rec}>
+    <Card {...lzRest} className={lzClass} style={lzStyle} $rec={rec}>
       <Head>
         <div style={{ flex: 1 }}>
           <Title>

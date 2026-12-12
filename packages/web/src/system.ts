@@ -1,0 +1,162 @@
+// The customization system every DOM component shares.
+//
+// Four layers, from global to local — each one overrides the one above it:
+//   1. Theme      — colours as CSS vars (`--primary`, `--s2`, …) from `useThemeVars` / `<ThemeScope>` / `createTheme`.
+//   2. Global knobs — `--lz-scale` (all sizes), `--lz-font-scale` (all text), `--lz-radius-scale` (all corners),
+//                   `--font-ui` / `--font-mono` (families). Set them on any element: they cascade to its subtree.
+//   3. Component tokens — `--lz-button-height`, `--lz-field-radius`, … one per dimension that matters.
+//   4. Props — `className`, `style`, layout props (`width`, `flex`, `margin`, …), `ref` and every native attribute.
+//
+// Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
+// `'fit-content'`, `'calc(100% - 2rem)'`.
+import { type CSSProperties, useCallback, useState } from 'react'
+
+/** A CSS length: a number is pixels, a string is any CSS value (`'auto'`, `'100%'`, `'2rem'`, `'min(40ch, 100%)'`). */
+export type Size = number | string
+
+/** Number → `px`, string → as-is, nullish → undefined. */
+export const toCss = (v: Size | undefined | null): string | undefined =>
+  v == null ? undefined : typeof v === 'number' ? `${v}px` : v
+
+/** A pixel value that follows the global `--lz-scale` knob. */
+export const sc = (px: number) => `calc(${px}px * var(--lz-scale, 1))`
+
+/** A font size that follows `--lz-scale` × `--lz-font-scale` (no per-component token). */
+export const fs = (px: number) => `calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1))`
+
+/** A component dimension: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale`. */
+export const tok = (name: string, px: number) => `var(--lz-${name}, ${sc(px)})`
+
+/** A font size: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale` × `--lz-font-scale`. */
+export const ftok = (name: string, px: number) =>
+  `var(--lz-${name}, calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1)))`
+
+/** A corner radius: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale` × `--lz-radius-scale`. */
+export const rtok = (name: string, px: number) =>
+  `var(--lz-${name}, calc(${px}px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)))`
+
+/** Layout props every component accepts — sizing, flex-item behaviour and outer spacing. */
+export interface LayoutProps {
+  width?: Size
+  height?: Size
+  minWidth?: Size
+  maxWidth?: Size
+  minHeight?: Size
+  maxHeight?: Size
+  /** CSS `flex` shorthand: `1`, `'1 1 0'`, `'none'`, … */
+  flex?: CSSProperties['flex']
+  /** `flex-grow`; `true` = 1. */
+  grow?: boolean | number
+  /** `flex-shrink`; `false` = 0. */
+  shrink?: boolean | number
+  /** `flex-basis`. */
+  basis?: Size
+  alignSelf?: CSSProperties['alignSelf']
+  justifySelf?: CSSProperties['justifySelf']
+  order?: number
+  /** Outer spacing: a number (px) or any CSS `margin` value (`'0 auto'`, `'1rem 0'`). */
+  margin?: Size
+}
+
+/** What every Lazarus DOM component accepts on its root element, on top of its own props. */
+export interface StyleProps extends LayoutProps {
+  className?: string
+  style?: CSSProperties
+}
+
+const LAYOUT_KEYS = [
+  'width',
+  'height',
+  'minWidth',
+  'maxWidth',
+  'minHeight',
+  'maxHeight',
+  'flex',
+  'grow',
+  'shrink',
+  'basis',
+  'alignSelf',
+  'justifySelf',
+  'order',
+  'margin',
+] as const satisfies readonly (keyof LayoutProps)[]
+
+const flexNum = (v: boolean | number | undefined, t: number, f: number) =>
+  v === undefined ? undefined : v === true ? t : v === false ? f : v
+
+/** Layout props → inline style. */
+export function layoutStyle(p: LayoutProps): CSSProperties {
+  const s: CSSProperties = {
+    width: toCss(p.width),
+    height: toCss(p.height),
+    minWidth: toCss(p.minWidth),
+    maxWidth: toCss(p.maxWidth),
+    minHeight: toCss(p.minHeight),
+    maxHeight: toCss(p.maxHeight),
+    flex: p.flex,
+    flexGrow: flexNum(p.grow, 1, 0),
+    flexShrink: flexNum(p.shrink, 1, 0),
+    flexBasis: toCss(p.basis),
+    alignSelf: p.alignSelf,
+    justifySelf: p.justifySelf,
+    order: p.order,
+    margin: toCss(p.margin),
+  }
+  for (const k of Object.keys(s) as (keyof CSSProperties)[]) if (s[k] === undefined) delete s[k]
+  return s
+}
+
+/** Join class names, skipping falsy ones. */
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
+
+/**
+ * Split a component's props into what goes on its root element (`className` with the stable `lz-<Name>` class, a
+ * `style` that merges layout props under the caller's own `style`) and everything else (native attributes, `ref`,
+ * the component's own props).
+ */
+export function rootProps<P extends StyleProps>(
+  name: string,
+  props: P,
+  base?: CSSProperties,
+): { className: string; style: CSSProperties | undefined; rest: Omit<P, keyof StyleProps> } {
+  const { className, style, ...others } = props
+  const layout: LayoutProps = {}
+  const rest: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(others)) {
+    if ((LAYOUT_KEYS as readonly string[]).includes(k)) (layout as Record<string, unknown>)[k] = v
+    else rest[k] = v
+  }
+  const merged = { ...base, ...layoutStyle(layout), ...style }
+  return {
+    className: cx(name, className),
+    style: Object.keys(merged).length ? merged : undefined,
+    rest: rest as Omit<P, keyof StyleProps>,
+  }
+}
+
+/** Custom properties in a `style` object (`{ '--lz-button-height': '56px' }`) without a cast at every call site. */
+export type CSSVars = CSSProperties & Record<`--${string}`, string | number | undefined>
+
+/** A native element's attributes minus the ones Lazarus owns (`style`, layout props, `color`, …) and any `Extra`. */
+export type NativeProps<A, Extra extends PropertyKey = never> = Omit<A, keyof StyleProps | 'color' | 'title' | Extra>
+
+/**
+ * Controlled-or-uncontrolled state: pass `value` to control it, or only `defaultValue` (or nothing) and the component
+ * keeps its own. `onChange` fires either way.
+ */
+export function useControlled<T>(
+  value: T | undefined,
+  defaultValue: T,
+  onChange?: (v: T) => void,
+): [T, (v: T) => void] {
+  const [own, setOwn] = useState(defaultValue)
+  const controlled = value !== undefined
+  const set = useCallback(
+    (v: T) => {
+      if (!controlled) setOwn(v)
+      onChange?.(v)
+    },
+    [controlled, onChange],
+  )
+  return [controlled ? value : own, set]
+}

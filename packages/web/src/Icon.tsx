@@ -1,26 +1,38 @@
-import type { CSSProperties } from 'react'
+import type { Ref, SVGAttributes } from 'react'
 import { ICON_FALLBACK, ICON_PATHS } from '@lazarus-ui/core'
+import { type NativeProps, rootProps, type Size, type StyleProps, toCss } from './system'
 
-export interface IconProps {
+export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGElement>> {
   /** Icon name from the Lazarus set (`ICON_PATHS`); hyphen names (arrow-back) work too. Unknown → a generic glyph. */
   name: string
-  size?: number
+  /** Box size: a number (px) or any CSS length (`'1em'` follows the surrounding text). Default 24. */
+  size?: Size
+  /** Fill colour — any CSS colour or theme var (`'var(--primary)'`). Default `currentColor`. */
   color?: string
-  style?: CSSProperties
-  className?: string
+  /** Accessible name. Without it the icon is decorative (`aria-hidden`). */
+  title?: string
+  ref?: Ref<SVGSVGElement>
 }
 
 /** The Lazarus icon as a plain DOM <svg> — same 24×24 paths as the React Native `Icon`. */
-export function Icon({ name, size = 24, color = 'currentColor', style, className }: IconProps) {
+export function Icon({ name, size = 24, color = 'currentColor', title, ...props }: IconProps) {
   const d = ICON_PATHS[name.replace(/-/g, '_')] ?? ICON_PATHS[ICON_FALLBACK]
+  const box = toCss(size)
+  const { className, style, rest } = rootProps('lz-Icon', props, {
+    flexShrink: 0,
+    display: 'block',
+    width: box,
+    height: box,
+  })
   return (
     <svg
-      width={size}
-      height={size}
       viewBox="0 0 24 24"
-      style={{ flexShrink: 0, display: 'block', ...style }}
+      role={title ? 'img' : undefined}
+      aria-hidden={title ? undefined : true}
+      aria-label={title}
+      {...rest}
       className={className}
-      aria-hidden="true"
+      style={style}
     >
       <path d={d} fill={color} />
     </svg>

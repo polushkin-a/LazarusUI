@@ -2,9 +2,10 @@
 // checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a warning. Rows with a
 // `group` nest under an expandable group row. Self-managed selection state — the Telemetry tab wires its own data
 // in; this is the reusable shell + gallery specimen.
-import { useState } from 'react'
+import { type HTMLAttributes, type Ref, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, type StyleProps, sc, fs } from '../system'
 
 export interface TreeRow {
   path: string
@@ -29,19 +30,19 @@ const Card = styled.div`
   box-sizing: border-box;
   border-radius: 22px;
   background: var(--s2);
-  padding: 6px;
+  padding: ${sc(6)};
   display: flex;
   flex-direction: column;
   gap: 1px;
 `
 const RowBox = styled.div<{ $pl: number; $off?: boolean }>`
-  height: 40px;
+  height: ${sc(40)};
   box-sizing: border-box;
   border-radius: 12px;
-  padding: 0 10px 0 ${(p) => p.$pl}px;
+  padding: 0 ${sc(10)} 0 ${(p) => p.$pl}px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: ${sc(10)};
   cursor: pointer;
   opacity: ${(p) => (p.$off ? 0.45 : 1)};
   pointer-events: ${(p) => (p.$off ? 'none' : 'auto')};
@@ -50,7 +51,7 @@ const RowBox = styled.div<{ $pl: number; $off?: boolean }>`
   }
 `
 const Chevron = styled.span<{ $open: boolean }>`
-  width: 20px;
+  width: ${sc(20)};
   display: grid;
   place-items: center;
   flex: none;
@@ -59,8 +60,8 @@ const Chevron = styled.span<{ $open: boolean }>`
   transition: transform 0.36s var(--sp-fast);
 `
 const CBox = styled.span<{ $fill: boolean }>`
-  width: 22px;
-  height: 22px;
+  width: ${sc(22)};
+  height: ${sc(22)};
   flex: none;
   box-sizing: border-box;
   border-radius: 6px;
@@ -77,7 +78,7 @@ const Meta = styled.span`
   flex-direction: column;
 `
 const Name = styled.span<{ $w: number; $c: string }>`
-  font-size: 14px;
+  font-size: ${fs(14)};
   font-weight: ${(p) => p.$w};
   color: ${(p) => p.$c};
   white-space: nowrap;
@@ -85,11 +86,11 @@ const Name = styled.span<{ $w: number; $c: string }>`
   text-overflow: ellipsis;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: ${sc(4)};
 `
 const Path = styled.span`
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: ${fs(10.5)};
   color: var(--on-var);
   white-space: nowrap;
   overflow: hidden;
@@ -97,13 +98,13 @@ const Path = styled.span`
 `
 const Count = styled.span`
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: ${fs(12)};
   color: var(--on-var);
 `
 const Value = styled.span<{ $crit?: boolean }>`
   flex: none;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: ${fs(13)};
   font-weight: 700;
   color: ${(p) => (p.$crit ? 'var(--crit)' : 'var(--on)')};
 `
@@ -116,7 +117,12 @@ function Box({ on, mixed, onClick }: { on: boolean; mixed?: boolean; onClick?: (
   )
 }
 
-export function TreeSelect({ sections }: { sections: TreeSection[] }) {
+export interface TreeSelectProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
+  sections: TreeSection[]
+  ref?: Ref<HTMLDivElement>
+}
+export function TreeSelect({ sections, ...props }: TreeSelectProps) {
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-TreeSelect', props)
   // section ids and `${section}/${group}` keys → expanded
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(sections.map((s, i) => [s.id, i === 0])),
@@ -159,7 +165,7 @@ export function TreeSelect({ sections }: { sections: TreeSection[] }) {
     )
   }
   return (
-    <Card>
+    <Card {...lzRest} className={lzClass} style={lzStyle}>
       {sections.map((s) => {
         const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
         const loose = s.rows.filter((r) => !r.group)

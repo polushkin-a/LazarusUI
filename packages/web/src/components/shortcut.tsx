@@ -1,28 +1,29 @@
 // v2 shortcut recorder (canon: Ref - Components §19). Click to arm; keys show as keycaps; a conflict
 // draws a --warn ring + note. Re-record and clear live inside the pad.
-import { useState } from 'react'
+import { type HTMLAttributes, type Ref, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, sc, type StyleProps, fs } from '../system'
 
 // ── Shortcut recorder (§19): a 52 pad; click to arm (crit ring + pulsing dot), keys show as keycaps,
 // a conflict draws a --warn ring + note. Re-record and clear live inside the pad. ──
 const RecPad = styled.div<{ $ring: string; $disabled?: boolean }>`
   width: 100%;
-  height: 52px;
+  height: ${sc(52)};
   box-sizing: border-box;
   border-radius: 16px;
   background: var(--s2);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px 0 14px;
+  gap: ${sc(8)};
+  padding: 0 ${sc(8)} 0 ${sc(14)};
   box-shadow: ${(p) => p.$ring};
   cursor: ${(p) => (p.$disabled ? 'default' : 'pointer')};
   opacity: ${(p) => (p.$disabled ? 0.4 : 1)};
 `
 const Dot = styled.span`
-  width: 10px;
-  height: 10px;
+  width: ${sc(10)};
+  height: ${sc(10)};
   flex: none;
   border-radius: 5px;
   background: var(--crit);
@@ -33,43 +34,43 @@ const Keys = styled.span`
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: ${sc(5)};
   overflow: hidden;
 `
 const Keycap = styled.span`
-  height: 30px;
-  min-width: 30px;
+  height: ${sc(30)};
+  min-width: ${sc(30)};
   box-sizing: border-box;
-  padding: 0 9px;
+  padding: 0 ${sc(9)};
   border-radius: 9px;
   background: var(--s3);
   box-shadow: inset 0 -2px 0 var(--outline);
   display: inline-grid;
   place-items: center;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: ${fs(13)};
   font-weight: 700;
   color: var(--on);
 `
 const Plus = styled.span`
   color: var(--on-var);
-  font-size: 13px;
+  font-size: ${fs(13)};
 `
 const RecHint = styled.span`
   flex: 1;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: ${fs(14)};
   color: var(--on-var);
 `
 const RecLabel = styled.span`
   flex: none;
-  font-size: 13px;
+  font-size: ${fs(13)};
   font-weight: 700;
   color: var(--primary);
 `
 const PadBtn = styled.button`
-  width: 36px;
-  height: 36px;
+  width: ${sc(36)};
+  height: ${sc(36)};
   flex: none;
   border: none;
   background: transparent;
@@ -86,8 +87,8 @@ const PadBtn = styled.button`
 const ConflictNote = styled.div`
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12px;
+  gap: ${sc(5)};
+  font-size: ${fs(12)};
   color: var(--warn);
 `
 const PRETTY: Record<string, string> = {
@@ -99,17 +100,18 @@ const PRETTY: Record<string, string> = {
   ArrowLeft: '←',
   ArrowRight: '→',
 }
-export function ShortcutRecorder({
-  combo,
-  conflict,
-  disabled,
-  onChange,
-}: {
+export interface ShortcutRecorderProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'combo' | 'conflict' | 'disabled' | 'onChange'> {
   combo: string[]
   conflict?: string
   disabled?: boolean
   onChange: (combo: string[]) => void
-}) {
+  ref?: Ref<HTMLDivElement>
+}
+
+export function ShortcutRecorder({ combo, conflict, disabled, onChange, ...props }: ShortcutRecorderProps) {
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-ShortcutRecorder', props)
   const [rec, setRec] = useState(false)
   const [mods, setMods] = useState<string[]>([])
   const curMods = (e: React.KeyboardEvent) => {
@@ -147,7 +149,7 @@ export function ShortcutRecorder({
       </span>
     ))
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div {...lzRest} className={lzClass} style={{ display: 'flex', flexDirection: 'column', gap: sc(6), ...lzStyle }}>
       <RecPad
         $ring={ring}
         $disabled={disabled}

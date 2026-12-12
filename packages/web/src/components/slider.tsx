@@ -3,247 +3,80 @@
 // value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
 // `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
 // 4×32, no end dot) for settings rows — the canon page sliders (phone click volume, PC polling interval).
-import { useState } from 'react'
-import styled from 'styled-components'
+import { type HTMLAttributes, type Ref, useState } from 'react'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, sc, type Size, type StyleProps, toCss, useControlled } from '../system'
+import {
+  Big,
+  Bubble,
+  CBubble,
+  CFill,
+  CHandle,
+  CRest,
+  CTrack,
+  EndDot,
+  Fill,
+  HLabel,
+  Handle,
+  Header,
+  IFill,
+  IHandle,
+  IRest,
+  ITrack,
+  Pill,
+  Readout,
+  Rest,
+  Row,
+  Scale,
+  Tick,
+  Track,
+  Wrap,
+} from './slider.styles'
 
-const Wrap = styled.div<{ $w?: number }>`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: ${(p) => (p.$w ? `${p.$w}px` : '100%')};
-`
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-`
-const HLabel = styled.span`
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--on);
-`
-const Big = styled.span<{ $c: string }>`
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  color: ${(p) => p.$c};
-`
-const Row = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`
-const Track = styled.div`
-  flex: 1;
-  position: relative;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  cursor: ew-resize;
-  touch-action: none;
-  border-radius: 999px;
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-`
-const Fill = styled.div<{ $pct: number; $c: string }>`
-  position: absolute;
-  left: 0;
-  width: calc(${(p) => p.$pct}% - 7px);
-  height: 32px;
-  border-radius: 16px 6px 6px 16px;
-  background: ${(p) => p.$c};
-`
-const Rest = styled.div<{ $pct: number }>`
-  position: absolute;
-  right: 0;
-  width: calc(${(p) => 100 - p.$pct}% - 7px);
-  height: 32px;
-  border-radius: 6px 16px 16px 6px;
-  background: var(--pc);
-`
-const EndDot = styled.div`
-  position: absolute;
-  right: 10px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--primary);
-`
-const Handle = styled.div<{ $pct: number; $drag: boolean; $c: string }>`
-  position: absolute;
-  left: calc(${(p) => p.$pct}% - 2.5px);
-  width: ${(p) => (p.$drag ? 3 : 5)}px;
-  height: 48px;
-  border-radius: 3px;
-  background: ${(p) => p.$c};
-  transition: width 0.12s var(--fx, ease);
-`
-// A 3px tick dot: --on-primary over the fill, --on-var past the handle (canon §14).
-const Tick = styled.div<{ $pct: number; $over: boolean }>`
-  position: absolute;
-  left: calc(${(p) => p.$pct}% - 1.5px);
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: ${(p) => (p.$over ? 'var(--on-primary)' : 'var(--on-var)')};
-  opacity: 0.6;
-`
-const Bubble = styled.div<{ $pct: number }>`
-  position: absolute;
-  left: ${(p) => p.$pct}%;
-  bottom: 44px;
-  transform: translateX(-50%);
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 15px;
-  background: var(--on);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-`
-const Readout = styled.span<{ $compact?: boolean }>`
-  font-family: var(--font-mono);
-  font-size: ${(p) => (p.$compact ? 13 : 15)}px;
-  font-weight: 700;
-  min-width: ${(p) => (p.$compact ? 44 : 48)}px;
-  text-align: right;
-  white-space: nowrap;
-  color: var(--on);
-`
-const Scale = styled.div`
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--on-var);
-`
-// ── Compact pill (track 8, handle 3×24) ──
-const Pill = styled.div<{ $w?: number }>`
-  height: 40px;
-  box-sizing: border-box;
-  border-radius: 20px;
-  background: var(--s2);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 14px;
-  width: ${(p) => (p.$w ? `${p.$w}px` : '100%')};
-`
-const CTrack = styled.div`
-  flex: 1;
-  height: 32px;
-  position: relative;
-  cursor: ew-resize;
-  touch-action: none;
-  border-radius: 999px;
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-`
-const CFill = styled.div<{ $pct: number }>`
-  position: absolute;
-  left: 0;
-  top: 12px;
-  height: 8px;
-  width: calc(${(p) => p.$pct}% - 5px);
-  border-radius: 4px 2px 2px 4px;
-  background: var(--primary);
-`
-const CRest = styled.div<{ $pct: number }>`
-  position: absolute;
-  right: 0;
-  top: 12px;
-  height: 8px;
-  left: calc(${(p) => p.$pct}% + 5px);
-  border-radius: 2px 4px 4px 2px;
-  background: var(--pc);
-`
-// 3×24 at rest; thins and lengthens to 2×28 while dragging (canon compact "dragging").
-const CHandle = styled.div<{ $pct: number; $drag: boolean }>`
-  position: absolute;
-  left: ${(p) => p.$pct}%;
-  top: ${(p) => (p.$drag ? 2 : 4)}px;
-  width: ${(p) => (p.$drag ? 2 : 3)}px;
-  height: ${(p) => (p.$drag ? 28 : 24)}px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: var(--primary);
-`
-// ── Inline row (track 16, radii 8/3, handle 4×32) ──
-const ITrack = styled.div`
-  flex: 1;
-  height: 40px;
-  position: relative;
-  cursor: ew-resize;
-  touch-action: none;
-  border-radius: 999px;
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-`
-const IFill = styled.div<{ $pct: number; $c: string }>`
-  position: absolute;
-  left: 0;
-  top: 12px;
-  height: 16px;
-  width: calc(${(p) => p.$pct}% - 5px);
-  border-radius: 8px 3px 3px 8px;
-  background: ${(p) => p.$c};
-`
-const IRest = styled.div<{ $pct: number }>`
-  position: absolute;
-  right: 0;
-  top: 12px;
-  height: 16px;
-  left: calc(${(p) => p.$pct}% + 5px);
-  border-radius: 3px 8px 8px 3px;
-  background: var(--pc);
-`
-const IHandle = styled.div<{ $pct: number; $drag: boolean; $c: string }>`
-  position: absolute;
-  left: ${(p) => p.$pct}%;
-  top: ${(p) => (p.$drag ? 2 : 4)}px;
-  width: ${(p) => (p.$drag ? 3 : 4)}px;
-  height: ${(p) => (p.$drag ? 36 : 32)}px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: ${(p) => p.$c};
-`
-const CBubble = styled.div<{ $pct: number }>`
-  position: absolute;
-  left: ${(p) => p.$pct}%;
-  bottom: 36px;
-  transform: translateX(-50%);
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 12px;
-  background: var(--on);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-`
+export interface SliderProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
+  min?: number
+  max?: number
+  step?: number
+  /** Controlled value; leave out (with `defaultValue`) for an uncontrolled slider. */
+  value?: number
+  defaultValue?: number
+  onChange?: (v: number) => void
+  /** The value as text (bubble, read-out, screen readers). Default: `format(value)`. */
+  display?: string
+  /** Turns the value into `display` when that isn't given. Default `String`. */
+  format?: (v: number) => string
+  /** The pill form: track 8, handle 3×24, leading icon. */
+  compact?: boolean
+  /** The settings-row form: track 16, handle 4×32, no end dot (canon page sliders). */
+  inline?: boolean
+  icon?: string
+  /** Tick marks at fractions 0–1. */
+  ticks?: number[]
+  /** Labels under the track, spread evenly. */
+  scale?: string[]
+  /** A title row above with the value big on the right. Also the accessible name. */
+  label?: string
+  /** Fill colour — any CSS colour or theme var. */
+  tone?: string
+  /** Width (px or CSS). Same as `width`. */
+  w?: Size
+  /** Show the value to the right of the track. */
+  readout?: boolean
+  disabled?: boolean
+  ref?: Ref<HTMLDivElement>
+}
 
 export function Slider({
-  min,
-  max,
+  min = 0,
+  max = 100,
   step = 1,
-  value,
-  display,
-  onChange,
+  value: valueProp,
+  defaultValue,
+  display: displayProp,
+  format = String,
+  onChange: onChangeProp,
   compact,
   inline,
   icon,
@@ -254,25 +87,11 @@ export function Slider({
   w,
   readout,
   disabled,
-}: {
-  min: number
-  max: number
-  step?: number
-  value: number
-  display: string
-  onChange: (v: number) => void
-  compact?: boolean
-  /** The settings-row form: track 16, handle 4×32, no end dot (canon page sliders). */
-  inline?: boolean
-  icon?: string
-  ticks?: number[]
-  scale?: string[]
-  label?: string
-  tone?: string
-  w?: number
-  readout?: boolean
-  disabled?: boolean
-}) {
+  ...props
+}: SliderProps) {
+  const [value, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  const display = displayProp ?? format(value)
+  const wCss = toCss(w)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   const [drag, setDrag] = useState(false)
   const c = tone ?? 'var(--primary)'
@@ -318,11 +137,16 @@ export function Slider({
     onPointerMove: (e: React.PointerEvent) => drag && at(e),
     onPointerUp: () => setDrag(false),
   }
-  const off = disabled ? { opacity: 0.4, pointerEvents: 'none' as const } : undefined
+  const { className, style, rest } = rootProps(
+    `lz-Slider${compact ? ' lz-Slider--compact' : inline ? ' lz-Slider--inline' : ''}`,
+    props,
+    disabled ? { opacity: 0.4, pointerEvents: 'none' } : undefined,
+  )
+  const root = { ...rest, className, style }
   if (compact) {
     return (
-      <Pill $w={w} style={off}>
-        {icon && <Icon name={icon} size={19} color="var(--on-var)" />}
+      <Pill $w={wCss} {...root}>
+        {icon && <Icon name={icon} size={sc(19)} color="var(--on-var)" />}
         <CTrack {...handlers}>
           <CFill $pct={pct} />
           <CRest $pct={pct} />
@@ -335,7 +159,7 @@ export function Slider({
   }
   if (inline) {
     return (
-      <Row style={{ ...off, width: w ? `${w}px` : '100%' }}>
+      <Row {...root} style={{ width: wCss ?? '100%', ...style }}>
         <ITrack {...handlers}>
           <IFill $pct={pct} $c={c} />
           <IRest $pct={pct} />
@@ -347,7 +171,7 @@ export function Slider({
     )
   }
   return (
-    <Wrap $w={w} style={off}>
+    <Wrap $w={wCss} {...root}>
       {label && (
         <Header>
           <HLabel>{label}</HLabel>
