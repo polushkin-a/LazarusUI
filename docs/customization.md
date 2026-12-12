@@ -1,0 +1,186 @@
+# Customization
+
+Every visual decision in Lazarus UI can be changed, at the level you need — from one knob for the whole app down to a
+single instance. The four layers, from global to local (each one wins over the one above it):
+
+| Layer               | What it changes                             | How                                                                              |
+| ------------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1. Theme            | Colours                                     | `createTheme`, `ThemeScope`, `useThemeVars` → `--primary`, `--s2`, …             |
+| 2. Global knobs     | All sizes, all text, all corners, the fonts | `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono` |
+| 3. Component tokens | One dimension of one component type         | `--lz-button-height`, `--lz-field-radius`, …                                     |
+| 4. Props            | One instance                                | `size`, `color`, `width`, `flex`, `className`, `style`, …                        |
+
+## Sizes and units
+
+Every size prop takes **a number (pixels) or any CSS string** — so every unit works:
+
+```tsx
+<Button width={200} />              // 200px
+<Button width="100%" />             // percent
+<Button width="12rem" />            // rem / em
+<Button width="50vw" />             // viewport
+<Button width="fit-content" />      // intrinsic
+<Button width="min(100%, 320px)" /> // functions
+<Button height="auto" />            // auto
+```
+
+## Layout props: width, height and flex
+
+All components accept the same layout props on their root element:
+
+| Prop                                          | CSS                                         |
+| --------------------------------------------- | ------------------------------------------- |
+| `width` `height`                              | `width` `height`                            |
+| `minWidth` `maxWidth` `minHeight` `maxHeight` | the same                                    |
+| `flex`                                        | `flex` shorthand (`1`, `'1 1 0'`, `'none'`) |
+| `grow`                                        | `flex-grow` (`true` = 1)                    |
+| `shrink`                                      | `flex-shrink` (`false` = 0)                 |
+| `basis`                                       | `flex-basis`                                |
+| `alignSelf` `justifySelf` `order`             | the same                                    |
+| `margin`                                      | `margin` (number or any CSS value)          |
+
+```tsx
+<Row gap={12}>
+  <TextField flex={1} placeholder="Search" />
+  <Button shrink={false}>Go</Button>
+</Row>
+
+<Stack gap={16} maxWidth={480} margin="0 auto">
+  <Select fullWidth … />
+</Stack>
+```
+
+For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **Grid** — instead of writing CSS:
+
+```tsx
+;<Grid minColumnWidth={180} gap={12}>
+  {' '}
+  {/* responsive auto-fill grid */}
+  <Stack gap={4} padding={16} bg="s1" radius={18}>
+    <Text variant="overline" tone="muted">
+      CPU
+    </Text>
+    <Text variant="value">62°</Text>
+  </Stack>
+</Grid>
+```
+
+## The global knobs
+
+Three numbers resize the whole library — or any part of it, because CSS variables cascade:
+
+| Variable            | Default    | Effect                                                                                      |
+| ------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `--lz-scale`        | `1`        | Every size: heights, paddings, gaps, icons, text. `0.875` = compact, `1.125` = comfortable. |
+| `--lz-font-scale`   | `1`        | Text only.                                                                                  |
+| `--lz-radius-scale` | `1`        | Corners only. `0` = square, `0.5` = subtle.                                                 |
+| `--font-ui`         | Onest      | The UI face.                                                                                |
+| `--font-mono`       | Geist Mono | Numbers, codes, read-outs.                                                                  |
+
+As props on `LazarusProvider` / `ThemeScope`:
+
+```tsx
+<LazarusProvider theme={theme} scale={0.9} fontScale={1.05} radiusScale={0.5} fontFamily="Inter, sans-serif">
+```
+
+Or in plain CSS — for example, a compact sidebar:
+
+```css
+.sidebar {
+  --lz-scale: 0.85;
+}
+```
+
+## Component tokens
+
+Each component reads a handful of `--lz-*` variables for the dimensions that matter (height, radius, padding, font
+size, its colours). Unset, they fall back to the canon value × the global knobs. Set them anywhere:
+
+```tsx
+// One instance
+;<Button style={{ '--lz-button-height': '56px', '--lz-button-radius': '12px' }}>Tall</Button>
+```
+
+```css
+/* Every button in the app */
+:root {
+  --lz-button-height: 44px;
+  --lz-button-font-weight: 600;
+}
+
+/* Every field inside a form */
+.checkout {
+  --lz-field-height: 52px;
+  --lz-field-bg: transparent;
+  --lz-field-ring: var(--tertiary);
+}
+```
+
+Each component page lists its tokens. Families shared by several components:
+
+| Family                                                                    | Components                                                              |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--lz-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText |
+| `--lz-label-font-size`, `--lz-helper-font-size`                           | every field's label and helper                                          |
+| `--lz-menu-*`, `--lz-option-*`                                            | Select's sheet, Menu                                                    |
+| `--lz-z-popover`, `--lz-z-tooltip`, `--lz-z-dialog`                       | stacking order                                                          |
+
+## Text and typography
+
+- Global: `--font-ui`, `--font-mono`, `--lz-font-scale`.
+- Per component: the `--lz-<component>-font-size` tokens, or a `fontSize` prop where it exists (`Button`).
+- In your layouts: `Text` with a `variant` (`display`, `value`, `metric`, `title`, `subtitle`, `body`, `label`,
+  `caption`, `overline`, `code`) and overrides for `size`, `weight`, `tone`, `mono`, `align`, `tracking`,
+  `lineHeight`, `truncate`:
+
+```tsx
+<Text variant="title" size="clamp(1.5rem, 4vw, 3rem)" tone="primary">Fluid headline</Text>
+<Text variant="caption" tone="muted" truncate>One line with an ellipsis</Text>
+```
+
+## Colours on one instance
+
+Most components take colour props that accept a theme role or any CSS colour:
+
+```tsx
+<Button color="ok">Ok</Button>
+<Button variant="outlined" color="#e11d48">Hex</Button>
+<Badge bg="#1e293b" color="#7dd3fc">Custom</Badge>
+<Slider tone="var(--tertiary)" />
+<Progress color="oklch(75% 0.15 150)" />
+```
+
+## Class names, style and ref
+
+- **`className`** and **`style`** are merged onto the root element.
+- Every root also has a **stable class** — `lz-Button`, `lz-TextField-input`, `lz-Select-sheet`, … — for global CSS
+  or tests. Variants add modifiers: `lz-Toast--crit`, `lz-Note--warn`, `lz-Slider--compact`.
+- **`ref`** reaches the root DOM element (React 19: a plain prop, no `forwardRef`).
+- **Every native attribute** (`id`, `data-*`, `aria-*`, `onKeyDown`, `tabIndex`, …) goes to the root.
+- Fields have **`inputProps`** / **`inputRef`** for the `<input>` itself.
+
+```tsx
+<Button className="hero-cta" data-testid="cta" ref={buttonRef} aria-describedby="cta-hint" />
+<TextField inputRef={inputRef} inputProps={{ autoComplete: 'one-time-code', inputMode: 'numeric' }} />
+```
+
+```css
+.lz-Button:focus-visible {
+  outline: 3px solid hotpink;
+}
+.lz-Select-sheet {
+  backdrop-filter: blur(12px);
+}
+```
+
+## Controlled or uncontrolled
+
+Inputs work both ways — pass `value` + `onChange` to control them, or only `defaultValue` (or nothing) and they keep
+their own state: `TextField`, `TextArea`, `SearchBar`, `Select`, `Stepper`, `Slider`, `VolumeFader`, `Toggle`
+(`on` / `defaultOn`), `Segmented`, `Tabs`, `ScrollableTabs`, `ConnectedGroup`, `RadioGroup`.
+
+## Texts and i18n
+
+User-facing words that a component writes itself are props: `labels` on `Select`, `SecretField`, `Stepper`,
+`MultiSelect`, `Breadcrumbs`; `closeLabel` on `Toast`; `uploadLabel` on `IconGrid`; `clearLabel` on `SearchBar`;
+`cancelLabel` / `confirmLabel` on `Dialog`.

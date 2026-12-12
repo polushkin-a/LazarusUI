@@ -1,0 +1,251 @@
+import type { DocPage } from './types'
+
+export const INPUTS: DocPage[] = [
+  {
+    slug: 'button',
+    title: 'Button',
+    group: 'Inputs',
+    summary:
+      'Five variants, three sizes, icons on either side, a loading state and a spring press — every dimension a token.',
+    module: 'buttons',
+    imports: ['Button'],
+    api: ['Button'],
+    demos: [
+      {
+        title: 'Variants',
+        text: '`filled` for the main action, `tonal` for secondary ones, `outlined` and `text` for low emphasis, `danger` for destructive actions.',
+        code: `<Row gap={12} wrap>
+  <Button>Filled</Button>
+  <Button variant="tonal">Tonal</Button>
+  <Button variant="outlined">Outlined</Button>
+  <Button variant="text">Text</Button>
+  <Button variant="danger" icon="delete">Delete</Button>
+</Row>`,
+      },
+      {
+        title: 'Sizes and icons',
+        text: 'Presets `default` (48), `medium` (40) and `small` (32). `icon` leads, `iconEnd` trails.',
+        code: `<Row gap={12} wrap>
+  <Button icon="download">Default</Button>
+  <Button size="medium" variant="tonal" icon="refresh">Medium</Button>
+  <Button size="small" variant="outlined" iconEnd="arrow_forward">Small</Button>
+</Row>`,
+      },
+      {
+        title: 'Loading and disabled',
+        code: `function Demo() {
+  const [busy, setBusy] = useState(false)
+  return (
+    <Row gap={12}>
+      <Button loading={busy} icon="save" onClick={() => { setBusy(true); setTimeout(() => setBusy(false), 1600) }}>
+        Save
+      </Button>
+      <Button disabled>Disabled</Button>
+    </Row>
+  )
+}`,
+      },
+      {
+        title: 'Colour',
+        text: '`color` takes a theme role (`primary`, `tertiary`, `ok`, `warn`, `crit`) or any CSS colour; `textColor` overrides the ink.',
+        code: `<Row gap={12} wrap>
+  <Button color="tertiary">Tertiary</Button>
+  <Button color="ok" icon="check">Ok</Button>
+  <Button variant="tonal" color="warn">Warn</Button>
+  <Button variant="outlined" color="#e11d48">#e11d48</Button>
+  <Button color="oklch(70% 0.2 150)" textColor="#04140a">oklch()</Button>
+</Row>`,
+      },
+      {
+        title: 'Size it any way',
+        text: 'Layout props take numbers (px) or any CSS string. Tokens re-size one instance or a whole subtree; `radius` and `fontSize` are shortcuts.',
+        code: `<Stack gap={12} width="100%">
+  <Button fullWidth icon="rocket_launch">Full width</Button>
+  <Row gap={12}>
+    <Button flex={1} variant="tonal">flex: 1</Button>
+    <Button flex={2} variant="tonal">flex: 2</Button>
+  </Row>
+  <Row gap={12} wrap>
+    <Button height="3.5rem" radius={10} fontSize="1.1rem">3.5rem · r10</Button>
+    <Button style={{ '--lz-button-height': '64px', '--lz-button-radius': '32px' }}>Tokens</Button>
+    <Button width="fit-content" minWidth={200}>minWidth 200</Button>
+  </Row>
+</Stack>`,
+      },
+    ],
+    tokens: [
+      ['--lz-button-height', '48 / 40 / 32'],
+      ['--lz-button-padding-x', '22 / 18 / 14'],
+      ['--lz-button-radius', '24 / 20 / 16'],
+      ['--lz-button-radius-pressed', '14 / 12 / 10'],
+      ['--lz-button-font-size', '15 / 14 / 13'],
+      ['--lz-button-font-family', 'var(--font-ui)'],
+      ['--lz-button-font-weight', '700'],
+    ],
+    a11y: [
+      'A native `<button>` (`type="button"` unless you pass `submit`), so Enter / Space and form semantics just work.',
+      '`loading` sets `aria-busy` and stops clicks while keeping the variant colours.',
+    ],
+  },
+  {
+    slug: 'icon-button',
+    title: 'IconButton & Fab',
+    group: 'Inputs',
+    summary: 'A square icon button that can toggle, and a floating action button that can carry a label.',
+    module: 'buttons',
+    imports: ['IconButton', 'Fab'],
+    api: ['IconButton', 'Fab'],
+    demos: [
+      {
+        title: 'Icon buttons',
+        text: 'Always give an icon-only button a `title` — it becomes the accessible name and the tooltip.',
+        code: `function Demo() {
+  const [on, setOn] = useState(true)
+  return (
+    <Row gap={8}>
+      <IconButton icon="settings" title="Settings" />
+      <IconButton icon="search" title="Search" tonal />
+      <IconButton icon="favorite" title="Like" selected={on} onClick={() => setOn(!on)} />
+      <IconButton icon="delete" title="Delete" color="var(--crit)" size={40} glyph={20} />
+    </Row>
+  )
+}`,
+      },
+      {
+        title: 'Floating action button',
+        code: `<Row gap={16}>
+  <Fab title="Add" />
+  <Fab icon="edit" label="Compose" />
+  <Fab icon="bolt" style={{ '--lz-fab-size': '72px', '--lz-fab-radius': '24px' }} title="Big" />
+</Row>`,
+      },
+    ],
+    tokens: [
+      ['--lz-icon-button-size', '48'],
+      ['--lz-icon-button-radius', 'size / 2'],
+      ['--lz-fab-size', '56'],
+      ['--lz-fab-radius', '18'],
+      ['--lz-fab-shadow', '0 10px 26px rgba(0,0,0,.26)'],
+    ],
+    a11y: ['`selected` is announced through `aria-pressed`.', '`title` doubles as `aria-label` unless you pass one.'],
+  },
+  {
+    slug: 'text-field',
+    title: 'TextField & TextArea',
+    group: 'Inputs',
+    summary: 'A 44px pill with a label, helper, error, counter, icons and units — controlled or not.',
+    module: 'textfield',
+    imports: ['TextField', 'TextArea'],
+    api: ['TextField', 'TextArea', 'FieldFrame'],
+    demos: [
+      {
+        title: 'Basics',
+        text: 'Leave `value` out and the field keeps its own state (`defaultValue` seeds it); pass it to control the field.',
+        code: `<Stack gap={20} width={340}>
+  <TextField label="Display name" required placeholder="Ada Lovelace" helper="Shown on your tiles" />
+  <TextField label="Poll interval" defaultValue="250" suffix="ms" icon="schedule" />
+  <TextField label="Server" defaultValue="localhost:" error="Add a port number" />
+</Stack>`,
+      },
+      {
+        title: 'Counter, sizes and native attributes',
+        text: '`maxLength` adds a counter. `size` picks a preset; `inputProps` / `inputRef` reach the `<input>` itself.',
+        code: `<Stack gap={16} width={340}>
+  <TextField label="Tag" maxLength={24} defaultValue="Gaming PC" />
+  <Row gap={8}>
+    <TextField size="small" placeholder="small" flex={1} />
+    <TextField size="medium" placeholder="medium" flex={1} />
+  </Row>
+  <TextField label="Email" type="email" name="email" inputProps={{ autoComplete: 'email', inputMode: 'email' }} />
+</Stack>`,
+      },
+      {
+        title: 'Text area',
+        code: `<TextArea label="Notes" placeholder="Anything to remember…" max={200} rows={4} width={340} />`,
+      },
+      {
+        title: 'Your own field, same frame',
+        text: '`FieldFrame` is the label + helper + error wrapper every field uses — put any control in it.',
+        code: `<FieldFrame label="Accent" helper="Pick one" width={340}>
+  <Segmented options={[{ value: 'a', label: 'Violet' }, { value: 'b', label: 'Teal' }]} fullWidth />
+</FieldFrame>`,
+      },
+    ],
+    tokens: [
+      ['--lz-field-height', '44 (40 medium, 36 small)'],
+      ['--lz-field-radius', '14'],
+      ['--lz-field-padding-x', '14'],
+      ['--lz-field-font-size', '14'],
+      ['--lz-field-bg / -bg-hover', 'var(--s2) / var(--s3)'],
+      ['--lz-field-ring', 'var(--primary)'],
+      ['--lz-label-font-size', '13.5'],
+      ['--lz-helper-font-size', '12'],
+    ],
+    a11y: [
+      'The whole frame is a `<label>`, so clicking the caption focuses the input.',
+      'An error sets `aria-invalid` and is announced (`role="alert"`).',
+    ],
+  },
+  {
+    slug: 'search-secret',
+    title: 'SearchBar & SecretField',
+    group: 'Inputs',
+    summary: 'A search pill with a live match count and clear button; a key field that masks a saved secret.',
+    module: 'search',
+    imports: ['SearchBar', 'SecretField'],
+    api: ['SearchBar', 'SecretField'],
+    demos: [
+      {
+        title: 'Search',
+        code: `function Demo() {
+  const all = ['CPU temp', 'GPU temp', 'Fan speed', 'Network', 'Clock']
+  const [q, setQ] = useState('temp')
+  const hits = all.filter((x) => x.toLowerCase().includes(q.toLowerCase()))
+  return (
+    <Stack gap={12} width={340}>
+      <SearchBar value={q} onChange={setQ} matches={hits.length} placeholder="Search tiles" onSubmit={(v) => alert(v)} />
+      <Text variant="caption" tone="muted">{hits.join(' · ') || 'Nothing'}</Text>
+    </Stack>
+  )
+}`,
+      },
+      {
+        title: 'Secret',
+        code: `function Demo() {
+  const [key, setKey] = useState('sk-live-4f9a2c71e0b8')
+  return <SecretField label="API key" value={key} onChange={setKey} helper="Stored on this PC only" width={340} />
+}`,
+      },
+    ],
+    tokens: [
+      ['--lz-search-height', '42'],
+      ['--lz-search-radius', '21'],
+    ],
+  },
+  {
+    slug: 'stepper',
+    title: 'Stepper',
+    group: 'Inputs',
+    summary: '− value + on a pill. Tap the number to type one; the buttons dim at the limits.',
+    module: 'stepper',
+    imports: ['Stepper'],
+    api: ['Stepper'],
+    demos: [
+      {
+        title: 'Basics',
+        code: `<Row gap={16} wrap>
+  <Stepper defaultValue={4} min={1} max={8} />
+  <Stepper defaultValue={250} step={50} max={1000} suffix="ms" />
+  <Stepper defaultValue={0.5} step={0.1} max={1} format={(v) => v.toFixed(1)} valueWidth={72} />
+</Row>`,
+      },
+    ],
+    tokens: [
+      ['--lz-stepper-height', '44'],
+      ['--lz-stepper-radius', '22'],
+      ['--lz-stepper-button', '36'],
+      ['--lz-stepper-font-size', '17'],
+    ],
+    a11y: ['The value is a `spinbutton`: ↑ / ↓ step it, Enter opens typing.'],
+  },
+]

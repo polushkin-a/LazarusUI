@@ -1,0 +1,239 @@
+import type { DocPage } from './types'
+
+export const SURFACES: DocPage[] = [
+  {
+    slug: 'list-row',
+    title: 'ListRow',
+    group: 'Surfaces',
+    summary: 'A settings row: icon chip, title and sub, a value, a chevron or any trailing control.',
+    module: 'listrow',
+    imports: ['ListRow'],
+    api: ['ListRow'],
+    demos: [
+      {
+        title: 'Rows',
+        code: `<Stack gap={8} width={400}>
+  <ListRow icon="wifi" title="Network" sub="Ethernet · 1 Gbit/s" chevron onClick={() => {}} />
+  <ListRow icon="thermostat" title="Units" value="°C" />
+  <ListRow icon="dark_mode" title="Dark mode" right={<Toggle aria-label="Dark mode" defaultOn />} />
+  <ListRow leading={<Loader container />} title="Syncing…" sub="12 of 40 tiles" disabled onClick={() => {}} />
+</Stack>`,
+      },
+    ],
+    tokens: [
+      ['--lz-row-height', '60'],
+      ['--lz-row-radius', '18'],
+      ['--lz-row-bg / -bg-hover', 'var(--s2) / var(--s3)'],
+    ],
+    a11y: ['With `onClick` the row is a `button`: focusable, Enter / Space activate it.'],
+  },
+  {
+    slug: 'menu',
+    title: 'Menu',
+    group: 'Surfaces',
+    summary: 'A floating card of actions: icons, shortcuts, dividers and danger rows.',
+    module: 'menu',
+    imports: ['Menu'],
+    api: ['Menu'],
+    demos: [
+      {
+        title: 'Basics',
+        code: `<Menu items={[
+  { icon: 'edit', label: 'Rename', shortcut: 'F2' },
+  { icon: 'content_copy', label: 'Duplicate', shortcut: 'Ctrl+D' },
+  { icon: 'open_in_new', label: 'Open on phone', disabled: true },
+  { divider: true, label: '-' },
+  { icon: 'delete', label: 'Remove tile', danger: true, onClick: () => alert('removed') },
+]} />`,
+      },
+    ],
+    tokens: [
+      ['--lz-menu-min-width', '240'],
+      ['--lz-menu-radius', '18'],
+      ['--lz-menu-bg', 'var(--s1)'],
+      ['--lz-menu-shadow', '0 14px 36px rgba(0,0,0,.28)'],
+    ],
+    a11y: ['`menu` of `menuitem`s; ↑ ↓ Home End move focus.'],
+  },
+  {
+    slug: 'dialog',
+    title: 'Dialog',
+    group: 'Surfaces',
+    summary: 'A confirm modal on a scrim: icon chip, title, body, your own content and actions.',
+    module: 'dialog',
+    imports: ['Dialog'],
+    api: ['Dialog'],
+    demos: [
+      {
+        title: 'Modal',
+        text: 'Mount it when it should show. Esc and a scrim click call `onCancel`; the confirm button takes focus.',
+        code: `function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="danger" icon="delete" onClick={() => setOpen(true)}>Remove tile</Button>
+      {open && (
+        <Dialog title="Remove this tile?" body="It goes from every page. Undo stays for 5 seconds."
+          onCancel={() => setOpen(false)} onConfirm={() => setOpen(false)} />
+      )}
+    </>
+  )
+}`,
+      },
+      {
+        title: 'Inline, custom content and actions',
+        code: `<Dialog inline icon="tune" tone="primary" title="Rename" width={360}
+  actions={<><Button variant="text">Cancel</Button><Button icon="check">Save</Button></>}>
+  <TextField defaultValue="CPU temp" />
+</Dialog>`,
+      },
+    ],
+    tokens: [
+      ['--lz-dialog-width', '320'],
+      ['--lz-dialog-radius', '28'],
+      ['--lz-dialog-bg', 'var(--s1)'],
+      ['--lz-z-dialog', '1200'],
+    ],
+    a11y: ['`role="dialog"` + `aria-modal`, named by its title; Esc cancels.'],
+  },
+  {
+    slug: 'empty-state',
+    title: 'EmptyState',
+    group: 'Surfaces',
+    summary: 'A centred icon, a title, one line and an action for empty lists.',
+    module: 'emptystate',
+    imports: ['EmptyState'],
+    api: ['EmptyState'],
+    demos: [
+      {
+        title: 'Basics',
+        code: `<Row gap={16} wrap>
+  <EmptyState width={280} icon="search_off" title="No matches" text="Try another word" action={{ label: 'Clear search', onClick: () => {} }} />
+  <EmptyState width={280} icon="extension" title="No plugins" style={{ background: 'transparent', boxShadow: 'inset 0 0 0 1.5px var(--outline)' }}>
+    <Button size="small" icon="add">Browse plugins</Button>
+  </EmptyState>
+</Row>`,
+      },
+    ],
+    tokens: [
+      ['--lz-empty-radius', '22'],
+      ['--lz-empty-bg', 'var(--s2)'],
+    ],
+  },
+]
+
+export const LAYOUT: DocPage[] = [
+  {
+    slug: 'layout',
+    title: 'View, Stack & Grid',
+    group: 'Layout',
+    summary: 'Flex and grid without writing CSS: gaps, alignment, wrapping, surfaces and sizes as props.',
+    module: 'layout',
+    imports: ['View', 'Stack', 'Row', 'Grid', 'Divider'],
+    api: ['View', 'Stack', 'Grid'],
+    demos: [
+      {
+        title: 'Stack and Row',
+        text: '`Stack` is a flex column (`direction="row"` for a row; `Row` is the shortcut). Numbers are px × `--lz-scale`, strings are any CSS.',
+        code: `<Stack gap={12} width="100%">
+  <Row gap={8} justify="space-between" padding={12} bg="s2" radius={16}>
+    <Text variant="label">Left</Text>
+    <Row gap={8}><Badge>One</Badge><Badge tone="pc">Two</Badge></Row>
+  </Row>
+  <Row gap="1rem" wrap>
+    <View grow padding={16} bg="pc" color="var(--on-pc)" radius={14}>grow</View>
+    <View basis={160} padding={16} bg="tc" color="var(--on-tc)" radius={14}>basis 160</View>
+    <View width="30%" padding={16} bg="s3" radius={14}>30%</View>
+  </Row>
+</Stack>`,
+      },
+      {
+        title: 'Grid',
+        text: 'A fixed `columns` count, a template string, or `minColumnWidth` for a responsive auto-fill grid.',
+        code: `<Grid minColumnWidth={140} gap={12} width="100%">
+  {['CPU', 'GPU', 'RAM', 'SSD', 'Fan', 'Net'].map((x, i) => (
+    <Stack key={x} gap={4} padding={16} bg="s1" radius={18} style={{ boxShadow: 'inset 0 0 0 1px var(--outline)' }}>
+      <Text variant="overline" tone="muted">{x}</Text>
+      <Text variant="value">{40 + i * 7}<Text as="span" variant="caption" tone="muted"> °C</Text></Text>
+    </Stack>
+  ))}
+</Grid>`,
+      },
+    ],
+  },
+  {
+    slug: 'text',
+    title: 'Text',
+    group: 'Layout',
+    summary: 'The type scale — mono read-outs and UI text — with every property overridable.',
+    module: 'layout',
+    imports: ['Text'],
+    api: ['Text'],
+    demos: [
+      {
+        title: 'Variants',
+        code: `<Stack gap={10}>
+  <Text variant="display">62°</Text>
+  <Text variant="value">1 284 MB</Text>
+  <Text variant="title">Title — Onest 800</Text>
+  <Text variant="subtitle">Subtitle</Text>
+  <Text>Body text for longer reading. The face, size, weight and colour all come from tokens.</Text>
+  <Text variant="label">Label</Text>
+  <Text variant="caption" tone="muted">Caption · muted</Text>
+  <Text variant="overline" tone="primary">Overline</Text>
+  <Text variant="code">const t = createTheme()</Text>
+</Stack>`,
+      },
+      {
+        title: 'Overrides',
+        code: `<Stack gap={10} width={320}>
+  <Text size="clamp(1.5rem, 4vw, 2.5rem)" weight={800} tone="tertiary">Fluid size</Text>
+  <Text size={18} tone="#f472b6" mono>Mono, 18px, any colour</Text>
+  <Text truncate>One line that is far too long to fit in this box gets an ellipsis</Text>
+  <Text truncate={2} tone="muted">Clamped to two lines: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</Text>
+</Stack>`,
+      },
+    ],
+  },
+  {
+    slug: 'icon',
+    title: 'Icon',
+    group: 'Data display',
+    summary: '235 inline 24×24 icons (Material Symbols + brands) — no icon font, any size, any colour.',
+    module: 'icon',
+    imports: ['Icon', 'ICON_PATHS'],
+    api: ['Icon'],
+    demos: [
+      {
+        title: 'Sizes and colours',
+        code: `<Row gap={16} align="center">
+  <Icon name="bolt" size={16} />
+  <Icon name="bolt" />
+  <Icon name="bolt" size={40} color="var(--warn)" />
+  <Text size="2rem">Inline <Icon name="favorite" size="1em" color="var(--crit)" style={{ display: 'inline-block' }} /> 1em</Text>
+  <Icon name="steam" size={32} title="Steam" />
+</Row>`,
+      },
+      {
+        title: 'All icons',
+        code: `function Demo() {
+  const [q, setQ] = useState('')
+  const names = Object.keys(ICON_PATHS).filter((n) => n.includes(q.toLowerCase()))
+  return (
+    <Stack gap={12} width="100%">
+      <SearchBar value={q} onChange={setQ} matches={names.length} placeholder="Filter icons" />
+      <Grid minColumnWidth={96} gap={6} style={{ maxHeight: 320, overflow: 'auto' }}>
+        {names.map((n) => (
+          <Stack key={n} align="center" gap={6} padding={10} radius={12} bg="s1" title={n}>
+            <Icon name={n} />
+            <Text variant="caption" tone="muted" truncate style={{ maxWidth: '100%', fontSize: 10 }}>{n}</Text>
+          </Stack>
+        ))}
+      </Grid>
+    </Stack>
+  )
+}`,
+      },
+    ],
+  },
+]

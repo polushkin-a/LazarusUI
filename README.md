@@ -15,7 +15,13 @@ packages/
   web/      @lazarus-ui/web      React DOM: те же ~40 контролов, DOM-хром, GridCanvas (мышь)
 apps/
   demo/     @lazarus-ui/demo     Expo-приложение: все возможности, RN и DOM бок о бок (web) / RN (телефон)
+  docs/     @lazarus-ui/docs     сайт документации и лендинг (Vite): живые примеры, таблицы API, плейграунд темы
+docs/                            гайды: getting started, кастомизация, темы, ревью репозитория (REVIEW.md)
 ```
+
+**Документация:** `npm run docs` — сайт с живыми редактируемыми примерами каждого DOM-компонента, таблицами пропсов
+из исходников и плейграундом темы; `npm run docs:build` — статическая сборка в `apps/docs/dist` (GitHub Pages:
+`.github/workflows/docs.yml`). Гайды — в [`docs/`](docs/README.md).
 
 `native` и `web` реэкспортируют `core`, так что приложение импортирует всё из одного пакета.
 
@@ -66,23 +72,34 @@ Peer-зависимости: `react`, `react-native`, `react-native-svg`, `expo-
 ### React DOM
 
 ```tsx
-import { getTheme, useThemeVars, LazarusGlobalStyle, Button, Select, GridCanvas } from '@lazarus-ui/web'
+import { createTheme, LazarusProvider } from '@lazarus-ui/web'
+import { Button } from '@lazarus-ui/web/buttons' // любой компонент — отдельным модулем
 
-function App() {
-  const t = getTheme('palenight', 'dark')
-  useThemeVars(t, 'dark') // тема → CSS-переменные на <html>
+const theme = createTheme({ palette: 'palenight', scheme: 'dark' }) // или { seed: { h: 150, c: 0.14 } }
+
+export function App() {
   return (
-    <>
-      <LazarusGlobalStyle /> {/* шрифты, пружины, keyframes */}
-      <Button variant="filled" icon="check">
+    <LazarusProvider theme={theme} scale={1} fontScale={1} radiusScale={1}>
+      <Button icon="check" width="100%" color="tertiary">
         Save
       </Button>
-    </>
+    </LazarusProvider>
   )
 }
 ```
 
-`<ThemeScope theme={t}>` — та же тема на поддерево (например, тёмное и светлое превью рядом).
+Всё настраивается на четырёх уровнях — подробно в [docs/customization.md](docs/customization.md):
+
+- **Тема** — `createTheme` (встроенная палитра, свой oklch-seed, точечные токены), `ThemeScope` на поддерево.
+- **Глобальные ручки** — `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono`.
+- **Токены компонента** — `--lz-button-height`, `--lz-field-radius`, … (списки — на страницах компонентов).
+- **Пропсы** — у каждого DOM-компонента `className`, `style`, `ref`, нативные атрибуты, layout-пропсы (`width`,
+  `height`, `min/max*`, `flex`, `grow`, `shrink`, `basis`, `alignSelf`, `margin`; число = px или любая CSS-строка),
+  цветовые пропсы (роль темы или любой CSS-цвет), тексты/i18n через `labels`, controlled и uncontrolled режимы.
+- **Раскладка** — `View`, `Stack`, `Row`, `Grid`, `Text`, `Divider` вместо собственного CSS.
+
+Подпути: `@lazarus-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
+`/chrome`, `/grid`; `@lazarus-ui/core/<module>`. `sideEffects: false`.
 Peer-зависимости: `react`, `react-dom`, `styled-components@6`.
 
 ---
@@ -94,6 +111,8 @@ Peer-зависимости: `react`, `react-dom`, `styled-components@6`.
 - `getTheme(palette, scheme) → Theme`: токены `bg s1 s2 s3 on onVar outline track primary onPrimary pc onPc tertiary
   tc onTc ok okC warn warnC crit critC onStatus scrim` + тени `shadowCard / shadowButton`.
   Устаревшие алиасы (`card`, `sheet`, `blue`, `cyan`, `orange`, …) оставлены для совместимости — помечены `@deprecated`.
+- `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — своя тема: встроенная палитра, свой oklch-seed
+  (`{ h, c, h2?, c2? }`) и/или точные переопределения токенов.
 - `themeCssVars(t)` — тема как `--bg`, `--primary`, … для DOM. `OLED_THEME` — чисто чёрная тема.
 - `level(v, warn, crit)` → 0/1/2; пороги по убыванию (`warn > crit`) = обратная шкала (ниже — хуже, напр. ресурс SSD).
   `zone` / `zoneFill` — цвет статуса / заливки.
@@ -225,7 +244,7 @@ react-native-web; `Tooltip` — наведение на вебе, долгий �
 
 ## Иконки
 
-144 иконки (Material Design Icons + бренды simple-icons) — инлайн-пути 24×24 в `core` (`ICON_PATHS`), без
+235 иконок (Material Design Icons + бренды simple-icons) — инлайн-пути 24×24 в `core` (`ICON_PATHS`), без
 иконочного шрифта. `Icon` есть в обоих рендерерах. Добавить: дописать маппинг в
 `packages/core/src/icons/generate.mjs` и `npm run icons`.
 
@@ -238,6 +257,7 @@ npm test                # vitest: core (node) + DOM-контролы web + nativ
 npm run test:coverage   # core держит 100% (решения, которым верят оба рендерера); проверенные контролы web — от 80%
 npm run typecheck       # все пакеты + демо
 npm run lint            # biome
+npm run docs            # сайт документации (Vite, http://localhost:8791)
 ```
 
 - Пакеты потребляются **исходниками TS** (`main: src/index.ts`) — Metro/Vite компилируют их сами, шага сборки нет.

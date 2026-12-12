@@ -1,0 +1,30 @@
+{
+  "name": "@lazarus-ui/docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lazarus UI documentation site and landing page: live, editable examples of every DOM component, API tables generated from the TypeScript sources, and a theme / token playground.",
+  "scripts": {
+    "api": "node scripts/gen-api.mjs",
+    "dev": "npm run api && vite",
+    "build": "npm run api && vite build",
+    "preview": "vite preview",
+    "typecheck": "npm run api && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@lazarus-ui/core": "0.1.0",
+    "@lazarus-ui/web": "0.1.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "styled-components": "^6.1.15",
+    "sucrase": "^3.35.1",
+    "marked": "^18.4.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8"
+  }
+}
