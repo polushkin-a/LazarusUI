@@ -1,25 +1,26 @@
 // v2 path / drop / shortcut controls (canon: Ref - Components §17 Folder & file select, §18 Drop area,
 // §19 Shortcut recorder). A path pill with a Browse square that also accepts a dropped folder; a dashed
 // drop zone for plugin folders/archives; a recorder that turns a key combo into keycaps.
-import { useState } from 'react'
+import { type HTMLAttributes, type Ref, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'
+import { type NativeProps, rootProps, sc, type StyleProps, fs } from '../system'
 
 // ── Path field: a 44px pill (leading folder glyph + path) + a 44px Browse square; drop a folder onto it. ──
 const PathRow = styled.div`
   display: flex;
-  gap: 8px;
+  gap: ${sc(8)};
 `
 const PathPill = styled.div<{ $over: boolean; $err: boolean }>`
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: ${sc(44)};
   box-sizing: border-box;
   border-radius: 14px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 14px 0 12px;
+  gap: ${sc(10)};
+  padding: 0 ${sc(14)} 0 ${sc(12)};
   background: ${(p) => (p.$over ? 'var(--pc)' : 'var(--s2)')};
   border: ${(p) => (p.$over ? '1.5px dashed var(--primary)' : 'none')};
   box-shadow: ${(p) => (p.$err ? 'inset 0 0 0 2px var(--crit)' : 'none')};
@@ -35,8 +36,8 @@ const PathText = styled.span<{ $set: boolean }>`
   white-space: nowrap;
 `
 const BrowseBtn = styled.button`
-  width: 44px;
-  height: 44px;
+  width: ${sc(44)};
+  height: ${sc(44)};
   flex: none;
   border: none;
   border-radius: 14px;
@@ -51,12 +52,28 @@ const BrowseBtn = styled.button`
   }
 `
 const ErrLine = styled.span`
-  font-size: 12px;
+  font-size: ${fs(12)};
   color: var(--crit);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: ${sc(5)};
 `
+export interface PathFieldProps
+  extends StyleProps,
+    NativeProps<
+      HTMLAttributes<HTMLDivElement>,
+      'value' | 'placeholder' | 'glyph' | 'error' | 'dragOver' | 'onBrowse' | 'onDropPath'
+    > {
+  value: string
+  placeholder?: string
+  glyph?: string
+  error?: string
+  dragOver?: boolean
+  onBrowse?: () => void
+  onDropPath?: (path: string) => void
+  ref?: Ref<HTMLDivElement>
+}
+
 export function PathField({
   value,
   placeholder = 'Choose a folder',
@@ -65,19 +82,13 @@ export function PathField({
   dragOver,
   onBrowse,
   onDropPath,
-}: {
-  value: string
-  placeholder?: string
-  glyph?: string
-  error?: string
-  dragOver?: boolean
-  onBrowse?: () => void
-  onDropPath?: (path: string) => void
-}) {
+  ...props
+}: PathFieldProps) {
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-PathField', props)
   const [hover, setHover] = useState(false)
   const over = dragOver ?? hover
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+    <div {...lzRest} className={lzClass} style={{ display: 'flex', flexDirection: 'column', gap: sc(7), ...lzStyle }}>
       <PathRow
         onDragOver={(e) => {
           e.preventDefault()
@@ -120,15 +131,15 @@ const DROP: Record<DropState, { bd: string; bg: string; fg: string }> = {
   disabled: { bd: 'var(--outline)', bg: 'transparent', fg: 'var(--on)' },
 }
 const Drop = styled.div<{ $s: DropState }>`
-  height: 150px;
+  height: ${sc(150)};
   box-sizing: border-box;
   border-radius: 22px;
-  padding: 0 20px;
+  padding: 0 ${sc(20)};
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: ${sc(6)};
   text-align: center;
   cursor: ${(p) => (p.$s === 'disabled' ? 'default' : 'pointer')};
   color: ${(p) => DROP[p.$s].fg};
@@ -146,16 +157,16 @@ const DropTitle = styled.div<{ $small?: boolean }>`
   font-weight: 700;
 `
 const DropSub = styled.div<{ $inherit?: boolean }>`
-  font-size: 12px;
+  font-size: ${fs(12)};
   color: ${(p) => (p.$inherit ? 'inherit' : 'var(--on-var)')};
 `
 const DropBar = styled.div`
   width: 100%;
-  height: 6px;
+  height: ${sc(6)};
   border-radius: 3px;
   background: var(--track);
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: ${sc(6)};
 `
 const DropFill = styled.div<{ $pct: number }>`
   height: 100%;
@@ -171,21 +182,20 @@ const DROP_ICON: Partial<Record<DropState, [string, string]>> = {
   error: ['error', 'var(--crit)'],
   disabled: ['upload_file', 'var(--on-var)'],
 }
-export function DropArea({
-  state,
-  title,
-  sub,
-  progress = 0,
-  onFiles,
-  onClick,
-}: {
+export interface DropAreaProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'state' | 'title' | 'sub' | 'progress' | 'onFiles' | 'onClick'> {
   state?: DropState
   title?: string
   sub?: React.ReactNode
   progress?: number
   onFiles?: (files: FileList) => void
   onClick?: () => void
-}) {
+  ref?: Ref<HTMLDivElement>
+}
+
+export function DropArea({ state, title, sub, progress = 0, onFiles, onClick, ...props }: DropAreaProps) {
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-DropArea', props)
   const [over, setOver] = useState(false)
   const s: DropState = state ?? (over ? 'over' : 'idle')
   const ic = DROP_ICON[s]
@@ -199,6 +209,9 @@ export function DropArea({
     ) : null)
   return (
     <Drop
+      {...lzRest}
+      className={lzClass}
+      style={lzStyle}
       $s={s}
       onClick={s === 'disabled' ? undefined : onClick}
       onDragOver={(e) => {

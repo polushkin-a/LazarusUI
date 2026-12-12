@@ -2,13 +2,14 @@
 // thumb: 64 tall, outer r22 / inner r8, an 8px gap around a 6px --on handle that overhangs by 4. Ticks
 // every 12.5%, a long detent at 100%. Fill turns --warn above 150% and --crit at 0. Pointer capture keeps
 // the value when a finger drifts off.
-import { useState } from 'react'
+import { type HTMLAttributes, type KeyboardEvent, type Ref, useState } from 'react'
 import styled from 'styled-components'
+import { type NativeProps, rootProps, type StyleProps, useControlled, sc, fs } from '../system'
 
 const Wrap = styled.div<{ $ro?: boolean }>`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: ${sc(8)};
   opacity: ${(p) => (p.$ro ? 0.45 : 1)};
 `
 const Head = styled.div`
@@ -17,18 +18,18 @@ const Head = styled.div`
   align-items: baseline;
 `
 const Name = styled.span`
-  font-size: 14px;
+  font-size: ${fs(14)};
   font-weight: 700;
   color: var(--on);
 `
 const RoTag = styled.span`
-  font-size: 12px;
+  font-size: ${fs(12)};
   font-weight: 600;
   color: var(--on-var);
 `
 const Val = styled.span<{ $c: string }>`
   font-family: var(--font-mono);
-  font-size: 24px;
+  font-size: ${fs(24)};
   font-weight: 700;
   letter-spacing: -0.05em;
   color: ${(p) => p.$c};
@@ -40,7 +41,7 @@ const Pct = styled.span`
 `
 const Track = styled.div<{ $ro?: boolean }>`
   position: relative;
-  height: 64px;
+  height: ${sc(64)};
   cursor: ${(p) => (p.$ro ? 'default' : 'ew-resize')};
   touch-action: none;
 `
@@ -49,13 +50,13 @@ const Fill = styled.div<{ $pct: number; $c: string }>`
   left: 0;
   top: 0;
   bottom: 0;
-  width: max(0px, ${(p) => p.$pct}% - 8px);
+  width: max(0px, ${(p) => p.$pct}% - ${sc(8)});
   border-radius: 22px 8px 8px 22px;
   background: ${(p) => p.$c};
 `
 const Rest = styled.div<{ $pct: number }>`
   position: absolute;
-  inset: 0 0 0 calc(${(p) => p.$pct}% + 8px);
+  inset: 0 0 0 calc(${(p) => p.$pct}% + ${sc(8)});
   border-radius: 8px 22px 22px 8px;
   background: var(--track);
 `
@@ -86,35 +87,51 @@ const Scale = styled.div`
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: ${fs(12)};
   font-weight: 600;
   color: var(--on-var);
 `
 const TICKS = [12.5, 25, 37.5, 62.5, 75, 87.5]
 
+export interface VolumeFaderProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
+  /** Title above the track (also the accessible name). */
+  name: string
+  /** Controlled value (percent); leave out (with `defaultValue`) for an uncontrolled fader. */
+  value?: number
+  defaultValue?: number
+  min?: number
+  max?: number
+  step?: number
+  /** Middle label of the scale row. */
+  defaultLabel?: string
+  /** Above this the value turns --warn (default 150). */
+  warnAbove?: number
+  readOnly?: boolean
+  onChange?: (v: number) => void
+  ref?: Ref<HTMLDivElement>
+}
+
 export function VolumeFader({
   name,
-  value,
+  value: valueProp,
+  defaultValue = 100,
   min = 0,
   max = 200,
   step = 5,
   defaultLabel = '100 · default',
+  warnAbove = 150,
   readOnly,
-  onChange,
-}: {
-  name: string
-  value: number
-  min?: number
-  max?: number
-  step?: number
-  defaultLabel?: string
-  readOnly?: boolean
-  onChange?: (v: number) => void
-}) {
+  onChange: onChangeProp,
+  ...props
+}: VolumeFaderProps) {
+  const [value, set] = useControlled(valueProp, defaultValue, onChangeProp)
+  const onChange = readOnly ? undefined : set
   const [drag, setDrag] = useState(false)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   // fill/value tone: --crit at the floor, --warn above 150%, else --primary.
-  const tone = value <= min ? 'var(--crit)' : value > 150 ? 'var(--warn)' : 'var(--primary)'
+  const tone = value <= min ? 'var(--crit)' : value > warnAbove ? 'var(--warn)' : 'var(--primary)'
   const detentPct = max > min ? ((100 - min) / (max - min)) * 100 : 50
   const at = (e: React.PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -131,20 +148,38 @@ export function VolumeFader({
         },
         onPointerMove: (e: React.PointerEvent) => drag && at(e),
         onPointerUp: () => setDrag(false),
+        onKeyDown: (e: KeyboardEvent) => {
+          const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step }[e.key]
+          if (d === undefined) return
+          e.preventDefault()
+          onChange?.(Math.max(min, Math.min(max, value + d)))
+        },
       }
+  const { className, style, rest } = rootProps('lz-VolumeFader', props)
   return (
-    <Wrap $ro={readOnly}>
+    <Wrap $ro={readOnly} {...rest} className={className} style={style}>
       <Head>
         <Name>
           {name}
           {readOnly && <RoTag> · read-only</RoTag>}
         </Name>
-        <Val $c={value <= min ? 'var(--crit)' : value > 150 ? 'var(--warn)' : 'var(--on)'}>
+        <Val $c={value <= min ? 'var(--crit)' : value > warnAbove ? 'var(--warn)' : 'var(--on)'}>
           {value}
           <Pct>%</Pct>
         </Val>
       </Head>
-      <Track $ro={readOnly} {...handlers}>
+      <Track
+        $ro={readOnly}
+        role="slider"
+        tabIndex={readOnly ? -1 : 0}
+        aria-label={name}
+        aria-readonly={readOnly || undefined}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={`${value}%`}
+        {...handlers}
+      >
         <Fill $pct={pct} $c={tone} />
         <Rest $pct={pct} />
         {TICKS.map((t) => (

@@ -1,0 +1,114 @@
+# Getting started
+
+Lazarus UI is a React component library with **one design and two renderers**: `@lazarus-ui/web` for React DOM and
+`@lazarus-ui/native` for React Native (iOS, Android and the web through react-native-web). Both are driven by
+`@lazarus-ui/core` — a pure TypeScript engine with the palettes, theme tokens, grid maths and icons.
+
+This guide covers the DOM package. Everything here works the same in Vite, Next.js, Remix or any React 19 app.
+
+## Install
+
+The packages ship as TypeScript sources and are not on npm yet. Add the repository to your project and let your bundler
+compile them:
+
+```bash
+git submodule add https://github.com/polushkin-a/LazarusUI lazarus-ui
+```
+
+Then add `lazarus-ui/packages/*` to your npm workspaces (or point a path alias at them):
+
+```json
+{
+  "workspaces": ["lazarus-ui/packages/*"]
+}
+```
+
+Peer dependencies: `react` 19+, `react-dom` 19+ and `styled-components` 6+.
+
+```bash
+npm install styled-components
+```
+
+> **Next.js:** add `transpilePackages: ['@lazarus-ui/web', '@lazarus-ui/core']` to `next.config.js` so the sources
+> are compiled like your own code.
+
+## Set up the theme
+
+Wrap your app once. `LazarusProvider` injects the fonts, the easing curves and the keyframes, and puts the theme's
+colours on a wrapper element as CSS variables:
+
+```tsx
+import { createTheme, LazarusProvider } from '@lazarus-ui/web'
+
+const theme = createTheme({ palette: 'palenight', scheme: 'dark' })
+
+export function App() {
+  return (
+    <LazarusProvider theme={theme}>
+      <YourApp />
+    </LazarusProvider>
+  )
+}
+```
+
+Prefer the variables on `<html>` (so your own CSS outside the provider can read `var(--primary)` too)? Use the two
+building blocks instead:
+
+```tsx
+import { LazarusGlobalStyle, useThemeVars, getTheme } from '@lazarus-ui/web'
+
+function App() {
+  useThemeVars(getTheme('oceanic', 'light'), 'light')
+  return (
+    <>
+      <LazarusGlobalStyle />
+      <YourApp />
+    </>
+  )
+}
+```
+
+## Use a component
+
+```tsx
+import { Button, Stack, TextField } from '@lazarus-ui/web'
+
+export function SignIn() {
+  return (
+    <Stack gap={16} width={360}>
+      <TextField label="Email" type="email" />
+      <Button fullWidth icon="arrow_forward">
+        Continue
+      </Button>
+    </Stack>
+  )
+}
+```
+
+## Import one component at a time
+
+Every component lives in its own module and can be imported on its own — the module pulls in nothing but what it uses:
+
+```tsx
+import { Button } from '@lazarus-ui/web/buttons'
+import { Select } from '@lazarus-ui/web/select'
+import { Toggle } from '@lazarus-ui/web/toggle'
+```
+
+The root import (`@lazarus-ui/web`) is tree-shakable too (`"sideEffects": false`), so with a modern bundler both
+styles end up with the same bundle. The module names are listed at the top of every component page.
+
+## Fonts
+
+`LazarusGlobalStyle` (and `LazarusProvider`) load **Onest** and **Geist Mono** from Google Fonts. To self-host them or
+use your own families, turn the loader off and set the font variables:
+
+```tsx
+<LazarusProvider theme={theme} fonts={false} fontFamily="Inter, sans-serif" monoFamily="'JetBrains Mono', monospace">
+```
+
+## Next steps
+
+- [Theming](#/docs/theming) — palettes, light and dark, your own colours.
+- [Customization](#/docs/customization) — sizes, units, flex, typography, tokens, class names.
+- [Components](#/components/button) — every component with live, editable examples.

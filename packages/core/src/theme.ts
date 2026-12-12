@@ -1,5 +1,14 @@
 import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD, maxCellFor } from './grid'
-import { genTokens, hueTones, PALETTE_ORDER, type PaletteV2, SEEDS, type TokensV2 } from './palettes'
+import {
+  genTokens,
+  genTokensFromSeed,
+  hueTones,
+  PALETTE_ORDER,
+  type PaletteV2,
+  SEEDS,
+  type Seed,
+  type TokensV2,
+} from './palettes'
 
 // Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
 // `Theme` from those tokens: it adds the things the generator doesn't carry (shadows), and — for now —
@@ -86,6 +95,43 @@ export const THEMES = Object.fromEntries(
 ) as Record<Palette, Record<Scheme, Theme>>
 
 export const getTheme = (palette: Palette, scheme: Scheme): Theme => THEMES[palette][scheme]
+
+export interface CreateThemeOptions {
+  /** Start from a built-in palette (default `palenight`)… */
+  palette?: Palette
+  /** …or from your own colour seed: `{ h, c, h2, c2 }` in oklch (hue in degrees, chroma 0–0.37). Missing
+   * secondary values copy the primary. Wins over `palette`. */
+  seed?: Partial<Seed> & { h: number }
+  /** `dark` (default) or `light`. */
+  scheme?: Scheme
+  /** Pin any token to an exact colour (any CSS colour on the web; hex/rgb on native). Applied last. */
+  tokens?: Partial<TokensV2>
+  /** Colour of both shadows (defaults to black on dark, slate on light). */
+  shadowColor?: string
+}
+
+/**
+ * Build a Theme of your own: a built-in palette, a custom oklch seed, and/or exact token overrides.
+ *
+ * ```ts
+ * createTheme({ seed: { h: 150, c: 0.14 }, scheme: 'light', tokens: { crit: '#e11d48' } })
+ * ```
+ */
+export function createTheme(opts: CreateThemeOptions = {}): Theme {
+  const scheme = opts.scheme ?? 'dark'
+  const base = opts.seed
+    ? genTokensFromSeed(
+        {
+          h: opts.seed.h,
+          c: opts.seed.c ?? 0.14,
+          h2: opts.seed.h2 ?? opts.seed.h,
+          c2: opts.seed.c2 ?? opts.seed.c ?? 0.14,
+        },
+        scheme,
+      )
+    : genTokens(opts.palette ?? DEFAULT_PALETTE, scheme)
+  return buildTheme({ ...base, ...opts.tokens }, scheme === 'dark', opts.shadowColor)
+}
 
 /** The active Theme as CSS custom properties for the PC chrome (applied inline on the root element), so the
  * hand-written HTML/CSS surfaces track the active palette from one source. Structural extras stay in

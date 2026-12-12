@@ -2,9 +2,13 @@
 // GridCanvas. Re-exports @lazarus-ui/core, so an app imports everything from one place. Colours come from the
 // theme's CSS vars — call `useThemeVars(theme)` (or wrap in `<ThemeScope>`) and render `<LazarusGlobalStyle />`.
 export * from '@lazarus-ui/core'
+export * from './system'
 export * from './theme'
 export * from './Icon'
 export * from './chrome'
+
+// layout & typography
+export * from './components/layout'
 
 // controls
 export * from './components/buttons'

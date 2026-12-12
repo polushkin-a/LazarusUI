@@ -1,6 +1,6 @@
 /**
  * Tile sizing engine — the node model and text fitting (canon `v2/tile-sizing.js`, round 11; Lazarus
- * docs/design/TILE_SIZING.md §2 «Движок»). A layout is drawn 1:1 for a design box and returns absolute nodes in design
+ * docs/design/TILE_SIZING.md §2 "Engine"). A layout is drawn 1:1 for a design box and returns absolute nodes in design
  * units: a plate, a text, an icon or an SVG path. Colours are theme tokens written `var(--token)` (the renderer resolves
  * them), plain colours or gradients. One node maps to one RN View / Text / Icon / Path.
  */

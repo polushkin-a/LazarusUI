@@ -19,7 +19,7 @@ import { FaderZone, SeekZone, WEB, within } from './sizedZones'
 import { Tile, TileStateContext } from './Tile'
 import type { WidgetBox } from './tiles/helpers'
 
-// The tile-sizing renderer (Lazarus docs/design/TILE_SIZING.md §2 «Движок»): draws a core `frameTile` result — the
+// The tile-sizing renderer (Lazarus docs/design/TILE_SIZING.md §2 "Engine"): draws a core `frameTile` result — the
 // nodes in their design box, scaled by `s` from the top-left corner — on the tile surface with the cell's radius.
 // Nodes with a `hit` become touch zones: `tap:<id>` a press, `fader:<id>` a drag (0–1 along the fader), `seek:<id>`
 // a tap at a point (0–1 along the zone: a track's position). A pressed button reacts as the canon's do (the old

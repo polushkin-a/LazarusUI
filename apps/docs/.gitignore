@@ -1,0 +1,3 @@
+dist/
+# Generated from the TypeScript sources by scripts/gen-api.mjs (dev, build and typecheck run it).
+src/api.json
