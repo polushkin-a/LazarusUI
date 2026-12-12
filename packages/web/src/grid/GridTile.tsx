@@ -29,7 +29,7 @@ interface GridTileProps<T extends GridItem> {
   /** A rotatable tile: its quarter-turned box (core `rotateStep`), or null when there's no room. Undefined = the
    * tile doesn't rotate (no ↻ badge). */
   rotate?: Box | null
-  /** Its content keeps its clicks (a blocked tile's fixes, TILE_SIZING §4); every other tile's content is inert. */
+  /** Its content keeps its clicks (a blocked tile's fixes); every other tile's content is inert. */
   live?: boolean
   onResizeHover: (box: Box | null) => void
   onResizeCommit: (box: Box) => void

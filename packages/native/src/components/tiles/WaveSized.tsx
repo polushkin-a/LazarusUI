@@ -67,7 +67,7 @@ export interface WaveEngine {
 }
 
 /**
- * Wave Link's mixer, fader and mic drawn by the sizing engine (docs/design/TILE_SIZING.md). Null for what the engine
+ * Wave Link's mixer, fader and mic drawn by the sizing engine. Null for what the engine
  * doesn't draw — the output switch and the status messages — which keep the old Wave Link renderer.
  */
 export function useWaveEngine(o: WaveEngineIn): WaveEngine | null {

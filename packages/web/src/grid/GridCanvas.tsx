@@ -47,7 +47,7 @@ export interface GridCanvasProps<T extends GridItem> {
   allowedSizes: (item: T) => [number, number][]
   /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge (core `rotateStep`). Omit = none rotate. */
   canRotate?: (item: T) => boolean
-  /** Tiles whose content keeps its clicks (a blocked tile's fixes, TILE_SIZING §4). Default: none. */
+  /** Tiles whose content keeps its clicks (a blocked tile's fixes). Default: none. */
   liveTile?: (item: T) => boolean
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void

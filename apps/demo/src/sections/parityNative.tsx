@@ -417,7 +417,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   csv: () => (
     <Row col>
       <CsvRecorder />
-      <CsvRecorder result={{ ok: true, title: 'Saved · 212 KB', detail: 'lazarus-2026-10-10-2141.csv' }} />
+      <CsvRecorder result={{ ok: true, title: 'Saved · 212 KB', detail: 'session-2026-10-10-2141.csv' }} />
       <CsvRecorder result={{ ok: false, title: "Can't write the log", detail: 'D:\\Logs is read-only' }} />
       <CsvRecorder disabled />
     </Row>

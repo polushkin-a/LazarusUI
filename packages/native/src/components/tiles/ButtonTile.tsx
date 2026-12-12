@@ -38,7 +38,7 @@ export interface ButtonTileData {
   primary?: string
   secondary?: string
   fontSize?: number
-  /** A Lazarus icon name — the tile becomes a button (1×1) or an icon-chip row (2×1). */
+  /** An icon name from the Lazarus UI set — the tile becomes a button (1×1) or an icon-chip row (2×1). */
   icon?: string
   /** For a pushed `image`: draw it inset like an app icon (the soundboard's custom emoji), not full-bleed. */
   imagePad?: boolean

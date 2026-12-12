@@ -58,7 +58,7 @@ export interface LayoutProps {
   margin?: Size
 }
 
-/** What every Lazarus DOM component accepts on its root element, on top of its own props. */
+/** What every Lazarus UI DOM component accepts on its root element, on top of its own props. */
 export interface StyleProps extends LayoutProps {
   className?: string
   style?: CSSProperties
@@ -137,7 +137,7 @@ export function rootProps<P extends StyleProps>(
 /** Custom properties in a `style` object (`{ '--lz-button-height': '56px' }`) without a cast at every call site. */
 export type CSSVars = CSSProperties & Record<`--${string}`, string | number | undefined>
 
-/** A native element's attributes minus the ones Lazarus owns (`style`, layout props, `color`, …) and any `Extra`. */
+/** A native element's attributes minus the ones Lazarus UI owns (`style`, layout props, `color`, …) and any `Extra`. */
 export type NativeProps<A, Extra extends PropertyKey = never> = Omit<A, keyof StyleProps | 'color' | 'title' | Extra>
 
 /**

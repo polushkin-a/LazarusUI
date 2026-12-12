@@ -4,9 +4,9 @@ Tiles, controls and a paged drag-and-drop tile grid — **one design, two render
 (iOS / Android / react-native-web) and React DOM. Both sides make their decisions with one pure engine, so a drag,
 a resize or a page flip lands the same way on a phone and on a desktop.
 
-Extracted from [Lazarus](https://github.com/polushkin-a/Lazarus) (a gaming-PC dashboard: a Windows server plus a mobile
-client) and developed separately as a UI library. The design canon is "Gaming PC Mobile Dashboard" (Claude Design v2:
-Components / All tiles / Tiles / Design System).
+Lazarus UI is a standalone library: themeable controls, layout primitives, presentational dashboard tiles and a
+drag-and-drop grid engine, with no app logic and no data sources of its own — your app passes data and callbacks in
+as props.
 
 ```
 packages/
@@ -66,8 +66,8 @@ On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the
 marquee, alert pulse) and the font aliases.
 
 **Vite + react-native-web.** For a DOM app that draws the native tiles through Vite, `packages/native/vite/` holds
-stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `expo-blur`, assets-registry, codegen). For
-an example of the aliases see `server/src/renderer/vite.config.ts` in Lazarus.
+stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `expo-blur`, assets-registry, codegen): alias
+those modules to the stubs in your `vite.config.ts`.
 
 ### React DOM
 
@@ -276,8 +276,9 @@ npm run docs            # the documentation site (Vite, http://localhost:8791)
 
 ### Using it in an app
 
-Lazarus includes the repository as a git submodule and adds `lazarus-ui/packages/*` to its npm workspaces — the
-packages resolve as workspaces, with one copy of React. To update: `git submodule update --remote lazarus-ui`.
+The packages are not on npm yet. Add the repository as a git submodule and list `lazarus-ui/packages/*` in your npm
+workspaces — the packages resolve as workspaces, with one copy of React. To update:
+`git submodule update --remote lazarus-ui`. Step by step: [docs/getting-started.md](docs/getting-started.md).
 
 ## License
 

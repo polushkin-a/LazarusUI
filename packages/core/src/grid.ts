@@ -18,8 +18,8 @@ const GAP_MIN = 10
 /** Mandatory gutter (px) kept on every side of the grid, so cells never touch the frame edge. */
 export const GRID_PAD = 16
 
-/** Cell-size slider bounds (px): 5 tiles across the base phone (`DEFAULT_FRAME`, 308 px for cells) down to 1
- * (docs/design/TILE_SIZING.md §1). The auto-fit on device connect is clamped to this range too. */
+/** Cell-size slider bounds (px): 5 tiles across the base phone (`DEFAULT_FRAME`, 308 px for cells) down to 1.
+ * The auto-fit on device connect is clamped to this range too. */
 export const CELL_MIN = 52
 export const CELL_MAX = 308
 

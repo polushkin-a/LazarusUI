@@ -101,7 +101,7 @@ describe('genTokens', () => {
   })
 })
 
-describe('tile accent hues and the fader handle (WIDGET_SETTINGS §5c)', () => {
+describe('tile accent hues and the fader handle', () => {
   it('a hue is bright on dark with dark ink, deep on light with light ink', () => {
     for (const h of Object.keys(ACCENT_HUES) as AccentHue[]) {
       const d = accentTones(h, true)

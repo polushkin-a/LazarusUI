@@ -261,7 +261,7 @@ export const PALETTE_LIST: { name: Palette; label: string; swatch: string; swatc
 
 export const DEFAULT_PALETTE: Palette = 'palenight'
 
-// Grid geometry is owned by @lazarus/core; GRID just re-groups those constants for the RN widgets.
+// Grid geometry is owned by the grid engine (`grid.ts`); GRID just re-groups those constants for the RN widgets.
 export const GRID = { cols: DEFAULT_COLS, rows: DEFAULT_ROWS, gap: GRID_GAP, pad: GRID_PAD } as const
 
 export const RADII = {

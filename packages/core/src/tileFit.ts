@@ -1,5 +1,5 @@
 /**
- * Adaptive tile content (docs/design/TILE_SIZING.md §2): a tile picks its layout and scale from its real box in
+ * Adaptive tile content: a tile picks its layout and scale from its real box in
  * px, not from its w×h in cells. The engine lives in ./tileSizing (`frameTile`); this is the box classification
  * shared with it.
  */

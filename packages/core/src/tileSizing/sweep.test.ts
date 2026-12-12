@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { gapFor, spanPx } from '../grid'
 import { deviceSlider, frameTile, KINDS, type Kind, type TileNode } from '.'
 
-// The design sweep as a test (Lazarus docs/design/tile-sizing-lint.js, the acceptance criteria of the 11 review rounds
-// in docs/design/TILE_SIZING_REVIEW_1.md): every kind × footprint 1–4 × 1–8 that fits the phone × 8 cells × data
-// variants; no text clipped or over other text, nothing outside the tile, type ≥ 11 px, no offered size blocked. The
+// The design sweep as a test (the canon's tile-sizing lint and the acceptance criteria of its 11 review rounds):
+// every kind × footprint 1–4 × 1–8 that fits the phone × 8 cells × data variants; no text clipped or over other text, nothing outside the tile, type ≥ 11 px, no offered size blocked. The
 // text widths are the lint's own estimate (Onest ≈ 0.58 em, capitals 0.72, narrow glyphs 0.3, mono 0.6).
 
 const CELLS = [52, 64, 74, 96, 128, 180, 240, 308]

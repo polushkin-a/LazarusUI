@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Fails if a source file is too large — split it by responsibility (same rule as Lazarus, docs/CLEAN_CODE.md §3
-// there). lint-staged passes the staged files; `--all` (CI, `npm run check:size`) checks every tracked source file.
+// Fails if a source file is too large — split it by responsibility.
+// lint-staged passes the staged files; `--all` (CI, `npm run check:size`) checks every tracked source file.
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { relative } from 'node:path'

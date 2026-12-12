@@ -5,7 +5,7 @@ customizable (sizes, units, flex, texts, font sizes, colours), with clear docume
 
 State before the review: a strong foundation — a pure `core` engine at 100% coverage, two renderers with matching
 names, 23 oklch palettes, strict CI gates (typecheck, biome with no warnings, a 400-line cap, coverage). The weak spot
-was the **public API of the DOM components**: it was built for one app (Lazarus), not for other people's code.
+was the **public API of the DOM components**: it was built for a single consumer, not for other people's code.
 
 ---
 
@@ -24,7 +24,7 @@ was the **public API of the DOM components**: it was built for one app (Lazarus)
 | 9   | Colours were fixed `tone`s only; no arbitrary colour for one instance                                                                                                                                                                                                                                           | medium   | fixed — `color`, `bg`, `textColor`         |
 | 10  | No layout or typography primitives — users had to write CSS                                                                                                                                                                                                                                                     | medium   | fixed — `View/Stack/Row/Grid/Text/Divider` |
 | 11  | No user documentation and no demo site                                                                                                                                                                                                                                                                          | medium   | fixed — `docs/`, `apps/docs`               |
-| 12  | Unprefixed global CSS variables (`--bg`, `--on`, `--track`, `--primary`) can clash with the host app's CSS                                                                                                                                                                                                      | medium   | roadmap (breaking for Lazarus)             |
+| 12  | Unprefixed global CSS variables (`--bg`, `--on`, `--track`, `--primary`) can clash with the host app's CSS                                                                                                                                                                                                      | medium   | roadmap (breaking change)                  |
 | 13  | Packages ship as TS sources only: no `dist`, `.d.ts` or ESM/CJS build; not published to npm                                                                                                                                                                                                                     | high     | roadmap                                    |
 | 14  | `UNLICENSED` and no `LICENSE` file — a portfolio project others may use needs a licence                                                                                                                                                                                                                         | high     | fixed — MIT                                |
 | 15  | `@lazarus-ui/native`: its controls also lack `style` / layout props and tokens                                                                                                                                                                                                                                  | medium   | next phase                                 |
@@ -53,7 +53,7 @@ was the **public API of the DOM components**: it was built for one app (Lazarus)
 
 ### Separate imports
 
-- One module per component; the old group files stay as re-exports (backwards compatible with Lazarus).
+- One module per component; the old group files stay as re-exports (existing imports keep working).
 - `exports` in `package.json`: `@lazarus-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/chrome`, `/grid`;
   `@lazarus-ui/core/<module>`. `sideEffects: false`.
 
@@ -94,7 +94,7 @@ typecheck of every workspace, `biome --error-on-warnings`, the 400-line cap, 392
 customization system, uncontrolled modes, `Select`/`Toggle` keyboard, Esc in `Dialog`, layout primitives), coverage
 thresholds, `npm audit` — all green.
 
-### Behaviour changes (note when updating Lazarus)
+### Behaviour changes (note when upgrading)
 
 - `Toast`: the close button renders only when `onClose` is given.
 - `Select`: the head is a `<button>`; the sheet floating over the content is opt-in (`floating`), the default is as
@@ -107,8 +107,8 @@ thresholds, `npm audit` — all green.
 
 1. **Build and publish**: `tsup`/`tsc` → `dist` (ESM + `.d.ts`), `files`, `publishConfig`, changesets; then
    `npm i @lazarus-ui/web` in the README and on the site.
-2. **Prefixed CSS variables**: `--lz-bg`, `--lz-primary`, … with aliases for the old names during a transition; then
-   update Lazarus.
+2. **Prefixed CSS variables**: `--lz-bg`, `--lz-primary`, … with aliases for the old names during a
+   deprecation window.
 3. **`native`**: the same contract — `style`, layout props, tokens through the theme
    (`theme.components.Button.height`), `labels`.
 4. **Lazy theme**: compute a palette on demand instead of `THEMES` at load.

@@ -75,7 +75,7 @@ export interface Frame {
   /** The tile's corner radius, px. */
   radius: number
   nodes: TileNode[]
-  /** Blocked only (TILE_SIZING §4): the nearest footprint ≥ the tile's that fits at this cell, the least cell at
+  /** Blocked only: the nearest footprint ≥ the tile's that fits at this cell, the least cell at
    * which its own footprint fits, and the Edit Mode variant ("Bigger tile" / "Bigger cells"). */
   need?: [number, number]
   minCell?: number
@@ -98,7 +98,7 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
   const real = rt === 'old' && kind.old ? kind.old : rt === 'r12' && l.b ? undefined : kind.real
   const ctx = { cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut, fw, fh, rt }
   if (real) {
-    // Real px (TILE_SIZING §8): built at s = 1; a fixed scale builds for the box / scale and draws it scaled.
+    // Real px: built at s = 1; a fixed scale builds for the box / scale and draws it scaled.
     const s = o.scale ?? 1
     const nodes = atScale(1, () => real(W / s, H / s, d, { ...ctx, R: radius / s, s: 1 }))
     return { id: l.id, shape: l.shape, s, dw: W / s, dh: H / s, radius, nodes: relax(nodes, W / s, H / s) }

@@ -41,7 +41,7 @@ function Preview() {
           { value: 'video', label: 'Video' },
         ]}
       />
-      <TextField label="Display name" defaultValue="Lazarus" />
+      <TextField label="Display name" defaultValue="Ada Lovelace" />
       <Row gap={8} wrap>
         <Chip label="Wi-Fi" icon="wifi" selected />
         <Chip label="Bluetooth" />

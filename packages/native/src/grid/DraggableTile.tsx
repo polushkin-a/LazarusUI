@@ -44,7 +44,7 @@ export interface DraggableTileProps {
   screenH: number
   landscape: boolean
   editing: boolean
-  /** Its content keeps its touches in edit mode (a blocked tile's "Bigger tile" / "Bigger cells", TILE_SIZING §4). */
+  /** Its content keeps its touches in edit mode (a blocked tile's "Bigger tile" / "Bigger cells"). */
   live?: boolean
   index: number
   onFeedback?: (kind: GridFeedback) => void

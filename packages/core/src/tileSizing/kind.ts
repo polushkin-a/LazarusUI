@@ -10,7 +10,7 @@ export interface Ctx {
   met: boolean
   /** «Icons outside» (tile setting): sliders show their icon as a button beside the fader when it fits. */
   iconsOut: boolean
-  /** The footprint, cells (read back from the box), and the look the kind's `route` picked for it (TILE_SIZING §8). */
+  /** The footprint, cells (read back from the box), and the look the kind's `route` picked for it. */
   fw: number
   fh: number
   rt: string | null

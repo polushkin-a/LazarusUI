@@ -207,8 +207,8 @@ const BUTTONS: [string, number, ButtonTileData, string?][] = [
   ['Emoji face', 1, { primary: '🦆', secondary: 'Quack' }],
   ['Inset image', 1, { primary: 'Pog', imagePad: true }, POG],
   ['Row · pager', 2, { icon: 'headphones', primary: 'Arctis Nova', pager: [0, 3] }],
-  ['Row · accent', 2, { icon: 'volume_up', tone: 'accent', primary: 'General', secondary: 'Lazarus Crew' }],
-  ['Row · tertiary', 2, { icon: 'tag', tone: 'tertiary', primary: 'clips', secondary: 'Lazarus Crew' }],
+  ['Row · accent', 2, { icon: 'volume_up', tone: 'accent', primary: 'General', secondary: 'Night Crew' }],
+  ['Row · tertiary', 2, { icon: 'tag', tone: 'tertiary', primary: 'clips', secondary: 'Night Crew' }],
   [
     'Row · status, mono',
     2,
