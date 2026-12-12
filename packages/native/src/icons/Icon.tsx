@@ -3,14 +3,14 @@ import Svg, { Path } from 'react-native-svg'
 import { ICON_FALLBACK, ICON_PATHS } from '@lazarus-ui/core'
 
 export interface IconProps {
-  /** Icon name from the Lazarus set (see `ICON_PATHS`); unknown names fall back to a generic glyph. */
+  /** Icon name from the Lazarus UI set (see `ICON_PATHS`); unknown names fall back to a generic glyph. */
   name: string
   size?: number
   color?: string
   style?: StyleProp<ViewStyle>
 }
 
-/** Lazarus's own icon — draws a 24×24 path from the shared set. One component for the PC (react-native-web)
+/** Lazarus UI's own icon — draws a 24×24 path from the shared set. One component for the PC (react-native-web)
  * and the phone, so a glyph looks identical everywhere and there's no vendor icon-font dependency. */
 export function Icon({ name, size = 24, color = 'currentColor', style }: IconProps) {
   // Accept mobile-style hyphen names (arrow-back) as well as underscore names (arrow_back).

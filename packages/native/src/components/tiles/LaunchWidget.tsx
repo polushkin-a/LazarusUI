@@ -41,7 +41,7 @@ export interface LaunchWidgetProps {
 }
 
 // Per-kind glyph (shown when there's no image icon) + the default name when the user hasn't set one.
-// Names are from the shared Lazarus icon set (see `ICON_PATHS`).
+// Names are from the shared Lazarus UI icon set (see `ICON_PATHS`).
 const GLYPH: Record<string, { name: string; label: string }> = {
   launch: { name: 'rocket_launch', label: 'Launch' },
   folder: { name: 'folder_open', label: 'Folder' },

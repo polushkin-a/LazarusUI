@@ -23,7 +23,7 @@ describe('rotateFrame', () => {
   })
 })
 
-describe('cell range (TILE_SIZING §1)', () => {
+describe('cell range', () => {
   const across = DEFAULT_FRAME.gridW - 2 * GRID_PAD // 308 on the base phone
   it('fits 5 tiles across the base phone at the smallest cell and 1 at the largest', () => {
     expect(fitCount(across, CELL_MIN)).toBe(5)

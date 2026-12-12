@@ -1,4 +1,4 @@
-// The rounds 12–16 port (TILE_SIZING §8): route / reject / real px in frameTile, the `relax` pass, text blocks, and
+// The rounds 12–16 port: route / reject / real px in frameTile, the `relax` pass, text blocks, and
 // the metric kinds over every footprint with odd data.
 import { describe, expect, it } from 'vitest'
 import { spanPx } from '../grid'

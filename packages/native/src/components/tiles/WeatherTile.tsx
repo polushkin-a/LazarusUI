@@ -48,7 +48,7 @@ export function WeatherTile({ t, box, vm }: { t: Theme; box: WidgetBox; vm: WxVM
   )
 }
 
-/** What the Weather plugin puts in a tile's data (docs/plugins/WEATHER.md §3). */
+/** What the Weather plugin puts in a tile's data. */
 export interface WeatherTileData {
   view: 'now' | 'hours' | 'days' | 'cast'
   state: WxState

@@ -32,7 +32,7 @@ const TAPS: Record<string, NowPlayingControl> = {
 }
 
 /**
- * Now Playing on the sizing engine (canon rounds 13–15, TILE_SIZING §8): the ring at 1×1, the old strip / 4×2 / 2-wide
+ * Now Playing on the sizing engine (canon rounds 13–15): the ring at 1×1, the old strip / 4×2 / 2-wide
  * stack where the owner kept them, the big tile (volume, ±10) for Media 3×4+ and Spotify 4×4. Pressed buttons react as
  * the old ones did (SizedTile).
  */

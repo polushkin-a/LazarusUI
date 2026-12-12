@@ -1,7 +1,7 @@
 // v2 page strip (canon: PC - Home, under the deck). The big page selector: a 64 --s1 pill of 34×52 page cards
 // (current = --pc + 2px --primary ring, a drop target while dragging = --primary) and a dashed "add page" card.
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
-// drags along the strip to reorder pages (Lazarus docs/interactions/PAGES.md §6); DOM only, the RN twin doesn't.
+// drags along the strip to reorder pages; DOM only, the RN twin doesn't.
 import { type PointerEvent as ReactPointerEvent, type HTMLAttributes, useRef, useState } from 'react'
 import styled from 'styled-components'
 import { Icon } from '../Icon'

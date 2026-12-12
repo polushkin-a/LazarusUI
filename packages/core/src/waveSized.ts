@@ -1,4 +1,4 @@
-// Wave Link tiles on the sizing engine (Lazarus docs/plugins/WAVELINK.md, docs/design/TILE_SIZING.md): the plugin's
+// Wave Link tiles on the sizing engine: the plugin's
 // mixer / fader / mic state as engine data, and fader positions (0–1) back to Wave Link's values. The output switch
 // and the status messages (closed, connecting, removed) still draw with the old Wave Link renderer.
 import type { MicData, MixerData, SliderData } from './tileSizing'

@@ -3,7 +3,7 @@ import { ICON_FALLBACK, ICON_PATHS } from '@lazarus-ui/core'
 import { type NativeProps, rootProps, type Size, type StyleProps, toCss } from './system'
 
 export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGElement>> {
-  /** Icon name from the Lazarus set (`ICON_PATHS`); hyphen names (arrow-back) work too. Unknown → a generic glyph. */
+  /** Icon name from the Lazarus UI set (`ICON_PATHS`); hyphen names (arrow-back) work too. Unknown → a generic glyph. */
   name: string
   /** Box size: a number (px) or any CSS length (`'1em'` follows the surrounding text). Default 24. */
   size?: Size
@@ -14,7 +14,7 @@ export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGE
   ref?: Ref<SVGSVGElement>
 }
 
-/** The Lazarus icon as a plain DOM <svg> — same 24×24 paths as the React Native `Icon`. */
+/** The Lazarus UI icon as a plain DOM <svg> — same 24×24 paths as the React Native `Icon`. */
 export function Icon({ name, size = 24, color = 'currentColor', title, ...props }: IconProps) {
   const d = ICON_PATHS[name.replace(/-/g, '_')] ?? ICON_PATHS[ICON_FALLBACK]
   const box = toCss(size)

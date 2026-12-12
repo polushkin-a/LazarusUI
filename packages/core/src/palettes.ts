@@ -164,7 +164,7 @@ export interface TokensV2 {
   scrim: string
 }
 
-/** Tile accent hues (Lazarus docs/WIDGET_SETTINGS.md §5c): a slider / tile in its own colour, beside the theme's. */
+/** Tile accent hues: a slider / tile in its own colour, beside the theme's. */
 export const ACCENT_HUES = { orange: 50, teal: 190, blue: 250, violet: 295, pink: 350 } as const
 export type AccentHue = keyof typeof ACCENT_HUES
 /** A named accent hue's tones. */
