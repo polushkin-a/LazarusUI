@@ -1,0 +1,186 @@
+/* PathField — a 44px path pill (folder glyph + path) and a Browse square; a folder can be dropped on it.
+   DropArea — a 150px dashed zone for a dropped folder / archive; its state drives the border and the tint. */
+@layer lazarus {
+  .lz-path-field {
+    display: flex;
+    flex-direction: column;
+    gap: calc(7px * var(--lz-scale, 1));
+  }
+  .lz-path-field__row {
+    display: flex;
+    gap: calc(8px * var(--lz-scale, 1));
+  }
+  .lz-path-field__pill {
+    flex: 1;
+    min-width: 0;
+    height: calc(44px * var(--lz-scale, 1));
+    box-sizing: border-box;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+    padding-inline: calc(12px * var(--lz-scale, 1)) calc(14px * var(--lz-scale, 1));
+    background: var(--s2);
+    color: var(--on-var);
+  }
+  .lz-path-field__pill[data-invalid] {
+    box-shadow: inset 0 0 0 2px var(--crit);
+    color: var(--crit);
+  }
+  .lz-path-field__pill[data-over] {
+    background: var(--pc);
+    border: 1.5px dashed var(--primary);
+  }
+  .lz-path-field__glyph {
+    width: 20px;
+    height: 20px;
+  }
+  .lz-path-field__text {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: var(--on-var);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lz-path-field__text[data-set] {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--on);
+  }
+  .lz-path-field__browse {
+    width: calc(44px * var(--lz-scale, 1));
+    height: calc(44px * var(--lz-scale, 1));
+    flex: none;
+    border: none;
+    border-radius: 14px;
+    background: var(--s3);
+    color: var(--on);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .lz-path-field__browse:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .lz-path-field__browse:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+  }
+  .lz-path-field__browse-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .lz-path-field__error {
+    font-size: calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    color: var(--crit);
+    display: flex;
+    align-items: center;
+    gap: calc(5px * var(--lz-scale, 1));
+  }
+  .lz-path-field__error-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .lz-drop-area {
+    --_bd: var(--outline);
+    --_icon: var(--on-var);
+    height: calc(150px * var(--lz-scale, 1));
+    box-sizing: border-box;
+    border-radius: 22px;
+    padding: 0 calc(20px * var(--lz-scale, 1));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6px * var(--lz-scale, 1));
+    text-align: center;
+    cursor: pointer;
+    color: var(--on);
+    background: transparent;
+    border: 2px dashed var(--_bd);
+    transition:
+      background-color 0.15s var(--fx),
+      border-color 0.15s var(--fx),
+      transform 0.15s var(--sp-fast);
+  }
+  .lz-drop-area[data-state="over"] {
+    --_bd: var(--primary);
+    --_icon: var(--on-pc);
+    color: var(--on-pc);
+    background: var(--pc);
+    transform: scale(1.02);
+  }
+  .lz-drop-area[data-state="success"] {
+    --_bd: var(--ok);
+    --_icon: var(--ok);
+    background: var(--ok-c);
+  }
+  .lz-drop-area[data-state="error"] {
+    --_bd: var(--crit);
+    --_icon: var(--crit);
+    background: var(--crit-c);
+  }
+  .lz-drop-area[data-state="disabled"] {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .lz-drop-area__icon {
+    width: 30px;
+    height: 30px;
+    color: var(--_icon);
+  }
+  .lz-drop-area[data-state="over"] .lz-drop-area__icon {
+    width: 32px;
+    height: 32px;
+  }
+  .lz-drop-area__title {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .lz-drop-area[data-state="uploading"] .lz-drop-area__title {
+    font-size: 13.5px;
+  }
+  .lz-drop-area__sub {
+    font-size: calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    color: var(--on-var);
+  }
+  .lz-drop-area[data-state="over"] .lz-drop-area__sub {
+    color: inherit;
+  }
+  .lz-drop-area__sub[data-mono] {
+    font-family: var(--font-mono);
+  }
+  .lz-drop-area__browse {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .lz-drop-area__bar {
+    width: 100%;
+    height: calc(6px * var(--lz-scale, 1));
+    border-radius: 3px;
+    background: var(--track);
+    overflow: hidden;
+    margin-top: calc(6px * var(--lz-scale, 1));
+  }
+  .lz-drop-area__fill {
+    height: 100%;
+    width: var(--_pct);
+    border-radius: 3px;
+    background: var(--primary);
+  }
+  @media (forced-colors: active) {
+    .lz-drop-area {
+      border-color: CanvasText;
+    }
+    .lz-drop-area__fill {
+      background: Highlight;
+    }
+  }
+}

@@ -1,17 +1,12 @@
+'use client'
 import { type ReactNode, type Ref, useEffect } from 'react'
-import { createGlobalStyle } from 'styled-components'
-import { FONTS_URL, LAZARUS_CSS, type Theme, themeCssVars } from '@lazarus-ui/core'
+import { FONTS_URL, type Theme, themeCssVars } from '@lazarus-ui/core'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
+import './theme.css'
 
-const GlobalCss = createGlobalStyle`
-  ${LAZARUS_CSS}
-  /* A resize pad grows a little under the pointer (canon). */
-  .lz-chandle { transition: transform 0.36s var(--sp-fast, ease); }
-  .lz-chandle:hover { transform: scale(1.12); }
-`
-
-/** Fonts, spring easings and keyframes for every component. Render once near the root. `fonts={false}` skips the
- * Google Fonts stylesheet (self-host the fonts, or set `--font-ui` / `--font-mono` to your own families). */
+/** Loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render once near the root, or skip it and self-host
+ * them (or set `--font-ui` / `--font-mono` to your own families). Every other global style (easings, keyframes,
+ * reduced motion) ships with the components' CSS. `fonts={false}` renders nothing. */
 export function LazarusGlobalStyle({ fonts = true }: { fonts?: boolean }) {
   useEffect(() => {
     if (!fonts || document.getElementById('lazarus-ui-fonts')) return
@@ -21,7 +16,7 @@ export function LazarusGlobalStyle({ fonts = true }: { fonts?: boolean }) {
     link.href = FONTS_URL
     document.head.appendChild(link)
   }, [fonts])
-  return <GlobalCss />
+  return null
 }
 
 /** The global knobs (see `system.ts`): one number each scales every component in the subtree. */
@@ -88,12 +83,11 @@ export function ThemeScope({
   const vars: CSSVars = {
     ...themeCssVars(theme),
     ...knobVars({ scale, fontScale, radiusScale, fontFamily, monoFamily }),
-    ...(paint ? { background: 'var(--bg)', color: 'var(--on)' } : null),
   }
-  const { className, style, rest } = rootProps('lz-ThemeScope', props, vars)
+  const { className, style, rest } = rootProps('lz-theme-scope', props, vars)
   const El = Tag as 'div'
   return (
-    <El {...rest} className={className} style={style}>
+    <El data-paint={paint || undefined} {...rest} className={className} style={style}>
       {children}
     </El>
   )
@@ -109,7 +103,7 @@ export function LazarusProvider({ fonts = true, className, ...props }: LazarusPr
   return (
     <>
       <LazarusGlobalStyle fonts={fonts} />
-      <ThemeScope {...props} className={cx('lz-Provider', className)} />
+      <ThemeScope {...props} className={cx('lz-provider', className)} />
     </>
   )
 }

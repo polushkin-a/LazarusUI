@@ -1,8 +1,14 @@
+'use client'
 // v2 Select (canon: Ref - Components §09). A 44px --s2 pill that opens a --s1 popover (1px outline + drop shadow) —
 // in the flow by default, or `floating` over the content below. The selected row is primary text + a right-aligned
 // check (no fill); only the hovered / focused row fills. Options carry optional icons, pictures, shortcut hints, group
 // headers and a disabled flag. Error ring + message, a note, an in-sheet filter (`searchable`) and a Browse square
 // (`onBrowse`). Keyboard: Enter/Space/↓ opens, ↑/↓ move, Enter picks, Esc closes; a click outside closes.
+// Parts: .lz-select[data-open][data-invalid][data-disabled] · __label · __row · __head · __value[data-set] · __chevron ·
+// __browse · __sheet[data-floating] · __search · __search-input · __group-head · __option[data-selected][data-disabled]
+// · __thumb · __name · __text · __sub · __hint · __check · __empty · __note[data-error]. Tokens: the field family
+// (./field) + --lz-menu-radius 18 · --lz-menu-bg · --lz-menu-shadow · --lz-option-height 40 · --lz-option-radius 12 ·
+// --lz-select-max-height 320 · --lz-thumb-radius 6 · --lz-z-popover 1000.
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -14,28 +20,9 @@ import {
   useState,
 } from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, sc, type StyleProps, useControlled } from '../system'
-import { Caption } from './field'
-import {
-  BrowseSq,
-  Chevron,
-  Empty,
-  GroupHead,
-  HeadRow,
-  OptHint,
-  OptionRow,
-  OptionsSheet,
-  OptName,
-  OptSub,
-  OptText,
-  SearchBox,
-  SearchInp,
-  SelectHead,
-  SelectNote,
-  SelectValue,
-  SelectWrap,
-  Thumb,
-} from './select.styles'
+import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import './field.css'
+import './select.css'
 
 export interface SelectOption {
   value: string
@@ -107,7 +94,6 @@ export function Select({
   const current = options.find((o) => o.value === value)
   const shown = searchable && q ? options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())) : options
   const groups = [...new Set(shown.map((o) => o.group).filter(Boolean))] as string[]
-  const headRing = error ? 'inset 0 0 0 2px var(--crit)' : open && !disabled ? 'inset 0 0 0 2px var(--primary)' : 'none'
   const close = () => {
     setOpen(false)
     setQ('')
@@ -144,18 +130,24 @@ export function Select({
     setValue(o.value)
     close()
   }
+  const lead = (o: SelectOption | undefined) =>
+    o?.image ? (
+      <img className="lz-select__thumb" src={o.image} alt="" />
+    ) : (
+      o?.icon && <Icon className="lz-select__lead" name={o.icon} />
+    )
   const renderRow = (o: SelectOption) => {
     const sel = o.value === value
     return (
-      <OptionRow
+      <div
         key={o.value}
-        className="lz-Select-option"
+        className="lz-select__option"
         role="option"
         tabIndex={-1}
         aria-selected={sel}
         aria-disabled={o.disabled || undefined}
-        $sel={sel}
-        $disabled={o.disabled}
+        data-selected={sel || undefined}
+        data-disabled={o.disabled || undefined}
         onClick={() => pick(o)}
         onKeyDown={(e) => {
           if (e.key !== 'Enter' && e.key !== ' ') return
@@ -163,28 +155,27 @@ export function Select({
           pick(o)
         }}
       >
-        {o.image ? (
-          <Thumb src={o.image} alt="" />
-        ) : (
-          o.icon && <Icon name={o.icon} size={sc(18)} color="var(--on-var)" />
-        )}
+        {lead(o)}
         {o.sub ? (
-          <OptText>
-            <OptName>{o.label}</OptName>
-            <OptSub>{o.sub}</OptSub>
-          </OptText>
+          <span className="lz-select__text">
+            <span className="lz-select__name">{o.label}</span>
+            <span className="lz-select__sub">{o.sub}</span>
+          </span>
         ) : (
-          <OptName>{o.label}</OptName>
+          <span className="lz-select__name">{o.label}</span>
         )}
-        {o.hint && <OptHint>{o.hint}</OptHint>}
-        {sel && <Icon name="check" size={sc(19)} color="var(--primary)" />}
-      </OptionRow>
+        {o.hint && <span className="lz-select__hint">{o.hint}</span>}
+        {sel && <Icon className="lz-select__check" name="check" />}
+      </div>
     )
   }
-  const { className, style, rest } = rootProps('lz-Select', props)
+  const shownOpen = open && !disabled
+  const { className, style, rest } = rootProps('lz-select', props)
   return (
-    <SelectWrap
-      $op={disabled ? 0.45 : 1}
+    <div
+      data-open={shownOpen || undefined}
+      data-invalid={error ? '' : undefined}
+      data-disabled={disabled || undefined}
       {...rest}
       ref={(el: HTMLDivElement | null) => {
         wrap.current = el
@@ -197,84 +188,88 @@ export function Select({
       onKeyDown={onKey}
     >
       {label != null && (
-        <Caption as="label" htmlFor={`${id}-head`} style={{ display: 'block', marginBottom: sc(7) }}>
+        <label className="lz-field__label lz-select__label" htmlFor={`${id}-head`}>
           {label}
-        </Caption>
+        </label>
       )}
-      <HeadRow>
-        <SelectHead
+      <div className="lz-select__row">
+        <button
           id={`${id}-head`}
           type="button"
-          className="lz-Select-head"
+          className="lz-select__head"
           aria-haspopup="listbox"
-          aria-expanded={open && !disabled}
+          aria-expanded={shownOpen}
           aria-controls={`${id}-list`}
           aria-invalid={error ? true : undefined}
           disabled={disabled}
-          style={{ boxShadow: headRing }}
-          $open={open && !disabled}
-          $disabled={!!disabled}
           // Closing forgets the query too — reopened, the list starts whole, not on a stale "No matches".
           onClick={() => !disabled && (open ? close() : setOpen(true))}
         >
-          {current?.image ? (
-            <Thumb src={current.image} alt="" />
-          ) : (
-            current?.icon && <Icon name={current.icon} size={sc(18)} color="var(--on-var)" />
-          )}
-          <SelectValue $set={!!current}>{current ? current.label : placeholder}</SelectValue>
-          <Chevron $open={open && !disabled}>
-            <Icon name="expand_more" size={sc(22)} />
-          </Chevron>
-        </SelectHead>
+          {lead(current)}
+          <span className="lz-select__value" data-set={current ? '' : undefined}>
+            {current ? current.label : placeholder}
+          </span>
+          <span className="lz-select__chevron">
+            <Icon className="lz-select__chevron-icon" name="expand_more" />
+          </span>
+        </button>
         {onBrowse && (
-          <BrowseSq
+          <button
             type="button"
+            className="lz-select__browse"
             onClick={onBrowse}
             title={labels.browse ?? 'Browse'}
             aria-label={labels.browse ?? 'Browse'}
           >
-            <Icon name="folder_open" size={sc(21)} color="currentColor" />
-          </BrowseSq>
+            <Icon className="lz-select__browse-icon" name="folder_open" />
+          </button>
         )}
-      </HeadRow>
-      {open && !disabled && (
-        <OptionsSheet ref={sheet} id={`${id}-list`} role="listbox" className="lz-Select-sheet" $floating={floating}>
+      </div>
+      {shownOpen && (
+        <div
+          ref={sheet}
+          id={`${id}-list`}
+          role="listbox"
+          className="lz-select__sheet"
+          data-floating={floating || undefined}
+        >
           {searchable && (
-            <SearchBox>
-              <Icon name="search" size={sc(18)} color="var(--on-var)" />
-              <SearchInp
+            <div className="lz-select__search">
+              <Icon className="lz-select__lead" name="search" />
+              <input
+                className="lz-select__search-input"
+                // biome-ignore lint/a11y/noAutofocus: the filter box only mounts when the user opens the sheet
                 autoFocus
                 value={q}
                 placeholder={labels.search ?? 'Search…'}
                 aria-label={labels.search ?? 'Search…'}
                 onChange={(e) => setQ(e.target.value)}
               />
-            </SearchBox>
+            </div>
           )}
           {shown.length === 0 ? (
-            <Empty>{labels.empty ?? 'No matches'}</Empty>
+            <div className="lz-select__empty">{labels.empty ?? 'No matches'}</div>
           ) : groups.length > 0 ? (
             groups.map((g) => (
               // biome-ignore lint/a11y/useSemanticElements: an ARIA listbox groups options with role="group", not <fieldset>
               <div key={g} role="group" aria-label={g}>
-                <GroupHead>{g}</GroupHead>
+                <div className="lz-select__group-head">{g}</div>
                 {shown.filter((o) => o.group === g).map(renderRow)}
               </div>
             ))
           ) : (
             shown.map(renderRow)
           )}
-        </OptionsSheet>
+        </div>
       )}
       {error ? (
-        <SelectNote $err role="alert">
-          <Icon name="error" size={sc(15)} color="var(--crit)" />
+        <div className="lz-select__note" data-error="" role="alert">
+          <Icon className="lz-select__note-icon" name="error" />
           {error}
-        </SelectNote>
+        </div>
       ) : (
-        note && <SelectNote>{note}</SelectNote>
+        note && <div className="lz-select__note">{note}</div>
       )}
-    </SelectWrap>
+    </div>
   )
 }

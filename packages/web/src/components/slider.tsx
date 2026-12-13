@@ -1,37 +1,23 @@
+'use client'
 // v2 Slider (canon: Ref - Components §14). Track 32 two-tone (--primary before the handle, --pc after,
 // asymmetric 16/6 radii) with an end-stop dot; a 5×48 handle that thins to 3 while dragging and shows a
 // value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
 // `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
 // 4×32, no end dot) for settings rows — the canon page sliders (phone click volume, PC polling interval).
-import { type HTMLAttributes, type Ref, useState } from 'react'
-import { Icon } from '../Icon'
-import { type NativeProps, rootProps, sc, type Size, type StyleProps, toCss, useControlled } from '../system'
+// Parts: .lz-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
+// __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
+// Tokens: --lz-slider-fill (--primary) · --lz-slider-rest (--pc) · --lz-slider-width (100%) · --lz-label-font-size.
 import {
-  Big,
-  Bubble,
-  CBubble,
-  CFill,
-  CHandle,
-  CRest,
-  CTrack,
-  EndDot,
-  Fill,
-  HLabel,
-  Handle,
-  Header,
-  IFill,
-  IHandle,
-  IRest,
-  ITrack,
-  Pill,
-  Readout,
-  Rest,
-  Row,
-  Scale,
-  Tick,
-  Track,
-  Wrap,
-} from './slider.styles'
+  type CSSProperties,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type PointerEvent,
+  type Ref,
+  useState,
+} from 'react'
+import { Icon } from '../Icon'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
+import './slider.css'
 
 export interface SliderProps
   extends StyleProps,
@@ -60,9 +46,9 @@ export interface SliderProps
   label?: string
   /** Accessible name without a visible title (the slider itself gets it). Default: `label`, else `'Value'`. */
   'aria-label'?: string
-  /** Fill colour — any CSS colour or theme var. */
+  /** Fill colour — any CSS colour or theme var (`--lz-slider-fill`). */
   tone?: string
-  /** Width (px or CSS). Same as `width`. */
+  /** Width (px or CSS, `--lz-slider-width`). Default 100%. */
   w?: Size
   /** Show the value to the right of the track. */
   readout?: boolean
@@ -94,12 +80,10 @@ export function Slider({
 }: SliderProps) {
   const [value, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
   const display = displayProp ?? format(value)
-  const wCss = toCss(w)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   const [drag, setDrag] = useState(false)
-  const c = tone ?? 'var(--primary)'
   const showReadout = readout ?? (!compact && !label)
-  const at = (e: React.PointerEvent) => {
+  const at = (e: PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
     const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
     onChange(Math.round((min + f * (max - min)) / step) * step)
@@ -125,82 +109,79 @@ export function Slider({
     'aria-valuenow': value,
     'aria-valuetext': display,
     'aria-disabled': disabled || undefined,
-    onKeyDown: (e: React.KeyboardEvent) => {
+    onKeyDown: (e: KeyboardEvent) => {
       const d = keys[e.key]
       if (d === undefined) return
       e.preventDefault()
       const v = Math.max(min, Math.min(max, Math.round((value + d) / step) * step))
       if (v !== value) onChange(v)
     },
-    onPointerDown: (e: React.PointerEvent) => {
+    onPointerDown: (e: PointerEvent) => {
       e.currentTarget.setPointerCapture?.(e.pointerId)
       setDrag(true)
       at(e)
     },
-    onPointerMove: (e: React.PointerEvent) => drag && at(e),
+    onPointerMove: (e: PointerEvent) => drag && at(e),
     onPointerUp: () => setDrag(false),
   }
-  const { className, style, rest } = rootProps(
-    `lz-Slider${compact ? ' lz-Slider--compact' : inline ? ' lz-Slider--inline' : ''}`,
-    props,
-    disabled ? { opacity: 0.4, pointerEvents: 'none' } : undefined,
-  )
-  const root = { ...rest, className, style }
-  if (compact) {
-    return (
-      <Pill $w={wCss} {...root}>
-        {icon && <Icon name={icon} size={sc(19)} color="var(--on-var)" />}
-        <CTrack {...handlers}>
-          <CFill $pct={pct} />
-          <CRest $pct={pct} />
-          <CHandle $pct={pct} $drag={drag} />
-          {drag && <CBubble $pct={pct}>{display}</CBubble>}
-        </CTrack>
-        <Readout $compact>{display}</Readout>
-      </Pill>
-    )
+  const vars: CSSVars = { '--_pct': `${pct}%`, '--lz-slider-fill': tone, '--lz-slider-width': toCss(w) }
+  const { className, style, rest } = rootProps('lz-slider', props, vars)
+  const root = {
+    'data-variant': compact ? 'compact' : inline ? 'inline' : 'default',
+    'data-dragging': drag || undefined,
+    'data-disabled': disabled || undefined,
+    ...rest,
+    className,
+    style,
   }
-  if (inline) {
+  const bubble = drag && <div className="lz-slider__bubble">{display}</div>
+  if (compact || inline) {
     return (
-      <Row {...root} style={{ width: wCss ?? '100%', ...style }}>
-        <ITrack {...handlers}>
-          <IFill $pct={pct} $c={c} />
-          <IRest $pct={pct} />
-          <IHandle $pct={pct} $drag={drag} $c={c} />
-          {drag && <CBubble $pct={pct}>{display}</CBubble>}
-        </ITrack>
-        {showReadout && <Readout>{display}</Readout>}
-      </Row>
+      <div {...root}>
+        {compact && icon && <Icon className="lz-slider__icon" name={icon} />}
+        <div className="lz-slider__track" {...handlers}>
+          <div className="lz-slider__fill" />
+          <div className="lz-slider__rest" />
+          <div className="lz-slider__handle" />
+          {bubble}
+        </div>
+        {(compact || showReadout) && <span className="lz-slider__readout">{display}</span>}
+      </div>
     )
   }
   return (
-    <Wrap $w={wCss} {...root}>
+    <div {...root}>
       {label && (
-        <Header>
-          <HLabel>{label}</HLabel>
-          <Big $c={c}>{display}</Big>
-        </Header>
+        <div className="lz-slider__header">
+          <span className="lz-slider__label">{label}</span>
+          <span className="lz-slider__value">{display}</span>
+        </div>
       )}
-      <Row>
-        <Track {...handlers}>
-          {drag && <Bubble $pct={pct}>{display}</Bubble>}
-          <Fill $pct={pct} $c={c} />
-          <Rest $pct={pct} />
-          <EndDot />
+      <div className="lz-slider__row">
+        <div className="lz-slider__track" {...handlers}>
+          {bubble}
+          <div className="lz-slider__fill" />
+          <div className="lz-slider__rest" />
+          <div className="lz-slider__end" />
           {ticks?.map((t) => (
-            <Tick key={t} $pct={t * 100} $over={t * 100 < pct} />
+            <div
+              key={t}
+              className="lz-slider__tick"
+              data-over={t * 100 < pct || undefined}
+              style={{ '--_t': `${t * 100}%` } as CSSProperties}
+            />
           ))}
-          <Handle $pct={pct} $drag={drag} $c={c} />
-        </Track>
-        {showReadout && <Readout>{display}</Readout>}
-      </Row>
+          <div className="lz-slider__handle" />
+        </div>
+        {showReadout && <span className="lz-slider__readout">{display}</span>}
+      </div>
       {scale && (
-        <Scale>
+        <div className="lz-slider__scale">
           {scale.map((s, i) => (
             <span key={`${s}-${i}`}>{s}</span>
           ))}
-        </Scale>
+        </div>
       )}
-    </Wrap>
+    </div>
   )
 }

@@ -1,66 +1,13 @@
+'use client'
 // v2 MultiSelect (canon: Tile Settings isMulti): an --s2 card with a "Select all" header row + checkbox item rows.
-// Keyboard: Tab between rows, Space / Enter flips.
+// Keyboard: Tab between rows, Space / Enter flips. Parts: .lz-multi-select · __row[data-all] · __all · __count ·
+// __icon · __meta · __name · __sub · __in-use. Tokens: --lz-card-radius 16 · --lz-field-bg · --lz-chip-radius 8.
 import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { Check } from './check'
+import './multiselect.css'
 
-// ── MultiSelect (isMulti): an s2 card with a "Select all" header row + checkbox item rows. ──
-const MultiCard = styled.div`
-  border-radius: ${rtok('card-radius', 16)};
-  background: var(--lz-field-bg, var(--s2));
-  padding: ${sc(4)} 0;
-  font-family: var(--font-ui);
-`
-const MultiRow = styled.div<{ $divider?: boolean }>`
-  min-height: ${sc(52)};
-  display: flex;
-  align-items: center;
-  gap: ${sc(12)};
-  padding: 0 ${sc(14)};
-  cursor: pointer;
-  outline: none;
-  &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--primary);
-  }
-  ${(p) => (p.$divider ? `box-shadow: inset 0 -1px 0 var(--outline); min-height: ${sc(44)};` : '')}
-  &:hover {
-    background: ${(p) => (p.$divider ? 'transparent' : 'var(--s3)')};
-  }
-`
-const MultiMeta = styled.div`
-  flex: 1;
-  min-width: 0;
-`
-const MultiName = styled.div`
-  font-size: ${ftok('field-font-size', 14)};
-  font-weight: 600;
-  color: var(--on);
-`
-const MultiSub = styled.div`
-  font-size: ${ftok('hint-font-size', 11.5)};
-  color: var(--on-var);
-`
-const AllTitle = styled.span`
-  font-size: ${ftok('field-font-size', 14)};
-  font-weight: 700;
-  color: var(--on);
-`
-const AllCount = styled.span`
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: ${ftok('helper-font-size', 12)};
-  color: var(--on-var);
-`
-const InUse = styled.span`
-  font-size: ${ftok('overline-font-size', 11)};
-  font-weight: 700;
-  color: var(--ok);
-  background: var(--ok-c);
-  padding: ${sc(2)} ${sc(8)};
-  border-radius: ${rtok('chip-radius', 8)};
-`
 export interface MultiItem {
   value: string
   name: string
@@ -108,11 +55,14 @@ export function MultiSelect({
     e.preventDefault()
     fn()
   }
-  const { className, style, rest } = rootProps('lz-MultiSelect', props)
+  const { className, style, rest } = rootProps('lz-multi-select', props)
   return (
-    <MultiCard role="group" {...rest} className={className} style={style}>
-      <MultiRow
-        $divider
+    // biome-ignore lint/a11y/useSemanticElements: a <fieldset> brings UA borders and min-width quirks; role=group is equivalent
+    <div role="group" {...rest} className={className} style={style}>
+      {/* biome-ignore lint/a11y/useSemanticElements: a whole row is the checkbox (box + text + count), per the ARIA pattern */}
+      <div
+        className="lz-multi-select__row"
+        data-all=""
         role="checkbox"
         aria-checked={all ? true : some ? 'mixed' : false}
         tabIndex={0}
@@ -120,14 +70,16 @@ export function MultiSelect({
         onKeyDown={key(all_)}
       >
         <Check on={all} mixed={some && !all} aria-hidden />
-        <AllTitle>{labels.all ?? 'Select all'}</AllTitle>
-        <AllCount>
+        <span className="lz-multi-select__all">{labels.all ?? 'Select all'}</span>
+        <span className="lz-multi-select__count">
           {countLabel ?? `${items.filter((i) => selected.includes(i.value)).length} / ${items.length}`}
-        </AllCount>
-      </MultiRow>
+        </span>
+      </div>
       {items.map((i) => (
-        <MultiRow
+        // biome-ignore lint/a11y/useSemanticElements: a whole row is the checkbox (icon + name + sub), per the ARIA pattern
+        <div
           key={i.value}
+          className="lz-multi-select__row"
           role="checkbox"
           tabIndex={0}
           aria-checked={selected.includes(i.value)}
@@ -135,14 +87,14 @@ export function MultiSelect({
           onKeyDown={key(() => flip(i.value))}
         >
           <Check on={selected.includes(i.value)} aria-hidden />
-          {i.icon && <Icon name={i.icon} size={sc(20)} color="var(--on-var)" />}
-          <MultiMeta>
-            <MultiName>{i.name}</MultiName>
-            {i.sub && <MultiSub>{i.sub}</MultiSub>}
-          </MultiMeta>
-          {i.current && <InUse>{labels.inUse ?? 'In use'}</InUse>}
-        </MultiRow>
+          {i.icon && <Icon className="lz-multi-select__icon" name={i.icon} />}
+          <div className="lz-multi-select__meta">
+            <div className="lz-multi-select__name">{i.name}</div>
+            {i.sub && <div className="lz-multi-select__sub">{i.sub}</div>}
+          </div>
+          {i.current && <span className="lz-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}
+        </div>
       ))}
-    </MultiCard>
+    </div>
   )
 }

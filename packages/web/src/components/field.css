@@ -1,0 +1,35 @@
+/* Field — the frame every text-like field shares: a label, the control, then an error / counter / helper. */
+@layer lazarus {
+  .lz-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lz-field-gap, calc(7px * var(--lz-scale, 1)));
+    min-width: 0;
+  }
+  .lz-field__label {
+    font-family: var(--font-ui);
+    font-size: var(--lz-label-font-size, calc(13.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 600;
+    color: var(--lz-label-color, var(--on));
+  }
+  .lz-field__required {
+    color: var(--crit);
+  }
+  .lz-field__error,
+  .lz-field__meta,
+  .lz-field__helper {
+    font-family: var(--font-ui);
+    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+    display: flex;
+    align-items: center;
+    gap: calc(5px * var(--lz-scale, 1));
+  }
+  .lz-field__error {
+    color: var(--crit);
+  }
+  .lz-field__error-icon {
+    width: calc(15px * var(--lz-scale, 1));
+    height: calc(15px * var(--lz-scale, 1));
+  }
+}

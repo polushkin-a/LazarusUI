@@ -1,7 +1,12 @@
+'use client'
 // Layout and typography primitives: View (any element with layout props, the DOM twin of RN's View), Stack (a flex container), Grid (a CSS grid)
 // and Text (the type scale). Spacing numbers are pixels scaled by `--lz-scale`; strings are any CSS value.
+// View / Stack / Grid props are style shorthands (inline, like `style`); their defaults and Text's scale live in
+// layout.css. Parts: .lz-view · .lz-stack[data-inline] · .lz-grid · .lz-text[data-variant][data-tone][data-mono]
+// [data-truncate][data-clamp] · .lz-divider[data-vertical]. Tokens: --lz-divider (--outline).
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
 import { fs, type NativeProps, rootProps, sc, type Size, type StyleProps, toCss } from '../system'
+import './layout.css'
 
 type Tag = keyof HTMLElementTagNameMap
 /** A spacing value: a number is pixels × `--lz-scale`, a string is any CSS length. */
@@ -54,7 +59,7 @@ function boxStyle({
 
 /** Any element with layout, spacing and surface props — the DOM twin of React Native's View. */
 export function View({ as = 'div', padding, bg, color, radius, display, children, ...props }: ViewProps) {
-  const { className, style, rest } = rootProps('lz-View', props, boxStyle({ padding, bg, color, radius, display }))
+  const { className, style, rest } = rootProps('lz-view', props, boxStyle({ padding, bg, color, radius, display }))
   const El = as as ElementType
   return (
     <El {...rest} className={className} style={style}>
@@ -66,7 +71,7 @@ export function View({ as = 'div', padding, bg, color, radius, display, children
 export interface StackProps extends ViewProps {
   /** `column` (default) or `row`; `row-reverse` / `column-reverse` too. */
   direction?: CSSProperties['flexDirection']
-  /** Gap between children: number (px × scale) or CSS. Default 8. */
+  /** Gap between children: number (px × scale) or CSS. Default 8 (scaled). */
   gap?: Size
   /** `align-items`. */
   align?: CSSProperties['alignItems']
@@ -80,8 +85,8 @@ export interface StackProps extends ViewProps {
 
 /** A flex container: `direction`, `gap`, `align`, `justify`, `wrap`. */
 export function Stack({
-  direction = 'column',
-  gap = 8,
+  direction,
+  gap,
   align,
   justify,
   wrap,
@@ -95,8 +100,8 @@ export function Stack({
   children,
   ...props
 }: StackProps) {
-  const { className, style, rest } = rootProps('lz-Stack', props, {
-    display: display ?? (inline ? 'inline-flex' : 'flex'),
+  const { className, style, rest } = rootProps('lz-stack', props, {
+    display,
     flexDirection: direction,
     gap: space(gap),
     alignItems: align,
@@ -106,7 +111,7 @@ export function Stack({
   })
   const El = as as ElementType
   return (
-    <El {...rest} className={className} style={style}>
+    <El data-inline={inline || undefined} {...rest} className={className} style={style}>
       {children}
     </El>
   )
@@ -133,7 +138,7 @@ export interface GridProps extends ViewProps {
 export function Grid({
   columns,
   minColumnWidth,
-  gap = 8,
+  gap,
   rowGap,
   columnGap,
   align,
@@ -152,8 +157,7 @@ export function Grid({
       : typeof columns === 'number'
         ? `repeat(${columns}, minmax(0, 1fr))`
         : columns
-  const { className, style, rest } = rootProps('lz-Grid', props, {
-    display: 'grid',
+  const { className, style, rest } = rootProps('lz-grid', props, {
     gridTemplateColumns: cols,
     gap: space(gap),
     rowGap: space(rowGap),
@@ -182,21 +186,6 @@ export type TextVariant =
   | 'caption'
   | 'overline'
   | 'code'
-const VARIANT: Record<
-  TextVariant,
-  { size: number; weight: number; mono?: boolean; track?: string; upper?: boolean; lh?: number }
-> = {
-  display: { size: 58, weight: 800, mono: true, track: '-0.03em', lh: 1 },
-  value: { size: 26, weight: 800, mono: true, track: '-0.01em', lh: 1.1 },
-  metric: { size: 20, weight: 700, mono: true, lh: 1.2 },
-  title: { size: 20, weight: 800, track: '-0.02em', lh: 1.25 },
-  subtitle: { size: 16, weight: 700, lh: 1.35 },
-  body: { size: 14, weight: 400, lh: 1.5 },
-  label: { size: 13.5, weight: 600, lh: 1.35 },
-  caption: { size: 12, weight: 400, lh: 1.4 },
-  overline: { size: 10, weight: 700, track: '0.18em', upper: true, lh: 1.3 },
-  code: { size: 13, weight: 500, mono: true, lh: 1.45 },
-}
 const TEXT_TAG: Record<TextVariant, Tag> = {
   display: 'div',
   value: 'span',
@@ -211,15 +200,7 @@ const TEXT_TAG: Record<TextVariant, Tag> = {
 }
 /** Text colour roles. */
 export type TextTone = 'default' | 'muted' | 'primary' | 'tertiary' | 'ok' | 'warn' | 'crit' | (string & {})
-const TONE: Record<string, string> = {
-  default: 'var(--on)',
-  muted: 'var(--on-var)',
-  primary: 'var(--primary)',
-  tertiary: 'var(--tertiary)',
-  ok: 'var(--ok)',
-  warn: 'var(--warn)',
-  crit: 'var(--crit)',
-}
+const TONES = new Set(['default', 'muted', 'primary', 'tertiary', 'ok', 'warn', 'crit'])
 
 export interface TextProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>> {
   variant?: TextVariant
@@ -257,29 +238,31 @@ export function Text({
   children,
   ...props
 }: TextProps) {
-  const v = VARIANT[variant]
   const clamp = typeof truncate === 'number' && truncate > 1
-  const base: CSSProperties = {
-    margin: 0,
-    fontFamily: (mono ?? v.mono) ? 'var(--font-mono)' : 'var(--font-ui)',
-    fontSize: size == null ? fs(v.size) : typeof size === 'number' ? fs(size) : size,
-    fontWeight: weight ?? v.weight,
-    letterSpacing: tracking ?? v.track,
-    lineHeight: lineHeight ?? v.lh,
-    textTransform: v.upper ? 'uppercase' : undefined,
-    color: TONE[tone] ?? tone,
+  const role = TONES.has(tone)
+  // Overrides are style shorthands: they land inline, only when given.
+  const over: CSSProperties = {
+    fontSize: size == null ? undefined : typeof size === 'number' ? fs(size) : size,
+    fontWeight: weight,
+    letterSpacing: tracking,
+    lineHeight,
+    color: role ? undefined : tone,
     textAlign: align,
-    ...(truncate && !clamp
-      ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }
-      : null),
-    ...(clamp
-      ? { display: '-webkit-box', WebkitLineClamp: truncate as number, WebkitBoxOrient: 'vertical', overflow: 'hidden' }
-      : null),
+    WebkitLineClamp: clamp ? (truncate as number) : undefined,
   }
-  const { className, style, rest } = rootProps(`lz-Text lz-Text--${variant}`, props, base)
+  const { className, style, rest } = rootProps('lz-text', props, over)
   const El = (as ?? TEXT_TAG[variant]) as ElementType
   return (
-    <El {...rest} className={className} style={style}>
+    <El
+      data-variant={variant}
+      data-tone={role && tone !== 'default' ? tone : undefined}
+      data-mono={mono == null ? undefined : String(mono)}
+      data-truncate={truncate && !clamp ? '' : undefined}
+      data-clamp={clamp ? '' : undefined}
+      {...rest}
+      className={className}
+      style={style}
+    >
       {children}
     </El>
   )
@@ -288,19 +271,16 @@ export function Text({
 /** A thin rule between blocks. */
 export function Divider({
   vertical,
-  margin,
   ...props
 }: StyleProps & NativeProps<HTMLAttributes<HTMLHRElement>> & { vertical?: boolean }) {
-  const { className, style, rest } = rootProps(
-    'lz-Divider',
-    { ...props, margin },
-    {
-      border: 'none',
-      background: 'var(--lz-divider, var(--outline))',
-      flex: 'none',
-      alignSelf: 'stretch',
-      ...(vertical ? { width: 1, margin: `0 ${sc(4)}` } : { height: 1, margin: `${sc(4)} 0` }),
-    },
+  const { className, style, rest } = rootProps('lz-divider', props)
+  return (
+    <hr
+      aria-orientation={vertical ? 'vertical' : undefined}
+      data-vertical={vertical || undefined}
+      {...rest}
+      className={className}
+      style={style}
+    />
   )
-  return <hr aria-orientation={vertical ? 'vertical' : undefined} {...rest} className={className} style={style} />
 }

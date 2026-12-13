@@ -51,7 +51,7 @@ export function Overview({ t }: { t: Theme }) {
     ],
     [
       '@lazarus-ui/web',
-      'React DOM (styled-components): ~40 controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips. Controls compares every one against its RN twin.',
+      'React DOM (static CSS): ~40 controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips. Controls compares every one against its RN twin.',
     ],
   ]
   return (

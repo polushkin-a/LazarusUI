@@ -1,0 +1,118 @@
+/* TextField, TextArea — the field pill: --s2 at rest, --s3 on hover, a 2px inner ring on focus / error. */
+@layer lazarus {
+  .lz-text-field__pill {
+    height: var(--lz-field-height, calc(44px * var(--lz-scale, 1)));
+    box-sizing: border-box;
+    border-radius: var(--lz-field-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-field-bg, var(--s2));
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+    padding: 0 var(--lz-field-padding-x, calc(14px * var(--lz-scale, 1)));
+    transition: background-color 0.15s var(--fx);
+  }
+  .lz-text-field__pill[data-icon] {
+    padding-inline-start: calc(12px * var(--lz-scale, 1));
+  }
+  .lz-text-field__pill[data-invalid] {
+    box-shadow: inset 0 0 0 2px var(--crit);
+  }
+  .lz-text-field__pill[data-disabled] {
+    opacity: 0.45;
+  }
+  @media (hover: hover) {
+    .lz-text-field__pill:not([data-disabled]):hover {
+      background: var(--lz-field-bg-hover, var(--s3));
+    }
+  }
+  .lz-text-field__pill:focus-within {
+    box-shadow: inset 0 0 0 2px var(--lz-field-ring, var(--primary));
+  }
+  .lz-text-field__pill[data-invalid]:focus-within {
+    box-shadow: inset 0 0 0 2px var(--crit);
+  }
+  .lz-text-field__icon {
+    width: calc(19px * var(--lz-scale, 1));
+    height: calc(19px * var(--lz-scale, 1));
+    color: var(--on-var);
+  }
+  .lz-text-field__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    color: var(--on);
+    font-family: var(--font-ui);
+    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 400;
+  }
+  .lz-text-field__input[data-mono] {
+    font-family: var(--font-mono);
+  }
+  .lz-text-field__input::placeholder {
+    color: var(--on-var);
+  }
+  .lz-text-field__adornment {
+    flex: none;
+    display: flex;
+    align-items: center;
+    color: var(--on-var);
+    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  }
+  @media (forced-colors: active) {
+    .lz-text-field__pill {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  .lz-text-area__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--lz-text-area-min-height, calc(104px * var(--lz-scale, 1)));
+    padding: var(--lz-field-padding-x, calc(14px * var(--lz-scale, 1)));
+    border: none;
+    outline: none;
+    border-radius: var(--lz-field-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-field-bg, var(--s2));
+    color: var(--on);
+    font-family: var(--font-ui);
+    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    line-height: 1.5;
+    resize: vertical;
+    transition: background-color 0.15s var(--fx);
+  }
+  .lz-text-area__input[data-resize="none"] {
+    resize: none;
+  }
+  .lz-text-area__input[data-resize="both"] {
+    resize: both;
+  }
+  .lz-text-area__input[data-resize="horizontal"] {
+    resize: horizontal;
+  }
+  .lz-text-area__input[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 2px var(--crit);
+  }
+  @media (hover: hover) {
+    .lz-text-area__input:hover {
+      background: var(--lz-field-bg-hover, var(--s3));
+    }
+  }
+  .lz-text-area__input:focus {
+    box-shadow: inset 0 0 0 2px var(--lz-field-ring, var(--primary));
+  }
+  .lz-text-area__input[aria-invalid="true"]:focus {
+    box-shadow: inset 0 0 0 2px var(--crit);
+  }
+  .lz-text-area__input::placeholder {
+    color: var(--on-var);
+  }
+  @media (forced-colors: active) {
+    .lz-text-area__input {
+      border: 1px solid CanvasText;
+    }
+  }
+}

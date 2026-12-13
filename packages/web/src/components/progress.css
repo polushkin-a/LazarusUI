@@ -1,0 +1,100 @@
+/* Progress, Skeleton, WaveProgress, Loader — a determinate / indeterminate bar, a shimmer block, a flowing wave
+   line and a morphing blob. */
+@layer lazarus {
+  .lz-progress {
+    width: var(--lz-progress-width, 240px);
+    max-width: 100%;
+    height: var(--lz-progress-height, calc(6px * var(--lz-scale, 1)));
+    border-radius: 999px;
+    background: var(--lz-progress-track, var(--track));
+    overflow: hidden;
+    position: relative;
+  }
+  .lz-progress__fill {
+    height: 100%;
+    width: var(--_pct);
+    border-radius: inherit;
+    background: var(--lz-progress-color, var(--primary));
+    transition: width 0.3s var(--fx, ease);
+  }
+  .lz-progress__indeterminate {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 35%;
+    border-radius: inherit;
+    background: var(--lz-progress-color, var(--primary));
+    animation: lzIndet 1.3s ease-in-out infinite;
+  }
+  @media (forced-colors: active) {
+    .lz-progress {
+      border: 1px solid CanvasText;
+    }
+    .lz-progress__fill,
+    .lz-progress__indeterminate {
+      background: Highlight;
+    }
+  }
+
+  .lz-skeleton {
+    width: var(--lz-skeleton-width, 100%);
+    height: var(--lz-skeleton-height, 16px);
+    border-radius: var(--lz-skeleton-radius, 8px);
+    background: linear-gradient(90deg, var(--s2) 25%, var(--s3) 50%, var(--s2) 75%);
+    background-size: 200% 100%;
+    animation: lzShimmer 1.3s linear infinite;
+  }
+
+  .lz-wave-progress {
+    width: var(--lz-wave-width, 150px);
+    max-width: 100%;
+    height: calc(10px * var(--lz-scale, 1));
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 calc(3px * var(--lz-scale, 1)),
+      #000 calc(100% - calc(3px * var(--lz-scale, 1))),
+      transparent
+    );
+  }
+  .lz-wave-progress__wave {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 476px;
+    height: 10px;
+    animation: lzWave 1.4s linear infinite;
+  }
+  .lz-wave-progress__line {
+    fill: none;
+    stroke: var(--lz-wave-color, var(--primary));
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lz-loader:not([data-container]),
+  .lz-loader__blob {
+    display: inline-block;
+    flex: none;
+    width: var(--lz-loader-size, calc(20px * var(--lz-scale, 1)));
+    height: var(--lz-loader-size, calc(20px * var(--lz-scale, 1)));
+    background: var(--lz-loader-color, var(--primary));
+    animation: lzMorph 2s ease-in-out infinite;
+  }
+  .lz-loader[data-container] {
+    width: calc(44px * var(--lz-scale, 1));
+    height: calc(44px * var(--lz-scale, 1));
+    flex: none;
+    border-radius: var(--lz-field-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--pc);
+    display: grid;
+    place-items: center;
+  }
+  .lz-loader__blob {
+    background: var(--lz-loader-color, var(--on-pc));
+  }
+}

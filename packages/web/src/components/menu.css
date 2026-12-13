@@ -1,0 +1,76 @@
+/* Menu — a floating --s1 card of items: icon + label + shortcut, danger rows, dividers. */
+@layer lazarus {
+  .lz-menu {
+    display: inline-flex;
+    flex-direction: column;
+    min-width: var(--lz-menu-min-width, calc(240px * var(--lz-scale, 1)));
+    box-sizing: border-box;
+    border-radius: var(--lz-menu-radius, calc(18px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-menu-bg, var(--s1));
+    box-shadow:
+      0 0 0 1px var(--outline),
+      var(--lz-menu-shadow, 0 14px 36px rgba(0, 0, 0, 0.28));
+    padding: calc(6px * var(--lz-scale, 1));
+    gap: calc(2px * var(--lz-scale, 1));
+  }
+  .lz-menu__item {
+    --_hover: var(--s2);
+    min-height: var(--lz-option-height, calc(40px * var(--lz-scale, 1)));
+    border: none;
+    background: transparent;
+    border-radius: var(--lz-option-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+    padding: 0 calc(10px * var(--lz-scale, 1));
+    cursor: pointer;
+    outline: none;
+    font-family: var(--font-ui);
+    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 500;
+    color: var(--on);
+  }
+  .lz-menu__item[data-danger] {
+    --_hover: var(--crit-c);
+    font-weight: 600;
+    color: var(--crit);
+  }
+  .lz-menu__item:focus-visible {
+    background: var(--_hover);
+  }
+  @media (hover: hover) {
+    .lz-menu__item:hover {
+      background: var(--_hover);
+    }
+  }
+  .lz-menu__item:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .lz-menu__icon {
+    width: calc(19px * var(--lz-scale, 1));
+    height: calc(19px * var(--lz-scale, 1));
+  }
+  .lz-menu__label {
+    flex: 1;
+    text-align: start;
+  }
+  .lz-menu__shortcut {
+    font-family: var(--font-mono);
+    font-size: var(--lz-hint-font-size, calc(11.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+  }
+  .lz-menu__divider {
+    height: 1px;
+    margin: calc(4px * var(--lz-scale, 1)) calc(6px * var(--lz-scale, 1));
+    background: var(--outline);
+  }
+  @media (forced-colors: active) {
+    .lz-menu {
+      border: 1px solid CanvasText;
+    }
+    .lz-menu__item:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}

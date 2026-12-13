@@ -1,67 +1,13 @@
+'use client'
 // v2 page strip (canon: PC - Home, under the deck). The big page selector: a 64 --s1 pill of 34×52 page cards
 // (current = --pc + 2px --primary ring, a drop target while dragging = --primary) and a dashed "add page" card.
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
 // drags along the strip to reorder pages; DOM only, the RN twin doesn't.
-import { type PointerEvent as ReactPointerEvent, type HTMLAttributes, useRef, useState } from 'react'
-import styled from 'styled-components'
+// Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
+import { type HTMLAttributes, type PointerEvent as ReactPointerEvent, useRef, useState } from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, sc, fs } from '../system'
-
-const Strip = styled.div`
-  height: ${sc(64)};
-  box-sizing: border-box;
-  padding: ${sc(6)};
-  border-radius: 24px;
-  background: var(--s1);
-  display: inline-flex;
-  align-items: center;
-  gap: ${sc(6)};
-`
-const Card = styled.button<{ $on: boolean; $hot: boolean }>`
-  width: ${sc(34)};
-  height: ${sc(52)};
-  box-sizing: border-box;
-  padding: ${sc(5)};
-  border: none;
-  border-radius: 12px;
-  background: ${(p) => (p.$hot ? 'var(--primary)' : p.$on ? 'var(--pc)' : 'var(--s2)')};
-  box-shadow: ${(p) => (p.$on ? '0 0 0 2px var(--primary)' : 'none')};
-  color: ${(p) => (p.$hot ? 'var(--on-primary)' : p.$on ? 'var(--on-pc)' : 'var(--on-var)')};
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: ${fs(11)};
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    box-shadow 0.23s var(--fx),
-    background-color 0.23s var(--fx),
-    transform 0.36s var(--sp-fast);
-  &:hover {
-    filter: brightness(1.12);
-  }
-  &:active {
-    transform: scale(0.92);
-  }
-`
-const Add = styled.button`
-  width: ${sc(34)};
-  height: ${sc(52)};
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--outline);
-  color: var(--on-var);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  &:hover {
-    background: var(--s2);
-    color: var(--on);
-  }
-`
+import { type NativeProps, rootProps, type StyleProps } from '../system'
+import './pages.css'
 
 const SLOT = 40 // a card (34) + the gap (6)
 
@@ -101,7 +47,7 @@ export function PageStrip({
     className: lzClass,
     style: lzStyle,
     rest: lzRest,
-  } = rootProps('lz-PageStrip', props as typeof props & { ref?: unknown })
+  } = rootProps('lz-page-strip', props as typeof props & { ref?: unknown })
   const strip = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
   const dragged = useRef(false) // swallow the click that ends a drag
@@ -129,15 +75,18 @@ export function PageStrip({
   // While dragging, the cards already stand in the new order (each keeps its own number and key).
   const order = Array.from({ length: pages }, (_, i) => i)
   if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
+  const canMove = !!onMove && movable > 1
   return (
-    <Strip {...lzRest} className={lzClass} style={lzStyle} ref={strip}>
+    <div data-dragging={drag ? '' : undefined} {...lzRest} className={lzClass} style={lzStyle} ref={strip}>
       {order.map((i) => (
-        <Card
+        <button
           key={i}
-          $on={i === page}
-          $hot={i === hot || i === drag?.from}
+          type="button"
+          className="lz-page-strip__page"
+          data-current={i === page || undefined}
+          data-hot={i === hot || i === drag?.from || undefined}
+          data-movable={(canMove && i < movable) || undefined}
           title={title(i)}
-          style={onMove && i < movable && movable > 1 ? { cursor: drag ? 'grabbing' : 'grab' } : undefined}
           onPointerDown={(e) => down(e, i)}
           onClick={() => {
             if (dragged.current) dragged.current = false
@@ -145,13 +94,13 @@ export function PageStrip({
           }}
         >
           {label(i)}
-        </Card>
+        </button>
       ))}
       {onAdd && (
-        <Add title="Add page" onClick={onAdd}>
-          <Icon name="add" size={20} color="currentColor" />
-        </Add>
+        <button type="button" className="lz-page-strip__add" title="Add page" aria-label="Add page" onClick={onAdd}>
+          <Icon className="lz-page-strip__add-icon" name="add" />
+        </button>
       )}
-    </Strip>
+    </div>
   )
 }

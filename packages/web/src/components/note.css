@@ -1,0 +1,38 @@
+/* Note — a tinted info / warn / ok / crit row with a leading icon. */
+@layer lazarus {
+  .lz-note {
+    --_bg: var(--s2);
+    --_fg: var(--on-var);
+    display: flex;
+    gap: calc(8px * var(--lz-scale, 1));
+    align-items: flex-start;
+    padding: calc(10px * var(--lz-scale, 1)) calc(12px * var(--lz-scale, 1));
+    border-radius: var(--lz-note-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-note-bg, var(--_bg));
+    color: var(--lz-note-fg, var(--_fg));
+    font-family: var(--font-ui);
+    font-size: var(--lz-note-font-size, calc(12.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    line-height: 1.45;
+  }
+  .lz-note[data-tone="warn"] {
+    --_bg: var(--warn-c);
+    --_fg: var(--warn);
+  }
+  .lz-note[data-tone="ok"] {
+    --_bg: var(--ok-c);
+    --_fg: var(--ok);
+  }
+  .lz-note[data-tone="crit"] {
+    --_bg: var(--crit-c);
+    --_fg: var(--crit);
+  }
+  .lz-note__icon {
+    width: calc(17px * var(--lz-scale, 1));
+    height: calc(17px * var(--lz-scale, 1));
+  }
+  @media (forced-colors: active) {
+    .lz-note {
+      border: 1px solid CanvasText;
+    }
+  }
+}

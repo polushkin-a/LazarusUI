@@ -15,9 +15,9 @@ import {
   snapMove,
 } from '@lazarus-ui/core'
 import { DropGhost } from '../chrome'
-import { CanvasContainer, DragGhostSlot, DragPortal, Placed } from './GridCanvas.styles'
 import { GridLayer } from './GridLayer'
-import { GridTile, type ResizeEdge } from './GridTile'
+import { boxVars, GridTile, type ResizeEdge } from './GridTile'
+import './grid.css'
 import type { GridItem, TileRenderState } from './types'
 
 const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -383,12 +383,11 @@ export function GridCanvas<T extends GridItem>({
 
   const ds = dropState
   return (
-    <CanvasContainer
+    <div
       id={id}
       ref={areaRef}
-      className="lz-canvas"
-      $width={width}
-      $height={span(rows)}
+      className="lz-grid-canvas"
+      style={boxVars(0, 0, width, span(rows))}
       onMouseLeave={() => {
         setDropCell(null)
         setHoverKey(null)
@@ -399,7 +398,11 @@ export function GridCanvas<T extends GridItem>({
       }}
       onMouseDown={(e) => {
         const el = e.target as HTMLElement
-        if (el === e.currentTarget || el.classList.contains('lz-grid-guides') || el.classList.contains('lz-guide-cell'))
+        if (
+          el === e.currentTarget ||
+          el.classList.contains('lz-grid-canvas__guides') ||
+          el.classList.contains('lz-grid-canvas__guide')
+        )
           onSelect?.(null)
       }}
       onContextMenu={(e) => {
@@ -438,12 +441,10 @@ export function GridCanvas<T extends GridItem>({
       {guides ? <GridLayer cols={cols} rows={rows} cell={cell} gap={gap} /> : null}
 
       {dropCell && pendingItem ? (
-        <Placed
-          $x={dropCell.x * step}
-          $y={dropCell.y * step}
-          $w={span(pendingItem.w)}
-          $h={span(pendingItem.h)}
-          style={{ pointerEvents: 'none' }}
+        <div
+          className="lz-grid-canvas__placed"
+          data-inert=""
+          style={boxVars(dropCell.x * step, dropCell.y * step, span(pendingItem.w), span(pendingItem.h))}
         >
           <DropGhost
             ok
@@ -451,16 +452,19 @@ export function GridCanvas<T extends GridItem>({
             height={span(pendingItem.h)}
             label={sizeLabel(pendingItem.w, pendingItem.h)}
           />
-        </Placed>
+        </div>
       ) : null}
 
       {/* Behind the tiles: the tile keeps covering its own cells and only the grown-into area shows green. */}
       {resizePreview ? (
-        <Placed
-          $x={resizePreview.x * step}
-          $y={(resizePreview.y - pageBase) * step}
-          $w={span(resizePreview.w)}
-          $h={span(resizePreview.h)}
+        <div
+          className="lz-grid-canvas__placed"
+          style={boxVars(
+            resizePreview.x * step,
+            (resizePreview.y - pageBase) * step,
+            span(resizePreview.w),
+            span(resizePreview.h),
+          )}
         >
           <DropGhost
             ok
@@ -468,7 +472,7 @@ export function GridCanvas<T extends GridItem>({
             height={span(resizePreview.h)}
             label={sizeLabel(resizePreview.w, resizePreview.h)}
           />
-        </Placed>
+        </div>
       ) : null}
 
       {pageItems.map((w) => (
@@ -493,27 +497,16 @@ export function GridCanvas<T extends GridItem>({
 
       {dragged ? (
         <>
-          <DragGhostSlot
+          <div
             ref={ghostRef}
-            $w={span(dragged.w)}
-            $h={span(dragged.h)}
-            style={{ transform: ghostTransform() }}
+            className="lz-grid-canvas__ghost"
+            style={{ ...boxVars(0, 0, span(dragged.w), span(dragged.h)), transform: ghostTransform() }}
           >
             <DropGhost ok={ds?.valid ?? true} width={span(dragged.w)} height={span(dragged.h)} label={ds?.label} />
-          </DragGhostSlot>
+          </div>
           {createPortal(
-            <DragPortal ref={dragElRef} $w={span(dragged.w)} $h={span(dragged.h)}>
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: 24,
-                  transform: ds && !ds.valid ? 'scale(1.04)' : 'scale(1.04) rotate(1deg)',
-                  opacity: ds && !ds.valid ? 0.92 : 1,
-                  boxShadow: '0 18px 40px rgba(0,0,0,.35)',
-                  transition: 'transform .15s, opacity .15s',
-                }}
-              >
+            <div ref={dragElRef} className="lz-grid-drag" style={boxVars(0, 0, span(dragged.w), span(dragged.h))}>
+              <div className="lz-grid-drag__tile" data-invalid={ds && !ds.valid ? '' : undefined}>
                 {renderTile(dragged, {
                   hover: false,
                   selected: false,
@@ -521,11 +514,11 @@ export function GridCanvas<T extends GridItem>({
                   height: span(dragged.h),
                 })}
               </div>
-            </DragPortal>,
+            </div>,
             document.body,
           )}
         </>
       ) : null}
-    </CanvasContainer>
+    </div>
   )
 }

@@ -1,0 +1,105 @@
+/* Toggle — a title + sub on the left and a 52×32 switch track with a sliding knob on the right. */
+@layer lazarus {
+  .lz-toggle {
+    display: flex;
+    align-items: center;
+    gap: calc(12px * var(--lz-scale, 1));
+    min-height: calc(44px * var(--lz-scale, 1));
+    cursor: pointer;
+    outline: none;
+    font-family: var(--font-ui);
+  }
+  .lz-toggle[data-card] {
+    gap: calc(14px * var(--lz-scale, 1));
+    min-height: calc(60px * var(--lz-scale, 1));
+    background: var(--lz-toggle-card-bg, var(--s2));
+    border-radius: var(--lz-card-radius, calc(18px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    padding-block: calc(10px * var(--lz-scale, 1));
+    padding-inline: calc(16px * var(--lz-scale, 1)) calc(12px * var(--lz-scale, 1));
+    box-sizing: border-box;
+  }
+  .lz-toggle[data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .lz-toggle__meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .lz-toggle__title {
+    font-size: var(--lz-toggle-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 600;
+    color: var(--on);
+  }
+  .lz-toggle[data-card] .lz-toggle__title {
+    font-weight: 700;
+  }
+  .lz-toggle__sub {
+    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+  }
+  .lz-toggle__track {
+    width: calc(52px * var(--lz-scale, 1));
+    height: calc(32px * var(--lz-scale, 1));
+    flex: none;
+    border-radius: calc(16px * var(--lz-scale, 1));
+    position: relative;
+    background: var(--lz-toggle-off, var(--s3));
+    box-shadow: inset 0 0 0 2px var(--outline);
+    transition: background-color 0.15s var(--fx, ease);
+  }
+  .lz-toggle[data-checked] .lz-toggle__track {
+    background: var(--lz-toggle-on, var(--primary));
+    box-shadow: none;
+  }
+  .lz-toggle:focus-visible .lz-toggle__track {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .lz-toggle__knob {
+    --_at: calc(8px * var(--lz-scale, 1));
+    --_d: calc(16px * var(--lz-scale, 1));
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    inset-inline-start: var(--_at);
+    width: var(--_d);
+    height: var(--_d);
+    border-radius: 50%;
+    background: var(--on-var);
+    transition:
+      inset-inline-start 0.36s var(--sp-fast, ease),
+      width 0.36s var(--sp-fast, ease),
+      height 0.36s var(--sp-fast, ease);
+  }
+  .lz-toggle[data-checked] .lz-toggle__knob {
+    --_at: calc(24px * var(--lz-scale, 1));
+    --_d: calc(24px * var(--lz-scale, 1));
+    background: var(--on-primary);
+  }
+  @media (hover: hover) {
+    .lz-toggle:not([data-checked], [data-disabled]):hover .lz-toggle__knob {
+      --_at: calc(6px * var(--lz-scale, 1));
+      --_d: calc(20px * var(--lz-scale, 1));
+    }
+  }
+  .lz-toggle:not([data-disabled]):active .lz-toggle__knob {
+    --_at: calc(4px * var(--lz-scale, 1));
+    --_d: calc(24px * var(--lz-scale, 1));
+  }
+  .lz-toggle[data-checked]:not([data-disabled]):active .lz-toggle__knob {
+    --_at: calc(22px * var(--lz-scale, 1));
+    --_d: calc(28px * var(--lz-scale, 1));
+  }
+  @media (forced-colors: active) {
+    .lz-toggle__track {
+      border: 2px solid CanvasText;
+    }
+    .lz-toggle__knob {
+      background: CanvasText;
+    }
+    .lz-toggle[data-checked] .lz-toggle__track {
+      background: Highlight;
+    }
+  }
+}

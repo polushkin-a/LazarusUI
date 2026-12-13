@@ -54,7 +54,8 @@ was the **public API of the DOM components**: it was built for a single consumer
 - `LayoutProps` on every root: `width`, `height`, `min/maxWidth`, `min/maxHeight`, `flex`, `grow`, `shrink`, `basis`,
   `alignSelf`, `justifySelf`, `order`, `margin`.
 - `rootProps()` — one merge path: base style → layout props → the user's `style` (the last one wins); a stable
-  `lz-<Name>` class + modifiers for global CSS and tests; everything else goes to the root as native attributes.
+  BEM class (`lz-button`, `lz-select__sheet`) with states and variants as data attributes; everything else goes to
+  the root as native attributes.
   `ref` is a plain prop (React 19).
 - `useControlled` — controlled / uncontrolled for every input.
 
@@ -66,6 +67,18 @@ was the **public API of the DOM components**: it was built for a single consumer
 - Icons: every icon is a named export (`iconBolt`); `Icon` draws by name from a registry. The root entry registers the
   whole set (its only side effect); per-component imports carry just the ~35 glyphs components draw themselves and
   register the rest with `registerIcons`. `@lazarus-ui/web/buttons` alone went from 74 KB to 13 KB minified.
+
+### Styling: static CSS instead of styled-components
+
+- `@lazarus-ui/web` no longer depends on styled-components. Each component imports one plain CSS file; the rules live
+  in `@layer lazarus`, so the app's own CSS wins without specificity fights. No runtime style injection, no
+  hydration cost, works in React Server Component trees (`'use client'` on component modules).
+- BEM class names for every part (`lz-select__option`) and data attributes for states and variants
+  (`[data-selected]`, `[data-variant]`) — the convention of Radix, React Aria, Base UI and Ark UI.
+- Dynamic values go through custom properties; hover rules sit inside `@media (hover: hover)`; focus is a
+  `:focus-visible` outline; `prefers-reduced-motion` and `forced-colors` are handled; logical properties for RTL.
+- The rules are written down in [STYLING.md](STYLING.md). The site's screenshots were compared before and after the
+  migration: no visual differences.
 
 ### Theme
 

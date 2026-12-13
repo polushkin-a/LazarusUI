@@ -1,0 +1,75 @@
+/* Dialog — a confirm modal: a scrim and an r28 card with an icon chip, title, body and Cancel / confirm. */
+@layer lazarus {
+  .lz-dialog-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--lz-z-dialog, 1200);
+    background: var(--scrim);
+    display: grid;
+    place-items: center;
+    padding: calc(24px * var(--lz-scale, 1));
+  }
+  .lz-dialog-scrim[data-inline] {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    border-radius: calc(24px * var(--lz-scale, 1));
+  }
+  .lz-dialog {
+    width: var(--lz-dialog-width, calc(320px * var(--lz-scale, 1)));
+    max-width: 100%;
+    max-height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    border-radius: var(--lz-dialog-radius, calc(28px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-dialog-bg, var(--s1));
+    box-shadow: var(--lz-dialog-shadow, 0 18px 44px rgba(0, 0, 0, 0.3));
+    padding: calc(22px * var(--lz-scale, 1)) calc(22px * var(--lz-scale, 1)) calc(18px * var(--lz-scale, 1));
+    display: flex;
+    flex-direction: column;
+    gap: calc(10px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    outline: none;
+  }
+  .lz-dialog__chip {
+    width: calc(40px * var(--lz-scale, 1));
+    height: calc(40px * var(--lz-scale, 1));
+    border-radius: var(--lz-field-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    display: grid;
+    place-items: center;
+    background: var(--crit-c);
+    color: var(--crit);
+  }
+  .lz-dialog[data-tone="primary"] .lz-dialog__chip {
+    background: var(--pc);
+    color: var(--on-pc);
+  }
+  .lz-dialog__icon {
+    width: calc(21px * var(--lz-scale, 1));
+    height: calc(21px * var(--lz-scale, 1));
+  }
+  .lz-dialog__title {
+    margin: 0;
+    font-size: var(--lz-dialog-title-font-size, calc(18px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--on);
+  }
+  .lz-dialog__body {
+    font-size: var(--lz-dialog-font-size, calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+    line-height: 1.45;
+  }
+  .lz-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: calc(8px * var(--lz-scale, 1));
+    margin-top: calc(6px * var(--lz-scale, 1));
+  }
+  @media (forced-colors: active) {
+    .lz-dialog {
+      border: 1px solid CanvasText;
+    }
+  }
+}
