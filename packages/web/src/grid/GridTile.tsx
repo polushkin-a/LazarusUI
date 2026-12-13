@@ -1,8 +1,16 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
 import { HoverRing, LockBadge, RemoveBadge, ResizeArrowPair, ResizePad, RotateBadge, SelectedRing } from '../chrome'
-import { PointerNone, TileWrapper } from './GridCanvas.styles'
 import type { GridItem, TileRenderState } from './types'
+
+/** A box in px as the --_x / --_y / --_w / --_h custom properties grid.css reads. */
+export const boxVars = (x: number, y: number, w?: number, h?: number) =>
+  ({
+    '--_x': `${x}px`,
+    '--_y': `${y}px`,
+    '--_w': w == null ? undefined : `${w}px`,
+    '--_h': h == null ? undefined : `${h}px`,
+  }) as CSSProperties
 
 // Mouse pads draw 30% smaller than the phone's finger-sized ones.
 const PAD_SCALE = 0.7
@@ -69,20 +77,17 @@ export function GridTile<T extends GridItem>({
   }, [hover, onResizeHover])
 
   return (
-    <TileWrapper
-      className={`lz-ctile${selected ? ' lz-selected' : ''}`}
+    <div
+      className="lz-grid-canvas__tile"
+      data-selected={selected || undefined}
       data-key={item.key}
       onMouseDown={(e) => onPointerDown(e, item)}
-      $x={item.x * step}
-      $y={(item.y - pageBase) * step}
-      $w={W}
-      $h={H}
-      $selected={selected}
+      style={boxVars(item.x * step, (item.y - pageBase) * step, W, H)}
     >
       {live ? (
         renderTile(item, { hover, selected, width: W, height: H })
       ) : (
-        <PointerNone>{renderTile(item, { hover, selected, width: W, height: H })}</PointerNone>
+        <div className="lz-grid-canvas__content">{renderTile(item, { hover, selected, width: W, height: H })}</div>
       )}
       {selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {hover && item.locked ? <LockBadge /> : null}
@@ -104,7 +109,7 @@ export function GridTile<T extends GridItem>({
             if (hoverEdge === edge && live) {
               const pos = arrowPairPos(edge, W, H)
               return (
-                <div key={edge} style={{ position: 'absolute', left: pos.left, top: pos.top, zIndex: 6 }}>
+                <div key={edge} className="lz-grid-canvas__arrows" style={boxVars(pos.left, pos.top)}>
                   <ResizeArrowPair
                     edge={edge}
                     vertical={pos.vertical}
@@ -124,8 +129,8 @@ export function GridTile<T extends GridItem>({
             return (
               <div
                 key={edge}
-                className="lz-chandle"
-                style={{ position: 'absolute', ...padPos(edge, W, H, PAD_SCALE), zIndex: 5 }}
+                className="lz-grid-canvas__pad"
+                style={(({ left, top }) => boxVars(left, top))(padPos(edge, W, H, PAD_SCALE))}
                 onMouseDown={stop}
                 onMouseEnter={() => live && setHoverEdge(edge)}
               >
@@ -134,6 +139,6 @@ export function GridTile<T extends GridItem>({
             )
           })
         : null}
-    </TileWrapper>
+    </div>
   )
 }

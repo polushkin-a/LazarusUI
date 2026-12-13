@@ -1,67 +1,13 @@
+'use client'
 // v2 Breadcrumbs (canon: Ref - Components §15): a 32 back square (dim at the root), muted crumbs, the current one bold,
 // a collapsed middle "…", crumb hover → --primary underline, and an "open next ›" affordance.
-// Tokens: --lz-crumb-font-size 14.
+// Tokens: --lz-crumb-font-size 14 · --lz-helper-font-size 12. Parts: .lz-breadcrumbs · __back[data-disabled] ·
+// __back-icon · __item · __separator · __crumb[aria-current] · __next.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, sc, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
+import './breadcrumbs.css'
 
-// ── Breadcrumbs (§15): a 32 back square (dim at the root), muted crumbs, the current one bold, a collapsed
-// middle "…", crumb hover → --primary underline, and an "open next ›" affordance. ──
-const CrumbBar = styled.div`
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: ${sc(6)};
-  font-family: var(--font-ui);
-  font-size: ${ftok('crumb-font-size', 14)};
-`
-const BackBtn = styled.button<{ $dim: boolean }>`
-  width: ${sc(32)};
-  height: ${sc(32)};
-  flex: none;
-  border: none;
-  border-radius: 50%;
-  background: var(--s2);
-  color: var(--on-var);
-  display: grid;
-  place-items: center;
-  cursor: ${(p) => (p.$dim ? 'default' : 'pointer')};
-  opacity: ${(p) => (p.$dim ? 0.4 : 1)};
-  &:hover {
-    color: ${(p) => (p.$dim ? 'var(--on-var)' : 'var(--on)')};
-  }
-`
-const Crumb = styled.button<{ $cur: boolean }>`
-  border: none;
-  background: none;
-  padding: 0;
-  font: inherit;
-  color: ${(p) => (p.$cur ? 'var(--on)' : 'var(--on-var)')};
-  font-weight: ${(p) => (p.$cur ? 700 : 500)};
-  cursor: ${(p) => (p.$cur ? 'default' : 'pointer')};
-  white-space: nowrap;
-  &:hover {
-    color: ${(p) => (p.$cur ? 'var(--on)' : 'var(--primary)')};
-    text-decoration: ${(p) => (p.$cur ? 'none' : 'underline')};
-    text-underline-offset: ${sc(3)};
-  }
-`
-const Sep = styled.span`
-  color: var(--on-var);
-  opacity: 0.6;
-`
-const OpenNext = styled.button`
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: inherit;
-  margin-left: ${sc(8)};
-  font-size: ${ftok('helper-font-size', 12)};
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-`
 export interface BreadcrumbsProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>> {
   /** The trail, root first. */
   path: string[]
@@ -103,36 +49,47 @@ export function Breadcrumbs({
           { label: path[path.length - 1], i: path.length - 1 },
         ]
       : path.map((label, i) => ({ label, i }))
-  const { className, style, rest } = rootProps('lz-Breadcrumbs', props)
+  const { className, style, rest } = rootProps('lz-breadcrumbs', props)
   const back = labels.back ?? 'Back'
   return (
-    <CrumbBar as="nav" aria-label="Breadcrumb" {...(rest as object)} className={className} style={style}>
+    <nav aria-label="Breadcrumb" {...(rest as object)} className={className} style={style}>
       {!hideBack && (
-        <BackBtn type="button" $dim={!canBack} onClick={canBack ? onBack : undefined} title={back} aria-label={back}>
-          <Icon name="chevron_left" size={sc(20)} color="currentColor" />
-        </BackBtn>
+        <button
+          type="button"
+          className="lz-breadcrumbs__back"
+          data-disabled={canBack ? undefined : ''}
+          onClick={canBack ? onBack : undefined}
+          title={back}
+          aria-label={back}
+        >
+          <Icon className="lz-breadcrumbs__back-icon" name="chevron_left" />
+        </button>
       )}
       {parts.map((p, k) => {
         const cur = p.i === path.length - 1
         return (
-          <span key={`${p.label}-${k}`} style={{ display: 'flex', alignItems: 'center', gap: sc(6) }}>
-            {k > 0 && <Sep aria-hidden>{separator}</Sep>}
-            <Crumb
+          <span key={`${p.label}-${k}`} className="lz-breadcrumbs__item">
+            {k > 0 && (
+              <span className="lz-breadcrumbs__separator" aria-hidden>
+                {separator}
+              </span>
+            )}
+            <button
               type="button"
+              className="lz-breadcrumbs__crumb"
               aria-current={cur ? 'page' : undefined}
-              $cur={cur}
               onClick={() => !cur && !p.ellipsis && onNavigate?.(p.i)}
             >
               {p.label}
-            </Crumb>
+            </button>
           </span>
         )
       })}
       {onDeeper && (
-        <OpenNext type="button" onClick={onDeeper}>
+        <button type="button" className="lz-breadcrumbs__next" onClick={onDeeper}>
           {labels.deeper ?? 'open next ›'}
-        </OpenNext>
+        </button>
       )}
-    </CrumbBar>
+    </nav>
   )
 }

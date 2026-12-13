@@ -1,0 +1,54 @@
+/* Check — a 22×22 box: outline ring → filled with a check; a dash when mixed; a crit ring when required. */
+@layer lazarus {
+  .lz-check__box {
+    width: var(--lz-check-size, calc(22px * var(--lz-scale, 1)));
+    height: var(--lz-check-size, calc(22px * var(--lz-scale, 1)));
+    flex: none;
+    box-sizing: border-box;
+    border-radius: var(--lz-check-radius, calc(6px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    display: grid;
+    place-items: center;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--on-var);
+    color: var(--on-primary);
+    transition: background-color 0.15s var(--fx, ease);
+  }
+  .lz-check__box[data-required] {
+    box-shadow: inset 0 0 0 2px var(--crit);
+  }
+  .lz-check__box[data-checked] {
+    background: var(--lz-check-on, var(--primary));
+    box-shadow: none;
+  }
+  .lz-check__icon {
+    width: calc(17px * var(--lz-scale, 1));
+    height: calc(17px * var(--lz-scale, 1));
+  }
+  .lz-check[data-labelled] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+    cursor: pointer;
+    outline: none;
+    font-family: var(--font-ui);
+    font-size: var(--lz-check-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on);
+  }
+  .lz-check[data-labelled]:focus-visible > .lz-check__box {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .lz-check[data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .lz-check__box {
+      border: 2px solid CanvasText;
+    }
+    .lz-check__box[data-checked] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

@@ -1,43 +1,27 @@
+'use client'
 // The edit / interaction chrome that wraps any tile (canon "Tile states"), DOM flavour. The React Native
 // flavour lives in @lazarus-ui/native; both place their parts with the same @lazarus-ui/core geometry. Colours
 // come from the theme's CSS vars (`themeCssVars` / `<ThemeVars>`), so these work in any DOM app.
-import { type CSSProperties, useState } from 'react'
+// Parts: .lz-tile-ring[data-kind] · .lz-tile-edit-outline · .lz-tile-press-veil · .lz-tile-badge[data-kind][data-hot]
+// · __icon · .lz-size-chip · .lz-resize-pad[data-live][data-vertical] · __bar · __dot · .lz-resize-arrow[data-grow] ·
+// __icon · .lz-resize-arrows[data-vertical] · __half[data-grow][data-lead][data-off] · __icon ·
+// .lz-drop-ghost[data-invalid] · .lz-ghost-chip[data-invalid] · .lz-undo-bar · __icon · __button.
+import type { CSSProperties } from 'react'
 import { ARROW_ICON, type Edge, padSize } from '@lazarus-ui/core'
 import { Icon } from './Icon'
-
-const ABS: CSSProperties = { position: 'absolute' }
-const ring = (color: string, width: number, gap = 0): CSSProperties => ({
-  ...ABS,
-  inset: -(gap + width),
-  borderRadius: 24 + gap + width,
-  border: `${width}px solid ${color}`,
-  pointerEvents: 'none',
-})
+import { cx } from './system'
+import './chrome.css'
 
 /** Selected: 3px --primary ring outside the tile. */
-export const SelectedRing = () => <div style={ring('var(--primary)', 3)} />
+export const SelectedRing = () => <div className="lz-tile-ring" data-kind="selected" />
 /** Hovered (PC): 2px --outline ring outside the tile. */
-export const HoverRing = () => <div style={ring('var(--outline)', 2)} />
+export const HoverRing = () => <div className="lz-tile-ring" data-kind="hover" />
 /** Keyboard focus: 3px --tertiary ring, 3px off the tile. */
-export const FocusRing = () => <div style={ring('var(--tertiary)', 3, 3)} />
+export const FocusRing = () => <div className="lz-tile-ring" data-kind="focus" />
 /** Edit mode, idle: a 1.5px --outline hairline 8px out (r 32). */
-export const EditOutline = () => (
-  <div style={{ ...ABS, inset: -8, borderRadius: 32, border: '1.5px solid var(--outline)', pointerEvents: 'none' }} />
-)
+export const EditOutline = () => <div className="lz-tile-edit-outline" />
 /** Pressed: a 6% --on wash over the tile (with the wrapper scaled to .95). */
-export const PressVeil = () => (
-  <div style={{ ...ABS, inset: 0, borderRadius: 24, background: 'var(--on)', opacity: 0.06, pointerEvents: 'none' }} />
-)
-
-const halo = (size: number): CSSProperties => ({
-  width: size,
-  height: size,
-  borderRadius: size / 2,
-  boxShadow: '0 0 0 2px var(--bg)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-})
+export const PressVeil = () => <div className="lz-tile-press-veil" />
 
 /** Remove ✕: 28px, 8px outside the top-left corner — --s3 at rest, --crit on hover (or when `hot`). */
 export function RemoveBadge({
@@ -49,33 +33,21 @@ export function RemoveBadge({
   onPress?: () => void
   title?: string
 }) {
-  const [hover, setHover] = useState(false)
-  const red = hot || hover
   return (
     <button
       type="button"
+      className="lz-tile-badge"
+      data-kind="remove"
+      data-hot={hot || undefined}
       title={title}
+      aria-label={title}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation()
         onPress?.()
       }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        ...ABS,
-        ...halo(28),
-        left: -8,
-        top: -8,
-        zIndex: 6,
-        border: 'none',
-        padding: 0,
-        cursor: 'pointer',
-        background: red ? 'var(--crit)' : 'var(--s3)',
-        transition: 'background .12s',
-      }}
     >
-      <Icon name="close" size={16} color={red ? 'var(--on-status)' : 'var(--on)'} />
+      <Icon className="lz-tile-badge__icon" name="close" />
     </button>
   )
 }
@@ -83,11 +55,8 @@ export function RemoveBadge({
 /** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
 export function LockBadge() {
   return (
-    <div
-      title="Locked"
-      style={{ ...ABS, ...halo(28), left: -8, top: -8, zIndex: 6, background: 'var(--s3)', pointerEvents: 'none' }}
-    >
-      <Icon name="lock" size={14} color="var(--on-var)" />
+    <div className="lz-tile-badge" data-kind="lock" title="Locked">
+      <Icon className="lz-tile-badge__icon" name="lock" />
     </div>
   )
 }
@@ -104,99 +73,48 @@ export function RotateBadge({
   onPress?: () => void
   onHover?: (on: boolean) => void
 }) {
-  const [hover, setHover] = useState(false)
-  const hot = hover && !disabled
+  const title = disabled ? 'No room to rotate' : 'Rotate'
   return (
     <button
       type="button"
-      title={disabled ? 'No room to rotate' : 'Rotate'}
+      className="lz-tile-badge"
+      data-kind="rotate"
+      aria-disabled={disabled || undefined}
+      title={title}
+      aria-label={title}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation()
         if (!disabled) onPress?.()
       }}
-      onMouseEnter={() => {
-        setHover(true)
-        if (!disabled) onHover?.(true)
-      }}
-      onMouseLeave={() => {
-        setHover(false)
-        onHover?.(false)
-      }}
-      style={{
-        ...ABS,
-        ...halo(28),
-        left: -8,
-        bottom: -8,
-        zIndex: 6,
-        border: 'none',
-        padding: 0,
-        cursor: disabled ? 'default' : 'pointer',
-        opacity: disabled ? 0.45 : 1,
-        background: hot ? 'var(--primary)' : 'var(--s3)',
-        transition: 'background .12s',
-      }}
+      onMouseEnter={() => !disabled && onHover?.(true)}
+      onMouseLeave={() => onHover?.(false)}
     >
-      <Icon name="rotate_right" size={16} color={hot ? 'var(--on-primary)' : 'var(--on)'} />
+      <Icon className="lz-tile-badge__icon" name="rotate_right" />
     </button>
   )
 }
 
 /** The footprint chip on a selected tile: top-right, --primary, mono 12/700 ("2×1"). */
 export function SizeChip({ label }: { label: string }) {
-  return (
-    <div
-      style={{
-        ...ABS,
-        right: -8,
-        top: -8,
-        zIndex: 5,
-        height: 28,
-        padding: '0 10px',
-        borderRadius: 14,
-        background: 'var(--primary)',
-        color: 'var(--on-primary)',
-        boxShadow: '0 0 0 2px var(--bg)',
-        font: '700 12px var(--font-mono)',
-        display: 'flex',
-        alignItems: 'center',
-        pointerEvents: 'none',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {label}
-    </div>
-  )
+  return <div className="lz-size-chip">{label}</div>
 }
 
 /** A resize pad: --primary when the edge has an allowed size (`live`), --s3 when not. Place it at `padPos`. */
 export function ResizePad({ edge, live, scale = 1 }: { edge: Edge; live: boolean; scale?: number }) {
-  const vertical = edge === 'e' || edge === 'w'
   const { short, long } = padSize(scale)
-  const dot: CSSProperties = {
-    width: 3,
-    height: 3,
-    borderRadius: 2,
-    background: live ? 'var(--on-primary)' : 'var(--on-var)',
-  }
+  const vars = { '--_short': `${short}px`, '--_long': `${long}px` } as CSSProperties
   return (
-    <div style={{ padding: 3, borderRadius: 10, background: 'var(--bg)', boxShadow: '0 2px 8px rgba(0,0,0,.35)' }}>
-      <div
-        style={{
-          width: vertical ? short : long,
-          height: vertical ? long : short,
-          borderRadius: short / 2,
-          background: live ? 'var(--primary)' : 'var(--s3)',
-          display: 'flex',
-          flexDirection: vertical ? 'column' : 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 3,
-        }}
-      >
-        <span style={dot} />
-        <span style={dot} />
-        <span style={dot} />
+    <div
+      className="lz-resize-pad"
+      data-live={live || undefined}
+      data-vertical={edge === 'e' || edge === 'w' || undefined}
+      style={vars}
+    >
+      <div className="lz-resize-pad__bar">
+        <span className="lz-resize-pad__dot" />
+        <span className="lz-resize-pad__dot" />
+        <span className="lz-resize-pad__dot" />
       </div>
     </div>
   )
@@ -205,12 +123,8 @@ export function ResizePad({ edge, live, scale = 1 }: { edge: Edge; live: boolean
 /** A resize arrow: grow = --primary, shrink = --s3 with a --primary glyph. Place it at `arrowPos`. */
 export function ResizeArrow({ edge, grow }: { edge: Edge; grow: boolean }) {
   return (
-    <div style={{ ...halo(24), background: grow ? 'var(--primary)' : 'var(--s3)' }}>
-      <Icon
-        name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']}
-        size={15}
-        color={grow ? 'var(--on-primary)' : 'var(--primary)'}
-      />
+    <div className="lz-resize-arrow" data-grow={grow || undefined}>
+      <Icon className="lz-resize-arrow__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
     </div>
   )
 }
@@ -238,64 +152,31 @@ export function ResizeArrowPair({
   onHover: (grow: boolean | null) => void
   onPick: (grow: boolean) => void
 }) {
-  const [hot, setHot] = useState<boolean | null>(null)
   const half = (grow: boolean) => {
     const on = grow ? canGrow : canShrink
-    // The pill's two ends are round; the halves meet on a straight seam.
-    const lead = grow === outsideFirst
-    const r = vertical ? (lead ? '12px 12px 0 0' : '0 0 12px 12px') : lead ? '12px 0 0 12px' : '0 12px 12px 0'
     return (
       <div
         key={String(grow)}
+        className="lz-resize-arrows__half"
+        data-grow={grow || undefined}
+        // The pill's two ends are round; the halves meet on a straight seam.
+        data-lead={grow === outsideFirst || undefined}
+        data-off={on ? undefined : ''}
         title={on ? (grow ? 'Grow one cell' : 'Shrink one cell') : undefined}
-        onMouseEnter={() => {
-          if (!on) return
-          setHot(grow)
-          onHover(grow)
-        }}
-        onMouseLeave={() => {
-          setHot(null)
-          onHover(null)
-        }}
+        onMouseEnter={() => on && onHover(grow)}
+        onMouseLeave={() => onHover(null)}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation()
           if (on) onPick(grow)
         }}
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: r,
-          background: grow ? 'var(--primary)' : 'var(--s3)',
-          opacity: on ? 1 : 0.35,
-          cursor: on ? 'pointer' : 'default',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          filter: hot === grow ? 'brightness(1.12)' : undefined,
-          transition: 'filter 120ms',
-        }}
       >
-        <Icon
-          name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']}
-          size={15}
-          color={grow ? 'var(--on-primary)' : 'var(--primary)'}
-        />
+        <Icon className="lz-resize-arrows__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
       </div>
     )
   }
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: vertical ? 'column' : 'row',
-        padding: 2,
-        borderRadius: 14,
-        background: 'var(--bg)',
-        boxShadow: '0 2px 8px rgba(0,0,0,.35)',
-        animation: 'lzArrowIn .3s var(--sp-fast, ease) both',
-      }}
-    >
+    <div className="lz-resize-arrows" data-vertical={vertical || undefined}>
       {outsideFirst ? [half(true), half(false)] : [half(false), half(true)]}
     </div>
   )
@@ -307,31 +188,23 @@ export function DropGhost({
   height,
   ok,
   label,
+  className,
   style,
 }: {
   width?: number
   height?: number
   ok: boolean
   label?: string
+  className?: string
   style?: CSSProperties
 }) {
+  const vars = {
+    '--_w': width == null ? undefined : `${width}px`,
+    '--_h': height == null ? undefined : `${height}px`,
+    ...style,
+  } as CSSProperties
   return (
-    <div
-      style={{
-        width,
-        height,
-        borderRadius: 24,
-        background: ok ? 'var(--ok-c)' : 'var(--crit-c)',
-        boxShadow: `inset 0 0 0 2.5px ${ok ? 'var(--ok)' : 'var(--crit)'}`,
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'flex-end',
-        padding: 10,
-        boxSizing: 'border-box',
-        pointerEvents: 'none',
-        ...style,
-      }}
-    >
+    <div className={cx('lz-drop-ghost', className)} data-invalid={ok ? undefined : ''} style={vars}>
       {label ? <GhostChip ok={ok} label={label} /> : null}
     </div>
   )
@@ -339,19 +212,7 @@ export function DropGhost({
 
 export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span
-      style={{
-        height: 24,
-        padding: '0 9px',
-        borderRadius: 12,
-        background: ok ? 'var(--ok)' : 'var(--crit)',
-        color: 'var(--on-status)',
-        font: '700 12px var(--font-mono)',
-        display: 'flex',
-        alignItems: 'center',
-        whiteSpace: 'nowrap',
-      }}
-    >
+    <span className="lz-ghost-chip" data-invalid={ok ? undefined : ''}>
       {label}
     </span>
   )
@@ -360,37 +221,10 @@ export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
 /** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed (canon: --s3, r24, 48 tall). */
 export function UndoBar({ label, onUndo }: { label: string; onUndo: () => void }) {
   return (
-    <div
-      style={{
-        height: 48,
-        borderRadius: 24,
-        background: 'var(--s3)',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        padding: '0 6px 0 14px',
-        boxShadow: '0 10px 24px rgba(0,0,0,.28)',
-        font: '600 13px var(--font-ui)',
-        color: 'var(--on)',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <Icon name="delete" size={18} color="var(--on-var)" />
+    <div className="lz-undo-bar">
+      <Icon className="lz-undo-bar__icon" name="delete" />
       {label}
-      <button
-        type="button"
-        onClick={onUndo}
-        style={{
-          height: 36,
-          padding: '0 12px',
-          borderRadius: 18,
-          border: 'none',
-          background: 'transparent',
-          cursor: 'pointer',
-          font: '800 13.5px var(--font-ui)',
-          color: 'var(--primary)',
-        }}
-      >
+      <button type="button" className="lz-undo-bar__button" onClick={onUndo}>
         Undo
       </button>
     </div>

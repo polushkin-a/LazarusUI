@@ -1,0 +1,90 @@
+/* Breadcrumbs — a back square, muted crumbs, the current one bold, a collapsed "…", an "open next ›" link. */
+@layer lazarus {
+  .lz-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: calc(6px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    font-size: var(--lz-crumb-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  }
+  .lz-breadcrumbs__back {
+    width: calc(32px * var(--lz-scale, 1));
+    height: calc(32px * var(--lz-scale, 1));
+    flex: none;
+    border: none;
+    border-radius: 50%;
+    background: var(--s2);
+    color: var(--on-var);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .lz-breadcrumbs__back:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .lz-breadcrumbs__back[data-disabled] {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .lz-breadcrumbs__back-icon {
+    width: calc(20px * var(--lz-scale, 1));
+    height: calc(20px * var(--lz-scale, 1));
+  }
+  .lz-breadcrumbs__item {
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--lz-scale, 1));
+  }
+  .lz-breadcrumbs__crumb {
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--on-var);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    text-underline-offset: calc(3px * var(--lz-scale, 1));
+  }
+  .lz-breadcrumbs__crumb:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .lz-breadcrumbs__crumb[aria-current="page"] {
+    color: var(--on);
+    font-weight: 700;
+    cursor: default;
+  }
+  .lz-breadcrumbs__separator {
+    color: var(--on-var);
+    opacity: 0.6;
+  }
+  .lz-breadcrumbs__next {
+    border: none;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    margin-inline-start: calc(8px * var(--lz-scale, 1));
+    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+  }
+  .lz-breadcrumbs__next:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (hover: hover) {
+    .lz-breadcrumbs__back:not([data-disabled]):hover {
+      color: var(--on);
+    }
+    .lz-breadcrumbs__crumb:not([aria-current="page"]):hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+  }
+}

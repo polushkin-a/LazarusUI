@@ -1,0 +1,30 @@
+/* EmptyState — a centred icon, title, one line and an action. */
+@layer lazarus {
+  .lz-empty-state {
+    box-sizing: border-box;
+    border-radius: var(--lz-empty-radius, calc(22px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-empty-bg, var(--s2));
+    padding: calc(28px * var(--lz-scale, 1)) calc(20px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8px * var(--lz-scale, 1));
+    text-align: center;
+  }
+  .lz-empty-state__icon {
+    width: calc(32px * var(--lz-scale, 1));
+    height: calc(32px * var(--lz-scale, 1));
+    color: var(--on-var);
+  }
+  .lz-empty-state__title {
+    font-size: var(--lz-empty-title-font-size, calc(15px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 700;
+    color: var(--on);
+  }
+  .lz-empty-state__text {
+    font-size: var(--lz-empty-font-size, calc(12.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+  }
+}

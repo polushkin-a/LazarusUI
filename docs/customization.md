@@ -153,8 +153,11 @@ Most components take colour props that accept a theme role or any CSS colour:
 ## Class names, style and ref
 
 - **`className`** and **`style`** are merged onto the root element.
-- Every root also has a **stable class** — `lz-Button`, `lz-TextField-input`, `lz-Select-sheet`, … — for global CSS
-  or tests. Variants add modifiers: `lz-Toast--crit`, `lz-Note--warn`, `lz-Slider--compact`.
+- Every part has a **stable BEM class** — `lz-button`, `lz-text-field__input`, `lz-select__sheet`, … — and states and
+  variants are **data attributes**: `[data-variant='outlined']`, `[data-selected]`, `[data-level='crit']`,
+  `[data-disabled]`. Each component's source lists its parts and tokens at the top.
+- The library's CSS sits in **`@layer lazarus`**, so any rule of yours outside a layer wins without `!important` or
+  extra specificity.
 - **`ref`** reaches the root DOM element (React 19: a plain prop, no `forwardRef`).
 - **Every native attribute** (`id`, `data-*`, `aria-*`, `onKeyDown`, `tabIndex`, …) goes to the root.
 - Fields have **`inputProps`** / **`inputRef`** for the `<input>` itself.
@@ -165,11 +168,14 @@ Most components take colour props that accept a theme role or any CSS colour:
 ```
 
 ```css
-.lz-Button:focus-visible {
+.lz-button:focus-visible {
   outline: 3px solid hotpink;
 }
-.lz-Select-sheet {
+.lz-select__sheet {
   backdrop-filter: blur(12px);
+}
+.lz-toast[data-level="crit"] {
+  border-inline-start: 4px solid var(--crit);
 }
 ```
 

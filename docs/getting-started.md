@@ -23,19 +23,17 @@ Then add `lazarus-ui/packages/*` to your npm workspaces (or point a path alias a
 }
 ```
 
-Peer dependencies: `react` 19+, `react-dom` 19+ and `styled-components` 6+.
-
-```bash
-npm install styled-components
-```
+Peer dependencies: `react` 19+ and `react-dom` 19+. There is no CSS-in-JS runtime: every component imports its own
+plain CSS file, so your bundler has to handle CSS imports — Vite, Next.js, webpack (with `css-loader`) and Parcel all do
+out of the box. Only the CSS of the components you import ends up in your bundle.
 
 > **Next.js:** add `transpilePackages: ['@lazarus-ui/web', '@lazarus-ui/core']` to `next.config.js` so the sources
-> are compiled like your own code.
+> are compiled like your own code. Component modules are marked `'use client'`, so they work from Server Components.
 
 ## Set up the theme
 
-Wrap your app once. `LazarusProvider` injects the fonts, the easing curves and the keyframes, and puts the theme's
-colours on a wrapper element as CSS variables:
+Wrap your app once. `LazarusProvider` loads the fonts and puts the theme's colours on a wrapper element as CSS
+variables:
 
 ```tsx
 import { createTheme, LazarusProvider } from '@lazarus-ui/web'

@@ -1,9 +1,12 @@
+'use client'
 // v2 badges (canon: Ref - Components §21): a count / label pill and a status dot.
-// Tokens: --lz-badge-height 24 (compact 20) · --lz-badge-font-size 12 · --lz-dot-size 8.
+// Parts: .lz-badge[data-tone][data-compact][data-mono] · __icon; .lz-status-dot[data-tone][data-pulse] · __dot.
+// Tokens: --lz-badge-height 24 (compact 20) · --lz-badge-radius · --lz-badge-font-size 12 · --lz-badge-bg ·
+// --lz-badge-fg · --lz-dot-size 8 · --lz-dot-color · --lz-dot-ring · --lz-dot-font-size 13.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps, tok } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
+import './badge.css'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 export const TONE: Record<Tone, { bg: string; fg: string }> = {
@@ -17,20 +20,6 @@ export const TONE: Record<Tone, { bg: string; fg: string }> = {
   neutral: { bg: 'var(--s3)', fg: 'var(--on-var)' },
 }
 
-// `compact` is the 20px mono count; otherwise a 24px chip with an icon.
-const BadgePill = styled.span<{ $compact: boolean; $mono: boolean }>`
-  height: ${(p) => tok('badge-height', p.$compact ? 20 : 24)};
-  box-sizing: border-box;
-  padding: 0 ${(p) => sc(p.$compact ? 10 : 9)};
-  border-radius: ${(p) => rtok('badge-radius', p.$compact ? 10 : 12)};
-  display: inline-flex;
-  align-items: center;
-  gap: ${sc(5)};
-  font-family: ${(p) => (p.$mono ? 'var(--font-mono)' : 'var(--font-ui)')};
-  font-size: ${ftok('badge-font-size', 12)};
-  font-weight: 700;
-  white-space: nowrap;
-`
 export interface BadgeProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
   children?: ReactNode
   tone?: Tone
@@ -39,63 +28,48 @@ export interface BadgeProps extends StyleProps, NativeProps<HTMLAttributes<HTMLS
   compact?: boolean
   /** Mono digits. */
   mono?: boolean
-  /** Background / text colour overrides (any CSS colour). */
+  /** Background / text colour overrides (any CSS colour) — same as `--lz-badge-bg` / `--lz-badge-fg`. */
   bg?: string
   color?: string
   ref?: Ref<HTMLSpanElement>
 }
 export function Badge({ children, tone = 'neutral', icon, compact, mono, bg, color, ...props }: BadgeProps) {
-  const fg = color ?? TONE[tone].fg
-  const { className, style, rest } = rootProps(`lz-Badge lz-Badge--${tone}`, props, {
-    background: bg ?? TONE[tone].bg,
-    color: fg,
-  })
+  const vars: CSSVars = { '--lz-badge-bg': bg, '--lz-badge-fg': color }
+  const { className, style, rest } = rootProps('lz-badge', props, vars)
   return (
-    <BadgePill $compact={!!compact} $mono={!!mono} {...rest} className={className} style={style}>
-      {icon && <Icon name={icon} size={sc(14)} color={fg} />}
+    <span
+      data-tone={tone}
+      data-compact={compact || undefined}
+      data-mono={mono || undefined}
+      {...rest}
+      className={className}
+      style={style}
+    >
+      {icon && <Icon className="lz-badge__icon" name={icon} />}
       {children}
-    </BadgePill>
+    </span>
   )
 }
 
-// ── Status dot: a coloured dot with a soft ring + label. ──
-const DotRow = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: ${sc(7)};
-  font-family: var(--font-ui);
-  font-size: ${ftok('dot-font-size', 13)};
-  font-weight: 600;
-  color: var(--on);
-`
-const Dot = styled.span<{ $c: string; $ring: string; $pulse?: boolean }>`
-  width: ${tok('dot-size', 8)};
-  height: ${tok('dot-size', 8)};
-  flex: none;
-  border-radius: 50%;
-  background: ${(p) => p.$c};
-  box-shadow: 0 0 0 ${sc(3)} ${(p) => p.$ring};
-  ${(p) => (p.$pulse ? 'animation: lzPulse 1.6s ease-in-out infinite;' : '')}
-`
 export interface StatusDotProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
   tone?: 'ok' | 'warn' | 'crit'
-  /** Dot colour override (any CSS colour) — wins over `tone`. */
+  /** Dot colour override (any CSS colour) — wins over `tone`; sets `--lz-dot-color` and a matching `--lz-dot-ring`. */
   color?: string
   /** Breathe (a live / connecting state). */
   pulse?: boolean
   children?: ReactNode
   ref?: Ref<HTMLSpanElement>
 }
+/** A coloured dot with a soft ring, and a label. */
 export function StatusDot({ tone = 'ok', color, pulse, children, ...props }: StatusDotProps) {
-  const { className, style, rest } = rootProps('lz-StatusDot', props)
+  const vars: CSSVars | undefined = color
+    ? { '--lz-dot-color': color, '--lz-dot-ring': `color-mix(in srgb, ${color} 25%, transparent)` }
+    : undefined
+  const { className, style, rest } = rootProps('lz-status-dot', props, vars)
   return (
-    <DotRow role="status" {...rest} className={className} style={style}>
-      <Dot
-        $c={color ?? `var(--${tone})`}
-        $ring={color ? `color-mix(in srgb, ${color} 25%, transparent)` : `var(--${tone}-c)`}
-        $pulse={pulse}
-      />
+    <span role="status" data-tone={tone} data-pulse={pulse || undefined} {...rest} className={className} style={style}>
+      <span className="lz-status-dot__dot" />
       {children}
-    </DotRow>
+    </span>
   )
 }

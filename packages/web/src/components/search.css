@@ -1,0 +1,75 @@
+/* SearchBar — an h42 pill with a live match count and a clear button while typing. */
+@layer lazarus {
+  .lz-search-bar {
+    height: var(--lz-search-height, calc(42px * var(--lz-scale, 1)));
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+    padding: 0 var(--lz-field-padding-x, calc(14px * var(--lz-scale, 1)));
+    border-radius: var(--lz-search-radius, calc(21px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-field-bg, var(--s2));
+    transition: background-color 0.15s var(--fx);
+  }
+  @media (hover: hover) {
+    .lz-search-bar:hover {
+      background: var(--lz-field-bg-hover, var(--s3));
+    }
+  }
+  .lz-search-bar:focus-within {
+    box-shadow: inset 0 0 0 2px var(--lz-field-ring, var(--primary));
+  }
+  .lz-search-bar__icon {
+    width: calc(20px * var(--lz-scale, 1));
+    height: calc(20px * var(--lz-scale, 1));
+    color: var(--on-var);
+  }
+  .lz-search-bar__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--on);
+    font-family: var(--font-ui);
+    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  }
+  .lz-search-bar__input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .lz-search-bar__input::placeholder {
+    color: var(--on-var);
+  }
+  .lz-search-bar__count {
+    font-family: var(--font-mono);
+    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+  }
+  .lz-search-bar__clear {
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: var(--on-var);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .lz-search-bar__clear:focus-visible {
+    outline: 2px solid var(--primary);
+    border-radius: 50%;
+  }
+  @media (hover: hover) {
+    .lz-search-bar__clear:hover {
+      color: var(--on);
+    }
+  }
+  .lz-search-bar__clear-icon {
+    width: calc(19px * var(--lz-scale, 1));
+    height: calc(19px * var(--lz-scale, 1));
+  }
+  @media (forced-colors: active) {
+    .lz-search-bar {
+      border: 1px solid CanvasText;
+    }
+  }
+}

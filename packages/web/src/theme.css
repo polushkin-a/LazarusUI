@@ -1,0 +1,6 @@
+@layer lazarus {
+  .lz-theme-scope[data-paint] {
+    background: var(--bg);
+    color: var(--on);
+  }
+}

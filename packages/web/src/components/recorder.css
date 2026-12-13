@@ -1,0 +1,174 @@
+/* CsvRecorder — the diagnostic log card: while recording it turns --crit-c, a timer and a moving wave appear, and the
+   button squares off into "Stop & save". */
+@layer lazarus {
+  .lz-csv-recorder {
+    border-radius: 20px;
+    padding: calc(14px * var(--lz-scale, 1));
+    display: flex;
+    flex-direction: column;
+    gap: calc(10px * var(--lz-scale, 1));
+    background: var(--s2);
+    transition: background-color 0.23s var(--fx);
+  }
+  .lz-csv-recorder[data-recording] {
+    background: var(--crit-c);
+  }
+  .lz-csv-recorder__header {
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+  }
+  .lz-csv-recorder__meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .lz-csv-recorder__title {
+    font-size: calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: calc(8px * var(--lz-scale, 1));
+  }
+  .lz-csv-recorder__badge {
+    height: calc(20px * var(--lz-scale, 1));
+    padding: 0 calc(8px * var(--lz-scale, 1));
+    border-radius: 10px;
+    background: var(--ok-c);
+    color: var(--ok);
+    font-size: calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3px * var(--lz-scale, 1));
+  }
+  .lz-csv-recorder__badge-icon {
+    width: 13px;
+    height: 13px;
+  }
+  .lz-csv-recorder__sub {
+    font-size: calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    color: var(--on-var);
+  }
+  .lz-csv-recorder__timer {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: calc(15px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+    color: var(--crit);
+  }
+  .lz-csv-recorder__wave {
+    height: calc(10px * var(--lz-scale, 1));
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 calc(3px * var(--lz-scale, 1)),
+      #000 calc(100% - calc(3px * var(--lz-scale, 1))),
+      transparent
+    );
+  }
+  .lz-csv-recorder__wave-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% + 28px);
+    height: 10px;
+    animation: lzWave 1.4s linear infinite;
+  }
+  .lz-csv-recorder__wave-line {
+    fill: none;
+    stroke: var(--crit);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lz-csv-recorder__button {
+    height: calc(44px * var(--lz-scale, 1));
+    border: none;
+    border-radius: 22px;
+    background: var(--primary);
+    color: var(--on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    font-size: calc(14.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      border-radius 0.36s var(--sp-fast),
+      background-color 0.23s var(--fx),
+      transform 0.36s var(--sp-fast);
+  }
+  .lz-csv-recorder__button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .lz-csv-recorder__button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .lz-csv-recorder[data-recording] .lz-csv-recorder__button {
+    border-radius: 14px;
+    background: var(--crit);
+    color: var(--on-status);
+  }
+  .lz-csv-recorder__button:active:not(:disabled) {
+    transform: scale(0.97);
+    border-radius: 14px;
+  }
+  .lz-csv-recorder__button-icon {
+    width: 20px;
+    height: 20px;
+  }
+  /* The last run's outcome under the header: a saved file (--ok chip) or a write error (--crit chip). */
+  .lz-csv-recorder__result {
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--lz-scale, 1));
+    padding: calc(8px * var(--lz-scale, 1)) calc(10px * var(--lz-scale, 1));
+    border-radius: 14px;
+    background: var(--s1);
+  }
+  .lz-csv-recorder__result-chip {
+    width: calc(32px * var(--lz-scale, 1));
+    height: calc(32px * var(--lz-scale, 1));
+    flex: none;
+    border-radius: 10px;
+    background: var(--crit-c);
+    color: var(--crit);
+    display: grid;
+    place-items: center;
+  }
+  .lz-csv-recorder__result[data-ok] .lz-csv-recorder__result-chip {
+    background: var(--ok-c);
+    color: var(--ok);
+  }
+  .lz-csv-recorder__result-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .lz-csv-recorder__result-title {
+    font-size: calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+  }
+  .lz-csv-recorder__result-detail {
+    font-family: var(--font-mono);
+    font-size: calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    color: var(--on-var);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (forced-colors: active) {
+    .lz-csv-recorder {
+      border: 1px solid CanvasText;
+    }
+    .lz-csv-recorder__button {
+      border: 1px solid ButtonText;
+    }
+  }
+}

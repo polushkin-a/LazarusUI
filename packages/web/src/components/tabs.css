@@ -1,0 +1,80 @@
+/* Tabs — a pill track; the selected tab lifts to --s1, with an optional count badge. */
+@layer lazarus {
+  .lz-tabs {
+    height: var(--lz-tabs-height, calc(36px * var(--lz-scale, 1)));
+    box-sizing: border-box;
+    padding: calc(3px * var(--lz-scale, 1));
+    border-radius: var(--lz-tabs-radius, calc(18px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-tabs-bg, var(--s2));
+    display: inline-flex;
+    align-items: center;
+    gap: calc(2px * var(--lz-scale, 1));
+  }
+  .lz-tabs[data-full-width] {
+    display: flex;
+  }
+  .lz-tabs__tab {
+    height: 100%;
+    box-sizing: border-box;
+    flex: none;
+    justify-content: center;
+    padding: 0 calc(14px * var(--lz-scale, 1));
+    border: none;
+    border-radius: var(--lz-tabs-radius, calc(15px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    font-size: var(--lz-tabs-font-size, calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    color: var(--on-var);
+    transition: background-color 0.23s var(--fx);
+  }
+  .lz-tabs__tab:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+  .lz-tabs__tab:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .lz-tabs[data-full-width] .lz-tabs__tab {
+    flex: 1 1 0;
+  }
+  .lz-tabs__tab[data-selected] {
+    background: var(--lz-tabs-selected, var(--s1));
+    color: var(--on);
+  }
+  @media (hover: hover) {
+    .lz-tabs__tab:not(:disabled):hover {
+      color: var(--on);
+    }
+  }
+  .lz-tabs__badge {
+    font-family: var(--font-mono);
+    height: calc(18px * var(--lz-scale, 1));
+    min-width: calc(18px * var(--lz-scale, 1));
+    box-sizing: border-box;
+    padding: 0 calc(5px * var(--lz-scale, 1));
+    border-radius: calc(9px * var(--lz-scale, 1));
+    background: var(--crit);
+    color: var(--on-status);
+    font-size: var(--lz-badge-font-size, calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  @media (forced-colors: active) {
+    .lz-tabs {
+      border: 1px solid CanvasText;
+    }
+    .lz-tabs__tab[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

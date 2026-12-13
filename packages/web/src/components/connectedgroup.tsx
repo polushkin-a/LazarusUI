@@ -1,57 +1,13 @@
+'use client'
 // v2 connected button group (canon: Ref - Components §02): h52, 3px gaps, inner r8 / outer r26; the selected member
 // grows, turns --primary, rounds fully and shows a check. Tokens: --lz-group-height 52 · --lz-group-radius 26 ·
-// --lz-group-radius-inner 8 · --lz-group-font-size 14.
+// --lz-group-radius-inner 8 · --lz-group-radius-pressed 12 · --lz-group-font-size 14 ·
+// --lz-group-grow 1.45. Parts: .lz-connected-group[data-disabled] · __item[data-selected] · __check.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps, tok, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import './connectedgroup.css'
 
-// ── Connected button group: h52, 3px gaps, inner r8 / outer r26; the selected member grows to flex 1.45,
-// turns --primary, rounds fully and shows a check. ──
-const GroupRow = styled.div<{ $disabled?: boolean }>`
-  display: flex;
-  gap: ${sc(3)};
-  width: 100%;
-  opacity: ${(p) => (p.$disabled ? 0.4 : 1)};
-`
-const Member = styled.button<{ $sel: boolean; $radius: string; $grow: number }>`
-  flex: ${(p) => (p.$sel ? p.$grow : 1)};
-  min-width: 0;
-  height: ${tok('group-height', 52)};
-  padding: 0 ${sc(10)};
-  border: none;
-  border-radius: ${(p) => (p.$sel ? rtok('group-radius', 26) : p.$radius)};
-  background: ${(p) => (p.$sel ? 'var(--primary)' : 'var(--lz-field-bg, var(--s2))')};
-  color: ${(p) => (p.$sel ? 'var(--on-primary)' : 'var(--on)')};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${sc(6)};
-  font-family: var(--font-ui);
-  font-size: ${ftok('group-font-size', 14)};
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    flex 0.43s var(--sp-def),
-    border-radius 0.36s var(--sp-fast),
-    background-color 0.23s var(--fx),
-    transform 0.36s var(--sp-fast);
-  &:hover {
-    background: ${(p) => (p.$sel ? 'var(--primary)' : 'var(--s3)')};
-  }
-  &:active {
-    transform: scale(0.96);
-    border-radius: ${rtok('group-radius-pressed', 12)};
-  }
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-`
 export interface GroupOption {
   value: string
   label: ReactNode
@@ -80,32 +36,29 @@ export function ConnectedGroup({
   ...props
 }: ConnectedGroupProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const last = options.length - 1
-  const R = rtok('group-radius', 26)
-  const r8 = rtok('group-radius-inner', 8)
-  const { className, style, rest } = rootProps('lz-ConnectedGroup', props)
+  const vars: CSSVars | undefined = grow === 1.45 ? undefined : { '--lz-group-grow': grow }
+  const { className, style, rest } = rootProps('lz-connected-group', props, vars)
   return (
-    <GroupRow role="radiogroup" $disabled={disabled} {...rest} className={className} style={style}>
-      {options.map((o, i) => {
-        const r = i === 0 ? `${R} ${r8} ${r8} ${R}` : i === last ? `${r8} ${R} ${R} ${r8}` : r8
+    <div role="radiogroup" data-disabled={disabled || undefined} {...rest} className={className} style={style}>
+      {options.map((o) => {
         const sel = o.value === value
         return (
-          <Member
+          // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
+          <button
             key={o.value}
             type="button"
             role="radio"
+            className="lz-connected-group__item"
             aria-checked={sel}
-            $sel={sel}
-            $grow={grow}
-            $radius={r}
+            data-selected={sel || undefined}
             disabled={o.disabled || disabled}
             onClick={() => setValue(o.value)}
           >
-            {sel && <Icon name="check" size={sc(19)} color="currentColor" />}
+            {sel && <Icon className="lz-connected-group__check" name="check" />}
             {o.label}
-          </Member>
+          </button>
         )
       })}
-    </GroupRow>
+    </div>
   )
 }

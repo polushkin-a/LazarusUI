@@ -1,0 +1,137 @@
+/* Toast — an --s3 card bordered by level: icon chip, title + text, an action, close, and a progress bar. */
+@layer lazarus {
+  .lz-toast {
+    --_c: var(--primary);
+    --_chip-bg: var(--pc);
+    --_chip-fg: var(--on-pc);
+    width: var(--lz-toast-width, calc(340px * var(--lz-scale, 1)));
+    max-width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--lz-toast-radius, calc(20px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--lz-toast-bg, var(--s3));
+    border: 1.5px solid var(--_c);
+    box-shadow: var(--lz-toast-shadow, 0 12px 32px rgba(0, 0, 0, 0.22));
+    overflow: hidden;
+  }
+  .lz-toast[data-level="ok"] {
+    --_c: var(--ok);
+    --_chip-bg: var(--ok-c);
+    --_chip-fg: var(--ok);
+  }
+  .lz-toast[data-level="warn"] {
+    --_c: var(--warn);
+    --_chip-bg: var(--warn-c);
+    --_chip-fg: var(--warn);
+  }
+  .lz-toast[data-level="crit"] {
+    --_c: var(--crit);
+    --_chip-bg: var(--crit-c);
+    --_chip-fg: var(--crit);
+  }
+  .lz-toast__body {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(12px * var(--lz-scale, 1));
+    padding-block: calc(12px * var(--lz-scale, 1)) calc(10px * var(--lz-scale, 1));
+    padding-inline: calc(12px * var(--lz-scale, 1)) calc(8px * var(--lz-scale, 1));
+  }
+  .lz-toast__chip {
+    width: calc(34px * var(--lz-scale, 1));
+    height: calc(34px * var(--lz-scale, 1));
+    flex: none;
+    border-radius: var(--lz-toast-chip-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    background: var(--_chip-bg);
+    color: var(--_chip-fg);
+    display: grid;
+    place-items: center;
+  }
+  .lz-toast__icon {
+    width: calc(20px * var(--lz-scale, 1));
+    height: calc(20px * var(--lz-scale, 1));
+  }
+  .lz-toast__meta {
+    flex: 1;
+    min-width: 0;
+    padding-top: 1px;
+  }
+  .lz-toast__title {
+    font-family: var(--font-ui);
+    font-size: var(--lz-toast-title-font-size, calc(14.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--on);
+  }
+  .lz-toast__text {
+    font-family: var(--font-ui);
+    font-size: var(--lz-toast-font-size, calc(12.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    color: var(--on-var);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+  .lz-toast__action {
+    height: calc(30px * var(--lz-scale, 1));
+    align-self: center;
+    border: none;
+    background: transparent;
+    padding: 0 calc(10px * var(--lz-scale, 1));
+    border-radius: calc(15px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    font-size: var(--lz-button-font-size, calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+  }
+  .lz-toast__close {
+    width: calc(30px * var(--lz-scale, 1));
+    height: calc(30px * var(--lz-scale, 1));
+    flex: none;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    color: var(--on-var);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .lz-toast__action:focus-visible,
+  .lz-toast__close:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .lz-toast__action:hover {
+      background: var(--s2);
+    }
+    .lz-toast__close:hover {
+      color: var(--on);
+      background: var(--s2);
+    }
+  }
+  .lz-toast__close-icon {
+    width: calc(18px * var(--lz-scale, 1));
+    height: calc(18px * var(--lz-scale, 1));
+  }
+  .lz-toast__track {
+    height: calc(3px * var(--lz-scale, 1));
+    margin: 0 calc(14px * var(--lz-scale, 1)) calc(10px * var(--lz-scale, 1));
+    border-radius: 2px;
+    background: var(--track);
+    overflow: hidden;
+  }
+  .lz-toast__bar {
+    height: calc(3px * var(--lz-scale, 1));
+    width: var(--_pct, 100%);
+    border-radius: 2px;
+    background: var(--_c);
+    transform-origin: left;
+  }
+  .lz-toast__bar[data-auto] {
+    width: 100%;
+    animation: lzToastBar var(--_dur, 5s) linear forwards;
+  }
+  @media (forced-colors: active) {
+    .lz-toast__bar {
+      background: Highlight;
+    }
+  }
+}

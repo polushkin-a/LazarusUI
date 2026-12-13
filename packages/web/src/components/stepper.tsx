@@ -1,89 +1,14 @@
+'use client'
 // v2 numeric stepper (canon: Ref - Components §07). − value + on a pill; buttons dim at the limits,
 // tap the value to type a number.
-// Tokens: --lz-stepper-height 44 · --lz-stepper-radius 22 · --lz-stepper-button 36 · --lz-stepper-font-size 17.
+// Tokens: --lz-stepper-height 44 · --lz-stepper-radius 22 · --lz-stepper-button 36 · --lz-stepper-font-size 17 ·
+// --lz-stepper-value-width (64, 84 with a unit). Parts: .lz-stepper[data-unit][data-editing][data-disabled] · __button ·
+// __icon · __value · __unit · __input.
 import { type HTMLAttributes, type Ref, useState } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import {
-  ftok,
-  type NativeProps,
-  rootProps,
-  rtok,
-  sc,
-  type Size,
-  type StyleProps,
-  tok,
-  toCss,
-  useControlled,
-} from '../system'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
+import './stepper.css'
 
-const StepPill = styled.div<{ $focus?: boolean; $disabled?: boolean }>`
-  height: ${tok('stepper-height', 44)};
-  box-sizing: border-box;
-  border-radius: ${rtok('stepper-radius', 22)};
-  background: var(--lz-field-bg, var(--s2));
-  display: inline-flex;
-  align-items: center;
-  gap: ${sc(4)};
-  padding: 0 ${sc(4)};
-  box-shadow: ${(p) => (p.$focus ? 'inset 0 0 0 2px var(--primary)' : 'none')};
-  opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
-  pointer-events: ${(p) => (p.$disabled ? 'none' : 'auto')};
-`
-const Unit = styled.span`
-  font-size: 0.7em;
-  color: var(--on-var);
-`
-const StepBtn = styled.button`
-  width: ${tok('stepper-button', 36)};
-  height: ${tok('stepper-button', 36)};
-  flex: none;
-  border: none;
-  border-radius: 50%;
-  background: var(--s3);
-  color: var(--on);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition:
-    transform 0.23s var(--sp-fast),
-    filter 0.15s var(--fx);
-  &:hover:not(:disabled) {
-    filter: brightness(1.12);
-  }
-  &:active:not(:disabled) {
-    transform: scale(0.88);
-  }
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-`
-const StepValue = styled.span<{ $w: string }>`
-  flex: 1;
-  min-width: ${(p) => p.$w};
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: ${ftok('stepper-font-size', 17)};
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--on);
-  cursor: text;
-`
-const StepInput = styled.input<{ $w: string }>`
-  flex: 1;
-  width: ${(p) => p.$w};
-  padding: 0;
-  text-align: center;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: ${ftok('stepper-font-size', 17)};
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--on);
-`
 export interface StepperProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
@@ -97,7 +22,7 @@ export interface StepperProps
   /** Unit after the number (`ms`, `%`). */
   suffix?: string
   disabled?: boolean
-  /** Width of the value slot (px or CSS). Default 84 with a unit, 64 without. */
+  /** Width of the value slot (px or CSS). Default 84 with a unit, 64 without (the `--lz-stepper-value-width` token). */
   valueWidth?: Size
   /** Turn a typed string into a number (default `Number`). */
   parse?: (s: string) => number
@@ -129,34 +54,37 @@ export function Stepper({
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [editing, setEditing] = useState(false)
   const clamp = (v: number) => Math.max(min, Math.min(max, v))
-  // canon: 84 wide with a unit, 64 without
-  const w = toCss(valueWidth) ?? sc(suffix ? 84 : 64)
   const dec = labels.decrease ?? 'Decrease'
   const inc = labels.increase ?? 'Increase'
-  const { className, style, rest } = rootProps('lz-Stepper', props)
+  const vars: CSSVars = { '--lz-stepper-value-width': toCss(valueWidth) }
+  const { className, style, rest } = rootProps('lz-stepper', props, vars)
   return (
-    <StepPill
+    // biome-ignore lint/a11y/useSemanticElements: an inline pill, not a form section — a <fieldset> brings UA borders
+    <div
       role="group"
       aria-label={name}
-      $focus={editing}
-      $disabled={disabled}
       aria-disabled={disabled || undefined}
+      data-unit={suffix ? '' : undefined}
+      data-editing={editing || undefined}
+      data-disabled={disabled || undefined}
       {...rest}
       className={className}
       style={style}
     >
-      <StepBtn
+      <button
         type="button"
+        className="lz-stepper__button"
         disabled={value <= min}
         onClick={() => setValue(clamp(value - step))}
         title={dec}
         aria-label={dec}
       >
-        <Icon name="remove" size={sc(20)} color="currentColor" />
-      </StepBtn>
+        <Icon className="lz-stepper__icon" name="remove" />
+      </button>
       {editing ? (
-        <StepInput
-          $w={w}
+        <input
+          className="lz-stepper__input"
+          // biome-ignore lint/a11y/noAutofocus: the input only mounts when the user taps the value to type
           autoFocus
           aria-label={name}
           inputMode="decimal"
@@ -169,8 +97,8 @@ export function Stepper({
           }}
         />
       ) : (
-        <StepValue
-          $w={w}
+        <span
+          className="lz-stepper__value"
           role="spinbutton"
           aria-label={name}
           aria-valuetext={`${format(value)}${suffix}`}
@@ -186,18 +114,19 @@ export function Stepper({
           }}
         >
           {format(value)}
-          {suffix && <Unit> {suffix.trim()}</Unit>}
-        </StepValue>
+          {suffix && <span className="lz-stepper__unit"> {suffix.trim()}</span>}
+        </span>
       )}
-      <StepBtn
+      <button
         type="button"
+        className="lz-stepper__button"
         disabled={value >= max}
         onClick={() => setValue(clamp(value + step))}
         title={inc}
         aria-label={inc}
       >
-        <Icon name="add" size={sc(20)} color="currentColor" />
-      </StepBtn>
-    </StepPill>
+        <Icon className="lz-stepper__icon" name="add" />
+      </button>
+    </div>
   )
 }

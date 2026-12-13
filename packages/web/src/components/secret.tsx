@@ -1,83 +1,14 @@
+'use client'
 // v2 secret field (canon: Ref - Components §05): one --s2 pill. When set it shows the first chars + dots with inline
-// Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field.
+// Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
+// --lz-field-radius-inner 10 · --lz-field-action-font-size 13. Parts: .lz-field.lz-secret-field ·
+// __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
 import { type InputHTMLAttributes, useState } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rtok, sc } from '../system'
-import { FieldFrame, type FieldFrameProps, fieldBg, fieldFs, fieldH, fieldPx, fieldR, fieldRing } from './field'
+import { cx, type NativeProps } from '../system'
+import { FieldFrame, type FieldFrameProps } from './field'
+import './secret.css'
 
-// ── Secret field: one --s2 pill. When set it shows the first 4 chars + dots with inline Edit / Remove;
-// editing swaps in a masked input with an inline reveal toggle. All controls live inside the pill. ──
-const SecretPill = styled.div<{ $focus?: boolean }>`
-  height: ${fieldH};
-  box-sizing: border-box;
-  border-radius: ${fieldR};
-  background: ${fieldBg};
-  display: flex;
-  align-items: center;
-  gap: ${sc(8)};
-  padding: 0 ${sc(8)} 0 ${fieldPx};
-  box-shadow: ${(p) => (p.$focus ? `inset 0 0 0 2px ${fieldRing}` : 'none')};
-`
-const Masked = styled.span`
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-mono);
-  font-size: ${fieldFs};
-  letter-spacing: 0.04em;
-  color: var(--on);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`
-const SecretInput = styled.input`
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--on);
-  font-family: var(--font-mono);
-  font-size: ${fieldFs};
-  letter-spacing: 0.04em;
-  &::placeholder {
-    color: var(--on-var);
-    font-family: var(--font-ui);
-    letter-spacing: normal;
-  }
-`
-const InlineText = styled.button<{ $crit?: boolean }>`
-  flex: none;
-  border: none;
-  background: transparent;
-  padding: 0 ${sc(6)};
-  height: ${sc(32)};
-  border-radius: ${rtok('field-radius-inner', 10)};
-  font-family: var(--font-ui);
-  font-size: ${ftok('field-action-font-size', 13)};
-  font-weight: 700;
-  color: ${(p) => (p.$crit ? 'var(--crit)' : 'var(--primary)')};
-  cursor: pointer;
-  &:hover {
-    background: ${(p) => (p.$crit ? 'var(--crit-c)' : 'var(--s3)')};
-  }
-`
-const EyeBtn = styled.button`
-  flex: none;
-  width: ${sc(36)};
-  height: ${sc(36)};
-  border: none;
-  background: transparent;
-  border-radius: 50%;
-  color: var(--on-var);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  &:hover {
-    background: var(--s3);
-    color: var(--on);
-  }
-`
 export interface SecretFieldProps extends Omit<FieldFrameProps, 'children' | 'meta' | 'as' | 'onChange' | 'ref'> {
   /** The secret. Controlled. */
   value: string
@@ -102,6 +33,7 @@ export function SecretField({
   labels = {},
   name,
   inputProps,
+  className,
   ...frame
 }: SecretFieldProps) {
   const [editing, setEditing] = useState(defaultEditing ?? value === '')
@@ -110,10 +42,11 @@ export function SecretField({
   const masked = value.slice(0, visibleChars) + '•'.repeat(Math.max(6, Math.min(16, value.length - visibleChars)))
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   return (
-    <FieldFrame as="div" {...frame}>
+    <FieldFrame as="div" {...frame} className={cx('lz-secret-field', className)}>
       {editing ? (
-        <SecretPill className="lz-SecretField-pill" $focus={focus}>
-          <SecretInput
+        <div className="lz-secret-field__pill" data-focused={focus || undefined}>
+          <input
+            className="lz-secret-field__input"
             type={reveal ? 'text' : 'password'}
             value={value}
             placeholder={placeholder}
@@ -128,27 +61,28 @@ export function SecretField({
             }}
           />
           {value && (
-            <EyeBtn
+            <button
               type="button"
+              className="lz-secret-field__eye"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setReveal((r) => !r)}
               title={reveal ? L.hide : L.show}
               aria-label={reveal ? L.hide : L.show}
             >
-              <Icon name={reveal ? 'visibility_off' : 'visibility'} size={sc(19)} color="currentColor" />
-            </EyeBtn>
+              <Icon className="lz-secret-field__eye-icon" name={reveal ? 'visibility_off' : 'visibility'} />
+            </button>
           )}
-        </SecretPill>
+        </div>
       ) : (
-        <SecretPill className="lz-SecretField-pill">
-          <Masked>{masked}</Masked>
-          <InlineText type="button" onClick={() => setEditing(true)}>
+        <div className="lz-secret-field__pill">
+          <span className="lz-secret-field__masked">{masked}</span>
+          <button type="button" className="lz-secret-field__action" onClick={() => setEditing(true)}>
             {L.edit}
-          </InlineText>
-          <InlineText type="button" $crit onClick={() => onChange('')}>
+          </button>
+          <button type="button" className="lz-secret-field__action" data-tone="crit" onClick={() => onChange('')}>
             {L.remove}
-          </InlineText>
-        </SecretPill>
+          </button>
+        </div>
       )}
     </FieldFrame>
   )

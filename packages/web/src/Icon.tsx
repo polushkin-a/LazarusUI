@@ -1,6 +1,8 @@
+'use client'
 import type { Ref, SVGAttributes } from 'react'
 import { resolveIcon } from '@lazarus-ui/core'
 import { type NativeProps, rootProps, type Size, type StyleProps, toCss } from './system'
+import './Icon.css'
 
 export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGElement>> {
   /**
@@ -11,7 +13,8 @@ export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGE
   name?: string
   /** A 24×24 SVG path to draw instead of a name: `<Icon path={iconBolt} />` bundles exactly that one icon. */
   path?: string
-  /** Box size: a number (px) or any CSS length (`'1em'` follows the surrounding text). Default 24. */
+  /** Box size: a number (px) or any CSS length (`'1em'` follows the surrounding text). Default 24, or the
+   * `--lz-icon-size` token; leave it out to size the icon from CSS. */
   size?: Size
   /** Fill colour — any CSS colour or theme var (`'var(--primary)'`). Default `currentColor`. */
   color?: string
@@ -21,15 +24,10 @@ export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGE
 }
 
 /** The Lazarus UI icon as a plain DOM <svg> — same 24×24 paths as the React Native `Icon`. */
-export function Icon({ name = '', path, size = 24, color = 'currentColor', title, ...props }: IconProps) {
+export function Icon({ name = '', path, size, color = 'currentColor', title, ...props }: IconProps) {
   const d = path ?? resolveIcon(name)
   const box = toCss(size)
-  const { className, style, rest } = rootProps('lz-Icon', props, {
-    flexShrink: 0,
-    display: 'block',
-    width: box,
-    height: box,
-  })
+  const { className, style, rest } = rootProps('lz-icon', props, box ? { width: box, height: box } : undefined)
   return (
     <svg
       viewBox="0 0 24 24"

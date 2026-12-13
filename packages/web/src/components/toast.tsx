@@ -1,110 +1,17 @@
+'use client'
 // v2 Toast (canon: Ref - Components §22): an --s3 card bordered by level, icon chip, title + text, an action, close,
 // and a progress bar. Tokens: --lz-toast-width 340 · --lz-toast-radius 20 · --lz-toast-bg · --lz-toast-shadow ·
-// --lz-toast-title-font-size 14.5 · --lz-toast-font-size 12.5.
+// --lz-toast-title-font-size 14.5 · --lz-toast-font-size 12.5 · --lz-toast-chip-radius 12.
+// Parts: .lz-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
+// __close-icon · __track · __bar[data-auto].
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps, tok } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
+import './toast.css'
 
-// ── Toast: --s3 card bordered by level, icon chip, title + text, close, and a 5 s progress bar. ──
 export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
-const LEVEL: Record<ToastLevel, { ring: string; chipBg: string; chipFg: string; icon: string; bar: string }> = {
-  info: { ring: 'var(--primary)', chipBg: 'var(--pc)', chipFg: 'var(--on-pc)', icon: 'info', bar: 'var(--primary)' },
-  ok: { ring: 'var(--ok)', chipBg: 'var(--ok-c)', chipFg: 'var(--ok)', icon: 'check_circle', bar: 'var(--ok)' },
-  warn: { ring: 'var(--warn)', chipBg: 'var(--warn-c)', chipFg: 'var(--warn)', icon: 'warning', bar: 'var(--warn)' },
-  crit: { ring: 'var(--crit)', chipBg: 'var(--crit-c)', chipFg: 'var(--crit)', icon: 'error', bar: 'var(--crit)' },
-}
-const ToastCard = styled.div<{ $ring: string }>`
-  width: ${tok('toast-width', 340)};
-  max-width: 100%;
-  box-sizing: border-box;
-  border-radius: ${rtok('toast-radius', 20)};
-  background: var(--lz-toast-bg, var(--s3));
-  border: 1.5px solid ${(p) => p.$ring};
-  box-shadow: var(--lz-toast-shadow, 0 12px 32px rgba(0, 0, 0, 0.22));
-  overflow: hidden;
-`
-const ToastBody = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: ${sc(12)};
-  padding: ${sc(12)} ${sc(8)} ${sc(10)} ${sc(12)};
-`
-const ToastChip = styled.div<{ $bg: string }>`
-  width: ${sc(34)};
-  height: ${sc(34)};
-  flex: none;
-  border-radius: ${rtok('toast-chip-radius', 12)};
-  background: ${(p) => p.$bg};
-  display: grid;
-  place-items: center;
-`
-const ToastMeta = styled.div`
-  flex: 1;
-  min-width: 0;
-  padding-top: 1px;
-`
-const ToastTitle = styled.div`
-  font-family: var(--font-ui);
-  font-size: ${ftok('toast-title-font-size', 14.5)};
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--on);
-`
-const ToastText = styled.div`
-  font-family: var(--font-ui);
-  font-size: ${ftok('toast-font-size', 12.5)};
-  color: var(--on-var);
-  line-height: 1.4;
-  margin-top: 2px;
-`
-const ToastAction = styled.button`
-  height: ${sc(30)};
-  align-self: center;
-  border: none;
-  background: transparent;
-  padding: 0 ${sc(10)};
-  border-radius: ${sc(15)};
-  font-family: var(--font-ui);
-  font-size: ${ftok('button-font-size', 13)};
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  &:hover {
-    background: var(--s2);
-  }
-`
-const ToastClose = styled.button`
-  width: ${sc(30)};
-  height: ${sc(30)};
-  flex: none;
-  border: none;
-  background: transparent;
-  border-radius: 50%;
-  color: var(--on-var);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  &:hover {
-    color: var(--on);
-    background: var(--s2);
-  }
-`
-const ToastBarTrack = styled.div`
-  height: ${sc(3)};
-  margin: 0 ${sc(14)} ${sc(10)};
-  border-radius: 2px;
-  background: var(--track);
-  overflow: hidden;
-`
-const ToastBar = styled.div<{ $c: string; $pct: number; $auto?: boolean; $dur: number }>`
-  height: ${sc(3)};
-  width: ${(p) => (p.$auto ? '100%' : `${p.$pct}%`)};
-  border-radius: 2px;
-  background: ${(p) => p.$c};
-  transform-origin: left;
-  ${(p) => (p.$auto ? `animation: lzToastBar ${p.$dur}s linear forwards;` : '')}
-`
+const ICON: Record<ToastLevel, string> = { info: 'info', ok: 'check_circle', warn: 'warning', crit: 'error' }
+
 export interface ToastProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   level?: ToastLevel
   title: ReactNode
@@ -139,40 +46,48 @@ export function Toast({
   closeLabel = 'Dismiss',
   ...props
 }: ToastProps) {
-  const l = LEVEL[level]
-  const { className, style, rest } = rootProps(`lz-Toast lz-Toast--${level}`, props)
+  const { className, style, rest } = rootProps('lz-toast', props)
+  const bar: CSSVars = auto
+    ? { '--_dur': `${duration}s` }
+    : { '--_pct': `${Math.max(0, Math.min(100, progress * 100))}%` }
   return (
-    <ToastCard
+    <div
       role={level === 'crit' || level === 'warn' ? 'alert' : 'status'}
-      $ring={l.ring}
+      data-level={level}
       {...rest}
       className={className}
       style={style}
     >
-      <ToastBody>
-        <ToastChip $bg={l.chipBg}>
-          <Icon name={icon ?? l.icon} size={sc(20)} color={l.chipFg} />
-        </ToastChip>
-        <ToastMeta>
-          <ToastTitle>{title}</ToastTitle>
-          {text && <ToastText>{text}</ToastText>}
-        </ToastMeta>
+      <div className="lz-toast__body">
+        <div className="lz-toast__chip">
+          <Icon className="lz-toast__icon" name={icon ?? ICON[level]} />
+        </div>
+        <div className="lz-toast__meta">
+          <div className="lz-toast__title">{title}</div>
+          {text && <div className="lz-toast__text">{text}</div>}
+        </div>
         {action && (
-          <ToastAction type="button" onClick={action.onClick}>
+          <button type="button" className="lz-toast__action" onClick={action.onClick}>
             {action.label}
-          </ToastAction>
+          </button>
         )}
         {onClose && (
-          <ToastClose type="button" onClick={onClose} title={closeLabel} aria-label={closeLabel}>
-            <Icon name="close" size={sc(18)} color="currentColor" />
-          </ToastClose>
+          <button
+            type="button"
+            className="lz-toast__close"
+            onClick={onClose}
+            title={closeLabel}
+            aria-label={closeLabel}
+          >
+            <Icon className="lz-toast__close-icon" name="close" />
+          </button>
         )}
-      </ToastBody>
+      </div>
       {!hideProgress && (
-        <ToastBarTrack>
-          <ToastBar $c={l.bar} $pct={Math.max(0, Math.min(100, progress * 100))} $auto={auto} $dur={duration} />
-        </ToastBarTrack>
+        <div className="lz-toast__track">
+          <div className="lz-toast__bar" data-auto={auto || undefined} style={bar} />
+        </div>
       )}
-    </ToastCard>
+    </div>
   )
 }

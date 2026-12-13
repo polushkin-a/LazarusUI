@@ -1,0 +1,101 @@
+/* Badge — a count / label pill; StatusDot — a coloured dot with a soft ring and a label. */
+@layer lazarus {
+  .lz-badge {
+    --_bg: var(--s3);
+    --_fg: var(--on-var);
+    height: var(--lz-badge-height, calc(24px * var(--lz-scale, 1)));
+    box-sizing: border-box;
+    padding: 0 calc(9px * var(--lz-scale, 1));
+    border-radius: var(--lz-badge-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    display: inline-flex;
+    align-items: center;
+    gap: calc(5px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    font-size: var(--lz-badge-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--lz-badge-bg, var(--_bg));
+    color: var(--lz-badge-fg, var(--_fg));
+  }
+  .lz-badge[data-compact] {
+    height: var(--lz-badge-height, calc(20px * var(--lz-scale, 1)));
+    padding: 0 calc(10px * var(--lz-scale, 1));
+    border-radius: var(--lz-badge-radius, calc(10px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+  }
+  .lz-badge[data-mono] {
+    font-family: var(--font-mono);
+  }
+  .lz-badge[data-tone="pc"] {
+    --_bg: var(--pc);
+    --_fg: var(--on-pc);
+  }
+  .lz-badge[data-tone="primary"] {
+    --_bg: var(--primary);
+    --_fg: var(--on-primary);
+  }
+  .lz-badge[data-tone="alert"] {
+    --_bg: var(--crit);
+    --_fg: var(--on-status);
+  }
+  .lz-badge[data-tone="ok"] {
+    --_bg: var(--ok-c);
+    --_fg: var(--ok);
+  }
+  .lz-badge[data-tone="warn"] {
+    --_bg: var(--warn-c);
+    --_fg: var(--warn);
+  }
+  .lz-badge[data-tone="crit"] {
+    --_bg: var(--crit-c);
+    --_fg: var(--crit);
+  }
+  .lz-badge[data-tone="tertiary"] {
+    --_bg: var(--tc);
+    --_fg: var(--on-tc);
+  }
+  .lz-badge__icon {
+    width: calc(14px * var(--lz-scale, 1));
+    height: calc(14px * var(--lz-scale, 1));
+  }
+  @media (forced-colors: active) {
+    .lz-badge {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  .lz-status-dot {
+    --_c: var(--ok);
+    --_ring: var(--ok-c);
+    display: inline-flex;
+    align-items: center;
+    gap: calc(7px * var(--lz-scale, 1));
+    font-family: var(--font-ui);
+    font-size: var(--lz-dot-font-size, calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 600;
+    color: var(--on);
+  }
+  .lz-status-dot[data-tone="warn"] {
+    --_c: var(--warn);
+    --_ring: var(--warn-c);
+  }
+  .lz-status-dot[data-tone="crit"] {
+    --_c: var(--crit);
+    --_ring: var(--crit-c);
+  }
+  .lz-status-dot__dot {
+    width: var(--lz-dot-size, calc(8px * var(--lz-scale, 1)));
+    height: var(--lz-dot-size, calc(8px * var(--lz-scale, 1)));
+    flex: none;
+    border-radius: 50%;
+    background: var(--lz-dot-color, var(--_c));
+    box-shadow: 0 0 0 calc(3px * var(--lz-scale, 1)) var(--lz-dot-ring, var(--_ring));
+  }
+  .lz-status-dot[data-pulse] .lz-status-dot__dot {
+    animation: lzPulse 1.6s ease-in-out infinite;
+  }
+  @media (forced-colors: active) {
+    .lz-status-dot__dot {
+      background: CanvasText;
+    }
+  }
+}

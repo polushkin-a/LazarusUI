@@ -1,10 +1,13 @@
+'use client'
 // v2 Segmented (canon: Ref - Components §02): a --s2 track; the selected option lifts to --s1. Single choice, a
 // radiogroup to assistive tech; ←/→ move the choice. `fullWidth` stretches the options to fill the row.
-// Tokens: --lz-segmented-bg (--s2) · --lz-segmented-selected (--s1) · --lz-segmented-font-size 13.5.
+// Tokens: --lz-segmented-height 40 · --lz-segmented-bg (--s2) · --lz-segmented-selected (--s1) ·
+// --lz-segmented-font-size 13.5. Parts: .lz-segmented[data-full-width][data-disabled] ·
+// __option[data-selected][data-icon-only] · __icon.
 import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, sc, type StyleProps, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc, useControlled } from '../system'
+import './segmented.css'
 
 export interface SegOption {
   value: string
@@ -15,51 +18,6 @@ export interface SegOption {
   title?: string
 }
 
-const SegTrack = styled.div<{ $h: number; $off?: boolean; $full?: boolean }>`
-  height: ${(p) => sc(p.$h)};
-  box-sizing: border-box;
-  padding: ${sc(3)};
-  border-radius: calc(${(p) => sc(p.$h)} / 2 * var(--lz-radius-scale, 1));
-  background: var(--lz-segmented-bg, var(--s2));
-  display: ${(p) => (p.$full ? 'flex' : 'inline-flex')};
-  gap: ${sc(2)};
-  opacity: ${(p) => (p.$off ? 0.4 : 1)};
-  pointer-events: ${(p) => (p.$off ? 'none' : 'auto')};
-`
-const SegItem = styled.button<{ $sel: boolean; $icon: boolean; $r: number; $full?: boolean }>`
-  height: 100%;
-  box-sizing: border-box;
-  flex: ${(p) => (p.$full ? '1 1 0' : 'none')};
-  padding: ${(p) => (p.$icon ? '0' : `0 ${sc(14)}`)};
-  min-width: ${(p) => (p.$icon ? sc(30) : 'auto')};
-  border: none;
-  border-radius: calc(${(p) => sc(p.$r)} * var(--lz-radius-scale, 1));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${sc(6)};
-  font-family: var(--font-ui);
-  font-size: ${ftok('segmented-font-size', 13.5)};
-  font-weight: ${(p) => (p.$sel ? 700 : 600)};
-  white-space: nowrap;
-  cursor: pointer;
-  background: ${(p) => (p.$sel ? 'var(--lz-segmented-selected, var(--s1))' : 'transparent')};
-  color: ${(p) => (p.$sel ? 'var(--on)' : 'var(--on-var)')};
-  box-shadow: ${(p) => (p.$sel ? '0 1px 3px rgba(0,0,0,.18)' : 'none')};
-  transition: background-color 0.23s var(--fx);
-  &:hover {
-    background: ${(p) => (p.$sel ? 'var(--lz-segmented-selected, var(--s1))' : 'var(--s3)')};
-  }
-  &:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
-  }
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-`
-
 export interface SegmentedProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
@@ -68,7 +26,7 @@ export interface SegmentedProps
   value?: string
   defaultValue?: string
   onChange?: (v: string) => void
-  /** Track height in px (default 40). */
+  /** Track height in px (default 40, or the `--lz-segmented-height` token). */
   size?: number
   disabled?: boolean
   /** Stretch: options share the row equally. */
@@ -81,7 +39,7 @@ export function Segmented({
   value: valueProp,
   defaultValue,
   onChange,
-  size = 40,
+  size,
   disabled,
   fullWidth,
   ...props
@@ -95,13 +53,13 @@ export function Segmented({
     const at = live.findIndex((o) => o.value === value)
     setValue(live[(at + d + live.length) % live.length].value)
   }
-  const { className, style, rest } = rootProps('lz-Segmented', props)
+  const vars: CSSVars | undefined = size === undefined ? undefined : { '--lz-segmented-height': sc(size) }
+  const { className, style, rest } = rootProps('lz-segmented', props, vars)
   return (
-    <SegTrack
+    <div
       role="radiogroup"
-      $h={size}
-      $off={disabled}
-      $full={fullWidth}
+      data-disabled={disabled || undefined}
+      data-full-width={fullWidth || undefined}
       onKeyDown={onKey}
       {...rest}
       className={className}
@@ -110,7 +68,8 @@ export function Segmented({
       {options.map((o) => {
         const sel = o.value === value
         return (
-          <SegItem
+          // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
+          <button
             key={o.value}
             type="button"
             role="radio"
@@ -118,19 +77,17 @@ export function Segmented({
             aria-label={o.title}
             title={o.title}
             tabIndex={sel ? 0 : -1}
-            className="lz-Segmented-option"
-            $sel={sel}
-            $icon={!o.label}
-            $r={(size - 6) / 2}
-            $full={fullWidth}
+            className="lz-segmented__option"
+            data-selected={sel || undefined}
+            data-icon-only={o.label ? undefined : ''}
             disabled={o.disabled}
             onClick={() => setValue(o.value)}
           >
-            {o.icon && <Icon name={o.icon} size={sc(18)} color="currentColor" />}
+            {o.icon && <Icon className="lz-segmented__icon" name={o.icon} />}
             {o.label}
-          </SegItem>
+          </button>
         )
       })}
-    </SegTrack>
+    </div>
   )
 }

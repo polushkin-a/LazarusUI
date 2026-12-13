@@ -1,3 +1,4 @@
+/// <reference path="./css.d.ts" />
 // The customization system every DOM component shares.
 //
 // Four layers, from global to local — each one overrides the one above it:
@@ -10,6 +11,7 @@
 // Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
 // `'fit-content'`, `'calc(100% - 2rem)'`.
 import { type CSSProperties, useCallback, useState } from 'react'
+import './styles/base.css'
 
 /** A CSS length: a number is pixels, a string is any CSS value (`'auto'`, `'100%'`, `'2rem'`, `'min(40ch, 100%)'`). */
 export type Size = number | string
@@ -126,10 +128,11 @@ export function rootProps<P extends StyleProps>(
     if ((LAYOUT_KEYS as readonly string[]).includes(k)) (layout as Record<string, unknown>)[k] = v
     else rest[k] = v
   }
-  const merged = { ...base, ...layoutStyle(layout), ...style }
+  const merged: Record<string, unknown> = { ...base, ...layoutStyle(layout), ...style }
+  for (const k of Object.keys(merged)) if (merged[k] === undefined) delete merged[k]
   return {
     className: cx(name, className),
-    style: Object.keys(merged).length ? merged : undefined,
+    style: Object.keys(merged).length ? (merged as CSSProperties) : undefined,
     rest: rest as Omit<P, keyof StyleProps>,
   }
 }

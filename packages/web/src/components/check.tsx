@@ -1,42 +1,13 @@
+'use client'
 // v2 Checkbox (canon: Ref - Components §11): 22×22·r6, outline ring → --primary fill + check on; `mixed` shows a dash;
 // `required` draws a --crit ring. Presentational by default (a row around it handles the click); pass `onChange` and
 // it becomes a focusable control of its own, with an optional `label`.
-// Tokens: --lz-check-size 22 · --lz-check-radius 6 · --lz-check-on (--primary).
+// Parts: .lz-check[data-checked][data-labelled][data-disabled] · __box[data-checked][data-required] · __icon ·
+// __label. Tokens: --lz-check-size 22 · --lz-check-radius 6 · --lz-check-on (--primary) · --lz-check-font-size 14.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps, tok } from '../system'
-
-const CheckBox = styled.div<{ $on: boolean; $required?: boolean }>`
-  width: ${tok('check-size', 22)};
-  height: ${tok('check-size', 22)};
-  flex: none;
-  box-sizing: border-box;
-  border-radius: ${rtok('check-radius', 6)};
-  display: grid;
-  place-items: center;
-  background: ${(p) => (p.$on ? 'var(--lz-check-on, var(--primary))' : 'transparent')};
-  box-shadow: ${(p) => (p.$on ? 'none' : `inset 0 0 0 2px ${p.$required ? 'var(--crit)' : 'var(--on-var)'}`)};
-  transition: background-color 0.15s var(--fx, ease);
-`
-const Labelled = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: ${sc(10)};
-  cursor: pointer;
-  outline: none;
-  font-family: var(--font-ui);
-  font-size: ${ftok('check-font-size', 14)};
-  color: var(--on);
-  &:focus-visible > .lz-Check-box {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-  &[aria-disabled='true'] {
-    opacity: 0.45;
-    cursor: default;
-  }
-`
+import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
+import './check.css'
 
 export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   on: boolean
@@ -53,29 +24,35 @@ export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
 }
 
 export function Check({ on, mixed, required, onChange, label, disabled, ...props }: CheckProps) {
-  const box = (
-    <CheckBox className="lz-Check-box" $on={on || !!mixed} $required={required}>
-      {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={sc(17)} color="var(--on-primary)" /> : null}
-    </CheckBox>
-  )
+  const state = mixed ? 'mixed' : on ? '' : undefined
+  const glyph = mixed || on ? <Icon className="lz-check__icon" name={mixed ? 'remove' : 'check'} /> : null
   const a11y = {
     role: 'checkbox',
     'aria-checked': mixed ? ('mixed' as const) : on,
     'aria-required': required || undefined,
+    'data-checked': state,
   }
   if (!onChange && label == null) {
-    const { className, style, rest } = rootProps('lz-Check', props)
+    const { className, style, rest } = rootProps('lz-check', props)
     return (
-      <CheckBox {...a11y} {...rest} className={className} style={style} $on={on || !!mixed} $required={required}>
-        {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={sc(17)} color="var(--on-primary)" /> : null}
-      </CheckBox>
+      <div
+        {...a11y}
+        data-required={required || undefined}
+        {...rest}
+        className={cx(className, 'lz-check__box')}
+        style={style}
+      >
+        {glyph}
+      </div>
     )
   }
   const toggle = () => !disabled && onChange?.(!on)
-  const { className, style, rest } = rootProps('lz-Check lz-Check--labelled', props)
+  const { className, style, rest } = rootProps('lz-check', props)
   return (
-    <Labelled
+    <div
       {...a11y}
+      data-labelled=""
+      data-disabled={disabled || undefined}
       tabIndex={onChange && !disabled ? 0 : undefined}
       aria-disabled={disabled || undefined}
       onClick={toggle}
@@ -88,8 +65,10 @@ export function Check({ on, mixed, required, onChange, label, disabled, ...props
       className={className}
       style={style}
     >
-      {box}
-      {label}
-    </Labelled>
+      <div className="lz-check__box" data-checked={state} data-required={required || undefined}>
+        {glyph}
+      </div>
+      {label != null && <span className="lz-check__label">{label}</span>}
+    </div>
   )
 }

@@ -1,0 +1,245 @@
+/* Slider — a two-tone 32px track (--lz-slider-fill before the handle, --lz-slider-rest after) with an end-stop dot
+   and a 5×48 handle that thins while dragging and shows a value bubble; optional ticks, a scale row and a labelled
+   header. `compact` is a pill (track 8, handle 3×24); `inline` a settings-row form (track 16, handle 4×32). The
+   value reaches the parts as --_pct, set on the root. */
+@layer lazarus {
+  .lz-slider {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6px * var(--lz-scale, 1));
+    width: var(--lz-slider-width, 100%);
+  }
+  .lz-slider[data-variant="inline"] {
+    flex-direction: row;
+    align-items: center;
+    gap: calc(12px * var(--lz-scale, 1));
+  }
+  .lz-slider[data-variant="compact"] {
+    flex-direction: row;
+    align-items: center;
+    height: calc(40px * var(--lz-scale, 1));
+    box-sizing: border-box;
+    border-radius: 20px;
+    background: var(--s2);
+    gap: calc(12px * var(--lz-scale, 1));
+    padding: 0 calc(14px * var(--lz-scale, 1));
+  }
+  .lz-slider[data-disabled] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .lz-slider__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .lz-slider__label {
+    font-size: var(--lz-label-font-size, calc(13.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-weight: 600;
+    color: var(--on);
+  }
+  .lz-slider__value {
+    font-family: var(--font-mono);
+    font-size: calc(20px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--lz-slider-fill, var(--primary));
+  }
+  .lz-slider__row {
+    display: flex;
+    align-items: center;
+    gap: calc(12px * var(--lz-scale, 1));
+  }
+  .lz-slider__icon {
+    width: calc(19px * var(--lz-scale, 1));
+    height: calc(19px * var(--lz-scale, 1));
+    color: var(--on-var);
+  }
+  .lz-slider__track {
+    flex: 1;
+    position: relative;
+    height: calc(48px * var(--lz-scale, 1));
+    display: flex;
+    align-items: center;
+    cursor: ew-resize;
+    touch-action: none;
+    border-radius: 999px;
+  }
+  .lz-slider__track:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .lz-slider__fill {
+    position: absolute;
+    left: 0;
+    width: calc(var(--_pct) - calc(7px * var(--lz-scale, 1)));
+    height: calc(32px * var(--lz-scale, 1));
+    border-radius: 16px 6px 6px 16px;
+    background: var(--lz-slider-fill, var(--primary));
+  }
+  .lz-slider__rest {
+    position: absolute;
+    right: 0;
+    width: calc(100% - var(--_pct) - calc(7px * var(--lz-scale, 1)));
+    height: calc(32px * var(--lz-scale, 1));
+    border-radius: 6px 16px 16px 6px;
+    background: var(--lz-slider-rest, var(--pc));
+  }
+  .lz-slider__end {
+    position: absolute;
+    right: calc(10px * var(--lz-scale, 1));
+    width: calc(6px * var(--lz-scale, 1));
+    height: calc(6px * var(--lz-scale, 1));
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .lz-slider__handle {
+    position: absolute;
+    left: calc(var(--_pct) - 2.5px);
+    width: 5px;
+    height: calc(48px * var(--lz-scale, 1));
+    border-radius: 3px;
+    background: var(--lz-slider-fill, var(--primary));
+    transition: width 0.12s var(--fx, ease);
+  }
+  .lz-slider[data-dragging] .lz-slider__handle {
+    width: 3px;
+  }
+  /* A 3px tick dot: --on-primary over the fill, --on-var past the handle. */
+  .lz-slider__tick {
+    position: absolute;
+    left: calc(var(--_t) - 1.5px);
+    width: calc(3px * var(--lz-scale, 1));
+    height: calc(3px * var(--lz-scale, 1));
+    border-radius: 50%;
+    background: var(--on-var);
+    opacity: 0.6;
+  }
+  .lz-slider__tick[data-over] {
+    background: var(--on-primary);
+  }
+  .lz-slider__bubble {
+    position: absolute;
+    left: var(--_pct);
+    bottom: calc(44px * var(--lz-scale, 1));
+    transform: translateX(-50%);
+    height: calc(30px * var(--lz-scale, 1));
+    padding: 0 calc(10px * var(--lz-scale, 1));
+    border-radius: 15px;
+    background: var(--on);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .lz-slider__readout {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 48px;
+    text-align: end;
+    white-space: nowrap;
+    color: var(--on);
+  }
+  .lz-slider__scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    color: var(--on-var);
+  }
+
+  /* compact + inline: a thinner track, the rest starts right after the handle */
+  .lz-slider[data-variant="compact"] .lz-slider__track,
+  .lz-slider[data-variant="inline"] .lz-slider__track {
+    display: block;
+    height: calc(32px * var(--lz-scale, 1));
+  }
+  .lz-slider[data-variant="inline"] .lz-slider__track {
+    height: calc(40px * var(--lz-scale, 1));
+  }
+  .lz-slider[data-variant="compact"] .lz-slider__fill,
+  .lz-slider[data-variant="compact"] .lz-slider__rest {
+    top: calc(12px * var(--lz-scale, 1));
+    height: calc(8px * var(--lz-scale, 1));
+  }
+  .lz-slider[data-variant="compact"] .lz-slider__fill {
+    width: calc(var(--_pct) - calc(5px * var(--lz-scale, 1)));
+    border-radius: 4px 2px 2px 4px;
+    background: var(--primary);
+  }
+  .lz-slider[data-variant="compact"] .lz-slider__rest,
+  .lz-slider[data-variant="inline"] .lz-slider__rest {
+    width: auto;
+    left: calc(var(--_pct) + calc(5px * var(--lz-scale, 1)));
+  }
+  .lz-slider[data-variant="compact"] .lz-slider__rest {
+    border-radius: 2px 4px 4px 2px;
+  }
+  .lz-slider[data-variant="inline"] .lz-slider__fill,
+  .lz-slider[data-variant="inline"] .lz-slider__rest {
+    top: calc(12px * var(--lz-scale, 1));
+    height: calc(16px * var(--lz-scale, 1));
+  }
+  .lz-slider[data-variant="inline"] .lz-slider__fill {
+    width: calc(var(--_pct) - calc(5px * var(--lz-scale, 1)));
+    border-radius: 8px 3px 3px 8px;
+  }
+  .lz-slider[data-variant="inline"] .lz-slider__rest {
+    border-radius: 3px 8px 8px 3px;
+  }
+  /* 3×24 at rest; thins and lengthens to 2×28 while dragging. */
+  .lz-slider[data-variant="compact"] .lz-slider__handle {
+    left: var(--_pct);
+    top: 4px;
+    width: 3px;
+    height: 24px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--primary);
+    transition: none;
+  }
+  .lz-slider[data-variant="inline"] .lz-slider__handle {
+    left: var(--_pct);
+    top: 4px;
+    width: 4px;
+    height: 32px;
+    margin-left: -2px;
+    border-radius: 2px;
+    transition: none;
+  }
+  .lz-slider[data-variant="compact"][data-dragging] .lz-slider__handle {
+    top: 2px;
+    width: 2px;
+    height: 28px;
+  }
+  .lz-slider[data-variant="inline"][data-dragging] .lz-slider__handle {
+    top: 2px;
+    width: 3px;
+    height: 36px;
+  }
+  .lz-slider[data-variant="compact"] .lz-slider__bubble,
+  .lz-slider[data-variant="inline"] .lz-slider__bubble {
+    bottom: calc(36px * var(--lz-scale, 1));
+    height: calc(24px * var(--lz-scale, 1));
+    padding: 0 calc(8px * var(--lz-scale, 1));
+    border-radius: 12px;
+    font-size: calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+  }
+  .lz-slider[data-variant="compact"] .lz-slider__readout {
+    font-size: 13px;
+    min-width: 44px;
+  }
+  @media (forced-colors: active) {
+    .lz-slider__fill,
+    .lz-slider__handle {
+      background: Highlight;
+    }
+    .lz-slider__rest {
+      background: GrayText;
+    }
+  }
+}

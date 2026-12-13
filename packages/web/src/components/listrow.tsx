@@ -1,66 +1,13 @@
+'use client'
 // v2 List row (canon: Ref - Components §25): an --s2 settings row with an icon chip, title / sub and a trailing
 // chevron / value / slot. Tokens: --lz-row-height 60 · --lz-row-radius 18 · --lz-row-bg · --lz-row-bg-hover ·
-// --lz-row-title-font-size 14.
+// --lz-row-title-font-size 14 · --lz-row-chip-radius 12. Parts: .lz-list-row[data-disabled] · __chip · __icon · __meta ·
+// __title · __sub · __value · __chevron.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import styled from 'styled-components'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps, tok } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
+import './listrow.css'
 
-// ── List row (§25): an --s2 settings row with an icon chip, title/sub and a trailing chevron/value/slot. ──
-const Row = styled.div<{ $dim?: boolean }>`
-  min-height: ${tok('row-height', 60)};
-  box-sizing: border-box;
-  border-radius: ${rtok('row-radius', 18)};
-  background: var(--lz-row-bg, var(--s2));
-  display: flex;
-  align-items: center;
-  gap: ${sc(12)};
-  padding: ${sc(8)} ${sc(14)} ${sc(8)} ${sc(12)};
-  font-family: var(--font-ui);
-  outline: none;
-  cursor: ${(p) => (p.$dim ? 'default' : 'pointer')};
-  opacity: ${(p) => (p.$dim ? 0.45 : 1)};
-  transition:
-    background-color 0.15s var(--fx),
-    transform 0.36s var(--sp-fast);
-  &:hover {
-    background: ${(p) => (p.$dim ? 'var(--lz-row-bg, var(--s2))' : 'var(--lz-row-bg-hover, var(--s3))')};
-  }
-  &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--primary);
-  }
-  &:active {
-    transform: ${(p) => (p.$dim ? 'none' : 'scale(0.98)')};
-  }
-`
-const Chip = styled.span`
-  width: ${sc(36)};
-  height: ${sc(36)};
-  flex: none;
-  border-radius: ${rtok('row-chip-radius', 12)};
-  background: var(--s3);
-  display: grid;
-  place-items: center;
-`
-const Meta = styled.div`
-  flex: 1;
-  min-width: 0;
-`
-const RowTitle = styled.div`
-  font-size: ${ftok('row-title-font-size', 14)};
-  font-weight: 700;
-  color: var(--on);
-`
-const RowSub = styled.div`
-  font-size: ${ftok('helper-font-size', 12)};
-  color: var(--on-var);
-`
-const RowValue = styled.span`
-  font-family: var(--font-mono);
-  font-size: ${ftok('row-title-font-size', 14)};
-  font-weight: 700;
-  color: var(--on);
-`
 export interface ListRowProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onClick'> {
   /** Icon in the leading chip; leave out for no chip. */
   icon?: string
@@ -92,10 +39,10 @@ export function ListRow({
   ...props
 }: ListRowProps) {
   const act = disabled ? undefined : onClick
-  const { className, style, rest } = rootProps('lz-ListRow', props)
+  const { className, style, rest } = rootProps('lz-list-row', props)
   return (
-    <Row
-      $dim={disabled}
+    <div
+      data-disabled={disabled || undefined}
       role={onClick ? 'button' : undefined}
       tabIndex={act ? 0 : undefined}
       aria-disabled={onClick && disabled ? true : undefined}
@@ -111,17 +58,17 @@ export function ListRow({
     >
       {leading ??
         (icon && (
-          <Chip>
-            <Icon name={icon} size={sc(20)} color="var(--on)" />
-          </Chip>
+          <span className="lz-list-row__chip">
+            <Icon className="lz-list-row__icon" name={icon} />
+          </span>
         ))}
-      <Meta>
-        <RowTitle>{title}</RowTitle>
-        {sub && <RowSub>{sub}</RowSub>}
-      </Meta>
-      {value && <RowValue>{value}</RowValue>}
+      <div className="lz-list-row__meta">
+        <div className="lz-list-row__title">{title}</div>
+        {sub && <div className="lz-list-row__sub">{sub}</div>}
+      </div>
+      {value && <span className="lz-list-row__value">{value}</span>}
       {right}
-      {chevron && <Icon name="chevron_right" size={sc(20)} color="var(--on-var)" />}
-    </Row>
+      {chevron && <Icon className="lz-list-row__chevron" name="chevron_right" />}
+    </div>
   )
 }

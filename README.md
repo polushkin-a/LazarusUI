@@ -103,7 +103,9 @@ Everything is customizable at four levels — details in [docs/customization.md]
 Subpaths: `@lazarus-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
 `/all-icons`, `/chrome`, `/grid`; `@lazarus-ui/core/<module>`, `@lazarus-ui/core/icons`. Everything is tree-shakable;
 the root entry also registers the whole icon set (see [Icons](#icons)).
-Peer dependencies: `react`, `react-dom`, `styled-components@6`.
+Peer dependencies: `react`, `react-dom`. Styles are plain CSS files that each component imports (inside
+`@layer lazarus`, so your own unlayered CSS always wins) — any bundler that handles CSS imports works (Vite, Next.js,
+webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
 
 ---
 
