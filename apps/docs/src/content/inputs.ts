@@ -182,7 +182,8 @@ export const INPUTS: DocPage[] = [
       ['--lz-helper-font-size', '12'],
     ],
     a11y: [
-      'The whole frame is a `<label>`, so clicking the caption focuses the input.',
+      'The caption is a `<label for>` bound to the input, and a click anywhere on the pill focuses it.',
+      'Helper, error and counter text are linked with `aria-describedby`; `required` reaches the input (the asterisk is hidden from screen readers).',
       'An error sets `aria-invalid` and is announced (`role="alert"`).',
     ],
   },

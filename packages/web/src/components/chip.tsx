@@ -5,7 +5,7 @@
 // Parts: .lz-chip[data-selected][data-removable][data-disabled] · __icon · __main · __count · __remove · __remove-icon.
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './chip.css'
 
 export interface ChipProps
@@ -15,8 +15,11 @@ export interface ChipProps
   icon?: string
   /** A count after the label. */
   count?: number
-  /** On: filled, toggled (`aria-pressed`). */
+  /** On: filled, toggled (`aria-pressed`). Controlled; leave out (with `defaultSelected`) for a chip that toggles itself. */
   selected?: boolean
+  defaultSelected?: boolean
+  /** Fires with the new state when a toggle chip is pressed. */
+  onSelectedChange?: (selected: boolean) => void
   disabled?: boolean
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
   /** Adds a trailing ✕ button that calls this (an input chip). The chip then renders as a group of two buttons. */
@@ -26,9 +29,31 @@ export interface ChipProps
   ref?: Ref<HTMLButtonElement>
 }
 
-export function Chip({ label, icon, count, selected, disabled, onClick, onRemove, removeLabel, ...props }: ChipProps) {
+export function Chip({
+  label,
+  icon,
+  count,
+  selected: selectedProp,
+  defaultSelected,
+  onSelectedChange,
+  disabled,
+  onClick: onClickProp,
+  onRemove,
+  removeLabel,
+  ...props
+}: ChipProps) {
   const { className, style, rest } = rootProps('lz-chip', props)
-  const pressed = selected === undefined ? undefined : selected
+  // A toggle chip when either `selected` or `defaultSelected` is given; otherwise a plain action chip.
+  const toggles = selectedProp !== undefined || defaultSelected !== undefined
+  const [selected, setSelected] = useControlled(selectedProp, !!defaultSelected, onSelectedChange)
+  const pressed = toggles ? selected : undefined
+  const onClick =
+    toggles || onClickProp
+      ? (e: MouseEvent<HTMLButtonElement>) => {
+          onClickProp?.(e)
+          if (toggles && !e.defaultPrevented) setSelected(!selected)
+        }
+      : undefined
   const content = (
     <>
       {icon && <Icon className="lz-chip__icon" name={icon} />}

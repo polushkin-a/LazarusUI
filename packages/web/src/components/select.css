@@ -124,11 +124,22 @@
     max-height: var(--lz-select-max-height, calc(320px * var(--lz-scale, 1)));
     overflow-y: auto;
   }
+  /* Floating: shown in the top layer (popover) and placed by JS through --_fx / --_fy / --_fw. */
   .lz-select__sheet[data-floating] {
-    position: absolute;
-    inset-inline: 0;
-    top: 100%;
+    position: fixed;
+    inset: auto;
+    top: var(--_fy, 0);
+    left: var(--_fx, 0);
+    width: var(--_fw, auto);
+    margin: 0;
+    border: 0;
+    color: var(--on);
     z-index: var(--lz-z-popover, 1000);
+  }
+  .lz-select__list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2px * var(--lz-scale, 1));
   }
   .lz-select__option {
     min-height: var(--lz-option-height, calc(40px * var(--lz-scale, 1)));
@@ -154,7 +165,8 @@
     cursor: not-allowed;
     opacity: 0.45;
   }
-  .lz-select__option:not([data-disabled]):focus-visible {
+  .lz-select__option:not([data-disabled]):focus-visible,
+  .lz-select__option[data-active]:not([data-disabled]) {
     background: var(--s2);
   }
   @media (hover: hover) {

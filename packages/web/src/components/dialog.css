@@ -1,16 +1,32 @@
 /* Dialog — a confirm modal: a scrim and an r28 card with an icon chip, title, body and Cancel / confirm. */
 @layer lazarus {
+  /* The native <dialog> is the full-screen scrim; the card sits inside it. Reset the UA dialog box. */
   .lz-dialog-scrim {
     position: fixed;
     inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    box-sizing: border-box;
+    color: inherit;
+    overflow: auto;
     z-index: var(--lz-z-dialog, 1200);
     background: var(--scrim);
-    display: grid;
     place-items: center;
     padding: calc(24px * var(--lz-scale, 1));
   }
+  .lz-dialog-scrim[open] {
+    display: grid;
+  }
+  .lz-dialog-scrim::backdrop {
+    background: transparent;
+  }
   .lz-dialog-scrim[data-inline] {
     position: relative;
+    overflow: visible;
     inset: auto;
     z-index: auto;
     border-radius: calc(24px * var(--lz-scale, 1));

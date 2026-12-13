@@ -99,6 +99,29 @@ Roles and keyboard: `Select` (a button + `listbox`, arrows/Enter/Esc, outside cl
 `Slider` and `Stepper` has an accessible name (a default, `label` or `aria-label`); "Select all" in `MultiSelect` is a
 tri-state checkbox; an input `Chip` is two sibling buttons with a "Remove <label>" name.
 
+A second pass against the WAI-ARIA Authoring Practices (and the behaviour of Radix, React Aria and Base UI) added:
+
+- **One tab stop per composite widget** (roving `tabindex`): `Tabs`, `ScrollableTabs`, `Segmented`, `RadioGroup`,
+  `ConnectedGroup`, `IconGrid` (2-D arrows), `Menu` and `TreeSelect`. Arrows, Home/End, typeahead in `Menu`/`Select`/
+  `TreeSelect`, mirrored arrows in RTL. The shared helpers live in `packages/web/src/a11y.tsx`.
+- **`Select`**: opens on the selected option, Home/End/typeahead, Tab closes, focus returns to the pill; the searchable
+  variant is a `combobox` with `aria-activedescendant`; the pill is named by its label and value; `floating` sheets go
+  to the browser's top layer (`popover`) and flip/clamp to the viewport.
+- **`Dialog`**: a native `<dialog>` opened with `showModal()` — inert background, focus kept inside, initial focus on
+  Cancel for `tone="crit"` (an `alertdialog`), focus returned on close, body text as the description, scroll lock.
+- **`Tooltip`**: the trigger gets `aria-describedby`, Esc dismisses (WCAG 1.4.13), hover delay, top-layer bubble.
+- **Fields**: a `<label for>` instead of a wrapping label, helper/error/counter via `aria-describedby`, `required` on
+  the input, a click anywhere on the pill focuses it.
+- **`Tabs`** + `TabPanel` link `tab` ↔ `tabpanel`; **`TreeSelect`** is a full APG tree (levels, set positions,
+  `aria-expanded`, tri-state `aria-checked`, → ← to expand/collapse and move to parent/child).
+- **Forms**: `name` on `Select`, `Segmented`, `RadioGroup`, `ConnectedGroup`, `IconGrid`, `Toggle`, `Check`,
+  `MultiSelect`, `Slider`, `Stepper` and `TreeSelect` renders hidden inputs, so the value submits with a `<form>`.
+- **Uncontrolled modes**: `Check` (`defaultOn`), `Chip` (`defaultSelected`), `MultiSelect` (`defaultSelected`),
+  `IconGrid` (`defaultValue`), `TreeSelect` (`defaultValue`, `defaultExpanded`).
+- **RTL** for `Slider`/`VolumeFader`/`Progress` (logical CSS, mirrored pointer maths and arrow keys); `VolumeFader`
+  gained Page Up/Down and Home/End.
+- **Pointer events** in `GridCanvas` (touch and pen drag, `pointercancel` puts the tile back).
+
 ### Documentation and site
 
 - `docs/getting-started.md`, `docs/customization.md`, `docs/theming.md` — the guides.
@@ -118,9 +141,9 @@ tri-state checkbox; an input `Chip` is two sibling buttons with a "Remove <label
 
 ### Checks
 
-typecheck of every workspace, `biome --error-on-warnings`, the 400-line cap, 411 tests (+ new ones for the
-customization system, uncontrolled modes, `Select`/`Toggle` keyboard, Esc in `Dialog`, layout primitives), coverage
-thresholds, `npm audit` — all green.
+typecheck of every workspace, `biome --error-on-warnings`, the 400-line cap, 435 tests (+ new ones for the
+customization system, uncontrolled modes, `Select`/`Toggle` keyboard, Esc in `Dialog`, layout primitives, APG
+keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit` — all green.
 
 ### Behaviour changes (note when upgrading)
 
@@ -131,6 +154,10 @@ thresholds, `npm audit` — all green.
 - Light scheme: `ok`, `warn` and `crit` are darker (AA contrast). `Button color="tertiary"` ink is `--on-tertiary`.
 - Per-component imports draw only registered icons (plus the components' own glyphs); the root entry is unchanged.
 - An input `Chip` (`onRemove`) renders a `<span role="group">` with two buttons instead of one `<button>`.
+- `Dialog` renders a `<dialog>` (modal unless `inline`); `tone="crit"` has `role="alertdialog"` and focuses Cancel.
+- `FieldFrame`/`TextField` root is a `<div>` with a `<label for>`; the `as` prop is deprecated and ignored.
+- Composite widgets have one tab stop: Tab leaves a radio group, tab list or menu instead of visiting every item.
+- `Select` and `Tooltip` floating layers use the `popover` attribute (top layer) and position with `position: fixed`.
 
 ---
 

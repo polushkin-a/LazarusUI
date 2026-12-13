@@ -2,7 +2,23 @@
 // v2 Tooltip (canon: Ref - Components §23): a hint bubble with an optional shortcut keycap, on hover and focus.
 // Parts: .lz-tooltip · __bubble · __shortcut. Tokens: --lz-tooltip-bg (--s3) · --lz-tooltip-radius 10 ·
 // --lz-tooltip-font-size 12.5 · --lz-tooltip-max-width · --lz-tooltip-white-space (nowrap) · --lz-z-tooltip 1100.
-import { type HTMLAttributes, type ReactNode, type Ref, useId } from 'react'
+// APG tooltip: the trigger (the single child element) carries `aria-describedby`; the bubble shows on hover and on
+// keyboard focus, stays while the pointer is over it, and Esc hides it (WCAG 1.4.13). It's shown in the top layer
+// (`popover`), placed above the trigger — below when there's no room — so no `overflow: hidden` parent clips it.
+import {
+  type FocusEvent,
+  type HTMLAttributes,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  cloneElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
+import { useFloating } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './tooltip.css'
 
@@ -10,20 +26,94 @@ export interface TooltipProps extends StyleProps, NativeProps<HTMLAttributes<HTM
   label: ReactNode
   /** A keycap after the label (`Ctrl+K`). */
   shortcut?: string
+  /** The trigger. A single element gets `aria-describedby` itself; anything else is wrapped. */
   children: ReactNode
+  /** Controlled visibility (for previews and tours); leave out to show on hover / focus. */
+  open?: boolean
+  /** Hover delay in ms before the bubble shows. Default 300; keyboard focus shows it at once. */
+  delay?: number
   ref?: Ref<HTMLSpanElement>
 }
-/** Shows on hover and on keyboard focus of anything inside. */
-export function Tooltip({ label, shortcut, children, ...props }: TooltipProps) {
+
+const focusVisible = (el: Element) => {
+  try {
+    return el.matches(':focus-visible')
+  } catch {
+    return true // an engine without :focus-visible — show it, as for keyboard focus
+  }
+}
+
+/** Shows on hover and on keyboard focus of the trigger; Esc hides it. */
+export function Tooltip({ label, shortcut, children, open: openProp, delay = 300, ...props }: TooltipProps) {
   const id = useId()
+  const wrap = useRef<HTMLSpanElement>(null)
+  const bubble = useRef<HTMLSpanElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const [own, setOwn] = useState(false)
+  const open = openProp ?? own
+  const show = (now: boolean) => {
+    clearTimeout(timer.current)
+    if (now || delay <= 0) setOwn(true)
+    else timer.current = setTimeout(() => setOwn(true), delay)
+  }
+  const hide = () => {
+    clearTimeout(timer.current)
+    setOwn(false)
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    if (!open || openProp !== undefined) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && hide()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, openProp])
+  useFloating(wrap, bubble, open, { side: 'top', offset: 8 })
+  const trigger = isValidElement(children)
+    ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
+        'aria-describedby':
+          [(children as ReactElement<{ 'aria-describedby'?: string }>).props['aria-describedby'], id]
+            .filter(Boolean)
+            .join(' ') || undefined,
+      })
+    : children
   const { className, style, rest } = rootProps('lz-tooltip', props)
   return (
-    <span aria-describedby={id} {...rest} className={className} style={style}>
-      <span className="lz-tooltip__bubble" id={id} role="tooltip">
+    <span
+      ref={wrap}
+      aria-describedby={isValidElement(children) ? undefined : id}
+      {...rest}
+      className={className}
+      style={style}
+      onPointerEnter={(e) => {
+        rest.onPointerEnter?.(e)
+        if (e.pointerType !== 'touch') show(false)
+      }}
+      onPointerLeave={(e) => {
+        rest.onPointerLeave?.(e)
+        hide()
+      }}
+      onFocus={(e: FocusEvent<HTMLSpanElement>) => {
+        rest.onFocus?.(e)
+        // Only keyboard focus (focus-visible) — a click that focuses a button shouldn't pop the hint.
+        if (focusVisible(e.target as Element)) show(true)
+      }}
+      onBlur={(e: FocusEvent<HTMLSpanElement>) => {
+        rest.onBlur?.(e)
+        hide()
+      }}
+    >
+      {trigger}
+      <span
+        ref={bubble}
+        className="lz-tooltip__bubble"
+        id={id}
+        role="tooltip"
+        popover="manual"
+        data-open={open || undefined}
+      >
         {label}
         {shortcut && <span className="lz-tooltip__shortcut">{shortcut}</span>}
       </span>
-      {children}
     </span>
   )
 }

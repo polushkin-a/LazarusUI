@@ -77,4 +77,10 @@
       color: HighlightText;
     }
   }
+
+  .lz-tab-panel:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: calc(6px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
+  }
 }

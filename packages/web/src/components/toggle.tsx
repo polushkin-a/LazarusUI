@@ -1,11 +1,13 @@
 'use client'
 // v2 Toggle (canon: Tile Settings isToggle / Ref - Components §13): title + sub on the left, a 52×32 track with a
 // sliding knob on the right. `card` wraps the row in an --s2 panel ("row with label"). The knob swells on hover
-// (16 → 20) and press (24 → 28). A real switch: focusable, Space / Enter toggles.
+// (16 → 20) and press (24 → 28). A real switch: focusable, Space / Enter toggles; named by its title and described
+// by its sub line; `name` submits it with a form (as `value`, default "on", while on).
 // Parts: .lz-toggle[data-checked][data-card][data-disabled] · __meta · __title · __sub · __track · __knob.
 // Tokens: --lz-toggle-on (--primary) · --lz-toggle-off (--s3) · --lz-toggle-card-bg (--s2) · --lz-toggle-font-size 14 ·
 // --lz-card-radius 18 · sizes follow --lz-scale.
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { type HTMLAttributes, type ReactNode, type Ref, useId } from 'react'
+import { FormValue } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './toggle.css'
 
@@ -24,6 +26,10 @@ export interface ToggleProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   disabled?: boolean
   /** Wrap the row in an --s2 card. */
   card?: boolean
+  /** Submits with a `<form>` under this name while on. */
+  name?: string
+  /** The submitted value (default `on`, like a checkbox). */
+  value?: string
   ref?: Ref<HTMLDivElement>
 }
 
@@ -36,8 +42,11 @@ export function Toggle({
   onChange,
   disabled,
   card,
+  name,
+  value = 'on',
   ...props
 }: ToggleProps) {
+  const id = useId()
   const [on, setOn] = useControlled(onProp, defaultOn, onChange)
   const flip = () => {
     if (disabled) return
@@ -52,7 +61,8 @@ export function Toggle({
       tabIndex={disabled ? -1 : 0}
       aria-checked={on}
       aria-disabled={disabled || undefined}
-      aria-label={typeof title === 'string' ? title : undefined}
+      aria-labelledby={title != null && !rest['aria-label'] ? `${id}-t` : undefined}
+      aria-describedby={sub != null ? `${id}-s` : undefined}
       data-checked={on || undefined}
       data-card={card || undefined}
       data-disabled={disabled || undefined}
@@ -68,13 +78,22 @@ export function Toggle({
     >
       {(title != null || sub != null) && (
         <div className="lz-toggle__meta">
-          {title != null && <div className="lz-toggle__title">{title}</div>}
-          {sub != null && <div className="lz-toggle__sub">{sub}</div>}
+          {title != null && (
+            <div className="lz-toggle__title" id={`${id}-t`}>
+              {title}
+            </div>
+          )}
+          {sub != null && (
+            <div className="lz-toggle__sub" id={`${id}-s`}>
+              {sub}
+            </div>
+          )}
         </div>
       )}
       <div className="lz-toggle__track">
         <div className="lz-toggle__knob" />
       </div>
+      <FormValue name={name} value={on ? value : undefined} disabled={disabled} />
     </div>
   )
 }

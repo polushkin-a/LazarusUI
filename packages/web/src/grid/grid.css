@@ -35,6 +35,8 @@
   }
   .lz-grid-canvas__tile {
     cursor: grab;
+    /* touch and pen drive the drag themselves: no panning or zooming starts on a tile */
+    touch-action: none;
     border-radius: 24px;
     /* neighbours glide to their live-reflow (and post-drop / post-resize) cells on the spring */
     transition: transform 0.36s var(--sp-fast, ease);

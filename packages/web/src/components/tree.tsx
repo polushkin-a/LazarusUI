@@ -1,14 +1,18 @@
 'use client'
 // v2 tree select (canon: Ref - Components §16). Hardware sections → sensor groups → sensors with tri-state
 // checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a warning. Rows with a
-// `group` nest under an expandable group row. Self-managed selection state — the Telemetry tab wires its own data
-// in; this is the reusable shell + gallery specimen.
+// `group` nest under an expandable group row. The ticked sensor paths are the value (`value` / `defaultValue` /
+// `onChange`, plus `name` for forms).
+// Keyboard (APG tree view): one tab stop; ↑/↓ move, → expands (or steps into a branch), ← collapses (or steps out to
+// the parent), Home / End, a letter jumps; Space ticks the focused row (a branch ticks all its sensors), Enter toggles
+// a branch open / ticks a sensor. A `disabled` section can't be ticked or opened.
 // Parts: .lz-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron ·
 // __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
-import { type HTMLAttributes, type MouseEvent, type Ref, useState } from 'react'
+import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
+import { FormValue, isRtl, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './tree.css'
 
 export interface TreeRow {
@@ -32,66 +36,180 @@ export interface TreeSection {
 
 function Box({ on, mixed, onClick }: { on: boolean; mixed?: boolean; onClick?: (e: MouseEvent) => void }) {
   return (
-    <span className="lz-tree-select__box" data-checked={on || mixed || undefined} onClick={onClick}>
+    <span className="lz-tree-select__box" data-checked={on || mixed || undefined} aria-hidden onClick={onClick}>
       {on || mixed ? <Icon className="lz-tree-select__box-icon" name={mixed ? 'remove' : 'check'} /> : null}
     </span>
   )
 }
 
-export interface TreeSelectProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
+export interface TreeSelectProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   sections: TreeSection[]
+  /** Ticked sensor paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
+  value?: string[]
+  defaultValue?: string[]
+  /** Fires with every ticked path after a change. */
+  onChange?: (paths: string[]) => void
+  /** Rows open at first: section ids and `section/group` keys. Default: the first section. */
+  defaultExpanded?: string[]
+  /** Submits each ticked path with a `<form>` under this name. */
+  name?: string
   ref?: Ref<HTMLDivElement>
 }
-export function TreeSelect({ sections, ...props }: TreeSelectProps) {
+
+const EMPTY: string[] = []
+
+export function TreeSelect({
+  sections,
+  value: valueProp,
+  defaultValue = EMPTY,
+  onChange,
+  defaultExpanded,
+  name,
+  ...props
+}: TreeSelectProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-tree-select', props)
+  const base = useId()
+  const [checked, setChecked] = useControlled(valueProp, defaultValue, onChange)
+  const on = new Set(checked)
   // section ids and `${section}/${group}` keys → expanded
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(sections.map((s, i) => [s.id, i === 0])),
+    Object.fromEntries((defaultExpanded ?? sections.slice(0, 1).map((s) => s.id)).map((k) => [k, true])),
   )
-  const [on, setOn] = useState<Record<string, boolean>>({})
-  const flip = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
-  const count = (rows: TreeRow[]) => rows.filter((r) => on[r.path]).length
-  const setAll = (rows: TreeRow[]) => {
-    const all = count(rows) === rows.length
-    setOn((o) => ({ ...o, ...Object.fromEntries(rows.map((r) => [r.path, !all])) }))
+  const [focusKey, setFocusKey] = useState<string>(() => `s:${sections[0]?.id ?? ''}`)
+  const setOpenKey = (k: string, v: boolean) => setOpen((o) => ({ ...o, [k]: v }))
+  const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length
+  const setRows = (rows: TreeRow[], v: boolean) => {
+    const next = new Set(on)
+    for (const r of rows) {
+      if (v) next.add(r.path)
+      else next.delete(r.path)
+    }
+    setChecked([...next])
   }
-  const triBox = (rows: TreeRow[]) => {
+  const toggleAll = (rows: TreeRow[]) => setRows(rows, count(rows) !== rows.length)
+  const state = (rows: TreeRow[]): boolean | 'mixed' => {
     const n = count(rows)
-    return (
-      <Box
-        on={n === rows.length && n > 0}
-        mixed={n > 0 && n < rows.length}
-        onClick={(e) => {
-          e.stopPropagation()
-          setAll(rows)
-        }}
-      />
-    )
+    return n > 0 && n === rows.length ? true : n > 0 ? 'mixed' : false
   }
+  // The tab stop: the last focused row while it's still shown, else the first section.
+  const shownKeys = new Set<string>()
+  for (const s of sections) {
+    shownKeys.add(`s:${s.id}`)
+    if (!open[s.id] || s.disabled) continue
+    for (const r of s.rows) {
+      if (!r.group) shownKeys.add(`r:${r.path}`)
+      else {
+        shownKeys.add(`g:${s.id}/${r.group}`)
+        if (open[`${s.id}/${r.group}`]) shownKeys.add(`r:${r.path}`)
+      }
+    }
+  }
+  const stopKey = shownKeys.has(focusKey) ? focusKey : `s:${sections[0]?.id ?? ''}`
+  const domId = (k: string) => `${base}-${k.replace(/\s+/g, '_')}`
+
+  // Navigation that needs the tree's shape: → steps into an open branch, ← steps out to the parent.
+  const roving = useRovingKeys({
+    items: '[role="treeitem"]',
+    orientation: 'vertical',
+    loop: false,
+    typeahead: true,
+    focusDisabled: true,
+  })
+  const onTreeKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    roving(e)
+    if (e.defaultPrevented) return
+    const row = (e.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]')
+    if (!row) return
+    const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="treeitem"]')]
+    const at = items.indexOf(row)
+    const level = Number(row.getAttribute('aria-level'))
+    const forward = (e.key === 'ArrowRight') !== isRtl(row)
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    if (forward && row.getAttribute('aria-expanded') === 'true') {
+      e.preventDefault()
+      items[at + 1]?.focus()
+    } else if (!forward && row.getAttribute('aria-expanded') !== 'true') {
+      e.preventDefault()
+      for (let i = at - 1; i >= 0; i--) {
+        if (Number(items[i].getAttribute('aria-level')) < level) {
+          items[i].focus()
+          break
+        }
+      }
+    }
+  }
+
+  // The keys a row handles itself: expand / collapse, tick.
+  const rowKeys =
+    (opts: { branch?: string; isOpen?: boolean; disabled?: boolean; tick: () => void }) =>
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget) return
+      const rtl = isRtl(e.currentTarget)
+      const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
+      const back = rtl ? 'ArrowRight' : 'ArrowLeft'
+      if (opts.branch && !opts.disabled && e.key === fwd && !opts.isOpen) {
+        e.preventDefault()
+        setOpenKey(opts.branch, true)
+      } else if (opts.branch && e.key === back && opts.isOpen) {
+        e.preventDefault()
+        setOpenKey(opts.branch, false)
+      } else if (e.key === ' ' || (e.key === 'Enter' && !opts.branch)) {
+        e.preventDefault()
+        if (!opts.disabled) opts.tick()
+      } else if (e.key === 'Enter' && opts.branch && !opts.disabled) {
+        e.preventDefault()
+        setOpenKey(opts.branch, !opts.isOpen)
+      }
+    }
+
+  const item = (key: string, level: number, pos: number, size: number) => ({
+    'aria-level': level,
+    'aria-posinset': pos,
+    'aria-setsize': size,
+    'aria-labelledby': domId(`${key}-n`),
+    onFocus: (e: { target: EventTarget; currentTarget: EventTarget }) => {
+      if (e.target === e.currentTarget) setFocusKey(key)
+    },
+  })
+
   const chevron = (
-    <span className="lz-tree-select__chevron">
+    <span className="lz-tree-select__chevron" aria-hidden>
       <Icon className="lz-tree-select__chevron-icon" name="expand_more" />
     </span>
   )
-  const leaf = (r: TreeRow, depth: 1 | 2) => {
-    const ron = !!on[r.path]
+  const leaf = (r: TreeRow, depth: 1 | 2, pos: number, size: number, disabled?: boolean) => {
+    const key = `r:${r.path}`
+    const ron = on.has(r.path)
+    const tick = () => setRows([r], !ron)
     return (
       <div
         key={r.path}
+        role="treeitem"
+        tabIndex={key === stopKey ? 0 : -1}
+        {...item(key, depth + 1, pos, size)}
+        aria-checked={ron}
+        aria-disabled={disabled || undefined}
+        aria-describedby={domId(`${key}-d`)}
         className="lz-tree-select__row"
         data-depth={depth}
         data-leaf=""
         data-checked={ron || undefined}
-        onClick={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}
+        data-disabled={disabled || undefined}
+        onClick={disabled ? undefined : tick}
+        onKeyDown={rowKeys({ disabled, tick })}
       >
         <span className="lz-tree-select__spacer" />
         <Box on={ron} />
         <span className="lz-tree-select__meta">
-          <span className="lz-tree-select__name">
+          <span className="lz-tree-select__name" id={domId(`${key}-n`)}>
             {r.name}
             {r.warn && <Icon className="lz-tree-select__warn-icon" name="warning" />}
           </span>
-          <span className="lz-tree-select__path">{r.warn ? 'May stall polling' : r.path}</span>
+          <span className="lz-tree-select__path" id={domId(`${key}-d`)}>
+            {r.warn ? 'May stall polling' : r.path}
+          </span>
         </span>
         {r.value && (
           <span className="lz-tree-select__value" data-crit={r.crit || undefined}>
@@ -102,58 +220,110 @@ export function TreeSelect({ sections, ...props }: TreeSelectProps) {
     )
   }
   return (
-    <div {...lzRest} className={lzClass} style={lzStyle}>
-      {sections.map((s) => {
+    <div
+      role="tree"
+      aria-multiselectable
+      {...lzRest}
+      className={lzClass}
+      style={lzStyle}
+      onKeyDown={(e) => {
+        lzRest.onKeyDown?.(e)
+        onTreeKey(e)
+      }}
+    >
+      {sections.map((s, si) => {
         const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
         const loose = s.rows.filter((r) => !r.group)
+        const sKey = `s:${s.id}`
+        const sOpen = !!open[s.id] && !s.disabled
+        const kids = groups.length + loose.length
         return (
-          <div key={s.id} className="lz-tree-select__group">
+          <div key={s.id} className="lz-tree-select__group" role="none">
             <div
+              role="treeitem"
+              tabIndex={sKey === stopKey ? 0 : -1}
+              {...item(sKey, 1, si + 1, sections.length)}
+              aria-expanded={sOpen}
+              aria-checked={state(s.rows)}
+              aria-disabled={s.disabled || undefined}
               className="lz-tree-select__row"
               data-depth={0}
-              data-open={open[s.id] || undefined}
+              data-open={sOpen || undefined}
               data-disabled={s.disabled || undefined}
-              onClick={() => flip(s.id)}
+              onClick={() => !s.disabled && setOpenKey(s.id, !sOpen)}
+              onKeyDown={rowKeys({
+                branch: s.id,
+                isOpen: sOpen,
+                disabled: s.disabled,
+                tick: () => toggleAll(s.rows),
+              })}
             >
               {chevron}
-              {triBox(s.rows)}
+              <Box
+                on={state(s.rows) === true}
+                mixed={state(s.rows) === 'mixed'}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (!s.disabled) toggleAll(s.rows)
+                }}
+              />
               <Icon className="lz-tree-select__icon" name={s.icon} />
               <span className="lz-tree-select__meta">
-                <span className="lz-tree-select__name">{s.name}</span>
+                <span className="lz-tree-select__name" id={domId(`${sKey}-n`)}>
+                  {s.name}
+                </span>
               </span>
               <span className="lz-tree-select__count">
                 {count(s.rows)}/{s.total}
               </span>
             </div>
-            {open[s.id] &&
-              groups.map((g) => {
+            {sOpen &&
+              groups.map((g, gi) => {
                 const rows = s.rows.filter((r) => r.group === g)
                 const key = `${s.id}/${g}`
+                const gKey = `g:${key}`
+                const gOpen = !!open[key]
                 return (
-                  <div key={key} className="lz-tree-select__group">
+                  <div key={key} className="lz-tree-select__group" role="none">
                     <div
+                      role="treeitem"
+                      tabIndex={gKey === stopKey ? 0 : -1}
+                      {...item(gKey, 2, gi + 1, kids)}
+                      aria-expanded={gOpen}
+                      aria-checked={state(rows)}
                       className="lz-tree-select__row"
                       data-depth={1}
-                      data-open={open[key] || undefined}
-                      onClick={() => flip(key)}
+                      data-open={gOpen || undefined}
+                      onClick={() => setOpenKey(key, !gOpen)}
+                      onKeyDown={rowKeys({ branch: key, isOpen: gOpen, tick: () => toggleAll(rows) })}
                     >
                       {chevron}
-                      {triBox(rows)}
+                      <Box
+                        on={state(rows) === true}
+                        mixed={state(rows) === 'mixed'}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleAll(rows)
+                        }}
+                      />
                       <span className="lz-tree-select__meta">
-                        <span className="lz-tree-select__name">{g}</span>
+                        <span className="lz-tree-select__name" id={domId(`${gKey}-n`)}>
+                          {g}
+                        </span>
                       </span>
                       <span className="lz-tree-select__count">
                         {count(rows)}/{rows.length}
                       </span>
                     </div>
-                    {open[key] && rows.map((r) => leaf(r, 2))}
+                    {gOpen && rows.map((r, ri) => leaf(r, 2, ri + 1, rows.length))}
                   </div>
                 )
               })}
-            {open[s.id] && loose.map((r) => leaf(r, 1))}
+            {sOpen && loose.map((r, ri) => leaf(r, 1, groups.length + ri + 1, kids))}
           </div>
         )
       })}
+      <FormValue name={name} value={checked} />
     </div>
   )
 }

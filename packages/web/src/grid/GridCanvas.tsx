@@ -73,7 +73,7 @@ export interface GridCanvasProps<T extends GridItem> {
 }
 
 /**
- * The paged, drag-and-drop tile grid for React DOM (mouse). Press-and-hold or drag a tile to move it — it lifts
+ * The paged, drag-and-drop tile grid for React DOM (mouse, touch and pen — pointer events). Press-and-hold or drag a tile to move it — it lifts
  * into a <body> portal (never clipped, survives a page flip) over a ghost that turns red where it won't land;
  * select a tile to resize it one cell at a time from its edge pads. Every decision (snap, collisions, paging,
  * resize steps) is @lazarus-ui/core, so it lands exactly like the React Native `GridView`. The canvas may be
@@ -226,7 +226,7 @@ export function GridCanvas<T extends GridItem>({
   }
 
   // ── Pick up: hold or move 5px; a plain click selects; Ctrl/⌘-click activates ──
-  const onPointerDown = (e: React.MouseEvent, w: T) => {
+  const onPointerDown = (e: React.PointerEvent, w: T) => {
     if (e.button !== 0) return
     e.preventDefault()
     e.stopPropagation()
@@ -245,15 +245,16 @@ export function GridCanvas<T extends GridItem>({
     const finish = () => {
       done = true
       clearTimeout(timer)
-      window.removeEventListener('mousemove', onWinMove)
-      window.removeEventListener('mouseup', onWinUp)
+      window.removeEventListener('pointermove', onWinMove)
+      window.removeEventListener('pointerup', onWinUp)
+      window.removeEventListener('pointercancel', finish)
     }
     const timer = setTimeout(() => {
       if (done) return
       finish()
       beginMove(sx, sy, w)
     }, HOLD_MS)
-    const onWinMove = (me: MouseEvent) => {
+    const onWinMove = (me: PointerEvent) => {
       if (Math.abs(me.clientX - sx) > 5 || Math.abs(me.clientY - sy) > 5) {
         finish()
         beginMove(sx, sy, w)
@@ -263,15 +264,23 @@ export function GridCanvas<T extends GridItem>({
       finish()
       onSelect?.(w.key)
     }
-    window.addEventListener('mousemove', onWinMove)
-    window.addEventListener('mouseup', onWinUp)
+    window.addEventListener('pointermove', onWinMove)
+    window.addEventListener('pointerup', onWinUp)
+    // The browser took the gesture over (a scroll, a system gesture): neither a select nor a lift.
+    window.addEventListener('pointercancel', finish)
   }
 
   // Window listeners are attached synchronously on pick-up (a fast release must not slip past them) and call
   // through refs, so the re-renders a drag causes (page flips, live data) never re-bind them.
-  const handlers = useRef({ move: (_: MouseEvent) => {}, up: () => {} })
-  const winMove = useRef((e: MouseEvent) => handlers.current.move(e)).current
-  const winUp = useRef(() => handlers.current.up()).current
+  const handlers = useRef({ move: (_: PointerEvent) => {}, up: (_commit: boolean) => {} })
+  const winMove = useRef((e: PointerEvent) => handlers.current.move(e)).current
+  const winUp = useRef(() => handlers.current.up(true)).current
+  const winCancel = useRef(() => handlers.current.up(false)).current
+  const unbind = () => {
+    window.removeEventListener('pointermove', winMove)
+    window.removeEventListener('pointerup', winUp)
+    window.removeEventListener('pointercancel', winCancel)
+  }
 
   const beginMove = (cx: number, cy: number, w: T) => {
     const px = w.x * step
@@ -281,11 +290,12 @@ export function GridCanvas<T extends GridItem>({
     setDragKey(w.key)
     onDragActiveChange?.(true, w.key)
     refreshPreview(true)
-    window.addEventListener('mousemove', winMove)
-    window.addEventListener('mouseup', winUp)
+    window.addEventListener('pointermove', winMove)
+    window.addEventListener('pointerup', winUp)
+    window.addEventListener('pointercancel', winCancel)
   }
 
-  const onMove = (e: MouseEvent) => {
+  const onMove = (e: PointerEvent) => {
     const d = dragRef.current
     if (!d) return
     const s = screenScale()
@@ -301,9 +311,9 @@ export function GridCanvas<T extends GridItem>({
     paint()
   }
 
-  const onUp = () => {
-    window.removeEventListener('mousemove', winMove)
-    window.removeEventListener('mouseup', winUp)
+  // A cancelled gesture puts the tile back; a release commits the previewed drop.
+  const onUp = (commit: boolean) => {
+    unbind()
     if (edgeTimer.current) clearTimeout(edgeTimer.current)
     edgeTimer.current = null
     const d = dragRef.current
@@ -313,7 +323,7 @@ export function GridCanvas<T extends GridItem>({
     setPreview(null)
     setDragKey(null)
     onDragActiveChange?.(false)
-    if (!d) return
+    if (!d || !commit) return
     // Commit exactly what the hover previewed.
     const drop = dropFor(d)
     if (!drop || (drop.box.x === drop.cur.x && drop.box.y === drop.cur.y)) return
@@ -324,8 +334,7 @@ export function GridCanvas<T extends GridItem>({
   // Unmounting mid-drag: drop the listeners and any pending flip.
   useEffect(
     () => () => {
-      window.removeEventListener('mousemove', winMove)
-      window.removeEventListener('mouseup', winUp)
+      unbind()
       if (edgeTimer.current) clearTimeout(edgeTimer.current)
     },
     [],
@@ -396,7 +405,7 @@ export function GridCanvas<T extends GridItem>({
         const key = (e.target as HTMLElement).closest?.('[data-key]')?.getAttribute('data-key') ?? null
         setHoverKey((k) => (k === key ? k : key))
       }}
-      onMouseDown={(e) => {
+      onPointerDown={(e) => {
         const el = e.target as HTMLElement
         if (
           el === e.currentTarget ||

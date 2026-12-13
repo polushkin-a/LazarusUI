@@ -2,10 +2,11 @@
 // v2 IconGrid (canon: Tile Settings isIcons / Ref - Components §10): square cells, rest r12 → selected r14 (--pc +
 // 2px --primary ring). Tokens: --lz-icon-grid-columns 6 · --lz-icon-grid-gap 8 · --lz-icon-grid-glyph 22 ·
 // --lz-icon-cell-radius 12 · --lz-icon-cell-radius-selected 14. Parts: .lz-icon-grid · __cell[data-selected] · __icon ·
-// __image · __upload.
+// __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.
 import type { HTMLAttributes, Ref } from 'react'
+import { FormValue, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import './icongrid.css'
 
 export interface IconGridImage {
@@ -15,10 +16,14 @@ export interface IconGridImage {
   onPick: () => void
 }
 
-export interface IconGridProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
+export interface IconGridProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
   icons: string[]
-  value: string
-  onPick: (n: string) => void
+  /** Controlled value; leave out (with `defaultValue`) for an uncontrolled grid. */
+  value?: string
+  defaultValue?: string
+  onPick?: (n: string) => void
+  /** Submits the picked icon with a `<form>` under this name. */
+  name?: string
   /** Adds a dashed trailing "upload" cell. */
   onUpload?: () => void
   disabledIcons?: string[]
@@ -35,8 +40,10 @@ export interface IconGridProps extends StyleProps, NativeProps<HTMLAttributes<HT
 
 export function IconGrid({
   icons,
-  value,
+  value: valueProp,
+  defaultValue = '',
   onPick,
+  name,
   onUpload,
   disabledIcons,
   image,
@@ -45,10 +52,17 @@ export function IconGrid({
   uploadLabel = 'Custom image or emoji',
   ...props
 }: IconGridProps) {
+  const [value, setValue] = useControlled(valueProp, defaultValue, onPick)
+  const onKey = useRovingKeys({ items: '[role="radio"]', select: true, grid: true })
+  const off = (n: string) => !!disabledIcons?.includes(n)
+  // The tab stop: the selected cell (the image's own flag, or the value), else the first enabled one.
+  const stop = image?.selected
+    ? 'image'
+    : (icons.find((n) => n === value && !off(n)) ?? (image ? 'image' : icons.find((n) => !off(n))))
   const vars: CSSVars = { '--lz-icon-grid-columns': columns, '--lz-icon-grid-glyph': toCss(glyph) }
   const { className, style, rest } = rootProps('lz-icon-grid', props, vars)
   return (
-    <div role="radiogroup" {...rest} className={className} style={style}>
+    <div role="radiogroup" onKeyDown={onKey} {...rest} className={className} style={style}>
       {image && (
         // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
         <button
@@ -57,6 +71,7 @@ export function IconGrid({
           className="lz-icon-grid__cell"
           aria-checked={image.selected}
           aria-label={image.title}
+          tabIndex={stop === 'image' ? 0 : -1}
           data-selected={image.selected || undefined}
           onClick={image.onPick}
           title={image.title}
@@ -75,9 +90,10 @@ export function IconGrid({
             className="lz-icon-grid__cell"
             aria-checked={sel}
             aria-label={n}
+            tabIndex={stop === n ? 0 : -1}
             data-selected={sel || undefined}
-            disabled={disabledIcons?.includes(n)}
-            onClick={() => onPick(n)}
+            disabled={off(n)}
+            onClick={() => setValue(n)}
             title={n}
           >
             <Icon className="lz-icon-grid__icon" name={n} />
@@ -95,6 +111,7 @@ export function IconGrid({
           <Icon className="lz-icon-grid__icon" name="add_photo_alternate" />
         </button>
       )}
+      <FormValue name={name} value={value || undefined} />
     </div>
   )
 }

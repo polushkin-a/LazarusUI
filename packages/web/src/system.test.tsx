@@ -168,7 +168,8 @@ describe('keyboard & a11y', () => {
   it('Select: a real button opens a listbox; Esc closes; Enter on an option picks it', () => {
     const onChange = vi.fn()
     render(<Select label="Letter" options={options} placeholder="Pick" onChange={onChange} floating />)
-    const head = screen.getByRole('button', { name: 'Letter' })
+    // The name reads the label, then the value — as a native <select> does.
+    const head = screen.getByRole('button', { name: 'Letter Pick' })
     expect(head.getAttribute('aria-haspopup')).toBe('listbox')
     fireEvent.keyDown(head, { key: 'ArrowDown' })
     expect(screen.getByRole('listbox')).toBeTruthy()
@@ -188,9 +189,12 @@ describe('keyboard & a11y', () => {
   it('Dialog: a labelled modal dialog; Esc cancels', () => {
     const onCancel = vi.fn()
     render(<Dialog title="Delete?" body="Gone for good" onCancel={onCancel} onConfirm={() => {}} />)
-    const d = screen.getByRole('dialog', { name: 'Delete?' })
-    expect(d.getAttribute('aria-modal')).toBe('true')
-    fireEvent.keyDown(document, { key: 'Escape' })
+    // A destructive confirm is an alertdialog (a native <dialog>, so modality comes from showModal()).
+    const d = screen.getByRole('alertdialog', { name: 'Delete?' })
+    expect(d.tagName).toBe('DIALOG')
+    expect(d.getAttribute('aria-describedby')).toBeTruthy()
+    // Esc on a modal <dialog> fires `cancel`.
+    fireEvent(d, new Event('cancel', { cancelable: true }))
     expect(onCancel).toHaveBeenCalled()
   })
 })

@@ -63,23 +63,29 @@
   }
   .lz-volume-fader__fill {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: 0;
     bottom: 0;
     width: max(0px, var(--_pct) - calc(8px * var(--lz-scale, 1)));
-    border-radius: 22px 8px 8px 22px;
+    border-start-start-radius: 22px;
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+    border-end-start-radius: 22px;
     background: var(--_tone);
   }
   .lz-volume-fader__rest {
     position: absolute;
     inset: 0 0 0 calc(var(--_pct) + calc(8px * var(--lz-scale, 1)));
-    border-radius: 8px 22px 22px 8px;
+    border-start-start-radius: 8px;
+    border-start-end-radius: 22px;
+    border-end-end-radius: 22px;
+    border-end-start-radius: 8px;
     background: var(--track);
   }
   /* Ticks 2×12 at .5; the 100% detent is a longer 3×24 at .9 (hidden while the handle sits on it). */
   .lz-volume-fader__tick {
     position: absolute;
-    left: var(--_t);
+    inset-inline-start: var(--_t);
     top: 50%;
     width: 2px;
     height: 12px;
@@ -98,7 +104,7 @@
   }
   .lz-volume-fader__handle {
     position: absolute;
-    left: var(--_pct);
+    inset-inline-start: var(--_pct);
     top: -4px;
     bottom: -4px;
     width: 6px;
@@ -107,6 +113,10 @@
     transform: translateX(-50%);
     transition: width 0.12s var(--fx, ease);
   }
+  .lz-volume-fader__handle:dir(rtl) {
+    transform: translateX(50%);
+  }
+
   .lz-volume-fader[data-dragging] .lz-volume-fader__handle {
     width: 4px;
   }

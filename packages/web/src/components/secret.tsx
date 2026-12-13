@@ -7,9 +7,11 @@ import { type InputHTMLAttributes, useState } from 'react'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
 import { FieldFrame, type FieldFrameProps } from './field'
+import { useFieldIds } from './textfield'
 import './secret.css'
 
-export interface SecretFieldProps extends Omit<FieldFrameProps, 'children' | 'meta' | 'as' | 'onChange' | 'ref'> {
+export interface SecretFieldProps
+  extends Omit<FieldFrameProps, 'children' | 'meta' | 'as' | 'onChange' | 'ref' | 'htmlFor' | 'descriptionId'> {
   /** The secret. Controlled. */
   value: string
   onChange: (v: string) => void
@@ -34,15 +36,26 @@ export function SecretField({
   name,
   inputProps,
   className,
+  error,
+  helper,
+  required,
   ...frame
 }: SecretFieldProps) {
+  const ids = useFieldIds(inputProps?.id, required, error)
   const [editing, setEditing] = useState(defaultEditing ?? value === '')
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
   const masked = value.slice(0, visibleChars) + '•'.repeat(Math.max(6, Math.min(16, value.length - visibleChars)))
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   return (
-    <FieldFrame as="div" {...frame} className={cx('lz-secret-field', className)}>
+    <FieldFrame
+      {...frame}
+      {...ids.frame}
+      error={error}
+      helper={helper}
+      required={required}
+      className={cx('lz-secret-field', className)}
+    >
       {editing ? (
         <div className="lz-secret-field__pill" data-focused={focus || undefined}>
           <input
@@ -51,8 +64,10 @@ export function SecretField({
             value={value}
             placeholder={placeholder}
             name={name}
-            aria-label={typeof frame.label === 'string' ? frame.label : undefined}
+            {...ids.control}
+            aria-describedby={error || helper ? ids.desc : undefined}
             {...inputProps}
+            id={ids.control.id}
             onChange={(e) => onChange(e.target.value)}
             onFocus={() => setFocus(true)}
             onBlur={() => {
@@ -74,7 +89,12 @@ export function SecretField({
           )}
         </div>
       ) : (
-        <div className="lz-secret-field__pill">
+        // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring UA borders; this just names the pill
+        <div
+          className="lz-secret-field__pill"
+          role="group"
+          aria-label={typeof frame.label === 'string' ? frame.label : undefined}
+        >
           <span className="lz-secret-field__masked">{masked}</span>
           <button type="button" className="lz-secret-field__action" onClick={() => setEditing(true)}>
             {L.edit}

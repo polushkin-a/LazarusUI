@@ -118,5 +118,9 @@ gap: calc(8px * var(--lz-scale, 1));                                            
 - **Forced colours** (Windows high contrast): a state shown only by background colour also gets a border or outline
   under `@media (forced-colors: active)`.
 - **Right-to-left**: spacing uses logical properties (`padding-inline`, `margin-inline-start`, `inset-inline-end`).
-  Geometry that follows the pointer (slider fills, fader positions) stays physical.
+  Geometry that follows the pointer also mirrors: slider fills and fader handles use `inset-inline-*`, and the pointer
+  maths and arrow keys read the nearest `[dir]`.
+- **Floating layers** (`Select floating`, `Tooltip`) use `popover="manual"`, so they sit in the browser's top layer
+  above any `overflow` or `z-index`. JS sets `--_fx` / `--_fy` / `--_fw` and `data-side`; the CSS positions with
+  `position: fixed`. The layer stays in the DOM tree, so theme custom properties still inherit.
 - **React Server Components**: every component module starts with `'use client'`.

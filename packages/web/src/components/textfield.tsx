@@ -3,13 +3,50 @@
 // focus/error draw a 2px inner ring. Tokens: see ./field + --lz-text-area-min-height 104.
 // Parts: .lz-field.lz-text-field · __pill[data-icon][data-invalid][data-disabled] · __icon · __input[data-mono] ·
 // __adornment; .lz-field.lz-text-area · __input[data-resize].
-import { type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes, useState } from 'react'
+import {
+  type InputHTMLAttributes,
+  type PointerEvent,
+  type ReactNode,
+  type Ref,
+  type TextareaHTMLAttributes,
+  useId,
+  useState,
+} from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, type NativeProps, type Size, toCss, useControlled } from '../system'
 import { FieldFrame, type FieldFrameProps, type FieldSize, fieldSizeVars } from './field'
 import './textfield.css'
 
-type FrameProps = Omit<FieldFrameProps, 'children' | 'meta' | 'as' | 'onChange' | 'defaultValue' | 'ref'>
+type FrameProps = Omit<
+  FieldFrameProps,
+  'children' | 'meta' | 'as' | 'onChange' | 'defaultValue' | 'ref' | 'htmlFor' | 'descriptionId'
+>
+
+/** A press on the pill's padding (or its icon) focuses the input, as a click on the old wrapping label did. */
+export const focusInside = (e: PointerEvent<HTMLElement>) => {
+  const t = e.target as Element
+  if (t.closest('input, textarea, button, a, select, [tabindex]')) return
+  const field = e.currentTarget.querySelector<HTMLElement>('input, textarea')
+  if (!field || field.matches(':disabled')) return
+  e.preventDefault()
+  field.focus()
+}
+
+/** The ids and ARIA a built-in field puts on its `<input>` / `<textarea>`. */
+export function useFieldIds(id: string | undefined, required: boolean | undefined, error: ReactNode) {
+  const auto = useId()
+  const control = id ?? `${auto}-control`
+  const desc = `${auto}-desc`
+  return {
+    frame: { htmlFor: control, descriptionId: desc },
+    control: {
+      id: control,
+      required: required || undefined,
+      'aria-invalid': error ? true : undefined,
+    },
+    desc,
+  }
+}
 
 export interface TextFieldProps extends FrameProps {
   /** Controlled value. Leave out (optionally with `defaultValue`) for an uncontrolled field. */
@@ -59,22 +96,30 @@ export function TextField({
   inputProps,
   inputRef,
   error,
+  helper,
+  required,
   style,
   className,
   ...frame
 }: TextFieldProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const ids = useFieldIds(inputProps?.id, required, error)
+  const meta = maxLength ? `${value.length} / ${maxLength}` : undefined
   const h = toCss(fieldHeight)
   const vars: CSSVars = { ...fieldSizeVars(size), ...(h ? { '--lz-field-height': h } : null), ...style }
   return (
     <FieldFrame
       {...frame}
+      {...ids.frame}
       className={cx('lz-text-field', className)}
       error={error}
-      meta={maxLength ? `${value.length} / ${maxLength}` : undefined}
+      helper={helper}
+      required={required}
+      meta={meta}
       style={vars}
     >
       <div
+        onPointerDown={focusInside}
         className="lz-text-field__pill"
         data-invalid={error ? '' : undefined}
         data-disabled={disabled || undefined}
@@ -92,8 +137,10 @@ export function TextField({
           name={name}
           // biome-ignore lint/a11y/noAutofocus: only when the caller asks for it
           autoFocus={autoFocus}
-          aria-invalid={error ? true : undefined}
+          {...ids.control}
+          aria-describedby={error || helper || meta ? ids.desc : undefined}
           {...inputProps}
+          id={ids.control.id}
           ref={inputRef}
           onChange={(e) => setValue(e.target.value)}
         />
@@ -137,19 +184,26 @@ export function TextArea({
   textareaProps,
   textareaRef,
   error,
+  helper,
+  required,
   className,
   style,
   ...frame
 }: TextAreaProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [focus, setFocus] = useState(false)
+  const ids = useFieldIds(textareaProps?.id, required, error)
+  const meta = focus ? `${value.length}${max ? ` / ${max}` : ''}` : undefined
   return (
     <FieldFrame
       {...frame}
       className={cx('lz-text-area', className)}
       style={{ '--lz-text-area-min-height': toCss(areaHeight), ...style } as CSSVars}
+      {...ids.frame}
       error={error}
-      meta={focus ? `${value.length}${max ? ` / ${max}` : ''}` : undefined}
+      helper={helper}
+      required={required}
+      meta={meta}
     >
       <textarea
         className="lz-text-area__input"
@@ -159,8 +213,10 @@ export function TextArea({
         rows={rows}
         disabled={disabled}
         name={name}
-        aria-invalid={error ? true : undefined}
+        {...ids.control}
+        aria-describedby={error || helper || meta ? ids.desc : undefined}
         {...textareaProps}
+        id={ids.control.id}
         ref={textareaRef}
         onFocus={() => setFocus(true)}
         onBlur={() => setFocus(false)}

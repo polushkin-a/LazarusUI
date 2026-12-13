@@ -3,12 +3,15 @@
 // dividers. Tokens: --lz-menu-min-width 240 · --lz-menu-radius 18 · --lz-menu-bg · --lz-menu-shadow ·
 // --lz-option-height 40 · --lz-option-radius 12. Parts: .lz-menu · __item[data-danger] · __icon · __label · __shortcut ·
 // __divider.
-import type { HTMLAttributes, KeyboardEvent, Ref } from 'react'
+import { type HTMLAttributes, type Ref, useState } from 'react'
+import { useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './menu.css'
 
 export interface MenuEntry {
+  /** Stable key (defaults to the position and label). */
+  id?: string
   icon?: string
   label: string
   shortcut?: string
@@ -21,40 +24,30 @@ export interface MenuProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDi
   items: MenuEntry[]
   ref?: Ref<HTMLDivElement>
 }
-/** A menu card. Keyboard: ↑/↓ move between items, Home / End jump. */
+/** A menu card (APG menu): one tab stop; ↑/↓ move between items, Home / End jump, typing a letter jumps to the next
+ * item that starts with it. The tab stop stays on the last focused item. */
 export function Menu({ items, ...props }: MenuProps) {
-  const move = (e: KeyboardEvent<HTMLDivElement>) => {
-    const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')]
-    const at = all.indexOf(document.activeElement as HTMLButtonElement)
-    const next =
-      e.key === 'ArrowDown'
-        ? at + 1
-        : e.key === 'ArrowUp'
-          ? at - 1
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? all.length - 1
-              : null
-    if (next === null) return
-    e.preventDefault()
-    all[(next + all.length) % all.length]?.focus()
-  }
+  const onKey = useRovingKeys({ items: '[role="menuitem"]', orientation: 'vertical', typeahead: true })
+  const first = items.findIndex((it) => !it.divider && !it.disabled)
+  const [active, setActive] = useState(first)
+  const stop = items[active] && !items[active].divider && !items[active].disabled ? active : first
   const { className, style, rest } = rootProps('lz-menu', props)
   return (
-    <div role="menu" onKeyDown={move} {...rest} className={className} style={style}>
+    <div role="menu" aria-orientation="vertical" onKeyDown={onKey} {...rest} className={className} style={style}>
       {items.map((it, i) =>
         it.divider ? (
           // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
-          <div key={`d-${i}`} className="lz-menu__divider" role="separator" />
+          <div key={it.id ?? `d-${i}`} className="lz-menu__divider" role="separator" />
         ) : (
           <button
-            key={it.label}
+            key={it.id ?? `${i}-${it.label}`}
             type="button"
             role="menuitem"
+            tabIndex={i === stop ? 0 : -1}
             className="lz-menu__item"
             disabled={it.disabled}
             data-danger={it.danger || undefined}
+            onFocus={() => setActive(i)}
             onClick={it.onClick}
           >
             {it.icon && <Icon className="lz-menu__icon" name={it.icon} />}

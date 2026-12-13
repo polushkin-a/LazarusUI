@@ -1,9 +1,11 @@
 'use client'
 // v2 Tabs (canon: Ref - Components §03): a pill track; the selected tab lifts to --s1, with an optional count badge.
-// A tablist to assistive tech; ←/→ move between tabs. Tokens: --lz-tabs-height 36 · --lz-tabs-font-size 13 ·
+// A tablist to assistive tech: one tab stop, ←/→ (mirrored in RTL) / Home / End move focus and selection; give the
+// Tabs an `id` and render a `TabPanel` for the current value to link the panel. Tokens: --lz-tabs-height 36 · --lz-tabs-font-size 13 ·
 // --lz-tabs-bg (--s2) · --lz-tabs-selected (--s1) · --lz-tabs-radius 18 · --lz-badge-font-size 11.
-// Parts: .lz-tabs[data-full-width] · __tab[data-selected] · __badge.
-import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
+// Parts: .lz-tabs[data-full-width] · __tab[data-selected] · __badge; .lz-tab-panel.
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { tabStop, useRovingKeys } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './tabs.css'
 
@@ -27,35 +29,40 @@ export interface TabsProps
   ref?: Ref<HTMLDivElement>
 }
 
+const tabId = (base: string, v: string) => `${base}-tab-${v}`
+const panelId = (base: string, v: string) => `${base}-panel-${v}`
+
 export function Tabs({ options, value: valueProp, defaultValue, onChange, fullWidth, ...props }: TabsProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const live = options.filter((o) => !o.disabled)
-  const onKey = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-    if (!d || !live.length) return
-    e.preventDefault()
-    const at = live.findIndex((o) => o.value === value)
-    setValue(live[(at + d + live.length) % live.length].value)
-  }
+  const onKey = useRovingKeys({ items: '[role="tab"]', orientation: 'horizontal', select: true })
+  const stop = tabStop(
+    options,
+    (o) => o.value === value,
+    (o) => !!o.disabled,
+  )
+  const base = props.id
   const { className, style, rest } = rootProps('lz-tabs', props)
   return (
     <div
       role="tablist"
+      aria-orientation="horizontal"
       data-full-width={fullWidth || undefined}
       onKeyDown={onKey}
       {...rest}
       className={className}
       style={style}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const sel = o.value === value
         return (
           <button
             key={o.value}
             type="button"
             role="tab"
+            id={base ? tabId(base, o.value) : undefined}
+            aria-controls={base && sel ? panelId(base, o.value) : undefined}
             aria-selected={sel}
-            tabIndex={sel ? 0 : -1}
+            tabIndex={i === stop ? 0 : -1}
             className="lz-tabs__tab"
             data-selected={sel || undefined}
             disabled={o.disabled}
@@ -66,6 +73,35 @@ export function Tabs({ options, value: valueProp, defaultValue, onChange, fullWi
           </button>
         )
       })}
+    </div>
+  )
+}
+
+export interface TabPanelProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
+  /** The `id` given to the `Tabs` this panel belongs to. */
+  tabs: string
+  /** The tab value this panel shows — render the panel for the selected value. */
+  value: string
+  children?: ReactNode
+  ref?: Ref<HTMLDivElement>
+}
+
+/** The content of the selected tab, linked to its tab (`role="tabpanel"`, `aria-labelledby`). Focusable, so a
+ * keyboard user can Tab from the tab list straight into it. */
+export function TabPanel({ tabs, value, children, ...props }: TabPanelProps) {
+  const { className, style, rest } = rootProps('lz-tab-panel', props)
+  return (
+    <div
+      role="tabpanel"
+      id={panelId(tabs, value)}
+      aria-labelledby={tabId(tabs, value)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: APG tabs — the panel is a tab stop so Tab reaches its content
+      tabIndex={0}
+      {...rest}
+      className={className}
+      style={style}
+    >
+      {children}
     </div>
   )
 }

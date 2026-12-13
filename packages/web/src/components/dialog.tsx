@@ -3,7 +3,20 @@
 // Tokens: --lz-dialog-width 320 · --lz-dialog-radius 28 · --lz-dialog-bg · --lz-dialog-shadow · --lz-z-dialog 1200 ·
 // --lz-dialog-title-font-size 18 · --lz-dialog-font-size 13. Parts: .lz-dialog-scrim[data-inline] ·
 // .lz-dialog[data-tone] · __chip · __icon · __title · __body · __actions.
-import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useId } from 'react'
+// A native <dialog> opened with showModal(): the browser puts it in the top layer, makes the page behind it inert
+// (focus can't leave it), and turns Esc into a `cancel`. Focus starts on `[autofocus]` / `[data-autofocus]` inside, or
+// else on Cancel for a destructive (crit) dialog and on the confirm button otherwise (APG alert dialog); it returns to
+// where it was when the dialog unmounts. Page scrolling is locked while it's open.
+import {
+  type HTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { Button } from './buttons'
@@ -30,7 +43,8 @@ export interface DialogProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   onConfirm?: () => void
   ref?: Ref<HTMLDivElement>
 }
-/** A modal confirm dialog: role="dialog", Esc cancels, the confirm button takes focus on open. */
+/** A modal confirm dialog (native `<dialog>`, `alertdialog` when destructive): focus is trapped inside, Esc cancels,
+ * focus returns to the trigger when it unmounts. */
 export function Dialog({
   icon = 'delete',
   tone = 'crit',
@@ -47,29 +61,66 @@ export function Dialog({
   ...props
 }: DialogProps) {
   const id = useId()
-  useEffect(() => {
-    if (inline) return
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onCancel?.()
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [inline, onCancel])
-  const { className, style, rest } = rootProps('lz-dialog', props)
+  const ref = useRef<HTMLDialogElement>(null)
+  const cancel = useRef(onCancel)
+  cancel.current = onCancel
+  const useIso = typeof document === 'undefined' ? useEffect : useLayoutEffect
+  useIso(() => {
+    const d = ref.current
+    if (inline || !d) return
+    const before = document.activeElement as HTMLElement | null
+    if (typeof d.showModal === 'function') {
+      if (!d.open) d.showModal()
+    } else d.setAttribute('open', '')
+    // showModal() only honours the `autofocus` attribute; React's autoFocus doesn't set it, so pick explicitly.
+    d.querySelector<HTMLElement>('[autofocus], [data-autofocus]')?.focus()
+    const root = document.documentElement
+    const locks = Number(root.dataset.lzScrollLocks ?? 0)
+    if (!locks) root.dataset.lzOverflow = root.style.overflow
+    root.dataset.lzScrollLocks = String(locks + 1)
+    root.style.overflow = 'hidden'
+    const onCancelEvent = (e: Event) => {
+      e.preventDefault() // the parent closes it by unmounting — the dialog never closes itself
+      cancel.current?.()
+    }
+    d.addEventListener('cancel', onCancelEvent)
+    return () => {
+      d.removeEventListener('cancel', onCancelEvent)
+      if (d.open && typeof d.close === 'function') d.close()
+      const left = Number(root.dataset.lzScrollLocks ?? 1) - 1
+      if (left <= 0) {
+        root.style.overflow = root.dataset.lzOverflow ?? ''
+        delete root.dataset.lzScrollLocks
+        delete root.dataset.lzOverflow
+      } else root.dataset.lzScrollLocks = String(left)
+      if (before?.isConnected) before.focus()
+    }
+  }, [inline])
+  // A press on the scrim (the <dialog> box around the card) cancels.
+  const onScrim = (e: MouseEvent<HTMLDialogElement>) => {
+    if (!inline && dismissible && e.target === e.currentTarget) onCancel?.()
+  }
+  const {
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    'aria-describedby': ariaDescribedby,
+    ...cardProps
+  } = props
+  const { className, style, rest } = rootProps('lz-dialog', cardProps)
+  const bodyId = body ? `${id}-b` : undefined
   return (
-    <div
+    <dialog
+      ref={ref}
       className="lz-dialog-scrim"
+      open={inline || undefined}
+      role={tone === 'crit' ? 'alertdialog' : undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabel ? ariaLabelledby : (ariaLabelledby ?? `${id}-t`)}
+      aria-describedby={ariaDescribedby ?? bodyId}
       data-inline={inline || undefined}
-      onClick={inline || !dismissible ? undefined : onCancel}
+      onClick={onScrim}
     >
-      <div
-        role="dialog"
-        aria-modal={inline ? undefined : true}
-        aria-labelledby={`${id}-t`}
-        data-tone={tone}
-        onClick={(e) => e.stopPropagation()}
-        {...rest}
-        className={className}
-        style={style}
-      >
+      <div data-tone={tone} {...rest} className={className} style={style}>
         {icon !== null && (
           <span className="lz-dialog__chip">
             <Icon className="lz-dialog__icon" name={icon} />
@@ -78,21 +129,29 @@ export function Dialog({
         <h2 className="lz-dialog__title" id={`${id}-t`}>
           {title}
         </h2>
-        {body && <div className="lz-dialog__body">{body}</div>}
+        {body && (
+          <div className="lz-dialog__body" id={bodyId}>
+            {body}
+          </div>
+        )}
         {children}
         <div className="lz-dialog__actions">
           {actions ?? (
             <>
-              <Button variant="text" onClick={onCancel}>
+              <Button variant="text" data-autofocus={!inline && tone === 'crit' ? '' : undefined} onClick={onCancel}>
                 {cancelLabel}
               </Button>
-              <Button variant={tone === 'crit' ? 'danger' : 'filled'} autoFocus={!inline} onClick={onConfirm}>
+              <Button
+                variant={tone === 'crit' ? 'danger' : 'filled'}
+                data-autofocus={!inline && tone !== 'crit' ? '' : undefined}
+                onClick={onConfirm}
+              >
                 {confirmLabel}
               </Button>
             </>
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

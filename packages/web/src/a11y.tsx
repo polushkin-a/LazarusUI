@@ -1,0 +1,207 @@
+'use client'
+// Internal interaction helpers shared by the components — the WAI-ARIA Authoring Practices patterns
+// (https://www.w3.org/WAI/ARIA/apg/) the reference libraries (Radix, React Aria, Base UI) implement:
+// - roving focus: a composite widget is ONE tab stop; arrows / Home / End (and typeahead) move inside it,
+//   mirrored in right-to-left layouts;
+// - form values: custom controls submit with a `<form>` through hidden inputs, like native ones;
+// - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
+//   while staying in the DOM tree, so they still inherit the theme's CSS variables.
+// Not part of the public API.
+import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
+
+/** Right-to-left? Reads the nearest `dir` attribute (`<html dir="rtl">`, a `dir` on any ancestor). */
+export function isRtl(el: Element | null): boolean {
+  return el?.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl'
+}
+
+const enabled = (el: HTMLElement) => !el.matches(':disabled, [aria-disabled="true"], [hidden]')
+
+export interface RovingOptions {
+  /** Items inside the widget, as a selector (`[role="tab"]`). */
+  items: string
+  /** Which arrows move: horizontal (←/→, mirrored in RTL), vertical (↑/↓) or both. Default `both`. */
+  orientation?: 'horizontal' | 'vertical' | 'both'
+  /** Wrap from the last item to the first. Default true. */
+  loop?: boolean
+  /** Typing a letter jumps to the next item whose text starts with it. */
+  typeahead?: boolean
+  /** Selection follows focus (radio groups, automatic tabs): the moved-to item is clicked. */
+  select?: boolean
+  /** Items wrap into rows (a grid of cells): ↑/↓ move a whole row, measured from the layout. */
+  grid?: boolean
+  /** Let focus land on `aria-disabled` items (APG trees and menus keep them discoverable). Default false. */
+  focusDisabled?: boolean
+}
+
+/** A keydown handler for a composite widget's root: moves focus between `items` the way the APG patterns do. */
+export function useRovingKeys({
+  items,
+  orientation = 'both',
+  loop = true,
+  typeahead,
+  select,
+  grid,
+  focusDisabled,
+}: RovingOptions) {
+  const search = useRef({ text: '', at: 0 })
+  return (e: KeyboardEvent<HTMLElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return
+    const root = e.currentTarget
+    const list = [...root.querySelectorAll<HTMLElement>(items)].filter((el) =>
+      focusDisabled ? !el.matches(':disabled, [hidden]') : enabled(el),
+    )
+    if (!list.length) return
+    const from = (e.target as HTMLElement).closest<HTMLElement>(items)
+    const at = from ? list.indexOf(from) : -1
+    const h = orientation !== 'vertical'
+    const v = orientation !== 'horizontal'
+    const fwd = isRtl(root) ? -1 : 1
+    // In a grid, a row is the run of items sharing the first item's top edge.
+    const row = grid ? list.filter((el) => el.offsetTop === list[0].offsetTop).length : 1
+    const step = row > 1 && row < list.length ? row : 1
+    let next: number | null = null
+    if (e.key === 'ArrowRight' && h) next = at + fwd
+    else if (e.key === 'ArrowLeft' && h) next = at - fwd
+    else if (e.key === 'ArrowDown' && v) next = step > 1 ? Math.min(at + step, list.length - 1) : at + 1
+    else if (e.key === 'ArrowUp' && v) next = step > 1 ? Math.max(at - step, 0) : at - 1
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = list.length - 1
+    else if (typeahead && e.key.length === 1) {
+      const now = Date.now()
+      const s = search.current
+      const fresh = now - s.at > 500
+      // A space only searches mid-word ("paste s"); on its own it stays the activation key.
+      if (e.key === ' ' && (fresh || !s.text)) return
+      s.text = (fresh ? '' : s.text) + e.key.toLowerCase()
+      s.at = now
+      // A repeated letter cycles through the items that start with it; a longer prefix searches from here.
+      const same = [...s.text].every((c) => c === s.text[0])
+      const needle = same ? s.text[0] : s.text
+      const start = same ? at + 1 : Math.max(at, 0)
+      for (let i = 0; i < list.length; i++) {
+        const el = list[(start + i) % list.length]
+        if ((el.textContent ?? '').trim().toLowerCase().startsWith(needle)) {
+          next = list.indexOf(el)
+          break
+        }
+      }
+      if (next === null) return
+    }
+    if (next === null) return
+    e.preventDefault()
+    if (at < 0 && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) next = list.length - 1
+    next = loop ? (next + list.length) % list.length : Math.max(0, Math.min(list.length - 1, next))
+    const target = list[next]
+    target.focus()
+    if (select && target !== from) target.click()
+  }
+}
+
+/** The index that takes the tab stop: the selected item, or else the first enabled one. */
+export function tabStop<T>(items: T[], isSelected: (t: T) => boolean, isDisabled: (t: T) => boolean = () => false) {
+  const sel = items.findIndex((t) => isSelected(t) && !isDisabled(t))
+  return sel >= 0 ? sel : items.findIndex((t) => !isDisabled(t))
+}
+
+/** Hidden inputs that carry a custom control's value into a `<form>` submission. One input per array item. */
+export function FormValue({
+  name,
+  value,
+  form,
+  disabled,
+}: {
+  name?: string
+  value: string | number | boolean | readonly string[] | null | undefined
+  form?: string
+  disabled?: boolean
+}) {
+  if (!name || value == null || value === false) return null
+  const values = Array.isArray(value) ? value : [value === true ? 'on' : String(value)]
+  return (
+    <>
+      {values.map((v) => (
+        <input key={v} type="hidden" name={name} value={v} form={form} disabled={disabled} />
+      ))}
+    </>
+  )
+}
+
+const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+
+export interface FloatingOptions {
+  /** Preferred side; flips when there isn't room. Default `bottom`. */
+  side?: 'top' | 'bottom'
+  /** Gap to the anchor, px. */
+  offset?: number
+  /** Make the layer at least as wide as the anchor. */
+  matchWidth?: boolean
+}
+
+/**
+ * Positions `layer` next to `anchor` while `open`: the layer is shown in the top layer (`popover="manual"`), placed
+ * with `position: fixed` through `--_fx` / `--_fy` (and `--_fw` with `matchWidth`), flipped to the other side when
+ * it would leave the viewport, clamped horizontally, and kept in place on scroll and resize. It sets
+ * `data-side="top|bottom"` for styling.
+ */
+export function useFloating(
+  anchor: RefObject<HTMLElement | null>,
+  layer: RefObject<HTMLElement | null>,
+  open: boolean,
+  { side = 'bottom', offset = 6, matchWidth }: FloatingOptions = {},
+) {
+  useIsoLayoutEffect(() => {
+    const a = anchor.current
+    const l = layer.current
+    if (!open || !a || !l) return
+    if (l.hasAttribute('popover')) {
+      try {
+        l.showPopover?.()
+      } catch {
+        // already showing, or popovers unsupported: `position: fixed` still escapes most clipping
+      }
+    }
+    const place = () => {
+      const r = a.getBoundingClientRect()
+      const vw = document.documentElement.clientWidth
+      const vh = document.documentElement.clientHeight
+      if (matchWidth) l.style.setProperty('--_fw', `${r.width}px`)
+      const lw = l.offsetWidth
+      const lh = l.offsetHeight
+      const below = vh - r.bottom - offset
+      const above = r.top - offset
+      const s =
+        side === 'bottom'
+          ? below >= lh || below >= above
+            ? 'bottom'
+            : 'top'
+          : above >= lh || above >= below
+            ? 'top'
+            : 'bottom'
+      const y = s === 'bottom' ? r.bottom + offset : r.top - offset - lh
+      const rtl = isRtl(a)
+      const x0 = rtl ? r.right - lw : r.left
+      const x = Math.max(8, Math.min(x0, vw - lw - 8))
+      l.style.setProperty('--_fx', `${Math.round(x)}px`)
+      l.style.setProperty('--_fy', `${Math.round(Math.max(8, y))}px`)
+      l.dataset.side = s
+    }
+    place()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
+    ro?.observe(l)
+    ro?.observe(a)
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+      if (l.hasAttribute('popover')) {
+        try {
+          l.hidePopover?.()
+        } catch {
+          // already hidden
+        }
+      }
+    }
+  }, [open, side, offset, matchWidth])
+}

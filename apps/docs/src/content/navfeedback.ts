@@ -8,7 +8,7 @@ export const NAVIGATION: DocPage[] = [
     summary: 'A pill tab track with count badges, and a category strip that scrolls sideways with fade arrows.',
     module: 'tabs',
     imports: ['Tabs', 'ScrollableTabs'],
-    api: ['Tabs', 'ScrollableTabs'],
+    api: ['Tabs', 'TabPanel', 'ScrollableTabs'],
     demos: [
       {
         title: 'Tabs',
@@ -30,7 +30,10 @@ export const NAVIGATION: DocPage[] = [
       ['--lz-tabs-bg / -selected', 'var(--s2) / var(--s1)'],
       ['--lz-scroll-tab-height', '32'],
     ],
-    a11y: ['`tablist` of `tab`s with `aria-selected`; ← → move between tabs.'],
+    a11y: [
+      '`tablist` of `tab`s with `aria-selected` and one tab stop; ← → (mirrored in RTL) Home End move and select.',
+      'Give Tabs an `id` and render the content in `TabPanel` to link each `tab` to its `tabpanel`.',
+    ],
   },
   {
     slug: 'breadcrumbs',
@@ -135,6 +138,11 @@ export const FEEDBACK: DocPage[] = [
   </Tooltip>
 </Row>`,
       },
+    ],
+    a11y: [
+      'The trigger is described by the bubble (`aria-describedby`), so screen readers read the hint after its name.',
+      'It shows on hover after `delay` and at once on keyboard focus; Esc hides it (WCAG 1.4.13).',
+      'The bubble opens in the top layer (`popover`), so no `overflow` clips it.',
     ],
     tokens: [
       ['--lz-tooltip-bg', 'var(--s3)'],
