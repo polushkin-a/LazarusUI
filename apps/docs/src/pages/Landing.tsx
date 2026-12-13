@@ -36,7 +36,7 @@ const Hero = styled(Section)`
   align-items: center;
   padding-top: 64px;
   @media (max-width: 920px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   & > * {
     animation: ${rise} 0.7s var(--sp-def, ease) both;
@@ -165,7 +165,9 @@ function Showcase() {
             <Text variant="overline" tone="muted">
               Gaming PC
             </Text>
-            <Text variant="subtitle">Performance</Text>
+            <Text as="p" variant="subtitle">
+              Performance
+            </Text>
           </Stack>
           <StatusDot pulse>Live</StatusDot>
         </Row>
@@ -294,7 +296,7 @@ export function Landing() {
               >
                 <Icon name={icon} size={22} />
               </View>
-              <Text variant="subtitle" style={{ margin: '16px 0 6px' }}>
+              <Text as="h3" variant="subtitle" style={{ margin: '16px 0 6px' }}>
                 {title}
               </Text>
               <Text tone="muted">{text}</Text>
@@ -330,7 +332,9 @@ export function Landing() {
                 <Grid minColumnWidth={240} gap={12}>
                   {pages.map((p) => (
                     <Tile key={p.slug} href={href(`/components/${p.slug}`)}>
-                      <Text variant="subtitle">{p.title}</Text>
+                      <Text as="h3" variant="subtitle">
+                        {p.title}
+                      </Text>
                       <Text variant="caption" tone="muted" truncate={2}>
                         {p.summary}
                       </Text>

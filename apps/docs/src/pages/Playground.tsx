@@ -97,10 +97,12 @@ export function Playground() {
 
   return (
     <Grid columns="minmax(0, 1fr) minmax(0, 1.1fr)" gap={20} className="pg">
-      <style>{'@media (max-width: 860px) { .pg { grid-template-columns: 1fr !important; } }'}</style>
+      <style>{'@media (max-width: 860px) { .pg { grid-template-columns: minmax(0, 1fr) !important; } }'}</style>
       <Stack gap={18} padding={24} bg="s1" radius={28}>
         <Row justify="space-between">
-          <Text variant="subtitle">Theme</Text>
+          <Text as="h3" variant="subtitle">
+            Theme
+          </Text>
           <Segmented
             size={34}
             value={scheme}
@@ -128,7 +130,7 @@ export function Playground() {
           onChange={setChroma}
           format={(v) => (v / 100).toFixed(2)}
         />
-        <Text variant="subtitle" style={{ marginTop: 6 }}>
+        <Text as="h3" variant="subtitle" style={{ marginTop: 6 }}>
           Knobs
         </Text>
         <Slider

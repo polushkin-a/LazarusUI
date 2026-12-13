@@ -1,6 +1,9 @@
 // @lazarus-ui/web — React DOM renderer (styled-components): controls, the DOM tile chrome and the mouse-driven
 // GridCanvas. Re-exports @lazarus-ui/core, so an app imports everything from one place. Colours come from the
 // theme's CSS vars — call `useThemeVars(theme)` (or wrap in `<ThemeScope>`) and render `<LazarusGlobalStyle />`.
+// The root entry draws every icon by name; per-component imports register only what they use (see Icon.tsx).
+import './all-icons'
+
 export * from '@lazarus-ui/core'
 export * from './system'
 export * from './theme'

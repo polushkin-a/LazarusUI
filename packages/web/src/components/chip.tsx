@@ -35,9 +35,28 @@ const ChipBase = styled.button<{ $sel: boolean }>`
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     opacity: 0.4;
     cursor: default;
+  }
+  /* An input chip (onRemove) is a group of two buttons, not one. */
+  &[role='group'] {
+    cursor: default;
+    padding-right: ${sc(8)};
+  }
+`
+// The chip's own action inside an input chip: the label, icon and count as a bare button.
+const ChipMain = styled.button`
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: ${sc(6)};
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 `
 const ChipCount = styled.span<{ $sel?: boolean }>`
@@ -45,13 +64,22 @@ const ChipCount = styled.span<{ $sel?: boolean }>`
   font-size: ${ftok('hint-font-size', 11.5)};
   color: ${(p) => (p.$sel ? 'var(--lz-chip-selected-fg, var(--on-pc))' : 'var(--on-var)')};
 `
-const Remove = styled.span`
+const Remove = styled.button`
+  all: unset;
   display: grid;
   place-items: center;
-  margin-right: calc(${sc(6)} * -1);
+  width: ${sc(22)};
+  height: ${sc(22)};
   border-radius: 50%;
+  cursor: pointer;
   &:hover {
     background: var(--s3);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+  }
+  &:disabled {
+    cursor: default;
   }
 `
 
@@ -66,40 +94,61 @@ export interface ChipProps
   selected?: boolean
   disabled?: boolean
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
-  /** Adds a trailing ✕ that calls this (an input chip). */
+  /** Adds a trailing ✕ button that calls this (an input chip). The chip then renders as a group of two buttons. */
   onRemove?: () => void
+  /** Accessible name of the ✕ button. Default `Remove <label>` (or `Remove` when the label is not text). */
+  removeLabel?: string
   ref?: Ref<HTMLButtonElement>
 }
 
-export function Chip({ label, icon, count, selected, disabled, onClick, onRemove, ...props }: ChipProps) {
+export function Chip({ label, icon, count, selected, disabled, onClick, onRemove, removeLabel, ...props }: ChipProps) {
   const { className, style, rest } = rootProps('lz-Chip', props)
-  return (
-    <ChipBase
-      type="button"
-      aria-pressed={selected === undefined ? undefined : selected}
-      $sel={!!selected}
-      disabled={disabled}
-      onClick={onClick}
-      {...rest}
-      className={className}
-      style={style}
-    >
+  const pressed = selected === undefined ? undefined : selected
+  const content = (
+    <>
       {icon && <Icon name={icon} size={sc(17)} color="currentColor" />}
       {label}
       {count != null && <ChipCount $sel={selected}>{count}</ChipCount>}
-      {onRemove && (
-        <Remove
-          role="button"
-          aria-label="Remove"
-          tabIndex={-1}
-          onClick={(e) => {
-            e.stopPropagation()
-            onRemove()
-          }}
-        >
-          <Icon name="close" size={sc(16)} color="currentColor" />
-        </Remove>
+    </>
+  )
+  if (!onRemove) {
+    return (
+      <ChipBase
+        type="button"
+        aria-pressed={pressed}
+        $sel={!!selected}
+        disabled={disabled}
+        onClick={onClick}
+        {...rest}
+        className={className}
+        style={style}
+      >
+        {content}
+      </ChipBase>
+    )
+  }
+  // Two buttons side by side (never one inside the other): the chip's action, if any, and the ✕.
+  const removeName = removeLabel ?? (typeof label === 'string' ? `Remove ${label}` : 'Remove')
+  return (
+    <ChipBase
+      as="span"
+      role="group"
+      aria-disabled={disabled || undefined}
+      $sel={!!selected}
+      {...(rest as Record<string, unknown>)}
+      className={className}
+      style={style}
+    >
+      {onClick ? (
+        <ChipMain type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+          {content}
+        </ChipMain>
+      ) : (
+        content
       )}
+      <Remove type="button" aria-label={removeName} title={removeName} disabled={disabled} onClick={onRemove}>
+        <Icon name="close" size={sc(16)} color="currentColor" />
+      </Remove>
     </ChipBase>
   )
 }

@@ -111,8 +111,15 @@ export function MultiSelect({
   const { className, style, rest } = rootProps('lz-MultiSelect', props)
   return (
     <MultiCard role="group" {...rest} className={className} style={style}>
-      <MultiRow $divider role="button" tabIndex={0} onClick={all_} onKeyDown={key(all_)}>
-        <Check on={all} mixed={some && !all} />
+      <MultiRow
+        $divider
+        role="checkbox"
+        aria-checked={all ? true : some ? 'mixed' : false}
+        tabIndex={0}
+        onClick={all_}
+        onKeyDown={key(all_)}
+      >
+        <Check on={all} mixed={some && !all} aria-hidden />
         <AllTitle>{labels.all ?? 'Select all'}</AllTitle>
         <AllCount>
           {countLabel ?? `${items.filter((i) => selected.includes(i.value)).length} / ${items.length}`}

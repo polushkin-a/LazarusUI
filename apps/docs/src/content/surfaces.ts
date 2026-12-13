@@ -84,7 +84,7 @@ export const SURFACES: DocPage[] = [
         title: 'Inline, custom content and actions',
         code: `<Dialog inline icon="tune" tone="primary" title="Rename" width={360}
   actions={<><Button variant="text">Cancel</Button><Button icon="check">Save</Button></>}>
-  <TextField defaultValue="CPU temp" />
+  <TextField inputProps={{ "aria-label": "Tile name" }} defaultValue="CPU temp" />
 </Dialog>`,
       },
     ],
@@ -201,7 +201,7 @@ export const LAYOUT: DocPage[] = [
     group: 'Data display',
     summary: '235 inline 24×24 icons (Material Symbols + brands) — no icon font, any size, any colour.',
     module: 'icon',
-    imports: ['Icon', 'ICON_PATHS'],
+    imports: ['Icon', 'ICON_PATHS', 'iconRocketLaunch'],
     api: ['Icon'],
     demos: [
       {
@@ -215,6 +215,18 @@ export const LAYOUT: DocPage[] = [
 </Row>`,
       },
       {
+        title: 'Only the icons you use',
+        text:
+          'The root entry `@lazarus-ui/web` registers the whole set, so any `name` draws. With per-component ' +
+          'imports (`@lazarus-ui/web/buttons`) only the glyphs components draw themselves are bundled: register ' +
+          'the rest with `registerIcons({ rocket_launch: iconRocketLaunch })`, pass a path directly, or import ' +
+          '`@lazarus-ui/web/all-icons`. Your own glyphs register the same way — any 24×24 SVG path.',
+        code: `<Row gap={16} align="center">
+  <Icon path={iconRocketLaunch} size={32} color="var(--primary)" />
+  <Icon path="M12 2 L22 22 L2 22 Z" size={32} color="var(--tertiary)" title="Custom triangle" />
+</Row>`,
+      },
+      {
         title: 'All icons',
         code: `function Demo() {
   const [q, setQ] = useState('')
@@ -222,7 +234,8 @@ export const LAYOUT: DocPage[] = [
   return (
     <Stack gap={12} width="100%">
       <SearchBar value={q} onChange={setQ} matches={names.length} placeholder="Filter icons" />
-      <Grid minColumnWidth={96} gap={6} style={{ maxHeight: 320, overflow: 'auto' }}>
+      <Grid minColumnWidth={96} gap={6} tabIndex={0} role="region" aria-label="Icons"
+        style={{ maxHeight: 320, overflow: 'auto' }}>
         {names.map((n) => (
           <Stack key={n} align="center" gap={6} padding={10} radius={12} bg="s1" title={n}>
             <Icon name={n} />

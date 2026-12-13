@@ -152,6 +152,8 @@ export interface TokensV2 {
   pc: string
   onPc: string
   tertiary: string
+  /** Ink on a solid `tertiary` fill (a tertiary button). */
+  onTertiary: string
   tc: string
   onTc: string
   ok: string
@@ -213,6 +215,7 @@ export function genTokensFromSeed(seed: Seed, scheme: SchemeV2, opts: { critHue?
       pc: oklch(0.34, c * 0.75, h),
       onPc: oklch(0.92, c * 0.5, h),
       tertiary: oklch(0.8, c2, h2),
+      onTertiary: oklch(0.22, c2 * 0.7, h2),
       tc: oklch(0.33, c2 * 0.7, h2),
       onTc: oklch(0.92, c2 * 0.5, h2),
       ok: oklch(0.82, 0.17, 148),
@@ -239,13 +242,16 @@ export function genTokensFromSeed(seed: Seed, scheme: SchemeV2, opts: { critHue?
     pc: oklch(0.9, c * 0.55, h),
     onPc: oklch(0.28, c * 0.8, h),
     tertiary: oklch(0.5, c2, h2),
+    onTertiary: oklch(0.99, 0.01, h2),
     tc: oklch(0.91, c2 * 0.5, h2),
     onTc: oklch(0.28, c2 * 0.8, h2),
-    ok: oklch(0.56, 0.15, 148),
+    // Light status colours sit at L ≈ 0.5 so they read at 4.5:1 as text on bg / s1 / s2, on their own
+    // containers, and under white `onStatus` ink (contrast.test.ts holds every palette to it).
+    ok: oklch(0.49, 0.15, 148),
     okC: oklch(0.92, 0.06, 148),
-    warn: oklch(0.64, 0.15, 70),
+    warn: oklch(0.52, 0.14, 62),
     warnC: oklch(0.93, 0.07, 85),
-    crit: crimsonCrit ? oklch(0.55, 0.22, ch) : oklch(0.56, 0.2, 25),
+    crit: crimsonCrit ? oklch(0.52, 0.22, ch) : oklch(0.52, 0.2, 25),
     critC: crimsonCrit ? oklch(0.93, 0.05, ch) : oklch(0.92, 0.05, 22),
     onStatus: oklch(0.99, 0, 0),
     scrim: oklcha(0.2, 0.02, h, 0.35),

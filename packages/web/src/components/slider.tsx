@@ -58,6 +58,8 @@ export interface SliderProps
   scale?: string[]
   /** A title row above with the value big on the right. Also the accessible name. */
   label?: string
+  /** Accessible name without a visible title (the slider itself gets it). Default: `label`, else `'Value'`. */
+  'aria-label'?: string
   /** Fill colour — any CSS colour or theme var. */
   tone?: string
   /** Width (px or CSS). Same as `width`. */
@@ -87,6 +89,7 @@ export function Slider({
   w,
   readout,
   disabled,
+  'aria-label': ariaLabel,
   ...props
 }: SliderProps) {
   const [value, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
@@ -116,7 +119,7 @@ export function Slider({
   const handlers = {
     role: 'slider',
     tabIndex: disabled ? -1 : 0,
-    'aria-label': label,
+    'aria-label': ariaLabel ?? label ?? 'Value',
     'aria-valuemin': min,
     'aria-valuemax': max,
     'aria-valuenow': value,

@@ -105,6 +105,8 @@ export interface StepperProps
   format?: (v: number) => string
   /** Accessible names of the buttons. */
   labels?: { decrease?: string; increase?: string }
+  /** Accessible name of the value (and the group). Default `'Value'`. */
+  'aria-label'?: string
   ref?: Ref<HTMLDivElement>
 }
 
@@ -121,6 +123,7 @@ export function Stepper({
   parse = Number,
   format = String,
   labels = {},
+  'aria-label': name = 'Value',
   ...props
 }: StepperProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
@@ -134,6 +137,7 @@ export function Stepper({
   return (
     <StepPill
       role="group"
+      aria-label={name}
       $focus={editing}
       $disabled={disabled}
       aria-disabled={disabled || undefined}
@@ -154,6 +158,7 @@ export function Stepper({
         <StepInput
           $w={w}
           autoFocus
+          aria-label={name}
           inputMode="decimal"
           defaultValue={value}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
@@ -167,6 +172,8 @@ export function Stepper({
         <StepValue
           $w={w}
           role="spinbutton"
+          aria-label={name}
+          aria-valuetext={`${format(value)}${suffix}`}
           tabIndex={0}
           aria-valuenow={value}
           aria-valuemin={min}

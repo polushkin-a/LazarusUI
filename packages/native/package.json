@@ -13,7 +13,10 @@
   },
   "files": [
     "src",
-    "vite"
+    "vite",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "LICENSE"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit -p ."

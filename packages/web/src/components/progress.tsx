@@ -39,9 +39,11 @@ export interface ProgressProps extends StyleProps, NativeProps<HTMLAttributes<HT
   thickness?: Size
   /** Fill colour (any CSS colour). */
   color?: string
+  /** Accessible name for screen readers. Default `'Progress'`; `aria-labelledby` wins when you pass it. */
+  label?: string
   ref?: Ref<HTMLDivElement>
 }
-export function Progress({ value, width = 240, thickness, color, ...props }: ProgressProps) {
+export function Progress({ value, width = 240, thickness, color, label = 'Progress', ...props }: ProgressProps) {
   const { className, style, rest } = rootProps('lz-Progress', props, {
     ...(thickness != null ? { height: toCss(thickness) } : null),
     ...(color ? ({ '--lz-progress-color': color } as CSSProperties) : null),
@@ -49,6 +51,7 @@ export function Progress({ value, width = 240, thickness, color, ...props }: Pro
   return (
     <BarTrack
       role="progressbar"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value == null ? undefined : Math.round(value * 100)}
@@ -115,12 +118,26 @@ export interface WaveProgressProps extends StyleProps, NativeProps<HTMLAttribute
   /** px or CSS. Default 150. */
   width?: Size
   color?: string
+  /** Accessible name for screen readers. Default `'Loading'`. */
+  label?: string
   ref?: Ref<HTMLDivElement>
 }
-export function WaveProgress({ width = 150, color = 'var(--primary)', ...props }: WaveProgressProps) {
+export function WaveProgress({
+  width = 150,
+  color = 'var(--primary)',
+  label = 'Loading',
+  ...props
+}: WaveProgressProps) {
   const { className, style, rest } = rootProps('lz-WaveProgress', props)
   return (
-    <WaveBox role="progressbar" $w={toCss(width) as string} {...rest} className={className} style={style}>
+    <WaveBox
+      role="progressbar"
+      aria-label={label}
+      $w={toCss(width) as string}
+      {...rest}
+      className={className}
+      style={style}
+    >
       <svg
         viewBox={`0 0 ${WAVELEN} 10`}
         aria-hidden="true"
