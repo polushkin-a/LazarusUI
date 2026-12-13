@@ -15,6 +15,7 @@ import {
   type Ref,
   useState,
 } from 'react'
+import { FormValue, isRtl } from '../a11y'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import './slider.css'
@@ -53,6 +54,8 @@ export interface SliderProps
   /** Show the value to the right of the track. */
   readout?: boolean
   disabled?: boolean
+  /** Submits the value with a `<form>` under this name. */
+  name?: string
   ref?: Ref<HTMLDivElement>
 }
 
@@ -75,6 +78,7 @@ export function Slider({
   w,
   readout,
   disabled,
+  name,
   'aria-label': ariaLabel,
   ...props
 }: SliderProps) {
@@ -85,10 +89,13 @@ export function Slider({
   const showReadout = readout ?? (!compact && !label)
   const at = (e: PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
-    const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-    onChange(Math.round((min + f * (max - min)) / step) * step)
+    // The track runs from the inline start: right-to-left layouts measure from the right edge.
+    const x = isRtl(e.currentTarget) ? r.right - e.clientX : e.clientX - r.left
+    const f = Math.max(0, Math.min(1, x / r.width))
+    onChange(Math.max(min, Math.min(max, Math.round((min + f * (max - min)) / step) * step)))
   }
-  // Keyboard, as a native range input: arrows by a step, Page keys by a tenth, Home / End to the ends.
+  // Keyboard, as a native range input: arrows by a step (← / → mirrored in RTL), Page keys by a tenth, Home / End to
+  // the ends.
   const big = Math.max(step, (max - min) / 10)
   const keys: Record<string, number> = {
     ArrowRight: step,
@@ -110,7 +117,9 @@ export function Slider({
     'aria-valuetext': display,
     'aria-disabled': disabled || undefined,
     onKeyDown: (e: KeyboardEvent) => {
-      const d = keys[e.key]
+      if (disabled) return
+      const flip = isRtl(e.currentTarget) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? -1 : 1
+      const d = keys[e.key] === undefined ? undefined : keys[e.key] * flip
       if (d === undefined) return
       e.preventDefault()
       const v = Math.max(min, Math.min(max, Math.round((value + d) / step) * step))
@@ -123,6 +132,7 @@ export function Slider({
     },
     onPointerMove: (e: PointerEvent) => drag && at(e),
     onPointerUp: () => setDrag(false),
+    onPointerCancel: () => setDrag(false),
   }
   const vars: CSSVars = { '--_pct': `${pct}%`, '--lz-slider-fill': tone, '--lz-slider-width': toCss(w) }
   const { className, style, rest } = rootProps('lz-slider', props, vars)
@@ -182,6 +192,7 @@ export function Slider({
           ))}
         </div>
       )}
+      <FormValue name={name} value={value} disabled={disabled} />
     </div>
   )
 }

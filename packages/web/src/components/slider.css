@@ -71,23 +71,29 @@
   }
   .lz-slider__fill {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     width: calc(var(--_pct) - calc(7px * var(--lz-scale, 1)));
     height: calc(32px * var(--lz-scale, 1));
-    border-radius: 16px 6px 6px 16px;
+    border-start-start-radius: 16px;
+    border-start-end-radius: 6px;
+    border-end-end-radius: 6px;
+    border-end-start-radius: 16px;
     background: var(--lz-slider-fill, var(--primary));
   }
   .lz-slider__rest {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     width: calc(100% - var(--_pct) - calc(7px * var(--lz-scale, 1)));
     height: calc(32px * var(--lz-scale, 1));
-    border-radius: 6px 16px 16px 6px;
+    border-start-start-radius: 6px;
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
+    border-end-start-radius: 6px;
     background: var(--lz-slider-rest, var(--pc));
   }
   .lz-slider__end {
     position: absolute;
-    right: calc(10px * var(--lz-scale, 1));
+    inset-inline-end: calc(10px * var(--lz-scale, 1));
     width: calc(6px * var(--lz-scale, 1));
     height: calc(6px * var(--lz-scale, 1));
     border-radius: 50%;
@@ -95,7 +101,7 @@
   }
   .lz-slider__handle {
     position: absolute;
-    left: calc(var(--_pct) - 2.5px);
+    inset-inline-start: calc(var(--_pct) - 2.5px);
     width: 5px;
     height: calc(48px * var(--lz-scale, 1));
     border-radius: 3px;
@@ -108,7 +114,7 @@
   /* A 3px tick dot: --on-primary over the fill, --on-var past the handle. */
   .lz-slider__tick {
     position: absolute;
-    left: calc(var(--_t) - 1.5px);
+    inset-inline-start: calc(var(--_t) - 1.5px);
     width: calc(3px * var(--lz-scale, 1));
     height: calc(3px * var(--lz-scale, 1));
     border-radius: 50%;
@@ -120,7 +126,7 @@
   }
   .lz-slider__bubble {
     position: absolute;
-    left: var(--_pct);
+    inset-inline-start: var(--_pct);
     bottom: calc(44px * var(--lz-scale, 1));
     transform: translateX(-50%);
     height: calc(30px * var(--lz-scale, 1));
@@ -135,6 +141,10 @@
     align-items: center;
     white-space: nowrap;
   }
+  .lz-slider__bubble:dir(rtl) {
+    transform: translateX(50%);
+  }
+
   .lz-slider__readout {
     font-family: var(--font-mono);
     font-size: 15px;
@@ -168,16 +178,22 @@
   }
   .lz-slider[data-variant="compact"] .lz-slider__fill {
     width: calc(var(--_pct) - calc(5px * var(--lz-scale, 1)));
-    border-radius: 4px 2px 2px 4px;
+    border-start-start-radius: 4px;
+    border-start-end-radius: 2px;
+    border-end-end-radius: 2px;
+    border-end-start-radius: 4px;
     background: var(--primary);
   }
   .lz-slider[data-variant="compact"] .lz-slider__rest,
   .lz-slider[data-variant="inline"] .lz-slider__rest {
     width: auto;
-    left: calc(var(--_pct) + calc(5px * var(--lz-scale, 1)));
+    inset-inline-start: calc(var(--_pct) + calc(5px * var(--lz-scale, 1)));
   }
   .lz-slider[data-variant="compact"] .lz-slider__rest {
-    border-radius: 2px 4px 4px 2px;
+    border-start-start-radius: 2px;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+    border-end-start-radius: 2px;
   }
   .lz-slider[data-variant="inline"] .lz-slider__fill,
   .lz-slider[data-variant="inline"] .lz-slider__rest {
@@ -186,28 +202,34 @@
   }
   .lz-slider[data-variant="inline"] .lz-slider__fill {
     width: calc(var(--_pct) - calc(5px * var(--lz-scale, 1)));
-    border-radius: 8px 3px 3px 8px;
+    border-start-start-radius: 8px;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    border-end-start-radius: 8px;
   }
   .lz-slider[data-variant="inline"] .lz-slider__rest {
-    border-radius: 3px 8px 8px 3px;
+    border-start-start-radius: 3px;
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+    border-end-start-radius: 3px;
   }
   /* 3×24 at rest; thins and lengthens to 2×28 while dragging. */
   .lz-slider[data-variant="compact"] .lz-slider__handle {
-    left: var(--_pct);
+    inset-inline-start: var(--_pct);
     top: 4px;
     width: 3px;
     height: 24px;
-    margin-left: -1.5px;
+    margin-inline-start: -1.5px;
     border-radius: 2px;
     background: var(--primary);
     transition: none;
   }
   .lz-slider[data-variant="inline"] .lz-slider__handle {
-    left: var(--_pct);
+    inset-inline-start: var(--_pct);
     top: 4px;
     width: 4px;
     height: 32px;
-    margin-left: -2px;
+    margin-inline-start: -2px;
     border-radius: 2px;
     transition: none;
   }

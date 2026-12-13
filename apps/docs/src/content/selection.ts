@@ -57,9 +57,11 @@ export const SELECTION: DocPage[] = [
       ['--lz-z-popover', '1000'],
     ],
     a11y: [
-      'The pill is a `<button>` with `aria-haspopup="listbox"` / `aria-expanded`; the sheet is a `listbox` of `option`s.',
-      'Enter / Space / ↓ open it, ↑ ↓ move, Enter picks, Esc closes; a click outside closes.',
-      '`label` is bound to the button, so screen readers announce it.',
+      'The pill is a `<button>` with `aria-haspopup="listbox"` / `aria-expanded`, named by the label and the current value; the sheet is a `listbox` of `option`s.',
+      'Enter / Space / ↓ open it on the selected option; ↑ ↓ Home End and typeahead move, Enter picks, Esc and Tab close, and focus returns to the pill.',
+      'With `searchable` the search box is a `combobox` that keeps focus and points at the active option with `aria-activedescendant`.',
+      'With `floating` the sheet opens in the top layer (`popover`), so no `overflow` or `z-index` clips it.',
+      'Pass `name` to submit the value with a `<form>`.',
     ],
   },
   {
@@ -105,6 +107,8 @@ export const SELECTION: DocPage[] = [
     ],
     a11y: [
       'Toggle is a `switch`, Check a `checkbox` (`aria-checked="mixed"` too); both take focus and flip with Space.',
+      'Toggle is named by its title and described by its subtitle.',
+      'Both work controlled (`on`) or uncontrolled (`defaultOn` for Check); `name` submits them with a `<form>`.',
     ],
   },
   {
@@ -166,7 +170,10 @@ export const SELECTION: DocPage[] = [
       ['--lz-group-height', '52'],
       ['--lz-group-radius / -inner', '26 / 8'],
     ],
-    a11y: ['Both are `radiogroup`s; ← → move the choice in Segmented.'],
+    a11y: [
+      'Both are `radiogroup`s with one tab stop: the arrows move the choice (mirrored in RTL), Home / End go to the ends.',
+      'Disabled options are skipped; pass `name` to submit the value with a `<form>`.',
+    ],
   },
   {
     slug: 'chip',
@@ -225,7 +232,10 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [['--lz-slider-rest', 'var(--pc)']],
-    a11y: ['Both are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.'],
+    a11y: [
+      'Both are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.',
+      'In RTL the track fills from the right and ← / → are mirrored; Slider takes `name` for forms.',
+    ],
   },
   {
     slug: 'multi-select',
@@ -258,6 +268,10 @@ export const SELECTION: DocPage[] = [
     icons={['bolt', 'rocket_launch', 'sports_esports', 'music_note', 'mic', 'terminal', 'wifi', 'speed', 'thermostat', 'memory', 'tv', 'star', 'favorite']} />
 }`,
       },
+    ],
+    a11y: [
+      'MultiSelect is a `group` of `checkbox` rows; it works controlled or with `defaultSelected`, and `name` submits every value.',
+      'IconGrid is a `radiogroup` with one tab stop: the arrows move in two dimensions and pick the icon.',
     ],
     tokens: [
       ['--lz-icon-grid-columns', '6'],

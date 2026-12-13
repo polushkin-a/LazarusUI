@@ -13,6 +13,7 @@ import {
   type Ref,
   useState,
 } from 'react'
+import { isRtl } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './fader.css'
 
@@ -60,8 +61,9 @@ export function VolumeFader({
   const detentPct = max > min ? ((100 - min) / (max - min)) * 100 : 50
   const at = (e: PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
-    const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-    onChange?.(Math.round((min + f * (max - min)) / step) * step)
+    const x = isRtl(e.currentTarget) ? r.right - e.clientX : e.clientX - r.left
+    const f = Math.max(0, Math.min(1, x / r.width))
+    onChange?.(Math.max(min, Math.min(max, Math.round((min + f * (max - min)) / step) * step)))
   }
   const handlers = readOnly
     ? {}
@@ -73,8 +75,21 @@ export function VolumeFader({
         },
         onPointerMove: (e: PointerEvent) => drag && at(e),
         onPointerUp: () => setDrag(false),
+        onPointerCancel: () => setDrag(false),
+        // As a native range input: arrows by a step (← / → mirrored in RTL), Page keys by a tenth, Home / End.
         onKeyDown: (e: KeyboardEvent) => {
-          const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step }[e.key]
+          const fwd = isRtl(e.currentTarget) ? -1 : 1
+          const big = Math.max(step, (max - min) / 10)
+          const d = {
+            ArrowRight: step * fwd,
+            ArrowLeft: -step * fwd,
+            ArrowUp: step,
+            ArrowDown: -step,
+            PageUp: big,
+            PageDown: -big,
+            Home: -Infinity,
+            End: Infinity,
+          }[e.key]
           if (d === undefined) return
           e.preventDefault()
           onChange?.(Math.max(min, Math.min(max, value + d)))

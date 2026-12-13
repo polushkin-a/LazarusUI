@@ -3,8 +3,9 @@
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .lz-multi-select · __row[data-all] · __all · __count ·
 // __icon · __meta · __name · __sub · __in-use. Tokens: --lz-card-radius 16 · --lz-field-bg · --lz-chip-radius 8.
 import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
+import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import { Check } from './check'
 import './multiselect.css'
 
@@ -20,9 +21,11 @@ export interface MultiSelectProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onToggle' | 'onChange'> {
   items: MultiItem[]
-  selected: string[]
+  /** Selected values (controlled). Leave out, optionally with `defaultSelected`, for an uncontrolled list. */
+  selected?: string[]
+  defaultSelected?: string[]
   /** Flip one item. */
-  onToggle: (v: string) => void
+  onToggle?: (v: string) => void
   /** The "Select all" row. Default: selects every item, or clears them all when all are on — via `onChange`. */
   onAll?: () => void
   /** Fires with the whole new selection (an alternative to `onToggle` / `onAll`). */
@@ -31,24 +34,31 @@ export interface MultiSelectProps
   countLabel?: ReactNode
   /** Texts (i18n). */
   labels?: { all?: string; inUse?: string }
+  /** Submits each selected value with a `<form>` under this name. */
+  name?: string
   ref?: Ref<HTMLDivElement>
 }
+const NONE: string[] = []
+
 export function MultiSelect({
   items,
-  selected,
+  selected: selectedProp,
+  defaultSelected = NONE,
   onToggle,
   onAll,
   onChange,
   countLabel,
   labels = {},
+  name,
   ...props
 }: MultiSelectProps) {
+  const [selected, setSelected] = useControlled(selectedProp, defaultSelected, onChange)
   const all = items.length > 0 && items.every((i) => selected.includes(i.value))
   const some = items.some((i) => selected.includes(i.value))
-  const all_ = () => (onAll ? onAll() : onChange?.(all ? [] : items.map((i) => i.value)))
+  const all_ = () => (onAll ? onAll() : setSelected(all ? [] : items.map((i) => i.value)))
   const flip = (v: string) => {
-    onToggle(v)
-    onChange?.(selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v])
+    onToggle?.(v)
+    setSelected(selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v])
   }
   const key = (fn: () => void) => (e: KeyboardEvent) => {
     if (e.key !== ' ' && e.key !== 'Enter') return
@@ -95,6 +105,7 @@ export function MultiSelect({
           {i.current && <span className="lz-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}
         </div>
       ))}
+      <FormValue name={name} value={selected} />
     </div>
   )
 }

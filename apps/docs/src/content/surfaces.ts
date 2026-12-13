@@ -53,7 +53,7 @@ export const SURFACES: DocPage[] = [
       ['--lz-menu-bg', 'var(--s1)'],
       ['--lz-menu-shadow', '0 14px 36px rgba(0,0,0,.28)'],
     ],
-    a11y: ['`menu` of `menuitem`s; ↑ ↓ Home End move focus.'],
+    a11y: ['`menu` of `menuitem`s with one tab stop; ↑ ↓ Home End and typeahead move focus.'],
   },
   {
     slug: 'dialog',
@@ -66,7 +66,7 @@ export const SURFACES: DocPage[] = [
     demos: [
       {
         title: 'Modal',
-        text: 'Mount it when it should show. Esc and a scrim click call `onCancel`; the confirm button takes focus.',
+        text: 'Mount it when it should show. Esc and a scrim click call `onCancel`; focus starts on the confirm button (on Cancel for `tone="crit"`) and returns to the trigger on close.',
         code: `function Demo() {
   const [open, setOpen] = useState(false)
   return (
@@ -94,7 +94,11 @@ export const SURFACES: DocPage[] = [
       ['--lz-dialog-bg', 'var(--s1)'],
       ['--lz-z-dialog', '1200'],
     ],
-    a11y: ['`role="dialog"` + `aria-modal`, named by its title; Esc cancels.'],
+    a11y: [
+      'A native `<dialog>` opened with `showModal()`: the page behind is inert, focus stays inside and Esc cancels.',
+      '`tone="crit"` makes it an `alertdialog`; it is named by its title and described by its body.',
+      'The page scroll is locked while it is open.',
+    ],
   },
   {
     slug: 'empty-state',

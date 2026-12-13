@@ -1,9 +1,11 @@
 'use client'
 // v2 scrollable category tabs (canon: Ref - Components §03): a pill track that scrolls sideways (wheel + arrows), fade
-// arrows at the ends, the selected tab is --pc, an off plugin shows a power icon.
+// arrows at the ends, the selected tab is --pc, an off plugin shows a power icon. A tablist: one tab stop, ←/→
+// (mirrored in RTL) / Home / End move focus and selection and scroll the tab into view.
 // Tokens: --lz-scroll-tab-height 32 · --lz-tabs-radius · --lz-tabs-font-size · --lz-tabs-bg.
 // Parts: .lz-scrollable-tabs · __strip · __tab[data-selected] · __off · __arrow[data-side] · __arrow-icon.
 import { type HTMLAttributes, type ReactNode, type Ref, useLayoutEffect, useRef, useState } from 'react'
+import { tabStop, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './scrolltabs.css'
@@ -23,6 +25,8 @@ export interface ScrollableTabsProps
   onChange?: (v: string) => void
   /** How far an arrow click scrolls (px, default 160). */
   step?: number
+  /** Accessible names of the scroll arrows (i18n). */
+  labels?: { scrollLeft?: string; scrollRight?: string }
   ref?: Ref<HTMLDivElement>
 }
 export function ScrollableTabs({
@@ -31,9 +35,12 @@ export function ScrollableTabs({
   defaultValue,
   onChange,
   step = 160,
+  labels = {},
   ...props
 }: ScrollableTabsProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
+  const onKey = useRovingKeys({ items: '[role="tab"]', orientation: 'horizontal', select: true })
+  const stop = tabStop(options, (o) => o.value === value)
   const ref = useRef<HTMLDivElement>(null)
   const [ends, setEnds] = useState({ l: false, r: false })
   const sync = () => {
@@ -51,7 +58,8 @@ export function ScrollableTabs({
           type="button"
           className="lz-scrollable-tabs__arrow"
           data-side="left"
-          aria-label="Scroll left"
+          aria-label={labels.scrollLeft ?? 'Scroll left'}
+          tabIndex={-1}
           onClick={() => nudge(-step)}
         >
           <Icon className="lz-scrollable-tabs__arrow-icon" name="chevron_left" />
@@ -60,7 +68,9 @@ export function ScrollableTabs({
       <div
         className="lz-scrollable-tabs__strip"
         role="tablist"
+        aria-orientation="horizontal"
         ref={ref}
+        onKeyDown={onKey}
         onScroll={sync}
         onWheel={(e) => {
           if (ref.current) {
@@ -68,11 +78,13 @@ export function ScrollableTabs({
           }
         }}
       >
-        {options.map((o) => (
+        {options.map((o, i) => (
           <button
             key={o.value}
             type="button"
             role="tab"
+            tabIndex={i === stop ? 0 : -1}
+            onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
             className="lz-scrollable-tabs__tab"
             aria-selected={o.value === value}
             data-selected={o.value === value || undefined}
@@ -88,7 +100,8 @@ export function ScrollableTabs({
           type="button"
           className="lz-scrollable-tabs__arrow"
           data-side="right"
-          aria-label="Scroll right"
+          aria-label={labels.scrollRight ?? 'Scroll right'}
+          tabIndex={-1}
           onClick={() => nudge(step)}
         >
           <Icon className="lz-scrollable-tabs__arrow-icon" name="chevron_right" />

@@ -41,7 +41,7 @@ export function RemoveBadge({
       data-hot={hot || undefined}
       title={title}
       aria-label={title}
-      onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation()
         onPress?.()
@@ -82,7 +82,7 @@ export function RotateBadge({
       aria-disabled={disabled || undefined}
       title={title}
       aria-label={title}
-      onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation()
         if (!disabled) onPress?.()
@@ -165,7 +165,7 @@ export function ResizeArrowPair({
         title={on ? (grow ? 'Grow one cell' : 'Shrink one cell') : undefined}
         onMouseEnter={() => on && onHover(grow)}
         onMouseLeave={() => onHover(null)}
-        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation()
           if (on) onPick(grow)

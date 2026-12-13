@@ -5,6 +5,7 @@
 // --lz-stepper-value-width (64, 84 with a unit). Parts: .lz-stepper[data-unit][data-editing][data-disabled] · __button ·
 // __icon · __value · __unit · __input.
 import { type HTMLAttributes, type Ref, useState } from 'react'
+import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import './stepper.css'
@@ -32,6 +33,8 @@ export interface StepperProps
   labels?: { decrease?: string; increase?: string }
   /** Accessible name of the value (and the group). Default `'Value'`. */
   'aria-label'?: string
+  /** Submits the value with a `<form>` under this name. */
+  name?: string
   ref?: Ref<HTMLDivElement>
 }
 
@@ -49,6 +52,7 @@ export function Stepper({
   format = String,
   labels = {},
   'aria-label': name = 'Value',
+  name: fieldName,
   ...props
 }: StepperProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
@@ -127,6 +131,7 @@ export function Stepper({
       >
         <Icon className="lz-stepper__icon" name="add" />
       </button>
+      <FormValue name={fieldName} value={value} disabled={disabled} />
     </div>
   )
 }

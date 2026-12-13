@@ -31,7 +31,7 @@ interface GridTileProps<T extends GridItem> {
   pageBase: number
   span: (n: number) => number
   renderTile: (item: T, state: TileRenderState) => ReactNode
-  onPointerDown: (e: React.MouseEvent, item: T) => void
+  onPointerDown: (e: React.PointerEvent, item: T) => void
   onRemove?: (key: string) => void
   resizeEdges: ResizeEdge[]
   /** A rotatable tile: its quarter-turned box (core `rotateStep`), or null when there's no room. Undefined = the
@@ -68,7 +68,7 @@ export function GridTile<T extends GridItem>({
   const [hoverEdge, setHoverEdge] = useState<Edge | null>(null)
   const W = span(item.w)
   const H = span(item.h)
-  const stop = (e: React.MouseEvent) => e.stopPropagation()
+  const stop = (e: React.PointerEvent) => e.stopPropagation()
   // Losing hover closes the open arrow pill and its landing ghost.
   useEffect(() => {
     if (hover) return
@@ -81,7 +81,7 @@ export function GridTile<T extends GridItem>({
       className="lz-grid-canvas__tile"
       data-selected={selected || undefined}
       data-key={item.key}
-      onMouseDown={(e) => onPointerDown(e, item)}
+      onPointerDown={(e) => onPointerDown(e, item)}
       style={boxVars(item.x * step, (item.y - pageBase) * step, W, H)}
     >
       {live ? (
@@ -131,7 +131,7 @@ export function GridTile<T extends GridItem>({
                 key={edge}
                 className="lz-grid-canvas__pad"
                 style={(({ left, top }) => boxVars(left, top))(padPos(edge, W, H, PAD_SCALE))}
-                onMouseDown={stop}
+                onPointerDown={stop}
                 onMouseEnter={() => live && setHoverEdge(edge)}
               >
                 <ResizePad edge={edge} live={live} scale={PAD_SCALE} />

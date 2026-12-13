@@ -1,10 +1,12 @@
 'use client'
 // v2 Segmented (canon: Ref - Components §02): a --s2 track; the selected option lifts to --s1. Single choice, a
-// radiogroup to assistive tech; ←/→ move the choice. `fullWidth` stretches the options to fill the row.
+// radiogroup to assistive tech: one tab stop, arrows (mirrored in RTL) / Home / End move the choice; `name` submits it
+// with a form. `fullWidth` stretches the options to fill the row.
 // Tokens: --lz-segmented-height 40 · --lz-segmented-bg (--s2) · --lz-segmented-selected (--s1) ·
 // --lz-segmented-font-size 13.5. Parts: .lz-segmented[data-full-width][data-disabled] ·
 // __option[data-selected][data-icon-only] · __icon.
-import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { FormValue, tabStop, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc, useControlled } from '../system'
 import './segmented.css'
@@ -31,6 +33,8 @@ export interface SegmentedProps
   disabled?: boolean
   /** Stretch: options share the row equally. */
   fullWidth?: boolean
+  /** Submits the value with a `<form>` under this name. */
+  name?: string
   ref?: Ref<HTMLDivElement>
 }
 
@@ -42,22 +46,22 @@ export function Segmented({
   size,
   disabled,
   fullWidth,
+  name,
   ...props
 }: SegmentedProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const live = options.filter((o) => !o.disabled)
-  const onKey = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-    if (!d || !live.length) return
-    e.preventDefault()
-    const at = live.findIndex((o) => o.value === value)
-    setValue(live[(at + d + live.length) % live.length].value)
-  }
+  const onKey = useRovingKeys({ items: '[role="radio"]', select: true })
+  const stop = tabStop(
+    options,
+    (o) => o.value === value,
+    (o) => !!(disabled || o.disabled),
+  )
   const vars: CSSVars | undefined = size === undefined ? undefined : { '--lz-segmented-height': sc(size) }
   const { className, style, rest } = rootProps('lz-segmented', props, vars)
   return (
     <div
       role="radiogroup"
+      aria-disabled={disabled || undefined}
       data-disabled={disabled || undefined}
       data-full-width={fullWidth || undefined}
       onKeyDown={onKey}
@@ -65,7 +69,7 @@ export function Segmented({
       className={className}
       style={style}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const sel = o.value === value
         return (
           // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
@@ -76,11 +80,11 @@ export function Segmented({
             aria-checked={sel}
             aria-label={o.title}
             title={o.title}
-            tabIndex={sel ? 0 : -1}
+            tabIndex={i === stop ? 0 : -1}
             className="lz-segmented__option"
             data-selected={sel || undefined}
             data-icon-only={o.label ? undefined : ''}
-            disabled={o.disabled}
+            disabled={disabled || o.disabled}
             onClick={() => setValue(o.value)}
           >
             {o.icon && <Icon className="lz-segmented__icon" name={o.icon} />}
@@ -88,6 +92,7 @@ export function Segmented({
           </button>
         )
       })}
+      <FormValue name={name} value={value} disabled={disabled} />
     </div>
   )
 }

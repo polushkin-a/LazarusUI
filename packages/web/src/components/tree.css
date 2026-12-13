@@ -31,12 +31,16 @@
   .lz-tree-select__row[data-depth="2"] {
     padding-inline-start: 62px;
   }
+  .lz-tree-select__row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
   .lz-tree-select__row[data-disabled] {
     opacity: 0.45;
-    pointer-events: none;
+    cursor: not-allowed;
   }
   @media (hover: hover) {
-    .lz-tree-select__row:hover {
+    .lz-tree-select__row:not([data-disabled]):hover {
       background: var(--s3);
     }
   }
@@ -48,6 +52,9 @@
     color: var(--on-var);
     transform: rotate(-90deg);
     transition: transform 0.36s var(--sp-fast);
+  }
+  .lz-tree-select__row:dir(rtl) .lz-tree-select__chevron {
+    transform: rotate(90deg);
   }
   .lz-tree-select__row[data-open] .lz-tree-select__chevron {
     transform: none;
