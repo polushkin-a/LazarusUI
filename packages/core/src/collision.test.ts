@@ -239,13 +239,19 @@ describe('resolveAndFit (compact only to avoid overflow while respecting pages)'
     expect(noOverlap(out)).toBe(true)
   })
   it('compacts page 0 when a collision on page 0 would otherwise spill a page 0 tile to page 1', () => {
-    // rows=4: page 0 has gap at y=1. a@y=0(4x1), p@y=2(4x2).
-    // Drop b@y=0(4x2), pushing a to y=2 and p to y=4 (page 1).
-    // Compacting page 0 puts a@y=2, p@y=2... wait: b@y=0(4x2) takes y=0..1. a@y=2(4x1) takes y=2. p@y=3(4x1) takes y=3.
-    // All 3 fit on page 0!
+    // rows=4: a@y=0 (4×1), a gap at y=1, p@y=2 (4×1). Dropping b (4×2) at y=0 leaves room for a and p below it.
     const out = resolveAndFit(t('b', 0, 0, 4, 2), { x: 0, y: 3 }, [t('a', 0, 0, 4, 1), t('p', 0, 2, 4, 1)], 4, 4)
     expect(pagesUsed(out, 4)).toBe(1)
     expect(out.find((w) => w.key === 'b')).toMatchObject({ y: 0 })
+  })
+  it('brings a tile the minimal shift spilled to the next page back into a hole on its own page', () => {
+    // 2×2 pages: a fills row 0, b sits at (0,1), (1,1) is free. m comes from page 1 (0,2) and drops on b: the swap
+    // would send b to page 1 — but page 0 still has (1,1), so b goes there and the layout stays one page.
+    const out = resolveAndFit(t('m', 0, 1, 1, 1), { x: 0, y: 2 }, [t('a', 0, 0, 2, 1), t('b', 0, 1, 1, 1)], 2, 2)
+    expect(pagesUsed(out, 2)).toBe(1)
+    expect(out.find((w) => w.key === 'm')).toMatchObject({ x: 0, y: 1 }) // the dropped tile stays where it was dropped
+    expect(out.find((w) => w.key === 'b')).toMatchObject({ x: 1, y: 1 })
+    expect(out.find((w) => w.key === 'a')).toMatchObject({ x: 0, y: 0 })
   })
 })
 

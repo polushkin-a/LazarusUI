@@ -1,3 +1,4 @@
+import { withAlpha } from './color'
 import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD, maxCellFor } from './grid'
 import {
   genTokens,
@@ -54,15 +55,6 @@ const shadow = (color: string, h: number, r: number, o: number, e: number): Shad
   elevation: e,
 })
 
-const rgb = (hex: string): [number, number, number] => {
-  const h = hex.replace('#', '')
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
-}
-const alpha = (hex: string, a: number): string => {
-  const [r, g, b] = rgb(hex)
-  return `rgba(${r}, ${g}, ${b}, ${a})`
-}
-
 /** Wrap a v2 token set into a full Theme (shadows + compat aliases). */
 function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
   const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
@@ -73,16 +65,16 @@ function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
     shadowButton: shadow(sh, 4, 14, dark ? 0.25 : 0.3, dark ? 4 : 3),
     // aliases
     card: t.s1,
-    cardHi: dark ? 'rgba(255,255,255,0.05)' : alpha(t.primary, 0.05),
+    cardHi: dark ? 'rgba(255,255,255,0.05)' : withAlpha(t.primary, 0.05),
     cardHiStop: dark ? 0.42 : 0.46,
     sheet: t.bg,
     sheetCard: t.s1,
-    wash: alpha(t.on, 0.05),
-    inset: dark ? 'rgba(0,0,0,0.22)' : alpha(t.on, 0.06),
+    wash: withAlpha(t.on, 0.05),
+    inset: dark ? 'rgba(0,0,0,0.22)' : withAlpha(t.on, 0.06),
     blue: t.primary,
     cyan: t.tertiary,
     orange: t.warn,
-    glow: alpha(t.crit, dark ? 0.5 : 0.4),
+    glow: withAlpha(t.crit, dark ? 0.5 : 0.4),
   }
 }
 
@@ -104,7 +96,8 @@ export interface CreateThemeOptions {
   seed?: Partial<Seed> & { h: number }
   /** `dark` (default) or `light`. */
   scheme?: Scheme
-  /** Pin any token to an exact colour (any CSS colour on the web; hex/rgb on native). Applied last. */
+  /** Pin any token to an exact colour: hex, `rgb()` / `rgba()` or `oklch()` everywhere; on the web also any other CSS
+   * colour (derived translucent tokens then use `color-mix()`). Applied last. */
   tokens?: Partial<TokensV2>
   /** Colour of both shadows (defaults to black on dark, slate on light). */
   shadowColor?: string
@@ -165,7 +158,7 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--scrim': t.scrim,
     // The fader handle: a light bar on dark, the slider's own colour on light (never black).
     '--fader-hd': t.dark ? t.on : t.primary,
-    '--shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${alpha(sc.shadowColor, sc.shadowOpacity)}`,
+    '--shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${withAlpha(sc.shadowColor, sc.shadowOpacity)}`,
     // ── compat CSS vars: the hand-written PC chrome still references these names. Emit them from the v2
     // tokens so every palette renders in v2 colours without touching the chrome yet (migrate in Phase 5). ──
     '--card': t.s1,
@@ -175,7 +168,7 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--orange': t.orange,
     '--sheet-bg': t.s2,
     '--sheet-border': t.outline,
-    '--guide': alpha(t.on, 0.14),
+    '--guide': withAlpha(t.on, 0.14),
   }
 }
 
