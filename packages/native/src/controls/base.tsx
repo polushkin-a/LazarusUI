@@ -3,6 +3,8 @@
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
 import { type ReactNode, useEffect, useRef } from 'react'
 import {
+  type AccessibilityRole,
+  type AccessibilityState,
   Animated,
   Easing,
   type GestureResponderEvent,
@@ -51,6 +53,24 @@ export function Line({ style, children }: { style?: StyleProp<TextStyle>; childr
   )
 }
 
+/** What a screen reader hears for a pressable: its role (default `button`), name and state. */
+export interface A11y {
+  role?: AccessibilityRole
+  label?: string
+  state?: AccessibilityState
+  /** `false` leaves the pressable out of the accessibility tree so the controls inside it are reached one by one. */
+  accessible?: boolean
+}
+/** Spread on a Pressable: the role, name and state (with `disabled`) as React Native's accessibility props. */
+export function a11yProps({ role = 'button', label, state, accessible }: A11y = {}, disabled?: boolean) {
+  return {
+    accessible,
+    accessibilityRole: role,
+    accessibilityLabel: label,
+    accessibilityState: { disabled: !!disabled, ...state },
+  }
+}
+
 /**
  * A Pressable that squishes on a spring while held (canon: scale .94, corners square off) — the RN twin of the
  * DOM's `:active { transform: scale(); border-radius }`. `style` gets the live press/hover state.
@@ -63,6 +83,7 @@ export function Squish({
   children,
   hitSlop,
   wrap,
+  a11y,
 }: {
   scale?: number
   disabled?: boolean
@@ -72,12 +93,15 @@ export function Squish({
   hitSlop?: number
   /** Style for the animated wrapper (e.g. `{ flex: 1 }` / `{ alignSelf: 'stretch' }`). */
   wrap?: StyleProp<ViewStyle>
+  /** Role (default `button`), name and state for screen readers. */
+  a11y?: A11y
 }) {
   const v = useRef(new Animated.Value(1)).current
   const to = (n: number) => Animated.spring(v, { toValue: n, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
   return (
     <Animated.View style={[wrap, { transform: [{ scale: v }] }]}>
       <Pressable
+        {...a11yProps(a11y, disabled)}
         disabled={disabled}
         hitSlop={hitSlop}
         onPress={onPress}

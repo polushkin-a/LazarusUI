@@ -6,10 +6,10 @@
 // · __icon · .lz-size-chip · .lz-resize-pad[data-live][data-vertical] · __bar · __dot · .lz-resize-arrow[data-grow] ·
 // __icon · .lz-resize-arrows[data-vertical] · __half[data-grow][data-lead][data-off] · __icon ·
 // .lz-drop-ghost[data-invalid] · .lz-ghost-chip[data-invalid] · .lz-undo-bar · __icon · __button.
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ARROW_ICON, type Edge, padSize } from '@lazarus-ui/core'
 import { Icon } from './Icon'
-import { cx } from './system'
+import { type CSSVars, cx } from './system'
 import './chrome.css'
 
 /** Selected: 3px --primary ring outside the tile. */
@@ -23,6 +23,51 @@ export const EditOutline = () => <div className="lz-tile-edit-outline" />
 /** Pressed: a 6% --on wash over the tile (with the wrapper scaled to .95). */
 export const PressVeil = () => <div className="lz-tile-press-veil" />
 
+/** The 28px round button the corner badges share. It keeps its press from starting a tile drag; hovering or focusing
+ * it reports (`onHover`) so the landing ghost can preview the result. */
+function TileBadge({
+  kind,
+  icon,
+  label,
+  hot,
+  disabled,
+  onPress,
+  onHover,
+}: {
+  kind: string
+  icon: string
+  label: string
+  hot?: boolean
+  disabled?: boolean
+  onPress?: () => void
+  onHover?: (on: boolean) => void
+}) {
+  const hover = (on: boolean) => () => !disabled && onHover?.(on)
+  return (
+    <button
+      type="button"
+      className="lz-tile-badge"
+      data-kind={kind}
+      data-hot={hot || undefined}
+      // aria-disabled, not disabled: the badge keeps its tooltip and stays reachable to explain why it's off.
+      aria-disabled={disabled || undefined}
+      title={label}
+      aria-label={label}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (!disabled) onPress?.()
+      }}
+      onPointerEnter={hover(true)}
+      onPointerLeave={hover(false)}
+      onFocus={hover(true)}
+      onBlur={hover(false)}
+    >
+      <Icon className="lz-tile-badge__icon" name={icon} />
+    </button>
+  )
+}
+
 /** Remove ✕: 28px, 8px outside the top-left corner — --s3 at rest, --crit on hover (or when `hot`). */
 export function RemoveBadge({
   hot,
@@ -33,65 +78,43 @@ export function RemoveBadge({
   onPress?: () => void
   title?: string
 }) {
-  return (
-    <button
-      type="button"
-      className="lz-tile-badge"
-      data-kind="remove"
-      data-hot={hot || undefined}
-      title={title}
-      aria-label={title}
-      onPointerDown={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        e.stopPropagation()
-        onPress?.()
-      }}
-    >
-      <Icon className="lz-tile-badge__icon" name="close" />
-    </button>
-  )
+  return <TileBadge kind="remove" icon="close" label={title} hot={hot} onPress={onPress} />
 }
 
 /** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
-export function LockBadge() {
+export function LockBadge({ title = 'Locked' }: { title?: string }) {
   return (
-    <div className="lz-tile-badge" data-kind="lock" title="Locked">
+    <div className="lz-tile-badge" data-kind="lock" title={title} role="img" aria-label={title}>
       <Icon className="lz-tile-badge__icon" name="lock" />
     </div>
   )
 }
 
 /** Rotate ↻: 28px, 8px outside the bottom-left corner — turns a rotatable tile a quarter (4×3 → 3×4). --s3 at
- * rest, --primary on hover; dimmed and inert (`disabled`) when the turned tile has no room. Hovering reports
- * (`onHover`) so the landing ghost can show where it ends up. */
+ * rest, --primary on hover; dimmed and inert (`disabled`) when the turned tile has no room. Hovering or focusing
+ * reports (`onHover`) so the landing ghost can show where it ends up. */
 export function RotateBadge({
   disabled,
   onPress,
   onHover,
+  labels = {},
 }: {
   disabled?: boolean
   onPress?: () => void
   onHover?: (on: boolean) => void
+  /** Texts (i18n). */
+  labels?: { rotate?: string; noRoom?: string }
 }) {
-  const title = disabled ? 'No room to rotate' : 'Rotate'
+  const label = disabled ? (labels.noRoom ?? 'No room to rotate') : (labels.rotate ?? 'Rotate')
   return (
-    <button
-      type="button"
-      className="lz-tile-badge"
-      data-kind="rotate"
-      aria-disabled={disabled || undefined}
-      title={title}
-      aria-label={title}
-      onPointerDown={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        e.stopPropagation()
-        if (!disabled) onPress?.()
-      }}
-      onMouseEnter={() => !disabled && onHover?.(true)}
-      onMouseLeave={() => onHover?.(false)}
-    >
-      <Icon className="lz-tile-badge__icon" name="rotate_right" />
-    </button>
+    <TileBadge
+      kind="rotate"
+      icon="rotate_right"
+      label={label}
+      disabled={disabled}
+      onPress={onPress}
+      onHover={onHover}
+    />
   )
 }
 
@@ -103,7 +126,7 @@ export function SizeChip({ label }: { label: string }) {
 /** A resize pad: --primary when the edge has an allowed size (`live`), --s3 when not. Place it at `padPos`. */
 export function ResizePad({ edge, live, scale = 1 }: { edge: Edge; live: boolean; scale?: number }) {
   const { short, long } = padSize(scale)
-  const vars = { '--_short': `${short}px`, '--_long': `${long}px` } as CSSProperties
+  const vars: CSSVars = { '--_short': `${short}px`, '--_long': `${long}px` }
   return (
     <div
       className="lz-resize-pad"
@@ -132,8 +155,8 @@ export function ResizeArrow({ edge, grow }: { edge: Edge; grow: boolean }) {
 /**
  * The PC's arrows for one edge as ONE pill straddling it (place at core `arrowPairPos`): the shrink half inside
  * the tile (--s3, --primary glyph), the grow half outside (--primary), touching — so the pointer crosses from one
- * to the other without ever leaving the tile. A half that can't step (`null`) stays, dimmed and inert, keeping the
- * pill whole. Each half reports hover (the landing ghost) and click.
+ * to the other without ever leaving the tile. A half that can't step stays, dimmed and inert, keeping the pill
+ * whole. Each half is a button that reports hover / focus (the landing ghost) and press.
  */
 export function ResizeArrowPair({
   edge,
@@ -143,6 +166,7 @@ export function ResizeArrowPair({
   canShrink,
   onHover,
   onPick,
+  labels = {},
 }: {
   edge: Edge
   vertical: boolean
@@ -151,28 +175,36 @@ export function ResizeArrowPair({
   canShrink: boolean
   onHover: (grow: boolean | null) => void
   onPick: (grow: boolean) => void
+  /** Texts (i18n). */
+  labels?: { grow?: string; shrink?: string }
 }) {
   const half = (grow: boolean) => {
     const on = grow ? canGrow : canShrink
+    const label = grow ? (labels.grow ?? 'Grow one cell') : (labels.shrink ?? 'Shrink one cell')
     return (
-      <div
+      <button
+        type="button"
         key={String(grow)}
         className="lz-resize-arrows__half"
         data-grow={grow || undefined}
         // The pill's two ends are round; the halves meet on a straight seam.
         data-lead={grow === outsideFirst || undefined}
         data-off={on ? undefined : ''}
-        title={on ? (grow ? 'Grow one cell' : 'Shrink one cell') : undefined}
-        onMouseEnter={() => on && onHover(grow)}
-        onMouseLeave={() => onHover(null)}
+        disabled={!on}
+        title={label}
+        aria-label={label}
+        onPointerEnter={() => on && onHover(grow)}
+        onPointerLeave={() => onHover(null)}
+        onFocus={() => on && onHover(grow)}
+        onBlur={() => onHover(null)}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation()
-          if (on) onPick(grow)
+          onPick(grow)
         }}
       >
         <Icon className="lz-resize-arrows__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
-      </div>
+      </button>
     )
   }
   return (
@@ -198,11 +230,11 @@ export function DropGhost({
   className?: string
   style?: CSSProperties
 }) {
-  const vars = {
+  const vars: CSSVars = {
     '--_w': width == null ? undefined : `${width}px`,
     '--_h': height == null ? undefined : `${height}px`,
     ...style,
-  } as CSSProperties
+  }
   return (
     <div className={cx('lz-drop-ghost', className)} data-invalid={ok ? undefined : ''} style={vars}>
       {label ? <GhostChip ok={ok} label={label} /> : null}
@@ -218,14 +250,23 @@ export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
   )
 }
 
-/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed (canon: --s3, r24, 48 tall). */
-export function UndoBar({ label, onUndo }: { label: string; onUndo: () => void }) {
+/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed (canon: --s3, r24, 48 tall).
+ * A status region, so a screen reader hears what was removed and that it can be undone. */
+export function UndoBar({
+  label,
+  onUndo,
+  undoLabel = 'Undo',
+}: {
+  label: ReactNode
+  onUndo: () => void
+  undoLabel?: string
+}) {
   return (
-    <div className="lz-undo-bar">
+    <div className="lz-undo-bar" role="status">
       <Icon className="lz-undo-bar__icon" name="delete" />
       {label}
       <button type="button" className="lz-undo-bar__button" onClick={onUndo}>
-        Undo
+        {undoLabel}
       </button>
     </div>
   )

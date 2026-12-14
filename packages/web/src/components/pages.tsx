@@ -2,9 +2,18 @@
 // v2 page strip (canon: PC - Home, under the deck). The big page selector: a 64 --s1 pill of 34×52 page cards
 // (current = --pc + 2px --primary ring, a drop target while dragging = --primary) and a dashed "add page" card.
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
-// drags along the strip to reorder pages; DOM only, the RN twin doesn't.
+// drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
-import { type HTMLAttributes, type PointerEvent as ReactPointerEvent, type Ref, useRef, useState } from 'react'
+import {
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type Ref,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { isRtl } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './pages.css'
@@ -15,7 +24,7 @@ export interface PageStripProps
   extends StyleProps,
     NativeProps<
       HTMLAttributes<HTMLDivElement>,
-      'pages' | 'page' | 'onPage' | 'onAdd' | 'hot' | 'label' | 'title' | 'onMove' | 'movable'
+      'pages' | 'page' | 'onPage' | 'onAdd' | 'hot' | 'label' | 'title' | 'onMove' | 'movable' | 'addLabel'
     > {
   pages: number
   page: number
@@ -24,7 +33,10 @@ export interface PageStripProps
   /** The page a dragged tile would land on (lights --primary). */
   hot?: number | null
   label?: (i: number) => string
+  /** A card's tooltip and accessible name. */
   title?: (i: number) => string
+  /** The add card's accessible name. */
+  addLabel?: string
   /** Drag a card along the strip to reorder pages: page `from` takes `to`'s place. Absent = no dragging. */
   onMove?: (from: number, to: number) => void
   /** Only the first `movable` pages drag and take a dragged one (the rest — an empty page — stay put). */
@@ -40,6 +52,7 @@ export function PageStrip({
   hot,
   label = (i) => String(i + 1),
   title = (i) => `Page ${i + 1}`,
+  addLabel = 'Add page',
   onMove,
   movable = pages,
   ref,
@@ -50,31 +63,55 @@ export function PageStrip({
   const stripRef = useMergedRef(strip, ref)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
   const dragged = useRef(false) // swallow the click that ends a drag
+  const refocus = useRef<number | null>(null) // after a keyboard move, the card to focus at its new place
+  useEffect(() => {
+    if (refocus.current == null) return
+    strip.current?.querySelectorAll<HTMLElement>('.lz-page-strip__page')[refocus.current]?.focus()
+    refocus.current = null
+  })
+  const canMove = !!onMove && movable > 1
   const down = (e: ReactPointerEvent, from: number) => {
     dragged.current = false
-    if (!onMove || e.button !== 0 || from >= movable || movable < 2) return
+    if (!onMove || !canMove || e.button !== 0 || from >= movable) return
     const x0 = e.clientX
-    const left = (strip.current?.getBoundingClientRect().left ?? 0) + 6 // the strip's padding
+    const box = strip.current?.getBoundingClientRect()
+    const rtl = isRtl(strip.current)
     let to = from
     const move = (ev: PointerEvent) => {
       if (!dragged.current && Math.abs(ev.clientX - x0) < 4) return
       dragged.current = true
-      to = Math.max(0, Math.min(movable - 1, Math.floor((ev.clientX - left + 3) / SLOT)))
+      // Measured from the strip's inline start, past its 6px padding.
+      const along = rtl ? (box?.right ?? 0) - 6 - ev.clientX : ev.clientX - (box?.left ?? 0) - 6
+      to = Math.max(0, Math.min(movable - 1, Math.floor((along + 3) / SLOT)))
       setDrag({ from, to })
     }
-    const up = () => {
+    const end = (commit: boolean) => () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
       setDrag(null)
-      if (dragged.current && to !== from) onMove(from, to)
+      if (commit && dragged.current && to !== from) onMove(from, to)
+      if (!commit) dragged.current = false
     }
+    const up = end(true)
+    const cancel = end(false)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+  }
+  const key = (e: KeyboardEvent, from: number) => {
+    if (!onMove || !canMove || !e.altKey || from >= movable) return
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    const fwd = (e.key === 'ArrowRight') !== isRtl(e.currentTarget) ? 1 : -1
+    const to = from + fwd
+    if (to < 0 || to >= movable) return
+    e.preventDefault()
+    refocus.current = to
+    onMove(from, to)
   }
   // While dragging, the cards already stand in the new order (each keeps its own number and key).
   const order = Array.from({ length: pages }, (_, i) => i)
   if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
-  const canMove = !!onMove && movable > 1
   return (
     <div data-dragging={drag ? '' : undefined} {...lzRest} className={lzClass} style={lzStyle} ref={stripRef}>
       {order.map((i) => (
@@ -82,11 +119,15 @@ export function PageStrip({
           key={i}
           type="button"
           className="lz-page-strip__page"
+          aria-current={i === page ? 'page' : undefined}
+          aria-label={title(i)}
+          aria-keyshortcuts={canMove && i < movable ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined}
           data-current={i === page || undefined}
           data-hot={i === hot || i === drag?.from || undefined}
           data-movable={(canMove && i < movable) || undefined}
           title={title(i)}
           onPointerDown={(e) => down(e, i)}
+          onKeyDown={(e) => key(e, i)}
           onClick={() => {
             if (dragged.current) dragged.current = false
             else onPage(i)
@@ -96,7 +137,7 @@ export function PageStrip({
         </button>
       ))}
       {onAdd && (
-        <button type="button" className="lz-page-strip__add" title="Add page" aria-label="Add page" onClick={onAdd}>
+        <button type="button" className="lz-page-strip__add" title={addLabel} aria-label={addLabel} onClick={onAdd}>
           <Icon className="lz-page-strip__add-icon" name="add" />
         </button>
       )}

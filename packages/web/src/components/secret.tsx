@@ -70,6 +70,7 @@ export function SecretField({
       className={cx('lz-secret-field', className)}
     >
       {editing ? (
+        // biome-ignore lint/a11y/noStaticElementInteractions: focus / blur bubble from the input and the eye button inside
         <div
           className="lz-secret-field__pill"
           data-focused={focus || undefined}

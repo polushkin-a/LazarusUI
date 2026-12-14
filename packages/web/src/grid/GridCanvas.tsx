@@ -1,8 +1,9 @@
 'use client'
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   type Box,
+  clamp as clampN,
   EDGE_DWELL_MS,
   EDGES,
   type Edge,
@@ -20,8 +21,8 @@ import { GridLayer } from './GridLayer'
 import { boxVars, GridTile, type ResizeEdge } from './GridTile'
 import './grid.css'
 import type { GridItem, TileRenderState } from './types'
+import { type GridKeyboardLabels, useGridKeyboard } from './useGridKeyboard'
 
-const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 // After a held-edge flip, wait before the next one so a tile held at the edge advances one page at a time.
 const FLIP_COOLDOWN_MS = 500
 // Press-and-hold this long (or move 5px) to pick a tile up; a shorter click selects it.
@@ -71,6 +72,10 @@ export interface GridCanvasProps<T extends GridItem> {
   /** Draw the cell guides (default true). */
   guides?: boolean
   id?: string
+  /** Accessible name of the grid. Default `Tiles`. */
+  'aria-label'?: string
+  /** Texts the keyboard control speaks and shows (i18n). */
+  keyboardLabels?: GridKeyboardLabels
 }
 
 /**
@@ -106,6 +111,8 @@ export function GridCanvas<T extends GridItem>({
   flipZone,
   guides = true,
   id,
+  'aria-label': ariaLabel = 'Tiles',
+  keyboardLabels,
 }: GridCanvasProps<T>) {
   const step = cell + gap
   const span = (n: number) => n * step - gap
@@ -146,8 +153,29 @@ export function GridCanvas<T extends GridItem>({
   const live = useRef({ page, maxPage, items, onChange, onPageChange })
   live.current = { page, maxPage, items, onChange, onPageChange }
 
+  const instructionsId = useId()
+  const kb = useGridKeyboard({
+    area: areaRef,
+    items,
+    cols,
+    rows,
+    page,
+    maxPage,
+    selectedKey,
+    allowedSizes,
+    canRotate,
+    onChange,
+    onPageChange,
+    onSelect,
+    onRemove,
+    onResize: (w, box) => commitResize(w, box),
+    labels: keyboardLabels,
+  })
+
   const pageBase = page * rows
-  const pageItems = (preview ?? items).filter((w) => Math.floor(w.y / rows) === page && w.key !== dragKey)
+  const pageItems = (kb.held?.layout ?? preview ?? items).filter(
+    (w) => Math.floor(w.y / rows) === page && w.key !== dragKey,
+  )
   const dragged = dragKey ? items.find((w) => w.key === dragKey) : undefined
   const screenScale = () => {
     const r = areaRef.current?.getBoundingClientRect()
@@ -393,16 +421,19 @@ export function GridCanvas<T extends GridItem>({
 
   const ds = dropState
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a <fieldset> is for form controls; this is a group of tiles
     <div
       id={id}
       ref={areaRef}
       className="lz-grid-canvas"
+      role="group"
+      aria-label={ariaLabel}
       style={boxVars(0, 0, width, span(rows))}
-      onMouseLeave={() => {
+      onPointerLeave={() => {
         setDropCell(null)
         setHoverKey(null)
       }}
-      onMouseMove={(e) => {
+      onPointerMove={(e) => {
         const key = (e.target as HTMLElement).closest?.('[data-key]')?.getAttribute('data-key') ?? null
         setHoverKey((k) => (k === key ? k : key))
       }}
@@ -449,6 +480,12 @@ export function GridCanvas<T extends GridItem>({
       }}
     >
       {guides ? <GridLayer cols={cols} rows={rows} cell={cell} gap={gap} /> : null}
+      <span id={instructionsId} className="lz-visually-hidden">
+        {kb.instructions}
+      </span>
+      <span className="lz-visually-hidden" aria-live="polite">
+        {kb.message}
+      </span>
 
       {dropCell && pendingItem ? (
         <div
@@ -485,25 +522,33 @@ export function GridCanvas<T extends GridItem>({
         </div>
       ) : null}
 
-      {pageItems.map((w) => (
-        <GridTile
-          key={w.key}
-          item={w}
-          selected={selectedKey === w.key}
-          hover={hoverKey === w.key && !dragged}
-          step={step}
-          pageBase={pageBase}
-          span={span}
-          renderTile={renderTile}
-          onPointerDown={onPointerDown}
-          onRemove={onRemove}
-          resizeEdges={resizeEdges(w)}
-          rotate={hoverKey === w.key ? rotateOf(w) : undefined}
-          live={liveTile?.(w)}
-          onResizeHover={setResizePreview}
-          onResizeCommit={(box) => commitResize(w, box)}
-        />
-      ))}
+      {pageItems.map((w) => {
+        const active = !dragged && (hoverKey === w.key || kb.focusKey === w.key || selectedKey === w.key)
+        return (
+          <GridTile
+            key={w.key}
+            item={w}
+            selected={selectedKey === w.key}
+            hover={hoverKey === w.key && !dragged}
+            active={active}
+            focused={kb.focusKey === w.key}
+            held={kb.held?.key === w.key}
+            heldValid={kb.held?.valid}
+            focusProps={kb.tileProps(w, instructionsId)}
+            step={step}
+            pageBase={pageBase}
+            span={span}
+            renderTile={renderTile}
+            onPointerDown={onPointerDown}
+            onRemove={onRemove}
+            resizeEdges={resizeEdges(w)}
+            rotate={active ? rotateOf(w) : undefined}
+            live={liveTile?.(w)}
+            onResizeHover={setResizePreview}
+            onResizeCommit={(box) => commitResize(w, box)}
+          />
+        )
+      })}
 
       {dragged ? (
         <>

@@ -21,7 +21,7 @@ describe('Toggle', () => {
     const onToggle = vi.fn()
     render(<Toggle title="Log" on={false} disabled onToggle={onToggle} />)
     const sw = screen.getByRole('switch', { name: 'Log' })
-    expect(sw.getAttribute('aria-disabled')).toBe('true')
+    expect((sw as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(sw)
     expect(onToggle).not.toHaveBeenCalled()
   })

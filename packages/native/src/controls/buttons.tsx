@@ -71,6 +71,7 @@ export function Button({
   return (
     <Squish
       disabled={off || loading}
+      a11y={{ state: { busy: !!loading } }}
       onPress={onClick}
       wrap={block ? { alignSelf: 'stretch' } : undefined}
       style={({ pressed, hovered }) => {
@@ -113,6 +114,7 @@ export function IconButton({
   selected,
   tonal,
   disabled,
+  title,
   onClick,
   t: tp,
 }: {
@@ -122,6 +124,7 @@ export function IconButton({
   selected?: boolean
   tonal?: boolean
   disabled?: boolean
+  /** Accessible name — an icon button has no visible text. */
   title?: string
   onClick?: () => void
   t?: Theme
@@ -131,6 +134,7 @@ export function IconButton({
     <Squish
       scale={0.92}
       disabled={disabled}
+      a11y={{ label: title, state: selected === undefined ? undefined : { selected } }}
       onPress={onClick}
       style={({ pressed, hovered }) => ({
         width: size,
@@ -150,10 +154,12 @@ export function IconButton({
 /** FAB: 56·r18 on --tc, rounds to r28 and squishes on press. */
 export function Fab({
   icon = 'add',
+  title,
   onClick,
   t: tp,
 }: {
   icon?: string
+  /** Accessible name — a FAB has no visible text. */
   title?: string
   onClick?: () => void
   t?: Theme
@@ -161,6 +167,7 @@ export function Fab({
   const t = useT(tp)
   return (
     <Squish
+      a11y={{ label: title }}
       onPress={onClick}
       style={({ pressed }) => ({
         width: 56,

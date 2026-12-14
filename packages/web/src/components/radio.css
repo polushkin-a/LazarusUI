@@ -84,6 +84,10 @@
     flex: 1;
     min-width: 0;
   }
+  .lz-radio-group__name,
+  .lz-radio-group__sub {
+    display: block;
+  }
   .lz-radio-group__name {
     font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
     font-weight: 700;

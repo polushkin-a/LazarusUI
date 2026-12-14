@@ -3,7 +3,7 @@
 import { Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, Squish, useT } from './base'
+import { a11yProps, mono, pstate, Squish, useT } from './base'
 
 export function PageStrip({
   pages,
@@ -12,6 +12,8 @@ export function PageStrip({
   onAdd,
   hot,
   label = (i) => String(i + 1),
+  title = (i) => `Page ${i + 1}`,
+  addLabel = 'Add page',
   t: tp,
 }: {
   pages: number
@@ -21,8 +23,10 @@ export function PageStrip({
   /** The page a dragged tile would land on (lights --primary). */
   hot?: number | null
   label?: (i: number) => string
-  /** Web DOM only (tooltip) — accepted for API parity. */
+  /** A card's accessible name (the tooltip on the DOM). */
   title?: (i: number) => string
+  /** The add card's accessible name. */
+  addLabel?: string
   t?: Theme
 }) {
   const t = useT(tp)
@@ -45,6 +49,7 @@ export function PageStrip({
           <Squish
             key={i}
             scale={0.92}
+            a11y={{ label: title(i), state: { selected: on } }}
             onPress={() => onPage(i)}
             style={() => ({
               width: 34,
@@ -68,6 +73,7 @@ export function PageStrip({
       })}
       {onAdd ? (
         <Pressable
+          {...a11yProps({ label: addLabel })}
           onPress={onAdd}
           style={(s) => ({
             width: 34,

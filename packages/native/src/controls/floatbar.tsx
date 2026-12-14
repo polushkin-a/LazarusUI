@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { pstate, ui, useT } from './base'
+import { a11yProps, pstate, ui, useT } from './base'
 
 const PAD = 6
 const GAP = 4
@@ -46,6 +46,7 @@ export function FloatingTabBar({
 
   return (
     <View
+      accessibilityRole="tablist"
       style={{
         height: 64,
         padding: PAD,
@@ -60,6 +61,8 @@ export function FloatingTabBar({
       {items.map((it) => (
         <Text
           key={`m-${it.value}`}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           onLayout={(e) => {
             const w = e.nativeEvent.layout.width
             setLabelW((m) => (m[it.value] === w ? m : { ...m, [it.value]: w }))
@@ -88,6 +91,7 @@ export function FloatingTabBar({
         return (
           <Animated.View key={it.value} style={{ width: anim[it.value], height: 52 }}>
             <Pressable
+              {...a11yProps({ role: 'tab', label: it.label, state: { selected: sel } }, it.disabled)}
               disabled={it.disabled}
               onPress={() => onChange(it.value)}
               style={(s) => ({

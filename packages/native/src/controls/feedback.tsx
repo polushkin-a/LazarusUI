@@ -5,7 +5,7 @@ import { Animated, Pressable, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, Squish, ui, useLoop, useT, wavePath } from './base'
+import { a11yProps, mono, pstate, Squish, ui, useLoop, useT, wavePath } from './base'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -104,6 +104,7 @@ export function Toast({
   duration = 5,
   action,
   onClose,
+  closeLabel = 'Dismiss',
   t: tp,
 }: {
   level?: ToastLevel
@@ -114,6 +115,8 @@ export function Toast({
   duration?: number
   action?: { label: string; onClick: () => void }
   onClose?: () => void
+  /** The close button's accessible name. */
+  closeLabel?: string
   t?: Theme
 }) {
   const t = useT(tp)
@@ -136,6 +139,8 @@ export function Toast({
     : (`${Math.max(0, Math.min(100, progress * 100))}%` as const)
   return (
     <View
+      accessibilityRole={level === 'crit' ? 'alert' : undefined}
+      accessibilityLiveRegion={level === 'crit' ? 'assertive' : 'polite'}
       style={{
         width: 340,
         maxWidth: '100%',
@@ -182,6 +187,7 @@ export function Toast({
         </View>
         {action ? (
           <Pressable
+            {...a11yProps()}
             onPress={action.onClick}
             style={(s) => ({
               height: 30,
@@ -196,6 +202,7 @@ export function Toast({
           </Pressable>
         ) : null}
         <Pressable
+          {...a11yProps({ label: closeLabel })}
           onPress={onClose}
           style={(s) => ({
             width: 30,
@@ -240,7 +247,9 @@ export function Tooltip({
   const t = useT(tp)
   const [show, setShow] = useState(false)
   return (
+    // Not an accessibility element itself, so the child keeps its own name and role; the bubble is a visual hint.
     <Pressable
+      accessible={false}
       onHoverIn={() => setShow(true)}
       onHoverOut={() => setShow(false)}
       onLongPress={() => setShow(true)}
@@ -285,11 +294,28 @@ export function Tooltip({
 }
 
 /** Progress: a determinate bar, or an indeterminate sweep when `value` is omitted. */
-export function Progress({ value, width = 240, t: tp }: { value?: number; width?: number; t?: Theme }) {
+export function Progress({
+  value,
+  width = 240,
+  label = 'Progress',
+  t: tp,
+}: {
+  value?: number
+  width?: number
+  /** Accessible name. */
+  label?: string
+  t?: Theme
+}) {
   const t = useT(tp)
   const v = useLoop(1300, value == null)
   return (
-    <View style={{ width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' }}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: value == null }}
+      accessibilityValue={value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) }}
+      style={{ width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' }}
+    >
       {value == null ? (
         <Animated.View
           style={{
@@ -346,11 +372,27 @@ const WAVELEN = 476
 const WAVE = wavePath(WAVELEN)
 
 /** A flowing wave line (28px period) — used while streaming. `color` is a Theme colour (default --primary). */
-export function WaveProgress({ width = 150, color, t: tp }: { width?: number; color?: string; t?: Theme }) {
+export function WaveProgress({
+  width = 150,
+  color,
+  label = 'Loading',
+  t: tp,
+}: {
+  width?: number
+  color?: string
+  /** Accessible name. */
+  label?: string
+  t?: Theme
+}) {
   const t = useT(tp)
   const v = useLoop(1400)
   return (
-    <View style={{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: true }}
+      style={{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }}
+    >
       <Animated.View
         style={{
           position: 'absolute',
@@ -375,7 +417,18 @@ export function WaveProgress({ width = 150, color, t: tp }: { width?: number; co
 }
 
 /** Morph loader — a blob that liquid-morphs its corners; `container` sits it on a --pc tile. */
-export function Loader({ size = 20, container, t: tp }: { size?: number; container?: boolean; t?: Theme }) {
+export function Loader({
+  size = 20,
+  container,
+  label = 'Loading',
+  t: tp,
+}: {
+  size?: number
+  container?: boolean
+  /** Accessible name. */
+  label?: string
+  t?: Theme
+}) {
   const t = useT(tp)
   const v = useLoop(1000, true, true)
   const blob = (s: number, c: string) => (
@@ -392,6 +445,9 @@ export function Loader({ size = 20, container, t: tp }: { size?: number; contain
   if (container) {
     return (
       <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={label}
+        accessibilityState={{ busy: true }}
         style={{
           width: 44,
           height: 44,
@@ -405,7 +461,11 @@ export function Loader({ size = 20, container, t: tp }: { size?: number; contain
       </View>
     )
   }
-  return blob(size, t.primary)
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityState={{ busy: true }}>
+      {blob(size, t.primary)}
+    </View>
+  )
 }
 
 /** The Telemetry diagnostic-log card: while recording it turns --crit-c, shows a timer + a moving wave, and the

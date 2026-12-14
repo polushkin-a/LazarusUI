@@ -180,6 +180,10 @@
     flex-direction: column;
   }
   .lz-resize-arrows__half {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
     width: 24px;
     height: 24px;
     border-radius: 0 12px 12px 0;
@@ -190,6 +194,11 @@
     align-items: center;
     justify-content: center;
     transition: filter 120ms;
+  }
+  .lz-resize-arrows__half:focus-visible {
+    outline: 2px solid var(--tertiary);
+    outline-offset: 2px;
+    z-index: 1;
   }
   .lz-resize-arrows__half[data-lead] {
     border-radius: 12px 0 0 12px;

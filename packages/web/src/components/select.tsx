@@ -239,6 +239,7 @@ export function Select({
   const noteId = `${id}-note`
   const { className, style, rest } = rootProps('lz-select', props)
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: keys bubble up from the pill and the listbox (one handler for both)
     <div
       data-open={shownOpen || undefined}
       data-invalid={error ? '' : undefined}

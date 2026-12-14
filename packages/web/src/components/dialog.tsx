@@ -91,6 +91,7 @@ export function Dialog({
   const { className, style, rest } = rootProps('lz-dialog', cardProps)
   const bodyId = body ? `${id}-b` : undefined
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop dismisses; Escape is the <dialog>'s own cancel
     <dialog
       ref={ref}
       className="lz-dialog-scrim"

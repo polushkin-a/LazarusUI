@@ -76,14 +76,14 @@ export function RadioGroup({
             disabled={disabled || o.disabled}
             onClick={() => setValue(o.value)}
           >
-            <span className="lz-radio-group__ring">
+            <span className="lz-radio-group__ring" aria-hidden="true">
               <span className="lz-radio-group__dot" />
             </span>
             {cards ? (
-              <div className="lz-radio-group__meta">
-                <div className="lz-radio-group__name">{o.label}</div>
-                {o.sub && <div className="lz-radio-group__sub">{o.sub}</div>}
-              </div>
+              <span className="lz-radio-group__meta">
+                <span className="lz-radio-group__name">{o.label}</span>
+                {o.sub && <span className="lz-radio-group__sub">{o.sub}</span>}
+              </span>
             ) : (
               <span className="lz-radio-group__label">{o.label}</span>
             )}

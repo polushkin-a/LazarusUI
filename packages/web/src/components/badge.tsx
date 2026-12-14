@@ -60,15 +60,16 @@ export interface StatusDotProps extends StyleProps, NativeProps<HTMLAttributes<H
   children?: ReactNode
   ref?: Ref<HTMLSpanElement>
 }
-/** A coloured dot with a soft ring, and a label. */
+/** A coloured dot with a soft ring, and a label. Static by default: give a dot whose label changes live `role="status"`
+ * so screen readers announce the change. */
 export function StatusDot({ tone = 'ok', color, pulse, children, ...props }: StatusDotProps) {
   const vars: CSSVars | undefined = color
     ? { '--lz-dot-color': color, '--lz-dot-ring': `color-mix(in srgb, ${color} 25%, transparent)` }
     : undefined
   const { className, style, rest } = rootProps('lz-status-dot', props, vars)
   return (
-    <span role="status" data-tone={tone} data-pulse={pulse || undefined} {...rest} className={className} style={style}>
-      <span className="lz-status-dot__dot" />
+    <span data-tone={tone} data-pulse={pulse || undefined} {...rest} className={className} style={style}>
+      <span className="lz-status-dot__dot" aria-hidden="true" />
       {children}
     </span>
   )

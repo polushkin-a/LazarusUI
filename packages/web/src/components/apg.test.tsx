@@ -133,7 +133,10 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
     expect(stops(items)).toBe(1)
     items[0].focus()
     key(items[0], 'ArrowDown')
-    expect(active().textContent).toBe('Paste') // the disabled item is skipped
+    expect(active().textContent).toBe('Cut') // a disabled item stays focusable (APG)…
+    expect(active().getAttribute('aria-disabled')).toBe('true')
+    key(active(), 'ArrowDown')
+    expect(active().textContent).toBe('Paste') // …and the divider is skipped
     expect(active().tabIndex).toBe(0)
     key(active(), 'End')
     expect(active().textContent).toBe('Paste special')

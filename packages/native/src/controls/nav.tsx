@@ -3,12 +3,14 @@ import { useEffect, useRef } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 
 export interface SegOption {
   value: string
   label?: string
   icon?: string
+  /** Accessible name for an icon-only option. */
+  title?: string
   disabled?: boolean
 }
 
@@ -31,6 +33,8 @@ export function Segmented({
   const t = useT(tp)
   return (
     <View
+      accessibilityRole="radiogroup"
+      accessibilityState={{ disabled: !!disabled }}
       pointerEvents={disabled ? 'none' : 'auto'}
       style={{
         opacity: disabled ? 0.4 : 1,
@@ -49,6 +53,10 @@ export function Segmented({
         return (
           <Pressable
             key={o.value}
+            {...a11yProps(
+              { role: 'radio', label: o.label ? undefined : o.title, state: { checked: sel } },
+              disabled || o.disabled,
+            )}
             disabled={o.disabled}
             onPress={() => onChange(o.value)}
             style={(s) => ({
@@ -104,6 +112,7 @@ export function Tabs({
   const t = useT(tp)
   return (
     <View
+      accessibilityRole="tablist"
       style={{
         height: 36,
         padding: 3,
@@ -120,6 +129,7 @@ export function Tabs({
         return (
           <Pressable
             key={o.value}
+            {...a11yProps({ role: 'tab', state: { selected: sel } }, o.disabled)}
             disabled={o.disabled}
             onPress={() => onChange(o.value)}
             style={{
@@ -185,6 +195,7 @@ export function Chip({
     <Squish
       scale={0.96}
       disabled={disabled}
+      a11y={{ role: 'togglebutton', state: selected === undefined ? undefined : { checked: selected } }}
       onPress={onClick}
       style={({ hovered }) => ({
         height: 36,
@@ -262,12 +273,16 @@ export function RadioGroup({
 }) {
   const t = useT(tp)
   return (
-    <View style={{ gap: cards ? 8 : 4 }}>
+    <View accessibilityRole="radiogroup" style={{ gap: cards ? 8 : 4 }}>
       {items.map((o) => {
         const sel = o.value === value
         return (
           <Pressable
             key={o.value}
+            {...a11yProps(
+              { role: 'radio', label: o.sub ? `${o.label}, ${o.sub}` : undefined, state: { checked: sel } },
+              o.disabled,
+            )}
             disabled={o.disabled}
             onPress={() => onChange(o.value)}
             style={(s) => ({

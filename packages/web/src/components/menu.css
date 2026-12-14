@@ -39,11 +39,11 @@
     background: var(--_hover);
   }
   @media (hover: hover) {
-    .lz-menu__item:hover {
+    .lz-menu__item:not([aria-disabled="true"]):hover {
       background: var(--_hover);
     }
   }
-  .lz-menu__item:disabled {
+  .lz-menu__item[aria-disabled="true"] {
     opacity: 0.45;
     cursor: default;
   }

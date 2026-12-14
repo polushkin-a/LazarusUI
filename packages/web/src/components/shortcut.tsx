@@ -160,6 +160,7 @@ export function ShortcutRecorder({
       className={lzClass}
       style={lzStyle}
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the armed pad is focused and captures the combo; idle, its buttons are the controls */}
       <div
         ref={pad}
         className="lz-shortcut-recorder__pad"

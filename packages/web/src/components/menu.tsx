@@ -3,7 +3,7 @@
 // dividers. Tokens: --lz-menu-min-width 240 · --lz-menu-radius 18 · --lz-menu-bg · --lz-menu-shadow ·
 // --lz-option-height 40 · --lz-option-radius 12. Parts: .lz-menu · __item[data-danger] · __icon · __label · __shortcut ·
 // __divider.
-import { type HTMLAttributes, type Ref, useState } from 'react'
+import { type HTMLAttributes, type KeyboardEvent, type Ref, useState } from 'react'
 import { useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
@@ -22,18 +22,33 @@ export interface MenuEntry {
 }
 export interface MenuProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   items: MenuEntry[]
+  /** Called on Escape and after an item is activated: the owner hides the menu and returns focus to its trigger. */
+  onClose?: () => void
   ref?: Ref<HTMLDivElement>
 }
 /** A menu card (APG menu): one tab stop; ↑/↓ move between items, Home / End jump, typing a letter jumps to the next
- * item that starts with it. The tab stop stays on the last focused item. */
-export function Menu({ items, ...props }: MenuProps) {
-  const onKey = useRovingKeys({ items: '[role="menuitem"]', orientation: 'vertical', typeahead: true })
-  const first = items.findIndex((it) => !it.divider && !it.disabled)
+ * item that starts with it, Escape calls `onClose`. Disabled items stay focusable (APG) but do nothing. The tab stop
+ * stays on the last focused item. */
+export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
+  const roving = useRovingKeys({
+    items: '[role="menuitem"]',
+    orientation: 'vertical',
+    typeahead: true,
+    focusDisabled: true,
+  })
+  const first = items.findIndex((it) => !it.divider)
   const [active, setActive] = useState(first)
-  const stop = items[active] && !items[active].divider && !items[active].disabled ? active : first
+  const stop = items[active] && !items[active].divider ? active : first
   const { className, style, rest } = rootProps('lz-menu', props)
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e)
+    if (e.key === 'Escape' && onClose && !e.defaultPrevented) {
+      e.preventDefault()
+      onClose()
+    } else roving(e)
+  }
   return (
-    <div role="menu" aria-orientation="vertical" onKeyDown={onKey} {...rest} className={className} style={style}>
+    <div role="menu" aria-orientation="vertical" {...rest} onKeyDown={onKey} className={className} style={style}>
       {items.map((it, i) =>
         it.divider ? (
           // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
@@ -45,10 +60,14 @@ export function Menu({ items, ...props }: MenuProps) {
             role="menuitem"
             tabIndex={i === stop ? 0 : -1}
             className="lz-menu__item"
-            disabled={it.disabled}
+            aria-disabled={it.disabled || undefined}
             data-danger={it.danger || undefined}
             onFocus={() => setActive(i)}
-            onClick={it.onClick}
+            onClick={() => {
+              if (it.disabled) return
+              it.onClick?.()
+              onClose?.()
+            }}
           >
             {it.icon && <Icon className="lz-menu__icon" name={it.icon} />}
             <span className="lz-menu__label">{it.label}</span>

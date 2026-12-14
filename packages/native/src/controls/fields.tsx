@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, type PState, pstate, ui, useT } from './base'
+import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
@@ -114,7 +114,12 @@ export function Switch({
   const t = useT(tp)
   if (!onValueChange) return <SwitchTrack t={t} active={active} />
   return (
-    <Pressable disabled={disabled} onPress={() => onValueChange(!active)} style={{ opacity: disabled ? 0.38 : 1 }}>
+    <Pressable
+      {...a11yProps({ role: 'switch', state: { checked: active } }, disabled)}
+      disabled={disabled}
+      onPress={() => onValueChange(!active)}
+      style={{ opacity: disabled ? 0.38 : 1 }}
+    >
       {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} />}
     </Pressable>
   )
@@ -141,6 +146,7 @@ export function Toggle({
   const t = useT(tp)
   return (
     <Pressable
+      {...a11yProps({ role: 'switch', label: sub ? `${title}, ${sub}` : title, state: { checked: on } }, disabled)}
       disabled={disabled}
       onPress={onToggle}
       style={{
@@ -219,6 +225,7 @@ export function MultiSelect({
   return (
     <View style={{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }}>
       <Pressable
+        {...a11yProps({ role: 'checkbox', state: { checked: all ? true : some ? 'mixed' : false } })}
         onPress={onAll}
         style={{
           minHeight: 44,
@@ -237,6 +244,7 @@ export function MultiSelect({
       {items.map((i) => (
         <Pressable
           key={i.value}
+          {...a11yProps({ role: 'checkbox', state: { checked: selected.includes(i.value) } })}
           onPress={() => onToggle(i.value)}
           style={(s) => ({
             minHeight: 52,
@@ -319,6 +327,7 @@ export function IconGrid({
   value,
   onPick,
   onUpload,
+  uploadLabel = 'Custom image or emoji',
   disabledIcons,
   image,
   t: tp,
@@ -327,6 +336,8 @@ export function IconGrid({
   value: string
   onPick: (n: string) => void
   onUpload?: () => void
+  /** The upload cell's accessible name. */
+  uploadLabel?: string
   disabledIcons?: string[]
   /** A leading image cell (e.g. the app's own icon), selected on its own flag. */
   image?: { src: string; title: string; selected: boolean; onPick: () => void }
@@ -337,13 +348,14 @@ export function IconGrid({
   const cell = w ? (w - 8 * 5) / 6 : 0
   return (
     <View
+      accessibilityRole="radiogroup"
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}
     >
       {cell > 0 && image ? (
         <Pressable
+          {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
           onPress={image.onPick}
-          accessibilityLabel={image.title}
           style={{
             width: cell,
             height: cell,
@@ -365,6 +377,7 @@ export function IconGrid({
           return (
             <Pressable
               key={n}
+              {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
               disabled={dis}
               onPress={() => onPick(n)}
               style={{
@@ -385,6 +398,7 @@ export function IconGrid({
         })}
       {cell > 0 && onUpload ? (
         <Pressable
+          {...a11yProps({ label: uploadLabel })}
           onPress={onUpload}
           style={(s) => ({
             width: cell,

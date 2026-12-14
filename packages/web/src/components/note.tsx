@@ -1,7 +1,7 @@
 'use client'
 // v2 Note (canon: Tile Settings isNote): a tinted info / warn / ok / crit row with a leading icon.
 // Parts: .lz-note[data-tone] · __icon · __text. Tokens: --lz-note-bg · --lz-note-fg · --lz-note-radius 14 ·
-// --lz-note-font-size 12.5.
+// --lz-note-font-size 12.5. A static `role="note"`; pass `role="alert"` for a message that appears in response to an action.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
@@ -23,13 +23,7 @@ export function Note({ tone = 'info', icon, bg, fg, children, ...props }: NotePr
   const vars: CSSVars = { '--lz-note-bg': bg, '--lz-note-fg': fg }
   const { className, style, rest } = rootProps('lz-note', props, vars)
   return (
-    <div
-      role={tone === 'warn' || tone === 'crit' ? 'alert' : 'note'}
-      data-tone={tone}
-      {...rest}
-      className={className}
-      style={style}
-    >
+    <div role="note" data-tone={tone} {...rest} className={className} style={style}>
       {icon !== null && <Icon className="lz-note__icon" name={icon ?? NOTE_ICON[tone]} />}
       <span className="lz-note__text">{children}</span>
     </div>

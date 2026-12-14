@@ -1,14 +1,46 @@
 'use client'
-// v2 path / drop / shortcut controls (canon: Ref - Components §17 Folder & file select, §18 Drop area,
-// §19 Shortcut recorder). A path pill with a Browse square that also accepts a dropped folder; a dashed
-// drop zone for plugin folders/archives.
+// v2 path / drop controls (canon: Ref - Components §17 Folder & file select, §18 Drop area). A path pill with a
+// Browse square that also accepts a dropped file or folder; a dashed drop zone that is also a file-picker button.
 // Parts: .lz-path-field · __row · __pill[data-over][data-invalid] · __glyph · __text[data-set] · __browse ·
-// __browse-icon · __error · __error-icon; .lz-drop-area[data-state] · __icon · __title · __sub[data-mono] · __browse ·
-// __bar · __fill.
-import { type CSSProperties, type HTMLAttributes, type ReactNode, type Ref, useState } from 'react'
+// __browse-icon · __error · __error-icon; .lz-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
+// __browse · __bar · __fill.
+import {
+  type CSSProperties,
+  type DragEvent,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+  useRef,
+  useState,
+} from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import './files.css'
+
+/**
+ * Drag-over state for a drop target. `dragleave` also fires when the pointer moves onto one of the target's own
+ * children; only a leave to outside the target ends the hover (no flicker).
+ */
+function useDropTarget(onDrop: (files: FileList) => void, off?: boolean) {
+  const [over, setOver] = useState(false)
+  const handlers = off
+    ? {}
+    : {
+        onDragOver: (e: DragEvent) => {
+          e.preventDefault()
+          if (!over) setOver(true)
+        },
+        onDragLeave: (e: DragEvent) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false)
+        },
+        onDrop: (e: DragEvent) => {
+          e.preventDefault()
+          setOver(false)
+          if (e.dataTransfer.files.length) onDrop(e.dataTransfer.files)
+        },
+      }
+  return { over, handlers }
+}
 
 export interface PathFieldProps
   extends StyleProps,
@@ -20,9 +52,14 @@ export interface PathFieldProps
   placeholder?: string
   glyph?: string
   error?: string
+  /** Show the drop state from outside (a window-level drag). Default: tracks drags over the field itself. */
   dragOver?: boolean
   onBrowse?: () => void
+  /** A file or folder dropped on the field: its full path where the platform gives one (Electron's `File.path`),
+   * else its name. */
   onDropPath?: (path: string) => void
+  /** Texts (i18n). */
+  labels?: { browse?: string; drop?: string }
   ref?: Ref<HTMLDivElement>
 }
 
@@ -34,39 +71,31 @@ export function PathField({
   dragOver,
   onBrowse,
   onDropPath,
+  labels = {},
   ...props
 }: PathFieldProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-path-field', props)
-  const [hover, setHover] = useState(false)
+  const { over: hover, handlers } = useDropTarget((files) => {
+    const f = files[0] as File & { path?: string }
+    onDropPath?.(f.path || f.name)
+  }, !onDropPath)
   const over = dragOver ?? hover
+  const browse = labels.browse ?? 'Browse'
   return (
     <div {...lzRest} className={lzClass} style={lzStyle}>
-      <div
-        className="lz-path-field__row"
-        onDragOver={(e) => {
-          e.preventDefault()
-          setHover(true)
-        }}
-        onDragLeave={() => setHover(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setHover(false)
-          const f = e.dataTransfer.files[0]
-          if (f) onDropPath?.((f as File & { path?: string }).path ?? f.name)
-        }}
-      >
+      <div className="lz-path-field__row" {...handlers}>
         <div className="lz-path-field__pill" data-over={over || undefined} data-invalid={error ? '' : undefined}>
           <Icon className="lz-path-field__glyph" name={glyph} />
           <span className="lz-path-field__text" data-set={value ? '' : undefined}>
-            {over ? 'Drop a folder here' : value || placeholder}
+            {over ? (labels.drop ?? 'Drop it here') : value || placeholder}
           </span>
         </div>
-        <button type="button" className="lz-path-field__browse" onClick={onBrowse} title="Browse" aria-label="Browse">
+        <button type="button" className="lz-path-field__browse" onClick={onBrowse} title={browse} aria-label={browse}>
           <Icon className="lz-path-field__browse-icon" name="folder_open" />
         </button>
       </div>
       {error && (
-        <span className="lz-path-field__error">
+        <span className="lz-path-field__error" role="alert">
           <Icon className="lz-path-field__error-icon" name="error" />
           {error}
         </span>
@@ -88,64 +117,93 @@ const DROP_ICON: Partial<Record<DropState, string>> = {
 export interface DropAreaProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'state' | 'title' | 'sub' | 'progress' | 'onFiles' | 'onClick'> {
+  /** Drive the look from outside (upload progress, result). Default: idle, or `over` while something is dragged. */
   state?: DropState
-  title?: string
+  title?: ReactNode
   sub?: ReactNode
+  /** 0–1 while `uploading`. */
   progress?: number
+  /** Files dropped, or picked with the browse button. */
   onFiles?: (files: FileList) => void
+  /** Replaces the built-in file picker (e.g. a native folder dialog). */
   onClick?: () => void
+  /** The picker's file types (`.zip,image/*`). */
+  accept?: string
+  /** Let the picker take several files. */
+  multiple?: boolean
+  /** Texts (i18n). */
+  labels?: { title?: string; over?: string; browse?: string }
   ref?: Ref<HTMLDivElement>
 }
 
-export function DropArea({ state, title, sub, progress = 0, onFiles, onClick, ...props }: DropAreaProps) {
+/**
+ * A dashed zone files can be dropped on. The whole zone is also one button (keyboard and screen readers included)
+ * that opens a file picker — or calls `onClick` for a picker of your own.
+ */
+export function DropArea({
+  state,
+  title,
+  sub,
+  progress = 0,
+  onFiles,
+  onClick,
+  accept,
+  multiple,
+  labels = {},
+  ...props
+}: DropAreaProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-drop-area', props)
-  const [over, setOver] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const { over, handlers } = useDropTarget((files) => onFiles?.(files), !!state)
   const s: DropState = state ?? (over ? 'over' : 'idle')
   const ic = DROP_ICON[s]
-  const t = title ?? (s === 'over' ? 'Release to install' : 'Drop a plugin')
-  const sb =
-    sub ??
-    (s === 'idle' ? (
-      <>
-        folder · .zip · .streamDeckPlugin · or <span className="lz-drop-area__browse">browse</span>
-      </>
-    ) : null)
+  const t = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
+  const sb = sub ?? (s === 'idle' ? <span className="lz-drop-area__browse">{labels.browse ?? 'or browse'}</span> : null)
+  const pct = Math.round(Math.max(0, Math.min(1, progress)) * 100)
   return (
-    <div
-      data-state={s}
-      {...lzRest}
-      className={lzClass}
-      style={lzStyle}
-      onClick={s === 'disabled' ? undefined : onClick}
-      onDragOver={(e) => {
-        if (state) return
-        e.preventDefault()
-        setOver(true)
-      }}
-      onDragLeave={() => !state && setOver(false)}
-      onDrop={(e) => {
-        if (state) return
-        e.preventDefault()
-        setOver(false)
-        if (e.dataTransfer.files.length) onFiles?.(e.dataTransfer.files)
-      }}
-    >
+    <div data-state={s} {...lzRest} className={lzClass} style={lzStyle} {...handlers}>
       {ic && <Icon className="lz-drop-area__icon" name={ic} />}
-      <div className="lz-drop-area__title">{t}</div>
+      <button
+        type="button"
+        className={cx('lz-drop-area__action', 'lz-unbutton')}
+        disabled={s === 'disabled' || s === 'uploading'}
+        onClick={() => (onClick ? onClick() : input.current?.click())}
+      >
+        <span className="lz-drop-area__title" aria-live="polite">
+          {t}
+        </span>
+      </button>
       {s === 'uploading' ? (
         <>
-          <div className="lz-drop-area__bar">
-            <div
-              className="lz-drop-area__fill"
-              style={{ '--_pct': `${Math.max(0, Math.min(100, progress * 100))}%` } as CSSProperties}
-            />
+          <div
+            className="lz-drop-area__bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            aria-label={typeof t === 'string' ? t : undefined}
+          >
+            <div className="lz-drop-area__fill" style={{ '--_pct': `${pct}%` } as CSSProperties} />
           </div>
           <div className="lz-drop-area__sub" data-mono="">
-            {Math.round(progress * 100)}%
+            {pct}%
           </div>
         </>
       ) : (
         sb && <div className="lz-drop-area__sub">{sb}</div>
+      )}
+      {!onClick && (
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={accept}
+          multiple={multiple}
+          onChange={(e) => {
+            if (e.target.files?.length) onFiles?.(e.target.files)
+            e.target.value = '' // the same file again still reports
+          }}
+        />
       )}
     </div>
   )

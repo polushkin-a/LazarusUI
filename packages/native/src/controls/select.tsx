@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, ui, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
 
 export interface SelectOption {
@@ -27,6 +27,8 @@ export function Select({
   note,
   searchable,
   onBrowse,
+  label,
+  labels = {},
   t: tp,
 }: {
   value: string
@@ -38,6 +40,10 @@ export function Select({
   note?: string
   searchable?: boolean
   onBrowse?: () => void
+  /** Accessible name of the field (else the placeholder). */
+  label?: string
+  /** Texts (i18n), as on the DOM select. */
+  labels?: { search?: string; empty?: string; browse?: string }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -56,6 +62,7 @@ export function Select({
     return (
       <Pressable
         key={o.value}
+        {...a11yProps({ role: 'menuitem', state: { selected: sel } }, o.disabled)}
         disabled={o.disabled}
         onPress={() => {
           onPick(o.value)
@@ -94,6 +101,15 @@ export function Select({
     <View style={{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable
+          {...a11yProps(
+            {
+              role: 'combobox',
+              label: [label ?? placeholder, current?.label].filter(Boolean).join(', '),
+              state: { expanded: isOpen },
+            },
+            disabled,
+          )}
+          accessibilityHint={error ?? note}
           disabled={disabled}
           onPress={() => setOpen((o) => !o)}
           style={(s) => ({
@@ -123,6 +139,7 @@ export function Select({
         </Pressable>
         {onBrowse ? (
           <Pressable
+            {...a11yProps({ label: labels.browse ?? 'Browse' })}
             onPress={onBrowse}
             style={(s) => ({
               width: 44,
@@ -172,7 +189,8 @@ export function Select({
               <TextInput
                 autoFocus
                 value={q}
-                placeholder="Search…"
+                placeholder={labels.search ?? 'Search…'}
+                accessibilityLabel={labels.search ?? 'Search…'}
                 placeholderTextColor={t.onVar}
                 onChangeText={setQ}
                 style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE }}
@@ -190,7 +208,7 @@ export function Select({
                 color: t.onVar,
               }}
             >
-              No matches
+              {labels.empty ?? 'No matches'}
             </Text>
           ) : groups.length > 0 ? (
             groups.map((g) => (

@@ -69,6 +69,7 @@ export function Toast({
     ? { '--_dur': `${duration}s` }
     : { '--_pct': `${Math.max(0, Math.min(100, progress * 100))}%` }
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: pointer / focus inside only pause the auto-dismiss timer
     <div
       role={level === 'crit' || level === 'warn' ? 'alert' : 'status'}
       data-level={level}

@@ -88,6 +88,7 @@ export function Tooltip({ label, shortcut, children, open: openProp, delay = 300
     : children
   const { className, style, rest } = rootProps('lz-tooltip', props)
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: hover / focus on the wrapper only shows the bubble; the trigger is the child
     <span
       ref={wrapRef}
       aria-describedby={isValidElement(children) ? undefined : id}

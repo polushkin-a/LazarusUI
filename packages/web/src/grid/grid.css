@@ -47,6 +47,18 @@
   .lz-grid-canvas__tile[data-selected] {
     z-index: 10;
   }
+  /* Keyboard: the FocusRing shows focus; the browser's own outline would square it off. */
+  .lz-grid-canvas__tile:focus {
+    outline: none;
+  }
+  .lz-grid-canvas__tile[data-held] {
+    z-index: 11;
+    transform: translate(var(--_x), var(--_y)) scale(1.03);
+  }
+  .lz-grid-canvas__tile[data-invalid] {
+    opacity: 0.6;
+    filter: saturate(0.4);
+  }
   .lz-grid-canvas__content {
     pointer-events: none;
     width: 100%;

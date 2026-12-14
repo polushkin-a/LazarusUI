@@ -228,6 +228,35 @@
   }
 
   /* Prefer stillness: transitions become instant and decorative loops stop; loaders keep turning. */
+  /* A <button> that carries a whole row or card (Toggle, Check, MultiSelect rows, a ListRow's action): the
+     native element for focus, disabled and Enter / Space, without the UA's button look. */
+  .lz-unbutton {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+  .lz-unbutton:disabled {
+    cursor: default;
+  }
+  /* Read by screen readers, not drawn (instructions, live announcements). */
+  .lz-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :where([class^="lz-"], [class*=" lz-"]):not(:where([data-motion="essential"], [data-motion="essential"] *)),
     :where([class^="lz-"], [class*=" lz-"])::before,

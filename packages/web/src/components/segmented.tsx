@@ -78,7 +78,8 @@ export function Segmented({
             type="button"
             role="radio"
             aria-checked={sel}
-            aria-label={o.title}
+            // The tooltip names an icon-only segment; a visible label stays the accessible name.
+            aria-label={o.label ? undefined : o.title}
             title={o.title}
             tabIndex={i === stop ? 0 : -1}
             className="lz-segmented__option"
