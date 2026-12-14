@@ -1,14 +1,14 @@
 'use client'
-// v2 CSV recorder (canon: Ref - Components §20 / PC - Telemetry). The Telemetry diagnostic log card:
-// while recording the card turns --crit-c, a timer and a moving wave appear, and the button squares
-// off into "Stop & save". Self-timed — the Telemetry tab passes its own start/stop handlers.
+// v2 CSV recorder (canon: Ref - Components §20). A log-recording card: while recording the card turns --crit-c, a
+// timer and a moving wave appear, and the button squares off into "Stop & save". Self-timed; uncontrolled by default,
+// or pass `recording` + `onChange` to drive it from real logging state.
 // Parts: .lz-csv-recorder[data-recording] · __header · __meta · __title · __badge · __badge-icon · __sub · __timer ·
 // __wave · __wave-svg · __wave-line · __result[data-ok] · __result-chip · __result-icon · __result-title ·
 // __result-detail · __button · __button-icon.
 import { wavePath } from '@lazarus-ui/core'
-import { type HTMLAttributes, type Ref, useEffect, useState } from 'react'
+import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useState } from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './recorder.css'
 
 const WAVE = wavePath(448)
@@ -19,29 +19,42 @@ export interface CsvResult {
   detail: string
 }
 
-/** Self-managed by default; pass `recording` + `onToggle` to drive it from real logging state. */
 export interface CsvRecorderProps
   extends StyleProps,
-    NativeProps<HTMLAttributes<HTMLDivElement>, 'recording' | 'onToggle' | 'result' | 'disabled' | 'sub'> {
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'title' | 'onChange'> {
+  /** Recording now (controlled). Leave out, optionally with `defaultRecording`, for a self-managed card. */
   recording?: boolean
-  onToggle?: () => void
+  defaultRecording?: boolean
+  /** Fires with the new state when the button starts or stops the recording. */
+  onChange?: (recording: boolean) => void
+  /** The last recording's outcome, shown while idle. */
   result?: CsvResult
   disabled?: boolean
-  sub?: string
+  /** Card title. Default `CSV log`. */
+  title?: ReactNode
+  /** A status chip beside the title (`Working`). */
+  badge?: ReactNode
+  /** A line under the title. */
+  sub?: ReactNode
+  /** Button texts (i18n). */
+  labels?: { start?: string; stop?: string }
   ref?: Ref<HTMLDivElement>
 }
 
 export function CsvRecorder({
   recording,
-  onToggle,
+  defaultRecording = false,
+  onChange,
   result,
   disabled,
-  sub = 'Compare against HWiNFO · active pool only',
+  title = 'CSV log',
+  badge,
+  sub,
+  labels = {},
   ...props
 }: CsvRecorderProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-csv-recorder', props)
-  const [own, setOwn] = useState(false)
-  const rec = recording ?? own
+  const [rec, setRec] = useControlled(recording, defaultRecording, onChange)
   const [secs, setSecs] = useState(0)
   useEffect(() => {
     if (!rec) return
@@ -49,7 +62,6 @@ export function CsvRecorder({
     const id = setInterval(() => setSecs((s) => s + 1), 1000)
     return () => clearInterval(id)
   }, [rec])
-  const toggle = () => (onToggle ? onToggle() : setOwn((r) => !r))
   const mm = String(Math.floor(secs / 60)).padStart(2, '0')
   const ss = String(secs % 60).padStart(2, '0')
   return (
@@ -57,13 +69,15 @@ export function CsvRecorder({
       <div className="lz-csv-recorder__header">
         <div className="lz-csv-recorder__meta">
           <div className="lz-csv-recorder__title">
-            Diagnostic CSV log
-            <span className="lz-csv-recorder__badge">
-              <Icon className="lz-csv-recorder__badge-icon" name="check" />
-              Working
-            </span>
+            {title}
+            {badge != null && (
+              <span className="lz-csv-recorder__badge">
+                <Icon className="lz-csv-recorder__badge-icon" name="check" />
+                {badge}
+              </span>
+            )}
           </div>
-          <div className="lz-csv-recorder__sub">{sub}</div>
+          {sub != null && <div className="lz-csv-recorder__sub">{sub}</div>}
         </div>
         {rec && (
           <span className="lz-csv-recorder__timer">
@@ -89,9 +103,9 @@ export function CsvRecorder({
           </div>
         </div>
       )}
-      <button type="button" className="lz-csv-recorder__button" onClick={toggle} disabled={disabled}>
+      <button type="button" className="lz-csv-recorder__button" onClick={() => setRec(!rec)} disabled={disabled}>
         <Icon className="lz-csv-recorder__button-icon" name={rec ? 'stop' : 'fiber_manual_record'} />
-        {rec ? 'Stop & save CSV' : 'Record CSV log'}
+        {rec ? (labels.stop ?? 'Stop & save CSV') : (labels.start ?? 'Record CSV log')}
       </button>
     </div>
   )

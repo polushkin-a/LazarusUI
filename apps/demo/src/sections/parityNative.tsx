@@ -149,7 +149,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   },
   floatBar: function Fb() {
     const [v, setV] = useState('deck')
-    return <FloatingTabBar value={v} onChange={setV} items={D.NAV} />
+    return <FloatingTabBar value={v} onChange={setV} options={D.NAV} />
   },
   pageStrip: function Ps() {
     const [n, setN] = useState(3)
@@ -421,7 +421,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   ),
   csv: () => (
     <Row col>
-      <CsvRecorder />
+      <CsvRecorder title="Diagnostic CSV log" badge="Working" sub="Compare against HWiNFO · active pool only" />
       <CsvRecorder result={{ ok: true, title: 'Saved · 212 KB', detail: 'session-2026-10-10-2141.csv' }} />
       <CsvRecorder result={{ ok: false, title: "Can't write the log", detail: 'D:\\Logs is read-only' }} />
       <CsvRecorder disabled />

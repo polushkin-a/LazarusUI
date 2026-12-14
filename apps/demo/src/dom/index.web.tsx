@@ -15,7 +15,7 @@ export const DOM_AVAILABLE = true
 export function DomScope({ t, children }: { t: Theme; children: ReactNode }) {
   return (
     <ThemeScope theme={t} style={{ background: 'transparent', fontFamily: 'var(--font-ui)' }}>
-      <LazarusGlobalStyle />
+      <LazarusGlobalStyle fonts />
       {children}
     </ThemeScope>
   )

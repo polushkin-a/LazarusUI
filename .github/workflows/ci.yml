@@ -24,3 +24,5 @@ jobs:
       - run: npm run check:size
       # The suite, and 100% coverage on the pure engine (@lazarus-ui/core) — thresholds in vitest.config.ts.
       - run: npm run test:coverage
+      # The docs site builds on every PR, so a broken example or page shows up before main (docs.yml only deploys).
+      - run: npm run docs:build

@@ -115,7 +115,7 @@ describe('audit phase 3: semantics and focus', () => {
       { value: 'a', label: 'Home', icon: 'home' },
       { value: 'b', label: 'Settings', icon: 'settings' },
     ]
-    render(<FloatingTabBar items={items} value="a" onChange={onChange} />)
+    render(<FloatingTabBar options={items} value="a" onChange={onChange} />)
     const tab = screen.getByRole('tab', { name: 'Settings' })
     expect(tab.getAttribute('aria-selected')).toBe('false')
     fireEvent.keyDown(screen.getByRole('tab', { selected: true }), { key: 'ArrowRight' })

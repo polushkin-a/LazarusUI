@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 // Three suites:
 // - `core` — the pure engine (@lazarus-ui/core), held to 100%: both renderers trust it for every drop, resize and
 //   page decision.
-// - `web` — the DOM controls (@lazarus-ui/web) in happy-dom with Testing Library, held to 80% on the files tested.
+// - `web` — the DOM controls (@lazarus-ui/web) in happy-dom with Testing Library.
 // - `native` — the React Native tiles and controls (@lazarus-ui/native) through react-native-web in happy-dom, with the
 //   same stand-ins the PC window renders them with (packages/native/vite/*): what each layout shows, what a press sends.
 //   Gestures (gesture-handler / reanimated) stay with the demo app and the device.
@@ -42,7 +42,6 @@ export default defineConfig({
             { find: /^@react-native\/assets-registry\/registry$/, replacement: mock('assetsRegistryStub.js') },
             { find: /^expo-linear-gradient$/, replacement: mock('expoLinearGradientMock.js') },
             { find: /^react-native-gesture-handler$/, replacement: mock('gestureHandlerMock.js') },
-            { find: /^expo-blur$/, replacement: mock('expoBlurMock.js') },
           ],
           extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'],
         },
@@ -60,18 +59,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: [
-        'packages/core/src/**/*.ts',
-        'packages/web/src/system.ts',
-        'packages/web/src/components/layout.tsx',
-        'packages/web/src/components/select.tsx',
-        'packages/web/src/components/stepper.tsx',
-        'packages/web/src/components/textfield.tsx',
-        'packages/web/src/components/search.tsx',
-        'packages/web/src/components/secret.tsx',
-        'packages/web/src/components/field.tsx',
-        'packages/web/src/components/toggle.tsx',
-      ],
+      include: ['packages/core/src/**/*.ts', 'packages/web/src/**/*.{ts,tsx}', 'packages/native/src/**/*.{ts,tsx}'],
       exclude: [
         '**/*.test.{ts,tsx}',
         'packages/core/src/index.ts',
@@ -79,9 +67,12 @@ export default defineConfig({
         'packages/core/src/icons/paths.ts',
       ],
       reporter: ['text', 'text-summary'],
+      // Coverage counts every source file of the three packages, tested or not. core is held at 100%; web and native
+      // are held at the level they have reached: a floor that only goes up — raise it when you add tests.
       thresholds: {
         'packages/core/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
-        'packages/web/src/**': { lines: 80, functions: 80, branches: 80, statements: 80 },
+        'packages/web/src/**': { lines: 74, functions: 67, branches: 66, statements: 72 },
+        'packages/native/src/**': { lines: 40, functions: 32, branches: 29, statements: 39 },
       },
     },
   },

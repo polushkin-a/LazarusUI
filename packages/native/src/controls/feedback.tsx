@@ -468,28 +468,36 @@ export function Loader({
   )
 }
 
-/** The Telemetry diagnostic-log card: while recording it turns --crit-c, shows a timer + a moving wave, and the
- * button squares off into "Stop & save". */
+/** A log-recording card: while recording it turns --crit-c, shows a timer + a moving wave, and the button squares off
+ * into "Stop & save". Self-managed by default; pass `recording` + `onChange` to drive it from real logging state. */
 export interface CsvResult {
   ok: boolean
   title: string
   detail: string
 }
 
-/** Self-managed by default; pass `recording` + `onToggle` to drive it from real logging state. */
 export function CsvRecorder({
   recording,
-  onToggle,
+  onChange,
   result,
   disabled,
-  sub = 'Compare against HWiNFO · active pool only',
+  title = 'CSV log',
+  badge,
+  sub,
+  labels = {},
   t: tp,
 }: {
   recording?: boolean
-  onToggle?: () => void
+  /** Fires with the new state when the button starts or stops the recording. */
+  onChange?: (recording: boolean) => void
   result?: CsvResult
   disabled?: boolean
+  title?: string
+  /** A status chip beside the title (`Working`). */
+  badge?: string
   sub?: string
+  /** Button texts (i18n), as on the DOM card. */
+  labels?: { start?: string; stop?: string }
   t?: Theme
 } = {}) {
   const t = useT(tp)
@@ -502,7 +510,10 @@ export function CsvRecorder({
     const id = setInterval(() => setSecs((s) => s + 1), 1000)
     return () => clearInterval(id)
   }, [rec])
-  const toggle = () => (onToggle ? onToggle() : setOwn((r) => !r))
+  const toggle = () => {
+    if (recording === undefined) setOwn(!rec)
+    onChange?.(!rec)
+  }
   const mm = String(Math.floor(secs / 60)).padStart(2, '0')
   const ss = String(secs % 60).padStart(2, '0')
   return (
@@ -512,23 +523,25 @@ export function CsvRecorder({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>Diagnostic CSV log</Text>
-            <View
-              style={{
-                height: 20,
-                paddingHorizontal: 8,
-                borderRadius: 10,
-                backgroundColor: t.okC,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 3,
-              }}
-            >
-              <Icon name="check" size={13} color={t.ok} />
-              <Text style={{ ...ui(700), fontSize: 11, color: t.ok }}>Working</Text>
-            </View>
+            <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{title}</Text>
+            {badge ? (
+              <View
+                style={{
+                  height: 20,
+                  paddingHorizontal: 8,
+                  borderRadius: 10,
+                  backgroundColor: t.okC,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 3,
+                }}
+              >
+                <Icon name="check" size={13} color={t.ok} />
+                <Text style={{ ...ui(700), fontSize: 11, color: t.ok }}>{badge}</Text>
+              </View>
+            ) : null}
           </View>
-          <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text>
+          {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
         </View>
         {rec ? <Text style={{ ...mono(700), fontSize: 15, color: t.crit }}>{`${mm}:${ss}`}</Text> : null}
       </View>
@@ -582,7 +595,7 @@ export function CsvRecorder({
       >
         <Icon name={rec ? 'stop' : 'fiber_manual_record'} size={20} color={rec ? t.onStatus : t.onPrimary} />
         <Text style={{ ...ui(700), fontSize: 14.5, color: rec ? t.onStatus : t.onPrimary }}>
-          {rec ? 'Stop & save CSV' : 'Record CSV log'}
+          {rec ? (labels.stop ?? 'Stop & save CSV') : (labels.start ?? 'Record CSV log')}
         </Text>
       </Squish>
     </View>

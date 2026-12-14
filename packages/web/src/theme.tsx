@@ -4,10 +4,11 @@ import { FONTS_URL, type Theme, themeCssVars } from '@lazarus-ui/core'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
 import './theme.css'
 
-/** Loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render once near the root, or skip it and self-host
- * them (or set `--font-ui` / `--font-mono` to your own families). Every other global style (easings, keyframes,
- * reduced motion) ships with the components' CSS. `fonts={false}` renders nothing. */
-export function LazarusGlobalStyle({ fonts = true }: { fonts?: boolean }) {
+/** `<LazarusGlobalStyle fonts />` loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render it once near
+ * the root. Off by default: no request to a third party unless you ask for it. Without it the font stacks fall back
+ * to system fonts; self-host the families or set `--font-ui` / `--font-mono` to your own. Every other global style
+ * (easings, keyframes, reduced motion) ships with the components' CSS. */
+export function LazarusGlobalStyle({ fonts = false }: { fonts?: boolean }) {
   useEffect(() => {
     if (!fonts || document.getElementById('lazarus-ui-fonts')) return
     const link = document.createElement('link')
@@ -103,12 +104,12 @@ export function ThemeScope({
 }
 
 export interface LazarusProviderProps extends ThemeScopeProps {
-  /** Load the Google Fonts stylesheet (default true). */
+  /** Load Onest and Geist Mono from Google Fonts (default false: no third-party request unless asked). */
   fonts?: boolean
 }
 
 /** One wrapper for an app: global styles + a themed scope. Nest more `<ThemeScope>`s to re-theme parts of the tree. */
-export function LazarusProvider({ fonts = true, className, ...props }: LazarusProviderProps) {
+export function LazarusProvider({ fonts = false, className, ...props }: LazarusProviderProps) {
   return (
     <>
       <LazarusGlobalStyle fonts={fonts} />

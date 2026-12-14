@@ -36,7 +36,7 @@ const t = getTheme('palenight', 'dark')
 // React DOM
 import { useThemeVars, LazarusGlobalStyle, Button, GridCanvas } from '@lazarus-ui/web'
 useThemeVars(t)          // the theme as CSS vars on <html>
-<LazarusGlobalStyle />   // fonts, springs, keyframes
+<LazarusGlobalStyle fonts />   // Google Fonts (opt-in)
 <Button variant="filled">Save</Button>`
 
 export function Overview({ t }: { t: Theme }) {

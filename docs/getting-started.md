@@ -32,8 +32,8 @@ out of the box. Only the CSS of the components you import ends up in your bundle
 
 ## Set up the theme
 
-Wrap your app once. `LazarusProvider` loads the fonts and puts the theme's colours on a wrapper element as CSS
-variables:
+Wrap your app once. `LazarusProvider` puts the theme's colours on a wrapper element as CSS variables (`fonts` also
+loads the UI fonts, see [Fonts](#fonts)):
 
 ```tsx
 import { createTheme, LazarusProvider } from '@lazarus-ui/web'
@@ -42,7 +42,7 @@ const theme = createTheme({ palette: 'palenight', scheme: 'dark' })
 
 export function App() {
   return (
-    <LazarusProvider theme={theme}>
+    <LazarusProvider theme={theme} fonts>
       <YourApp />
     </LazarusProvider>
   )
@@ -59,7 +59,7 @@ function App() {
   useThemeVars(getTheme('oceanic', 'light'), 'light')
   return (
     <>
-      <LazarusGlobalStyle />
+      <LazarusGlobalStyle fonts />
       <YourApp />
     </>
   )
@@ -113,11 +113,12 @@ whole set. A name that is not registered draws a generic glyph and logs a warnin
 
 ## Fonts
 
-`LazarusGlobalStyle` (and `LazarusProvider`) load **Onest** and **Geist Mono** from Google Fonts. To self-host them or
-use your own families, turn the loader off and set the font variables:
+The UI faces are **Onest** and **Geist Mono**. Nothing is fetched from a third party by default: pass `fonts` to
+`LazarusProvider` (or render `<LazarusGlobalStyle fonts />`) to load them from Google Fonts. Without it the stacks fall
+back to system fonts; to self-host them or use your own families, set the font variables:
 
 ```tsx
-<LazarusProvider theme={theme} fonts={false} fontFamily="Inter, sans-serif" monoFamily="'JetBrains Mono', monospace">
+<LazarusProvider theme={theme} fontFamily="Inter, sans-serif" monoFamily="'JetBrains Mono', monospace">
 ```
 
 ## Next steps

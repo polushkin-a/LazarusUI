@@ -16,7 +16,6 @@
     "@lazarus-ui/web": "0.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "styled-components": "^6.7.0",
     "sucrase": "^3.35.1",
     "marked": "^18.4.1"
   },

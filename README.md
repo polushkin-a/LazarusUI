@@ -66,8 +66,9 @@ On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the
 marquee, alert pulse) and the font aliases.
 
 **Vite + react-native-web.** For a DOM app that draws the native tiles through Vite, `packages/native/vite/` holds
-stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `expo-blur`, assets-registry, codegen): alias
-those modules to the stubs in your `vite.config.ts`.
+stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `react-native-gesture-handler`, assets-registry,
+codegen): add `react-native-web` and alias those modules to the stubs in your `vite.config.ts` (the root
+`vitest.config.ts` does exactly that for the native test suite).
 
 ### React DOM
 
@@ -79,7 +80,7 @@ const theme = createTheme({ palette: 'palenight', scheme: 'dark' }) // or { seed
 
 export function App() {
   return (
-    <LazarusProvider theme={theme} scale={1} fontScale={1} radiusScale={1}>
+    <LazarusProvider theme={theme} fonts scale={1} fontScale={1} radiusScale={1}>
       <Button icon="check" width="100%" color="tertiary">
         Save
       </Button>
@@ -271,7 +272,7 @@ To add an icon to the set, extend the mapping in `packages/core/src/icons/genera
 
 ```bash
 npm test                # vitest: core (node) + web DOM controls + native tiles through react-native-web (happy-dom + Testing Library)
-npm run test:coverage   # core holds 100% (the decisions both renderers trust); the tested web controls hold 80%+
+npm run test:coverage   # core holds 100%; web and native are counted whole and may not drop below today's level
 npm run typecheck       # every package + the demo + the docs site
 npm run lint            # biome
 npm run docs            # the documentation site (Vite, http://localhost:8791)

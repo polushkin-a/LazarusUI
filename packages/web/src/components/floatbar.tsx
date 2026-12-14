@@ -18,15 +18,15 @@ const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
 
 export interface FloatingTabBarProps
   extends StyleProps,
-    NativeProps<HTMLAttributes<HTMLDivElement>, 'items' | 'value' | 'onChange'> {
-  items: { value: string; label: string; icon: string; disabled?: boolean }[]
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'value' | 'onChange'> {
+  options: { value: string; label: string; icon: string; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
 }
 
-export function FloatingTabBar({ items, value, onChange, onKeyDown, ...props }: FloatingTabBarProps) {
+export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }: FloatingTabBarProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-floating-tab-bar', props)
-  const { group, item } = useTabList({ options: items, value, onChange, onKeyDown })
+  const { group, item } = useTabList({ options, value, onChange, onKeyDown })
   // label widths, measured off-screen (and again once the web font lands) so the widths can animate in px
   const ref = useRef<HTMLDivElement>(null)
   const [labelW, setLabelW] = useState<number[]>([])
@@ -35,13 +35,13 @@ export function FloatingTabBar({ items, value, onChange, onKeyDown, ...props }: 
       setLabelW([...(ref.current?.querySelectorAll('[data-m]') ?? [])].map((m) => m.getBoundingClientRect().width))
     measure()
     document.fonts?.ready.then(measure)
-  }, [items])
-  const widths = items.map((it, i) => (it.value === value ? expanded(labelW[i] ?? 0) : REST))
-  const at = items.findIndex((it) => it.value === value)
+  }, [options])
+  const widths = options.map((it, i) => (it.value === value ? expanded(labelW[i] ?? 0) : REST))
+  const at = options.findIndex((it) => it.value === value)
   const left = PAD + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + GAP, 0)
   return (
     <div {...lzRest} {...group} className={lzClass} style={lzStyle} ref={ref}>
-      {items.map((it) => (
+      {options.map((it) => (
         <span key={it.value} className="lz-floating-tab-bar__measure" data-m aria-hidden="true">
           {it.label}
         </span>
@@ -52,7 +52,7 @@ export function FloatingTabBar({ items, value, onChange, onKeyDown, ...props }: 
           style={{ '--_x': `${left}px`, '--_w': `${widths[at]}px` } as CSSVars}
         />
       )}
-      {items.map((it, i) => {
+      {options.map((it, i) => {
         const sel = it.value === value
         return (
           <button

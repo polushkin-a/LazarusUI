@@ -15,30 +15,30 @@ const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
 const SPRING = { stiffness: 260, damping: 24, mass: 1, useNativeDriver: false } as const
 
 export function FloatingTabBar({
-  items,
+  options,
   value,
   onChange,
   t: tp,
 }: {
-  items: { value: string; label: string; icon: string; disabled?: boolean }[]
+  options: { value: string; label: string; icon: string; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
   t?: Theme
 }) {
   const t = useT(tp)
   const [labelW, setLabelW] = useState<Record<string, number>>({})
-  const widths = items.map((it) => (it.value === value ? expanded(labelW[it.value] ?? 0) : REST))
-  const at = items.findIndex((it) => it.value === value)
+  const widths = options.map((it) => (it.value === value ? expanded(labelW[it.value] ?? 0) : REST))
+  const at = options.findIndex((it) => it.value === value)
   const left = PAD + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + GAP, 0)
 
   // one animated width per tab + the indicator's left/width, all springing to the targets above
   const anim = useRef<Record<string, Animated.Value>>({}).current
   const ind = useRef({ left: new Animated.Value(left), width: new Animated.Value(widths[at] ?? REST) }).current
-  for (const [i, it] of items.entries()) anim[it.value] ??= new Animated.Value(widths[i])
+  for (const [i, it] of options.entries()) anim[it.value] ??= new Animated.Value(widths[i])
   const key = widths.join(',')
   useEffect(() => {
     Animated.parallel([
-      ...items.map((it, i) => Animated.spring(anim[it.value], { ...SPRING, toValue: widths[i] })),
+      ...options.map((it, i) => Animated.spring(anim[it.value], { ...SPRING, toValue: widths[i] })),
       Animated.spring(ind.left, { ...SPRING, toValue: left }),
       Animated.spring(ind.width, { ...SPRING, toValue: widths[at] ?? REST }),
     ]).start()
@@ -58,7 +58,7 @@ export function FloatingTabBar({
       }}
     >
       {/* off-screen label measures */}
-      {items.map((it) => (
+      {options.map((it) => (
         <Text
           key={`m-${it.value}`}
           accessibilityElementsHidden
@@ -86,7 +86,7 @@ export function FloatingTabBar({
           }}
         />
       ) : null}
-      {items.map((it) => {
+      {options.map((it) => {
         const sel = it.value === value
         return (
           <Animated.View key={it.value} style={{ width: anim[it.value], height: 52 }}>
