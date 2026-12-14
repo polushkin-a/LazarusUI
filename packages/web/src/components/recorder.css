@@ -104,7 +104,7 @@
       transform 0.36s var(--sp-fast);
   }
   .lz-csv-recorder__button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-csv-recorder__button:disabled {

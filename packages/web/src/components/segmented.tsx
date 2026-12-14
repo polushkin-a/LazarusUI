@@ -6,9 +6,9 @@
 // --lz-segmented-font-size 13.5. Parts: .lz-segmented[data-full-width][data-disabled] ·
 // __option[data-selected][data-icon-only] · __icon.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue, tabStop, useRovingKeys } from '../a11y'
+import { FormValue, useRadioGroup } from '../a11y'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc } from '../system'
 import './segmented.css'
 
 export interface SegOption {
@@ -47,51 +47,46 @@ export function Segmented({
   disabled,
   fullWidth,
   name,
+  onKeyDown,
   ...props
 }: SegmentedProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const onKey = useRovingKeys({ items: '[role="radio"]', select: true })
-  const stop = tabStop(
+  const {
+    value,
+    group,
+    item: radio,
+  } = useRadioGroup({
     options,
-    (o) => o.value === value,
-    (o) => !!(disabled || o.disabled),
-  )
+    value: valueProp,
+    defaultValue,
+    onChange,
+    disabled,
+    onKeyDown,
+  })
   const vars: CSSVars | undefined = size === undefined ? undefined : { '--lz-segmented-height': sc(size) }
   const { className, style, rest } = rootProps('lz-segmented', props, vars)
   return (
     <div
-      role="radiogroup"
-      aria-disabled={disabled || undefined}
       data-disabled={disabled || undefined}
       data-full-width={fullWidth || undefined}
-      onKeyDown={onKey}
       {...rest}
+      {...group}
       className={className}
       style={style}
     >
-      {options.map((o, i) => {
-        const sel = o.value === value
-        return (
-          // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={sel}
-            aria-label={o.title}
-            title={o.title}
-            tabIndex={i === stop ? 0 : -1}
-            className="lz-segmented__option"
-            data-selected={sel || undefined}
-            data-icon-only={o.label ? undefined : ''}
-            disabled={disabled || o.disabled}
-            onClick={() => setValue(o.value)}
-          >
-            {o.icon && <Icon className="lz-segmented__icon" name={o.icon} />}
-            {o.label}
-          </button>
-        )
-      })}
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          className="lz-segmented__option"
+          // The tooltip names an icon-only segment; a visible label stays the accessible name.
+          aria-label={o.label ? undefined : o.title}
+          title={o.title}
+          data-icon-only={o.label ? undefined : ''}
+          {...radio(o, i)}
+        >
+          {o.icon && <Icon className="lz-segmented__icon" name={o.icon} />}
+          {o.label}
+        </button>
+      ))}
       <FormValue name={name} value={value} disabled={disabled} />
     </div>
   )

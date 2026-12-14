@@ -5,7 +5,8 @@
  * the phone so a gesture resolves identically on both — the clients own only the pointer plumbing, not
  * the arithmetic. All coordinates are ABSOLUTE whole cells (a page is `rows` tall; page = floor(y/rows)).
  */
-import { type Box, clampCell, nearestAllowed, overlaps } from './collision'
+import { type Box, nearestAllowed, overlaps } from './collision'
+import { clamp } from './math'
 
 /** The edge grabbed on a resize. Growing that edge anchors the opposite one. */
 export type ResizeEdge = 'n' | 'e' | 's' | 'w'
@@ -14,7 +15,7 @@ export type ResizeEdge = 'n' | 'e' | 's' | 'w'
 export const pageOf = (y: number, rows: number): number => Math.floor(y / rows)
 
 /** Clamp a page flip to the valid range — the shared "hold-at-edge advances one page" step. */
-export const nextFlipPage = (page: number, dir: number, maxPage: number): number => clampCell(page + dir, 0, maxPage)
+export const nextFlipPage = (page: number, dir: number, maxPage: number): number => clamp(page + dir, 0, maxPage)
 
 /**
  * Where a freely-dragged tile drops: snap its live top-left (page-local px) to the nearest whole cell,
@@ -29,8 +30,8 @@ export function snapMove(
   cols: number,
   rows: number,
 ): Box {
-  const x = clampCell(Math.round(pxLocal / step), 0, cols - cur.w)
-  const yLocal = clampCell(Math.round(pyLocal / step), 0, rows - cur.h)
+  const x = clamp(Math.round(pxLocal / step), 0, cols - cur.w)
+  const yLocal = clamp(Math.round(pyLocal / step), 0, rows - cur.h)
   return { x, y: pageBase + yLocal, w: cur.w, h: cur.h }
 }
 
@@ -52,8 +53,8 @@ export function snapResize(
   let [w, h] = nearestAllowed(allowed, rawW, rawH)
   let x = cur.x
   let y = cur.y
-  if (edge === 'w') x = clampCell(cur.x + cur.w - w, 0, cols - w) // dragging the left edge keeps the right one
-  if (edge === 'n') y = clampCell(cur.y + cur.h - h, 0, cur.y + cur.h - 1) // dragging the top keeps the bottom
+  if (edge === 'w') x = clamp(cur.x + cur.w - w, 0, cols - w) // dragging the left edge keeps the right one
+  if (edge === 'n') y = clamp(cur.y + cur.h - h, 0, cur.y + cur.h - 1) // dragging the top keeps the bottom
   w = Math.min(w, cols - x) // never past the grid's right edge
   const pageEnd = (pageOf(y, rows) + 1) * rows
   h = Math.min(h, pageEnd - y) // never past this page's bottom
@@ -134,7 +135,7 @@ export function resizeBy(
         : edge === 's'
           ? base + rows - cur.y - cur.h
           : cur.y - base
-  const n = clampCell(Math.round(k), 1 - (horizontal ? cur.w : cur.h), room)
+  const n = clamp(Math.round(k), 1 - (horizontal ? cur.w : cur.h), room)
   if (!n) return null
   let { x, y, w, h } = cur
   if (edge === 'e') w += n

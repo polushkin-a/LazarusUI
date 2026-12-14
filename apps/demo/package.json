@@ -16,6 +16,7 @@
     "@expo-google-fonts/onest": "^0.4.2",
     "@lazarus-ui/core": "0.1.0",
     "@lazarus-ui/native": "0.1.0",
+    "@lazarus-ui/tiles": "0.1.0",
     "@lazarus-ui/web": "0.1.0",
     "expo": "~58.0.25",
     "expo-font": "~58.0.10",

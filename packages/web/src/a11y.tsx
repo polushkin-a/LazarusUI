@@ -7,7 +7,9 @@
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
+import { clamp } from '@lazarus-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
+import { useControlled } from './system'
 
 /** Right-to-left? Reads the nearest `dir` attribute (`<html dir="rtl">`, a `dir` on any ancestor). */
 export function isRtl(el: Element | null): boolean {
@@ -90,7 +92,7 @@ export function useRovingKeys({
     if (next === null) return
     e.preventDefault()
     if (at < 0 && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) next = list.length - 1
-    next = loop ? (next + list.length) % list.length : Math.max(0, Math.min(list.length - 1, next))
+    next = loop ? (next + list.length) % list.length : clamp(next, 0, list.length - 1)
     const target = list[next]
     target.focus()
     if (select && target !== from) target.click()
@@ -102,6 +104,80 @@ export function tabStop<T>(items: T[], isSelected: (t: T) => boolean, isDisabled
   const sel = items.findIndex((t) => isSelected(t) && !isDisabled(t))
   return sel >= 0 ? sel : items.findIndex((t) => !isDisabled(t))
 }
+
+export interface ChoiceOptions<O extends { value: string; disabled?: boolean }> {
+  options: O[]
+  /** Controlled value; leave out for an uncontrolled group. */
+  value?: string
+  /** The uncontrolled start value (default: the first option's). */
+  defaultValue?: string
+  onChange?: (v: string) => void
+  /** Disables every option. */
+  disabled?: boolean
+  /** The caller's own key handler: runs first, and `preventDefault()` there skips the arrow keys. */
+  onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void
+}
+
+// Option values become id parts: anything but letters, digits and `-` is escaped (` ` → `_20`), so a value with
+// spaces still makes one id that aria-controls / aria-labelledby can name.
+const idPart = (v: string) => v.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)
+/** The id of tab `value` in the tab list `base`. */
+export const tabId = (base: string, v: string) => `${base}-tab-${idPart(v)}`
+/** The id of the panel for tab `value` in the tab list `base`. */
+export const panelId = (base: string, v: string) => `${base}-panel-${idPart(v)}`
+
+/**
+ * One choice out of a row of buttons — the APG radio group and tab list share it: controlled-or-not value, one tab
+ * stop (the choice, else the first enabled option), arrows / Home / End that move and select. Spread `group` on the
+ * container and `item(option, index)` on each option's `<button>`.
+ */
+function useSingleChoice<O extends { value: string; disabled?: boolean }>(
+  kind: 'radio' | 'tab',
+  { options, value: valueProp, defaultValue, onChange, disabled, onKeyDown }: ChoiceOptions<O>,
+  /** A tab list's `id`: the tabs get ids, and the selected one points at its `TabPanel`. */
+  base?: string,
+) {
+  const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
+  const tab = kind === 'tab'
+  const roving = useRovingKeys({ items: `[role="${kind}"]`, select: true, orientation: tab ? 'horizontal' : 'both' })
+  const off = (o: O) => !!(disabled || o.disabled)
+  const stop = tabStop(options, (o) => o.value === value, off)
+  return {
+    value,
+    group: {
+      role: tab ? 'tablist' : 'radiogroup',
+      'aria-orientation': tab ? 'horizontal' : undefined,
+      'aria-disabled': disabled || undefined,
+      onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(e)
+        roving(e)
+      },
+    } as const,
+    item: (o: O, i: number) => {
+      const selected = o.value === value
+      return {
+        type: 'button',
+        role: kind,
+        id: tab && base ? tabId(base, o.value) : undefined,
+        'aria-controls': tab && base && selected ? panelId(base, o.value) : undefined,
+        'aria-checked': tab ? undefined : selected,
+        'aria-selected': tab ? selected : undefined,
+        tabIndex: i === stop ? 0 : -1,
+        'data-selected': selected || undefined,
+        disabled: off(o),
+        onClick: () => setValue(o.value),
+      } as const
+    },
+  }
+}
+
+/** The APG radio group behind Segmented, RadioGroup and ConnectedGroup (see `useSingleChoice`). */
+export const useRadioGroup = <O extends { value: string; disabled?: boolean }>(opts: ChoiceOptions<O>) =>
+  useSingleChoice('radio', opts)
+
+/** The APG tab list behind Tabs, ScrollableTabs and FloatingTabBar; give `id` to link the tabs to a `TabPanel`. */
+export const useTabList = <O extends { value: string; disabled?: boolean }>(opts: ChoiceOptions<O>, id?: string) =>
+  useSingleChoice('tab', opts, id)
 
 /** Hidden inputs that carry a custom control's value into a `<form>` submission. One input per array item. */
 export function FormValue({
@@ -119,14 +195,16 @@ export function FormValue({
   const values = Array.isArray(value) ? value : [value === true ? 'on' : String(value)]
   return (
     <>
-      {values.map((v) => (
-        <input key={v} type="hidden" name={name} value={v} form={form} disabled={disabled} />
+      {values.map((v, i) => (
+        // Position keys: a list may repeat a value, and each copy is one more field in the submission.
+        <input key={i} type="hidden" name={name} value={v} form={form} disabled={disabled} />
       ))}
     </>
   )
 }
 
-const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+/** A layout effect in the browser, a plain effect on the server (where layout effects warn). */
+export const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
 
 export interface FloatingOptions {
   /** Preferred side; flips when there isn't room. Default `bottom`. */
@@ -180,7 +258,7 @@ export function useFloating(
       const y = s === 'bottom' ? r.bottom + offset : r.top - offset - lh
       const rtl = isRtl(a)
       const x0 = rtl ? r.right - lw : r.left
-      const x = Math.max(8, Math.min(x0, vw - lw - 8))
+      const x = clamp(x0, 8, vw - lw - 8)
       l.style.setProperty('--_fx', `${Math.round(x)}px`)
       l.style.setProperty('--_fy', `${Math.round(Math.max(8, y))}px`)
       l.dataset.side = s
@@ -204,4 +282,36 @@ export function useFloating(
       }
     }
   }, [open, side, offset, matchWidth])
+}
+
+/**
+ * Stop the page scrolling under a modal layer; returns the undo. Nested locks count, so the page scrolls again only
+ * when the last one goes. The scrollbar's width is kept as padding, so the page doesn't jump sideways when it hides.
+ */
+export function lockScroll(): () => void {
+  const root = document.documentElement
+  const locks = Number(root.dataset.lzScrollLocks ?? 0)
+  if (!locks) {
+    const bar = window.innerWidth - root.clientWidth
+    root.dataset.lzOverflow = root.style.overflow
+    root.dataset.lzPadding = root.style.paddingInlineEnd
+    root.style.overflow = 'hidden'
+    if (bar > 0) root.style.paddingInlineEnd = `calc(${root.style.paddingInlineEnd || '0px'} + ${bar}px)`
+  }
+  root.dataset.lzScrollLocks = String(locks + 1)
+  let undone = false
+  return () => {
+    if (undone) return
+    undone = true
+    const left = Number(root.dataset.lzScrollLocks ?? 1) - 1
+    if (left > 0) {
+      root.dataset.lzScrollLocks = String(left)
+      return
+    }
+    root.style.overflow = root.dataset.lzOverflow ?? ''
+    root.style.paddingInlineEnd = root.dataset.lzPadding ?? ''
+    delete root.dataset.lzScrollLocks
+    delete root.dataset.lzOverflow
+    delete root.dataset.lzPadding
+  }
 }

@@ -19,7 +19,7 @@
       background-color 0.15s var(--fx, ease);
   }
   .lz-icon-grid__cell:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-icon-grid__cell:disabled {
@@ -59,7 +59,7 @@
     cursor: pointer;
   }
   .lz-icon-grid__upload:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {

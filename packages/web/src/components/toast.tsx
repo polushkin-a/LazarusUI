@@ -3,8 +3,9 @@
 // and a progress bar. Tokens: --lz-toast-width 340 · --lz-toast-radius 20 · --lz-toast-bg · --lz-toast-shadow ·
 // --lz-toast-title-font-size 14.5 · --lz-toast-font-size 12.5 · --lz-toast-chip-radius 12.
 // Parts: .lz-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
-// __close-icon · __track · __bar[data-auto].
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+// __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast.
+import { clamp } from '@lazarus-ui/core'
+import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './toast.css'
@@ -20,8 +21,9 @@ export interface ToastProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
   icon?: string
   /** Bar fill 0–1 when not `auto`. */
   progress?: number
-  /** Run the bar down over `duration` seconds. */
+  /** Run the bar down over `duration` seconds, then call `onClose`. Hovering or focusing the toast pauses it. */
   auto?: boolean
+  /** Seconds an `auto` toast stays. Default 5. */
   duration?: number
   /** Hide the bar. */
   hideProgress?: boolean
@@ -47,16 +49,49 @@ export function Toast({
   ...props
 }: ToastProps) {
   const { className, style, rest } = rootProps('lz-toast', props)
-  const bar: CSSVars = auto
-    ? { '--_dur': `${duration}s` }
-    : { '--_pct': `${Math.max(0, Math.min(100, progress * 100))}%` }
+  // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
+  // holds it, so its text and action can be read and reached).
+  const [paused, setPaused] = useState(false)
+  const left = useRef(duration * 1000)
+  useEffect(() => {
+    left.current = duration * 1000
+  }, [duration])
+  useEffect(() => {
+    if (!auto || !onClose || paused) return
+    const t0 = Date.now()
+    const id = setTimeout(onClose, left.current)
+    return () => {
+      clearTimeout(id)
+      left.current -= Date.now() - t0
+    }
+  }, [auto, onClose, paused])
+  const hold = (on: boolean) => () => auto && setPaused(on)
+  const bar: CSSVars = auto ? { '--_dur': `${duration}s` } : { '--_pct': `${clamp(progress * 100, 0, 100)}%` }
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: pointer / focus inside only pause the auto-dismiss timer
     <div
       role={level === 'crit' || level === 'warn' ? 'alert' : 'status'}
       data-level={level}
+      data-paused={paused || undefined}
       {...rest}
       className={className}
       style={style}
+      onPointerEnter={(e) => {
+        rest.onPointerEnter?.(e)
+        hold(true)()
+      }}
+      onPointerLeave={(e) => {
+        rest.onPointerLeave?.(e)
+        hold(false)()
+      }}
+      onFocus={(e) => {
+        rest.onFocus?.(e)
+        hold(true)()
+      }}
+      onBlur={(e) => {
+        rest.onBlur?.(e)
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold(false)()
+      }}
     >
       <div className="lz-toast__body">
         <div className="lz-toast__chip">

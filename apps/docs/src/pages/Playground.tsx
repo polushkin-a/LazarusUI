@@ -84,6 +84,7 @@ export function Playground() {
     '',
     '<LazarusProvider',
     '  theme={theme}',
+    '  fonts',
     knobs.scale !== 1 && `  scale={${knobs.scale}}`,
     knobs.fontScale !== 1 && `  fontScale={${knobs.fontScale}}`,
     knobs.radiusScale !== 1 && `  radiusScale={${knobs.radiusScale}}`,

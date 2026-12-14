@@ -295,7 +295,7 @@ export function Slider({
 const TICKS = [12.5, 25, 37.5, 62.5, 75, 87.5]
 
 export function VolumeFader({
-  name,
+  title,
   value,
   min = 0,
   max = 200,
@@ -305,7 +305,8 @@ export function VolumeFader({
   onChange,
   t: tp,
 }: {
-  name: string
+  /** Title above the track (also the accessible name). */
+  title: string
   value: number
   min?: number
   max?: number
@@ -321,7 +322,7 @@ export function VolumeFader({
   const tone = value <= min ? t.crit : value > 150 ? t.warn : t.primary
   const detentPct = max > min ? ((100 - min) / (max - min)) * 100 : 50
   const track = useTrack(min, max, step, readOnly ? undefined : onChange, setDrag)
-  const a11y = sliderA11y(name, min, max, step, value, `${value} %`, readOnly ? undefined : onChange)
+  const a11y = sliderA11y(title, min, max, step, value, `${value} %`, readOnly ? undefined : onChange)
   // ticks 2×12 at .5; the 100% detent 3×24 at .9 (hidden while the handle sits on it)
   const tick = (at: number, long?: boolean) => (
     <View
@@ -344,7 +345,7 @@ export function VolumeFader({
     <View style={{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>
-          {name}
+          {title}
           {readOnly ? <Text style={{ ...ui(600), fontSize: 12, color: t.onVar }}> · read-only</Text> : null}
         </Text>
         <Text

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Pressable } from 'react-native'
-import { type Theme, type WeatherTileData, WeatherWidget } from '@lazarus-ui/native'
-import type { WxCond, WxData, WxState } from '@lazarus-ui/core'
+import type { Theme } from '@lazarus-ui/native'
+import { type WeatherTileData, WeatherWidget } from '@lazarus-ui/tiles'
+import type { WxCond, WxData, WxState } from '@lazarus-ui/tiles'
 import { Block, box, Spec } from '../kit'
 
 // Canon WXD: Berlin, a November morning (Block - Weather Tiles).

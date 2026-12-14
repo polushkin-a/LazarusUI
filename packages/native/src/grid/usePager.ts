@@ -11,7 +11,7 @@ import {
   withTiming,
 } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
-import { contentPages, EDGE_DWELL_MS, nextFlipPage } from '@lazarus-ui/core'
+import { clamp, contentPages, EDGE_DWELL_MS, nextFlipPage } from '@lazarus-ui/core'
 import type { GridItem } from './types'
 
 export interface PagerConfig<T extends GridItem> {
@@ -112,7 +112,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     else offset.value = rotated ? to : withTiming(to, SETTLE)
   }, [page, stride, offset])
 
-  const goToPage = (next: number) => setPage(Math.max(0, Math.min(totalPages - 1, next)))
+  const goToPage = (next: number) => setPage(clamp(next, 0, totalPages - 1))
   // Bumped as a swipe starts: the (memoised) neighbour pages redraw with current values just before they slide in.
   const [peek, setPeek] = useState(0)
   const bumpPeek = () => setPeek((n) => n + 1)
@@ -163,7 +163,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
         const v = landscape ? e.velocityY : e.velocityX
         const from = Math.round(-swipeStart.value / stride)
         const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
-        const to = Math.max(0, Math.min(last, from + dir))
+        const to = clamp(from + dir, 0, last)
         offset.value = withTiming(-to * stride, SETTLE)
         if (to !== from) runOnJS(js.settle)(to)
       })

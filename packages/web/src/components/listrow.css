@@ -11,13 +11,15 @@
     padding-block: calc(8px * var(--lz-scale, 1));
     padding-inline: calc(12px * var(--lz-scale, 1)) calc(14px * var(--lz-scale, 1));
     font-family: var(--font-ui);
-    outline: none;
-    cursor: pointer;
+    position: relative;
     transition:
       background-color 0.15s var(--fx),
       transform 0.36s var(--sp-fast);
   }
-  .lz-list-row:focus-visible {
+  .lz-list-row[data-action] {
+    cursor: pointer;
+  }
+  .lz-list-row:has(.lz-list-row__action:focus-visible) {
     box-shadow: inset 0 0 0 2px var(--primary);
   }
   .lz-list-row[data-disabled] {
@@ -25,12 +27,33 @@
     opacity: 0.45;
   }
   @media (hover: hover) {
-    .lz-list-row:not([data-disabled]):hover {
+    .lz-list-row[data-action]:not([data-disabled]):hover {
       background: var(--lz-row-bg-hover, var(--s3));
     }
   }
-  .lz-list-row:not([data-disabled]):active {
+  .lz-list-row[data-action]:not([data-disabled]):active {
     transform: scale(0.98);
+  }
+  /* The action covers the row; its own box is just the title. */
+  .lz-list-row__action {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    outline: none;
+    cursor: inherit;
+  }
+  .lz-list-row__action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  /* A control in the trailing slot sits above the stretched action. */
+  .lz-list-row__right {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
   }
   .lz-list-row__chip {
     width: calc(36px * var(--lz-scale, 1));
@@ -49,6 +72,10 @@
   .lz-list-row__meta {
     flex: 1;
     min-width: 0;
+  }
+  .lz-list-row__title,
+  .lz-list-row__sub {
+    display: block;
   }
   .lz-list-row__title {
     font-size: var(--lz-row-title-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));

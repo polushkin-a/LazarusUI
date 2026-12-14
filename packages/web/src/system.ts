@@ -10,7 +10,8 @@
 //
 // Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
 // `'fit-content'`, `'calc(100% - 2rem)'`.
-import { type CSSProperties, useCallback, useState } from 'react'
+import { type CSSProperties, type Ref, type RefCallback, useCallback, useMemo, useState } from 'react'
+import './styles/motion.css'
 import './styles/base.css'
 
 /** A CSS length: a number is pixels, a string is any CSS value (`'auto'`, `'100%'`, `'2rem'`, `'min(40ch, 100%)'`). */
@@ -25,17 +26,6 @@ export const sc = (px: number) => `calc(${px}px * var(--lz-scale, 1))`
 
 /** A font size that follows `--lz-scale` × `--lz-font-scale` (no per-component token). */
 export const fs = (px: number) => `calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1))`
-
-/** A component dimension: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale`. */
-export const tok = (name: string, px: number) => `var(--lz-${name}, ${sc(px)})`
-
-/** A font size: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale` × `--lz-font-scale`. */
-export const ftok = (name: string, px: number) =>
-  `var(--lz-${name}, calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1)))`
-
-/** A corner radius: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale` × `--lz-radius-scale`. */
-export const rtok = (name: string, px: number) =>
-  `var(--lz-${name}, calc(${px}px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)))`
 
 /** Layout props every component accepts — sizing, flex-item behaviour and outer spacing. */
 export interface LayoutProps {
@@ -162,4 +152,20 @@ export function useControlled<T>(
     [controlled, onChange],
   )
   return [controlled ? value : own, set]
+}
+
+/**
+ * One ref callback that feeds several refs — a component's own `useRef` and the caller's `ref` prop — so neither
+ * overrides the other.
+ */
+export function useMergedRef<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
+  return useMemo(
+    () => (el: T | null) => {
+      for (const r of refs) {
+        if (typeof r === 'function') r(el)
+        else if (r) (r as { current: T | null }).current = el
+      }
+    },
+    refs,
+  )
 }

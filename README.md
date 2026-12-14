@@ -11,7 +11,8 @@ as props.
 ```
 packages/
   core/     @lazarus-ui/core     pure TS: palettes → theme, grid, collisions, pages, snap/resize, chrome geometry, icons, web CSS
-  native/   @lazarus-ui/native   React Native: tiles, tile chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
+  native/   @lazarus-ui/native   React Native: tile surface + chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
+  tiles/    @lazarus-ui/tiles    ready-made RN tiles (media, metrics, voice, weather, clock, …) + the engine that sizes them
   web/      @lazarus-ui/web      React DOM: the same ~40 controls, DOM chrome, GridCanvas (mouse)
 apps/
   demo/     @lazarus-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (phone)
@@ -48,8 +49,9 @@ any difference is a bug. Refresh the design snapshot with `node apps/demo/script
 ### React Native
 
 ```tsx
-import { getTheme, BarWidget, resolveAndFit } from '@lazarus-ui/native'
+import { getTheme, resolveAndFit } from '@lazarus-ui/core'
 import { GridView, usePager, PageDots, EdgeCue } from '@lazarus-ui/native/grid'   // the gesture grid is a separate entry
+import { BarWidget } from '@lazarus-ui/tiles'                                       // the ready-made tiles
 
 const t = getTheme('palenight', 'dark')
 
@@ -66,8 +68,9 @@ On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the
 marquee, alert pulse) and the font aliases.
 
 **Vite + react-native-web.** For a DOM app that draws the native tiles through Vite, `packages/native/vite/` holds
-stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `expo-blur`, assets-registry, codegen): alias
-those modules to the stubs in your `vite.config.ts`.
+stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `react-native-gesture-handler`, assets-registry,
+codegen): add `react-native-web` and alias those modules to the stubs in your `vite.config.ts` (the root
+`vitest.config.ts` does exactly that for the native test suite).
 
 ### React DOM
 
@@ -79,7 +82,7 @@ const theme = createTheme({ palette: 'palenight', scheme: 'dark' }) // or { seed
 
 export function App() {
   return (
-    <LazarusProvider theme={theme} scale={1} fontScale={1} radiusScale={1}>
+    <LazarusProvider theme={theme} fonts scale={1} fontScale={1} radiusScale={1}>
       <Button icon="check" width="100%" color="tertiary">
         Save
       </Button>
@@ -92,7 +95,8 @@ Everything is customizable at four levels — details in [docs/customization.md]
 
 - **Theme** — `createTheme` (a built-in palette, your own oklch seed, exact token overrides), `ThemeScope` for a
   subtree.
-- **Global knobs** — `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono`.
+- **Global knobs** — `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono`, and
+  `--lz-focus-ring` (the keyboard focus outline, default `2px solid var(--primary)`).
 - **Component tokens** — `--lz-button-height`, `--lz-field-radius`, … (listed on each component page).
 - **Props** — every DOM component takes `className`, `style`, `ref`, native attributes, layout props (`width`,
   `height`, `min/max*`, `flex`, `grow`, `shrink`, `basis`, `alignSelf`, `margin`; a number is px, a string is any CSS
@@ -123,8 +127,10 @@ webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
   SSD endurance). `zone` / `zoneFill` — the status / fill colour.
 - `FONT`, `TYPE`, `RADII`, `SPACING`, `GRID`, `cellSize(w, h, cols, rows)`.
 
-## Tiles (`native`)
+## Tiles (`@lazarus-ui/tiles`)
 
+The ready-made tiles are a package of their own, on top of `@lazarus-ui/native` (its `Tile` surface and controls).
+Their sizing engine and view models are pure TypeScript, also importable alone as `@lazarus-ui/tiles/engine`.
 Every tile is `({ t, box, ...props })`, where `box = { width, height }` in px. Tiles are presentational: data and
 callbacks come in as props, with no data-source logic.
 
@@ -146,8 +152,9 @@ callbacks come in as props, with no data-source logic.
 | `MicVolume`         | your own microphone / output, horizontal or vertical | `volume muted channel onVolume`                                                                               |
 | `OffVeil`           | an "off" veil over any tile                          | `label children`                                                                                              |
 
-Surface: `Tile` (`tint`, `onPress`; an alert pulse when `tint === t.critC`), `TileStateContext` (`hover` → `--s2`),
-`useTileSurface`. Tile primitives: `Fader` (a fader inside a tile), `Avatar`, `Icon`. Controls — see below.
+Surface (in `@lazarus-ui/native`, for your own tiles too): `Tile` (`tint`, `onPress`; an alert pulse when
+`tint === t.critC`), `TileStateContext` (`hover` → `--s2`), `useTileSurface`. Tile primitives (`@lazarus-ui/tiles`):
+`Fader` (a fader inside a tile), `Avatar`. Controls — see below.
 
 ## Tile chrome — "Tile states"
 
@@ -238,7 +245,9 @@ the theme from the nearest `ThemeProvider`). Platform differences: `FieldText` o
 DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the state comes from the `dragOver`/`state`
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
 react-native-web; `Tooltip` is hover on the web and long press on a phone; `Dialog` without `inline` is a `Modal` on
-RN.
+RN. The web controls can also run uncontrolled (`defaultValue`, `defaultOn`, `defaultSelected`); the RN ones are
+controlled. Value controls report through one callback, `onChange(value)` (Toggle, Select, IconGrid, MultiSelect,
+RadioGroup, Segmented, …), and list their choices in `options`.
 
 Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
 `Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,
@@ -267,8 +276,8 @@ To add an icon to the set, extend the mapping in `packages/core/src/icons/genera
 ## Development
 
 ```bash
-npm test                # vitest: core (node) + web DOM controls + native tiles through react-native-web (happy-dom + Testing Library)
-npm run test:coverage   # core holds 100% (the decisions both renderers trust); the tested web controls hold 80%+
+npm test                # vitest: the engines (node) + web DOM controls + native controls and tiles through react-native-web
+npm run test:coverage   # core holds 100%; web and native are counted whole and may not drop below today's level
 npm run typecheck       # every package + the demo + the docs site
 npm run lint            # biome
 npm run docs            # the documentation site (Vite, http://localhost:8791)
@@ -294,3 +303,6 @@ workspaces — the packages resolve as workspaces, with one copy of React. To up
 ## License
 
 [MIT](LICENSE) © 2026 Alexander Polushkin
+
+The icon set inlines paths from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0) and brand
+logos from [Simple Icons](https://simpleicons.org) (CC0; the logos stay their owners' trademarks). See [NOTICE](NOTICE).

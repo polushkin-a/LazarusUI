@@ -7,17 +7,11 @@
 // Parts: .lz-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
 // Tokens: --lz-slider-fill (--primary) · --lz-slider-rest (--pc) · --lz-slider-width (100%) · --lz-label-font-size.
-import {
-  type CSSProperties,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type PointerEvent,
-  type Ref,
-  useState,
-} from 'react'
-import { FormValue, isRtl } from '../a11y'
+import type { CSSProperties, HTMLAttributes, Ref } from 'react'
+import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
+import { useRangeTrack } from '../useRangeTrack'
 import './slider.css'
 
 export interface SliderProps
@@ -85,28 +79,8 @@ export function Slider({
   const [value, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
   const display = displayProp ?? format(value)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
-  const [drag, setDrag] = useState(false)
+  const { dragging: drag, handlers: track } = useRangeTrack({ value, min, max, step, onChange, inert: disabled })
   const showReadout = readout ?? (!compact && !label)
-  const at = (e: PointerEvent) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    // The track runs from the inline start: right-to-left layouts measure from the right edge.
-    const x = isRtl(e.currentTarget) ? r.right - e.clientX : e.clientX - r.left
-    const f = Math.max(0, Math.min(1, x / r.width))
-    onChange(Math.max(min, Math.min(max, Math.round((min + f * (max - min)) / step) * step)))
-  }
-  // Keyboard, as a native range input: arrows by a step (← / → mirrored in RTL), Page keys by a tenth, Home / End to
-  // the ends.
-  const big = Math.max(step, (max - min) / 10)
-  const keys: Record<string, number> = {
-    ArrowRight: step,
-    ArrowUp: step,
-    ArrowLeft: -step,
-    ArrowDown: -step,
-    PageUp: big,
-    PageDown: -big,
-    Home: -Infinity,
-    End: Infinity,
-  }
   const handlers = {
     role: 'slider',
     tabIndex: disabled ? -1 : 0,
@@ -116,23 +90,7 @@ export function Slider({
     'aria-valuenow': value,
     'aria-valuetext': display,
     'aria-disabled': disabled || undefined,
-    onKeyDown: (e: KeyboardEvent) => {
-      if (disabled) return
-      const flip = isRtl(e.currentTarget) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? -1 : 1
-      const d = keys[e.key] === undefined ? undefined : keys[e.key] * flip
-      if (d === undefined) return
-      e.preventDefault()
-      const v = Math.max(min, Math.min(max, Math.round((value + d) / step) * step))
-      if (v !== value) onChange(v)
-    },
-    onPointerDown: (e: PointerEvent) => {
-      e.currentTarget.setPointerCapture?.(e.pointerId)
-      setDrag(true)
-      at(e)
-    },
-    onPointerMove: (e: PointerEvent) => drag && at(e),
-    onPointerUp: () => setDrag(false),
-    onPointerCancel: () => setDrag(false),
+    ...track,
   }
   const vars: CSSVars = { '--_pct': `${pct}%`, '--lz-slider-fill': tone, '--lz-slider-width': toCss(w) }
   const { className, style, rest } = rootProps('lz-slider', props, vars)
@@ -156,6 +114,7 @@ export function Slider({
           {bubble}
         </div>
         {(compact || showReadout) && <span className="lz-slider__readout">{display}</span>}
+        <FormValue name={name} value={value} disabled={disabled} />
       </div>
     )
   }

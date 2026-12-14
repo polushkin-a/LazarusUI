@@ -66,7 +66,7 @@
     border-radius: 999px;
   }
   .lz-slider__track:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-slider__fill {

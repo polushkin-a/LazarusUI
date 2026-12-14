@@ -3,7 +3,6 @@
 import { LazarusGlobalStyle } from '@lazarus-ui/web'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createGlobalStyle } from 'styled-components'
 import customization from '../../../docs/customization.md?raw'
 import gettingStarted from '../../../docs/getting-started.md?raw'
 import theming from '../../../docs/theming.md?raw'
@@ -14,19 +13,13 @@ import { Landing } from './pages/Landing'
 import { useRoute } from './router'
 import { DocsLayout, Footer, GUIDES, TopBar } from './Shell'
 import { SiteProvider } from './site'
+import './site.css'
 
 const GUIDE_MD: Record<string, string> = {
   'getting-started': gettingStarted,
   customization,
   theming,
 }
-
-const Base = createGlobalStyle`
-  html { background: var(--bg); color: var(--on); color-scheme: dark light; scroll-behavior: smooth; }
-  body { margin: 0; font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
-  * { box-sizing: border-box; }
-  ::selection { background: color-mix(in srgb, var(--primary) 35%, transparent); }
-`
 
 function NotFound() {
   return (
@@ -77,8 +70,7 @@ function App() {
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <LazarusGlobalStyle />
-    <Base />
+    <LazarusGlobalStyle fonts />
     <SiteProvider>
       <App />
     </SiteProvider>

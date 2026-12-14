@@ -2,9 +2,9 @@
 // (canon: Ref - Components §04–§08). h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import { clamp, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 
 /** react-native-web draws a focus outline on inputs; the ring is ours. */
 export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle
@@ -63,6 +63,7 @@ export function TextField({
     <View style={{ gap: 7, alignSelf: 'stretch' }}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       <Pressable
+        accessible={false}
         disabled={disabled}
         onPress={() => ref.current?.focus()}
         style={(s) => ({
@@ -85,6 +86,9 @@ export function TextField({
           placeholder={placeholder}
           placeholderTextColor={t.onVar}
           maxLength={maxLength}
+          accessibilityLabel={label ?? placeholder}
+          accessibilityHint={error ?? helper}
+          accessibilityState={{ disabled: !!disabled }}
           editable={!disabled}
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
@@ -133,6 +137,8 @@ export function TextArea({
       <TextInput
         multiline
         value={value}
+        accessibilityLabel={label ?? placeholder}
+        accessibilityHint={error}
         placeholder={placeholder}
         placeholderTextColor={t.onVar}
         onFocus={() => setFocus(true)}
@@ -166,6 +172,7 @@ export function TextArea({
 function InlineText({ t, crit, label, onPress }: { t: Theme; crit?: boolean; label: string; onPress: () => void }) {
   return (
     <Pressable
+      {...a11yProps()}
       onPress={onPress}
       style={(s) => ({
         height: 32,
@@ -186,9 +193,10 @@ export function SecretField({
   label,
   value,
   onChange,
-  placeholder = 'Paste from the dashboard',
+  placeholder,
   helper,
   defaultEditing,
+  labels,
   t: tp,
 }: {
   label?: string
@@ -197,13 +205,16 @@ export function SecretField({
   placeholder?: string
   helper?: string
   defaultEditing?: boolean
+  /** Button labels (i18n), as on the DOM field. */
+  labels?: { edit?: string; remove?: string; show?: string; hide?: string }
   t?: Theme
 }) {
   const t = useT(tp)
+  const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   const [editing, setEditing] = useState(defaultEditing ?? value === '')
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
-  const masked = value.slice(0, 4) + '•'.repeat(Math.max(6, Math.min(16, value.length - 4)))
+  const masked = value.slice(0, 4) + '•'.repeat(clamp(value.length - 4, 6, 16))
   const pill = {
     height: 44,
     borderRadius: 14,
@@ -221,6 +232,7 @@ export function SecretField({
         <View style={{ ...pill, ...ring(focus && t.primary) }}>
           <TextInput
             value={value}
+            accessibilityLabel={label ?? placeholder}
             secureTextEntry={!reveal}
             placeholder={placeholder}
             placeholderTextColor={t.onVar}
@@ -243,6 +255,7 @@ export function SecretField({
           />
           {value ? (
             <Pressable
+              {...a11yProps({ label: reveal ? L.hide : L.show })}
               onPress={() => setReveal((r) => !r)}
               style={(s) => ({
                 width: 36,
@@ -261,12 +274,13 @@ export function SecretField({
         <View style={{ ...pill, ...ring(false) }}>
           <Text
             numberOfLines={1}
+            accessibilityLabel={label}
             style={{ flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 0.56, color: t.on }}
           >
             {masked}
           </Text>
-          <InlineText t={t} label="Edit" onPress={() => setEditing(true)} />
-          <InlineText t={t} crit label="Remove" onPress={() => onChange('')} />
+          <InlineText t={t} label={L.edit} onPress={() => setEditing(true)} />
+          <InlineText t={t} crit label={L.remove} onPress={() => onChange('')} />
         </View>
       )}
       {helper ? <Helper t={t}>{helper}</Helper> : null}
@@ -280,12 +294,15 @@ export function SearchBar({
   placeholder = 'Search',
   matches,
   onChange,
+  clearLabel = 'Clear',
   t: tp,
 }: {
   value: string
   placeholder?: string
   matches?: number
   onChange: (v: string) => void
+  /** Accessible name for the clear button. */
+  clearLabel?: string
   t?: Theme
 }) {
   const t = useT(tp)
@@ -293,6 +310,7 @@ export function SearchBar({
   const ref = useRef<TextInputInstance>(null)
   return (
     <Pressable
+      accessible={false}
       onPress={() => ref.current?.focus()}
       style={(s) => ({
         height: 42,
@@ -310,6 +328,8 @@ export function SearchBar({
       <TextInput
         ref={ref}
         value={value}
+        accessibilityRole="search"
+        accessibilityLabel={placeholder}
         placeholder={placeholder}
         placeholderTextColor={t.onVar}
         onChangeText={onChange}
@@ -319,7 +339,15 @@ export function SearchBar({
       />
       {value && matches != null ? <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{matches}</Text> : null}
       {value ? (
-        <Pressable onPress={() => onChange('')} hitSlop={6}>
+        <Pressable
+          {...a11yProps({ label: clearLabel })}
+          onPress={() => {
+            onChange('')
+            // the button goes away with the query; keep the focus in the field
+            ref.current?.focus()
+          }}
+          hitSlop={6}
+        >
           {(s) => <Icon name="cancel" size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
         </Pressable>
       ) : null}
@@ -336,6 +364,8 @@ export function Stepper({
   suffix = '',
   disabled,
   onChange,
+  label = 'Value',
+  labels = {},
   t: tp,
 }: {
   value: number
@@ -345,19 +375,24 @@ export function Stepper({
   suffix?: string
   disabled?: boolean
   onChange: (v: number) => void
+  /** Accessible name of the value. */
+  label?: string
+  /** The buttons' accessible names (i18n), as on the DOM stepper. */
+  labels?: { decrease?: string; increase?: string }
   t?: Theme
 }) {
   const t = useT(tp)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
-  const clamp = (v: number) => Math.max(min, Math.min(max, v))
+  const fit = (v: number) => clamp(v, min, max)
   // canon: 84 wide with a unit, 64 without
   const w = suffix ? 84 : 64
-  const btn = (icon: string, off: boolean, d: number) => (
+  const btn = (icon: string, off: boolean, d: number, name: string) => (
     <Squish
       scale={0.88}
       disabled={off}
-      onPress={() => onChange(clamp(value + d))}
+      a11y={{ label: name }}
+      onPress={() => onChange(fit(value + d))}
       style={() => ({
         width: 36,
         height: 36,
@@ -387,16 +422,17 @@ export function Stepper({
         ...ring(editing && t.primary),
       }}
     >
-      {btn('remove', value <= min, -step)}
+      {btn('remove', value <= min, -step, labels.decrease ?? 'Decrease')}
       {editing ? (
         <TextInput
           autoFocus
+          accessibilityLabel={label}
           keyboardType="numeric"
           value={draft}
           onChangeText={setDraft}
           onBlur={() => {
             const n = Number(draft)
-            if (draft !== '' && !Number.isNaN(n)) onChange(clamp(n))
+            if (draft !== '' && !Number.isNaN(n)) onChange(fit(n))
             setEditing(false)
           }}
           style={{
@@ -411,6 +447,14 @@ export function Stepper({
         />
       ) : (
         <Pressable
+          // The value reads as a slider-like control: swipe up / down steps it, a tap types a number.
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{ min, max, now: value, text: `${value}${suffix}` }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) =>
+            onChange(fit(value + (e.nativeEvent.actionName === 'increment' ? step : -step)))
+          }
           onPress={() => {
             setDraft(String(value))
             setEditing(true)
@@ -423,7 +467,7 @@ export function Stepper({
           </Text>
         </Pressable>
       )}
-      {btn('add', value >= max, step)}
+      {btn('add', value >= max, step, labels.increase ?? 'Increase')}
     </View>
   )
 }

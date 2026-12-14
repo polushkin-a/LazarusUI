@@ -13,15 +13,15 @@ const open = () => fireEvent.click(screen.getByText(/Alpha|Pick one|Picture/))
 
 describe('Select', () => {
   it('closed: the placeholder until something is picked, then its label', () => {
-    const { rerender } = render(<Select value="" placeholder="Pick one" options={OPTS} onPick={vi.fn()} />)
+    const { rerender } = render(<Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} />)
     expect(screen.getByText('Pick one')).toBeTruthy()
-    rerender(<Select value="a" placeholder="Pick one" options={OPTS} onPick={vi.fn()} />)
+    rerender(<Select value="a" placeholder="Pick one" options={OPTS} onChange={vi.fn()} />)
     expect(screen.getByText('Alpha')).toBeTruthy()
   })
 
   it('opens grouped, with hints and second lines; picking reports and closes', () => {
     const onPick = vi.fn()
-    render(<Select value="" placeholder="Pick one" options={OPTS} onPick={onPick} />)
+    render(<Select value="" placeholder="Pick one" options={OPTS} onChange={onPick} />)
     open()
     expect(screen.getByText('Greek')).toBeTruthy()
     expect(screen.getByText('Latin')).toBeTruthy()
@@ -34,7 +34,7 @@ describe('Select', () => {
 
   it('a disabled option does nothing and keeps the sheet open', () => {
     const onPick = vi.fn()
-    render(<Select value="" placeholder="Pick one" options={OPTS} onPick={onPick} />)
+    render(<Select value="" placeholder="Pick one" options={OPTS} onChange={onPick} />)
     open()
     fireEvent.click(screen.getByText('Ex'))
     expect(onPick).not.toHaveBeenCalled()
@@ -46,7 +46,7 @@ describe('Select', () => {
       { value: 'a', label: 'Alpha' },
       { value: 'b', label: 'Beta' },
     ]
-    render(<Select value="" placeholder="Pick one" options={plain} onPick={vi.fn()} searchable />)
+    render(<Select value="" placeholder="Pick one" options={plain} onChange={vi.fn()} searchable />)
     open()
     fireEvent.change(screen.getByPlaceholderText('Search…'), { target: { value: 'BE' } })
     expect(screen.queryByText('Alpha')).toBeNull()
@@ -59,7 +59,7 @@ describe('Select', () => {
   })
 
   it('disabled: does not open', () => {
-    render(<Select value="" placeholder="Pick one" options={OPTS} onPick={vi.fn()} disabled />)
+    render(<Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} disabled />)
     open()
     expect(screen.queryByText('Greek')).toBeNull()
   })
@@ -67,20 +67,20 @@ describe('Select', () => {
   it('an error replaces the note; Browse calls back', () => {
     const onBrowse = vi.fn()
     const { rerender } = render(
-      <Select value="" placeholder="Pick one" options={OPTS} onPick={vi.fn()} note="Optional" onBrowse={onBrowse} />,
+      <Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} note="Optional" onBrowse={onBrowse} />,
     )
     expect(screen.getByText('Optional')).toBeTruthy()
     fireEvent.click(screen.getByTitle('Browse'))
     expect(onBrowse).toHaveBeenCalled()
     rerender(
-      <Select value="" placeholder="Pick one" options={OPTS} onPick={vi.fn()} note="Optional" error="Required" />,
+      <Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} note="Optional" error="Required" />,
     )
     expect(screen.getByText('Required')).toBeTruthy()
     expect(screen.queryByText('Optional')).toBeNull()
   })
 
   it('a picked option with a picture shows it in the field', () => {
-    const { container } = render(<Select value="pic" placeholder="Pick one" options={OPTS} onPick={vi.fn()} />)
+    const { container } = render(<Select value="pic" placeholder="Pick one" options={OPTS} onChange={vi.fn()} />)
     expect(container.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AA==')
   })
 })

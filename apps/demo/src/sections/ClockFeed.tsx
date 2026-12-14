@@ -1,4 +1,5 @@
-import { BarWidget, ButtonTile, ClockWidget, Feed, OffVeil, type Theme } from '@lazarus-ui/native'
+import type { Theme } from '@lazarus-ui/native'
+import { BarWidget, ButtonTile, ClockWidget, Feed, OffVeil } from '@lazarus-ui/tiles'
 import { FEED } from '../data'
 import { Block, box, Spec } from '../kit'
 

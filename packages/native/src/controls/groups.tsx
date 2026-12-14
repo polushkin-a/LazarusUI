@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { pstate, Squish, ui, useT } from './base'
+import { a11yProps, pstate, Squish, ui, useT } from './base'
 
 export interface GroupOption {
   value: string
@@ -30,7 +30,10 @@ export function ConnectedGroup({
   const t = useT(tp)
   const last = options.length - 1
   return (
-    <View style={{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }}>
+    <View
+      accessibilityRole="radiogroup"
+      style={{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }}
+    >
       {options.map((o, i) => {
         const sel = o.value === value
         const outerL = i === 0 ? 26 : 8
@@ -41,6 +44,7 @@ export function ConnectedGroup({
             key={o.value}
             scale={0.96}
             disabled={disabled || o.disabled}
+            a11y={{ role: 'radio', state: { checked: sel } }}
             onPress={() => onChange(o.value)}
             wrap={{ flex: sel ? 1.45 : 1, minWidth: 0 }}
             style={({ pressed, hovered }) => ({
@@ -74,9 +78,20 @@ export interface CatOption {
   off?: boolean
 }
 
-function ArrowBtn({ t, side, onPress }: { t: Theme; side: 'left' | 'right'; onPress: () => void }) {
+function ArrowBtn({
+  t,
+  side,
+  label,
+  onPress,
+}: {
+  t: Theme
+  side: 'left' | 'right'
+  label: string
+  onPress: () => void
+}) {
   return (
     <Pressable
+      {...a11yProps({ label })}
       onPress={onPress}
       style={{
         position: 'absolute',
@@ -105,11 +120,14 @@ export function ScrollableTabs({
   options,
   value,
   onChange,
+  labels = {},
   t: tp,
 }: {
   options: CatOption[]
   value: string
   onChange: (v: string) => void
+  /** Texts (i18n) — the arrows' accessible names, as on the DOM tabs. */
+  labels?: { scrollBack?: string; scrollForward?: string }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -124,7 +142,9 @@ export function ScrollableTabs({
   const nudge = (d: number) => ref.current?.scrollTo({ x: Math.max(0, x.current + d), animated: true })
   return (
     <View style={{ position: 'relative', borderRadius: 20, backgroundColor: t.s2, alignSelf: 'stretch' }}>
-      {ends.l ? <ArrowBtn t={t} side="left" onPress={() => nudge(-160)} /> : null}
+      {ends.l ? (
+        <ArrowBtn t={t} side="left" label={labels.scrollBack ?? 'Scroll back'} onPress={() => nudge(-160)} />
+      ) : null}
       <ScrollView
         ref={ref}
         horizontal
@@ -142,6 +162,7 @@ export function ScrollableTabs({
           x.current = e.nativeEvent.contentOffset.x
           sync()
         }}
+        accessibilityRole="tablist"
         contentContainerStyle={{ padding: 3, gap: 4 }}
       >
         {options.map((o) => {
@@ -149,6 +170,7 @@ export function ScrollableTabs({
           return (
             <Pressable
               key={o.value}
+              {...a11yProps({ role: 'tab', state: { selected: sel } })}
               onPress={() => onChange(o.value)}
               style={(s) => ({
                 height: 32,
@@ -173,7 +195,9 @@ export function ScrollableTabs({
           )
         })}
       </ScrollView>
-      {ends.r ? <ArrowBtn t={t} side="right" onPress={() => nudge(160)} /> : null}
+      {ends.r ? (
+        <ArrowBtn t={t} side="right" label={labels.scrollForward ?? 'Scroll forward'} onPress={() => nudge(160)} />
+      ) : null}
     </View>
   )
 }
@@ -186,6 +210,7 @@ export function Breadcrumbs({
   canBack = true,
   collapse,
   onDeeper,
+  labels = {},
   t: tp,
 }: {
   path: string[]
@@ -194,6 +219,8 @@ export function Breadcrumbs({
   canBack?: boolean
   collapse?: boolean
   onDeeper?: () => void
+  /** Texts (i18n), as on the DOM breadcrumbs. */
+  labels?: { back?: string; deeper?: string }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -208,6 +235,7 @@ export function Breadcrumbs({
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Pressable
+        {...a11yProps({ label: labels.back ?? 'Back' }, !canBack)}
         disabled={!canBack}
         onPress={onBack}
         style={{
@@ -227,7 +255,11 @@ export function Breadcrumbs({
         return (
           <View key={`${p.label}-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             {k > 0 ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar, opacity: 0.6 }}>/</Text> : null}
-            <Pressable disabled={cur || p.ellipsis} onPress={() => onNavigate?.(p.i)}>
+            <Pressable
+              {...(cur || p.ellipsis ? { accessibilityRole: 'text' as const } : a11yProps({ role: 'link' }))}
+              disabled={cur || p.ellipsis}
+              onPress={() => onNavigate?.(p.i)}
+            >
               {(s) => (
                 <Text
                   numberOfLines={1}
@@ -246,8 +278,8 @@ export function Breadcrumbs({
         )
       })}
       {onDeeper ? (
-        <Pressable onPress={onDeeper} style={{ marginLeft: 8 }}>
-          <Text style={{ ...ui(700), fontSize: 12, color: t.primary }}>open next ›</Text>
+        <Pressable {...a11yProps()} onPress={onDeeper} style={{ marginLeft: 8 }}>
+          <Text style={{ ...ui(700), fontSize: 12, color: t.primary }}>{labels.deeper ?? 'open next ›'}</Text>
         </Pressable>
       ) : null}
     </View>

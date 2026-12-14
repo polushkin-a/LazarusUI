@@ -28,7 +28,7 @@
     transition: box-shadow 0.15s var(--fx);
   }
   .lz-radio-group__option:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-radio-group__option:disabled {
@@ -83,6 +83,10 @@
   .lz-radio-group__meta {
     flex: 1;
     min-width: 0;
+  }
+  .lz-radio-group__name,
+  .lz-radio-group__sub {
+    display: block;
   }
   .lz-radio-group__name {
     font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));

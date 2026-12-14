@@ -16,112 +16,23 @@ import {
   Toggle,
   View,
 } from '@lazarus-ui/web'
-import styled, { keyframes } from 'styled-components'
+import type { CSSProperties } from 'react'
+import { el } from '../el'
 import { GROUPS, PAGES } from '../content'
 import { Code } from '../live/Live'
 import { href } from '../router'
 import { useSite } from '../site'
 import { Playground } from './Playground'
 
-const rise = keyframes`from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; }`
-const Section = styled.section`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 72px 24px;
-`
-const Hero = styled(Section)`
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 56px;
-  align-items: center;
-  padding-top: 64px;
-  @media (max-width: 920px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  & > * {
-    animation: ${rise} 0.7s var(--sp-def, ease) both;
-  }
-  & > *:nth-child(2) {
-    animation-delay: 0.12s;
-  }
-`
-const Glow = styled.div`
-  position: absolute;
-  inset: -120px 0 auto;
-  height: 620px;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 50% at 20% 30%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
-    radial-gradient(35% 45% at 80% 20%, color-mix(in srgb, var(--tertiary) 18%, transparent), transparent 70%);
-  filter: blur(10px);
-  z-index: 0;
-`
-const Headline = styled.h1`
-  margin: 18px 0 18px;
-  font: 800 clamp(2.6rem, 6vw, 4.6rem) / 1.02 var(--font-ui);
-  letter-spacing: -0.045em;
-  color: var(--on);
-  & em {
-    font-style: normal;
-    background: linear-gradient(100deg, var(--primary), var(--tertiary));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-`
-const Lead = styled.p`
-  margin: 0 0 28px;
-  font: 400 clamp(1rem, 1.6vw, 1.2rem) / 1.6 var(--font-ui);
-  color: var(--on-var);
-  max-width: 56ch;
-`
-const Card = styled.div`
-  border-radius: 28px;
-  background: var(--s1);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--outline) 70%, transparent),
-    0 30px 80px -30px color-mix(in srgb, var(--primary) 35%, rgba(0, 0, 0, 0.6));
-  padding: 22px;
-`
-const Swatch = styled.button<{ $a: string; $b: string; $on: boolean }>`
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  background: ${(p) => p.$a};
-  box-shadow:
-    inset 0 0 0 5px ${(p) => p.$b},
-    0 0 0 ${(p) => (p.$on ? '3px var(--bg), 0 0 0 5px var(--on)' : '0 transparent')};
-  transition: transform 0.3s var(--sp-fast);
-  &:hover {
-    transform: scale(1.12);
-  }
-`
-const Feature = styled.div`
-  padding: 24px;
-  border-radius: 24px;
-  background: var(--s1);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 60%, transparent);
-`
-const Tile = styled.a`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px;
-  border-radius: 20px;
-  background: var(--s1);
-  text-decoration: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 60%, transparent);
-  transition:
-    transform 0.36s var(--sp-fast),
-    background-color 0.2s;
-  &:hover {
-    transform: translateY(-3px);
-    background: var(--s2);
-  }
-`
+const Section = el('section', 'site-section')
+const Hero = el('section', 'site-section site-hero')
+const Glow = el('div', 'site-glow')
+const Headline = el('h1', 'site-headline')
+const Lead = el('p', 'site-lead')
+const Card = el('div', 'site-card')
+const Swatch = el('button', 'site-swatch')
+const Feature = el('div', 'site-feature')
+const Tile = el('a', 'site-tile')
 
 const FEATURES: [string, string, string][] = [
   [
@@ -262,9 +173,7 @@ export function Landing() {
             {PALETTE_LIST.map((p) => (
               <Swatch
                 key={p.name}
-                $a={p.swatch}
-                $b={p.swatch2}
-                $on={p.name === palette}
+                style={{ '--site-a': p.swatch, '--site-b': p.swatch2 } as CSSProperties}
                 title={p.label}
                 aria-label={p.label}
                 aria-pressed={p.name === palette}

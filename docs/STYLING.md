@@ -16,8 +16,9 @@ and [Ark UI](https://ark-ui.com/docs/guides/styling) — and the CSS platform fe
 ## Files
 
 Every component module has a CSS file next to it and imports it (`button.tsx` → `import './button.css'`). The shared
-rules — the layer, the spring easings, the keyframes, reduced motion — are in `src/styles/base.css`, which
-`system.ts` (imported by every component) brings in. Any bundler that handles CSS imports (Vite, Next.js, webpack,
+rules — the layer, the utilities, reduced motion — are in `src/styles/base.css`; the spring easings, font stacks and
+keyframes are in `src/styles/motion.css`, generated from `@lazarus-ui/core` (`src/css.ts`, the same source React
+Native Web injects) by `npm run css`. `system.ts` (imported by every component) brings both in. Any bundler that handles CSS imports (Vite, Next.js, webpack,
 Parcel, Rspack, esbuild) picks them up; importing a component brings exactly its own CSS.
 
 ## The cascade layer
@@ -111,7 +112,8 @@ gap: calc(8px * var(--lz-scale, 1));                                            
 
 ## Interaction and accessibility rules
 
-- **Focus**: `:focus-visible` with an `outline` (box-shadow rings disappear in forced-colours mode).
+- **Focus**: `:focus-visible` with `outline: var(--lz-focus-ring, 2px solid var(--primary))` — one token re-colours
+  every focus ring (box-shadow rings disappear in forced-colours mode, so it is an outline).
 - **Hover** only under `@media (hover: hover)`, so a tap on a phone doesn't leave a sticky hover.
 - **Reduced motion**: `base.css` makes transitions instant and stops decorative loops under
   `prefers-reduced-motion: reduce`. A loader that must keep moving marks its root `data-motion="essential"`.

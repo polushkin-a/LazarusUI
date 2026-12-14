@@ -148,6 +148,7 @@ export function Grid({
   bg,
   color,
   radius,
+  display,
   children,
   ...props
 }: GridProps) {
@@ -164,7 +165,7 @@ export function Grid({
     columnGap: space(columnGap),
     alignItems: align,
     justifyItems: justify,
-    ...boxStyle({ padding, bg, color, radius }),
+    ...boxStyle({ padding, bg, color, radius, display }),
   })
   const El = as as ElementType
   return (

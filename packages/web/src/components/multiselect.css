@@ -7,6 +7,8 @@
     font-family: var(--font-ui);
   }
   .lz-multi-select__row {
+    width: 100%;
+    box-sizing: border-box;
     min-height: calc(52px * var(--lz-scale, 1));
     display: flex;
     align-items: center;
@@ -35,6 +37,10 @@
   .lz-multi-select__meta {
     flex: 1;
     min-width: 0;
+  }
+  .lz-multi-select__name,
+  .lz-multi-select__sub {
+    display: block;
   }
   .lz-multi-select__name {
     font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));

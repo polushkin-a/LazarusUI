@@ -26,7 +26,7 @@ import {
 } from 'react'
 import { FormValue, useFloating, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './field.css'
 import './select.css'
 
@@ -49,8 +49,6 @@ export interface SelectProps
   value?: string
   defaultValue?: string
   /** Fires with the picked option's value. */
-  onPick?: (v: string) => void
-  /** Alias of `onPick`. */
   onChange?: (v: string) => void
   placeholder?: string
   options: SelectOption[]
@@ -76,7 +74,6 @@ export interface SelectProps
 export function Select({
   value: valueProp,
   defaultValue = '',
-  onPick,
   onChange,
   placeholder = '',
   options,
@@ -91,14 +88,12 @@ export function Select({
   name,
   ...props
 }: SelectProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, (v: string) => {
-    onPick?.(v)
-    onChange?.(v)
-  })
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
   const wrap = useRef<HTMLDivElement>(null)
+  const wrapRef = useMergedRef(wrap, props.ref)
   const head = useRef<HTMLButtonElement>(null)
   const row = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -238,17 +233,13 @@ export function Select({
   const noteId = `${id}-note`
   const { className, style, rest } = rootProps('lz-select', props)
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: keys bubble up from the pill and the listbox (one handler for both)
     <div
       data-open={shownOpen || undefined}
       data-invalid={error ? '' : undefined}
       data-disabled={disabled || undefined}
       {...rest}
-      ref={(el: HTMLDivElement | null) => {
-        wrap.current = el
-        const r = props.ref
-        if (typeof r === 'function') r(el)
-        else if (r) r.current = el
-      }}
+      ref={wrapRef}
       className={className}
       style={style}
       onKeyDown={onKey}

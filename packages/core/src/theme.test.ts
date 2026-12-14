@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  asPalette,
   cellSize,
   createTheme,
   DEFAULT_PALETTE,
@@ -17,11 +16,9 @@ describe('theme', () => {
   const dark = getTheme('palenight', 'dark')
   const light = getTheme('palenight', 'light')
 
-  it('builds every palette in both schemes, with shadows and compat aliases', () => {
+  it('builds every palette in both schemes, with shadows', () => {
     expect(PALETTE_LIST).toHaveLength(23)
     expect(dark.bg).toMatch(/^#[0-9a-f]{6}$/)
-    expect(dark.card).toBe(dark.s1)
-    expect(light.cardHi).toMatch(/^rgba\(/)
     expect(dark.shadowCard.elevation).toBeGreaterThan(light.shadowCard.elevation)
     expect(OLED_THEME.bg).toBe('#000000')
   })
@@ -44,12 +41,6 @@ describe('theme', () => {
     const pinned = createTheme({ tokens: { crit: '#e11d48' }, shadowColor: '#112233' })
     expect(pinned.crit).toBe('#e11d48')
     expect(pinned.shadowCard.shadowColor).toBe('#112233')
-  })
-
-  it('falls back to the default palette for unknown input', () => {
-    expect(asPalette('oceanic')).toBe('oceanic')
-    expect(asPalette('nope')).toBe(DEFAULT_PALETTE)
-    expect(asPalette(42)).toBe(DEFAULT_PALETTE)
   })
 
   it('levels ascending and inverse thresholds', () => {

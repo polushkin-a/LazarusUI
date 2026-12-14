@@ -1,8 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { StatusDot } from './badge'
+import { Breadcrumbs } from './breadcrumbs'
 import { Chip } from './chip'
+import { FloatingTabBar } from './floatbar'
+import { Menu } from './menu'
 import { MultiSelect } from './multiselect'
+import { Note } from './note'
+import { PageStrip } from './pages'
 import { Progress, WaveProgress } from './progress'
+import { SearchBar } from './search'
+import { Segmented } from './segmented'
 import { Slider } from './slider'
 import { Stepper } from './stepper'
 
@@ -58,13 +66,88 @@ describe('accessible names', () => {
 
   it('MultiSelect: "Select all" is a tri-state checkbox; inner boxes are hidden', () => {
     const items = [
-      { value: 'a', name: 'Alpha' },
-      { value: 'b', name: 'Beta' },
+      { value: 'a', label: 'Alpha' },
+      { value: 'b', label: 'Beta' },
     ]
-    const { container } = render(<MultiSelect items={items} selected={['a']} onToggle={() => {}} />)
+    const { container } = render(<MultiSelect options={items} selected={['a']} onChange={() => {}} />)
     const all = screen.getByRole('checkbox', { name: /Select all/ })
     expect(all.getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getAllByRole('checkbox')).toHaveLength(3)
     expect(container.querySelectorAll('[role="checkbox"] [role="checkbox"]:not([aria-hidden="true"])')).toHaveLength(0)
+  })
+})
+
+describe('audit phase 3: semantics and focus', () => {
+  it('Menu: Escape and activation call onClose; a disabled item is focusable but inert', () => {
+    const onClose = vi.fn()
+    const cut = vi.fn()
+    render(<Menu onClose={onClose} items={[{ label: 'Copy' }, { label: 'Cut', disabled: true, onClick: cut }]} />)
+    const [copy, dis] = screen.getAllByRole('menuitem')
+    fireEvent.click(dis)
+    expect(cut).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.keyDown(copy, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+    fireEvent.click(copy)
+    expect(onClose).toHaveBeenCalledTimes(2)
+  })
+
+  it('SearchBar: Clear hands focus back to the field', () => {
+    render(<SearchBar defaultValue="abc" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(document.activeElement).toBe(screen.getByRole('searchbox'))
+  })
+
+  it('PageStrip: the current page is marked, and Alt+→ moves the focused page', () => {
+    const onMove = vi.fn()
+    render(<PageStrip pages={3} page={1} onPage={() => {}} onMove={onMove} />)
+    const cards = screen.getAllByRole('button', { name: /^Page/ })
+    expect(cards[1].getAttribute('aria-current')).toBe('page')
+    fireEvent.keyDown(cards[0], { key: 'ArrowRight', altKey: true })
+    expect(onMove).toHaveBeenCalledWith(0, 1)
+    fireEvent.keyDown(cards[2], { key: 'ArrowRight', altKey: true })
+    expect(onMove).toHaveBeenCalledTimes(1) // already last
+  })
+
+  it('FloatingTabBar: a tablist with a named, selected tab', () => {
+    const onChange = vi.fn()
+    const items = [
+      { value: 'a', label: 'Home', icon: 'home' },
+      { value: 'b', label: 'Settings', icon: 'settings' },
+    ]
+    render(<FloatingTabBar options={items} value="a" onChange={onChange} />)
+    const tab = screen.getByRole('tab', { name: 'Settings' })
+    expect(tab.getAttribute('aria-selected')).toBe('false')
+    fireEvent.keyDown(screen.getByRole('tab', { selected: true }), { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenCalledWith('b')
+  })
+
+  it('Breadcrumbs: an ordered list; the current crumb and the "…" are not buttons', () => {
+    render(<Breadcrumbs path={['A', 'B', 'C', 'D']} collapse canBack={false} />)
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['', 'A'])
+    expect(screen.getByRole('button', { name: 'Back' }).getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('Segmented: a visible label stays the name; the tooltip names icon-only segments', () => {
+    render(
+      <Segmented
+        options={[
+          { value: 'a', label: 'List', title: 'Show as a list' },
+          { value: 'b', icon: 'grid_view', title: 'Grid' },
+        ]}
+        defaultValue="a"
+      />,
+    )
+    expect(screen.getByRole('radio', { name: 'List' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Grid' })).toBeTruthy()
+  })
+
+  it('Note and StatusDot are static unless told otherwise', () => {
+    render(<Note tone="crit">Broken</Note>)
+    expect(screen.getByRole('note')).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+    render(<StatusDot>Online</StatusDot>)
+    expect(screen.queryByRole('status')).toBeNull()
   })
 })

@@ -38,8 +38,12 @@
     color: var(--on-var);
   }
   .lz-scrollable-tabs__tab:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: -2px;
+  }
+  .lz-scrollable-tabs__tab:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .lz-scrollable-tabs__tab[data-selected] {
     font-weight: 700;
@@ -47,7 +51,7 @@
     color: var(--on-pc);
   }
   @media (hover: hover) {
-    .lz-scrollable-tabs__tab:not([data-selected]):hover {
+    .lz-scrollable-tabs__tab:not([data-selected], :disabled):hover {
       background: var(--s3);
       color: var(--on);
     }
@@ -58,7 +62,7 @@
   }
   .lz-scrollable-tabs__arrow {
     position: absolute;
-    left: calc(3px * var(--lz-scale, 1));
+    inset-inline-start: calc(3px * var(--lz-scale, 1));
     top: calc(3px * var(--lz-scale, 1));
     z-index: 2;
     width: calc(32px * var(--lz-scale, 1));
@@ -72,13 +76,20 @@
     cursor: pointer;
     box-shadow: 8px 0 10px -2px var(--s2);
   }
-  .lz-scrollable-tabs__arrow[data-side="right"] {
-    left: auto;
-    right: calc(3px * var(--lz-scale, 1));
+  .lz-scrollable-tabs__arrow[data-side="end"] {
+    inset-inline-start: auto;
+    inset-inline-end: calc(3px * var(--lz-scale, 1));
     box-shadow: -8px 0 10px -2px var(--s2);
   }
+  /* The fade falls toward the tabs, which sit on the other side in RTL. */
+  .lz-scrollable-tabs__arrow:dir(rtl) {
+    box-shadow: -8px 0 10px -2px var(--s2);
+  }
+  .lz-scrollable-tabs__arrow[data-side="end"]:dir(rtl) {
+    box-shadow: 8px 0 10px -2px var(--s2);
+  }
   .lz-scrollable-tabs__arrow:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-scrollable-tabs__arrow-icon {

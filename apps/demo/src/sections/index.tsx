@@ -29,14 +29,16 @@ function DomPane({ t, note, children }: { t: Theme; note?: string; children: Rea
 }
 
 const CODE = `// React Native (or react-native-web)
-import { getTheme, BarWidget, GridView, usePager } from '@lazarus-ui/native'
+import { getTheme } from '@lazarus-ui/core'
+import { GridView, usePager } from '@lazarus-ui/native/grid'
+import { BarWidget } from '@lazarus-ui/tiles'
 const t = getTheme('palenight', 'dark')
 <BarWidget t={t} box={{ width: 164, height: 74 }} label="CPU temp" value={62} unit="°C" warn={75} crit={85} />
 
 // React DOM
 import { useThemeVars, LazarusGlobalStyle, Button, GridCanvas } from '@lazarus-ui/web'
 useThemeVars(t)          // the theme as CSS vars on <html>
-<LazarusGlobalStyle />   // fonts, springs, keyframes
+<LazarusGlobalStyle fonts />   // Google Fonts (opt-in)
 <Button variant="filled">Save</Button>`
 
 export function Overview({ t }: { t: Theme }) {
@@ -47,7 +49,11 @@ export function Overview({ t }: { t: Theme }) {
     ],
     [
       '@lazarus-ui/native',
-      'React Native (iOS / Android / react-native-web): every tile, the tile chrome, the full control set (one-for-one twins of the DOM controls — same names and props), and GridView — the paged gesture grid (gesture-handler + reanimated) with pager, edge-dwell flip, wiggle edit mode.',
+      'React Native (iOS / Android / react-native-web): the tile surface and chrome, the full control set (one-for-one twins of the DOM controls — same names and props), and GridView — the paged gesture grid (gesture-handler + reanimated) with pager, edge-dwell flip, wiggle edit mode.',
+    ],
+    [
+      '@lazarus-ui/tiles',
+      'Ready-made tiles on top of the native package — metrics, media, voice, weather, clock, launchers — and the pure engine that picks each tile’s layout for its footprint (100% unit-covered).',
     ],
     [
       '@lazarus-ui/web',

@@ -2,9 +2,9 @@
 // v2 search bar (canon: Ref - Components §08): h42 pill, live match count + clear while typing.
 // Tokens: --lz-search-height 42 · --lz-search-radius 21 · the field family (./field).
 // Parts: .lz-search-bar · __icon · __input · __count · __clear · __clear-icon.
-import type { HTMLAttributes, InputHTMLAttributes, Ref } from 'react'
+import { type HTMLAttributes, type InputHTMLAttributes, type Ref, useRef } from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './search.css'
 
 export interface SearchBarProps
@@ -43,6 +43,8 @@ export function SearchBar({
 }: SearchBarProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const { className, style, rest } = rootProps('lz-search-bar', props)
+  const own = useRef<HTMLInputElement>(null)
+  const ref = useMergedRef(own, inputRef)
   return (
     // biome-ignore lint/a11y/useSemanticElements: <search> needs Safari 17+; role="search" reaches every browser
     <div role="search" {...rest} className={className} style={style}>
@@ -54,8 +56,11 @@ export function SearchBar({
         placeholder={placeholder}
         aria-label={placeholder}
         {...inputProps}
-        ref={inputRef}
-        onChange={(e) => setValue(e.target.value)}
+        ref={ref}
+        onChange={(e) => {
+          inputProps?.onChange?.(e)
+          setValue(e.target.value)
+        }}
         onKeyDown={(e) => {
           inputProps?.onKeyDown?.(e)
           if (e.key === 'Enter') onSubmit?.(value)
@@ -66,7 +71,11 @@ export function SearchBar({
         <button
           type="button"
           className="lz-search-bar__clear"
-          onClick={() => setValue('')}
+          onClick={() => {
+            setValue('')
+            // The button unmounts once the query is empty; hand focus back to the field so it isn't lost.
+            own.current?.focus()
+          }}
           title={clearLabel}
           aria-label={clearLabel}
         >

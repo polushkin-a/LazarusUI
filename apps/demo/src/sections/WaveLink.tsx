@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { type Theme, type WaveTileData, WaveWidget } from '@lazarus-ui/native'
-import type { WaveChannel } from '@lazarus-ui/core'
+import type { Theme } from '@lazarus-ui/native'
+import { type WaveTileData, WaveWidget } from '@lazarus-ui/tiles'
+import type { WaveChannel } from '@lazarus-ui/tiles'
 import { Block, box, Spec } from '../kit'
 
 // The user's real Wave Link set-up (2026-11): two mixes for the switch, six channels, a Wave:XLR.

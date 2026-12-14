@@ -67,8 +67,6 @@ export interface ButtonProps extends StyleProps, NativeButton {
   loading?: boolean
   /** Stretch to the container's width. Same as `width="100%"`. */
   block?: boolean
-  /** Alias of `block`. */
-  fullWidth?: boolean
   /** Colour role (`primary` `tertiary` `ok` `warn` `crit`) or any CSS colour. */
   color?: ButtonColor
   /** Text/icon colour override. */
@@ -91,7 +89,6 @@ export function Button({
   iconSize,
   loading,
   block,
-  fullWidth,
   color,
   textColor,
   radius,
@@ -111,10 +108,13 @@ export function Button({
     <button
       data-variant={variant}
       data-size={size}
-      data-block={block || fullWidth || undefined}
+      data-block={block || undefined}
       type={type}
       aria-busy={loading || undefined}
-      onClick={loading ? undefined : onClick}
+      aria-disabled={loading || undefined}
+      // A busy button stays focusable (no `disabled`, so focus isn't lost) but must not act: cancelling the click
+      // also stops a form submit, from a press and from Enter in a field (implicit submission clicks it too).
+      onClick={loading ? (e) => e.preventDefault() : onClick}
       {...rest}
       className={className}
       style={style}

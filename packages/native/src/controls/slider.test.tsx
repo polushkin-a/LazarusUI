@@ -19,7 +19,7 @@ describe('Slider (native)', () => {
   })
 
   it('the Volume fader too, read as a percentage', () => {
-    render(<VolumeFader name="Mic" value={120} onChange={() => {}} />)
+    render(<VolumeFader title="Mic" value={120} onChange={() => {}} />)
     expect(screen.getByRole('slider', { name: 'Mic' }).getAttribute('aria-valuetext')).toBe('120 %')
   })
 

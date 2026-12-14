@@ -2,9 +2,9 @@
 // @lazarus-ui/web export and the React hooks in scope. A snippet is either one JSX expression, or code that defines
 // `function Demo()`.
 import * as Lz from '@lazarus-ui/web'
-import { Component, type ReactNode, useMemo, useState } from 'react'
+import { Component, type ComponentProps, type CSSProperties, type ReactNode, useMemo, useState } from 'react'
 import * as React from 'react'
-import styled from 'styled-components'
+import { el } from '../el'
 import { transform } from 'sucrase'
 import { highlight } from './highlight'
 
@@ -44,74 +44,15 @@ class Boundary extends Component<{ children: ReactNode; code: string }, { error:
   }
 }
 
-const Frame = styled.div`
-  border-radius: 20px;
-  background: var(--s1);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 70%, transparent);
-  overflow: hidden;
-  margin: 16px 0 28px;
-`
-const Stage = styled.div<{ $center?: boolean; $pad?: string }>`
-  padding: ${(p) => p.$pad ?? '32px 24px'};
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  justify-content: ${(p) => (p.$center ? 'center' : 'flex-start')};
-  min-height: 96px;
-  background:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--on) 7%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
-    var(--bg);
-  & > * {
-    max-width: 100%;
-  }
-`
-const Bar = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 8px 6px 16px;
-  border-top: 1px solid color-mix(in srgb, var(--outline) 60%, transparent);
-  font: 600 12px var(--font-ui);
-  color: var(--on-var);
-`
+const Frame = el('div', 'site-frame')
+const Stage = el('div', 'site-stage')
+const Bar = el('div', 'site-live-bar')
+const PreBox = el('pre', 'site-pre')
 // Focusable, so a keyboard user can scroll a wide snippet.
-export const Pre = styled.pre.attrs({ tabIndex: 0 })`
-  margin: 0;
-  padding: 16px 20px;
-  overflow: auto;
-  font: 500 13px/1.6 var(--font-mono);
-  color: var(--on);
-  background: color-mix(in srgb, var(--bg) 60%, var(--s1));
-  tab-size: 2;
-`
-const Editor = styled.textarea`
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 160px;
-  margin: 0;
-  padding: 16px 20px;
-  border: none;
-  outline: none;
-  resize: vertical;
-  font: 500 13px/1.6 var(--font-mono);
-  color: var(--on);
-  background: color-mix(in srgb, var(--bg) 60%, var(--s1));
-  tab-size: 2;
-  &:focus {
-    box-shadow: inset 0 0 0 2px var(--primary);
-  }
-`
-const ErrorBox = styled.pre.attrs({ role: 'alert' })`
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--crit-c);
-  color: var(--crit);
-  font: 500 12px/1.5 var(--font-mono);
-  white-space: pre-wrap;
-`
+const Pre = (props: ComponentProps<'pre'>) => <PreBox tabIndex={0} {...props} />
+const Editor = el('textarea', 'site-editor')
+const ErrorPre = el('pre', 'site-error')
+const ErrorBox = (props: ComponentProps<'pre'>) => <ErrorPre role="alert" {...props} />
 
 export interface LiveProps {
   code: string
@@ -138,7 +79,7 @@ export function Live({ code: initial, center, pad, open }: LiveProps) {
   }, [code])
   return (
     <Frame className="docs-live">
-      <Stage $center={center} $pad={pad}>
+      <Stage data-center={center || undefined} style={pad ? ({ '--site-pad': pad } as CSSProperties) : undefined}>
         {result.error ? (
           <ErrorBox>{result.error}</ErrorBox>
         ) : (

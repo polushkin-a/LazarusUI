@@ -9,16 +9,6 @@ import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../s
 import './badge.css'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
-export const TONE: Record<Tone, { bg: string; fg: string }> = {
-  pc: { bg: 'var(--pc)', fg: 'var(--on-pc)' },
-  primary: { bg: 'var(--primary)', fg: 'var(--on-primary)' },
-  alert: { bg: 'var(--crit)', fg: 'var(--on-status)' },
-  ok: { bg: 'var(--ok-c)', fg: 'var(--ok)' },
-  warn: { bg: 'var(--warn-c)', fg: 'var(--warn)' },
-  crit: { bg: 'var(--crit-c)', fg: 'var(--crit)' },
-  tertiary: { bg: 'var(--tc)', fg: 'var(--on-tc)' },
-  neutral: { bg: 'var(--s3)', fg: 'var(--on-var)' },
-}
 
 export interface BadgeProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
   children?: ReactNode
@@ -60,15 +50,16 @@ export interface StatusDotProps extends StyleProps, NativeProps<HTMLAttributes<H
   children?: ReactNode
   ref?: Ref<HTMLSpanElement>
 }
-/** A coloured dot with a soft ring, and a label. */
+/** A coloured dot with a soft ring, and a label. Static by default: give a dot whose label changes live `role="status"`
+ * so screen readers announce the change. */
 export function StatusDot({ tone = 'ok', color, pulse, children, ...props }: StatusDotProps) {
   const vars: CSSVars | undefined = color
     ? { '--lz-dot-color': color, '--lz-dot-ring': `color-mix(in srgb, ${color} 25%, transparent)` }
     : undefined
   const { className, style, rest } = rootProps('lz-status-dot', props, vars)
   return (
-    <span role="status" data-tone={tone} data-pulse={pulse || undefined} {...rest} className={className} style={style}>
-      <span className="lz-status-dot__dot" />
+    <span data-tone={tone} data-pulse={pulse || undefined} {...rest} className={className} style={style}>
+      <span className="lz-status-dot__dot" aria-hidden="true" />
       {children}
     </span>
   )

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   CELL_MAX,
   CELL_MIN,
-  clampCellSize,
   DEFAULT_CELL,
   DEFAULT_FRAME,
   fitCount,
@@ -33,9 +32,6 @@ describe('cell range', () => {
   it('the gap follows the cell within 10–16, the radius is 30 % up to 32', () => {
     expect([gapFor(CELL_MIN), gapFor(64), gapFor(74), gapFor(CELL_MAX)]).toEqual([10, 13, 15, 16])
     expect([radiusFor(CELL_MIN), radiusFor(74), radiusFor(107), radiusFor(CELL_MAX)]).toEqual([16, 22, 32, 32])
-  })
-  it('clamps values saved under the old 40–120 range', () => {
-    expect([clampCellSize(40), clampCellSize(64.4), clampCellSize(999)]).toEqual([CELL_MIN, 64, CELL_MAX])
   })
 })
 

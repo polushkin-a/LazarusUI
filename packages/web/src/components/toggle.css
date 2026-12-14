@@ -1,6 +1,7 @@
 /* Toggle — a title + sub on the left and a 52×32 switch track with a sliding knob on the right. */
 @layer lazarus {
   .lz-toggle {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: calc(12px * var(--lz-scale, 1));
@@ -25,6 +26,10 @@
   .lz-toggle__meta {
     flex: 1;
     min-width: 0;
+  }
+  .lz-toggle__title,
+  .lz-toggle__sub {
+    display: block;
   }
   .lz-toggle__title {
     font-size: var(--lz-toggle-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
@@ -53,7 +58,7 @@
     box-shadow: none;
   }
   .lz-toggle:focus-visible .lz-toggle__track {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-toggle__knob {

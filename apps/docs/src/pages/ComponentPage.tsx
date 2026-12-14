@@ -2,7 +2,7 @@
 // TypeScript sources, the component's tokens and its keyboard / screen-reader notes.
 import { Badge, Row, Stack, Text } from '@lazarus-ui/web'
 import type { ReactNode } from 'react'
-import styled from 'styled-components'
+import { el } from '../el'
 import api from '../api.json'
 import type { DocPage } from '../content'
 import { Code, Live } from '../live/Live'
@@ -18,74 +18,14 @@ type Api = Record<
 >
 const API = api as Api
 
-export const H2 = styled.h2`
-  margin: 48px 0 4px;
-  font: 800 24px/1.2 var(--font-ui);
-  letter-spacing: -0.02em;
-  color: var(--on);
-  scroll-margin-top: 88px;
-`
-const H3 = styled.h3`
-  margin: 32px 0 4px;
-  font: 700 18px/1.3 var(--font-ui);
-  color: var(--on);
-  scroll-margin-top: 88px;
-`
-export const P = styled.p`
-  margin: 8px 0;
-  font: 400 15px/1.65 var(--font-ui);
-  color: var(--on-var);
-  max-width: 72ch;
-  & code {
-    font: 500 0.9em var(--font-mono);
-    color: var(--on);
-    background: var(--s2);
-    padding: 1px 6px;
-    border-radius: 6px;
-  }
-  & a {
-    color: var(--primary);
-    text-underline-offset: 3px;
-  }
-`
-const TableWrap = styled.div`
-  overflow-x: auto;
-  border-radius: 16px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 70%, transparent);
-  margin: 12px 0 8px;
-`
-const Table = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  font: 400 13.5px/1.5 var(--font-ui);
-  color: var(--on);
-  & th {
-    text-align: left;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--on-var);
-    background: var(--s1);
-    padding: 10px 14px;
-  }
-  & td {
-    padding: 10px 14px;
-    border-top: 1px solid color-mix(in srgb, var(--outline) 55%, transparent);
-    vertical-align: top;
-  }
-  & td code {
-    font: 500 12.5px/1.5 var(--font-mono);
-    word-break: break-word;
-  }
-  & td:first-child code {
-    white-space: nowrap;
-    word-break: normal;
-  }
-`
+const H2 = el('h2', 'site-h2')
+const H3 = el('h3', 'site-h3')
+const P = el('p', 'site-p')
+const TableWrap = el('div', 'site-table-wrap')
+const Table = el('table', 'site-table')
 
 /** `backticks` → <code>. */
-export function md(text: string): ReactNode[] {
+function md(text: string): ReactNode[] {
   return text.split(/(`[^`]+`)/g).map((t, i) => (t.startsWith('`') ? <code key={i}>{t.slice(1, -1)}</code> : t))
 }
 

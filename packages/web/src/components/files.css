@@ -63,7 +63,7 @@
     cursor: pointer;
   }
   .lz-path-field__browse:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
@@ -105,6 +105,7 @@
     color: var(--on);
     background: transparent;
     border: 2px dashed var(--_bd);
+    position: relative;
     transition:
       background-color 0.15s var(--fx),
       border-color 0.15s var(--fx),
@@ -126,6 +127,21 @@
     --_bd: var(--crit);
     --_icon: var(--crit);
     background: var(--crit-c);
+  }
+  /* The zone's button: its box is the title, its press target the whole zone. */
+  .lz-drop-area__action {
+    outline: none;
+    cursor: inherit;
+  }
+  .lz-drop-area__action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .lz-drop-area:has(.lz-drop-area__action:focus-visible) {
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
+    outline-offset: 2px;
   }
   .lz-drop-area[data-state="disabled"] {
     cursor: default;

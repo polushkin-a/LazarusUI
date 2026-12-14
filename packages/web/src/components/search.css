@@ -55,7 +55,7 @@
     cursor: pointer;
   }
   .lz-search-bar__clear:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     border-radius: 50%;
   }
   @media (hover: hover) {

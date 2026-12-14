@@ -3,6 +3,8 @@
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
 import { type ReactNode, useEffect, useRef } from 'react'
 import {
+  type AccessibilityRole,
+  type AccessibilityState,
   Animated,
   Easing,
   type GestureResponderEvent,
@@ -10,11 +12,10 @@ import {
   Pressable,
   type PressableStateCallbackType,
   type StyleProp,
-  Text,
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import { FONT, getTheme, type Theme } from '@lazarus-ui/core'
+import { clamp, FONT, getTheme, type Theme } from '@lazarus-ui/core'
 import { useOptionalTheme } from '../theme/ThemeProvider'
 
 const FALLBACK = getTheme('palenight', 'dark')
@@ -42,13 +43,22 @@ export const mono = (w: 400 | 700 = 700): TextStyle => ({
   fontWeight: String(w) as TextStyle['fontWeight'],
 })
 
-/** A text line that never wraps (the DOM's white-space: nowrap + ellipsis). */
-export function Line({ style, children }: { style?: StyleProp<TextStyle>; children: ReactNode }) {
-  return (
-    <Text numberOfLines={1} style={style}>
-      {children}
-    </Text>
-  )
+/** What a screen reader hears for a pressable: its role (default `button`), name and state. */
+export interface A11y {
+  role?: AccessibilityRole
+  label?: string
+  state?: AccessibilityState
+  /** `false` leaves the pressable out of the accessibility tree so the controls inside it are reached one by one. */
+  accessible?: boolean
+}
+/** Spread on a Pressable: the role, name and state (with `disabled`) as React Native's accessibility props. */
+export function a11yProps({ role = 'button', label, state, accessible }: A11y = {}, disabled?: boolean) {
+  return {
+    accessible,
+    accessibilityRole: role,
+    accessibilityLabel: label,
+    accessibilityState: { disabled: !!disabled, ...state },
+  }
 }
 
 /**
@@ -63,6 +73,7 @@ export function Squish({
   children,
   hitSlop,
   wrap,
+  a11y,
 }: {
   scale?: number
   disabled?: boolean
@@ -72,12 +83,15 @@ export function Squish({
   hitSlop?: number
   /** Style for the animated wrapper (e.g. `{ flex: 1 }` / `{ alignSelf: 'stretch' }`). */
   wrap?: StyleProp<ViewStyle>
+  /** Role (default `button`), name and state for screen readers. */
+  a11y?: A11y
 }) {
   const v = useRef(new Animated.Value(1)).current
   const to = (n: number) => Animated.spring(v, { toValue: n, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
   return (
     <Animated.View style={[wrap, { transform: [{ scale: v }] }]}>
       <Pressable
+        {...a11yProps(a11y, disabled)}
         disabled={disabled}
         hitSlop={hitSlop}
         onPress={onPress}
@@ -128,7 +142,7 @@ export function useTrack(
   const w = useRef(1)
   const origin = useRef(0)
   const at = (pageX: number) => {
-    const f = Math.max(0, Math.min(1, (pageX - origin.current) / w.current))
+    const f = clamp((pageX - origin.current) / w.current, 0, 1)
     onChange?.(Math.round((min + f * (max - min)) / step) * step)
   }
   return {
@@ -147,11 +161,4 @@ export function useTrack(
     onResponderRelease: () => setDrag(false),
     onResponderTerminate: () => setDrag(false),
   }
-}
-
-/** The 3px-period sine the wave progress / CSV recorder draw (28px wavelength, ±1.9). */
-export const wavePath = (len: number) => {
-  let d = 'M 0 5'
-  for (let x = 0; x <= len; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
-  return d
 }

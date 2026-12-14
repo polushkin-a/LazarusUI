@@ -146,16 +146,15 @@ describe('controlled or uncontrolled', () => {
     expect(input.value).toBe('Ann')
   })
 
-  it('Toggle works uncontrolled and from the keyboard', () => {
+  it('Toggle works uncontrolled; it is a native button, so the keyboard comes with it', () => {
     const onChange = vi.fn()
     render(<Toggle title="Wi-Fi" onChange={onChange} />)
     const sw = screen.getByRole('switch', { name: 'Wi-Fi' })
-    expect(sw.getAttribute('tabindex')).toBe('0')
-    fireEvent.keyDown(sw, { key: ' ' })
+    expect(sw.tagName).toBe('BUTTON')
+    fireEvent.click(sw)
     expect(sw.getAttribute('aria-checked')).toBe('true')
-    fireEvent.keyDown(sw, { key: 'Enter' })
+    fireEvent.click(sw)
     expect(onChange).toHaveBeenLastCalledWith(false)
-    fireEvent.keyDown(sw, { key: 'a' })
     expect(onChange).toHaveBeenCalledTimes(2)
   })
 })

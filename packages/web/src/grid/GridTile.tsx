@@ -1,16 +1,26 @@
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
+'use client'
+import { type HTMLAttributes, type ReactNode, useEffect, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
-import { HoverRing, LockBadge, RemoveBadge, ResizeArrowPair, ResizePad, RotateBadge, SelectedRing } from '../chrome'
+import {
+  FocusRing,
+  HoverRing,
+  LockBadge,
+  RemoveBadge,
+  ResizeArrowPair,
+  ResizePad,
+  RotateBadge,
+  SelectedRing,
+} from '../chrome'
+import type { CSSVars } from '../system'
 import type { GridItem, TileRenderState } from './types'
 
 /** A box in px as the --_x / --_y / --_w / --_h custom properties grid.css reads. */
-export const boxVars = (x: number, y: number, w?: number, h?: number) =>
-  ({
-    '--_x': `${x}px`,
-    '--_y': `${y}px`,
-    '--_w': w == null ? undefined : `${w}px`,
-    '--_h': h == null ? undefined : `${h}px`,
-  }) as CSSProperties
+export const boxVars = (x: number, y: number, w?: number, h?: number): CSSVars => ({
+  '--_x': `${x}px`,
+  '--_y': `${y}px`,
+  '--_w': w == null ? undefined : `${w}px`,
+  '--_h': h == null ? undefined : `${h}px`,
+})
 
 // Mouse pads draw 30% smaller than the phone's finger-sized ones.
 const PAD_SCALE = 0.7
@@ -27,6 +37,16 @@ interface GridTileProps<T extends GridItem> {
   selected: boolean
   /** The pointer is over this tile (tracked by the canvas — see GridCanvas `hoverKey`). */
   hover: boolean
+  /** Show the edit affordances (✕, ↻, resize pads): hovered, keyboard-focused or selected — so a keyboard and a
+   * touch screen (tap to select) reach them too, not only a mouse. */
+  active: boolean
+  /** Keyboard focus is on the tile itself. */
+  focused?: boolean
+  /** Held from the keyboard (picked up with Space); `false` when where it is now has no room. */
+  held?: boolean
+  heldValid?: boolean
+  /** The keyboard props of the tile's focusable wrapper (`useGridKeyboard`). */
+  focusProps?: HTMLAttributes<HTMLDivElement>
   step: number
   pageBase: number
   span: (n: number) => number
@@ -43,9 +63,10 @@ interface GridTileProps<T extends GridItem> {
   onResizeCommit: (box: Box) => void
 }
 
-// The DOM grid is always editable (canon "PC - Home"): hover is the editing affordance — the ✕ plus a pad on
-// every edge (hovering a live pad turns it into its arrow pill, clicking a half steps one cell) and a 2px
-// --outline ring — and tells the tile it's hovered, so it can lift its surface. A selected tile (its settings
+// The DOM grid is always editable (canon "PC - Home"): hover (or keyboard focus, or selection — a touch screen's
+// tap) shows the editing affordances — the ✕ plus a pad on every edge (touching a live pad turns it into its arrow
+// pill, pressing a half steps one cell) and a 2px --outline ring — and tells the tile it's hovered, so it can lift
+// its surface. A selected tile (its settings
 // are open) gets the 3px --primary ring instead; its size shows in the settings header, not on the tile.
 // Hover itself comes from the canvas (one pointer, one hovered tile), not from this tile's enter / leave events,
 // which a resize under a still pointer or a drag could skip — leaving a tile stuck "hovered".
@@ -53,6 +74,11 @@ export function GridTile<T extends GridItem>({
   item,
   selected,
   hover,
+  active,
+  focused,
+  held,
+  heldValid,
+  focusProps,
   step,
   pageBase,
   span,
@@ -69,18 +95,21 @@ export function GridTile<T extends GridItem>({
   const W = span(item.w)
   const H = span(item.h)
   const stop = (e: React.PointerEvent) => e.stopPropagation()
-  // Losing hover closes the open arrow pill and its landing ghost.
+  // Losing the affordances closes the open arrow pill and its landing ghost.
   useEffect(() => {
-    if (hover) return
+    if (active) return
     setHoverEdge(null)
     onResizeHover(null)
-  }, [hover, onResizeHover])
+  }, [active, onResizeHover])
 
   return (
     <div
       className="lz-grid-canvas__tile"
       data-selected={selected || undefined}
       data-key={item.key}
+      data-held={held || undefined}
+      data-invalid={held && !heldValid ? '' : undefined}
+      {...focusProps}
       onPointerDown={(e) => onPointerDown(e, item)}
       style={boxVars(item.x * step, (item.y - pageBase) * step, W, H)}
     >
@@ -89,10 +118,10 @@ export function GridTile<T extends GridItem>({
       ) : (
         <div className="lz-grid-canvas__content">{renderTile(item, { hover, selected, width: W, height: H })}</div>
       )}
-      {selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
-      {hover && item.locked ? <LockBadge /> : null}
-      {hover && onRemove && !item.locked ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
-      {hover && !item.locked && rotate !== undefined ? (
+      {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
+      {active && item.locked ? <LockBadge /> : null}
+      {active && !held && onRemove && !item.locked ? <RemoveBadge onPress={() => onRemove(item.key)} /> : null}
+      {active && !held && !item.locked && rotate !== undefined ? (
         <RotateBadge
           disabled={!rotate}
           onHover={(on) => onResizeHover(on ? rotate : null)}
@@ -103,7 +132,7 @@ export function GridTile<T extends GridItem>({
         />
       ) : null}
 
-      {hover && !item.locked
+      {active && !held && !item.locked
         ? resizeEdges.map(({ edge, grow, shrink }) => {
             const live = !!(grow || shrink)
             if (hoverEdge === edge && live) {
@@ -132,7 +161,7 @@ export function GridTile<T extends GridItem>({
                 className="lz-grid-canvas__pad"
                 style={(({ left, top }) => boxVars(left, top))(padPos(edge, W, H, PAD_SCALE))}
                 onPointerDown={stop}
-                onMouseEnter={() => live && setHoverEdge(edge)}
+                onPointerEnter={() => live && setHoverEdge(edge)}
               >
                 <ResizePad edge={edge} live={live} scale={PAD_SCALE} />
               </div>

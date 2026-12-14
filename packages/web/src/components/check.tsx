@@ -1,17 +1,17 @@
 'use client'
 // v2 Checkbox (canon: Ref - Components §11): 22×22·r6, outline ring → --primary fill + check on; `mixed` shows a dash;
 // `required` draws a --crit ring. Presentational by default (a row around it handles the click); pass `onChange` and
-// it becomes a focusable control of its own, with an optional `label` — controlled (`on`) or not (`defaultOn`), and
-// `name` submits it with a form.
+// it becomes a <button role="checkbox"> of its own, with an optional `label` — controlled (`on`) or not
+// (`defaultOn`), and `name` submits it with a form.
 // Parts: .lz-check[data-checked][data-labelled][data-disabled] · __box[data-checked][data-required] · __icon ·
 // __label. Tokens: --lz-check-size 22 · --lz-check-radius 6 · --lz-check-on (--primary) · --lz-check-font-size 14.
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './check.css'
 
-export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Controlled state. Leave out (optionally with `defaultOn`) for an uncontrolled checkbox. */
   on?: boolean
   defaultOn?: boolean
@@ -28,7 +28,8 @@ export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
   name?: string
   /** The submitted value (default `on`). */
   value?: string
-  ref?: Ref<HTMLDivElement>
+  /** The box (presentational), or the `<button>` (interactive). */
+  ref?: Ref<HTMLElement>
 }
 
 export function Check({
@@ -41,6 +42,7 @@ export function Check({
   disabled,
   name,
   value = 'on',
+  ref,
   ...props
 }: CheckProps) {
   const [on, setOn] = useControlled(onProp, defaultOn, onChange)
@@ -56,7 +58,9 @@ export function Check({
   if (!onChange && label == null && onProp !== undefined) {
     const { className, style, rest } = rootProps('lz-check', props)
     return (
-      <div
+      // A span: it sits inside the row's <button> (MultiSelect, a tree row), where a div isn't allowed.
+      <span
+        ref={ref}
         {...a11y}
         data-required={required || undefined}
         {...rest}
@@ -64,33 +68,28 @@ export function Check({
         style={style}
       >
         {glyph}
-      </div>
+      </span>
     )
   }
-  const toggle = () => !disabled && setOn(!on)
   const { className, style, rest } = rootProps('lz-check', props)
   return (
-    <div
+    <button
+      type="button"
       {...a11y}
       data-labelled=""
       data-disabled={disabled || undefined}
-      tabIndex={disabled ? undefined : 0}
-      aria-disabled={disabled || undefined}
-      onClick={toggle}
-      onKeyDown={(e) => {
-        if (e.key !== ' ') return
-        e.preventDefault()
-        toggle()
-      }}
-      {...rest}
-      className={className}
+      disabled={disabled}
+      onClick={() => setOn(!on)}
+      {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
+      ref={ref as Ref<HTMLButtonElement>}
+      className={cx(className, 'lz-unbutton')}
       style={style}
     >
-      <div className="lz-check__box" data-checked={state} data-required={required || undefined}>
+      <span className="lz-check__box" data-checked={state} data-required={required || undefined}>
         {glyph}
-      </div>
+      </span>
       {label != null && <span className="lz-check__label">{label}</span>}
       <FormValue name={name} value={on ? value : undefined} disabled={disabled} />
-    </div>
+    </button>
   )
 }

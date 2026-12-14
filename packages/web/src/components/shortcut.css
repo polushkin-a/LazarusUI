@@ -19,8 +19,26 @@
     cursor: pointer;
     outline: none;
   }
+  /* The empty pad is one button: it fills the pad, padding included. */
+  .lz-shortcut-recorder__start {
+    flex: 1;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    margin-inline: calc(-14px * var(--lz-scale, 1)) calc(-8px * var(--lz-scale, 1));
+    padding-inline: calc(14px * var(--lz-scale, 1)) calc(12px * var(--lz-scale, 1));
+    border: none;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: inherit;
+  }
+  .lz-shortcut-recorder__start:focus-visible,
   .lz-shortcut-recorder__pad:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-shortcut-recorder[data-recording] .lz-shortcut-recorder__pad {
@@ -106,7 +124,7 @@
     cursor: pointer;
   }
   .lz-shortcut-recorder__button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
   }
   @media (hover: hover) {
     .lz-shortcut-recorder__button:hover {

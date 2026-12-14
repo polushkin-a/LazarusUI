@@ -69,7 +69,7 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
 
   it.each([
     ['Segmented', (p: object) => <Segmented options={ABC} {...p} />],
-    ['RadioGroup', (p: object) => <RadioGroup items={ABC} defaultValue="a" {...p} />],
+    ['RadioGroup', (p: object) => <RadioGroup options={ABC} defaultValue="a" {...p} />],
     ['ConnectedGroup', (p: object) => <ConnectedGroup options={ABC} {...p} />],
   ])('%s: a radio group with one tab stop, arrows check the next option, `name` submits', (_, make) => {
     const { container } = render(<form>{make({ name: 'pick' })}</form>)
@@ -88,7 +88,7 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
   })
 
   it('a disabled radio group takes no tab stop and no input', () => {
-    render(<RadioGroup items={ABC} defaultValue="a" disabled />)
+    render(<RadioGroup options={ABC} defaultValue="a" disabled />)
     const radios = screen.getAllByRole('radio')
     expect(radios.every((r) => (r as HTMLButtonElement).disabled)).toBe(true)
     expect(screen.getByRole('radiogroup').getAttribute('aria-disabled')).toBe('true')
@@ -96,7 +96,7 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
 
   it('IconGrid: uncontrolled, one tab stop, arrows pick', () => {
     const onPick = vi.fn()
-    render(<IconGrid icons={['home', 'star', 'bolt']} defaultValue="star" onPick={onPick} />)
+    render(<IconGrid icons={['home', 'star', 'bolt']} defaultValue="star" onChange={onPick} />)
     const cells = screen.getAllByRole('radio')
     expect(stops(cells)).toBe(1)
     expect(cells[1].tabIndex).toBe(0)
@@ -107,7 +107,7 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
   })
 
   it('ScrollableTabs: one tab stop; arrows move and select; the scroll arrows stay out of the tab order', () => {
-    render(<ScrollableTabs options={ABC} labels={{ scrollLeft: 'Back' }} />)
+    render(<ScrollableTabs options={ABC} labels={{ scrollBack: 'Back' }} />)
     const tabs = screen.getAllByRole('tab')
     expect(stops(tabs)).toBe(1)
     tabs[0].focus()
@@ -133,7 +133,10 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
     expect(stops(items)).toBe(1)
     items[0].focus()
     key(items[0], 'ArrowDown')
-    expect(active().textContent).toBe('Paste') // the disabled item is skipped
+    expect(active().textContent).toBe('Cut') // a disabled item stays focusable (APG)…
+    expect(active().getAttribute('aria-disabled')).toBe('true')
+    key(active(), 'ArrowDown')
+    expect(active().textContent).toBe('Paste') // …and the divider is skipped
     expect(active().tabIndex).toBe(0)
     key(active(), 'End')
     expect(active().textContent).toBe('Paste special')
@@ -371,9 +374,9 @@ describe('forms and uncontrolled state', () => {
         <Stepper name="n" defaultValue={3} />
         <MultiSelect
           name="out"
-          items={[
-            { value: 'h', name: 'Headphones' },
-            { value: 's', name: 'Speakers' },
+          options={[
+            { value: 'h', label: 'Headphones' },
+            { value: 's', label: 'Speakers' },
           ]}
           defaultSelected={['s']}
         />

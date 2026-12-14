@@ -95,7 +95,7 @@
   }
   .lz-toast__action:focus-visible,
   .lz-toast__close:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
@@ -128,6 +128,9 @@
   .lz-toast__bar[data-auto] {
     width: 100%;
     animation: lzToastBar var(--_dur, 5s) linear forwards;
+  }
+  .lz-toast[data-paused] .lz-toast__bar {
+    animation-play-state: paused;
   }
   @media (forced-colors: active) {
     .lz-toast__bar {

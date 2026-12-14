@@ -70,7 +70,7 @@
     width: 100%;
   }
   .lz-button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-button:disabled {
@@ -159,7 +159,7 @@
     border-radius: var(--lz-icon-button-radius-selected, calc(var(--_size) / 3 * var(--lz-radius-scale, 1)));
   }
   .lz-icon-button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-icon-button:disabled {
@@ -219,7 +219,7 @@
     border-radius: var(--lz-fab-radius-pressed, calc(28px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
   }
   .lz-fab:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-fab__icon {

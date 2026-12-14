@@ -1,12 +1,10 @@
-// RN twin of web/components/files + shortcut — PathField, DropArea, ShortcutRecorder (canon: Ref - Components
-// §17–§19). A phone has no file drag-and-drop or global keyboard: the drop states are driven by props
-// (`dragOver` / `state`) and Browse / onClick open the platform picker; the recorder listens to the keyboard on
-// react-native-web only.
-import { useEffect, useState } from 'react'
-import { Animated, Platform, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+// RN twin of web/components/files — PathField, DropArea (canon: Ref - Components §17–§18). A phone has no file
+// drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
+// picker.
+import { Pressable, Text, View } from 'react-native'
+import { clamp, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, ui, useLoop, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT } from './base'
 
 function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
   return (
@@ -25,6 +23,7 @@ export function PathField({
   error,
   dragOver,
   onBrowse,
+  labels = {},
   t: tp,
 }: {
   value: string
@@ -33,12 +32,15 @@ export function PathField({
   error?: string
   dragOver?: boolean
   onBrowse?: () => void
+  /** Texts (i18n), as on the DOM field. */
+  labels?: { browse?: string; drop?: string }
   /** Web DOM only — accepted for API parity, unused on RN (no file drag-and-drop). */
   onDropPath?: (path: string) => void
   t?: Theme
 }) {
   const t = useT(tp)
   const over = !!dragOver
+  const browseLabel = labels.browse ?? 'Browse'
   return (
     <View style={{ gap: 7, alignSelf: 'stretch' }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -70,10 +72,11 @@ export function PathField({
               color: value ? t.on : t.onVar,
             }}
           >
-            {over ? 'Drop a folder here' : value || placeholder}
+            {over ? (labels.drop ?? 'Drop it here') : value || placeholder}
           </Text>
         </View>
         <Pressable
+          {...a11yProps({ label: browseLabel })}
           onPress={onBrowse}
           style={(s) => ({
             width: 44,
@@ -111,6 +114,7 @@ export function DropArea({
   sub,
   progress = 0,
   onClick,
+  labels = {},
   t: tp,
 }: {
   state?: DropState
@@ -120,6 +124,8 @@ export function DropArea({
   /** Web DOM only — accepted for API parity, unused on RN. */
   onFiles?: (files: FileList) => void
   onClick?: () => void
+  /** Texts (i18n), as on the DOM drop area. */
+  labels?: { title?: string; over?: string; browse?: string }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -133,16 +139,12 @@ export function DropArea({
     disabled: { bd: t.outline, bg: 'transparent', fg: t.on },
   }[s]
   const ic = DROP_ICON[s]
-  const head = title ?? (s === 'over' ? 'Release to install' : 'Drop a plugin')
+  const head = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
   const subText =
-    sub ??
-    (s === 'idle' ? (
-      <>
-        folder · .zip · .streamDeckPlugin · or <Text style={{ ...ui(700), color: t.primary }}>browse</Text>
-      </>
-    ) : null)
+    sub ?? (s === 'idle' ? <Text style={{ ...ui(700), color: t.primary }}>{labels.browse ?? 'or browse'}</Text> : null)
   return (
     <Pressable
+      {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, s === 'disabled')}
       disabled={s === 'disabled'}
       onPress={onClick}
       style={{
@@ -180,7 +182,7 @@ export function DropArea({
             <View
               style={{
                 height: '100%',
-                width: `${Math.max(0, Math.min(100, progress * 100))}%`,
+                width: `${clamp(progress * 100, 0, 100)}%`,
                 borderRadius: 3,
                 backgroundColor: t.primary,
               }}
@@ -194,177 +196,5 @@ export function DropArea({
         </Text>
       ) : null}
     </Pressable>
-  )
-}
-
-const PRETTY: Record<string, string> = {
-  Control: 'Ctrl',
-  Meta: 'Win',
-  ' ': 'Space',
-  ArrowUp: '↑',
-  ArrowDown: '↓',
-  ArrowLeft: '←',
-  ArrowRight: '→',
-}
-
-function Keycap({ t, k }: { t: Theme; k: string }) {
-  return (
-    <View
-      style={{
-        height: 30,
-        minWidth: 30,
-        paddingHorizontal: 9,
-        borderRadius: 9,
-        backgroundColor: t.s3,
-        borderBottomWidth: 2,
-        borderBottomColor: t.outline,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text style={{ ...mono(700), fontSize: 13, color: t.on }}>{k}</Text>
-    </View>
-  )
-}
-
-function PadBtn({ t, icon, onPress }: { t: Theme; icon: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={(s) => ({
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
-      })}
-    >
-      {(s) => <Icon name={icon} size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
-    </Pressable>
-  )
-}
-
-/** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
- * --warn ring + note. Re-record and clear live inside the pad. */
-export function ShortcutRecorder({
-  combo,
-  conflict,
-  disabled,
-  onChange,
-  t: tp,
-}: {
-  combo: string[]
-  conflict?: string
-  disabled?: boolean
-  onChange: (combo: string[]) => void
-  t?: Theme
-}) {
-  const t = useT(tp)
-  const [rec, setRec] = useState(false)
-  const [mods, setMods] = useState<string[]>([])
-  const pulse = useLoop(600, rec, true)
-  useEffect(() => {
-    if (!rec || Platform.OS !== 'web' || typeof document === 'undefined') return
-    const onKey = (e: KeyboardEvent) => {
-      e.preventDefault()
-      const m = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Win'].filter(
-        Boolean,
-      ) as string[]
-      if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return setMods(m)
-      onChange([...m, (PRETTY[e.key] ?? e.key).toUpperCase()])
-      setRec(false)
-      setMods([])
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [rec, onChange])
-  const start = () => {
-    if (disabled) return
-    setRec(true)
-    setMods([])
-  }
-  const ringC = conflict ? t.warn : rec ? t.crit : 'transparent'
-  const caps = (ks: string[]) =>
-    ks.map((k, i) => (
-      <View key={`${k}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        {i > 0 ? <Text style={{ ...ui(400), fontSize: 13, color: t.onVar }}>+</Text> : null}
-        <Keycap t={t} k={k} />
-      </View>
-    ))
-  return (
-    <View style={{ gap: 6, alignSelf: 'stretch' }}>
-      <Pressable
-        disabled={disabled || rec || combo.length > 0}
-        onPress={start}
-        style={{
-          height: 52,
-          borderRadius: 16,
-          backgroundColor: t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          paddingLeft: 12,
-          paddingRight: 6,
-          borderWidth: 2,
-          borderColor: ringC,
-          opacity: disabled ? 0.4 : 1,
-        }}
-      >
-        {rec ? (
-          <>
-            <Animated.View
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: 5,
-                backgroundColor: t.crit,
-                opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
-              }}
-            />
-            <View
-              style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
-            >
-              {caps(mods)}
-              <Text numberOfLines={1} style={{ ...ui(400), fontSize: 14, color: t.onVar }}>
-                {mods.length ? '+ press a key…' : 'Listening… press a combo'}
-              </Text>
-            </View>
-            <PadBtn
-              t={t}
-              icon="close"
-              onPress={() => {
-                setRec(false)
-                setMods([])
-              }}
-            />
-          </>
-        ) : combo.length ? (
-          <>
-            <View
-              style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
-            >
-              {caps(combo)}
-            </View>
-            <PadBtn t={t} icon="refresh" onPress={start} />
-            <PadBtn t={t} icon="close" onPress={() => onChange([])} />
-          </>
-        ) : (
-          <>
-            <Icon name="keyboard" size={20} color={t.onVar} />
-            <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>Click, then press keys</Text>
-            {!disabled ? (
-              <Text style={{ ...ui(700), fontSize: 13, color: t.primary, marginRight: 2 }}>Record</Text>
-            ) : null}
-          </>
-        )}
-      </Pressable>
-      {conflict ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Icon name="warning" size={15} color={t.warn} />
-          <Text style={{ ...ui(400), fontSize: 12, color: t.warn }}>{conflict}</Text>
-        </View>
-      ) : null}
-    </View>
   )
 }

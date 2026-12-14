@@ -4,7 +4,8 @@
 // Tokens: --lz-stepper-height 44 · --lz-stepper-radius 22 · --lz-stepper-button 36 · --lz-stepper-font-size 17 ·
 // --lz-stepper-value-width (64, 84 with a unit). Parts: .lz-stepper[data-unit][data-editing][data-disabled] · __button ·
 // __icon · __value · __unit · __input.
-import { type HTMLAttributes, type Ref, useState } from 'react'
+import { clamp as clampTo } from '@lazarus-ui/core'
+import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
@@ -51,22 +52,48 @@ export function Stepper({
   parse = Number,
   format = String,
   labels = {},
-  'aria-label': name = 'Value',
+  'aria-label': label = 'Value',
   name: fieldName,
   ...props
 }: StepperProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [editing, setEditing] = useState(false)
-  const clamp = (v: number) => Math.max(min, Math.min(max, v))
+  const clamp = (v: number) => clampTo(v, min, max)
   const dec = labels.decrease ?? 'Decrease'
   const inc = labels.increase ?? 'Increase'
+  // Typing ends with Enter (commit) or Esc (cancel): focus goes back to the value, not to <body>.
+  const valueEl = useRef<HTMLSpanElement>(null)
+  const refocus = useRef(false)
+  const cancelled = useRef(false)
+  useEffect(() => {
+    if (!editing && refocus.current) valueEl.current?.focus()
+    refocus.current = false
+  }, [editing])
+  // As an APG spinbutton: ↑ / ↓ by a step, Page keys by ten, Home / End to the limits, Enter to type.
+  const KEYS: Record<string, (v: number) => number> = {
+    ArrowUp: (v) => v + step,
+    ArrowDown: (v) => v - step,
+    PageUp: (v) => v + step * 10,
+    PageDown: (v) => v - step * 10,
+    Home: () => min,
+    End: () => max,
+  }
+  const onValueKey = (e: KeyboardEvent) => {
+    if (disabled) return
+    if (e.key === 'Enter') return setEditing(true)
+    const f = KEYS[e.key]
+    if (!f) return
+    e.preventDefault()
+    const v = clamp(f(value))
+    if (v !== value) setValue(v)
+  }
   const vars: CSSVars = { '--lz-stepper-value-width': toCss(valueWidth) }
   const { className, style, rest } = rootProps('lz-stepper', props, vars)
   return (
     // biome-ignore lint/a11y/useSemanticElements: an inline pill, not a form section — a <fieldset> brings UA borders
     <div
       role="group"
-      aria-label={name}
+      aria-label={label}
       aria-disabled={disabled || undefined}
       data-unit={suffix ? '' : undefined}
       data-editing={editing || undefined}
@@ -78,7 +105,7 @@ export function Stepper({
       <button
         type="button"
         className="lz-stepper__button"
-        disabled={value <= min}
+        disabled={disabled || value <= min}
         onClick={() => setValue(clamp(value - step))}
         title={dec}
         aria-label={dec}
@@ -90,32 +117,40 @@ export function Stepper({
           className="lz-stepper__input"
           // biome-ignore lint/a11y/noAutofocus: the input only mounts when the user taps the value to type
           autoFocus
-          aria-label={name}
+          aria-label={label}
           inputMode="decimal"
           defaultValue={value}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== 'Escape') return
+            e.preventDefault()
+            cancelled.current = e.key === 'Escape'
+            refocus.current = true
+            e.currentTarget.blur()
+          }}
           onBlur={(e) => {
             const n = parse(e.target.value)
-            if (!Number.isNaN(n)) setValue(clamp(n))
+            if (!cancelled.current && e.target.value.trim() !== '' && !Number.isNaN(n)) {
+              const v = clamp(n)
+              if (v !== value) setValue(v)
+            }
+            cancelled.current = false
             setEditing(false)
           }}
         />
       ) : (
         <span
           className="lz-stepper__value"
+          ref={valueEl}
           role="spinbutton"
-          aria-label={name}
+          aria-label={label}
           aria-valuetext={`${format(value)}${suffix}`}
-          tabIndex={0}
+          tabIndex={disabled ? -1 : 0}
+          aria-disabled={disabled || undefined}
           aria-valuenow={value}
           aria-valuemin={min}
           aria-valuemax={max}
-          onClick={() => setEditing(true)}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowUp') setValue(clamp(value + step))
-            else if (e.key === 'ArrowDown') setValue(clamp(value - step))
-            else if (e.key === 'Enter') setEditing(true)
-          }}
+          onClick={disabled ? undefined : () => setEditing(true)}
+          onKeyDown={onValueKey}
         >
           {format(value)}
           {suffix && <span className="lz-stepper__unit"> {suffix.trim()}</span>}
@@ -124,7 +159,7 @@ export function Stepper({
       <button
         type="button"
         className="lz-stepper__button"
-        disabled={value >= max}
+        disabled={disabled || value >= max}
         onClick={() => setValue(clamp(value + step))}
         title={inc}
         aria-label={inc}

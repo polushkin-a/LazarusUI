@@ -4,11 +4,11 @@
 // with a form; `disabled` disables the group. Tokens: --lz-radio-size 22 · --lz-card-radius 16 · the field family.
 // Parts: .lz-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue, tabStop, useRovingKeys } from '../a11y'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { FormValue, useRadioGroup } from '../a11y'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './radio.css'
 
-export interface RadioItem {
+export interface RadioOption {
   value: string
   label: ReactNode
   sub?: ReactNode
@@ -17,7 +17,7 @@ export interface RadioItem {
 export interface RadioGroupProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
-  items: RadioItem[]
+  options: RadioOption[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled group. */
   value?: string
   defaultValue?: string
@@ -33,7 +33,7 @@ export interface RadioGroupProps
   ref?: Ref<HTMLDivElement>
 }
 export function RadioGroup({
-  items,
+  options,
   value: valueProp,
   defaultValue = '',
   onChange,
@@ -41,55 +41,45 @@ export function RadioGroup({
   row,
   disabled,
   name,
+  onKeyDown,
   ...props
 }: RadioGroupProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  const onKey = useRovingKeys({ items: '[role="radio"]', select: true })
-  const stop = tabStop(
-    items,
-    (o) => o.value === value,
-    (o) => !!(disabled || o.disabled),
-  )
+  const {
+    value,
+    group,
+    item: radio,
+  } = useRadioGroup({
+    options,
+    value: valueProp,
+    defaultValue,
+    onChange,
+    disabled,
+    onKeyDown,
+  })
   const { className, style, rest } = rootProps('lz-radio-group', props)
   return (
     <div
-      role="radiogroup"
-      aria-disabled={disabled || undefined}
-      onKeyDown={onKey}
       data-layout={cards ? 'cards' : row ? 'row' : 'column'}
       {...rest}
+      {...group}
       className={className}
       style={style}
     >
-      {items.map((o, i) => {
-        const sel = o.value === value
-        return (
-          // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={sel}
-            tabIndex={i === stop ? 0 : -1}
-            className="lz-radio-group__option"
-            data-selected={sel || undefined}
-            disabled={disabled || o.disabled}
-            onClick={() => setValue(o.value)}
-          >
-            <span className="lz-radio-group__ring">
-              <span className="lz-radio-group__dot" />
+      {options.map((o, i) => (
+        <button key={o.value} className="lz-radio-group__option" {...radio(o, i)}>
+          <span className="lz-radio-group__ring" aria-hidden="true">
+            <span className="lz-radio-group__dot" />
+          </span>
+          {cards ? (
+            <span className="lz-radio-group__meta">
+              <span className="lz-radio-group__name">{o.label}</span>
+              {o.sub && <span className="lz-radio-group__sub">{o.sub}</span>}
             </span>
-            {cards ? (
-              <div className="lz-radio-group__meta">
-                <div className="lz-radio-group__name">{o.label}</div>
-                {o.sub && <div className="lz-radio-group__sub">{o.sub}</div>}
-              </div>
-            ) : (
-              <span className="lz-radio-group__label">{o.label}</span>
-            )}
-          </button>
-        )
-      })}
+          ) : (
+            <span className="lz-radio-group__label">{o.label}</span>
+          )}
+        </button>
+      ))}
       <FormValue name={name} value={value} disabled={disabled} />
     </div>
   )

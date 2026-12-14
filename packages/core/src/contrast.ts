@@ -1,18 +1,13 @@
 /**
- * WCAG 2.x contrast between two sRGB colours (`#rgb`, `#rrggbb`, `rgb()` / `rgba()` — alpha ignored). Every theme
+ * WCAG 2.x contrast between two colours (anything `parseColor` reads — alpha ignored). Every theme
  * token is concrete sRGB, so a theme's text / surface pairs can be checked at build time and in tests.
  */
+import { parseColor } from './color'
 
 function channels(colour: string): [number, number, number] {
-  const hex = colour.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
-  if (hex) {
-    const h = hex[1].length === 3 ? [...hex[1]].map((x) => x + x).join('') : hex[1]
-    const n = Number.parseInt(h, 16)
-    return [n >> 16, (n >> 8) & 255, n & 255]
-  }
-  const fn = colour.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i)
-  if (fn) return [Number(fn[1]), Number(fn[2]), Number(fn[3])]
-  throw new Error(`contrastRatio: not an sRGB colour: ${colour}`)
+  const c = parseColor(colour)
+  if (!c) throw new Error(`contrastRatio: not an sRGB colour: ${colour}`)
+  return [c[0], c[1], c[2]]
 }
 
 const linear = (c: number) => {

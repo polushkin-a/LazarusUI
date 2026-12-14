@@ -2,7 +2,8 @@
 import { Modal, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
+import { Button } from './buttons'
 
 /** List row: an h60 --s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
 export function ListRow({
@@ -31,6 +32,8 @@ export function ListRow({
     <Squish
       scale={disabled ? 1 : 0.98}
       disabled={disabled}
+      // A clickable row reads as one button; a static one lets its `right` control be reached on its own.
+      a11y={onClick ? { label: [title, sub, value].filter(Boolean).join(', ') } : { role: 'none', accessible: false }}
       onPress={onClick}
       wrap={{ alignSelf: 'stretch', opacity: disabled ? 0.45 : 1 }}
       style={({ hovered, pressed }) => ({
@@ -73,14 +76,17 @@ export interface MenuEntry {
   shortcut?: string
   danger?: boolean
   divider?: boolean
+  disabled?: boolean
   onClick?: () => void
 }
 
-/** Menu: a floating --s1 card of items — icon + label + shortcut, danger rows, dividers. */
-export function Menu({ items, t: tp }: { items: MenuEntry[]; t?: Theme }) {
+/** Menu: a floating --s1 card of items — icon + label + shortcut, danger rows, dividers. `onClose` runs after an
+ * item is picked, as on the DOM menu. */
+export function Menu({ items, onClose, t: tp }: { items: MenuEntry[]; onClose?: () => void; t?: Theme }) {
   const t = useT(tp)
   return (
     <View
+      accessibilityRole="menu"
       style={{
         minWidth: 240,
         alignSelf: 'flex-start',
@@ -106,8 +112,14 @@ export function Menu({ items, t: tp }: { items: MenuEntry[]; t?: Theme }) {
         ) : (
           <Pressable
             key={it.label}
-            onPress={it.onClick}
+            {...a11yProps({ role: 'menuitem' }, it.disabled)}
+            disabled={it.disabled}
+            onPress={() => {
+              it.onClick?.()
+              onClose?.()
+            }}
             style={(s) => ({
+              opacity: it.disabled ? 0.45 : 1,
               height: 40,
               borderRadius: 12,
               flexDirection: 'row',
@@ -155,10 +167,11 @@ export function Dialog({
 }) {
   const t = useT(tp)
   const crit = tone === 'crit'
-  const btn = { height: 48, paddingHorizontal: 22, borderRadius: 24, justifyContent: 'center' as const }
-  const label = { ...ui(700), fontSize: 15, letterSpacing: -0.15 }
   const card = (
+    // Swallows taps so they don't reach the scrim; the card itself is a container, not a control.
     <Pressable
+      accessible={false}
+      accessibilityViewIsModal
       onPress={() => {}}
       style={{
         width: 320,
@@ -188,23 +201,23 @@ export function Dialog({
       >
         <Icon name={icon} size={21} color={crit ? t.crit : t.onPc} />
       </View>
-      <Text style={{ ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on }}>{title}</Text>
+      <Text accessibilityRole="header" style={{ ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on }}>
+        {title}
+      </Text>
       {body ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar }}>{body}</Text> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 6 }}>
-        <Pressable
-          onPress={onCancel}
-          style={(s) => ({ ...btn, backgroundColor: pstate(s).hovered ? t.s2 : 'transparent' })}
-        >
-          <Text style={{ ...label, color: t.primary }}>{cancelLabel}</Text>
-        </Pressable>
-        <Pressable onPress={onConfirm} style={{ ...btn, backgroundColor: crit ? t.crit : t.primary }}>
-          <Text style={{ ...label, color: crit ? t.onStatus : t.onPrimary }}>{confirmLabel}</Text>
-        </Pressable>
+        <Button variant="text" onClick={onCancel} t={t}>
+          {cancelLabel}
+        </Button>
+        <Button variant={crit ? 'danger' : 'filled'} onClick={onConfirm} t={t}>
+          {confirmLabel}
+        </Button>
       </View>
     </Pressable>
   )
   const scrim = (
     <Pressable
+      accessible={false}
       onPress={inline ? undefined : onCancel}
       style={{
         flex: inline ? undefined : 1,

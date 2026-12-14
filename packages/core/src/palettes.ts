@@ -166,12 +166,6 @@ export interface TokensV2 {
   scrim: string
 }
 
-/** Tile accent hues: a slider / tile in its own colour, beside the theme's. */
-export const ACCENT_HUES = { orange: 50, teal: 190, blue: 250, violet: 295, pink: 350 } as const
-export type AccentHue = keyof typeof ACCENT_HUES
-/** A named accent hue's tones. */
-export const accentTones = (hue: AccentHue, dark: boolean) => hueTones(ACCENT_HUES[hue], dark)
-
 /** Any hue's primary / on-primary / container / on-container, with the palettes' lightness for the scheme. */
 export function hueTones(h: number, dark: boolean) {
   return dark

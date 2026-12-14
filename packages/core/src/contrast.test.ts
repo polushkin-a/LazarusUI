@@ -11,7 +11,7 @@ describe('contrastRatio', () => {
   })
 
   it('rejects colours it cannot resolve', () => {
-    expect(() => contrastRatio('oklch(0.5 0.1 200)', '#fff')).toThrow(/not an sRGB colour/)
+    expect(() => contrastRatio('hsl(200 50% 50%)', '#fff')).toThrow(/not an sRGB colour/)
   })
 })
 

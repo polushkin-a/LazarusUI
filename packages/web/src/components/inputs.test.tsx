@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { SearchBar, SecretField, TextArea, TextField } from './inputs'
+import { SearchBar } from './search'
+import { SecretField } from './secret'
+import { TextArea, TextField } from './textfield'
 
 describe('TextArea', () => {
   it('the counter shows while focused, with the limit when there is one; an error replaces it', () => {
@@ -68,12 +70,12 @@ describe('SecretField', () => {
 
   it('empty: straight to the input, which stays open when left empty', () => {
     const onChange = vi.fn()
-    render(<SecretField value="" onChange={onChange} />)
-    const input = screen.getByPlaceholderText('Paste from the dashboard')
+    render(<SecretField value="" placeholder="Paste the key" onChange={onChange} />)
+    const input = screen.getByPlaceholderText('Paste the key')
     fireEvent.change(input, { target: { value: 'k' } })
     expect(onChange).toHaveBeenCalledWith('k')
     fireEvent.blur(input)
-    expect(screen.getByPlaceholderText('Paste from the dashboard')).toBeTruthy()
+    expect(screen.getByPlaceholderText('Paste the key')).toBeTruthy()
     expect(screen.queryByTitle('Show')).toBeNull() // no eye without a value
   })
 })

@@ -4,10 +4,11 @@ import { FONTS_URL, type Theme, themeCssVars } from '@lazarus-ui/core'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
 import './theme.css'
 
-/** Loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render once near the root, or skip it and self-host
- * them (or set `--font-ui` / `--font-mono` to your own families). Every other global style (easings, keyframes,
- * reduced motion) ships with the components' CSS. `fonts={false}` renders nothing. */
-export function LazarusGlobalStyle({ fonts = true }: { fonts?: boolean }) {
+/** `<LazarusGlobalStyle fonts />` loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render it once near
+ * the root. Off by default: no request to a third party unless you ask for it. Without it the font stacks fall back
+ * to system fonts; self-host the families or set `--font-ui` / `--font-mono` to your own. Every other global style
+ * (easings, keyframes, reduced motion) ships with the components' CSS. */
+export function LazarusGlobalStyle({ fonts = false }: { fonts?: boolean }) {
   useEffect(() => {
     if (!fonts || document.getElementById('lazarus-ui-fonts')) return
     const link = document.createElement('link')
@@ -47,13 +48,22 @@ export function knobVars(k: DesignKnobs): Record<string, string> {
 /** Put a Theme's colours (and optional knobs) on <html> as CSS custom properties (`--bg`, `--primary`, …) — the DOM
  * components and the grid chrome all read them. Also sets `data-theme` for any scheme-keyed CSS of your own. */
 export function useThemeVars(theme: Theme, scheme?: 'dark' | 'light', knobs: DesignKnobs = {}) {
-  const k = JSON.stringify(knobs)
+  const { scale, fontScale, radiusScale, fontFamily, monoFamily } = knobs
   useEffect(() => {
     const root = document.documentElement
-    const vars = { ...themeCssVars(theme), ...knobVars(JSON.parse(k)) }
+    const vars = { ...themeCssVars(theme), ...knobVars({ scale, fontScale, radiusScale, fontFamily, monoFamily }) }
     for (const [name, v] of Object.entries(vars)) root.style.setProperty(name, v)
+    const before = root.dataset.theme
     if (scheme) root.dataset.theme = scheme
-  }, [theme, scheme, k])
+    // Take back exactly what was set: a knob that's dropped (or an unmount) doesn't linger on <html>.
+    return () => {
+      for (const name of Object.keys(vars)) root.style.removeProperty(name)
+      if (scheme) {
+        if (before === undefined) delete root.dataset.theme
+        else root.dataset.theme = before
+      }
+    }
+  }, [theme, scheme, scale, fontScale, radiusScale, fontFamily, monoFamily])
 }
 
 export interface ThemeScopeProps extends StyleProps, DesignKnobs {
@@ -94,12 +104,12 @@ export function ThemeScope({
 }
 
 export interface LazarusProviderProps extends ThemeScopeProps {
-  /** Load the Google Fonts stylesheet (default true). */
+  /** Load Onest and Geist Mono from Google Fonts (default false: no third-party request unless asked). */
   fonts?: boolean
 }
 
 /** One wrapper for an app: global styles + a themed scope. Nest more `<ThemeScope>`s to re-theme parts of the tree. */
-export function LazarusProvider({ fonts = true, className, ...props }: LazarusProviderProps) {
+export function LazarusProvider({ fonts = false, className, ...props }: LazarusProviderProps) {
   return (
     <>
       <LazarusGlobalStyle fonts={fonts} />

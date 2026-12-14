@@ -34,7 +34,7 @@
       transform 0.36s var(--sp-fast);
   }
   .lz-page-strip__page:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-page-strip__page[data-current] {
@@ -73,7 +73,7 @@
     cursor: pointer;
   }
   .lz-page-strip__add:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {

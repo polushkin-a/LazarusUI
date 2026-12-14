@@ -4,6 +4,8 @@
  * Each icon is a named export, so importing a few (`registerIcons({ bolt: iconBolt })`) bundles only those;
  * `ICON_PATHS` is the whole set by name. To add or change one, edit the mapping in generate.mjs and run
  * `npm run icons`.
+ * Licences: Material Design Icons — Apache 2.0; Simple Icons — CC0, the logos are their owners' trademarks.
+ * See NOTICE.
  */
 
 export const iconStayCurrentLandscape = "M5,17L5,7L19,7L19,17M23,17L23,7C23,5.89 22.11,5 21,5L3,5A2,2 0 0,0 1,7L1,17A2,2 0 0,0 3,19L21,19C22.11,19 23,18.1 23,17Z"

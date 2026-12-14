@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACCENT_HUES, type AccentHue, accentTones, genTokens, oklch, PALETTE_ORDER, type TokensV2 } from './palettes'
+import { genTokens, hueTones, oklch, PALETTE_ORDER, type TokensV2 } from './palettes'
 import { getTheme, huePaint, themeCssVars } from './theme'
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -104,9 +104,9 @@ describe('genTokens', () => {
 
 describe('tile accent hues and the fader handle', () => {
   it('a hue is bright on dark with dark ink, deep on light with light ink', () => {
-    for (const h of Object.keys(ACCENT_HUES) as AccentHue[]) {
-      const d = accentTones(h, true)
-      const l = accentTones(h, false)
+    for (const h of [50, 190, 250, 295, 350]) {
+      const d = hueTones(h, true)
+      const l = hueTones(h, false)
       expect(lum(d.primary)).toBeGreaterThan(lum(d.onPrimary))
       expect(lum(l.primary)).toBeLessThan(lum(l.onPrimary))
       expect(lum(d.pc)).toBeLessThan(lum(d.onPc))

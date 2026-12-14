@@ -5,9 +5,9 @@
 // --lz-group-grow 1.45. A radio group: one tab stop, arrows / Home / End move the choice; `name` submits it.
 // Parts: .lz-connected-group[data-disabled] · __item[data-selected] · __check.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue, tabStop, useRovingKeys } from '../a11y'
+import { FormValue, useRadioGroup } from '../a11y'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './connectedgroup.css'
 
 export interface GroupOption {
@@ -38,47 +38,31 @@ export function ConnectedGroup({
   disabled,
   grow = 1.45,
   name,
+  onKeyDown,
   ...props
 }: ConnectedGroupProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const onKey = useRovingKeys({ items: '[role="radio"]', select: true })
-  const stop = tabStop(
+  const {
+    value,
+    group,
+    item: radio,
+  } = useRadioGroup({
     options,
-    (o) => o.value === value,
-    (o) => !!(disabled || o.disabled),
-  )
+    value: valueProp,
+    defaultValue,
+    onChange,
+    disabled,
+    onKeyDown,
+  })
   const vars: CSSVars | undefined = grow === 1.45 ? undefined : { '--lz-group-grow': grow }
   const { className, style, rest } = rootProps('lz-connected-group', props, vars)
   return (
-    <div
-      role="radiogroup"
-      aria-disabled={disabled || undefined}
-      data-disabled={disabled || undefined}
-      onKeyDown={onKey}
-      {...rest}
-      className={className}
-      style={style}
-    >
-      {options.map((o, i) => {
-        const sel = o.value === value
-        return (
-          // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            className="lz-connected-group__item"
-            aria-checked={sel}
-            tabIndex={i === stop ? 0 : -1}
-            data-selected={sel || undefined}
-            disabled={o.disabled || disabled}
-            onClick={() => setValue(o.value)}
-          >
-            {sel && <Icon className="lz-connected-group__check" name="check" />}
-            {o.label}
-          </button>
-        )
-      })}
+    <div data-disabled={disabled || undefined} {...rest} {...group} className={className} style={style}>
+      {options.map((o, i) => (
+        <button key={o.value} className="lz-connected-group__item" {...radio(o, i)}>
+          {o.value === value && <Icon className="lz-connected-group__check" name="check" />}
+          {o.label}
+        </button>
+      ))}
       <FormValue name={name} value={value} disabled={disabled} />
     </div>
   )

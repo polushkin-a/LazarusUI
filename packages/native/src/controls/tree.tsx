@@ -2,10 +2,10 @@
 // sensors with tri-state checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a
 // warning. Rows with a `group` nest under an expandable group row.
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, pstate, ui, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT } from './base'
 
 export interface TreeRow {
   path: string
@@ -74,6 +74,22 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
       <Icon name="expand_more" size={20} color={t.onVar} />
     </View>
   )
+  // A header reads as one expandable button; its tri-state box is reached as a custom action ("Select all").
+  const header = (k: string, name: string, rows: TreeRow[], disabled?: boolean) => {
+    const n = count(rows)
+    return {
+      ...a11yProps(
+        {
+          label: `${name}, ${n} of ${rows.length}`,
+          state: { expanded: !!open[k], checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false },
+        },
+        disabled,
+      ),
+      accessibilityActions: [{ name: 'activate' }, { name: 'selectAll', label: 'Select all' }],
+      onAccessibilityAction: (e: AccessibilityActionEvent) =>
+        e.nativeEvent.actionName === 'selectAll' ? setAll(rows) : flip(k),
+    }
+  }
   const triBox = (rows: TreeRow[]) => {
     const n = count(rows)
     return (
@@ -95,7 +111,13 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
   const leaf = (r: TreeRow, pl: number) => {
     const ron = !!on[r.path]
     return (
-      <Pressable key={r.path} onPress={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))} style={rowStyle(pl)}>
+      <Pressable
+        key={r.path}
+        {...a11yProps({ role: 'checkbox', label: r.name, state: { checked: ron } })}
+        accessibilityHint={r.warn ? 'May stall polling' : r.path}
+        onPress={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}
+        style={rowStyle(pl)}
+      >
         <View style={{ width: 20 }} />
         <Box t={t} on={ron} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -120,7 +142,12 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
         const loose = s.rows.filter((r) => !r.group)
         return (
           <View key={s.id} style={{ gap: 1 }}>
-            <Pressable disabled={s.disabled} onPress={() => flip(s.id)} style={rowStyle(10, s.disabled)}>
+            <Pressable
+              {...header(s.id, s.name, s.rows, s.disabled)}
+              disabled={s.disabled}
+              onPress={() => flip(s.id)}
+              style={rowStyle(10, s.disabled)}
+            >
               {chevron(s.id)}
               {triBox(s.rows)}
               <Icon name={s.icon} size={19} color={t.onVar} />
@@ -133,7 +160,7 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
                   const key = `${s.id}/${g}`
                   return (
                     <View key={key} style={{ gap: 1 }}>
-                      <Pressable onPress={() => flip(key)} style={rowStyle(36)}>
+                      <Pressable {...header(key, g, rows)} onPress={() => flip(key)} style={rowStyle(36)}>
                         {chevron(key)}
                         {triBox(rows)}
                         {title(g)}

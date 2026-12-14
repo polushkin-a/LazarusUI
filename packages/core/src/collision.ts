@@ -16,8 +16,6 @@ export function overlaps(a: Box, x: number, y: number, w: number, h: number): bo
   return x < a.x + a.w && x + w > a.x && y < a.y + a.h && y + h > a.y
 }
 
-export const clampCell = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v))
-
 /** First free slot for a w×h tile within ONE page (page-local scan), or null if the page is full. */
 export function findSlot(
   placed: Box[],
@@ -147,10 +145,10 @@ export function contentPages(boxes: Box[], rows: number): number {
 /**
  * Gravity: re-pack every tile to the first free slot scanning pages top-down in reading order — pulling
  * tiles up into gaps on their page (or spilling to later pages if full), while preserving each tile's page
- * so tiles are never pulled to earlier pages.
+ * so tiles are never pulled to earlier pages. `fixed` boxes stay where they are and the rest pack around them.
  */
-export function compact<T extends Box>(widgets: T[], cols: number, rows: number): T[] {
-  const placed: Box[] = []
+export function compact<T extends Box>(widgets: T[], cols: number, rows: number, fixed: Box[] = []): T[] {
+  const placed: Box[] = [...fixed]
   const pageLocal = (page: number) =>
     placed.filter((b) => Math.floor(b.y / rows) === page).map((b) => ({ ...b, y: b.y - page * rows }))
   return [...widgets]
@@ -185,24 +183,21 @@ export function resolveAndFit<T extends Box>(
   cols: number,
   rows: number,
 ): T[] {
-  const minimal = [...resolveCollisions(moved, oldPos, others, cols, rows), moved]
-  const startPages = new Map<T, number>()
-  startPages.set(moved, Math.floor(moved.y / rows))
-  for (const o of others) {
-    const pageInMinimal = Math.floor((minimal.find((m) => m === o)?.y ?? o.y) / rows)
-    const origPage = Math.floor(o.y / rows)
-    startPages.set(o, Math.min(origPage, pageInMinimal))
-  }
-  const compactedInput = minimal.map((w) => {
-    const minPg = startPages.get(w as T) ?? Math.floor(w.y / rows)
-    return { ...w, y: minPg * rows + (w.y % rows) }
-  })
-  const compacted = compact(compactedInput, cols, rows)
-  // BUG (latent): the `compacted` arm never fires. `startPages` is keyed by the ORIGINAL tile objects,
-  // but resolveCollisions returns COPIES (`{...o}`), so `startPages.get(w)` above always misses on a
-  // displaced tile and falls back to its already-spilled page — the upward-compaction this function
-  // promises is dead. Kept as-is pending a deliberate fix (key startPages by `.key`/index, then cover).
-  /* v8 ignore next -- consequent unreachable until the startPages identity bug above is fixed */
+  // resolveCollisions returns `others` in order (copies), so index i is the same tile before and after.
+  const resolved = resolveCollisions(moved, oldPos, others, cols, rows)
+  const minimal = [...resolved, moved]
+  // The re-pack keeps the dropped tile where it was dropped; every other tile starts from the earlier of its old and
+  // new page, so one that spilled over can come back to the page it came from.
+  const repacked = compact(
+    resolved.map((w, i) => {
+      const page = Math.floor(Math.min(w.y, others[i].y) / rows)
+      return { ...w, y: page * rows + (w.y % rows) }
+    }),
+    cols,
+    rows,
+    [moved],
+  )
+  const compacted = [...repacked, moved]
   return pagesUsed(compacted, rows) < pagesUsed(minimal, rows) ? compacted : minimal
 }
 
