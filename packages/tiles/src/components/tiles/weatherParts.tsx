@@ -2,27 +2,11 @@
 // loading skeleton, the refreshing spinner.
 import type { WxScene, WxShape, WxSkBox, WxVM } from '../../engine'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { Animated, Easing, View } from 'react-native'
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg'
 import { Icon } from '@lazarus-ui/native'
-
-/** Reduce motion (OS setting): scenes, skeleton and spinner stand still. */
-function useReduceMotion(): boolean {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    let live = true
-    AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((v) => live && setOn(v))
-      .catch(() => {})
-    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setOn)
-    return () => {
-      live = false
-      sub?.remove()
-    }
-  }, [])
-  return on
-}
+import { useStill } from '../motion'
 
 /** 0→1 forever over `dur` s, starting `delay` s in (negative = already running, like CSS animation-delay). */
 function useLoop(dur: number, delay: number, still: boolean): Animated.Value {
@@ -41,7 +25,10 @@ function useLoop(dur: number, delay: number, still: boolean): Animated.Value {
       ),
     ])
     run.start()
-    return () => run.stop()
+    return () => {
+      run.stop()
+      v.setValue(phase) // back to its rest pose, so Reduce Motion coming on holds it there
+    }
   }, [v, D, phase, still])
   return v
 }
@@ -97,7 +84,7 @@ function Shape({ s, still }: { s: WxShape; still: boolean }) {
 
 /** The sky gradient and its shapes, behind everything; clipped by the tile. */
 export function SceneLayer({ scene }: { scene: WxScene }) {
-  const still = useReduceMotion()
+  const still = useStill()
   return (
     <View
       pointerEvents="none"
@@ -113,7 +100,7 @@ export function SceneLayer({ scene }: { scene: WxScene }) {
 
 /** A pulsing block (skeleton) — opacity .45 ↔ 1 over 1.6 s. */
 function Pulse({ b, bg }: { b: WxSkBox; bg: string }) {
-  const still = useReduceMotion()
+  const still = useStill()
   const v = useLoop(1.6, -b.delay / 1000, still)
   return (
     <Animated.View
@@ -152,7 +139,7 @@ export function Skeleton({ sk, bg }: { sk: NonNullable<WxVM['sk']>; bg: string }
 
 /** The refreshing chip's sync glyph, turning once a second. */
 export function Spin({ color }: { color: string }) {
-  const still = useReduceMotion()
+  const still = useStill()
   const v = useLoop(1, 0, still)
   const rotate = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] })
   return (

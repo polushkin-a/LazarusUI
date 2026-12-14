@@ -1,7 +1,7 @@
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { View } from 'react-native'
+import { Animated, View } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { Pager } from './Pager'
 
@@ -9,7 +9,7 @@ import { Pager } from './Pager'
 
 type Pan = { translationX: number; velocityX: number }
 // The gesture stand-in keeps the pan's callbacks, so a test can swipe.
-const pan = vi.hoisted(() => ({}) as Record<string, (e: Pan) => void>)
+const pan = vi.hoisted(() => ({}) as Record<string, (e: Pan, ok?: boolean) => void>)
 vi.mock('react-native-gesture-handler', () => {
   const chain: object = new Proxy(
     {},
@@ -18,7 +18,7 @@ vi.mock('react-native-gesture-handler', () => {
         key === 'then'
           ? undefined
           : (fn: unknown) => {
-              if (typeof fn === 'function') pan[String(key)] = fn as (e: Pan) => void
+              if (typeof fn === 'function') pan[String(key)] = fn as (e: Pan, ok?: boolean) => void
               return chain
             },
     },
@@ -46,7 +46,7 @@ function setup(onTurn?: (p: number) => void, page = 0) {
     act(() => {
       pan.onStart?.({ translationX: 0, velocityX: 0 })
       pan.onUpdate?.({ translationX: dx, velocityX: 0 })
-      pan.onEnd?.({ translationX: dx, velocityX: 0 })
+      pan.onEnd?.({ translationX: dx, velocityX: 0 }, true)
     })
   return { ...r, x, swipe }
 }
@@ -109,10 +109,234 @@ describe('Pager', () => {
     act(() => {
       pan.onStart?.({ translationX: 0, velocityX: 0 })
       pan.onUpdate?.({ translationX: -0.3 * W, velocityX: 0 })
-      pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 }, true)
     })
     await vi.waitFor(() => expect(x()).toBe(-W))
     await new Promise((ok) => setTimeout(ok, 400))
     expect(x()).toBe(-W)
+  })
+
+  it('a caller that turns a moment later (a slow or deferred update) never sees the strip bounce back first', async () => {
+    let turnTo: (p: number) => void = () => {}
+    function Host() {
+      const [page, setPage] = useState(0)
+      turnTo = setPage
+      return (
+        <Pager page={page} count={3} style={{}} onTurn={(p) => setTimeout(() => turnTo(p), 300)}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={{ width: W }} />
+          ))}
+        </Pager>
+      )
+    }
+    const r = render(<Host />)
+    const root = r.container.firstChild as Laid
+    act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width: W, height: 100 } } }))
+    const strip = root.firstChild as HTMLElement
+    const x = () => Number(/translateX\((-?[\d.]+)px\)/.exec(strip.style.transform)?.[1] ?? 0)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.3 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 }, true)
+    })
+    const seen = [x()]
+    for (let i = 0; i < 50; i++) {
+      await act(() => new Promise((ok) => setTimeout(ok, 16)))
+      seen.push(x())
+    }
+    // Only ever towards the new page (allowing for rounding), and there in the end.
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeLessThanOrEqual(seen[i - 1] + 0.5)
+    expect(seen.at(-1)).toBe(-W)
+  })
+
+  it('a listener that does not turn never shows the page it did not choose', async () => {
+    const { x, swipe } = setup(vi.fn())
+    swipe(-0.4 * W)
+    const seen = [x()]
+    for (let i = 0; i < 70; i++) {
+      await act(() => new Promise((ok) => setTimeout(ok, 16)))
+      seen.push(x())
+    }
+    expect(Math.min(...seen)).toBeGreaterThanOrEqual(-0.4 * W - 0.5)
+    expect(seen.at(-1)).toBe(0)
+  })
+
+  it('a finger back on the strip before the caller answered keeps it where the finger holds it', async () => {
+    const { x, swipe } = setup(vi.fn())
+    swipe(-0.4 * W)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -10, velocityX: 0 })
+    })
+    const held = x()
+    await act(() => new Promise((ok) => setTimeout(ok, 400)))
+    expect(x()).toBe(held)
+  })
+
+  it('one that mounts on a later page is there at once, without sliding', () => {
+    const timing = vi.spyOn(Animated, 'timing')
+    const { x } = setup(vi.fn(), 2)
+    expect(x()).toBe(-2 * W)
+    expect(timing).not.toHaveBeenCalled()
+    timing.mockRestore()
+  })
+
+  it('a tap while a reported turn is on its way leaves the strip for the turn to settle', async () => {
+    let turnTo: (p: number) => void = () => {}
+    function Host() {
+      const [page, setPage] = useState(0)
+      turnTo = setPage
+      return (
+        <Pager page={page} count={3} style={{}} onTurn={(p) => setTimeout(() => turnTo(p), 200)}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={{ width: W }} />
+          ))}
+        </Pager>
+      )
+    }
+    const r = render(<Host />)
+    const root = r.container.firstChild as Laid
+    act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width: W, height: 100 } } }))
+    const strip = root.firstChild as HTMLElement
+    const x = () => Number(/translateX\((-?[\d.]+)px\)/.exec(strip.style.transform)?.[1] ?? 0)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.4 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.4 * W, velocityX: 0 }, true)
+    })
+    const seen = [x()]
+    for (let i = 0; i < 40; i++) {
+      // A tap 48 ms in: the pan never activates and finalizes without success.
+      if (i === 3) act(() => pan.onFinalize?.({ translationX: 0, velocityX: 0 }, false))
+      await act(() => new Promise((ok) => setTimeout(ok, 16)))
+      seen.push(x())
+    }
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeLessThanOrEqual(seen[i - 1] + 0.5)
+    expect(seen.at(-1)).toBe(-W)
+  })
+
+  /** A host whose page follows each reported turn `ms` later; it records the turns. */
+  function slow(ms: number, page = 0) {
+    const turns: number[] = []
+    let turnTo: (p: number) => void = () => {}
+    function Host() {
+      const [pg, setPg] = useState(page)
+      turnTo = setPg
+      return (
+        <Pager
+          page={pg}
+          count={3}
+          style={{}}
+          onTurn={(p) => {
+            turns.push(p)
+            setTimeout(() => turnTo(p), ms)
+          }}
+        >
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={{ width: W }} />
+          ))}
+        </Pager>
+      )
+    }
+    const r = render(<Host />)
+    const root = r.container.firstChild as Laid
+    act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width: W, height: 100 } } }))
+    const strip = root.firstChild as HTMLElement
+    const x = () => Number(/translateX\((-?[\d.]+)px\)/.exec(strip.style.transform)?.[1] ?? 0)
+    return { root, x, turns }
+  }
+  const pause = (ms: number) => act(() => new Promise((ok) => setTimeout(ok, ms)))
+
+  it('a finger that takes the strip again before the turn arrives is not pulled, and its swipe counts from that turn', async () => {
+    const { x, turns } = slow(300)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.4 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.4 * W, velocityX: 0 }, true)
+    })
+    await pause(50)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.25 * W, velocityX: 0 })
+    })
+    const held = x()
+    await pause(400) // the caller's page 1 arrives meanwhile
+    expect(x()).toBe(held)
+    act(() => pan.onEnd?.({ translationX: -0.25 * W, velocityX: 0 }, true))
+    await pause(600)
+    expect(turns).toEqual([1, 2]) // two swipes, two pages, like two wheel notches
+    expect(x()).toBe(-2 * W)
+  })
+
+  it('a swipe the long-press drag takes over turns nothing and slides back', async () => {
+    const onTurn = vi.fn()
+    const { x } = setup(onTurn)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.3 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 }, false)
+    })
+    expect(onTurn).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(x()).toBe(0))
+  })
+
+  it('a strip resized while a turn is on its way settles at the new width', async () => {
+    const onTurn = vi.fn()
+    const kids = [0, 1, 2].map((i) => <View key={i} style={{ width: W }} />)
+    const r = render(
+      <Pager page={1} count={3} style={{}} onTurn={onTurn}>
+        {kids}
+      </Pager>,
+    )
+    const root = r.container.firstChild as Laid
+    const lay = (width: number) =>
+      act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width, height: 100 } } }))
+    lay(W)
+    const strip = root.firstChild as HTMLElement
+    const x = () => Number(/translateX\((-?[\d.]+)px\)/.exec(strip.style.transform)?.[1] ?? 0)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.3 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 }, true)
+    })
+    expect(onTurn).toHaveBeenCalledWith(2)
+    lay(2 * W)
+    await pause(900)
+    expect(x()).toBe(-2 * W)
+  })
+
+  it('wheel notches faster than the caller turns still step one page each', async () => {
+    const { root, turns } = slow(450)
+    fireEvent.wheel(root, { deltaY: 100 })
+    await pause(400)
+    fireEvent.wheel(root, { deltaY: 100 })
+    expect(turns).toEqual([1, 2])
+  })
+
+  it('going back before the caller drew the page asked for is reported too, so it ends where the user went', async () => {
+    const { root, x, turns } = slow(450)
+    fireEvent.wheel(root, { deltaY: 100 })
+    await pause(400)
+    fireEvent.wheel(root, { deltaY: -100 })
+    await pause(1200)
+    expect(turns).toEqual([1, 0])
+    expect(x()).toBe(0)
+  })
+
+  it('a strip taken while it waits off its page starts from where it is, even before a native value reports back', async () => {
+    const { x } = setup(vi.fn())
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.3 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 }, true)
+    })
+    // A native-driven value tells its position only later.
+    const later = vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation(() => {})
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -10, velocityX: 0 })
+    })
+    expect(x()).toBe(-0.3 * W - 10)
+    later.mockRestore()
   })
 })

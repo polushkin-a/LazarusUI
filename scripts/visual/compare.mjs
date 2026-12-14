@@ -6,14 +6,16 @@
 //
 // shoot.mjs holds every animation still, so what is left between two shoots of one build is rasterisation: gradients
 // and edges off by a level or two, and a stray pixel up to ~14. A pixel counts when a channel moves by more than 8, and
-// a shot changed when 8 or more pixels did: a changed digit, a glyph or a 1-px border all count. The diff dir defaults
-// to one in the system temp folder; its old strips are cleared first, so every strip in it is from this run.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+// a shot changed when 8 or more pixels did: a changed digit, a glyph or a 1-px border all count. Without a diff dir it
+// makes a new one in the system temp folder (kept only if it holds strips); a given one must be empty or one this script made (it leaves a marker
+// file), never a folder of shots, and its old strips are cleared first, so every strip in it is from this run.
+// Comparing nothing is an error.
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 
-const [before, after, diffDir = join(tmpdir(), 'lazarus-visual-diffs'), only = ''] = process.argv.slice(2)
+const [before, after, given, only = ''] = process.argv.slice(2)
 if (!before || !after) {
   console.error('usage: compare.mjs <before-dir> <after-dir> [diff-dir] [fixture-id-prefix]')
   process.exit(2)
@@ -47,10 +49,37 @@ function strip(a, b, mask) {
 }
 
 const shots = readdirSync(after).filter((f) => f.endsWith('.png') && f.startsWith(only))
-let same = 0
-const changed = []
+const gone = readdirSync(before).filter((f) => f.endsWith('.png') && f.startsWith(only) && !shots.includes(f))
+if (!shots.length && !gone.length) {
+  console.error(`nothing to compare: no shots${only ? ` starting "${only}"` : ''} in ${before} or ${after}`)
+  process.exit(2)
+}
+// Without a diff dir, a new one of its own in the temp folder. A given one gets its strips cleared only if it is ours
+// (the marker) or empty: a mistyped argument must never wipe a folder of shots.
+const diffDir = given || mkdtempSync(join(tmpdir(), 'lazarus-visual-diffs-'))
+const MARK = '.lazarus-visual-diffs'
+if (existsSync(diffDir) && !statSync(diffDir).isDirectory()) {
+  console.error(`${diffDir} is a file, not a folder: give a diff dir`)
+  process.exit(2)
+}
+const ours = existsSync(join(diffDir, MARK))
+if (
+  [before, after].some((d) => resolve(d) === resolve(diffDir)) ||
+  (!ours && existsSync(diffDir) && readdirSync(diffDir).length)
+) {
+  console.error(`${diffDir} is not an empty folder or one compare.mjs made: give another diff dir`)
+  process.exit(2)
+}
 mkdirSync(diffDir, { recursive: true })
+writeFileSync(join(diffDir, MARK), '')
 for (const f of readdirSync(diffDir)) if (f.endsWith('.png')) rmSync(join(diffDir, f))
+let same = 0
+let strips = 0
+const changed = []
+// Its own temp folder goes again unless it holds a strip (also when a shot can't be read).
+process.on('exit', () => {
+  if (!given && !strips) rmSync(diffDir, { recursive: true, force: true })
+})
 for (const f of shots.sort()) {
   if (!existsSync(join(before, f))) {
     changed.push(`NEW   ${f}`)
@@ -77,10 +106,13 @@ for (const f of shots.sort()) {
   if (px >= MIN_PX) {
     changed.push(`${(share * 100).toFixed(2).padStart(6)}% ${String(px).padStart(6)}px ${f}`)
     writeFileSync(join(diffDir, f), strip(a, b, mask))
+    strips++
   } else same++
 }
-const gone = readdirSync(before).filter((f) => f.endsWith('.png') && f.startsWith(only) && !shots.includes(f))
 for (const f of gone) changed.push(`GONE  ${f}`)
 for (const line of changed) console.log(line)
-console.log(`${same}/${shots.length} same (rasterisation noise ignored); strips in ${diffDir}`)
+const kept = given ? '' : ' (kept to look at: delete it when done)'
+console.log(
+  `${same}/${shots.length} same (rasterisation noise ignored)${strips ? `; strips in ${diffDir}${kept}` : ''}`,
+)
 process.exitCode = changed.length ? 1 : 0

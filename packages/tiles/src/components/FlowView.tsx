@@ -19,7 +19,7 @@ import { type Theme, TileStateContext } from '@lazarus-ui/native'
 import { WaveFader } from './tiles/WaveFader'
 import { DragScroll } from './DragScroll'
 import { Follow } from './Follow'
-import { Animate, css, Drawing, PressedContext, Spring } from './flowParts'
+import { Animate, css, Drawing, PressedContext, pressDelay, Spring } from './flowParts'
 import { inkStyle } from './flowParts'
 export { inkStyle } from './flowParts'
 import { Pager } from './Pager'
@@ -221,6 +221,7 @@ function Group({
         page={n.pager.page}
         count={n.pager.count}
         style={style}
+        // A host given taps gets the turns as `page:<n>` and must answer them (draw that page): see Pager.
         onTurn={h.onTap ? (p) => h.onTap?.(`page:${p}`) : undefined}
       >
         {kids}
@@ -255,7 +256,7 @@ function Group({
     )
   if (zone === 'tap' && h.onTap && n.pr === 'spring')
     return (
-      <Spring style={style} onPress={() => h.onTap?.(id)} label={n.lbl ?? id}>
+      <Spring style={style} onPress={() => h.onTap?.(id)} label={n.lbl ?? id} delay={n.pd}>
         {fill}
         {kids}
       </Spring>
@@ -270,6 +271,8 @@ function Group({
         accessibilityLabel={n.lbl ?? id}
         onPress={() => onTap(id)}
         onLongPress={onHold ? () => onHold(id) : undefined}
+        // `pd`: the press shows only after a moment, so a finger starting a swipe never lights it up.
+        {...pressDelay(n.pd)}
         style={({ pressed }) => [style, WEB ? ({ cursor: 'pointer' } as object) : null, pressed ? pr : null]}
       >
         {({ pressed }) => (

@@ -1,22 +1,12 @@
 import { huePaint, themeCssVars } from '@lazarus-ui/core'
 import type { Frame, TileNode } from '../engine'
 import { type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Image,
-  Platform,
-  Pressable,
-  Text,
-  type TextStyle,
-  View,
-  type ViewStyle,
-} from 'react-native'
+import { Animated, Easing, Image, Platform, Pressable, Text, type TextStyle, View, type ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '@lazarus-ui/native'
 import { FONT, type Theme } from '@lazarus-ui/native'
 import { FlowThemeContext, FlowView } from './FlowView'
+import { useStill } from './motion'
 import { FaderZone, SeekZone, WEB, within } from './sizedZones'
 import { Tile, TileStateContext } from '@lazarus-ui/native'
 import type { WidgetBox } from './tiles/helpers'
@@ -184,12 +174,9 @@ const MQ_REST = 1500
  */
 function Marquee({ n, at, style }: { n: Extract<TileNode, { k: 't' }>; at: ViewStyle; style: TextStyle }) {
   const [tw, setTw] = useState(0)
-  const [still, setStill] = useState(false)
+  const still = useStill()
   const x = useRef(new Animated.Value(0)).current
   const over = tw - n.w
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setStill, () => {})
-  }, [])
   useEffect(() => {
     if (over <= 0 || still) return
     const native = Platform.OS !== 'web'
@@ -207,7 +194,10 @@ function Marquee({ n, at, style }: { n: Extract<TileNode, { k: 't' }>; at: ViewS
       ]),
     )
     loop.start()
-    return () => loop.stop()
+    return () => {
+      loop.stop()
+      x.setValue(0) // from the start again when it next scrolls
+    }
   }, [over, still, x])
   if (still)
     return (

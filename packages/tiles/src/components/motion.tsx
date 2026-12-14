@@ -1,6 +1,6 @@
 // Motion and input shared by the flow renderer: the canon easing, the PC wheel, drag-to-scroll, the playing
 // equaliser and the "starting…" spinner (canon "Motion & input").
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, View, type ViewInstance } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 
@@ -95,13 +95,18 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
 /** The canon's morphing "starting…" mark: a rounded square that turns and breathes until Spotify confirms. */
 export function Spinner({ color, size }: { color: string; size: number }) {
   const v = useRef(new Animated.Value(0)).current
+  const still = useStill() // Reduce Motion: it rests as a plain square (the text beside it says "starting…")
   useEffect(() => {
+    if (still) return
     const loop = Animated.loop(
       Animated.timing(v, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.ease), useNativeDriver: NATIVE }),
     )
     loop.start()
-    return () => loop.stop()
-  }, [v])
+    return () => {
+      loop.stop()
+      v.setValue(0)
+    }
+  }, [v, still])
   return (
     <Animated.View
       style={{
@@ -140,22 +145,62 @@ function useLoop(ms: number, run: boolean): Animated.Value {
 const EQ_STEPS = Array.from({ length: 13 }, (_, i) => i / 12)
 const eqAt = (x: number) => 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x))
 
+// Reduce Motion (the OS setting), shared, so a part mounted later starts from the known answer instead of moving for a
+// frame. Native listens for the app's whole life (asked once at start, then told of every change). The web listens
+// while something is on screen and, with nothing, reads its media query on the spot; one listener matters there too,
+// as react-native-web keys listeners by the handler's source text (alike handlers overwrite one another). The calls
+// are optional: a host or test double may leave them out.
+const MEDIA =
+  WEB && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null
+let reduce = MEDIA?.matches ?? false
+const watchers = new Set<() => void>()
+const setReduce = (v: boolean) => {
+  if (v === reduce) return
+  reduce = v
+  for (const w of watchers) w()
+}
+/** Listens from now on; the first answer counts only if no change came after the question. */
+function listen() {
+  let changed = false
+  const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (v: boolean) => {
+    changed = true
+    setReduce(v)
+  })
+  const asked = { live: true }
+  AccessibilityInfo.isReduceMotionEnabled?.()?.then(
+    (v) => {
+      if (asked.live && !changed) setReduce(v)
+    },
+    () => {},
+  )
+  return () => {
+    asked.live = false
+    sub?.remove()
+  }
+}
+if (!MEDIA) listen()
+let quit: (() => void) | undefined
+function watch(w: () => void) {
+  watchers.add(w)
+  if (MEDIA && watchers.size === 1) {
+    setReduce(MEDIA.matches)
+    quit = listen()
+  }
+  return () => {
+    watchers.delete(w)
+    if (!watchers.size) {
+      quit?.()
+      quit = undefined
+    }
+  }
+}
+const now = () => (MEDIA && !watchers.size ? MEDIA.matches : reduce)
+
 /** Reduce Motion (the OS setting), followed while it changes. */
 export function useStill(): boolean {
-  const [still, setStill] = useState(false)
-  useEffect(() => {
-    let live = true
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (r) => live && setStill(r),
-      () => {},
-    )
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill)
-    return () => {
-      live = false
-      sub?.remove()
-    }
-  }, [])
-  return still
+  return useSyncExternalStore(watch, now, () => false)
 }
 
 /** One equalizer bar: scaleY .35 → 1 → .35 from the bottom (canon lzEq); `delay` offsets its cycle. Reduce Motion:

@@ -1,6 +1,6 @@
 import { spanPx } from '@lazarus-ui/core'
 import { getTheme } from '@lazarus-ui/native'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   type FlowNode,
@@ -48,6 +48,20 @@ describe('press feedback inside tap zones', () => {
     expect(veils(cover)).toBe(before)
   })
 
+  it('a pointer on a playlist cover lights it only after the press delay (a swipe starting there never does)', async () => {
+    const box = at(4, 2)
+    const f = frameTile(PLAYLIST_TILE, box.width, box.height, { cell: 74, d: LIST })
+    render(<SizedTile t={t} box={box} frame={f} onTap={vi.fn()} />)
+    const cover = screen.getByRole('button', { name: 'Liked Songs' })
+    fireEvent.pointerDown(cover, { pointerType: 'touch', button: 0, buttons: 1, isPrimary: true })
+    fireEvent.mouseDown(cover, { button: 0, buttons: 1 })
+    // Past react-native-web's own 50 ms, short of the cover's 130.
+    await act(() => new Promise((ok) => setTimeout(ok, 90)))
+    expect(cover.innerHTML).not.toMatch(/scale\(0\.92\)/)
+    await vi.waitFor(() => expect(cover.innerHTML).toMatch(/scale\(0\.92\)/))
+    fireEvent.mouseUp(cover, { button: 0 })
+  })
+
   it('"Show my playlists" sinks to .95 and its icon squares off while pressed', () => {
     const box = at(2, 2)
     const f = frameTile(PLAYLIST_TILE, box.width, box.height, { cell: 74, d: { ...LIST, state: 'auth' } })
@@ -69,10 +83,10 @@ describe('press feedback inside tap zones', () => {
     const game = { id: '1', name: 'Hollow Reach', hours: 214, last: 'Today' }
     const vm = withText(TILE_TEXT, () => steamVM({ view: 'now', game, state: 'idle' }, ...cells, W, H, 0))
     const f = frameTile(STEAM_TILE, W, H, { cell: 74, d: { vm, cells } })
-    const act = findHit(f.nodes, 'tap:act')
-    expect(act).toBeTruthy()
+    const hit = findHit(f.nodes, 'tap:act')
+    expect(hit).toBeTruthy()
     render(<SizedTile t={t} box={{ width: W, height: H }} frame={f} onTap={vi.fn()} />)
-    const pill = screen.getByRole('button', { name: act as string })
+    const pill = screen.getByRole('button', { name: hit as string })
     fireEvent.keyDown(pill, KEY)
     expect(pill.innerHTML).toMatch(/scale\(0\.94\)/)
     expect(pill.innerHTML).toContain('border-radius: 12px')
@@ -88,6 +102,19 @@ describe('press feedback inside tap zones', () => {
     expect(btn.innerHTML).not.toContain('border-radius: 7px')
     fireEvent.keyDown(btn, KEY)
     expect(btn.innerHTML).toContain('border-radius: 7px')
+  })
+
+  it('a spring tap zone with a press delay waits for it under a pointer too', async () => {
+    const inner = G({ width: 20, height: 20 }, [], { prIn: { borderRadius: 7 } })
+    const zone = G({ width: 74, height: 74 }, [inner], { hit: 'tap:x', lbl: 'spring zone', pr: 'spring', pd: 130 })
+    render(<FlowView n={zone} paint={(p) => p} onTap={vi.fn()} />)
+    const btn = screen.getByRole('button', { name: 'spring zone' })
+    fireEvent.pointerDown(btn, { pointerType: 'touch', button: 0, buttons: 1, isPrimary: true })
+    fireEvent.mouseDown(btn, { button: 0, buttons: 1 })
+    await act(() => new Promise((ok) => setTimeout(ok, 90))) // past react-native-web's own 50 ms
+    expect(btn.innerHTML).not.toContain('border-radius: 7px')
+    await vi.waitFor(() => expect(btn.innerHTML).toContain('border-radius: 7px'))
+    fireEvent.mouseUp(btn, { button: 0 })
   })
 })
 
