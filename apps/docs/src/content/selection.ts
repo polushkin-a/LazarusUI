@@ -251,7 +251,7 @@ export const SELECTION: DocPage[] = [
         code: `function Demo() {
   const [sel, setSel] = useState(['hp'])
   return (
-    <MultiSelect width={380} selected={sel} onToggle={() => {}} onChange={setSel}
+    <MultiSelect width={380} selected={sel} onChange={setSel}
       items={[
         { value: 'hp', name: 'Headphones', sub: 'USB · 48 kHz', icon: 'headphones', current: true },
         { value: 'sp', name: 'Speakers', sub: 'Realtek', icon: 'speaker' },

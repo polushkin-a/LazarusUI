@@ -129,6 +129,9 @@
     width: 100%;
     animation: lzToastBar var(--_dur, 5s) linear forwards;
   }
+  .lz-toast[data-paused] .lz-toast__bar {
+    animation-play-state: paused;
+  }
   @media (forced-colors: active) {
     .lz-toast__bar {
       background: Highlight;

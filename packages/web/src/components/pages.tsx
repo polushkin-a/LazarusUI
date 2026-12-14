@@ -4,9 +4,9 @@
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
 // drags along the strip to reorder pages; DOM only, the RN twin doesn't.
 // Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
-import { type HTMLAttributes, type PointerEvent as ReactPointerEvent, useRef, useState } from 'react'
+import { type HTMLAttributes, type PointerEvent as ReactPointerEvent, type Ref, useRef, useState } from 'react'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './pages.css'
 
 const SLOT = 40 // a card (34) + the gap (6)
@@ -29,6 +29,7 @@ export interface PageStripProps
   onMove?: (from: number, to: number) => void
   /** Only the first `movable` pages drag and take a dragged one (the rest — an empty page — stay put). */
   movable?: number
+  ref?: Ref<HTMLDivElement>
 }
 
 export function PageStrip({
@@ -41,14 +42,12 @@ export function PageStrip({
   title = (i) => `Page ${i + 1}`,
   onMove,
   movable = pages,
+  ref,
   ...props
 }: PageStripProps) {
-  const {
-    className: lzClass,
-    style: lzStyle,
-    rest: lzRest,
-  } = rootProps('lz-page-strip', props as typeof props & { ref?: unknown })
+  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-page-strip', props)
   const strip = useRef<HTMLDivElement>(null)
+  const stripRef = useMergedRef(strip, ref)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
   const dragged = useRef(false) // swallow the click that ends a drag
   const down = (e: ReactPointerEvent, from: number) => {
@@ -77,7 +76,7 @@ export function PageStrip({
   if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
   const canMove = !!onMove && movable > 1
   return (
-    <div data-dragging={drag ? '' : undefined} {...lzRest} className={lzClass} style={lzStyle} ref={strip}>
+    <div data-dragging={drag ? '' : undefined} {...lzRest} className={lzClass} style={lzStyle} ref={stripRef}>
       {order.map((i) => (
         <button
           key={i}

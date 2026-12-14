@@ -1,22 +1,54 @@
 'use client'
-// v2 shortcut recorder (canon: Ref - Components §19). Click to arm; keys show as keycaps; a conflict
+// v2 shortcut recorder (canon: Ref - Components §19). Click or Enter to arm; keys show as keycaps; a conflict
 // draws a --warn ring + note. Re-record and clear live inside the pad.
 // Parts: .lz-shortcut-recorder[data-recording][data-conflict][data-disabled] · __pad · __dot · __keys · __key ·
-// __keycap · __plus · __hint · __record · __lead · __button · __button-icon · __conflict · __conflict-icon.
-import { type HTMLAttributes, type KeyboardEvent, type Ref, useState } from 'react'
+// __keycap · __plus · __hint · __start · __record · __lead · __button · __button-icon · __conflict · __conflict-icon.
+import {
+  type FocusEvent,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type Ref,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './shortcut.css'
 
 const PRETTY: Record<string, string> = {
   Control: 'Ctrl',
-  Meta: 'Win',
   ' ': 'Space',
   ArrowUp: '↑',
   ArrowDown: '↓',
   ArrowLeft: '←',
   ArrowRight: '→',
 }
+const MODIFIERS = ['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS']
+
+/** What the Meta key is called where the page runs: Cmd on Apple, Win on Windows, Meta elsewhere. */
+function metaName(): string {
+  if (typeof navigator === 'undefined') return 'Meta'
+  const p =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform
+  return /mac|iphone|ipad/i.test(p) ? 'Cmd' : /win/i.test(p) ? 'Win' : 'Meta'
+}
+
+export interface ShortcutRecorderLabels {
+  /** Empty pad. Default `Click, then press keys`. */
+  idle?: string
+  /** The call to action in an empty pad. Default `Record`. */
+  record?: string
+  /** Armed, nothing held yet. Default `Listening… press a combo`. */
+  listening?: string
+  /** Armed with modifiers held. Default `+ press a key…`. */
+  pressKey?: string
+  cancel?: string
+  rerecord?: string
+  clear?: string
+}
+
 export interface ShortcutRecorderProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'combo' | 'conflict' | 'disabled' | 'onChange'> {
@@ -24,33 +56,75 @@ export interface ShortcutRecorderProps
   conflict?: string
   disabled?: boolean
   onChange: (combo: string[]) => void
+  /** Texts (i18n). */
+  labels?: ShortcutRecorderLabels
+  /** The Meta key's name in a combo. Default by platform: `Cmd` (Apple), `Win` (Windows), else `Meta`. */
+  metaLabel?: string
   ref?: Ref<HTMLDivElement>
 }
 
-export function ShortcutRecorder({ combo, conflict, disabled, onChange, ...props }: ShortcutRecorderProps) {
+/**
+ * Arm it (click, or Enter / Space on its button), then press a combo. While armed, Esc cancels and Tab leaves (neither
+ * is recorded); focus leaving the pad disarms it.
+ */
+export function ShortcutRecorder({
+  combo,
+  conflict,
+  disabled,
+  onChange,
+  labels,
+  metaLabel,
+  ...props
+}: ShortcutRecorderProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-shortcut-recorder', props)
+  const L = {
+    idle: 'Click, then press keys',
+    record: 'Record',
+    listening: 'Listening… press a combo',
+    pressKey: '+ press a key…',
+    cancel: 'Cancel',
+    rerecord: 'Re-record',
+    clear: 'Clear',
+    ...labels,
+  }
+  const hintId = useId()
+  const pad = useRef<HTMLDivElement>(null)
   const [rec, setRec] = useState(false)
   const [mods, setMods] = useState<string[]>([])
+  // Armed, the pad takes focus (it reads the keys); disarmed from inside, focus goes to the pad's first button
+  // instead of falling to <body> with the pad's tab stop.
+  const refocus = useRef(false)
+  useEffect(() => {
+    if (rec) pad.current?.focus()
+    else if (refocus.current) pad.current?.querySelector('button')?.focus()
+    refocus.current = false
+  }, [rec])
   const curMods = (e: KeyboardEvent) => {
     const m: string[] = []
     if (e.ctrlKey) m.push('Ctrl')
     if (e.altKey) m.push('Alt')
     if (e.shiftKey) m.push('Shift')
-    if (e.metaKey) m.push('Win')
+    if (e.metaKey) m.push(metaLabel ?? metaName())
     return m
   }
+  const stop = (keepFocus = true) => {
+    refocus.current = keepFocus
+    setRec(false)
+    setMods([])
+  }
   const capture = (e: KeyboardEvent) => {
-    if (!rec) return
-    e.preventDefault()
-    const m = curMods(e)
+    // Keys on the pad itself only: Enter on its Cancel button presses that button.
+    if (!rec || e.target !== e.currentTarget) return
     const k = e.key
-    if (['Control', 'Alt', 'Shift', 'Meta'].includes(k)) {
-      setMods(m)
-    } else {
-      onChange([...m, (PRETTY[k] ?? k).toUpperCase()])
-      setRec(false)
-      setMods([])
-    }
+    if (k === 'Tab') return // focus moves on; the blur disarms
+    e.preventDefault()
+    if (k === 'Escape' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) return stop()
+    if (MODIFIERS.includes(k)) return setMods(curMods(e))
+    onChange([...curMods(e), (PRETTY[k] ?? k).toUpperCase()])
+    stop()
+  }
+  const leave = (e: FocusEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) stop(false)
   }
   const start = () => {
     if (disabled) return
@@ -64,6 +138,19 @@ export function ShortcutRecorder({ combo, conflict, disabled, onChange, ...props
         <span className="lz-shortcut-recorder__keycap">{k}</span>
       </span>
     ))
+  const iconButton = (icon: string, label: string, onClick: () => void) => (
+    <button
+      type="button"
+      className="lz-shortcut-recorder__button"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      disabled={disabled}
+    >
+      <Icon className="lz-shortcut-recorder__button-icon" name={icon} />
+    </button>
+  )
   return (
     <div
       data-recording={rec || undefined}
@@ -74,48 +161,37 @@ export function ShortcutRecorder({ combo, conflict, disabled, onChange, ...props
       style={lzStyle}
     >
       <div
+        ref={pad}
         className="lz-shortcut-recorder__pad"
-        tabIndex={disabled ? -1 : 0}
-        onClick={rec || combo.length ? undefined : start}
+        // Focusable only while armed (it takes the keys then); otherwise its buttons are the stops.
+        tabIndex={rec ? 0 : undefined}
+        aria-describedby={rec ? hintId : undefined}
         onKeyDown={capture}
+        onBlur={rec ? leave : undefined}
       >
         {rec ? (
           <>
             <span className="lz-shortcut-recorder__dot" />
             <span className="lz-shortcut-recorder__keys">
               {caps(mods)}
-              <span className="lz-shortcut-recorder__hint">
-                {mods.length ? '+ press a key…' : 'Listening… press a combo'}
+              <span className="lz-shortcut-recorder__hint" id={hintId} aria-live="polite">
+                {mods.length ? L.pressKey : L.listening}
               </span>
             </span>
-            <button
-              type="button"
-              className="lz-shortcut-recorder__button"
-              onClick={() => {
-                setRec(false)
-                setMods([])
-              }}
-              title="Cancel"
-            >
-              <Icon className="lz-shortcut-recorder__button-icon" name="close" />
-            </button>
+            {iconButton('close', L.cancel, () => stop())}
           </>
         ) : combo.length ? (
           <>
             <span className="lz-shortcut-recorder__keys">{caps(combo)}</span>
-            <button type="button" className="lz-shortcut-recorder__button" onClick={start} title="Re-record">
-              <Icon className="lz-shortcut-recorder__button-icon" name="refresh" />
-            </button>
-            <button type="button" className="lz-shortcut-recorder__button" onClick={() => onChange([])} title="Clear">
-              <Icon className="lz-shortcut-recorder__button-icon" name="close" />
-            </button>
+            {iconButton('refresh', L.rerecord, start)}
+            {iconButton('close', L.clear, () => onChange([]))}
           </>
         ) : (
-          <>
+          <button type="button" className="lz-shortcut-recorder__start" onClick={start} disabled={disabled}>
             <Icon className="lz-shortcut-recorder__lead" name="keyboard" />
-            <span className="lz-shortcut-recorder__hint">Click, then press keys</span>
-            {!disabled && <span className="lz-shortcut-recorder__record">Record</span>}
-          </>
+            <span className="lz-shortcut-recorder__hint">{L.idle}</span>
+            {!disabled && <span className="lz-shortcut-recorder__record">{L.record}</span>}
+          </button>
         )}
       </div>
       {conflict && (

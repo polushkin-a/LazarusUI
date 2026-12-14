@@ -26,7 +26,7 @@ import {
 } from 'react'
 import { FormValue, useFloating, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './field.css'
 import './select.css'
 
@@ -99,6 +99,7 @@ export function Select({
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
   const wrap = useRef<HTMLDivElement>(null)
+  const wrapRef = useMergedRef(wrap, props.ref)
   const head = useRef<HTMLButtonElement>(null)
   const row = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -243,12 +244,7 @@ export function Select({
       data-invalid={error ? '' : undefined}
       data-disabled={disabled || undefined}
       {...rest}
-      ref={(el: HTMLDivElement | null) => {
-        wrap.current = el
-        const r = props.ref
-        if (typeof r === 'function') r(el)
-        else if (r) r.current = el
-      }}
+      ref={wrapRef}
       className={className}
       style={style}
       onKeyDown={onKey}

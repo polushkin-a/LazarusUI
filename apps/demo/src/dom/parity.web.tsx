@@ -272,15 +272,8 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   ),
   multi: function Mu() {
     const [sel, setSel] = useState<string[]>(['d1'])
-    const tf = (v: string) => setSel((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v]))
     return (
-      <MultiSelect
-        items={D.MULTI}
-        selected={sel}
-        onToggle={tf}
-        onAll={() => setSel(sel.length === D.MULTI.length ? [] : D.MULTI.map((i) => i.value))}
-        countLabel={`${sel.length} of ${D.MULTI.length}`}
-      />
+      <MultiSelect items={D.MULTI} selected={sel} onChange={setSel} countLabel={`${sel.length} of ${D.MULTI.length}`} />
     )
   },
   note: () => (

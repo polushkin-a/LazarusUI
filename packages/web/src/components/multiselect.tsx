@@ -17,18 +17,13 @@ export interface MultiItem {
   /** A glyph before the name (an output's headphones / speaker). */
   icon?: string
 }
-export interface MultiSelectProps
-  extends StyleProps,
-    NativeProps<HTMLAttributes<HTMLDivElement>, 'onToggle' | 'onChange'> {
+export interface MultiSelectProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   items: MultiItem[]
   /** Selected values (controlled). Leave out, optionally with `defaultSelected`, for an uncontrolled list. */
   selected?: string[]
   defaultSelected?: string[]
-  /** Flip one item. */
-  onToggle?: (v: string) => void
-  /** The "Select all" row. Default: selects every item, or clears them all when all are on — via `onChange`. */
-  onAll?: () => void
-  /** Fires with the whole new selection (an alternative to `onToggle` / `onAll`). */
+  /** Fires with the whole new selection — after a row flips, or after "Select all" selects every item (clears them all
+   * when all are on). */
   onChange?: (selected: string[]) => void
   /** Right side of the header row (`3 of 5`). Default `n / total`. */
   countLabel?: ReactNode
@@ -44,8 +39,6 @@ export function MultiSelect({
   items,
   selected: selectedProp,
   defaultSelected = NONE,
-  onToggle,
-  onAll,
   onChange,
   countLabel,
   labels = {},
@@ -55,11 +48,8 @@ export function MultiSelect({
   const [selected, setSelected] = useControlled(selectedProp, defaultSelected, onChange)
   const all = items.length > 0 && items.every((i) => selected.includes(i.value))
   const some = items.some((i) => selected.includes(i.value))
-  const all_ = () => (onAll ? onAll() : setSelected(all ? [] : items.map((i) => i.value)))
-  const flip = (v: string) => {
-    onToggle?.(v)
-    setSelected(selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v])
-  }
+  const all_ = () => setSelected(all ? [] : items.map((i) => i.value))
+  const flip = (v: string) => setSelected(selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v])
   const key = (fn: () => void) => (e: KeyboardEvent) => {
     if (e.key !== ' ' && e.key !== 'Enter') return
     e.preventDefault()

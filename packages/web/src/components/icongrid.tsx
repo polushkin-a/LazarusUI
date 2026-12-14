@@ -55,6 +55,8 @@ export function IconGrid({
   const [value, setValue] = useControlled(valueProp, defaultValue, onPick)
   const onKey = useRovingKeys({ items: '[role="radio"]', select: true, grid: true })
   const off = (n: string) => !!disabledIcons?.includes(n)
+  // One choice in the group: a selected image cell outranks the value, so no glyph shows as checked beside it.
+  const picked = image?.selected ? undefined : value
   // The tab stop: the selected cell (the image's own flag, or the value), else the first enabled one.
   const stop = image?.selected
     ? 'image'
@@ -80,7 +82,7 @@ export function IconGrid({
         </button>
       )}
       {icons.map((n) => {
-        const sel = n === value
+        const sel = n === picked
         return (
           // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
           <button
@@ -111,7 +113,7 @@ export function IconGrid({
           <Icon className="lz-icon-grid__icon" name="add_photo_alternate" />
         </button>
       )}
-      <FormValue name={name} value={value || undefined} />
+      <FormValue name={name} value={picked || undefined} />
     </div>
   )
 }

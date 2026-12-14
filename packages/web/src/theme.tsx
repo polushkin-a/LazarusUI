@@ -47,13 +47,22 @@ export function knobVars(k: DesignKnobs): Record<string, string> {
 /** Put a Theme's colours (and optional knobs) on <html> as CSS custom properties (`--bg`, `--primary`, …) — the DOM
  * components and the grid chrome all read them. Also sets `data-theme` for any scheme-keyed CSS of your own. */
 export function useThemeVars(theme: Theme, scheme?: 'dark' | 'light', knobs: DesignKnobs = {}) {
-  const k = JSON.stringify(knobs)
+  const { scale, fontScale, radiusScale, fontFamily, monoFamily } = knobs
   useEffect(() => {
     const root = document.documentElement
-    const vars = { ...themeCssVars(theme), ...knobVars(JSON.parse(k)) }
+    const vars = { ...themeCssVars(theme), ...knobVars({ scale, fontScale, radiusScale, fontFamily, monoFamily }) }
     for (const [name, v] of Object.entries(vars)) root.style.setProperty(name, v)
+    const before = root.dataset.theme
     if (scheme) root.dataset.theme = scheme
-  }, [theme, scheme, k])
+    // Take back exactly what was set: a knob that's dropped (or an unmount) doesn't linger on <html>.
+    return () => {
+      for (const name of Object.keys(vars)) root.style.removeProperty(name)
+      if (scheme) {
+        if (before === undefined) delete root.dataset.theme
+        else root.dataset.theme = before
+      }
+    }
+  }, [theme, scheme, scale, fontScale, radiusScale, fontFamily, monoFamily])
 }
 
 export interface ThemeScopeProps extends StyleProps, DesignKnobs {

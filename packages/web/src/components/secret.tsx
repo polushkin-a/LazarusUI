@@ -3,7 +3,7 @@
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
 // --lz-field-radius-inner 10 · --lz-field-action-font-size 13. Parts: .lz-field.lz-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
-import { type InputHTMLAttributes, useState } from 'react'
+import { type InputHTMLAttributes, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
 import { FieldFrame, type FieldFrameProps } from './field'
@@ -29,7 +29,7 @@ export interface SecretFieldProps
 export function SecretField({
   value,
   onChange,
-  placeholder = 'Paste from the dashboard',
+  placeholder,
   defaultEditing,
   visibleChars = 4,
   labels = {},
@@ -42,9 +42,22 @@ export function SecretField({
   ...frame
 }: SecretFieldProps) {
   const ids = useFieldIds(inputProps?.id, required, error)
-  const [editing, setEditing] = useState(defaultEditing ?? value === '')
+  const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
+  // Nothing to mask once the secret is cleared: an empty value is always edited.
+  const editing = editingOwn || value === ''
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
+  // Edit / Remove unmount the button that had focus: hand it to the input they open instead of dropping it on <body>.
+  const input = useRef<HTMLInputElement>(null)
+  const focusInput = useRef(false)
+  useEffect(() => {
+    if (editing && focusInput.current) input.current?.focus()
+    focusInput.current = false
+  }, [editing])
+  const open = () => {
+    focusInput.current = true
+    setEditing(true)
+  }
   const masked = value.slice(0, visibleChars) + '•'.repeat(Math.max(6, Math.min(16, value.length - visibleChars)))
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   return (
@@ -57,7 +70,18 @@ export function SecretField({
       className={cx('lz-secret-field', className)}
     >
       {editing ? (
-        <div className="lz-secret-field__pill" data-focused={focus || undefined}>
+        <div
+          className="lz-secret-field__pill"
+          data-focused={focus || undefined}
+          onFocus={() => setFocus(true)}
+          // Leaving the pill (not moving from the input to the eye button) masks a set secret again.
+          onBlur={(e) => {
+            if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+            setFocus(false)
+            setReveal(false)
+            if (value) setEditing(false)
+          }}
+        >
           <input
             className="lz-secret-field__input"
             type={reveal ? 'text' : 'password'}
@@ -67,12 +91,11 @@ export function SecretField({
             {...ids.control}
             aria-describedby={error || helper ? ids.desc : undefined}
             {...inputProps}
+            ref={input}
             id={ids.control.id}
-            onChange={(e) => onChange(e.target.value)}
-            onFocus={() => setFocus(true)}
-            onBlur={() => {
-              setFocus(false)
-              if (value) setEditing(false)
+            onChange={(e) => {
+              inputProps?.onChange?.(e)
+              onChange(e.target.value)
             }}
           />
           {value && (
@@ -96,10 +119,18 @@ export function SecretField({
           aria-label={typeof frame.label === 'string' ? frame.label : undefined}
         >
           <span className="lz-secret-field__masked">{masked}</span>
-          <button type="button" className="lz-secret-field__action" onClick={() => setEditing(true)}>
+          <button type="button" className="lz-secret-field__action" onClick={open}>
             {L.edit}
           </button>
-          <button type="button" className="lz-secret-field__action" data-tone="crit" onClick={() => onChange('')}>
+          <button
+            type="button"
+            className="lz-secret-field__action"
+            data-tone="crit"
+            onClick={() => {
+              focusInput.current = true
+              onChange('')
+            }}
+          >
             {L.remove}
           </button>
         </div>

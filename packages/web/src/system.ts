@@ -10,7 +10,7 @@
 //
 // Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
 // `'fit-content'`, `'calc(100% - 2rem)'`.
-import { type CSSProperties, useCallback, useState } from 'react'
+import { type CSSProperties, type Ref, type RefCallback, useCallback, useMemo, useState } from 'react'
 import './styles/base.css'
 
 /** A CSS length: a number is pixels, a string is any CSS value (`'auto'`, `'100%'`, `'2rem'`, `'min(40ch, 100%)'`). */
@@ -162,4 +162,20 @@ export function useControlled<T>(
     [controlled, onChange],
   )
   return [controlled ? value : own, set]
+}
+
+/**
+ * One ref callback that feeds several refs — a component's own `useRef` and the caller's `ref` prop — so neither
+ * overrides the other.
+ */
+export function useMergedRef<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
+  return useMemo(
+    () => (el: T | null) => {
+      for (const r of refs) {
+        if (typeof r === 'function') r(el)
+        else if (r) (r as { current: T | null }).current = el
+      }
+    },
+    refs,
+  )
 }

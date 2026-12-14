@@ -61,7 +61,7 @@ describe('accessible names', () => {
       { value: 'a', name: 'Alpha' },
       { value: 'b', name: 'Beta' },
     ]
-    const { container } = render(<MultiSelect items={items} selected={['a']} onToggle={() => {}} />)
+    const { container } = render(<MultiSelect items={items} selected={['a']} onChange={() => {}} />)
     const all = screen.getByRole('checkbox', { name: /Select all/ })
     expect(all.getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getAllByRole('checkbox')).toHaveLength(3)

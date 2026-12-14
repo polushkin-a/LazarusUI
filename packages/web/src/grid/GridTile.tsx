@@ -1,3 +1,4 @@
+'use client'
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
 import { HoverRing, LockBadge, RemoveBadge, ResizeArrowPair, ResizePad, RotateBadge, SelectedRing } from '../chrome'

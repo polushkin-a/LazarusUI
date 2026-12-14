@@ -26,7 +26,8 @@ export interface ChipProps
   onRemove?: () => void
   /** Accessible name of the ✕ button. Default `Remove <label>` (or `Remove` when the label is not text). */
   removeLabel?: string
-  ref?: Ref<HTMLButtonElement>
+  /** The chip's root: the `<button>`, or the `<span role="group">` of a removable chip. */
+  ref?: Ref<HTMLElement>
 }
 
 export function Chip({
@@ -69,7 +70,8 @@ export function Chip({
         data-selected={selected || undefined}
         disabled={disabled}
         onClick={onClick}
-        {...rest}
+        {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
+        ref={rest.ref as Ref<HTMLButtonElement>}
         className={className}
         style={style}
       >

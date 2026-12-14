@@ -29,8 +29,11 @@ export interface TabsProps
   ref?: Ref<HTMLDivElement>
 }
 
-const tabId = (base: string, v: string) => `${base}-tab-${v}`
-const panelId = (base: string, v: string) => `${base}-panel-${v}`
+// Option values become id parts: anything but letters, digits, `-` and `_` is escaped (` ` → `_20`), so a value with
+// spaces still makes one id that aria-controls / aria-labelledby can name.
+const idPart = (v: string) => v.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)
+const tabId = (base: string, v: string) => `${base}-tab-${idPart(v)}`
+const panelId = (base: string, v: string) => `${base}-panel-${idPart(v)}`
 
 export function Tabs({ options, value: valueProp, defaultValue, onChange, fullWidth, ...props }: TabsProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)

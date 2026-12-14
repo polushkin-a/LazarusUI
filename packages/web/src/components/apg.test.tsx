@@ -107,7 +107,7 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
   })
 
   it('ScrollableTabs: one tab stop; arrows move and select; the scroll arrows stay out of the tab order', () => {
-    render(<ScrollableTabs options={ABC} labels={{ scrollLeft: 'Back' }} />)
+    render(<ScrollableTabs options={ABC} labels={{ scrollBack: 'Back' }} />)
     const tabs = screen.getAllByRole('tab')
     expect(stops(tabs)).toBe(1)
     tabs[0].focus()

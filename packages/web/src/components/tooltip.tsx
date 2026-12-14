@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react'
 import { useFloating } from '../a11y'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './tooltip.css'
 
 export interface TooltipProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
@@ -43,8 +43,11 @@ const focusVisible = (el: Element) => {
   }
 }
 
+/** How long the bubble waits before hiding once the pointer leaves, so it can cross the gap onto the bubble. */
+const LEAVE_GRACE = 150
+
 /** Shows on hover and on keyboard focus of the trigger; Esc hides it. */
-export function Tooltip({ label, shortcut, children, open: openProp, delay = 300, ...props }: TooltipProps) {
+export function Tooltip({ label, shortcut, children, open: openProp, delay = 300, ref, ...props }: TooltipProps) {
   const id = useId()
   const wrap = useRef<HTMLSpanElement>(null)
   const bubble = useRef<HTMLSpanElement>(null)
@@ -60,6 +63,13 @@ export function Tooltip({ label, shortcut, children, open: openProp, delay = 300
     clearTimeout(timer.current)
     setOwn(false)
   }
+  // The bubble sits `offset` px off the trigger: crossing that gap leaves the trigger before the bubble (a DOM child,
+  // so entering it re-enters the wrapper) is reached. A short grace keeps it up (WCAG 1.4.13 hoverable).
+  const hideSoon = () => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setOwn(false), LEAVE_GRACE)
+  }
+  const wrapRef = useMergedRef(wrap, ref)
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (!open || openProp !== undefined) return
@@ -79,18 +89,21 @@ export function Tooltip({ label, shortcut, children, open: openProp, delay = 300
   const { className, style, rest } = rootProps('lz-tooltip', props)
   return (
     <span
-      ref={wrap}
+      ref={wrapRef}
       aria-describedby={isValidElement(children) ? undefined : id}
       {...rest}
       className={className}
       style={style}
       onPointerEnter={(e) => {
         rest.onPointerEnter?.(e)
-        if (e.pointerType !== 'touch') show(false)
+        if (e.pointerType === 'touch') return
+        if (own)
+          clearTimeout(timer.current) // back from the gap onto the trigger or the bubble
+        else show(false)
       }}
       onPointerLeave={(e) => {
         rest.onPointerLeave?.(e)
-        hide()
+        hideSoon()
       }}
       onFocus={(e: FocusEvent<HTMLSpanElement>) => {
         rest.onFocus?.(e)

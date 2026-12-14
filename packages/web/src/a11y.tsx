@@ -119,14 +119,16 @@ export function FormValue({
   const values = Array.isArray(value) ? value : [value === true ? 'on' : String(value)]
   return (
     <>
-      {values.map((v) => (
-        <input key={v} type="hidden" name={name} value={v} form={form} disabled={disabled} />
+      {values.map((v, i) => (
+        // Position keys: a list may repeat a value, and each copy is one more field in the submission.
+        <input key={i} type="hidden" name={name} value={v} form={form} disabled={disabled} />
       ))}
     </>
   )
 }
 
-const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+/** A layout effect in the browser, a plain effect on the server (where layout effects warn). */
+export const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
 
 export interface FloatingOptions {
   /** Preferred side; flips when there isn't room. Default `bottom`. */
@@ -204,4 +206,36 @@ export function useFloating(
       }
     }
   }, [open, side, offset, matchWidth])
+}
+
+/**
+ * Stop the page scrolling under a modal layer; returns the undo. Nested locks count, so the page scrolls again only
+ * when the last one goes. The scrollbar's width is kept as padding, so the page doesn't jump sideways when it hides.
+ */
+export function lockScroll(): () => void {
+  const root = document.documentElement
+  const locks = Number(root.dataset.lzScrollLocks ?? 0)
+  if (!locks) {
+    const bar = window.innerWidth - root.clientWidth
+    root.dataset.lzOverflow = root.style.overflow
+    root.dataset.lzPadding = root.style.paddingInlineEnd
+    root.style.overflow = 'hidden'
+    if (bar > 0) root.style.paddingInlineEnd = `calc(${root.style.paddingInlineEnd || '0px'} + ${bar}px)`
+  }
+  root.dataset.lzScrollLocks = String(locks + 1)
+  let undone = false
+  return () => {
+    if (undone) return
+    undone = true
+    const left = Number(root.dataset.lzScrollLocks ?? 1) - 1
+    if (left > 0) {
+      root.dataset.lzScrollLocks = String(left)
+      return
+    }
+    root.style.overflow = root.dataset.lzOverflow ?? ''
+    root.style.paddingInlineEnd = root.dataset.lzPadding ?? ''
+    delete root.dataset.lzScrollLocks
+    delete root.dataset.lzOverflow
+    delete root.dataset.lzPadding
+  }
 }

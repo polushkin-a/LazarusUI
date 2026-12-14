@@ -7,16 +7,8 @@
 // (focus can't leave it), and turns Esc into a `cancel`. Focus starts on `[autofocus]` / `[data-autofocus]` inside, or
 // else on Cancel for a destructive (crit) dialog and on the confirm button otherwise (APG alert dialog); it returns to
 // where it was when the dialog unmounts. Page scrolling is locked while it's open.
-import {
-  type HTMLAttributes,
-  type MouseEvent,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-} from 'react'
+import { type HTMLAttributes, type MouseEvent, type ReactNode, type Ref, useId, useRef } from 'react'
+import { lockScroll, useIsoLayoutEffect } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { Button } from './buttons'
@@ -64,8 +56,7 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null)
   const cancel = useRef(onCancel)
   cancel.current = onCancel
-  const useIso = typeof document === 'undefined' ? useEffect : useLayoutEffect
-  useIso(() => {
+  useIsoLayoutEffect(() => {
     const d = ref.current
     if (inline || !d) return
     const before = document.activeElement as HTMLElement | null
@@ -74,11 +65,7 @@ export function Dialog({
     } else d.setAttribute('open', '')
     // showModal() only honours the `autofocus` attribute; React's autoFocus doesn't set it, so pick explicitly.
     d.querySelector<HTMLElement>('[autofocus], [data-autofocus]')?.focus()
-    const root = document.documentElement
-    const locks = Number(root.dataset.lzScrollLocks ?? 0)
-    if (!locks) root.dataset.lzOverflow = root.style.overflow
-    root.dataset.lzScrollLocks = String(locks + 1)
-    root.style.overflow = 'hidden'
+    const unlock = lockScroll()
     const onCancelEvent = (e: Event) => {
       e.preventDefault() // the parent closes it by unmounting — the dialog never closes itself
       cancel.current?.()
@@ -87,12 +74,7 @@ export function Dialog({
     return () => {
       d.removeEventListener('cancel', onCancelEvent)
       if (d.open && typeof d.close === 'function') d.close()
-      const left = Number(root.dataset.lzScrollLocks ?? 1) - 1
-      if (left <= 0) {
-        root.style.overflow = root.dataset.lzOverflow ?? ''
-        delete root.dataset.lzScrollLocks
-        delete root.dataset.lzOverflow
-      } else root.dataset.lzScrollLocks = String(left)
+      unlock()
       if (before?.isConnected) before.focus()
     }
   }, [inline])
