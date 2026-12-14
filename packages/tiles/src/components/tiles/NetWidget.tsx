@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 
 /** One direction of the link: its reading already scaled to `unit` ("12.4" MB/s). */
@@ -33,18 +34,19 @@ export interface NetWidgetProps {
  */
 export function NetWidget({ t, box, cell = 74, label, down, up, hd, hu }: NetWidgetProps) {
   const scale = useTileScale()
-  const text = (r: NetRate) => (r.value === null ? '—' : r.value.toFixed(r.digits))
+  const text = useTileText()
+  const reading = (r: NetRate) => (r.value === null ? text.noValue : r.value.toFixed(r.digits))
   const widest = useRef(0)
-  widest.current = Math.max(widest.current, text(down).length, text(up).length)
+  widest.current = Math.max(widest.current, reading(down).length, reading(up).length)
   const top = Math.max(1e-9, ...(hd ?? []), ...(hu ?? []))
   const d = {
     label,
-    down: text(down),
+    down: reading(down),
     du: down.unit,
-    up: text(up),
+    up: reading(up),
     uu: up.unit,
     wide: widest.current,
     ...(hd && hu ? { hd: hd.map((v) => v / top), hu: hu.map((v) => v / top) } : {}),
   }
-  return <SizedTile t={t} box={box} frame={frameTile(KINDS.net, box.width, box.height, { scale, cell, d })} />
+  return <SizedTile t={t} box={box} frame={frameTile(KINDS.net, box.width, box.height, { scale, text, cell, d })} />
 }

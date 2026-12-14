@@ -1,0 +1,191 @@
+import { fireEvent, render, renderHook, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { getTheme, registerIcons } from '@lazarus-ui/core'
+import { Guides, Scrim, Wiggle } from '../grid/editMode'
+import { PageDots } from '../grid/PageDots'
+import { Icon } from '../icons/Icon'
+import { ThemeProvider, useLazarusTheme, useOptionalTheme } from '../theme'
+import { injectWebStyles } from '../webStyles'
+import { Tile, TileStateContext, useTileScale, useTileSurface } from './Tile'
+import {
+  DropGhost,
+  EditOutline,
+  FocusRing,
+  LockBadge,
+  liftStyle,
+  PressVeil,
+  RemoveBadge,
+  ResizeArrow,
+  ResizePad,
+  RotateBadge,
+  SelectedRing,
+  SizeChip,
+  UndoBar,
+} from './TileChrome'
+
+const t = getTheme('palenight', 'dark')
+
+describe('Tile', () => {
+  it('a pressable tile is a named button; a plain one is not', () => {
+    const onPress = vi.fn()
+    render(
+      <>
+        <Tile t={t} onPress={onPress} label="Clock">
+          <span>12:00</span>
+        </Tile>
+        <Tile t={t}>
+          <span>plain</span>
+        </Tile>
+      </>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Clock' }))
+    expect(onPress).toHaveBeenCalled()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('a crit tint rings it (pulsing, steady or not at all); hover lifts the surface', () => {
+    for (const ring of ['pulse', 'static', 'none'] as const) {
+      const { container, unmount } = render(
+        <TileStateContext.Provider value={{ ring, hover: true }}>
+          <Tile t={t} tint={t.critC}>
+            <span>hot</span>
+          </Tile>
+          <Tile t={t} tint={t.critC} alert={false}>
+            <span>liked</span>
+          </Tile>
+        </TileStateContext.Provider>,
+      )
+      const html = container.innerHTML
+      expect(html.includes('box-shadow')).toBe(ring !== 'none')
+      unmount()
+    }
+  })
+
+  it('the tile state hooks read the context', () => {
+    const wrap = ({ children }: { children: ReactNode }) => (
+      <TileStateContext.Provider value={{ hover: true, scale: 0.9 }}>{children}</TileStateContext.Provider>
+    )
+    expect(renderHook(() => useTileScale(), { wrapper: wrap }).result.current).toBe(0.9)
+    expect(renderHook(() => useTileSurface(t), { wrapper: wrap }).result.current).toBe(t.s2)
+    expect(renderHook(() => useTileSurface(t)).result.current).toBe(t.s1)
+  })
+})
+
+describe('tile chrome', () => {
+  it('draws every piece; the badges are named buttons that call back', () => {
+    const onRemove = vi.fn()
+    const onRotate = vi.fn()
+    const onUndo = vi.fn()
+    render(
+      <>
+        <SelectedRing t={t} />
+        <FocusRing t={t} />
+        <EditOutline t={t} />
+        <PressVeil t={t} />
+        <RemoveBadge t={t} onPress={onRemove} />
+        <RemoveBadge t={t} hot label="Entfernen" />
+        <LockBadge t={t} />
+        <RotateBadge t={t} onPress={onRotate} />
+        <RotateBadge t={t} disabled onPress={onRotate} label="Drehen" />
+        <SizeChip t={t} label="2×1" />
+        {(['n', 'e', 's', 'w'] as const).map((edge) => (
+          <ResizePad key={edge} t={t} edge={edge} live={edge === 'e'} />
+        ))}
+        {(['n', 'e', 's', 'w'] as const).map((edge) => (
+          <ResizeArrow key={edge} t={t} edge={edge} grow={edge === 's'} />
+        ))}
+        <DropGhost t={t} width={164} height={74} ok label="2×1" />
+        <DropGhost t={t} width={74} height={74} ok={false} label="No room" />
+        <UndoBar t={t} label="Tile removed" onUndo={onUndo} />
+      </>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Remove tile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate tile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Drehen' }))
+    expect(onRemove).toHaveBeenCalled()
+    expect(onRotate).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Drehen' }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Entfernen' })).toBeTruthy()
+    expect(screen.getAllByText('2×1')).toHaveLength(2)
+    expect(screen.getByText('No room')).toBeTruthy()
+    fireEvent.click(screen.getByText('Undo'))
+    expect(onUndo).toHaveBeenCalled()
+    expect(liftStyle(true)).not.toEqual(liftStyle(false))
+  })
+})
+
+describe('grid pieces', () => {
+  it('page dots: a named button per page, the current one selected', () => {
+    const goToPage = vi.fn()
+    const { rerender } = render(<PageDots t={t} totalPages={3} page={1} goToPage={goToPage} />)
+    expect(screen.getByRole('button', { name: 'Page 2' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }))
+    expect(goToPage).toHaveBeenCalledWith(2)
+    rerender(
+      <PageDots t={t} totalPages={2} page={0} landscape goToPage={goToPage} pageLabel={(i) => `Seite ${i + 1}`} />,
+    )
+    expect(screen.getByRole('button', { name: 'Seite 1' })).toBeTruthy()
+  })
+
+  it('edit mode: guides, the wiggle (on and off) and the scrim draw', () => {
+    render(
+      <>
+        <Guides t={t} cell={74} cols={4} rows={2} />
+        <Wiggle index={0}>
+          <span>a</span>
+        </Wiggle>
+        <Wiggle index={1} enabled={false}>
+          <span>b</span>
+        </Wiggle>
+        <Scrim />
+      </>,
+    )
+    expect(screen.getByText('a')).toBeTruthy()
+    expect(screen.getByText('b')).toBeTruthy()
+  })
+})
+
+describe('theme, icons, web styles', () => {
+  it('ThemeProvider gives a palette or a ready theme; outside one the strict hook throws', () => {
+    const light = getTheme('palenight', 'light')
+    const byPalette = renderHook(() => useLazarusTheme(), {
+      wrapper: ({ children }) => (
+        <ThemeProvider palette="palenight" scheme="light">
+          {children}
+        </ThemeProvider>
+      ),
+    })
+    expect(byPalette.result.current.bg).toBe(light.bg)
+    const given = renderHook(() => useOptionalTheme(), {
+      wrapper: ({ children }) => <ThemeProvider theme={t}>{children}</ThemeProvider>,
+    })
+    expect(given.result.current).toBe(t)
+    expect(renderHook(() => useOptionalTheme()).result.current).toBeUndefined()
+    expect(() => renderHook(() => useLazarusTheme())).toThrow(/ThemeProvider/)
+  })
+
+  it('Icon draws a known glyph, a hyphenated name, a registered one, and falls back for an unknown one', () => {
+    registerIcons({ my_glyph: 'M0 0h24v24H0z' })
+    const { container } = render(
+      <>
+        <Icon name="mic" />
+        <Icon name="arrow-back" size={16} color="red" />
+        <Icon name="my_glyph" />
+        <Icon name="no_such_icon" />
+      </>,
+    )
+    const paths = Array.from(container.querySelectorAll('path')).map((p) => p.getAttribute('d'))
+    expect(paths).toHaveLength(4)
+    expect(paths[2]).toBe('M0 0h24v24H0z')
+    expect(paths[3]).toBeTruthy()
+  })
+
+  it('injectWebStyles adds the stylesheet and fonts once, and the theme vars when given', () => {
+    // (the fonts link is left out: happy-dom would try to fetch it)
+    injectWebStyles(undefined, { fonts: false })
+    injectWebStyles(t)
+    expect(document.querySelectorAll('#lazarus-ui-css')).toHaveLength(1)
+    expect(document.documentElement.style.length).toBeGreaterThan(0)
+  })
+})

@@ -17,7 +17,7 @@ export function sliderA11y(
     accessible: true,
     accessibilityRole: 'adjustable' as const,
     accessibilityLabel: label,
-    accessibilityState: { disabled: !onChange },
+    'aria-disabled': !onChange,
     // aria-* (RN ≥ 0.71): what react-native-web reads too, unlike accessibilityValue.
     'aria-valuemin': min,
     'aria-valuemax': max,

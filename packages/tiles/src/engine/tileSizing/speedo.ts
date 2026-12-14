@@ -6,8 +6,6 @@ import { fill, LB, valC } from './metricsReal'
 import { EF, fits, kk, nLines, P, type Paint, T, type TileNode, tw } from './nodes'
 import { arc } from './parts'
 
-export const GPU_TEMP: MetricData = { label: 'GPU temp', val: '77', u: '°C', f: 77 / 95, sub: 'limit 88°' }
-
 /** The arc's colour: its zone (round 16, as the board) — ok green unless the reading is in a zone. */
 const zoneC = (d: MetricData): Paint => d.c ?? 'var(--ok)'
 
@@ -131,7 +129,7 @@ const mini = (
 
 export const SPEEDO: Kind<MetricData> = {
   name: 'Speedometer',
-  d: GPU_TEMP,
+  d: { label: '', val: '', u: '' },
   realText: true,
   // 3×2: the old ring (round 13).
   route: (fw, fh) => (fw === 3 && fh === 2 ? 'old' : null),

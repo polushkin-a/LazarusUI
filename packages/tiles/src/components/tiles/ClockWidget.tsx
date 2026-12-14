@@ -2,6 +2,7 @@ import { frameTile, KINDS } from '../../engine'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 
 export interface ClockWidgetProps {
@@ -22,6 +23,7 @@ export interface ClockWidgetProps {
  * 200 wide, or an analog face. */
 export function ClockWidget({ t, box, cell = 74, time = '--:--', ampm, date, analog }: ClockWidgetProps) {
   const scale = useTileScale()
+  const text = useTileText()
   const d = { time, ...(ampm ? { ampm } : {}), ...(date ? { date } : {}), ...(analog ? { analog } : {}) }
-  return <SizedTile t={t} box={box} frame={frameTile(KINDS.clock, box.width, box.height, { scale, cell, d })} />
+  return <SizedTile t={t} box={box} frame={frameTile(KINDS.clock, box.width, box.height, { scale, text, cell, d })} />
 }

@@ -104,7 +104,7 @@ function clockB(W: number, H: number, d: ClockData): TileNode[] {
 export const CLOCK: Kind<ClockData> = {
   name: 'Clock',
   grow: 'stretch',
-  d: { time: '21:41', date: 'Thu, 4 Dec' },
+  d: { time: '', date: '' },
   layouts: each('clock', SHAPES),
   real: (W, H, d) => clockB(W, H, d),
 }
@@ -207,15 +207,7 @@ function netB(W: number, H: number, d: NetData): TileNode[] {
 export const NET: Kind<NetData> = {
   name: 'Network',
   grow: 'stretch',
-  d: {
-    label: 'Network',
-    down: '12.4',
-    du: 'MB/s',
-    up: '0.8',
-    uu: 'MB/s',
-    hd: [0.2, 0.35, 0.3, 0.6, 0.8, 0.55, 0.7, 0.9, 0.65, 0.5, 0.75, 0.6],
-    hu: [0.05, 0.1, 0.08, 0.12, 0.2, 0.1, 0.15, 0.1, 0.18, 0.12, 0.1, 0.14],
-  },
+  d: { label: '', down: '', du: '', up: '', uu: '' },
   layouts: each('net', SHAPES),
   real: (W, H, d) => netB(W, H, d),
 }

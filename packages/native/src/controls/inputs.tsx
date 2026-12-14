@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
 import { clamp, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
 
 /** react-native-web draws a focus outline on inputs; the ring is ours. */
 export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle
@@ -88,7 +88,7 @@ export function TextField({
           maxLength={maxLength}
           accessibilityLabel={label ?? placeholder}
           accessibilityHint={error ?? helper}
-          accessibilityState={{ disabled: !!disabled }}
+          {...ariaState({ disabled: !!disabled })}
           editable={!disabled}
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
@@ -450,7 +450,7 @@ export function Stepper({
           // The value reads as a slider-like control: swipe up / down steps it, a tap types a number.
           accessibilityRole="adjustable"
           accessibilityLabel={label}
-          accessibilityValue={{ min, max, now: value, text: `${value}${suffix}` }}
+          {...ariaValue({ min, max, now: value, text: `${value}${suffix}` })}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) =>
             onChange(fit(value + (e.nativeEvent.actionName === 'increment' ? step : -step)))

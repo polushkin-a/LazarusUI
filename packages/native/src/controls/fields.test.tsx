@@ -1,0 +1,123 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { layout } from '../../vite/layout'
+import { Check, FieldLabel, FieldText, IconGrid, MultiSelect, Note, Switch, Toggle } from './fields'
+
+describe('FieldLabel, FieldText, Note, Check', () => {
+  it('a label with its kind; the text field types; notes in each tone; the check box in each state', () => {
+    const onChangeText = vi.fn()
+    render(
+      <>
+        <FieldLabel label="Name" kind="text" />
+        <FieldText value="" placeholder="Type" onChangeText={onChangeText} />
+        <Note>Plain</Note>
+        <Note tone="warn" icon="warning">
+          Careful
+        </Note>
+        <Note tone="ok">Done</Note>
+        <Check on />
+        <Check on={false} mixed />
+        <Check on={false} required />
+      </>,
+    )
+    expect(screen.getByText('Name')).toBeTruthy()
+    expect(screen.getByText('text')).toBeTruthy()
+    const input = screen.getByPlaceholderText('Type')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'Hi' } })
+    fireEvent.blur(input)
+    expect(onChangeText).toHaveBeenCalledWith('Hi')
+    for (const n of ['Plain', 'Careful', 'Done']) expect(screen.getByText(n)).toBeTruthy()
+  })
+})
+
+describe('Switch and Toggle', () => {
+  it('a switch flips; a toggle row is one named switch; disabled ones stay', () => {
+    const onValueChange = vi.fn()
+    const onChange = vi.fn()
+    render(
+      <>
+        <Switch active={false} onValueChange={onValueChange} />
+        <Toggle title="Wi-Fi" sub="Home" on onChange={onChange} card />
+        <Toggle title="Off" on={false} disabled onChange={onChange} />
+      </>,
+    )
+    const sw = screen.getAllByRole('switch')
+    expect(sw.map((s) => s.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false'])
+    expect(sw[1].getAttribute('aria-label')).toBe('Wi-Fi, Home')
+    fireEvent.click(sw[0])
+    fireEvent.click(sw[1])
+    fireEvent.click(sw[2])
+    expect(onValueChange).toHaveBeenCalledWith(true)
+    expect(onChange.mock.calls).toEqual([[false]])
+    expect(sw[2].getAttribute('aria-disabled')).toBe('true')
+  })
+})
+
+describe('MultiSelect', () => {
+  const options = [
+    { value: 'a', label: 'Alpha', sub: 'first' },
+    { value: 'b', label: 'Beta', current: true },
+    { value: 'c', label: 'Gamma' },
+  ]
+  it('"Select all" is mixed for some, selects all, then clears; a row flips', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<MultiSelect options={options} selected={['a']} onChange={onChange} />)
+    const boxes = screen.getAllByRole('checkbox')
+    expect(boxes[0].getAttribute('aria-checked')).toBe('mixed')
+    expect(screen.getByText('1 / 3')).toBeTruthy()
+    expect(screen.getByText('In use')).toBeTruthy()
+    fireEvent.click(boxes[0])
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'b', 'c'])
+    fireEvent.click(boxes[1])
+    expect(onChange).toHaveBeenLastCalledWith([])
+    fireEvent.click(boxes[2])
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'b'])
+    rerender(
+      <MultiSelect
+        options={options}
+        selected={['a', 'b', 'c']}
+        countLabel="3 of 3"
+        labels={{ all: 'Alle', inUse: 'Aktiv' }}
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getAllByRole('checkbox')[0].getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText('Alle')).toBeTruthy()
+    expect(screen.getByText('3 of 3')).toBeTruthy()
+    fireEvent.click(screen.getAllByRole('checkbox')[0])
+    expect(onChange).toHaveBeenLastCalledWith([])
+  })
+})
+
+describe('IconGrid', () => {
+  it('one icon is checked; a press picks one; disabled icons and the image cell', () => {
+    const onChange = vi.fn()
+    const onSelect = vi.fn()
+    const onUpload = vi.fn()
+    const { container } = render(
+      <IconGrid
+        icons={['mic', 'tune', 'bolt']}
+        value="tune"
+        disabledIcons={['bolt']}
+        onChange={onChange}
+        onUpload={onUpload}
+        image={{ src: 'data:image/png;base64,AA', title: 'App icon', selected: false, onSelect }}
+      />,
+    )
+    // The grid measures itself before it lays the cells out.
+    const grid = container.querySelector('[role="radiogroup"]') as HTMLElement
+    layout(grid, 320, 200)
+    {
+      const tune = screen.getByRole('radio', { name: 'tune' })
+      expect(tune.getAttribute('aria-checked')).toBe('true')
+      fireEvent.click(screen.getByRole('radio', { name: 'mic' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'bolt' }))
+      expect(onChange.mock.calls).toEqual([['mic']])
+      fireEvent.click(screen.getByRole('radio', { name: 'App icon' }))
+      expect(onSelect).toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Custom image or emoji' }))
+      expect(onUpload).toHaveBeenCalled()
+    }
+  })
+})

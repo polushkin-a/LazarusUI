@@ -4,6 +4,8 @@
  * them), plain colours or gradients. One node maps to one RN View / Text / Icon / Path.
  */
 
+import type { GroupNode } from './flow'
+
 export type Paint = string
 
 interface Base {
@@ -60,7 +62,7 @@ export interface PathNode extends Base {
   st: Paint
   sw: number
 }
-export type TileNode = RectNode | TextNode | IconNode | PathNode
+export type TileNode = RectNode | TextNode | IconNode | PathNode | GroupNode
 
 // Real-size floors. While a layout builds, KK = 1/s, so a minimum in real px is KK × it in design units: a touch
 // target 40, a fader 28 thick, type 11. Set only by `atScale` (frame.ts) around one synchronous build.

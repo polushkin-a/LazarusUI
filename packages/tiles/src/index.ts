@@ -8,6 +8,9 @@ export * from './components/SizedTile'
 export * from './components/useBlockedTiles'
 export * from './overlay'
 
+// words: the app's own dictionary (whole or in part) over the English defaults (`TILE_TEXT`)
+export * from './components/text'
+
 // the tiles
 export * from './components/tiles/helpers'
 export * from './components/tiles/MetricTile'

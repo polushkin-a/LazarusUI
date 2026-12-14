@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./engine": "./src/engine/index.ts",
+    "./samples": "./src/samples/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -21,8 +22,7 @@
   },
   "dependencies": {
     "@lazarus-ui/core": "0.1.0",
-    "@lazarus-ui/native": "0.1.0",
-    "styled-components": "^6.7.0"
+    "@lazarus-ui/native": "0.1.0"
   },
   "peerDependencies": {
     "react": ">=19",

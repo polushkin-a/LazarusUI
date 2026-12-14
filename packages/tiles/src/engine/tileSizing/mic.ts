@@ -6,6 +6,7 @@ import { type Channel, fader, fm } from './fader'
 import { type Ctx, type Kind, L } from './kind'
 import { micB, micRoute } from './micReal'
 import { EF, fitName, fits, I, minT, R, T, type TileNode, TZ, tw } from './nodes'
+import { txt } from '../text'
 
 export interface MicData {
   name: string
@@ -56,7 +57,7 @@ function micHead(W: number, p: number, z: number, d: MicData) {
     ...muteBtn(p, p, z, d),
     ...lockBtn(W - p - z, p, z, d),
     T(x1, p, w1, 18, fitName(d.name, w1), { fw: 700, c: 'var(--on-var)', ta: 'center' }),
-    T(x1, p + 18, w1, z - 18, d.muted ? 'Muted' : ch(d).val, to),
+    T(x1, p + 18, w1, z - 18, d.muted ? txt().muted : ch(d).val, to),
   ]
   return { out, shown: !d.muted }
 }
@@ -70,15 +71,15 @@ function bal(x: number, y: number, w: number, h: number, f: number, side: boolea
   const c = 'var(--on-var)'
   const lh = fs * 1.2
   const o = { fillC: 'var(--tertiary)', detent: true, hit: 'mix' }
-  const lw = Math.max(tw('Mic', fs), tw('PC', fs)) + 6
+  const lw = Math.max(tw(txt().mic, fs), tw(txt().pc, fs)) + 6
   if (side)
     return [
-      T(x, y, lw, h, 'Mic', { fw: 700, c }),
+      T(x, y, lw, h, txt().mic, { fw: 700, c }),
       T(x + w - lw, y, lw, h, 'PC', { fw: 700, ta: 'right', c }),
       ...fader(x + lw + 6, y, w - 2 * lw - 12, h, f, { ...o, dir: 'h' }),
     ]
   return [
-    T(x + 2, y, lw, lh, 'Mic', { fw: 700, c }),
+    T(x + 2, y, lw, lh, txt().mic, { fw: 700, c }),
     T(x + w - lw - 2, y, lw, lh, 'PC', { fw: 700, ta: 'right', c }),
     ...fader(x, y + BLH(), w, h - BLH(), f, { ...o, dir: 'h' }),
   ]
@@ -159,21 +160,7 @@ export const MIC: Kind<MicData> = {
   name: 'Wave Link Mic',
   real: micB,
   route: micRoute,
-  d: {
-    name: 'Wave:XLR',
-    gain: 32,
-    gmax: 75,
-    mix: 0.4,
-    locked: true,
-    muted: false,
-    lv: [0.64, 0.6],
-    fx: [
-      ['Noise removal', 'noise_aware', true],
-      ['Compressor', 'compress', true],
-      ['Low cut', 'filter_alt', false],
-      ['Clipguard', 'shield', true],
-    ],
-  },
+  d: { name: '', gain: 0, gmax: 100, mix: 0, locked: false, muted: false, lv: [0, 0], fx: [] },
   layouts: [
     // Tall and column footprints draw with the engine (`micB`): these only size them.
     L('mute-gain', 'tall', 52, 114),

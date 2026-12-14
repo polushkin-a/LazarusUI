@@ -6,6 +6,7 @@ import type { WidgetBox } from './helpers'
 import type { VoiceUser } from './voiceGridParts'
 import { VoiceGridPopup } from './VoiceGridPopup'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 
 /** A member's initials (two words → two letters) and a stable hue from their id, for faces without a picture. */
 const initialsOf = (name: string) =>
@@ -17,13 +18,6 @@ const initialsOf = (name: string) =>
     .join('')
     .toUpperCase()
 const hueOf = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 11)
-
-/** The speaking line for the header: "Sasha is speaking", "Sasha and Dmitri are speaking", "3 are speaking". */
-function speakingTitle(names: string[]): string {
-  if (names.length === 1) return `${names[0]} ${names[0] === 'You' ? 'are' : 'is'} speaking`
-  if (names.length === 2) return `${names[0]} and ${names[1]} are speaking`
-  return `${names.length} are speaking`
-}
 
 export interface VoiceGridProps {
   t: Theme
@@ -59,17 +53,19 @@ export function VoiceGrid({
   step,
 }: VoiceGridProps) {
   const scale = useTileScale()
+  const text = useTileText()
   const [openId, setOpenId] = useState<string | null>(null)
   const inVoice = !!channel && users.length > 0
 
   // On the sizing engine (canon round 16 `voiceOld`, every size): the header says who's speaking (else the channel),
   // faces as big as fit, the rest a "+N" chip; out of voice a "Join <channel>" pill. A face opens its volume sheet.
-  const speaking = inVoice ? users.filter((u) => u.speaking).map((u) => (u.self ? 'You' : u.name.split(' ')[0])) : []
+  const speaking = inVoice ? users.filter((u) => u.speaking).map((u) => (u.self ? text.you : u.name.split(' ')[0])) : []
   const frame = frameTile(KINDS.voice, box.width, box.height, {
     scale,
+    text,
     cell,
     d: {
-      channel: speaking.length ? speakingTitle(speaking) : (channel ?? ''),
+      channel: speaking.length ? text.speaking(speaking, speaking[0] === text.you) : (channel ?? ''),
       members: inVoice
         ? users.map((u): Member => [initialsOf(u.name), hueOf(u.id), !!u.speaking, !!u.muted, u.avatar])
         : [],
@@ -94,9 +90,9 @@ export function VoiceGrid({
         }
         labels={{
           ...Object.fromEntries(users.map((u, i) => [String(i), u.self ? `${u.name} (you)` : u.name])),
-          more: `${users.length - shown} more`,
-          join: `Join ${joinTarget ?? ''}`,
-          tap: channel ?? 'Voice',
+          more: text.moreN(users.length - shown),
+          join: text.joinChannel(joinTarget ?? ''),
+          tap: channel ?? text.voice,
         }}
       />
       <VoiceGridPopup

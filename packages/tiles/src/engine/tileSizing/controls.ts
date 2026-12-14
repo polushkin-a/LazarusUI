@@ -32,7 +32,7 @@ const bare = (c: Ctx) => ({ dir: 'h', met: c.met, icon: false, val: false, hit: 
 // «Icons outside» look. Names are never shortened: whole, smaller, then scrolling (`T`).
 export const SLIDER: Kind<SliderData> = {
   name: 'Slider',
-  d: { name: 'Spotify', g: 'music_note', v: 0.64, val: '64' },
+  d: { name: '', g: 'tune', v: 0, val: '' },
   real: sliderB,
   old: sliderOld,
   route: sliderRoute,
@@ -259,18 +259,9 @@ function mixRows(W: number, H: number, d: MixerData, c: Ctx): TileNode[] {
   return out
 }
 
-const CH: [string, string, number, boolean?][] = [
-  ['System', 'desktop_windows', 0.72],
-  ['Mic', 'mic', 0.55],
-  ['Game', 'sports_esports', 0.8],
-  ['Music', 'music_note', 0.35],
-  ['Browser', 'public', 0.6, true],
-  ['Voice chat', 'forum', 0.9],
-]
-
 export const MIXER: Kind<MixerData> = {
   name: 'Mixer',
-  d: { channels: CH.map(([n, g, v, m]) => ({ name: n, g, v, val: String(Math.round(v * 100)), muted: !!m })) },
+  d: { channels: [] },
   layouts: [
     L('cols', 'square', 114, 114, (W, H, d, c) => mixCols(W, H, d, c, false)),
     L('cols', 'square', 176, 176, (W, H, d, c) => mixCols(W, H, d, c, false)),

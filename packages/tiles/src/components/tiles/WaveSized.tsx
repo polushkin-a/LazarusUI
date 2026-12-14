@@ -3,6 +3,7 @@ import {
   faderTileIn,
   frameTile,
   KINDS,
+  type TileText,
   type WaveChannel,
   type WaveDrag,
   type WaveMicState,
@@ -12,9 +13,11 @@ import {
   waveLevelAt,
   waveMicData,
   waveMixerData,
+  withText,
 } from '../../engine'
 import { useEffect, useRef, useState } from 'react'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 import type { WaveTileData } from './WaveTile'
 
@@ -22,7 +25,8 @@ import type { WaveTileData } from './WaveTile'
 const HOLD_MS = 700
 
 /** Dragged values by target and the fader under a finger (its value gets the room before its icon). */
-function useDrag(): WaveDrag & { set: (id: string, v: number) => void } {
+type Drag = WaveDrag & { set: (id: string, v: number) => void }
+function useDrag(): Drag {
   const [vals, setVals] = useState<Record<string, number>>({})
   const [active, setActive] = useState<string | null>(null)
   const tm = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
@@ -73,11 +77,16 @@ export interface WaveEngine {
 export function useWaveEngine(o: WaveEngineIn): WaveEngine | null {
   const drag = useDrag()
   const scale = useTileScale()
+  const text = useTileText()
+  return withText(text, () => waveEngine(o, drag, scale, text))
+}
+
+function waveEngine(o: WaveEngineIn, drag: Drag, scale: number | undefined, text: TileText): WaveEngine | null {
   const d = o.data
   if (d.conn !== 'ok') return null
   const { box, cell, iconsOut } = o
   const met = !!d.meters
-  const at = { scale, cell, met, iconsOut }
+  const at = { scale, text, cell, met, iconsOut }
   /** A new value: shown at once (held while it rests), a step felt, sent. */
   const send = (target: string, v: number, prev: number, ends: [number, number] = [0, 100]) => {
     if (v === prev) return

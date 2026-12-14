@@ -1,7 +1,7 @@
 // The touch zones of the sizing renderer (SizedTile): a seek zone (a tap at a point) and a fader zone (a drag).
 import { faderAt, type TileNode } from '../engine'
 import { useRef } from 'react'
-import { Platform, Pressable, View, type ViewInstance } from 'react-native'
+import { Platform, Pressable, View, type ViewInstance, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 
 /** A seek zone: a tap reports the point along it, 0–1 (measured on screen, so every scale is in it). */
@@ -10,11 +10,14 @@ export function SeekZone({
   id,
   label,
   onSeek,
+  style,
 }: {
-  n: TileNode
+  n?: TileNode
   id: string
   label: string
   onSeek: (id: string, v: number) => void
+  /** Its box, for a zone in a flow group (else the node's). */
+  style?: ViewStyle
 }) {
   const ref = useRef<ViewInstance>(null)
   return (
@@ -28,20 +31,30 @@ export function SeekZone({
           if (w > 0) onSeek(id, Math.max(0, Math.min(1, (x - left) / w)))
         })
       }}
-      style={[
-        { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h },
-        WEB ? ({ cursor: 'pointer' } as object) : null,
-      ]}
+      style={[style ?? abs(n), WEB ? ({ cursor: 'pointer' } as object) : null]}
     />
   )
 }
 export const WEB = Platform.OS === 'web'
+/** A node's own box, absolute in the tile. */
+const abs = (n?: TileNode): ViewStyle =>
+  n ? { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h } : { position: 'absolute' }
 /** `n` lies inside zone `z`. */
 export const within = (n: TileNode, z: TileNode) =>
   n.k !== 'p' && n.x >= z.x - 0.5 && n.y >= z.y - 0.5 && n.x + n.w <= z.x + z.w + 0.5 && n.y + n.h <= z.y + z.h + 0.5
 
 /** A fader zone: press and drag anywhere on it; the value follows the finger (start = 0, end = 1). */
-export function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader: (id: string, v: number) => void }) {
+export function FaderZone({
+  n,
+  id,
+  onFader,
+  style,
+}: {
+  n?: TileNode
+  id: string
+  onFader: (id: string, v: number) => void
+  style?: ViewStyle
+}) {
   const ref = useRef<ViewInstance>(null)
   const rect = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
   const send = (ax: number, ay: number) => {
@@ -62,11 +75,7 @@ export function FaderZone({ n, id, onFader }: { n: TileNode; id: string; onFader
     .onUpdate((e) => send(e.absoluteX, e.absoluteY))
   return (
     <GestureDetector gesture={pan}>
-      <View
-        ref={ref}
-        accessibilityRole="adjustable"
-        style={{ position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h }}
-      />
+      <View ref={ref} accessibilityRole="adjustable" style={style ?? abs(n)} />
     </GestureDetector>
   )
 }

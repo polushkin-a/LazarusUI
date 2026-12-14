@@ -51,13 +51,31 @@ export interface A11y {
   /** `false` leaves the pressable out of the accessibility tree so the controls inside it are reached one by one. */
   accessible?: boolean
 }
+/**
+ * A state as `aria-*` props: what React Native (≥ 0.71) and react-native-web both read — the web no longer maps
+ * `accessibilityState`. Unset fields stay out.
+ */
+export function ariaState(s: AccessibilityState) {
+  const out: Record<string, boolean | 'mixed'> = {}
+  if (s.disabled !== undefined) out['aria-disabled'] = s.disabled
+  if (s.selected !== undefined) out['aria-selected'] = s.selected
+  if (s.checked !== undefined) out['aria-checked'] = s.checked
+  if (s.busy !== undefined) out['aria-busy'] = s.busy
+  if (s.expanded !== undefined) out['aria-expanded'] = s.expanded
+  return out
+}
+/** `aria-value*` props (React Native and the web read them; the web ignores `accessibilityValue`). */
+export function ariaValue(v: { min?: number; max?: number; now?: number; text?: string } | undefined) {
+  return v ? { 'aria-valuemin': v.min, 'aria-valuemax': v.max, 'aria-valuenow': v.now, 'aria-valuetext': v.text } : {}
+}
+
 /** Spread on a Pressable: the role, name and state (with `disabled`) as React Native's accessibility props. */
 export function a11yProps({ role = 'button', label, state, accessible }: A11y = {}, disabled?: boolean) {
   return {
     accessible,
     accessibilityRole: role,
     accessibilityLabel: label,
-    accessibilityState: { disabled: !!disabled, ...state },
+    ...ariaState({ disabled: !!disabled, ...state }),
   }
 }
 

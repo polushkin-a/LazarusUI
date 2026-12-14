@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { SAMPLE_KINDS as KINDS } from '../../samples'
 import { spanPx } from '@lazarus-ui/core'
 import type { WxData } from '../weatherTiles'
-import { frameTile, KINDS, type TileNode } from './index'
+import { frameTile, type TileNode } from './index'
 import { wxTileData } from './wxParts'
 
 // Weather on the sizing engine (rounds 15–16): every shape draws, the plugin's model maps onto the engine's data.

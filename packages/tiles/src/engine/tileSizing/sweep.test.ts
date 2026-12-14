@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { SAMPLE_KINDS as KINDS } from '../../samples'
 import { gapFor, spanPx } from '@lazarus-ui/core'
-import { deviceSlider, frameTile, KINDS, type Kind, type TileNode } from '.'
+import { deviceSlider, frameTile, type Kind, type TileNode } from '.'
 
 // The design sweep as a test (the canon's tile-sizing lint and the acceptance criteria of its 11 review rounds):
 // every kind × footprint 1–4 × 1–8 that fits the phone × 8 cells × data variants; no text clipped or over other text, nothing outside the tile, type ≥ 11 px, no offered size blocked. The

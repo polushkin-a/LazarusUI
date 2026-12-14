@@ -1,4 +1,5 @@
-import { type WaveChannel, type WaveMix, waveSheet } from '../../engine'
+import { type WaveChannel, type WaveMix, waveSheet, withText } from '../../engine'
+import { useTileText } from '../text'
 import { Image, Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Switch } from '@lazarus-ui/native'
@@ -37,7 +38,8 @@ export function WaveSheet({
 }) {
   const { width: winW, height: winH } = useWindowDimensions()
   const land = winW > winH
-  const s = ch ? waveSheet(ch, mixes, mix, { step, meters }) : null
+  const tx = useTileText()
+  const s = ch ? withText(tx, () => waveSheet(ch, mixes, mix, { step, meters })) : null
   const set = (target: string, v: number) => onInput?.({ set: { target, v } })
   const mono = { fontFamily: FONT.monoBold, fontWeight: '700' as const }
   const label = {
@@ -117,7 +119,7 @@ export function WaveSheet({
                 </View>
                 <Pressable
                   onPress={onClose}
-                  accessibilityLabel="Close"
+                  accessibilityLabel={tx.close}
                   style={{
                     width: 44,
                     height: 44,
@@ -172,7 +174,7 @@ export function WaveSheet({
                       color: s.muted ? t.onStatus : t.on,
                     }}
                   >
-                    {s.muted ? 'Muted' : 'Mute'}
+                    {s.muted ? tx.muted : tx.mute}
                   </Text>
                 </Pressable>
               </View>
@@ -217,7 +219,7 @@ export function WaveSheet({
               </View>
 
               {/* A row per mix */}
-              <Text style={{ ...label, marginTop: 22, marginBottom: 8 }}>IN EACH MIX</Text>
+              <Text style={{ ...label, marginTop: 22, marginBottom: 8 }}>{tx.inEachMix}</Text>
               <View style={{ gap: 6 }}>
                 {s.rows.map((r) => (
                   <View
@@ -268,7 +270,7 @@ export function WaveSheet({
                     />
                     <Pressable
                       onPress={() => onInput?.({ mute: r.target })}
-                      accessibilityLabel={r.muted ? `Unmute ${r.name}` : `Mute ${r.name}`}
+                      accessibilityLabel={r.muted ? tx.unmuteNamed(r.name) : tx.muteNamed(r.name)}
                       style={{
                         width: 40,
                         height: 40,
@@ -287,7 +289,7 @@ export function WaveSheet({
               {/* The apps routed in */}
               {ch?.apps.length ? (
                 <>
-                  <Text style={{ ...label, marginTop: 22, marginBottom: 8 }}>APPS IN THIS CHANNEL</Text>
+                  <Text style={{ ...label, marginTop: 22, marginBottom: 8 }}>{tx.appsInChannel}</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                     {ch.apps.map((a) => (
                       <View
@@ -327,7 +329,7 @@ export function WaveSheet({
               ) : null}
 
               {/* Effects */}
-              <Text style={{ ...label, marginTop: 22, marginBottom: 8 }}>EFFECTS</Text>
+              <Text style={{ ...label, marginTop: 22, marginBottom: 8 }}>{tx.effectsCaps}</Text>
               {s.fx.length ? (
                 <View style={{ gap: 6 }}>
                   {s.fx.map((f) => (
@@ -350,7 +352,7 @@ export function WaveSheet({
                   ))}
                 </View>
               ) : (
-                <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.onVar }}>No effects on this channel</Text>
+                <Text style={{ fontFamily: FONT.ui, fontSize: 13, color: t.onVar }}>{tx.noEffects}</Text>
               )}
             </ScrollView>
           </View>

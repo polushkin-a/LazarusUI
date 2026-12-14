@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
 
 export interface SegOption {
   value: string
@@ -34,7 +34,7 @@ export function Segmented({
   return (
     <View
       accessibilityRole="radiogroup"
-      accessibilityState={{ disabled: !!disabled }}
+      {...ariaState({ disabled: !!disabled })}
       pointerEvents={disabled ? 'none' : 'auto'}
       style={{
         opacity: disabled ? 0.4 : 1,
@@ -57,7 +57,7 @@ export function Segmented({
               { role: 'radio', label: o.label ? undefined : o.title, state: { checked: sel } },
               disabled || o.disabled,
             )}
-            disabled={o.disabled}
+            disabled={disabled || o.disabled}
             onPress={() => onChange(o.value)}
             style={(s) => ({
               height: '100%',

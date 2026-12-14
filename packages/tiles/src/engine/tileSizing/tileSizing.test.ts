@@ -1,4 +1,6 @@
+import { TILE_TEXT } from '../text'
 import { describe, expect, it } from 'vitest'
+import { SAMPLE_KINDS as KINDS } from '../../samples'
 import { gapFor, spanPx } from '@lazarus-ui/core'
 import { MIN_SCALE, shapeOf } from '../tileFit'
 import {
@@ -7,7 +9,6 @@ import {
   fitLab,
   fitName,
   frameTile,
-  KINDS,
   type Kind,
   kindSizes,
   minCellFor,
@@ -367,6 +368,7 @@ describe('Wave Link mic', () => {
   // A round-11 layout's own builder (the engine draws 1×1 / 2×1 / 2×2 with them; the rest pick sizes).
   const lay = (i: number, W: number, H: number, d = mic) =>
     KINDS.mic.layouts[i].b?.(W, H, d, {
+      tx: TILE_TEXT,
       R: 12,
       s: 1,
       cell: 52,

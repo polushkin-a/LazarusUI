@@ -16,6 +16,7 @@ import {
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '@lazarus-ui/native'
 import { FONT, type Theme } from '@lazarus-ui/native'
+import { FlowThemeContext, FlowView } from './FlowView'
 import { FaderZone, SeekZone, WEB, within } from './sizedZones'
 import { Tile, TileStateContext } from '@lazarus-ui/native'
 import type { WidgetBox } from './tiles/helpers'
@@ -40,12 +41,18 @@ export interface SizedTileProps {
   onFader?: (id: string, v: number) => void
   /** A seek zone tapped: its id and the point 0–1 along it. */
   onSeek?: (id: string, v: number) => void
+  /** A Wave Link fader part moved (its id, the new stepped value) / crossed a step. */
+  onSet?: (id: string, v: number) => void
+  onStep?: (strength: 1 | 2) => void
   tint?: string
   /** Drawn behind the nodes (a weather scene). */
   under?: ReactNode
   /** Drawn over them, unscaled (a state: refreshing, stale). */
   children?: ReactNode
 }
+
+/** A radius that eases (web). */
+const MORPH = { transition: 'border-radius 360ms var(--sp-fast, ease)' } as ViewStyle
 
 const VAR = /var\(--([\w-]+)\)/g
 /** A node colour: theme tokens resolved, gradients split into a fill + (native) background image. */
@@ -236,6 +243,8 @@ export function SizedTile({
   onHold,
   onFader,
   onSeek,
+  onSet,
+  onStep,
   tint,
   labels,
   under,
@@ -256,7 +265,8 @@ export function SizedTile({
           : id === 'bigger-cells' && frame.minCell && onFix?.({ cell: frame.minCell })
     : tileTap
   const paths = nodes.filter((n) => n.k === 'p')
-  const zones = nodes.filter((n) => n.hit)
+  // A flow group answers its own zones.
+  const zones = nodes.filter((n) => n.hit && n.k !== 'g')
   // A button (a zone up to a quarter of the tile) shrinks what it holds; a bigger one gets the state layer.
   const small = (z: TileNode) => z.w * z.h <= frame.dw * frame.dh * 0.25
   const held = down && small(down) ? down : null
@@ -270,73 +280,100 @@ export function SizedTile({
           borderRadius: z.k === 'r' && typeof z.rad === 'number' ? z.rad : 0,
         }
       : null
+  const shell = frame.shell
+  const whole = shell?.tap && onTap ? shell.tap : null
   return (
-    <Tile t={t} tint={tint} style={[box, { borderRadius: frame.radius }]}>
+    <Tile
+      t={t}
+      tint={tint ?? (shell?.tint ? paint(shell.tint) : undefined)}
+      alert={shell?.alert}
+      onPress={whole ? () => onTap?.(whole) : undefined}
+      label={whole ? shell?.lbl : undefined}
+      style={[box, { borderRadius: shell?.rad ?? frame.radius }, shell?.morph && WEB ? MORPH : null]}
+    >
       {under}
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          width: frame.dw,
-          height: frame.dh,
-          transformOrigin: 'top left',
-          transform: [{ scale: frame.s }],
-        }}
-      >
-        {nodes.map((n, i) => (
-          <Node key={i} n={n} paint={paint} marquee={marquee} press={pressOf(n)} />
-        ))}
-        {paths.length ? (
-          <Svg
-            pointerEvents="none"
-            width={frame.dw}
-            height={frame.dh}
-            viewBox={`0 0 ${frame.dw} ${frame.dh}`}
-            style={{ position: 'absolute', left: 0, top: 0 }}
-          >
-            {paths.map((n, i) =>
-              n.k === 'p' ? (
-                <Path
-                  key={i}
-                  d={n.d}
-                  stroke={paint(n.st)}
-                  strokeWidth={n.sw}
-                  strokeOpacity={n.op}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              ) : null,
-            )}
-          </Svg>
-        ) : null}
-        {zones.map((n, i) => {
-          const [kind, id] = (n.hit as string).split(':')
-          if (kind === 'fader' && onFader) return <FaderZone key={`z${i}`} n={n} id={id} onFader={onFader} />
-          if (kind === 'seek' && onSeek)
-            return <SeekZone key={`z${i}`} n={n} id={id} label={labels?.[id] ?? id} onSeek={onSeek} />
-          if (kind === 'tap' && onTap)
-            return (
-              <Pressable
-                key={`z${i}`}
-                accessibilityRole="button"
-                accessibilityLabel={labels?.[id] ?? id}
-                onPress={() => onTap(id)}
-                onPressIn={() => setDown(n)}
-                onPressOut={() => setDown(null)}
-                onLongPress={onHold ? () => onHold(id) : undefined}
-                style={(st) => [
-                  { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h },
-                  WEB ? ({ cursor: 'pointer' } as object) : null,
-                  // RN Web reports `hovered` too.
-                  layer(n, st.pressed, !!(st as { hovered?: boolean }).hovered),
-                ]}
+      <FlowThemeContext.Provider value={t}>
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: frame.dw,
+            height: frame.dh,
+            transformOrigin: 'top left',
+            transform: [{ scale: frame.s }],
+          }}
+        >
+          {nodes.map((n, i) =>
+            n.k === 'g' ? (
+              <FlowView
+                key={i}
+                top
+                n={n}
+                paint={paint}
+                height={frame.dh}
+                onTap={onTap}
+                onHold={onHold}
+                onFader={onFader}
+                onSeek={onSeek}
+                onSet={onSet}
+                onStep={onStep}
               />
-            )
-          return null
-        })}
-      </View>
+            ) : (
+              <Node key={i} n={n} paint={paint} marquee={marquee} press={pressOf(n)} />
+            ),
+          )}
+          {paths.length ? (
+            <Svg
+              pointerEvents="none"
+              width={frame.dw}
+              height={frame.dh}
+              viewBox={`0 0 ${frame.dw} ${frame.dh}`}
+              style={{ position: 'absolute', left: 0, top: 0 }}
+            >
+              {paths.map((n, i) =>
+                n.k === 'p' ? (
+                  <Path
+                    key={i}
+                    d={n.d}
+                    stroke={paint(n.st)}
+                    strokeWidth={n.sw}
+                    strokeOpacity={n.op}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                ) : null,
+              )}
+            </Svg>
+          ) : null}
+          {zones.map((n, i) => {
+            const [kind, id] = (n.hit as string).split(':')
+            if (kind === 'fader' && onFader) return <FaderZone key={`z${i}`} n={n} id={id} onFader={onFader} />
+            if (kind === 'seek' && onSeek)
+              return <SeekZone key={`z${i}`} n={n} id={id} label={labels?.[id] ?? id} onSeek={onSeek} />
+            if (kind === 'tap' && onTap)
+              return (
+                <Pressable
+                  key={`z${i}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={labels?.[id] ?? id}
+                  onPress={() => onTap(id)}
+                  onPressIn={() => setDown(n)}
+                  onPressOut={() => setDown(null)}
+                  onLongPress={onHold ? () => onHold(id) : undefined}
+                  style={(st) => [
+                    { position: 'absolute', left: n.x, top: n.y, width: n.w, height: n.h },
+                    WEB ? ({ cursor: 'pointer' } as object) : null,
+                    // RN Web reports `hovered` too.
+                    layer(n, st.pressed, !!(st as { hovered?: boolean }).hovered),
+                  ]}
+                />
+              )
+            return null
+          })}
+        </View>
+      </FlowThemeContext.Provider>
       {children}
     </Tile>
   )

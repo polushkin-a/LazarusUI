@@ -29,15 +29,13 @@ export interface MetricData extends Labelled {
   mark?: number
 }
 
-const SPK = [0.42, 0.5, 0.46, 0.58, 0.55, 0.63, 0.6, 0.7, 0.62, 0.68, 0.66, 0.74, 0.7, 0.78]
-const FTG = [0.28, 0.3, 0.27, 0.33, 0.29, 0.31, 0.62, 0.3, 0.28, 0.34, 0.3, 0.29, 0.32, 0.3, 0.27, 0.52, 0.31, 0.29]
-
-export const FRAMETIME: MetricData = { label: 'Frametime', val: '6.9', u: 'ms', sub: 'max', sv: '14.2', hist: SPK }
+/** A metric with nothing to show yet: a kind's neutral data. */
+export const NO_METRIC: MetricData = { label: '', val: '', u: '' }
 
 // Room only: these kinds draw in real px; a size is offered when one of these boxes fits it at s ≥ 0.8.
 export const VALUE: Kind<MetricData> = {
   name: 'Value',
-  d: FRAMETIME,
+  d: NO_METRIC,
   real: (W, H, d) => valueB(W, H, d),
   layouts: [
     L('compact', 'square', 52, 52),
@@ -53,23 +51,14 @@ export const VALUE: Kind<MetricData> = {
 
 export const GRAPH: Kind<MetricData> = {
   name: 'Graph',
-  d: { ...FRAMETIME, hist: FTG, warnAt: 16.7 / 24, warnTxt: '16.7', axis: ['24', '0'], avg: '7.1' },
+  d: NO_METRIC,
   real: graphB,
   layouts: [L('square', 'square', 114, 114), L('tall', 'tall', 114, 176), L('wide', 'wide', 176, 114)],
 }
 
-export const GPU_LOAD: MetricData = {
-  label: 'GPU load',
-  val: '71',
-  u: '%',
-  f: 0.71,
-  mark: 0.9,
-  sub: 'Mark at 90%, no alert',
-}
-
 export const BAR: Kind<MetricData> = {
   name: 'Bar',
-  d: GPU_LOAD,
+  d: NO_METRIC,
   real: barB,
   layouts: [
     L('wide', 'wide', 114, 52),

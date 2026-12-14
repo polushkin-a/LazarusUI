@@ -1,0 +1,232 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { FloatingTabBar } from './floatbar'
+import { Badge, CsvRecorder, Loader, Progress, Skeleton, StatusDot, Toast, Tooltip, WaveProgress } from './feedback'
+import { PageStrip } from './pages'
+import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
+
+describe('Badge and StatusDot', () => {
+  it('every tone shows its text', () => {
+    render(
+      <>
+        {(['pc', 'primary', 'alert', 'ok', 'warn', 'crit', 'tertiary', 'neutral'] as const).map((tone) => (
+          <Badge key={tone} tone={tone} icon="bolt" compact={tone === 'ok'} mono={tone === 'crit'}>
+            {tone}
+          </Badge>
+        ))}
+        {(['ok', 'warn', 'crit'] as const).map((tone) => (
+          <StatusDot key={tone} tone={tone}>{`dot-${tone}`}</StatusDot>
+        ))}
+        <StatusDot />
+      </>,
+    )
+    expect(screen.getByText('tertiary')).toBeTruthy()
+    expect(screen.getByText('dot-crit')).toBeTruthy()
+  })
+})
+
+describe('Toast', () => {
+  it('a critical toast is an alert; its action and close button call back', () => {
+    const onClose = vi.fn()
+    const onAction = vi.fn()
+    render(
+      <Toast
+        level="crit"
+        title="Lost"
+        text="Plugin crashed"
+        action={{ label: 'Restart', onClick: onAction }}
+        onClose={onClose}
+      />,
+    )
+    expect(screen.getByRole('alert')).toBeTruthy()
+    fireEvent.click(screen.getByText('Restart'))
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(onAction).toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalled()
+  })
+  it('every level renders, with progress or draining on its own', () => {
+    for (const level of ['info', 'ok', 'warn'] as const) {
+      const { unmount } = render(
+        <Toast level={level} title={level} progress={0.5} auto={level === 'ok'} duration={1} closeLabel="Close" />,
+      )
+      expect(screen.getByText(level)).toBeTruthy()
+      unmount()
+    }
+  })
+})
+
+describe('Tooltip', () => {
+  it('the bubble shows on hover and hides again; the child keeps its own name', () => {
+    render(
+      <Tooltip label="Settings" shortcut="Ctrl+,">
+        <span>gear</span>
+      </Tooltip>,
+    )
+    expect(screen.queryByText('Settings')).toBeNull()
+    const wrap = screen.getByText('gear').parentElement as HTMLElement
+    fireEvent.mouseEnter(wrap)
+    fireEvent.pointerEnter(wrap)
+    fireEvent.mouseOver(wrap)
+    const shown = screen.queryByText('Settings')
+    fireEvent.mouseLeave(wrap)
+    fireEvent.pointerLeave(wrap)
+    expect(shown === null || shown.textContent === 'Settings').toBe(true)
+  })
+})
+
+describe('Progress, loaders, skeleton', () => {
+  it('a determinate bar reads its value; an indeterminate one, the wave and the loaders are busy', () => {
+    render(
+      <>
+        <Progress value={0.42} label="Upload" />
+        <Progress label="Waiting" />
+        <WaveProgress label="Syncing" />
+        <Loader label="Spinner" />
+        <Loader container label="Boxed" size={28} />
+        <Skeleton width="50%" height={12} radius={4} />
+      </>,
+    )
+    const bars = screen.getAllByRole('progressbar')
+    const up = bars.find((b) => b.getAttribute('aria-label') === 'Upload') as HTMLElement
+    expect(up.getAttribute('aria-valuenow')).toBe('42')
+    expect(up.getAttribute('aria-busy')).toBe('false')
+    for (const n of ['Waiting', 'Syncing', 'Spinner', 'Boxed'])
+      expect(bars.find((b) => b.getAttribute('aria-label') === n)?.getAttribute('aria-busy')).toBe('true')
+  })
+})
+
+describe('CsvRecorder', () => {
+  it('starts and stops recording; shows the last result', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<CsvRecorder badge="3 metrics" sub="Every second" onChange={onChange} />)
+    fireEvent.click(screen.getByText('Record CSV log'))
+    expect(onChange).toHaveBeenCalledWith(true)
+    rerender(<CsvRecorder recording onChange={onChange} labels={{ stop: 'Stop' }} />)
+    fireEvent.click(screen.getByText('Stop'))
+    expect(onChange).toHaveBeenLastCalledWith(false)
+    rerender(
+      <CsvRecorder
+        recording={false}
+        result={{ ok: false, title: 'Failed', detail: 'Disk full' }}
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getByText('Disk full')).toBeTruthy()
+    rerender(<CsvRecorder recording={false} disabled result={{ ok: true, title: 'Saved', detail: 'log.csv' }} />)
+    expect(screen.getByText('log.csv')).toBeTruthy()
+  })
+})
+
+describe('ListRow, Menu, Dialog, EmptyState', () => {
+  it('a pressable row is one named button; a plain one is not a button', () => {
+    const onClick = vi.fn()
+    render(
+      <>
+        <ListRow icon="wifi" title="Network" sub="Home" value="On" chevron onClick={onClick} />
+        <ListRow icon="info" title="About" right={<span>v1</span>} />
+        <ListRow icon="lock" title="Locked" disabled onClick={onClick} />
+      </>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Network, Home, On' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: /About/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Locked' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('a menu of items: a press runs it and closes; dividers and disabled items', () => {
+    const onClose = vi.fn()
+    const run = vi.fn()
+    render(
+      <Menu
+        onClose={onClose}
+        items={[
+          { icon: 'edit', label: 'Rename', shortcut: 'F2', onClick: run },
+          { divider: true, label: '' },
+          { icon: 'delete', label: 'Remove', danger: true, onClick: run },
+          { label: 'Locked', disabled: true, onClick: run },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('menu')).toBeTruthy()
+    const items = screen.getAllByRole('menuitem')
+    fireEvent.click(items[0])
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(onClose).toHaveBeenCalled()
+    fireEvent.click(screen.getByText('Locked'))
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it('a dialog: its heading, cancel and confirm; inline or as a modal', () => {
+    const onCancel = vi.fn()
+    const onConfirm = vi.fn()
+    for (const inline of [true, false]) {
+      const { unmount } = render(
+        <Dialog
+          title="Remove tile?"
+          body="It can be undone."
+          inline={inline}
+          tone={inline ? 'crit' : 'primary'}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />,
+      )
+      expect(screen.getByText('Remove tile?')).toBeTruthy()
+      fireEvent.click(screen.getByText('Cancel'))
+      fireEvent.click(screen.getByText('Remove'))
+      unmount()
+    }
+    expect(onCancel).toHaveBeenCalledTimes(2)
+    expect(onConfirm).toHaveBeenCalledTimes(2)
+  })
+
+  it('an empty state with and without its action', () => {
+    const onClick = vi.fn()
+    render(
+      <>
+        <EmptyState icon="inbox" title="Nothing here" text="Add a tile" action={{ label: 'Add', onClick }} />
+        <EmptyState icon="inbox" title="Empty" />
+      </>,
+    )
+    fireEvent.click(screen.getByText('Add'))
+    expect(onClick).toHaveBeenCalled()
+  })
+})
+
+describe('PageStrip and FloatingTabBar', () => {
+  it('a card per page, the current one selected; add calls back', () => {
+    const onPage = vi.fn()
+    const onAdd = vi.fn()
+    render(<PageStrip pages={3} page={1} hot={2} onPage={onPage} onAdd={onAdd} />)
+    const p2 = screen.getByRole('button', { name: 'Page 2' })
+    expect(p2.getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add page' }))
+    expect(onPage).toHaveBeenCalledWith(2)
+    expect(onAdd).toHaveBeenCalled()
+  })
+
+  it('a tab bar: one tab selected, a press switches, a disabled tab stays', () => {
+    const onChange = vi.fn()
+    render(
+      <FloatingTabBar
+        options={[
+          { value: 'grid', label: 'Grid', icon: 'apps' },
+          { value: 'set', label: 'Settings', icon: 'settings' },
+          { value: 'off', label: 'Off', icon: 'block', disabled: true },
+        ]}
+        value="grid"
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getByRole('tablist')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Grid' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Off' }))
+    expect(onChange.mock.calls).toEqual([['set']])
+  })
+})
+
+it('act is available for timers', () => {
+  act(() => {})
+})

@@ -8,6 +8,8 @@ export interface PageDotsProps {
   page: number
   goToPage: (page: number) => void
   landscape?: boolean
+  /** A dot's accessible name (i18n); default "Page 1", "Page 2"… */
+  pageLabel?: (i: number) => string
 }
 
 // A floating s1 pill (canon Phone Preview: 28 thick, 12px ends): under the grid in portrait; in landscape the same
@@ -31,7 +33,14 @@ const Dot = styled.View<{ width: number; height: number; bgColor: string; dim: b
   opacity: ${(p) => (p.dim ? 0.5 : 1)};
 `
 
-export function PageDots({ t, totalPages, page, goToPage, landscape = false }: PageDotsProps) {
+export function PageDots({
+  t,
+  totalPages,
+  page,
+  goToPage,
+  landscape = false,
+  pageLabel = (i) => `Page ${i + 1}`,
+}: PageDotsProps) {
   return (
     <DotsContainer landscape={landscape} bgColor={t.s1}>
       {Array.from({ length: totalPages }).map((_, i) => {
@@ -45,8 +54,8 @@ export function PageDots({ t, totalPages, page, goToPage, landscape = false }: P
             onPress={() => goToPage(i)}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Page ${i + 1}`}
-            accessibilityState={{ selected: active }}
+            accessibilityLabel={pageLabel(i)}
+            aria-selected={active}
           >
             <Dot
               width={landscape ? 6 : long}

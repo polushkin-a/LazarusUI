@@ -8,6 +8,7 @@ import { waveY } from '@lazarus-ui/core'
 import type { Ctx } from './kind'
 import { I, P, R, T, type TileNode, tw } from './nodes'
 import { tb, tbOpt } from './textBlock'
+import { txt } from '../text'
 
 export interface NowPlayingData {
   title: string
@@ -61,7 +62,7 @@ export function npD(d0: NowPlayingData): NP {
   }
   if (d.idle)
     Object.assign(d, {
-      title: 'Nothing playing',
+      title: txt().nothingPlaying,
       artist: d.player ?? '',
       album: '',
       art: undefined,
@@ -131,7 +132,7 @@ export function togO(x: number, y: number, k: 'shuffle' | 'repeat' | 'like', d: 
 }
 /** The status line: an equalizer and "Playing on PC" / "Paused", or the idle player's name. */
 export function npHead(x: number, y: number, w: number, d: NP): TileNode[] {
-  const lab = d.idle ? (d.player ?? '') : d.playing ? 'Playing on PC' : 'Paused'
+  const lab = d.idle ? (d.player ?? '') : d.playing ? txt().playingOnPc : txt().pausedLabel
   const ex = d.playing ? 17 : 0
   const eq = d.playing ? [0, 4, 2].map((k, i) => R(x + i * 5, y + 2 + k, 3, 11 - k, 'var(--ok)', 1.5)) : []
   return [...eq, T(x + ex, y, w - ex, 12 * 1.2, lab, { fs: 12, fw: 600, c: OV })]

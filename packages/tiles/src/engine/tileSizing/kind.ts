@@ -1,5 +1,6 @@
 import type { Shape } from '../tileFit'
-import type { TileNode } from './nodes'
+import type { TileText } from '../text'
+import type { Paint, TileNode } from './nodes'
 
 /** What a layout builder gets besides the box: the tile radius in design units, the scale, the cell, and whether the
  * level meters are on (Wave Link). */
@@ -14,6 +15,20 @@ export interface Ctx {
   fw: number
   fh: number
   rt: string | null
+  /** The tile's words (`TILE_TEXT`, or the app's). */
+  tx: TileText
+}
+/** What the tile itself wears for some data: a tint (an alert fill), the alert ring, a whole-tile tap, a radius. */
+export interface Shell {
+  tint?: Paint
+  alert?: boolean
+  /** The whole tile is one button: the tap id it reports (and what a screen reader calls it). */
+  tap?: string
+  lbl?: string
+  /** Its corner radius, px (default: the cell's). */
+  rad?: number
+  /** The radius eases when it changes (a play button turning round). */
+  morph?: boolean
 }
 /** A builder: the box (design units, or real px for `real` / `old`), the data, the context → absolute nodes. */
 export type Builder<D> = (W: number, H: number, d: D, c: Ctx) => TileNode[]
@@ -46,6 +61,8 @@ export interface Kind<D> {
   route?: (fw: number, fh: number, d: D, o: { iconsOut: boolean }) => string | null
   /** The previous tile for the footprints `route` sends here ('old'), real px. */
   old?: Builder<D>
+  /** The tile's own look for the data (see `Shell`). */
+  shell?: (d: D, W: number, H: number, tx: TileText) => Shell
   /** Footprints the owner rejected: drawn blocked at any cell. */
   reject?: (fw: number, fh: number, d: D) => boolean
 }

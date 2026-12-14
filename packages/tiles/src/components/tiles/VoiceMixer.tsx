@@ -3,6 +3,7 @@ import { KINDS, frameTile } from '../../engine'
 import { useEffect, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { Icon } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import { FONT, type Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileSurface, useTileScale } from '@lazarus-ui/native'
@@ -50,6 +51,7 @@ export function VoiceMixer({
   iconsOut,
 }: VoiceMixerProps) {
   const scale = useTileScale()
+  const text = useTileText()
   const surface = useTileSurface(t)
   const [page, setPage] = useState(0)
   const [drag, setDrag] = useState<Record<string, number>>({})
@@ -80,7 +82,7 @@ export function VoiceMixer({
       >
         <Icon name="headset_off" size={26} color={t.onVar} />
         <Text style={{ fontFamily: FONT.ui, fontSize: 13.5, color: t.onVar, textAlign: 'center' }}>
-          Not in a voice channel
+          {text.notInVoice}
         </Text>
       </View>
     )
@@ -88,6 +90,7 @@ export function VoiceMixer({
   const level = (u: VoiceUser) => drag[u.id] ?? u.volume ?? 100
   const frame = frameTile(KINDS.mixer, box.width, box.height, {
     scale,
+    text,
     cell,
     iconsOut,
     d: {

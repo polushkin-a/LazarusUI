@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config'
 // - `core` — the pure engines, held to 100%: @lazarus-ui/core (both renderers trust it for every drop, resize and
 //   page decision) and the tile engine of @lazarus-ui/tiles (which layout a tile takes at a footprint).
 // - `web` — the DOM controls (@lazarus-ui/web) in happy-dom with Testing Library.
-// - `native` — the React Native controls and tiles (@lazarus-ui/native, @lazarus-ui/tiles) through react-native-web in happy-dom, with the
+// - `native` — the React Native controls and tiles (@lazarus-ui/native, @lazarus-ui/tiles, the demo's tile gallery) through react-native-web in happy-dom, with the
 //   same stand-ins the PC window renders them with (packages/native/vite/*): what each layout shows, what a press sends.
 //   Gestures (gesture-handler / reanimated) stay with the demo app and the device.
 const mock = (f: string) => path.resolve(__dirname, 'packages/native/vite', f)
@@ -49,7 +49,11 @@ export default defineConfig({
         test: {
           name: 'native',
           environment: 'happy-dom',
-          include: ['packages/native/src/**/*.test.tsx', 'packages/tiles/src/**/*.test.tsx'],
+          include: [
+            'packages/native/src/**/*.test.tsx',
+            'packages/tiles/src/**/*.test.tsx',
+            'apps/demo/src/**/*.test.tsx',
+          ],
           // It also points styled-components' own `require('react-native')` at react-native-web.
           setupFiles: ['./packages/native/vite/testSetup.js'],
           // Through Vite, so the aliases above apply to these packages' imports too.
@@ -80,8 +84,8 @@ export default defineConfig({
         'packages/core/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'packages/tiles/src/engine/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'packages/web/src/**': { lines: 74, functions: 67, branches: 66, statements: 72 },
-        'packages/native/src/**': { lines: 9, functions: 4, branches: 7, statements: 8 },
-        'packages/tiles/src/**': { lines: 60, functions: 55, branches: 44, statements: 59 },
+        'packages/native/src/**': { lines: 82, functions: 78, branches: 81, statements: 81 },
+        'packages/tiles/src/**': { lines: 93, functions: 87, branches: 92, statements: 92 },
       },
     },
   },
