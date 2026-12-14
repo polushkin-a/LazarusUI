@@ -5,7 +5,7 @@ import { Animated, Pressable, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { clamp, type Theme, wavePath } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, Squish, ui, useLoop, useT } from './base'
+import { a11yProps, ariaValue, mono, pstate, Squish, ui, useLoop, useT } from './base'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -312,8 +312,8 @@ export function Progress({
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityState={{ busy: value == null }}
-      accessibilityValue={value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) }}
+      aria-busy={value == null}
+      {...ariaValue(value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) })}
       style={{ width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' }}
     >
       {value == null ? (
@@ -390,7 +390,7 @@ export function WaveProgress({
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityState={{ busy: true }}
+      aria-busy
       style={{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }}
     >
       <Animated.View
@@ -447,7 +447,7 @@ export function Loader({
       <View
         accessibilityRole="progressbar"
         accessibilityLabel={label}
-        accessibilityState={{ busy: true }}
+        aria-busy
         style={{
           width: 44,
           height: 44,
@@ -462,7 +462,7 @@ export function Loader({
     )
   }
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityState={{ busy: true }}>
+    <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy>
       {blob(size, t.primary)}
     </View>
   )

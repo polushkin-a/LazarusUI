@@ -2,6 +2,7 @@ import { KINDS, frameTile, type MetricData } from '../../engine'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 
 export interface MetricTileProps {
@@ -18,6 +19,7 @@ export interface MetricTileProps {
 /** A metric tile (canon «Tile sizing» §02): Value, Graph, Bar or Speedometer, laid out for its box by the engine. */
 export function MetricTile({ t, box, cell = 74, viz, data, alert }: MetricTileProps) {
   const scale = useTileScale()
-  const frame = frameTile(KINDS[viz], box.width, box.height, { scale, cell, d: data })
+  const text = useTileText()
+  const frame = frameTile(KINDS[viz], box.width, box.height, { scale, text, cell, d: data })
   return <SizedTile t={t} box={box} frame={frame} tint={alert ? t.critC : undefined} />
 }

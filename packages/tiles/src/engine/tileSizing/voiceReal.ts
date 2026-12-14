@@ -2,6 +2,7 @@
 import type { Ctx } from './kind'
 import { I, R, T, type TileNode, tw } from './nodes'
 import { GR, type Member } from './parts'
+import { txt as words } from '../text'
 
 export interface VoiceData {
   /** The header: who's speaking, else the channel (the caller words it). */
@@ -47,7 +48,7 @@ const more = (x: number, y: number, a: number, n: number, fs: number) => [
   T(x, y, a, a, `+${n}`, { mono: true, fs, fw: 700, ta: 'center', c: VAR }),
 ]
 const joinPill = (W: number, y: number, p: number, ch: string): TileNode[] => {
-  const lab = `Join ${ch}`
+  const lab = words().joinChannel(ch)
   const bw = Math.min(W - 2 * p, tw(lab, 13.5) + 48)
   const x = (W - bw) / 2
   return [
@@ -99,7 +100,7 @@ export function voiceB(W: number, H: number, d: VoiceData, c: Ctx): TileNode[] {
   const out: TileNode[] = [
     R(p, p, W - 2 * p, 34, 'var(--s2)', 14),
     I(p + 12, p + 8.5, 17, n ? 'graphic_eq' : 'headset_off', hc),
-    T(p + 37, p, W - 2 * p - 49 - (cw ? cw + 6 : 0), 34, n ? d.channel : 'Voice', { fs: 13.5, fw: 700, c: hc }),
+    T(p + 37, p, W - 2 * p - 49 - (cw ? cw + 6 : 0), 34, n ? d.channel : words().voice, { fs: 13.5, fw: 700, c: hc }),
   ]
   if (cnt) out.push(T(W - p - 12 - cw, p, cw, 34, cnt, { mono: true, fs: 12.5, fw: 600, c: VAR, ta: 'right' }))
   const y0 = p + 38
@@ -110,7 +111,7 @@ export function voiceB(W: number, H: number, d: VoiceData, c: Ctx): TileNode[] {
     const txt = !pill || ah >= 16.2 + 12 + 44
     const blk = (txt ? 16.2 + (pill ? 12 : 0) : 0) + pill
     const yy = y0 + (ah - blk) / 2
-    if (txt) out.push(T(p, yy, W - 2 * p, 16.2, 'Not in a voice channel', { fs: 13.5, c: VAR, ta: 'center' }))
+    if (txt) out.push(T(p, yy, W - 2 * p, 16.2, words().notInVoice, { fs: 13.5, c: VAR, ta: 'center' }))
     return d.join ? [...out, ...joinPill(W, yy + (txt ? 28 : 0), p, d.join)] : out
   }
   // The biggest disc that shows everyone, from 60 (50 past three, 42 / 56 past six) down to 28; then a "+N" chip.

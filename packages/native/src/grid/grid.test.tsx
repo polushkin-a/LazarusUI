@@ -1,0 +1,170 @@
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { gapFor, getTheme } from '@lazarus-ui/core'
+import { EdgeCue } from './EdgeCue'
+import { GridView } from './GridView'
+import type { GridItem } from './types'
+import { usePager } from './usePager'
+
+// Reanimated's own mock (no Babel plugin here), with shared values that last across renders, as on a device, and
+// timings that land at once without their end callbacks (the edge cue would otherwise flip pages in a loop).
+vi.mock('react-native-reanimated', async () => {
+  const { useRef } = await import('react')
+  // @ts-expect-error reanimated ships its mock without types
+  const ns = (await import('react-native-reanimated/lib/module/mock.js')) as { default?: Record<string, unknown> }
+  const m = (ns.default ?? ns) as Record<string, unknown>
+  return {
+    ...m,
+    default: m.default ?? m,
+    useSharedValue: <V,>(init: V) => {
+      const r = useRef<{ value: V } | null>(null)
+      if (!r.current) r.current = { value: init }
+      return r.current
+    },
+    withTiming: <V,>(to: V) => to,
+  }
+})
+// A gesture builder that keeps its handlers, so a test can play a swipe through them.
+type Handlers = Record<string, (e?: unknown) => void>
+const built: { kind: string; h: Handlers }[] = []
+vi.mock('react-native-gesture-handler', async () => {
+  const { createElement } = await import('react')
+  const { View } = await import('react-native')
+  const make = (kind: string) => {
+    const g = { kind, h: {} as Handlers }
+    built.push(g)
+    const b: Record<string, unknown> = new Proxy(
+      {},
+      {
+        get: (_, key: string) =>
+          key === 'then'
+            ? undefined
+            : key === '__h'
+              ? g.h
+              : (fn: unknown) => {
+                  if (typeof fn === 'function' && key.startsWith('on')) g.h[key] = fn as (e?: unknown) => void
+                  return b
+                },
+      },
+    )
+    return b
+  }
+  return {
+    Gesture: new Proxy({}, { get: (_, kind: string) => () => make(kind) }),
+    GestureDetector: ({ children }: { children: unknown }) => children,
+    GestureHandlerRootView: (p: object) => createElement(View, p),
+  }
+})
+
+const t = getTheme('palenight', 'dark')
+const items: GridItem[] = [
+  { key: 'a', x: 0, y: 0, w: 2, h: 1 },
+  { key: 'b', x: 2, y: 0, w: 1, h: 1 },
+  { key: 'c', x: 0, y: 4, w: 1, h: 1 },
+  { key: 'd', x: 0, y: 8, w: 1, h: 1 },
+]
+const pan = () => [...built].reverse().find((g) => g.kind === 'Pan' && g.h.onEnd) as { h: Handlers }
+
+describe('usePager', () => {
+  it('pages by rows: the page’s tiles, its neighbours, goToPage clamps', () => {
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride: 400 }))
+    expect(r.result.current.totalPages).toBe(3)
+    expect(r.result.current.pageItems.map((i) => i.key)).toEqual(['a', 'b'])
+    expect(r.result.current.sidePages.map((s) => s.page)).toEqual([1])
+    act(() => r.result.current.goToPage(9))
+    expect(r.result.current.page).toBe(2)
+    expect(r.result.current.pageBase).toBe(8)
+    expect(r.result.current.sidePages.map((s) => s.page)).toEqual([1])
+    act(() => r.result.current.goToPage(-3))
+    expect(r.result.current.page).toBe(0)
+  })
+
+  it('a swipe past 30 % of the stride or a flick turns the page; a short slow one settles back', () => {
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride: 400 }))
+    const end = (translationX: number, velocityX = 0) =>
+      act(() => {
+        const g = pan()
+        g.h.onStart?.()
+        g.h.onUpdate?.({ translationX, translationY: 0 })
+        g.h.onEnd?.({ translationX, translationY: 0, velocityX, velocityY: 0 })
+      })
+    end(-200)
+    expect(r.result.current.page).toBe(1)
+    end(-20, -900)
+    expect(r.result.current.page).toBe(2)
+    end(-50)
+    expect(r.result.current.page).toBe(2)
+    end(300)
+    expect(r.result.current.page).toBe(1)
+    // rubber band past the first page
+    act(() => r.result.current.goToPage(0))
+    end(100)
+    expect(r.result.current.page).toBe(0)
+  })
+
+  it('landscape pages along y; a drag held at an edge shows the cue; the dragged tile stays on the page', () => {
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: true, editing: true }))
+    act(() => {
+      const g = pan()
+      g.h.onStart?.()
+      g.h.onUpdate?.({ translationX: 0, translationY: -900 })
+      g.h.onEnd?.({ translationX: 0, translationY: -900, velocityX: 0, velocityY: 0 })
+    })
+    act(() => r.result.current.setDraggingKey('c'))
+    expect(r.result.current.pageItems.map((i) => i.key)).toContain('c')
+    act(() => r.result.current.onEdge(1))
+    expect(r.result.current.edgeSide).toBe(1)
+    const cue = render(<EdgeCue t={t} pager={r.result.current} />)
+    expect(cue.container.innerHTML).not.toBe('')
+    cue.unmount()
+    act(() => r.result.current.onEdge(0))
+    expect(r.result.current.edgeSide).toBe(0)
+    expect(render(<EdgeCue t={t} pager={r.result.current} />).container.innerHTML).toBe('')
+  })
+})
+
+describe('GridView', () => {
+  const Grid = (p: { editing: boolean; busy?: boolean; onRemove?: (k: string) => void; onSelect?: () => void }) => {
+    const pager = usePager({ items, rows: 4, landscape: false, editing: p.editing, stride: 400 })
+    return (
+      <GridView
+        t={t}
+        items={items}
+        pager={pager}
+        cols={4}
+        rows={4}
+        cell={74}
+        editing={p.editing}
+        selectedKey={p.editing ? 'a' : null}
+        onSelect={p.onSelect}
+        allowedSizes={() => [
+          [1, 1],
+          [2, 1],
+        ]}
+        onCommit={() => true}
+        onRemove={p.onRemove}
+        canRotate={(i) => i.key === 'a'}
+        busy={p.busy ? { key: 'b', box: { x: 2, y: 0, w: 1, h: 1 } } : null}
+        renderTile={(i, size) => <span>{`${i.key}:${size.width}x${size.height}`}</span>}
+      />
+    )
+  }
+
+  it('view mode: the page’s tiles at their cell sizes; the next page waits off screen', () => {
+    render(<Grid editing={false} />)
+    expect(screen.getByText(`a:${2 * 74 + gapFor(74)}x74`)).toBeTruthy()
+    expect(screen.getByText('b:74x74')).toBeTruthy()
+    expect(screen.getByText('c:74x74')).toBeTruthy()
+  })
+
+  it('edit mode: the chrome — remove, rotate, the size chip — and a busy tile parks with a spinner', () => {
+    const onRemove = vi.fn()
+    render(<Grid editing onRemove={onRemove} busy />)
+    const remove = screen.getAllByRole('button', { name: 'Remove tile' })
+    fireEvent.click(remove[0])
+    expect(onRemove).toHaveBeenCalledWith('a')
+    expect(screen.getByRole('button', { name: 'Rotate tile' })).toBeTruthy()
+    expect(screen.queryByText('b:74x74')).toBeNull()
+    expect(screen.getByRole('progressbar')).toBeTruthy()
+  })
+})

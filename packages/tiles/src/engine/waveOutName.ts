@@ -1,4 +1,5 @@
 // How a Windows audio output reads on a tile — canon "Block - Wave Link Tiles" §06 (tiles.js `outName` / `outShort`).
+import { txt } from './text'
 // Wave Link reports outputs by their Windows names, "Role (Device)": "Speakers (2- Logitech G733 Gaming Headset)",
 // "1 - OMEN 27i IPS (AMD High Definition Audio Device)".
 
@@ -47,7 +48,7 @@ export function outName(raw: string): OutName {
   let sub: string
   if (!m) {
     title = clean(raw)
-    sub = /elgato wave/i.test(raw) ? 'Wave device' : ''
+    sub = /elgato wave/i.test(raw) ? txt().waveDevice : ''
   } else {
     const role = clean(m[1])
     const dev = clean(m[2])
@@ -60,17 +61,19 @@ export function outName(raw: string): OutName {
     }
   }
   const virt = VIRTUAL.test(raw)
-  if (virt) sub = `Virtual · ${sub}`
+  if (virt) sub = txt().virtualOf(sub)
   let words = title.split(/\s+/).filter((x) => !FILL.test(x))
   if (words.length >= 2 && BRAND.test(words[0]) && /[:\d]/.test(words[1])) words = words.slice(1) // "Logitech G733" → "G733"
   const short = (words.length ? words : title.split(/\s+/)).slice(0, 2).join(' ')
   const vend = sub.match(/\b(AMD|NVIDIA|Realtek|Intel|Logitech|Elgato|Steam|Oculus)\b/i)?.[0]
   const subS = virt
-    ? 'Virtual'
+    ? txt().virtual
     : /speakerphone/i.test(sub)
-      ? 'Speakerphone'
+      ? txt().speakerphone
       : GEN_DEV.test(sub) && vend
-        ? vend + (/usb/i.test(sub) ? ' USB' : '')
+        ? /usb/i.test(sub)
+          ? txt().usbOf(vend)
+          : vend
         : sub.split(/\s+/).slice(0, 2).join(' ')
   return { title, sub, subS, short, glyph: outGlyph(raw) }
 }

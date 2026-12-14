@@ -102,11 +102,13 @@ export function feedNodes(W: number, H: number, d: FeedData, tx: TileText): Tile
     },
     [
       IC('notifications', 17, 'var(--on-var)'),
-      X(d.title ?? tx.feedTitle, bold(13.5, 'var(--on)')),
+      // A long title gives way (one line, an ellipsis) before the pill does.
+      X(d.title ?? tx.feedTitle, bold(13.5, 'var(--on)'), { lc: 1, css: { flexShrink: 1, minWidth: 0 } }),
       unread > 0
         ? G(
             {
               marginLeft: 'auto',
+              flexShrink: 0,
               height: 20,
               paddingHorizontal: 8,
               borderRadius: 10,

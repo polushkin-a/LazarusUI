@@ -6,6 +6,7 @@ import { each, type Kind, L } from './kind'
 import { type VoiceData, voiceB } from './voiceReal'
 import { EF, fits, kk, R, T, type TextNode, type TileNode, TZ, tw } from './nodes'
 import { gridFit, PH, pageMark, paged, pager } from './parts'
+import { txt } from '../text'
 
 const COLL = [
   'square:52:52',
@@ -59,7 +60,7 @@ function scenesOld(W: number, H: number, d: ScenesData): TileNode[] {
     const air = i === d.live
     const prv = i === d.preview
     const fg = air ? 'var(--on-primary)' : 'var(--on)'
-    const tag = air ? '● On air' : prv ? 'Preview' : ''
+    const tag = air ? txt().onAir : prv ? txt().preview : ''
     const tgw = tag ? tw(tag, 12) + 6 : 0
     out.push(
       R(p, y, W - 2 * p, rh, air ? 'var(--primary)' : 'var(--s2)', 14, {
@@ -80,11 +81,7 @@ export const SCENES: Kind<ScenesData> = {
   realText: true,
   route: (fw, fh) => (fw >= 4 && fh >= 4 ? 'old' : null),
   old: scenesOld,
-  d: {
-    scenes: ['Starting soon', 'Gameplay', 'Just chatting', 'BRB', 'Webcam full', 'Desktop', 'Ending', 'Intermission'],
-    live: 1,
-    preview: 3,
-  },
+  d: { scenes: [], live: -1, preview: -1 },
   // Columns as wide as the names need, extra height to rows, then pages; a name too long even then scrolls.
   layouts: each('grid', COLL, (W, H, d, c) => {
     const p = 6
@@ -109,7 +106,7 @@ export const SCENES: Kind<ScenesData> = {
       )
       if (tag && (air || prv))
         out.push(
-          T(x + 8, y + 5, G.iw - 16, 18, air ? '● On air' : 'Preview', {
+          T(x + 8, y + 5, G.iw - 16, 18, air ? txt().onAir : txt().preview, {
             fw: 800,
             c: air ? 'var(--on-primary)' : 'var(--tertiary)',
           }),
@@ -146,37 +143,14 @@ export const PLAYLISTS: Kind<CoversData> = {
   real: playlistsB,
   route: playlistsRoute,
   reject: playlistsReject,
-  d: {
-    items: [
-      ['Liked Songs', 280],
-      ['DJ', 200],
-      ['Daily Mix 1', 20],
-      ['Discover Weekly', 150],
-      ['Night drive', 300],
-      ['Lo-fi focus', 90],
-      ['This Is Kavinsky', 330],
-      ['Synthwave Radio', 260],
-      ['Release Radar', 120],
-      ['Daily Mix 2', 45],
-      ['On repeat', 0],
-      ['Gym', 60],
-    ],
-    playing: 4,
-  },
+  d: { items: [], playing: -1 },
   // The engine draws every footprint (`playlistsB`): these only size the tile.
   layouts: each('even', COLL),
 }
 /** The voice grid: these only size the tile; `voiceB` draws every footprint (round 16 «Old, all sizes»). */
 export const VOICE: Kind<VoiceData> = {
   name: 'Discord Voice grid',
-  d: {
-    channel: 'General',
-    members: [
-      ['S', 190, true],
-      ['Y', 150],
-      ['D', 22, false, true],
-    ],
-  },
+  d: { channel: '', members: [] },
   layouts: [L('speaker', 'square', 52, 52), ...each('fit', ['square:114:114', 'wide:238:114', 'tall:114:176'])],
   real: voiceB,
 }

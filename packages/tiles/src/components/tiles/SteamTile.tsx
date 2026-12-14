@@ -1,6 +1,6 @@
 import type { Theme } from '@lazarus-ui/native'
 import { useEffect, useState } from 'react'
-import { STEAM_TILE, type SteamTileData, type SteamVM, stCells, steamVM } from '../../engine'
+import { STEAM_TILE, type SteamTileData, type SteamVM, stCells, steamVM, withText } from '../../engine'
 import { SizedTile } from '../SizedTile'
 import { useTileText } from '../text'
 import { useWidgetFrame } from '../useWidgetFrame'
@@ -57,8 +57,7 @@ export interface SteamWidgetProps {
 export function SteamWidget({ t, box, data, onInput }: SteamWidgetProps) {
   const now = useNow(!!data.startedAt)
   const tx = useTileText()
-  const vm = steamVM(data, ...stCells(box.width, box.height), box.width, box.height, now)
-  void tx
+  const vm = withText(tx, () => steamVM(data, ...stCells(box.width, box.height), box.width, box.height, now))
   return (
     <SteamTile
       t={t}

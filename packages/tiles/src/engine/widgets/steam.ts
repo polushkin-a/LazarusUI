@@ -2,7 +2,7 @@
 // a box of text / faces / rows / icons / a status picker, a centred avatar, badges, a corner and the launching veil.
 // Zones: the tile (`tap`, when the layout has a verb), Resume (`tap:act`), a status (`tap:status:<value>`), a friend
 // (`tap:friend:<id>`).
-import type { SteamVM, StTok } from '../steamLayout'
+import type { StBox, SteamVM, StText, StTok } from '../steamLayout'
 import { BX, type FlowNode, G, IC, PT, root, X } from '../tileSizing/flow'
 import type { TileNode } from '../tileSizing/nodes'
 import { widget } from './kit'
@@ -11,22 +11,20 @@ import { artRect, badge, center, FILL, LIGHT, logo, row, statusPicker, stFace, s
 export { stFace, stTok } from './steamParts'
 
 /** The text column of the box: eyebrow, logo, title, big number, sub, bar, footer, action. */
-function textCol(vm: SteamVM, color: string): FlowNode {
-  const x = vm.text ?? {}
-  const b = vm.box
+function textCol(x: StText, b: StBox, color: string): FlowNode {
   const c = (k: StTok | undefined, d: string) => (k ? stTok(k) : d)
   const titleFs = x.titleFs ?? 15
   const bigFs = x.bigFs ?? 26
   return G(
     {
-      ...(b?.auto ? {} : { width: '100%' }),
+      ...(b.auto ? {} : { width: '100%' }),
       // Canon `flex: 0 0 auto`: the column keeps its height and overflows the box evenly (a 4×1 holds four rows).
-      flexGrow: b?.grow ? 1 : 0,
+      flexGrow: b.grow ? 1 : 0,
       flexShrink: 0,
       minWidth: 0,
-      gap: b?.gap,
-      justifyContent: b?.justify,
-      alignItems: b?.align === 'stretch' ? 'flex-start' : b?.align,
+      gap: b.gap,
+      justifyContent: b.justify,
+      alignItems: b.align === 'stretch' ? 'flex-start' : b.align,
     },
     [
       x.eye
@@ -50,7 +48,7 @@ function textCol(vm: SteamVM, color: string): FlowNode {
               ls: -0.025 * titleFs,
               lh: Math.round(titleFs * 1.15),
               c: color,
-              ta: b?.center ? 'center' : 'left',
+              ta: b.center ? 'center' : 'left',
             },
             { lc: x.titleLines ?? 1, css: { flexShrink: 0 } },
           )
@@ -71,7 +69,7 @@ function textCol(vm: SteamVM, color: string): FlowNode {
               fs: x.subFs ?? 12.5,
               fw: 500,
               c: c(x.subTone, 'var(--on-var)'),
-              ta: b?.center ? 'center' : 'left',
+              ta: b.center ? 'center' : 'left',
             },
             { lc: 1, css: { maxWidth: '100%' } },
           )
@@ -144,6 +142,7 @@ export function steamNodes(W: number, H: number, vm: SteamVM, cells: [number, nu
   const color = b ? stTok(b.tone) : 'var(--on)'
   const innerW = b ? W - b.l - b.r : 0
   const faces = vm.faces
+  const { avatars, rows, icons } = vm
   return [
     root(W, H, {}, [
       vm.art ? artRect(vm.art) : null,
@@ -167,17 +166,15 @@ export function steamNodes(W: number, H: number, vm: SteamVM, cells: [number, nu
               minWidth: 0,
             },
             [
-              vm.avatars
+              avatars
                 ? G(
                     { flexDirection: 'row', alignItems: 'center' },
-                    vm.avatars.faces.map((f, i) =>
-                      G({ marginLeft: i ? -10 : 0 }, [
-                        stFace({ ...f, ring: '0 0 0 2.5px var(--s1)' }, vm.avatars?.z ?? 32),
-                      ]),
+                    avatars.faces.map((f, i) =>
+                      G({ marginLeft: i ? -10 : 0 }, [stFace({ ...f, ring: '0 0 0 2.5px var(--s1)' }, avatars.z)]),
                     ),
                   )
                 : null,
-              vm.text ? textCol(vm, color) : null,
+              vm.text ? textCol(vm.text, b, color) : null,
               faces
                 ? G(
                     {},
@@ -201,11 +198,11 @@ export function steamNodes(W: number, H: number, vm: SteamVM, cells: [number, nu
                     },
                   )
                 : null,
-              vm.rows
-                ? vm.rows.scroll
+              rows
+                ? rows.scroll
                   ? G(
                       { alignSelf: 'stretch' },
-                      vm.rows.list.map((r) => row(r, vm.rows?.h ?? 0, vm.rows?.z ?? 34)),
+                      rows.list.map((r) => row(r, rows.h, rows.z)),
                       {
                         drag: { axis: 'y' },
                         scrollCss: { gap: 6 },
@@ -213,24 +210,24 @@ export function steamNodes(W: number, H: number, vm: SteamVM, cells: [number, nu
                     )
                   : G(
                       { gap: 6, alignSelf: 'stretch' },
-                      vm.rows.list.map((r) => row(r, vm.rows?.h ?? 0, vm.rows?.z ?? 34)),
+                      rows.list.map((r) => row(r, rows.h, rows.z)),
                     )
                 : null,
-              vm.icons
+              icons
                 ? G(
                     { flexDirection: 'row', gap: 6 },
-                    vm.icons.list.map((ic) =>
+                    icons.list.map((ic) =>
                       G(
                         {
-                          width: vm.icons?.z,
-                          height: vm.icons?.z,
+                          width: icons.z,
+                          height: icons.z,
                           borderRadius: 10,
                           overflow: 'hidden',
                           backgroundColor: stTok(ic.bg),
                           alignItems: 'center',
                           justifyContent: 'center',
                         },
-                        [ic.img ? BX(FILL, { img: ic.img }) : IC(ic.glyph, vm.icons?.fs ?? 18, stTok(ic.fg))],
+                        [ic.img ? BX(FILL, { img: ic.img }) : IC(ic.glyph, icons.fs, stTok(ic.fg))],
                       ),
                     ),
                   )

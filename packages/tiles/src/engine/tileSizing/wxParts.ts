@@ -2,6 +2,7 @@
 // model mapped onto it, and the shared pieces — the glyph chip, detail cells, hour columns / rows, day rows / columns.
 import { type WxData, type WxOpts, wxCondOf, wxTemp, wxWind } from '../weatherTiles'
 import { I, R, T, type TileNode, tw } from './nodes'
+import { txt } from '../text'
 
 /** [label, temperature, glyph, rain %] — "Now" first. */
 export type WxHourRow = [string, number, string, number]
@@ -33,6 +34,26 @@ export interface WeatherData {
 }
 type Cell = [string, string, string?, boolean?]
 
+/** No reading yet: the weather kind's neutral data. */
+export const NO_WEATHER: WeatherData = {
+  place: '',
+  cc: '',
+  upd: '',
+  t: 0,
+  feels: 0,
+  cond: '',
+  g: 'cloud',
+  hi: 0,
+  lo: 0,
+  rain: 0,
+  wind: '',
+  hum: 0,
+  rise: '',
+  set: '',
+  hours: [],
+  days: [],
+}
+
 export const deg = wxTemp
 export const city = (d: WeatherData) => (d.cc ? `${d.place} · ${d.cc}` : d.place)
 /** A glyph's colour: sun yellow, wet blue, the rest muted. */
@@ -47,12 +68,12 @@ export const tap0 = (W: number, H: number, r: number) => R(0, 0, W, H, 'transpar
 const KEYS = ['feels', 'rain', 'wind', 'hum', 'rise', 'set']
 export function cells(d: WeatherData): Cell[] {
   const all: Cell[] = [
-    ['Feels', deg(d.feels)],
-    ['Rain', `${d.rain}%`, 'umbrella', d.rain >= 20],
-    ['Wind', d.wind, 'air'],
-    ['Humidity', `${d.hum}%`, 'humidity_percentage'],
-    ['Sunrise', d.rise, 'wb_twilight'],
-    ['Sunset', d.set, 'wb_twilight'],
+    [txt().feels, deg(d.feels)],
+    [txt().rain, `${d.rain}%`, 'umbrella', d.rain >= 20],
+    [txt().wind, d.wind, 'air'],
+    [txt().humidity, `${d.hum}%`, 'humidity_percentage'],
+    [txt().sunrise, d.rise, 'wb_twilight'],
+    [txt().sunset, d.set, 'wb_twilight'],
   ]
   const det = d.det
   return det ? all.filter((_, i) => det.includes(KEYS[i])) : all
@@ -212,7 +233,7 @@ export function wxTileData(d: WxData, view: 'now' | 'hours' | 'days', o: WxOpts 
     rise: d.today.rise,
     set: d.today.set,
     hours: cap([
-      ['Now', d.now.t, c.g, d.today.rain] as WxHourRow,
+      [txt().now, d.now.t, c.g, d.today.rain] as WxHourRow,
       ...d.hours.map(([hr, t, k, r, n]): WxHourRow => [String(hr).padStart(2, '0'), t, wxCondOf(k, n).g, r]),
     ]),
     days: cap(d.days.map(([l, k, hi, lo, r], i): WxDayRow => [l, wxCondOf(k, i === 0 && d.night).g, hi, lo, r])),

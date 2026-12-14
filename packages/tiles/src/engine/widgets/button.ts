@@ -142,7 +142,7 @@ function button(W: number, H: number, d: ButtonTileData, art?: string): TileNode
           ? BX({ width: iz, height: iz, borderRadius: big ? 20 : 12, overflow: 'hidden' }, { img: art, fit: 'contain' })
           : d.icon
             ? IC(d.icon, iz, c.glyph)
-            : X(d.primary ?? '', { fs: efs, lh: efs * 1.1, c: c.fg }),
+            : X(String(d.primary), { fs: efs, lh: efs * 1.1, c: c.fg }), // an emoji face is its main line
         showLabel
           ? G({ maxWidth: '100%', alignItems: 'center', gap: 2 }, [
               X(
@@ -178,7 +178,7 @@ function row(W: number, H: number, d: ButtonTileData): TileNode[] {
             alignItems: 'center',
             justifyContent: 'center',
           },
-          [IC(d.icon ?? 'extension', 23, chip.fg)],
+          [IC(String(d.icon), 23, chip.fg)], // a row always has its glyph,
         ),
         G({ flex: 1, minWidth: 0, gap: 3 }, [
           X(main ?? '', { ff: 'uiBold', fs: 14, fw: 700, c: mainC }, { lc: 1 }),

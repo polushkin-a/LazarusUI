@@ -3,6 +3,7 @@
 // weatherScene) or literal colours. Values arrive already in the tile's units (the plugin asks Open-Meteo for °F /
 // mph), so nothing here converts — `units` only picks the wind label and the Daily value column widths.
 import { type WxCond, type WxScene, WX_C, wxScene } from './weatherScene'
+import { txt } from './text'
 
 export type WxState = 'ok' | 'loading' | 'refreshing' | 'stale' | 'nocity' | 'notfound' | 'offline'
 
@@ -147,18 +148,19 @@ export interface WxVM {
   staleDot: boolean
 }
 
-const WXK: Record<WxCond, [string, string, string]> = {
-  clear: ['Clear', 'sunny', 'clear_night'],
-  partly: ['Partly cloudy', 'partly_cloudy_day', 'partly_cloudy_night'],
-  overcast: ['Overcast', 'cloud', 'cloud'],
-  fog: ['Fog', 'foggy', 'foggy'],
-  drizzle: ['Drizzle', 'rainy', 'rainy'],
-  rain: ['Rain', 'rainy', 'rainy'],
-  heavy: ['Heavy rain', 'rainy_heavy', 'rainy_heavy'],
-  snow: ['Snow', 'weather_snowy', 'weather_snowy'],
-  sleet: ['Sleet', 'weather_mix', 'weather_mix'],
-  storm: ['Thunderstorm', 'thunderstorm', 'thunderstorm'],
-  hail: ['Thunderstorm, hail', 'weather_hail', 'weather_hail'],
+/** A condition's dictionary key (`TILE_TEXT.cond`), its day glyph and its night glyph. */
+const WXK: Record<WxCond, [WxCond, string, string]> = {
+  clear: ['clear', 'sunny', 'clear_night'],
+  partly: ['partly', 'partly_cloudy_day', 'partly_cloudy_night'],
+  overcast: ['overcast', 'cloud', 'cloud'],
+  fog: ['fog', 'foggy', 'foggy'],
+  drizzle: ['drizzle', 'rainy', 'rainy'],
+  rain: ['rain', 'rainy', 'rainy'],
+  heavy: ['heavy', 'rainy_heavy', 'rainy_heavy'],
+  snow: ['snow', 'weather_snowy', 'weather_snowy'],
+  sleet: ['sleet', 'weather_mix', 'weather_mix'],
+  storm: ['storm', 'thunderstorm', 'thunderstorm'],
+  hail: ['hail', 'weather_hail', 'weather_hail'],
 }
 const WET = ['drizzle', 'rain', 'heavy', 'sleet']
 const sunny = (k: WxCond) => k === 'clear' || k === 'partly'
@@ -180,14 +182,13 @@ const glyphC = (k: WxCond, n: boolean) =>
   sunny(k) ? (n ? 'onVar' : 'warn') : [...WET, 'hail'].includes(k) ? 'primary' : k === 'storm' ? 'crit' : 'onVar'
 const cond = (k: WxCond, n: boolean) => {
   const e = WXK[k] ?? WXK.overcast
-  return { g: e[n ? 2 : 1], label: e[0] }
+  return { g: e[n ? 2 : 1], label: txt().cond[e[0]] }
 }
 /** −23° with a real minus. */
 export const wxTemp = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(Math.round(v))}°`
-const WIND_LABEL = { kmh: 'km/h', ms: 'm/s', mph: 'mph', kn: 'kn' } as const
 /** Wind in the tile's unit — its own wind setting, else the one its °C / °F system implies. */
 const wind = (v: number, u: 'c' | 'f', w?: WxOpts['wind']) =>
-  `${Math.round(v)} ${WIND_LABEL[w ?? (u === 'f' ? 'mph' : 'kmh')]}`
+  `${Math.round(v)} ${txt().windUnit[w ?? (u === 'f' ? 'mph' : 'kmh')]}`
 /** The glyph and label of a condition, and the wind in the tile's unit — the sizing engine's weather uses them too. */
 export { cond as wxCondOf, wind as wxWind }
 const cell = (k: string, v: string, g?: string, c = 'on'): WxCell => ({ k, v, g, c })
@@ -195,10 +196,10 @@ const px = (n: number) => 74 * n + 16 * (n - 1)
 
 function msgOf(st: WxState, w: number, h: number, q?: string): WxVM | null {
   const m = (glyph: string, title: string, sub: string): WxVM => ({ ...blank(), msg: { glyph, title, sub } })
-  if (st === 'nocity') return m('location_on', 'Set a city', 'In tile settings')
+  if (st === 'nocity') return m('location_on', txt().setCity, txt().inTileSettings)
   if (st === 'notfound')
-    return m('location_on', w * h <= 2 ? 'Not found' : `Can’t find “${q || ''}”`, 'Check the spelling in tile settings')
-  if (st === 'offline') return m('cloud_off', 'Offline', 'No saved weather yet · tap to retry')
+    return m('location_on', w * h <= 2 ? txt().notFound : txt().cantFind(q || ''), txt().checkSpelling)
+  if (st === 'offline') return m('cloud_off', txt().offline, txt().noSavedWeather)
   return null
 }
 const blank = (): WxVM => ({
@@ -273,10 +274,10 @@ function finish(vm: WxVM, b: WxBox, d: WxData, o: WxOpts, sk: Sk): WxVM {
   }
   if (st === 'refreshing') return { ...out, op: 0.5, refr: true }
   if (st === 'stale') {
-    const text = `Updated ${d.upd}`
+    const text = txt().updated(d.upd)
     return b.w * b.h <= 2 || b.h === 1
       ? { ...out, staleDot: true }
-      : { ...out, foot: { text: `${text} · couldn’t refresh`, glyph: 'history', c: 'warn' } }
+      : { ...out, foot: { text: txt().couldntRefresh(text), glyph: 'history', c: 'warn' } }
   }
   return out
 }
@@ -316,12 +317,12 @@ export type WxDetail = 'feels' | 'hum' | 'wind' | 'rain' | 'rise' | 'set'
 /** Every detail cell, in the canon order. */
 function details(d: WxData, u: 'c' | 'f', o: WxOpts): Record<WxDetail, WxCell> {
   return {
-    feels: cell('Feels', wxTemp(d.now.feels)),
-    hum: cell('Humidity', `${d.now.hum}%`, 'humidity_percentage'),
-    wind: cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
-    rain: cell('Rain', `${d.today.rain}%`, 'umbrella', d.today.rain >= 20 ? 'primary' : 'on'),
-    rise: cell('Sunrise', d.today.rise, 'wb_twilight'),
-    set: cell('Sunset', d.today.set, 'wb_twilight'),
+    feels: cell(txt().feels, wxTemp(d.now.feels)),
+    hum: cell(txt().humidity, `${d.now.hum}%`, 'humidity_percentage'),
+    wind: cell(txt().wind, wind(d.now.wind, u, o.wind), 'air'),
+    rain: cell(txt().rain, `${d.today.rain}%`, 'umbrella', d.today.rain >= 20 ? 'primary' : 'on'),
+    rise: cell(txt().sunrise, d.today.rise, 'wb_twilight'),
+    set: cell(txt().sunset, d.today.set, 'wb_twilight'),
   }
 }
 /** The picked details, in the canon order (unknown keys ignored). */
@@ -336,8 +337,8 @@ export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
   const N = nowOf(d)
   const rainOrWind =
     d.today.rain >= 20
-      ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
-      : cell('Wind', wind(d.now.wind, u, o.wind), 'air')
+      ? cell(txt().rain, `${d.today.rain}%`, 'umbrella', 'primary')
+      : cell(txt().wind, wind(d.now.wind, u, o.wind), 'air')
   const all = details(d, u, o)
   const six = o.details ? pick(all, o.details) : Object.values(all)
   const pair = o.details ? six.slice(0, 2) : [all.feels, rainOrWind]
@@ -433,7 +434,7 @@ export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
       gap: 12,
       now,
       det: { flex: 1, cols: 2, rowGap: 10, colGap: 8, vfs: 15, cells: six },
-      foot: { text: `Updated ${d.upd}`, glyph: 'schedule', c: 'onVar' },
+      foot: { text: txt().updated(d.upd), glyph: 'schedule', c: 'onVar' },
     }
     sk = {
       boxes: [bx(null, 44, 44, 15), bx(null, '60%', 44, 10), bx(null, '80%', 14, 6), bx(1, '100%', 'auto', 12)],
@@ -445,7 +446,7 @@ export function wxWeather(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM {
 /** The hour list: "Now" + the next hours, `cnt` long (canon hrsVM). */
 export function wxHours(d: WxData, cnt: number, mode: WxHour['mode']): WxHour[] {
   type Row = [string, number, WxCond, number, boolean]
-  const now: Row = ['Now', d.now.t, d.now.k, d.today.rain, d.night]
+  const now: Row = [txt().now, d.now.t, d.now.k, d.today.rain, d.night]
   const list = [now, ...d.hours.map(([hr, t, k, r, n]): Row => [String(hr).padStart(2, '0'), t, k, r, n])].slice(0, cnt)
   const temps = list.map((x) => x[1])
   const lo = Math.min(...temps)
@@ -617,10 +618,10 @@ export function wxForecast(b: WxBox, data: WxData | null, o: WxOpts = {}): WxVM 
   const nd = o.details
     ? pick(details(d, u, o), o.details).slice(0, 2)
     : [
-        cell('Feels', wxTemp(d.now.feels)),
+        cell(txt().feels, wxTemp(d.now.feels)),
         d.today.rain >= 20
-          ? cell('Rain', `${d.today.rain}%`, 'umbrella', 'primary')
-          : cell('Wind', wind(d.now.wind, u, o.wind), 'air'),
+          ? cell(txt().rain, `${d.today.rain}%`, 'umbrella', 'primary')
+          : cell(txt().wind, wind(d.now.wind, u, o.wind), 'air'),
       ]
   const now = nowBlock(N, 44, 15, 28, {
     tfs: wide ? 40 : 36,

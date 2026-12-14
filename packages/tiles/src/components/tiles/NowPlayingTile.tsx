@@ -2,6 +2,7 @@ import { frameTile, KINDS, type NowPlayingData } from '../../engine'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 
 export type NowPlayingControl = 'playpause' | 'prev' | 'next' | 'shuffle' | 'repeat' | 'like'
@@ -38,7 +39,8 @@ const TAPS: Record<string, NowPlayingControl> = {
  */
 export function NowPlayingTile({ t, box, cell = 74, d, onControl, onJump, onSeek, onVolume }: NowPlayingTileProps) {
   const scale = useTileScale()
-  const frame = frameTile(KINDS.nowPlaying, box.width, box.height, { scale, cell, d })
+  const text = useTileText()
+  const frame = frameTile(KINDS.nowPlaying, box.width, box.height, { scale, text, cell, d })
   const tap = (id: string) => {
     if (id === 'back10' || id === 'fwd10') onJump?.(id === 'back10' ? -10 : 10)
     else if (TAPS[id]) onControl?.(TAPS[id])
@@ -52,15 +54,15 @@ export function NowPlayingTile({ t, box, cell = 74, d, onControl, onJump, onSeek
       onSeek={(_, v) => d.len > 0 && onSeek?.(Math.round(v * d.len))}
       onFader={(_, v) => onVolume?.(v)}
       labels={{
-        play: d.playing ? 'Pause' : 'Play',
-        prev: 'Previous',
-        next: 'Next',
-        back10: 'Back 10 seconds',
-        fwd10: 'Forward 10 seconds',
-        shuffle: 'Shuffle',
-        repeat: d.repeat === 'one' ? 'Repeat one' : 'Repeat',
-        like: 'Like',
-        track: 'Seek',
+        play: d.playing ? text.ctrl.pause : text.ctrl.play_arrow,
+        prev: text.ctrl.skip_previous,
+        next: text.ctrl.skip_next,
+        back10: text.ctrl.replay_10,
+        fwd10: text.ctrl.forward_10,
+        shuffle: text.ctrl.shuffle,
+        repeat: d.repeat === 'one' ? text.ctrl.repeat_one : text.ctrl.repeat,
+        like: text.ctrl.favorite,
+        track: text.seek,
       }}
     />
   )

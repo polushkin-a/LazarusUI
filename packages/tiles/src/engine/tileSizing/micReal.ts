@@ -6,6 +6,7 @@ import type { Ctx } from './kind'
 import { ch, gainF, type MicData } from './mic'
 import { I, R, T, type TileNode, tw } from './nodes'
 import { two } from './sliderReal'
+import { txt as words } from '../text'
 
 export const micRoute = (fw: number, fh: number) => (fw <= 2 && fh <= 2 && !(fw === 1 && fh === 2) ? 'r12' : null)
 
@@ -17,7 +18,7 @@ const lockO = (x: number, y: number, z: number, d: MicData): TileNode[] => [
 function muteO(x: number, y: number, w: number, h: number, d: MicData, txt: boolean, r = 18): TileNode[] {
   const m = d.muted
   const iz = Math.min(26, h * 0.55)
-  const tx = txt ? (m ? 'Muted' : 'Mute') : ''
+  const tx = txt ? (m ? words().muted : words().mute) : ''
   const tw0 = tx ? tw(tx, 14) + 6 : 0
   const x0 = x + (w - iz - (tx ? 6 + tw0 : 0)) / 2
   const fg = m ? 'var(--on-status)' : 'var(--on)'
@@ -53,7 +54,7 @@ export function micB(W: number, H: number, d: MicData, c: Ctx): TileNode[] {
     return [
       ...(m ? [R(0, 0, W, H, 'var(--crit)', c.R)] : []),
       I((W - iz) / 2, (H - iz - 18) / 2, iz, m ? 'mic_off' : 'mic', fg),
-      T(4, (H + iz - 12) / 2, W - 8, 15, m ? 'Muted' : 'Mic', { fs: 12.5, fw: 600, ta: 'center', c: fg }),
+      T(4, (H + iz - 12) / 2, W - 8, 15, m ? words().muted : words().mic, { fs: 12.5, fw: 600, ta: 'center', c: fg }),
       R(0, 0, W, H, 'transparent', c.R, { hit: 'tap:mute' }),
     ]
   }
@@ -67,7 +68,7 @@ export function micB(W: number, H: number, d: MicData, c: Ctx): TileNode[] {
     const y0 = (H - blk) / 2
     return [
       ...muteO(x0, (H - z) / 2, z, z, d, false),
-      ...tl(x1, y0, w1, 'Gain', dB, 12),
+      ...tl(x1, y0, w1, words().gain, dB, 12),
       ...G(x1, y0 + blk - 28, w1, 28, 'h'),
     ]
   }
@@ -81,14 +82,14 @@ export function micB(W: number, H: number, d: MicData, c: Ctx): TileNode[] {
     let y = 10
     const out = [
       ...muteO(p, y, 40, 40, d, false, 20),
-      ...(w1 - 96 >= 40 ? two(p + 48, y, w1 - 96, 40, d.name, m ? 'Muted' : 'Wave hardware', 13, 11) : []),
+      ...(w1 - 96 >= 40 ? two(p + 48, y, w1 - 96, 40, d.name, m ? words().muted : words().waveHardware, 13, 11) : []),
       ...lockO(W - p - 40, y, 40, d),
     ]
     y += 45
     const gl = both ? 28 : Math.max(28, Math.min(40, H - y - bl - 13))
-    out.push(...tl(p, y, w1, 'Gain', dB), ...G(p, y + bl + 3, w1, gl, 'h'))
+    out.push(...tl(p, y, w1, words().gain, dB), ...G(p, y + bl + 3, w1, gl, 'h'))
     y += bl + 8 + gl
-    if (both) out.push(...tl(p, y, w1, 'Mic', 'PC', 11.5, false), ...Bf(p, y + bl + 3, w1, 28, mix, 'h'))
+    if (both) out.push(...tl(p, y, w1, words().mic, words().pc, 11.5, false), ...Bf(p, y + bl + 3, w1, 28, mix, 'h'))
     return out
   }
   return tall(W, H, d, dB, G, Bf)
@@ -114,7 +115,7 @@ function column(W: number, H: number, d: MicData, c: Ctx, dB: string, G: Fd): Ti
   const out = muteO(p, y, W - 2 * p, mz, d, false)
   y += mz + 4
   if (lab) {
-    out.push(T(2, y, W - 4, 13.2, 'Gain', { ...LAB, fs: 11 }))
+    out.push(T(2, y, W - 4, 13.2, words().gain, { ...LAB, fs: 11 }))
     y += 18.2
   }
   const L = fl()
@@ -149,10 +150,12 @@ function tall(
   if (fhOf() < need) bigM = false
   if (fhOf() < need) vals = false
   const out = bigM
-    ? two(p, p, w1 - 48, 40, d.name, 'Wave hardware', 14, 11.5)
+    ? two(p, p, w1 - 48, 40, d.name, words().waveHardware, 14, 11.5)
     : [
         ...muteO(p, p, 40, 40, d, false, 20),
-        ...(w1 - 96 >= 40 ? two(p + 48, p, w1 - 96, 40, d.name, d.muted ? 'Muted' : 'Wave hardware', 13, 11) : []),
+        ...(w1 - 96 >= 40
+          ? two(p + 48, p, w1 - 96, 40, d.name, d.muted ? words().muted : words().waveHardware, 13, 11)
+          : []),
       ]
   out.push(...lockO(W - p - 40, p, 40, d))
   let y = p + 50
@@ -166,16 +169,16 @@ function tall(
   const th = Math.min(40, cw)
   const fy = y + lab + 6
   out.push(
-    T(p, y, cw, lab, 'Gain', LAB),
+    T(p, y, cw, lab, words().gain, LAB),
     ...G(p + (cw - th) / 2, fy, th, fh, 'v'),
     ...(vals ? [T(p, fy + fh + 6, cw, vh, dB, VAL)] : []),
   )
   if (mix !== undefined) {
     const bx = p + cw + 10
     const bv = Math.round((mix - 0.5) * 200)
-    const bt = bv === 0 ? 'Centre' : bv < 0 ? `Mic +${-bv}` : `PC +${bv}`
+    const bt = bv === 0 ? words().balCentre : bv < 0 ? words().balMic(-bv) : words().balPc(bv)
     out.push(
-      T(bx, y, cw, lab, 'Mic · PC', LAB),
+      T(bx, y, cw, lab, words().micPc, LAB),
       ...Bf(bx + (cw - th) / 2, fy, th, fh, mix, 'v'),
       ...(vals ? [T(bx, fy + fh + 6, cw, vh, bt, VAL)] : []),
     )

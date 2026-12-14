@@ -26,18 +26,7 @@ const NP_BOXES: [string, Shape, number, number][] = [
 ]
 export const NOW_PLAYING: Kind<NowPlayingData> = {
   name: 'Now playing',
-  d: {
-    title: 'Midnight City',
-    artist: 'M83',
-    album: "Hurry Up, We're Dreaming",
-    player: 'Spotify',
-    pos: 83,
-    len: 243,
-    playing: true,
-    shuffle: false,
-    repeat: 'all',
-    like: true,
-  },
+  d: { title: '', artist: '', pos: 0, len: 0, playing: false },
   layouts: NP_BOXES.map(([id, sh, w, h]) => L(id, sh, w, h)),
   real: npB,
   route: npRoute,
@@ -127,17 +116,7 @@ function lyr(W: number, H: number, d: LyricsData, n: number): TileNode[] {
 /** Sizes the lyrics tile (round 11). The app draws the old `LyricsWidget` at every size — the owner's pick in round 14. */
 export const LYRICS: Kind<LyricsData> = {
   name: 'Spotify Lyrics',
-  d: {
-    lines: [
-      'City lights in the rear view',
-      'Engine humming low and slow',
-      'Every signal turning green now',
-      'Nowhere else we need to go',
-      'Hold the wheel and hold the moment',
-      'Midnight drive, the road is ours',
-    ],
-    at: 2,
-  },
+  d: { lines: [], at: 0 },
   layouts: [
     L('square', 'square', 114, 114, (W, H, d) => lyr(W, H, d, 3)),
     L('square-l', 'square', 163, 163, (W, H, d) => lyr(W, H, d, 3)),

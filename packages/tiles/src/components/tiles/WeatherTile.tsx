@@ -19,7 +19,9 @@ import {
   wxWeather,
   WX_STATE_TILE,
   wxOverlay,
+  withText,
 } from '../../engine'
+import { useTileText } from '../text'
 import { type Theme, useTileScale } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useWidgetFrame } from '../useWidgetFrame'
@@ -66,6 +68,7 @@ export function WeatherWidget({
   data: WeatherTileData
 }) {
   const scale = useTileScale()
+  const text = useTileText()
   const g = gapFor(cell)
   const cells = (px: number) => Math.max(1, Math.round((px + g) / (cell + g)))
   const b = { w: cells(box.width), h: cells(box.height), width: box.width, height: box.height }
@@ -78,12 +81,20 @@ export function WeatherWidget({
     query: data.query,
     details: data.details,
   }
-  const vm = (BUILD[data.view] ?? wxWeather)(b, data.wx, o)
+  const vm = withText(text, () => (BUILD[data.view] ?? wxWeather)(b, data.wx, o))
   if (vm.msg || vm.sk || !data.wx) return <WeatherTile t={t} box={box} vm={vm} />
+  const wx = data.wx
   const view = data.view === 'hours' || data.view === 'days' ? data.view : 'now'
-  const base = frameTile(KINDS.weather, box.width, box.height, { scale, cell, d: wxTileData(data.wx, view, o) })
+  const base = frameTile(KINDS.weather, box.width, box.height, {
+    scale,
+    text,
+    cell,
+    d: withText(text, () => wxTileData(wx, view, o)),
+  })
   // What lies over the weather (refreshing, stale) joins the engine's nodes.
-  const over = wxOverlay(base.dw, base.dh, vm, data.state === 'stale', vm.scene ? WX_TEXT.s1 : 'var(--surface)')
+  const over = withText(text, () =>
+    wxOverlay(base.dw, base.dh, vm, data.state === 'stale', vm.scene ? WX_TEXT.s1 : 'var(--surface)'),
+  )
   const frame = over.length ? { ...base, nodes: [...base.nodes, ...over] } : base
   // A scene: the sky under the nodes, the text in its fixed white palette, plates a dark veil.
   const tt = vm.scene ? ({ ...t, ...WX_TEXT, s2: WX_TEXT.s1 } as Theme) : t

@@ -1,5 +1,6 @@
 import { TILE_TEXT } from '../text'
 import { describe, expect, it } from 'vitest'
+import { SAMPLE_KINDS as KINDS } from '../../samples'
 import { gapFor, spanPx } from '@lazarus-ui/core'
 import { MIN_SCALE, shapeOf } from '../tileFit'
 import {
@@ -8,7 +9,6 @@ import {
   fitLab,
   fitName,
   frameTile,
-  KINDS,
   type Kind,
   kindSizes,
   minCellFor,

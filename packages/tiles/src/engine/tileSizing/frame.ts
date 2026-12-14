@@ -1,7 +1,7 @@
 // Render a kind in a real box: pick the layout, scale it, build it for the stretched design box — or the blocked tile.
 import { CELL_MAX, CELL_MIN, gapFor, radiusFor, spanPx } from '@lazarus-ui/core'
 import { MIN_SCALE, type Shape, shapeOf } from '../tileFit'
-import { type TileText, tileText } from '../text'
+import { type TileText, type TileTextOver, tileText, withText } from '../text'
 import type { Builder, Kind, Layout, Shell } from './kind'
 import { atScale, fits, I, R, T, type TileNode } from './nodes'
 import { relax } from './relax'
@@ -29,16 +29,16 @@ export function pickFor<D>(kind: Kind<D>, W: number, H: number, scale?: number):
 }
 
 /** Footprints (up to `max`×`max` cells) a kind can draw at this cell: a layout fits their box at s ≥ 0.8. */
-export function kindSizes<D>(kind: Kind<D>, cell: number, max = 8): [number, number][] {
+export function kindSizes<D>(kind: Kind<D>, cell: number, max = 8, d: D = kind.d): [number, number][] {
   const out: [number, number][] = []
   for (let w = 1; w <= max; w++)
     for (let h = 1; h <= max; h++)
-      if (!kind.reject?.(w, h, kind.d) && pickFor(kind, spanPx(w, cell), spanPx(h, cell))) out.push([w, h])
+      if (!kind.reject?.(w, h, d) && pickFor(kind, spanPx(w, cell), spanPx(h, cell))) out.push([w, h])
   return out
 }
 /** The smallest cell (whole px, `CELL_MIN`–`CELL_MAX`) at which `w×h` gets a layout; null if none does. */
-export function minCellFor<D>(kind: Kind<D>, w: number, h: number): number | null {
-  if (kind.reject?.(w, h, kind.d)) return null
+export function minCellFor<D>(kind: Kind<D>, w: number, h: number, d: D = kind.d): number | null {
+  if (kind.reject?.(w, h, d)) return null
   for (let c = CELL_MIN; c <= CELL_MAX; c++) if (pickFor(kind, spanPx(w, c), spanPx(h, c))) return c
   return null
 }
@@ -65,7 +65,7 @@ export interface FrameOpts<D> {
   /** Force a layout (review: show each one at its design box). */
   layout?: Layout<D>
   /** The tile's words (default `TILE_TEXT`). */
-  text?: Partial<TileText>
+  text?: TileTextOver
 }
 export interface Frame {
   /** The layout drawn, or 'blocked'. */
@@ -94,12 +94,16 @@ function footprint(W: number, H: number, cell: number): [number, number] {
 }
 
 export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D>): Frame {
+  const tx = tileText(o.text)
+  return withText(tx, () => frameIn(kind, W, H, o, tx))
+}
+
+function frameIn<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D>, tx: TileText): Frame {
   const radius = radiusFor(o.cell)
   const d = o.d ?? kind.d
-  const tx = tileText(o.text)
   const [fw, fh] = footprint(W, H, o.cell)
   const l = kind.reject?.(fw, fh, d) ? null : (o.layout ?? pickFor(kind, W, H, o.scale))
-  if (!l) return blockedFrame(kind, W, H, radius, o, tx)
+  if (!l) return blockedFrame(kind, W, H, radius, { ...o, d }, tx)
   const shell = kind.shell?.(d, W, H, tx)
   const sh = shell ? { shell } : {}
   const rt = kind.route?.(fw, fh, d, { iconsOut: !!o.iconsOut }) ?? null
@@ -123,10 +127,11 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
 /** The blocked tile and how to fix it: its footprint is read back from the box. */
 function blockedFrame<D>(kind: Kind<D>, W: number, H: number, radius: number, o: FrameOpts<D>, tx: TileText): Frame {
   const [fw, fh] = footprint(W, H, o.cell)
-  const need = kindSizes(kind, o.cell)
+  const d = o.d ?? kind.d
+  const need = kindSizes(kind, o.cell, 8, d)
     .filter(([a, b]) => a >= fw && b >= fh)
     .sort((p, q) => p[0] * p[1] - q[0] * q[1])[0]
-  const minCell = minCellFor(kind, fw, fh) ?? undefined
+  const minCell = minCellFor(kind, fw, fh, d) ?? undefined
   const say = { need: o.need ?? (need ? `${need[0]}×${need[1]}` : tx.moreRoom), tx }
   const editNodes = blocked(W, H, kind.name, { ...say, edit: true })
   return {
@@ -154,9 +159,15 @@ export function faderAt(z: { x: number; y: number; w: number; h: number }, ax: n
 }
 
 /** The tile is too small for any layout: it says so (canon §05). Edit Mode offers the two fixes. */
-function blocked(W: number, H: number, name: string, o: { edit?: boolean; need: string; tx: TileText }): TileNode[] {
+function blocked(
+  W: number,
+  H: number,
+  kindName: string,
+  o: { edit?: boolean; need: string; tx: TileText },
+): TileNode[] {
   const need = o.need
   const tx = o.tx
+  const name = tx.kindNames[kindName] ?? kindName
   const g = 'open_in_full'
   const tone = o.edit ? 'var(--warn)' : 'var(--on-var)'
   // No room for two buttons: in Edit Mode the whole tile is "Bigger tile".

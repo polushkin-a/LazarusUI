@@ -4,6 +4,7 @@
 // into plugin input. Faders carry their `FaderIn` without the drag state (chip / catch), which the renderer adds.
 import { type FaderIn, gainText } from './waveFader'
 import { type OutName, outName, outShort } from './waveOutName'
+import { txt } from './text'
 
 /** Theme tokens a Wave Link tile paints with (`light` = the near-white ink over an app icon). */
 export type WvTok =
@@ -219,7 +220,7 @@ const mixIcon = (m: Pick<WaveMix, 'glyph'>): WvIcon => ({ glyph: m.glyph, bg: 'p
 const outIcon = (o: Pick<WaveOutput, 'glyph'>): WvIcon => ({ glyph: o.glyph, bg: 's2', fg: 'on' })
 const short = (name: string) => name.replace(/\s+mix$/i, '')
 const closedMsg = (w: number, h: number, wide: boolean) =>
-  msg('tune', w * h <= 4 ? 'Wave Link closed' : 'Wave Link is closed', wide ? 'Open it on the PC to use the mixer' : '')
+  msg('tune', w * h <= 4 ? txt().waveClosedShort : txt().waveClosed, wide ? txt().waveOpenMixer : '')
 
 /** A cell count → px on the canon grid (74 cells, 16 gaps) — only for the builders' fit maths. */
 export interface WaveBox {
@@ -259,10 +260,9 @@ export function mixerPerPage(width: number, meters?: boolean): number {
 
 export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
   if (o.conn === 'closed') return closedMsg(b.w, b.h, b.w >= 4 || b.h >= 4)
-  if (o.conn === 'connecting')
-    return msg('sync', 'Connecting…', b.w >= 4 || b.h >= 4 ? 'Looking for Wave Link on the PC' : '')
+  if (o.conn === 'connecting') return msg('sync', txt().connecting, b.w >= 4 || b.h >= 4 ? txt().waveLooking : '')
   const mix = o.mixes.find((m) => m.id === o.mix) ?? o.mixes[0]
-  if (!mix) return msg('tune', 'No mixes', 'Add a mix in Wave Link')
+  if (!mix) return msg('tune', txt().noMixes, txt().addMix)
   const tall = b.h >= 3 && !o.compact
   const met = !!o.meters
   const gap = 6
@@ -324,7 +324,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
         w: cw,
         items: [
           { k: 'ic', z: tall ? 32 : 26, ic: { glyph: 'link_off', bg: 's2', fg: 'onVar' } },
-          { k: 'gone', txt: tall ? 'Removed in Wave Link' : 'Removed', flex: 1 },
+          { k: 'gone', txt: tall ? txt().removedInWave : txt().removed, flex: 1 },
         ],
       })
     const lv = c.mixes[mix.id] ?? { level: 0, muted: false }
@@ -385,7 +385,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
       group({ stacks: [stack({ dir: 'row', flex: 1, items: hd })] }),
       group({ flex: 1, gap: colGap, ai: 'stretch', stacks: cols }),
     ],
-    ban: mm ? { txt: `${short(mix.name)} muted`, act: { verb: 'unmuteMix', id: mix.id } } : undefined,
+    ban: mm ? { txt: txt().mixMuted(short(mix.name)), act: { verb: 'unmuteMix', id: mix.id } } : undefined,
   })
 }
 
@@ -411,13 +411,13 @@ export interface FaderTileIn {
 export function waveFaderTile(b: WaveBox, o: FaderTileIn): WaveVM {
   if (o.conn !== 'ok')
     return o.conn === 'closed'
-      ? msg('tune', b.w * b.h <= 2 ? 'Closed' : 'Wave Link is closed')
-      : msg('sync', 'Connecting…')
+      ? msg('tune', b.w * b.h <= 2 ? txt().closed : txt().waveClosed)
+      : msg('sync', txt().connecting)
   if (o.name === undefined)
     return msg(
       'link_off',
-      b.w * b.h <= 2 ? 'Removed' : o.kind === 'out' ? 'Device unplugged' : 'Channel removed',
-      b.w * b.h >= 4 ? 'Pick another in tile settings' : '',
+      b.w * b.h <= 2 ? txt().removed : o.kind === 'out' ? txt().deviceUnplugged : txt().channelRemoved,
+      b.w * b.h >= 4 ? txt().pickAnother : '',
     )
   const m = o.muted
   const v = o.level
@@ -569,7 +569,7 @@ export function faderTileIn(
       ...base,
       name: m?.name,
       ic: mixIcon(m ?? { glyph: 'headphones' }),
-      sub: 'Mix master',
+      sub: txt().mixMaster,
       level: m?.level ?? 0,
       muted: !!m?.muted,
       target: `mix:${id}`,
@@ -582,7 +582,7 @@ export function faderTileIn(
       ...base,
       name: d && !d.gone ? d.name : undefined,
       ic: outIcon(d ?? { glyph: 'headphones' }),
-      sub: mx ? short(mx.name) : 'Output',
+      sub: mx ? short(mx.name) : txt().output,
       level: d?.level ?? 0,
       muted: !!d?.muted,
       target: `out:${id}`,
@@ -598,7 +598,7 @@ export function faderTileIn(
     ...base,
     name: c?.name,
     ic: chIcon(c ?? { glyph: 'tune' }),
-    sub: all ? 'All mixes' : mx ? short(mx.name) : '',
+    sub: all ? txt().allMixes : mx ? short(mx.name) : '',
     level: lv?.level ?? 0,
     muted: (!all || own) && !!lv?.muted,
     target: `ch:${id}:${mixId}`,
@@ -614,12 +614,12 @@ export function waveMicTile(
   mic: WaveMicState | null,
   o: { step?: number; dbStep?: number; meters?: boolean; hide?: ('bal' | 'fx')[] } = {},
 ): WaveVM {
-  if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', 'Connecting…')
+  if (conn !== 'ok') return conn === 'closed' ? closedMsg(b.w, b.h, false) : msg('sync', txt().connecting)
   // The tile's "Show" picks: the Mic/PC balance and the effect buttons can go; gain and mute always stay.
   const noBal = !!o.hide?.includes('bal')
   const noFx = !!o.hide?.includes('fx')
   if (!mic)
-    return msg('mic_off', b.w * b.h <= 2 ? 'No mic' : 'No microphone', b.w * b.h >= 4 ? 'Connect one in Wave Link' : '')
+    return msg('mic_off', b.w * b.h <= 2 ? txt().noMic : txt().noMicrophone, b.w * b.h >= 4 ? txt().connectMic : '')
   const { wave, muted: m, lock } = mic
   const gain = mic.gain
   const bal = mic.bal ?? 0
@@ -673,10 +673,10 @@ export function waveMicTile(
       op: wave ? 1 : 0.45,
       act: wave ? { verb: 'lock' } : undefined,
     })
-  const balT = bal === 0 ? 'Centre' : bal < 0 ? `Mic +${-bal}` : `PC +${bal}`
+  const balT = bal === 0 ? txt().balCentre : bal < 0 ? txt().balMic(-bal) : txt().balPc(bal)
   const nos = (t: string): WvItem =>
-    tx(`${t} · not supported by this device`, { fs: 11, fw: 600, tone: 'onVar', ta: 'left', flex: 1 })
-  const sub = wave ? 'Wave hardware' : 'Standard mic'
+    tx(txt().notSupportedFor(t), { fs: 11, fw: 600, tone: 'onVar', ta: 'left', flex: 1 })
+  const sub = wave ? txt().waveHardware : txt().standardMic
 
   if (b.w === 1 && b.h === 1)
     return vm({
@@ -694,7 +694,7 @@ export function waveMicTile(
               gap: 3,
               items: [
                 { k: 'ic', z: 40, ic: { glyph: m ? 'mic_off' : 'mic', bg: 'none', fg: m ? 'onStatus' : 'on' } },
-                tx(m ? 'Muted' : 'Mic', { fs: 12.5, tone: m ? 'onStatus' : 'on' }),
+                tx(m ? txt().muted : txt().mic, { fs: 12.5, tone: m ? 'onStatus' : 'on' }),
               ],
             }),
           ],
@@ -715,7 +715,7 @@ export function waveMicTile(
               ai: 'stretch',
               gap: 8,
               items: [
-                { k: 'tl', t1: 'Gain', t2: gainT, fs: 12, mono2: true, tone2: 'onVar' },
+                { k: 'tl', t1: txt().gain, t2: gainT, fs: 12, mono2: true, tone2: 'onVar' },
                 G({ dir: 'h', th: 22, ticks: 'major' }),
               ],
             }),
@@ -736,7 +736,7 @@ export function waveMicTile(
               gap: 7,
               items: [
                 micBtn(52, 'fill', 18, 26),
-                tx('Gain', { fs: 11, fw: 600, tone: 'onVar' }),
+                tx(txt().gain, { fs: 11, fw: 600, tone: 'onVar' }),
                 G({ dir: 'v', th: 32, ticks: 'major' }),
                 tx(gainT, { mono: true, fs: 12.5 }),
                 lockB(32),
@@ -770,7 +770,9 @@ export function waveMicTile(
             stack({
               flex: 1,
               ai: 'stretch',
-              items: [{ k: 'tt', t1: mic.name, t2: m ? 'Muted' : sub, fs: 13, fs2: 11, tone2: m ? 'crit' : 'onVar' }],
+              items: [
+                { k: 'tt', t1: mic.name, t2: m ? txt().muted : sub, fs: 13, fs2: 11, tone2: m ? 'crit' : 'onVar' },
+              ],
             }),
             stack({ items: [lockB(30)] }),
           ],
@@ -782,7 +784,7 @@ export function waveMicTile(
               ai: 'stretch',
               gap: 5,
               items: [
-                { k: 'tl', t1: 'Gain', t2: gainT, fs: 11.5, mono2: true, tone2: 'onVar' },
+                { k: 'tl', t1: txt().gain, t2: gainT, fs: 11.5, mono2: true, tone2: 'onVar' },
                 G({ dir: 'h', th: 22, ticks: 'major' }),
               ],
             }),
@@ -799,10 +801,10 @@ export function waveMicTile(
                     gap: 5,
                     items: wave
                       ? [
-                          { k: 'tl', t1: 'Mic', t2: 'PC', fs: 11.5, tone2: 'onVar' } as WvItem,
+                          { k: 'tl', t1: txt().mic, t2: txt().pc, fs: 11.5, tone2: 'onVar' } as WvItem,
                           B({ dir: 'h', th: 22, ticks: 'major' }),
                         ]
-                      : [nos('Mic/PC mix')],
+                      : [nos(txt().micPcMix)],
                   }),
                 ],
               }),
@@ -824,7 +826,9 @@ export function waveMicTile(
           stack({ items: [lockB(34)] }),
         ],
       }),
-      group({ stacks: [stack({ flex: 1, ai: 'stretch', items: [micBtn(48, 'fill', 18, 24, m ? 'Muted' : 'Mute')] })] }),
+      group({
+        stacks: [stack({ flex: 1, ai: 'stretch', items: [micBtn(48, 'fill', 18, 24, m ? txt().muted : txt().mute)] })],
+      }),
       group({
         flex: 1,
         gap: 10,
@@ -833,7 +837,7 @@ export function waveMicTile(
           stack({
             flex: 1,
             items: [
-              tx('Gain', { fs: 11.5, fw: 600, tone: 'onVar' }),
+              tx(txt().gain, { fs: 11.5, fw: 600, tone: 'onVar' }),
               G({ dir: 'v', th: 40, ticks: 'all' }),
               tx(gainT, { mono: true, fs: 13 }),
             ],
@@ -844,7 +848,7 @@ export function waveMicTile(
               ? stack({
                   flex: 1,
                   items: [
-                    tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
+                    tx(txt().micPc, { fs: 11.5, fw: 600, tone: 'onVar' }),
                     B({ dir: 'v', th: 40, ticks: 'major' }),
                     tx(balT, { mono: true, fs: 13 }),
                   ],
@@ -852,8 +856,8 @@ export function waveMicTile(
               : stack({
                   flex: 1,
                   items: [
-                    tx('Mic · PC', { fs: 11.5, fw: 600, tone: 'onVar' }),
-                    { k: 'gone', txt: 'Not supported by this device', flex: 1 },
+                    tx(txt().micPc, { fs: 11.5, fw: 600, tone: 'onVar' }),
+                    { k: 'gone', txt: txt().notSupported, flex: 1 },
                   ],
                 }),
         ].filter((x) => x !== null),
@@ -901,28 +905,24 @@ type OutRow = WaveOutput & OutName
 export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveVM {
   const area = b.w * b.h
   if (conn === 'closed')
-    return msg('tune', area <= 2 ? 'Closed' : 'Wave Link is closed', area >= 4 ? 'Open it on the PC' : '')
-  if (conn === 'connecting') return msg('sync', 'Connecting…')
+    return msg('tune', area <= 2 ? txt().closed : txt().waveClosed, area >= 4 ? txt().waveOpen : '')
+  if (conn === 'connecting') return msg('sync', txt().connecting)
   if (!o.outputs.length)
-    return msg(
-      'speaker_group',
-      area <= 2 ? 'No outputs' : 'No outputs in Wave Link',
-      area >= 4 ? 'Plug in a device or add one in Wave Link' : '',
-    )
+    return msg('speaker_group', area <= 2 ? txt().noOutputs : txt().noOutputsWave, area >= 4 ? txt().addOutput : '')
   const all: OutRow[] = o.outputs.map((x) => ({ ...x, ...outName(x.name) }))
   const picked = (o.pick ?? []).flatMap((id) => all.filter((x) => x.id === id))
   const list = outShort(picked.length ? picked : all)
   const found = all.find((x) => x.id === o.main)
   const main: OutRow = found ?? {
     id: o.main,
-    name: 'Main output',
+    name: txt().mainOutput,
     level: 0,
     muted: false,
     mixId: '',
-    title: 'Main output',
-    sub: 'Not in Wave Link’s list',
+    title: txt().mainOutput,
+    sub: txt().notInWaveList,
     subS: '',
-    short: 'Main output',
+    short: txt().mainOutput,
     glyph: 'speaker',
   }
   const idx = list.findIndex((x) => x.id === main.id)
@@ -952,14 +952,14 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
     const tap: WvAct | undefined = only || !nxt ? undefined : { verb: 'main', id: nxt.id }
     const other = list.find((x) => x.id !== main.id)
     const hint = only
-      ? 'Only output'
+      ? txt().onlyOutput
       : !inList
-        ? `→ ${list[0].short}`
+        ? txt().nextOut(list[0].short)
         : nxt
-          ? `→ ${nxt.short}`
+          ? txt().nextOut(nxt.short)
           : n === 2
-            ? `${other?.short} off`
-            : 'Others off'
+            ? txt().nameOff((other as OutRow).short) // two offered: the other one is there
+            : txt().othersOff
     if (b.w === 1)
       return vm({
         pad: [7, 5, 7, 5],
@@ -977,11 +977,11 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
                   chip(main.glyph, 28, inList || !found),
                   tx(main.short, { fs: 11 }),
                   only
-                    ? tx('Only', { fs: 10, fw: 600, tone: 'onVar' })
+                    ? tx(txt().only, { fs: 10, fw: 600, tone: 'onVar' })
                     : !inList
-                      ? tx('Not in list', { fs: 10, fw: 600, tone: 'onVar' })
+                      ? tx(txt().notInList, { fs: 10, fw: 600, tone: 'onVar' })
                       : nextGone
-                        ? tx('Next off', { fs: 10, tone: 'warn' })
+                        ? tx(txt().nextOff, { fs: 10, tone: 'warn' })
                         : pos === 'dots'
                           ? posItem()
                           : tx(`${idx + 1}/${n}`, { mono: true, fs: 10, fw: 600, tone: 'onVar' }),
@@ -1050,13 +1050,13 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
     const pe = o.pending === d.id && !on
     const mx = o.mixes.find((x) => x.id === d.mixId)
     // The mix only says something when there are two or more.
-    const mixLine = mx ? (subShort ? short(mx.name) : mx.name) : 'No mix'
+    const mixLine = mx ? (subShort ? short(mx.name) : mx.name) : txt().noMix
     const sub = d.gone
-      ? 'Unplugged'
+      ? txt().unplugged
       : pe
-        ? 'Switching…'
+        ? txt().switching
         : d.muted
-          ? 'Muted'
+          ? txt().muted
           : o.mixes.length >= 2
             ? mixLine
             : subShort
@@ -1135,7 +1135,7 @@ export function waveOutSwitch(b: WaveBox, conn: WaveConn, o: OutSwitchIn): WaveV
             flex: 1,
             items: [
               { k: 'ic', z: 18, ic: { glyph: main.glyph, bg: 'none', fg: 'onVar' } },
-              tx(`Now on ${main.short}`, { fs: 11.5, tone: 'onVar', ta: 'left', flex: 1 }),
+              tx(txt().nowOn(main.short), { fs: 11.5, tone: 'onVar', ta: 'left', flex: 1 }),
             ],
           }),
         ],

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { SAMPLE_KINDS as KINDS } from '../../samples'
 import { spanPx } from '@lazarus-ui/core'
-import { type ClockData, frameTile, KINDS, type NetData, type TileNode } from './index'
+import { type ClockData, frameTile, type NetData, type TileNode } from './index'
 
 // Clock and network on the sizing engine (round 15): every shape draws; the old tiles' AM / PM and steady type stay.
 const at = <D>(k: { d: D }, w: number, h: number, cell: number, d: D) =>

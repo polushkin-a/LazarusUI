@@ -34,7 +34,7 @@ describe('Slider (native)', () => {
     act(sliderA11y('V', 0, 100, 5, 100, '', onChange), 'increment') // at the top
     expect(onChange).toHaveBeenCalledTimes(2)
     const ro = sliderA11y('V', 0, 100, 5, 40, '', undefined)
-    expect(ro.accessibilityState.disabled).toBe(true)
+    expect(ro['aria-disabled']).toBe(true)
     act(ro, 'increment')
     expect(onChange).toHaveBeenCalledTimes(2)
   })

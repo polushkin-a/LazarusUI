@@ -14,10 +14,12 @@ import {
   grid,
   head,
   list,
+  NO_WEATHER,
   tap0,
   wxGC,
   type WxHourRow,
 } from './wxParts'
+import { txt } from '../text'
 
 const BIG = { mono: true, fw: 700, ls: -0.07, big: true } as const
 const VAR = 'var(--on-var)'
@@ -47,8 +49,8 @@ function fore(W: number, H: number, d: WeatherData, r: number): TileNode[] {
   if (side)
     (
       [
-        ['Feels', deg(d.feels)],
-        ['Wind', d.wind, 'air'],
+        [txt().feels, deg(d.feels)],
+        [txt().wind, d.wind, 'air'],
       ] as [string, string, string?][]
     ).forEach(([k, v, g], i) => {
       const yy = p + i * 36
@@ -64,7 +66,7 @@ function fore(W: number, H: number, d: WeatherData, r: number): TileNode[] {
   const room0 = H - p - y0 - 10 - ph - 8
   const all = d.days.length
   const n = Math.max(0, Math.min(all, Math.floor(room0 / 23)))
-  const dc = cells(d).filter((q) => !side || (q[0] !== 'Feels' && q[0] !== 'Wind'))
+  const dc = cells(d).filter((q) => !side || (q[0] !== txt().feels && q[0] !== txt().wind))
   const detH = n === all ? grid(0, 0, w1, 999, dc, 2, 15, true).h : 0
   const rh = n ? Math.min(n === all ? 40 : 34, (room0 - (detH && room0 - n * 40 >= detH + 18 ? detH + 18 : 0)) / n) : 0
   const det = detH > 0 && room0 - n * rh >= detH + 18
@@ -284,44 +286,7 @@ const SHAPES = [
 export const WEATHER: Kind<WeatherData> = {
   name: 'Weather',
   grow: 'stretch',
-  d: {
-    view: 'now',
-    place: 'Lisbon',
-    cc: 'PT',
-    upd: '14:05',
-    t: 21,
-    feels: 19,
-    cond: 'Partly cloudy',
-    g: 'partly_cloudy_day',
-    hi: 24,
-    lo: 15,
-    rain: 40,
-    wind: '14 km/h',
-    hum: 62,
-    rise: '07:12',
-    set: '20:41',
-    hours: [
-      ['Now', 21, 'partly_cloudy_day', 0],
-      ['15', 22, 'sunny', 0],
-      ['16', 22, 'sunny', 0],
-      ['17', 21, 'partly_cloudy_day', 10],
-      ['18', 19, 'cloud', 20],
-      ['19', 18, 'rainy', 40],
-      ['20', 17, 'rainy', 60],
-      ['21', 16, 'cloud', 20],
-      ['22', 15, 'cloud', 10],
-      ['23', 15, 'bedtime', 0],
-    ],
-    days: [
-      ['Today', 'partly_cloudy_day', 24, 15, 40],
-      ['Fri', 'sunny', 26, 16, 0],
-      ['Sat', 'rainy', 20, 14, 70],
-      ['Sun', 'cloud', 19, 13, 30],
-      ['Mon', 'sunny', 23, 14, 0],
-      ['Tue', 'partly_cloudy_day', 22, 15, 10],
-      ['Wed', 'rainy', 18, 12, 80],
-    ],
-  },
+  d: NO_WEATHER,
   layouts: each('wx', SHAPES),
   real: (W, H, d, c) =>
     d.view === 'hours' || d.view === 'days' ? series(W, H, d, c.R, d.view === 'days') : now(W, H, d, c.R),

@@ -13,7 +13,9 @@ import {
   waveMicTile,
   waveMixer,
   waveOutSwitch,
+  withText,
 } from '../../engine'
+import { useTileText } from '../text'
 import { useEffect, useState } from 'react'
 import type { Theme } from '@lazarus-ui/native'
 import type { WidgetBox } from './helpers'
@@ -117,6 +119,7 @@ export function WaveWidget({
   const mic = data.mic && met?.mic ? { ...data.mic, meter: met.mic } : data.mic
   const mix = mixPick ?? data.mix ?? data.mixes?.[0]?.id ?? ''
   // Mixer, fader and mic are drawn by the sizing engine; the output switch and status messages below.
+  const text = useTileText()
   const eng = useWaveEngine({
     box,
     cell,
@@ -169,7 +172,7 @@ export function WaveWidget({
     step: data.step,
     meters: data.meters,
   }
-  const vm =
+  const vm = withText(text, () =>
     data.view === 'mixer'
       ? waveMixer(b, {
           ...s,
@@ -190,7 +193,8 @@ export function WaveWidget({
               page,
               pending: pending ?? undefined,
             })
-          : waveFaderTile(b, faderTileIn(data.fkind ?? 'ch', data.fid ?? '', data.mix ?? mix, s))
+          : waveFaderTile(b, faderTileIn(data.fkind ?? 'ch', data.fid ?? '', data.mix ?? mix, s)),
+  )
   const onAct = (a: WvAct) => {
     if (a.verb === 'mix' && a.id) setMix(a.id)
     else if (a.verb === 'page') setPage(a.n ?? 0)

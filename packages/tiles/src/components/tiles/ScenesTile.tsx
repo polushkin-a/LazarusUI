@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 
 export interface ScenesTileProps {
@@ -24,9 +25,11 @@ export interface ScenesTileProps {
  */
 export function ScenesTile({ t, box, cell = 74, scenes, live, preview, onPick }: ScenesTileProps) {
   const scale = useTileScale()
+  const text = useTileText()
   const [page, setPage] = useState(0)
   const frame = frameTile(KINDS.scenes, box.width, box.height, {
     scale,
+    text,
     cell,
     d: {
       scenes,

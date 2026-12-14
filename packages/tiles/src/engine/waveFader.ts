@@ -3,6 +3,7 @@
 // Mic/PC balance mode and level meters. Pure geometry in % along the axis and px across it: the renderer measures
 // its length and places everything from this.
 import { clamp } from '@lazarus-ui/core'
+import { txt } from './text'
 
 /** A theme colour token the fader paints with. */
 export type FdTok = 'primary' | 'tertiary' | 'onVar' | 'on' | 'onPrimary' | 'tc' | 'track' | 'ok' | 'warn' | 'crit'
@@ -78,7 +79,7 @@ export interface FaderVM {
 }
 
 /** A 0…100 gain as dB when `db` (the gain at 100) is known: "+39 dB"; else "52 %". */
-export const gainText = (v: number, db?: number) => (db ? `+${Math.round((v * db) / 100)} dB` : `${v} %`)
+export const gainText = (v: number, db?: number) => (db ? txt().dbPlus(Math.round((v * db) / 100)) : txt().pct(v))
 
 /** Where the handle sits (%), from a level or a balance. */
 const posOf = (o: FaderIn) => (o.bal !== undefined ? 50 + o.bal / 2 : clamp(o.v ?? 0, 0, 100))
@@ -133,7 +134,7 @@ export function fader(o: FaderIn): FaderVM {
   const big = th >= 40
   const small = !big
   const value = bal ? (o.bal as number) : p
-  const balText = (b: number) => (b === 0 ? 'Centre' : b < 0 ? `Mic +${-b}` : `PC +${b}`)
+  const balText = (b: number) => (b === 0 ? txt().balCentre : b < 0 ? txt().balMic(-b) : txt().balPc(b))
   const text = bal
     ? balText(value)
     : o.db
@@ -142,11 +143,11 @@ export function fader(o: FaderIn): FaderVM {
         ? small
           ? o.dir === 'v'
             ? String(p)
-            : `${p} · muted`
-          : `${p} % · still muted`
+            : txt().pctMuted(p)
+          : txt().pctStillMuted(p)
         : small && o.dir === 'v'
           ? String(p)
-          : `${p} %`
+          : txt().pct(p)
   const bz = clamp(Math.round(th * 0.7), 18, 28)
   return {
     dir: o.dir,

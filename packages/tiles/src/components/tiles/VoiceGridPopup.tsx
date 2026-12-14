@@ -1,24 +1,22 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, Modal, useWindowDimensions, type ViewInstance } from 'react-native'
 import { Icon } from '@lazarus-ui/native'
+import type { TileText } from '../../engine'
 import { useTileOverlay } from '../../overlay'
+import { useTileText } from '../text'
 import { FONT, type Theme } from '@lazarus-ui/native'
 import { Avatar, isDarkBg, MAX_VOL, surfaceTokens, volColorFor, type VoiceUser } from './voiceGridParts'
 
-const PRESETS: [number, string][] = [
-  [0, 'Mute'],
-  [100, '100%'],
-  [150, '150%'],
-  [200, '200%'],
-]
+/** The quick levels; 0 reads "Mute". */
+const PRESETS = [0, 100, 150, 200]
 const TICKS = [25, 50, 75, 100, 125, 150, 175]
 
 /** Volume → its state line (colour is never the only signal — there's always a word). */
-function volState(t: Theme, v: number): { text: string; fg: string } {
-  if (v === 0) return { text: 'Muted for you', fg: t.crit }
-  if (v > 150) return { text: 'Boosted · may clip', fg: t.warn }
-  if (v === 100) return { text: 'Default level', fg: t.onVar }
-  return { text: v < 100 ? 'Quieter than default' : 'Louder than default', fg: t.onVar }
+function volState(t: Theme, tx: TileText, v: number): { text: string; fg: string } {
+  if (v === 0) return { text: tx.mutedForYou, fg: t.crit }
+  if (v > 150) return { text: tx.boosted, fg: t.warn }
+  if (v === 100) return { text: tx.defaultLevel, fg: t.onVar }
+  return { text: v < 100 ? tx.quieter : tx.louder, fg: t.onVar }
 }
 
 /** A finger position along the fader → a volume in `step`-% notches, pulled onto the 100% detent within ±step. */
@@ -70,7 +68,8 @@ const MixerControls = memo(function MixerControls({
   )
   const vol = drag ?? user.volume ?? 100
   const fg = volColorFor(t, vol)
-  const st = volState(t, vol)
+  const tx = useTileText()
+  const st = volState(t, tx, vol)
   const send = (v: number) => {
     if (sendTimer.current) clearTimeout(sendTimer.current)
     sendTimer.current = null
@@ -135,7 +134,7 @@ const MixerControls = memo(function MixerControls({
         </View>
         <Pressable
           onPress={() => commit(100)}
-          accessibilityLabel="Reset to 100%"
+          accessibilityLabel={tx.resetTo100}
           style={{
             width: 52,
             height: 52,
@@ -226,7 +225,7 @@ const MixerControls = memo(function MixerControls({
         />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: compact ? 6 : 8 }}>
-        {['0', '100 · default', '200'].map((s, i) => (
+        {tx.levelMarks.map((s, i) => (
           <Text
             key={s}
             style={{ fontFamily: FONT.monoBold, fontSize: 12, fontWeight: '600', color: i === 1 ? t.on : t.onVar }}
@@ -238,7 +237,8 @@ const MixerControls = memo(function MixerControls({
 
       {/* presets: a connected group; the picked one grows ×1.35 and rounds fully */}
       <View style={{ marginTop: gap, flexDirection: 'row', gap: 3 }}>
-        {PRESETS.map(([v, label], i) => {
+        {PRESETS.map((v, i) => {
+          const label = v === 0 ? tx.mute : `${v}%`
           const on = vol === v
           const outer = (edge: boolean) => (on || edge ? 25 : 8)
           return (
@@ -295,6 +295,7 @@ export function VoiceGridPopup({
   const { width: winW, height: winH } = useWindowDimensions()
   const landscape = winW > winH
   const s = surfaceTokens(t, isDarkBg(t.bg))
+  const tx = useTileText()
   const open = openId ? users.find((u) => u.id === openId) : undefined
   useTileOverlay(!!open) // the app may hold its telemetry re-renders while the sheet is up
   // The sheet never scrolls (a scroll view under the fader stole and stuttered its drag), so it shows what fits:
@@ -453,14 +454,14 @@ export function VoiceGridPopup({
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ fontSize: 12.5, fontWeight: '600', color: t.onVar }}>
-                    Voice mixer · {channel || 'General'}
+                    {tx.voiceMixerOf(channel || tx.generalChannel)}
                   </Text>
                   <Text
                     numberOfLines={1}
                     style={{ fontSize: 24, fontWeight: '800', color: t.on, marginTop: 2, letterSpacing: -0.8 }}
                   >
                     {open.name}
-                    {open.self ? <Text style={{ color: t.onVar, fontWeight: '500' }}> (you)</Text> : null}
+                    {open.self ? <Text style={{ color: t.onVar, fontWeight: '500' }}>{tx.youMark}</Text> : null}
                   </Text>
                 </View>
                 <Pressable
@@ -474,7 +475,7 @@ export function VoiceGridPopup({
                     justifyContent: 'center',
                   }}
                 >
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: t.onPrimary }}>Done</Text>
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: t.onPrimary }}>{tx.done}</Text>
                 </Pressable>
               </View>
 
@@ -492,13 +493,9 @@ export function VoiceGridPopup({
                 >
                   {selAvatar}
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: t.onVar }}>This is you</Text>
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: t.on, marginTop: 3 }}>
-                      Your own volume can't be set
-                    </Text>
-                    <Text style={{ fontSize: 12, color: t.onVar, marginTop: 2 }}>
-                      Pick someone below to adjust them
-                    </Text>
+                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: t.onVar }}>{tx.thisIsYou}</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: t.on, marginTop: 3 }}>{tx.ownVolume}</Text>
+                    <Text style={{ fontSize: 12, color: t.onVar, marginTop: 2 }}>{tx.pickSomeone}</Text>
                   </View>
                 </View>
               ) : (
@@ -515,12 +512,14 @@ export function VoiceGridPopup({
               {landscape ? (
                 <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   {strip}
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: t.onVar, marginLeft: 4 }}>Tap to switch</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: t.onVar, marginLeft: 4 }}>
+                    {tx.tapToSwitch}
+                  </Text>
                 </View>
               ) : others.length ? (
                 <>
                   <Text style={{ fontSize: 13, fontWeight: '600', color: t.onVar, marginTop: 18 }}>
-                    In channel · {users.length}
+                    {tx.inChannel(users.length)}
                   </Text>
                   <View style={{ marginTop: 6 }}>{memberRows}</View>
                 </>

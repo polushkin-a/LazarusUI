@@ -1,5 +1,6 @@
 // Single-item kinds (canon «Tile sizing» §03, `tile-sizing.js` round 11): a Steam friend, a Steam game and an action.
 // The art scales with the box; text never sits on the art and drops before it clips.
+import { txt } from '../text'
 import { type Kind, L } from './kind'
 import { EF, fits, fitName, fitT, I, nLines, R, T, type TileNode, tw } from './nodes'
 import { avatar, GR, ON_ART, statusDot } from './parts'
@@ -19,7 +20,7 @@ const ok = { c: 'var(--ok)' } as const
 
 export const FRIEND: Kind<FriendData> = {
   name: 'Steam Friend',
-  d: { ini: 'K', hue: 265, name: 'Kestrel', st: 'In game', game: 'Hollow Reach' },
+  d: { ini: '', hue: 0, name: '', st: '', game: '' },
   layouts: [
     L('avatar', 'square', 52, 52, (W, H, d) => {
       const a = Math.min(W, H) - 12
@@ -113,7 +114,7 @@ const hrs = { mono: true, c: 'var(--on-var)' } as const
 
 export const GAME: Kind<GameData> = {
   name: 'Steam Game',
-  d: { name: 'Hollow Reach', hrs: '214 h' },
+  d: { name: '', hrs: '' },
   layouts: [
     L('art', 'square', 52, 52, (W, H, d, c) => artL(W, H, d, c.R)),
     L('art', 'tall', 52, 114, (W, H, d, c) => artL(W, H, d, c.R)),
@@ -159,7 +160,7 @@ export const GAME: Kind<GameData> = {
     }),
     L('tall', 'tall', 114, 176, (W, H, d, c) => {
       const ah = H - 12 - 48
-      const lbl = fits(`${d.hrs} played`, W - 20, 18, 14) ? `${d.hrs} played` : d.hrs
+      const lbl = fits(txt().played(d.hrs), W - 20, 18, 14) ? txt().played(d.hrs) : d.hrs
       return [
         ...gArt(6, 6, W - 12, ah, d, c.R - 6),
         T(10, ah + 10, W - 20, 20, d.name, { fw: 700, ta: 'center' }),
@@ -173,7 +174,7 @@ export const GAME: Kind<GameData> = {
 export type ActionData = [string, string, string]
 export const ACTION: Kind<ActionData> = {
   name: 'Action',
-  d: ['Launch application', 'OBS Studio', 'rocket_launch'],
+  d: ['', '', 'rocket_launch'],
   layouts: [
     L('compact', 'square', 52, 52, (W, H, d) => [I((W - 26) / 2, (H - 26) / 2, 26, d[2], 'var(--primary)')]),
     L('full', 'square', 114, 114, (W, H, d) => {

@@ -2,6 +2,7 @@
 // presets 0 / 25 / 50 / 75 / 100, a row per mix (its own fader + mute; tap the name to drive the big fader with it),
 // the apps routed in and the channel's effects. Bottom sheet in portrait, side sheet in landscape (the renderer's).
 import type { WaveChannel, WaveMix } from './waveTiles'
+import { txt } from './text'
 
 export interface SheetRow {
   id: string
@@ -50,21 +51,21 @@ export function waveSheet(
   const m = lv.muted
   const step = o.step || 5
   const [stT, stTone]: [string, SheetVM['stTone']] = m
-    ? ['Muted · position kept', 'crit']
+    ? [txt().mutedKept, 'crit']
     : v === 0
-      ? ['Silent', 'onVar']
+      ? [txt().silent, 'onVar']
       : v === 100
-        ? ['Full level', 'on']
-        : [`Step ${step} %`, 'onVar']
+        ? [txt().fullLevel, 'on']
+        : [txt().stepPct(step), 'onVar']
   return {
     name: c.name,
     glyph: c.glyph,
     uri: c.uri,
     app: !!c.app,
-    apps: c.apps.length ? c.apps.join(' · ') : 'No apps routed here',
+    apps: c.apps.length ? c.apps.join(' · ') : txt().noAppsRouted,
     v,
     muted: m,
-    mixName: mix === 'all' ? 'All mixes' : (mixes.find((x) => x.id === mix)?.name ?? ''),
+    mixName: mix === 'all' ? txt().allMixes : (mixes.find((x) => x.id === mix)?.name ?? ''),
     stT,
     stTone,
     target: `ch:${c.id}:${mix}`,
@@ -78,7 +79,7 @@ export function waveSheet(
         v: r.level,
         muted: r.muted,
         on: x.id === mix,
-        vt: r.muted ? 'muted' : `${r.level} %`,
+        vt: r.muted ? txt().mutedLower : txt().pct(r.level),
         target: `ch:${c.id}:${x.id}`,
       }
     }),

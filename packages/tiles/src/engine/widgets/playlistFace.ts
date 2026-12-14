@@ -33,7 +33,7 @@ const inkText = (fs: number, c: string, ls: number) => ({
 /** A game cover: a square crop of its capsule, or its initials on the name gradient (the name over a scrim on covers
  * ≥ 90 px), and the Game markers: not installed (veiled, download corner), running (live pill), downloading (bar). */
 function gameFace(it: PlaylistItem, c: number, inside: boolean): FlowNode[] {
-  const g = it.game ?? {}
+  const g = it.game as NonNullable<PlaylistItem['game']>
   const cin = Math.max(7, Math.round(c * 0.08))
   const tfs = Math.max(11, Math.round(c * 0.12))
   const ink = '#f7f6fb'

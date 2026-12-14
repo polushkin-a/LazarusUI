@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font'
 import { GeistMono_400Regular, GeistMono_700Bold, GeistMono_800ExtraBold } from '@expo-google-fonts/geist-mono'
 import { Onest_400Regular, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold } from '@expo-google-fonts/onest'
 import { DEFAULT_PALETTE, FONT, getTheme, Icon, injectWebStyles, type Palette, type Scheme } from '@lazarus-ui/native'
+import { GallerySection } from './src/gallery/Gallery'
 import { TilesSection } from './src/sections/Tiles'
 import { Baseline } from './src/baseline/Baseline'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
@@ -14,18 +15,25 @@ const PAGES = [
   { id: 'overview', label: 'Overview', icon: 'home' },
   { id: 'theme', label: 'Theme', icon: 'tune' },
   { id: 'tiles', label: 'Tiles', icon: 'widgets' },
+  { id: 'gallery', label: 'Gallery', icon: 'apps' },
   { id: 'states', label: 'Tile states', icon: 'crop_square' },
   { id: 'grid', label: 'Grid & DnD', icon: 'grid_view' },
   { id: 'controls', label: 'Controls', icon: 'settings' },
   { id: 'icons', label: 'Icons', icon: 'star' },
 ] as const
 type PageId = (typeof PAGES)[number]['id']
+/** `?page=<id>` (web) opens that page. */
+const pageFromUrl = (): PageId => {
+  const q = typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search) : null
+  const p = PAGES.find((x) => x.id === q?.get('page'))
+  return p?.id ?? 'overview'
+}
 
 export default function App() {
   const system = useColorScheme()
   const [scheme, setScheme] = useState<Scheme>(system === 'light' ? 'light' : 'dark')
   const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE)
-  const [page, setPage] = useState<PageId>('overview')
+  const [page, setPage] = useState<PageId>(pageFromUrl)
   const { width } = useWindowDimensions()
   const t = getTheme(palette, scheme)
   const wide = width >= 900
@@ -131,6 +139,7 @@ export default function App() {
           {page === 'overview' ? <Overview t={t} /> : null}
           {page === 'theme' ? <ThemeSection t={t} palette={palette} scheme={scheme} onPalette={setPalette} /> : null}
           {page === 'tiles' ? <TilesSection t={t} /> : null}
+          {page === 'gallery' ? <GallerySection t={t} /> : null}
           {page === 'states' ? <StatesSection t={t} /> : null}
           {page === 'grid' ? <GridSection t={t} /> : null}
           {page === 'controls' ? <ControlsSection t={t} palette={palette} scheme={scheme} /> : null}

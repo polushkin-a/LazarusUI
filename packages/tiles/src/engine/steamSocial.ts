@@ -18,16 +18,18 @@ import {
   steamNow,
   vm,
 } from './steamLayout'
+import { txt } from './text'
 
 export type SteamStatus = 'online' | 'ingame' | 'away' | 'busy' | 'snooze' | 'invisible' | 'offline'
-const SBOX: Record<SteamStatus, [StTok, string]> = {
-  online: ['ok', 'Online'],
-  ingame: ['ok', 'In game'],
-  away: ['warn', 'Away'],
-  busy: ['crit', 'Busy'],
-  snooze: ['warn', 'Snooze'],
-  invisible: ['onVar', 'Invisible'],
-  offline: ['outline', 'Offline'],
+/** A status's dot colour (its words: `TILE_TEXT.status`). */
+const SBOX: Record<SteamStatus, StTok> = {
+  online: 'ok',
+  ingame: 'ok',
+  away: 'warn',
+  busy: 'crit',
+  snooze: 'warn',
+  invisible: 'onVar',
+  offline: 'outline',
 }
 const ORDER: Record<SteamStatus, number> = {
   ingame: 0,
@@ -57,19 +59,14 @@ export interface SteamPerson {
 export const ringOf = (s: SteamStatus, gap = 3, w = 3) =>
   s === 'offline'
     ? `0 0 0 ${gap}px var(--s1), 0 0 0 ${gap + 2}px var(--outline)`
-    : `0 0 0 ${gap}px var(--s1), 0 0 0 ${gap + w}px var(--${SBOX[s][0]})`
+    : `0 0 0 ${gap}px var(--s1), 0 0 0 ${gap + w}px var(--${SBOX[s]})`
 const face = (p: SteamPerson, gap?: number, w?: number): StFace => ({
   id: p.id,
   name: p.name,
   img: p.avatar,
   init: p.name.slice(0, 1).toUpperCase(),
   ring: ringOf(p.status, gap, w),
-  sub:
-    p.status === 'ingame'
-      ? p.game
-      : p.status === 'offline'
-        ? `Offline${p.ago ? ` · ${p.ago}` : ''}`
-        : SBOX[p.status][1],
+  sub: p.status === 'ingame' ? p.game : p.status === 'offline' ? txt().offlineAgo(p.ago) : txt().status[p.status],
   subTone: p.status === 'ingame' ? 'ok' : 'onVar',
   dim: p.status === 'offline',
 })
@@ -91,7 +88,7 @@ export function needKey(cw: number, ch: number, what: string): SteamVM {
       dir: row ? 'row' : 'column',
       gap: row ? 12 : 8,
       start: row,
-      label: one ? 'Add key' : 'Add a Web API key',
+      label: one ? txt().addKey : txt().addApiKey,
       labelFs: one ? 11.5 : wide ? 17 : 14,
       sub: one ? undefined : what,
       subTone: 'onPc',
@@ -108,15 +105,16 @@ export function steamStatus(
   o: { status: SteamStatus; key: boolean; me: SteamPerson },
 ): SteamVM {
   const { status: s, key } = o
-  const [c, lab] = SBOX[s]
+  const c = SBOX[s]
+  const lab = txt().status[s]
   if (cw >= 2 && ch >= 2)
     return vm({
       box: box(8, 8, 8, 8, { justify: 'flex-start', align: 'stretch', gap: 0 }),
       opts: STATUS_CYCLE.map((k) => ({
         value: k,
-        label: SBOX[k][1],
+        label: txt().status[k],
         on: k === s,
-        dot: k === 'offline' ? 'onVar' : SBOX[k][0],
+        dot: k === 'offline' ? 'onVar' : SBOX[k],
         hollow: (k === s && !key) || k === 'offline',
       })),
     })
@@ -135,7 +133,7 @@ export function steamStatus(
           gap: 12,
           start: true,
           labelFs: 15,
-          sub: key ? 'Tap to change' : 'Last set here',
+          sub: key ? txt().tapToChange : txt().lastSetHere,
         })
       : center({ ...common, gap: Math.round(H * 0.09), labelFs: 11 }),
   })
@@ -181,7 +179,7 @@ export function steamFriend(cw: number, ch: number, W: number, H: number, f: Ste
         gap: 8,
         label: f.name,
         labelFs: 15,
-        sub: `In ${f.game}`,
+        sub: txt().inGame(f.game ?? ''),
         subTone: 'ok',
       }),
     })
@@ -206,9 +204,9 @@ export function steamFriends(cw: number, ch: number, H: number, people: SteamPer
   const list = [...people].sort((a, b) => ORDER[a.status] - ORDER[b.status])
   const on = list.filter((f) => f.status !== 'offline').length
   const ig = list.filter((f) => f.status === 'ingame').length
-  if (!on && cw * ch <= 4) return msg('chat', 'bedtime', "Everyone's offline")
+  if (!on && cw * ch <= 4) return msg('chat', 'bedtime', txt().allOffline)
   const eye = {
-    eye: on ? `${on} online${ig ? ` · ${ig} in game` : ''}` : "Everyone's offline",
+    eye: on ? txt().onlineCount(on, ig) : txt().allOffline,
     eyeIcon: 'group',
     eyeTone: (on ? 'ok' : 'onVar') as StTok,
   }
@@ -264,8 +262,8 @@ export function steamOnline(cw: number, people: SteamPerson[], ingameOnly = fals
   const ingame = on.filter((f) => f.status === 'ingame')
   // "Count: in game" — the figure is who's playing, the faces too; the line under it gives the online total.
   const [n, faces, what, sub] = ingameOnly
-    ? [ingame.length, ingame, 'in game', `${on.length} online`]
-    : [on.length, on, 'online', `${ingame.length} in game`]
+    ? [ingame.length, ingame, txt().inGameWord, txt().onlineN(on.length)]
+    : [on.length, on, txt().onlineWord, txt().inGameN(ingame.length)]
   if (cw === 1)
     return vm({
       tap: 'friends',
@@ -308,20 +306,20 @@ export function steamAch(
   const rare = o.rarest[0]
   const [rows, order] =
     o.list === 'latest'
-      ? [o.latest, 'latest first']
+      ? [o.latest, txt().latestFirst]
       : o.list === 'next'
-        ? [o.next ?? [], 'up next']
-        : [o.rarest, 'rarest first']
+        ? [o.next ?? [], txt().upNextOrder]
+        : [o.rarest, txt().rarestFirst]
   if (ch >= 4)
     return vm({
       box: box(14, 12, 14, 12, { justify: 'flex-start', align: 'stretch', gap: 6 }),
-      text: { ...eye, big: `${o.n} / ${o.m}`, bigFs: 26, bar: pct, barH: 6, sub: `${pct}% complete · ${order}` },
+      text: { ...eye, big: `${o.n} / ${o.m}`, bigFs: 26, bar: pct, barH: 6, sub: txt().completeOf(pct, order) },
       rows: {
         h: 42,
         z: 34,
         list: rows.slice(0, 5).map((a, i) => ({
           title: a.name,
-          sub: o.list === 'next' ? `${a.rarity}% have it` : `${a.rarity}% of players`,
+          sub: o.list === 'next' ? txt().haveIt(a.rarity) : txt().ofPlayers(a.rarity),
           subTone: i ? 'onVar' : 'tertiary',
           dim: false,
           icon: { img: a.icon, glyph: 'emoji_events', bg: i ? 's2' : 'tc', fg: i ? 'on' : 'tertiary' },
@@ -338,7 +336,7 @@ export function steamAch(
       bigFs: wide ? 28 : 24,
       bar: pct,
       barH: 6,
-      footL: rare ? (wide ? `Rarest · ${rare.name}` : 'Rarest') : undefined,
+      footL: rare ? (wide ? txt().rarestOf(rare.name) : txt().rarest) : undefined,
       footR: rare ? `${rare.rarity}%` : undefined,
     },
     icons: {
@@ -374,12 +372,12 @@ export function steamPulse(
       eyeTone: 'light',
       big: o.players,
       bigFs: 24,
-      bigUnit: cw >= 4 ? 'playing now' : 'playing',
+      bigUnit: cw >= 4 ? txt().playingNowWord : txt().playingWord,
       sub: o.news,
       subFs: 12.5,
       subTone: 'on',
       footL: o.date,
-      footR: o.news ? 'News' : undefined,
+      footR: o.news ? txt().news : undefined,
     },
   })
 }
@@ -441,7 +439,7 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
             speed: d.dl?.speed,
             art: d.art,
           })
-        : none('sports_esports', 'Pick a game')
+        : none('sports_esports', txt().pickGame)
     case 'now':
       return steamNow(cw, ch, W, H, {
         g,
@@ -468,24 +466,18 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
         me: d.me ?? { id: '', name: '?', status: 'online' },
       })
     case 'friend':
-      if (d.private)
-        return none('lock', cw < 2 ? 'Private' : 'Friends list is private', 'Make it visible in Steam privacy settings')
-      return d.friend ? steamFriend(cw, ch, W, H, d.friend) : none('person', 'Pick a friend')
+      if (d.private) return none('lock', cw < 2 ? txt().private : txt().friendsPrivate, txt().makeVisible)
+      return d.friend ? steamFriend(cw, ch, W, H, d.friend) : none('person', txt().pickFriend)
     case 'friends':
-      if (d.private) return msg('chat', 'lock', 'Friends list is private', 'Make it visible in Steam privacy settings')
+      if (d.private) return msg('chat', 'lock', txt().friendsPrivate, txt().makeVisible)
       return steamFriends(cw, ch, H, d.friends ?? [])
     case 'online':
       return steamOnline(cw, d.friends ?? [], d.ingameOnly)
     case 'ach':
       if (d.state === 'none')
-        return none(
-          'emoji_events',
-          'No game running',
-          cw >= 4 || ch >= 4 ? 'Start a game to see its achievements' : undefined,
-        )
-      if (d.state === 'loading') return none('emoji_events', cw < 2 ? 'Loading…' : 'Loading achievements…')
-      if (!d.ach?.m)
-        return none('emoji_events', 'No achievements', cw >= 4 || ch >= 4 ? 'This game has none' : undefined)
+        return none('emoji_events', txt().noGameRunning, cw >= 4 || ch >= 4 ? txt().startForAch : undefined)
+      if (d.state === 'loading') return none('emoji_events', cw < 2 ? txt().loading : txt().loadingAch)
+      if (!d.ach?.m) return none('emoji_events', txt().noAch, cw >= 4 || ch >= 4 ? txt().noAchSub : undefined)
       return steamAch(cw, ch, {
         game: g?.name ?? '',
         n: d.ach.n,
@@ -498,6 +490,6 @@ export function steamVM(d: SteamTileData, cw: number, ch: number, W: number, H: 
     case 'pulse':
       return g
         ? steamPulse(cw, ch, W, { g, players: d.players ?? '—', news: d.news, date: d.date })
-        : none('groups', 'Pick a game')
+        : none('groups', txt().pickGame)
   }
 }

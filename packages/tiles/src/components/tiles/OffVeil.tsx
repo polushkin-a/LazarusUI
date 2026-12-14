@@ -3,6 +3,7 @@ import { Text, View } from 'react-native'
 import { Icon } from '@lazarus-ui/native'
 import { FONT, type Theme } from '@lazarus-ui/native'
 import type { WidgetBox } from './helpers'
+import { useTileText } from '../text'
 import { withAlpha } from './voiceGridParts'
 
 /**
@@ -10,6 +11,7 @@ import { withAlpha } from './voiceGridParts'
  * extension_off note — "Telemetry off", "Discord disabled"… A 1×1 just reads "Off". Wrap any tile.
  */
 export function OffVeil({ t, box, label, children }: { t: Theme; box: WidgetBox; label: string; children: ReactNode }) {
+  const tx = useTileText()
   return (
     <View style={[box, { borderRadius: 24, overflow: 'hidden' }]}>
       {children}
@@ -33,7 +35,7 @@ export function OffVeil({ t, box, label, children }: { t: Theme; box: WidgetBox;
           numberOfLines={2}
           style={{ fontFamily: FONT.uiBold, fontSize: 11.5, fontWeight: '700', color: t.onVar, textAlign: 'center' }}
         >
-          {box.width < 100 ? 'Off' : label}
+          {box.width < 100 ? tx.off : label}
         </Text>
       </View>
     </View>

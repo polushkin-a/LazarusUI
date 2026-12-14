@@ -4,6 +4,7 @@
 // Round 16 kept these views (the engine's `steamO` is their copy); its px thresholds pick the cells (`stCells`).
 
 import { nLines } from './tileSizing/nodes'
+import { txt } from './text'
 
 /** Game art as Steam ships it: header 460×215, capsule 600×900, hero 3840×1240 (no title), logo PNG. */
 export interface SteamArtSet {
@@ -239,7 +240,7 @@ export const stCells = (W: number, H: number): [number, number] => [
   W < 100 ? 1 : W < 220 ? 2 : W < 300 ? 3 : 4,
   H < 100 ? 1 : H < 230 ? 2 : H < 300 ? 3 : 4,
 ]
-const playedOf = (g: SteamGame) => `${g.hours ?? 0} h`
+const playedOf = (g: SteamGame) => txt().hours(g.hours ?? 0)
 
 export type GameState = 'idle' | 'running' | 'launching' | 'updating' | 'notInstalled' | 'steamOff'
 
@@ -262,8 +263,7 @@ export function steamGame(
 ): SteamVM {
   const { g, state: st, session } = o
   const cap = o.caption ?? 'hours'
-  const capT =
-    cap === 'hours' ? `${playedOf(g)} played` : cap === 'last' ? `Last played ${(g.last ?? '').toLowerCase()}` : ''
+  const capT = cap === 'hours' ? txt().played(playedOf(g)) : cap === 'last' ? txt().lastPlayed(g.last ?? '') : ''
   const dim = st === 'notInstalled' || st === 'steamOff' ? 0.45 : 1
   const pct = o.pct ?? g.dl ?? 0
   const speed = o.speed ?? ''
@@ -274,23 +274,23 @@ export function steamGame(
   const corn = (i: number) => (dim < 1 ? corner(i, offIcon) : undefined)
   const veil =
     st === 'launching'
-      ? { z: cw === 1 || ch === 1 ? 34 : 46, text: cw >= 2 && ch >= 2 ? 'Starting…' : undefined }
+      ? { z: cw === 1 || ch === 1 ? 34 : 46, text: cw >= 2 && ch >= 2 ? txt().starting : undefined }
       : undefined
   const thinBar = upd ? { box: box(8, 0, 8, 8, { gap: 0 }), text: { bar: pct, barH: 5, barTrack: 's1' as StTok } } : {}
   const rate = `${pct}% · ${speed}`
   const sub = (long: boolean) =>
     run
       ? long
-        ? `Session ${session} · ${playedOf(g)} total`
-        : `Session ${session}`
+        ? txt().sessionOf(session, playedOf(g))
+        : txt().session(session)
       : upd
         ? long
-          ? `Updating · ${rate}`
+          ? txt().updatingAt(rate)
           : rate
         : st === 'notInstalled'
-          ? `Not installed · ${g.sizeGb ?? 0} GB${long ? ' · tap to install' : ''}`
+          ? txt().notInstalled(g.sizeGb ?? 0, long)
           : st === 'steamOff'
-            ? `Steam is closed${long ? ' · tap to start it' : ''}`
+            ? txt().steamClosedLong(long)
             : capT
   const common = { tap, veil }
   // 1×1 and 1×2: art only — the game is recognised by its capsule.
@@ -311,7 +311,7 @@ export function steamGame(
       ...(upd
         ? {
             box: box(12, 8, 12, 10, { tone: 'light', gap: 5 }),
-            text: { eye: `Updating · ${pct}%`, eyeTone: 'light', bar: pct, barH: 5, barTrack: 'lightTrack' },
+            text: { eye: txt().updatingPct(pct), eyeTone: 'light', bar: pct, barH: 5, barTrack: 'lightTrack' },
           }
         : {}),
       badge: run ? live(8, session.replace(/^0:/, '')) : undefined,
@@ -333,7 +333,7 @@ export function steamGame(
         bar: upd ? pct : undefined,
         barTrack: 'lightTrack',
       },
-      badge: run ? live(8, 'Playing') : undefined,
+      badge: run ? live(8, txt().playingNow) : undefined,
       corner: corn(8),
     })
   // Round 15: the title is always text under the art (a tall tile's cover crop cut the art's own logo). A tall tile
@@ -357,7 +357,7 @@ export function steamGame(
       bar: upd ? pct : undefined,
       barH: 5,
     },
-    badge: run ? live(8, 'Playing') : undefined,
+    badge: run ? live(8, txt().playingNow) : undefined,
     corner: corn(8),
   })
 }
@@ -381,7 +381,7 @@ export function steamNow(
           z: 40,
           iconFs: 22,
           fg: 'onVar',
-          label: on ? 'No game' : 'Steam off',
+          label: on ? txt().noGame : txt().steamOff,
           labelFs: 11,
         }),
       })
@@ -395,21 +395,21 @@ export function steamNow(
         dir: row ? 'row' : 'column',
         gap: row ? 12 : 10,
         start: row,
-        label: on ? 'Nothing playing' : row && cw < 3 ? 'Steam closed' : 'Steam is closed',
+        label: on ? txt().nothingPlaying : row && cw < 3 ? txt().steamClosed : txt().steamIsClosed,
         labelFs: row ? 14 : 15,
-        sub: cw >= 3 || ch >= 3 ? 'Start a game on the PC and it shows up here' : undefined,
+        sub: cw >= 3 || ch >= 3 ? txt().startGame : undefined,
       }),
     })
   }
   const g = o.g
   const idle = st === 'idle'
   const dim = idle ? 0.55 : 1
-  const badge = idle ? undefined : live(8, cw >= 4 || (cw >= 2 && ch >= 3) ? 'Playing' : undefined)
+  const badge = idle ? undefined : live(8, cw >= 4 || (cw >= 2 && ch >= 3) ? txt().playingNow : undefined)
   const ach = o.ach
   const achT = ach ? `${ach.n} / ${ach.m}` : ''
   const achP = ach ? Math.round((ach.n / ach.m) * 100) : undefined
-  const last = `Last played · ${g.last ?? ''}`
-  const resume = (h = 36) => ({ act: { label: 'Resume', icon: 'play_arrow', h } })
+  const last = txt().lastPlayedAt(g.last ?? '')
+  const resume = (h = 36) => ({ act: { label: txt().resume, icon: 'play_arrow', h } })
   const play = (i: number) => corner(i, 'play_arrow', 'primary', 'onPrimary')
   if (cw === 1 && ch === 1)
     return vm({
@@ -433,7 +433,7 @@ export function steamNow(
               logo: g.name,
               logoUri: g.art?.logo,
               logoFs: 26,
-              sub: `${session} session · ${playedOf(g)} total${ach ? ` · ${achT}` : ''}`,
+              sub: txt().sessionAch(session, playedOf(g), ach ? achT : undefined),
               subTone: 'light',
               subFs: 13,
             },
@@ -445,15 +445,15 @@ export function steamNow(
       logoOver: { text: g.name, uri: g.art?.logo, fs: 24, l: 16, r: 16, b: H - ah + 12 },
       box: box(16, ah + 10, 16, 14, { justify: 'center', gap: 6 }),
       text: idle
-        ? { eye: last, sub: `${playedOf(g)} total`, ...resume(40) }
+        ? { eye: last, sub: txt().total(playedOf(g)), ...resume(40) }
         : {
             big: session,
             bigUnit: 'session',
             bigFs: 30,
-            sub: `${playedOf(g)} total`,
+            sub: txt().total(playedOf(g)),
             bar: achP,
             barH: 5,
-            footL: ach ? 'Achievements' : undefined,
+            footL: ach ? txt().achievements : undefined,
             footR: achT || undefined,
           },
     })
@@ -464,26 +464,26 @@ export function steamNow(
     badge,
     box: box(14, ah + 8, 14, 14, { justify: 'center', gap: 6 }),
     text: idle
-      ? { eye: last, title: g.art?.capsule ? undefined : g.name, sub: `${playedOf(g)} total`, ...resume() }
+      ? { eye: last, title: g.art?.capsule ? undefined : g.name, sub: txt().total(playedOf(g)), ...resume() }
       : {
           big: session,
           bigUnit: cw >= 3 ? 'session' : undefined,
           bigFs: cw >= 3 ? 30 : 24,
-          sub: `${playedOf(g)} total`,
+          sub: txt().total(playedOf(g)),
           bar: achP,
           barH: 5,
-          footL: ach ? (cw >= 3 ? 'Achievements' : 'Ach.') : undefined,
+          footL: ach ? (cw >= 3 ? txt().achievements : txt().achShort) : undefined,
           footR: achT || undefined,
         },
   })
 }
 
 export type DlState = 'downloading' | 'updating' | 'installing' | 'paused' | 'idle'
-const DL: Record<Exclude<DlState, 'idle'>, [string, string]> = {
-  downloading: ['download', 'Downloading'],
-  updating: ['system_update_alt', 'Updating'],
-  installing: ['install_desktop', 'Installing'],
-  paused: ['pause', 'Paused'],
+const DL: Record<Exclude<DlState, 'idle'>, [string, 'downloading' | 'updating' | 'installing' | 'pausedDl']> = {
+  downloading: ['download', 'downloading'],
+  updating: ['system_update_alt', 'updating'],
+  installing: ['install_desktop', 'installing'],
+  paused: ['pause', 'pausedDl'],
 }
 
 /** Downloads: the active download / update; tap opens Steam's Downloads. */
@@ -505,16 +505,12 @@ export function steamDownloads(
   },
 ): SteamVM {
   if (o.state === 'idle' || !o.g)
-    return msg(
-      'downloads',
-      'download_done',
-      'Nothing downloading',
-      cw >= 4 ? 'Updates and installs show up here' : undefined,
-    )
+    return msg('downloads', 'download_done', txt().nothingDownloading, cw >= 4 ? txt().downloadsHere : undefined)
   const { g, state: st, pct } = o
-  const [icon, label] = DL[st]
+  const [icon, key] = DL[st]
+  const label = txt()[key]
   const col: StTok = st === 'paused' ? 'onVar' : st === 'updating' ? 'tertiary' : 'primary'
-  const rate = st === 'paused' ? 'Paused' : o.brief ? '' : o.speed
+  const rate = st === 'paused' ? txt().pausedDl : o.brief ? '' : o.speed
   const badge: StBadge | undefined = o.queue
     ? {
         x: 8,
@@ -523,7 +519,7 @@ export function steamDownloads(
         bg: 's1',
         fg: 'on',
         live: false,
-        text: cw >= 4 ? `+${o.queue} in queue` : `+${o.queue}`,
+        text: txt().inQueue(o.queue, cw >= 4),
       }
     : undefined
   const tap = 'downloads'
@@ -548,7 +544,13 @@ export function steamDownloads(
   }
   if (cw >= 4) {
     const ah = Math.round(H * 0.475)
-    const more = o.brief ? '' : st === 'installing' ? ` · ${o.total}` : st === 'updating' ? ` · patch ${o.total}` : ''
+    const more = o.brief
+      ? ''
+      : st === 'installing'
+        ? txt().ofTotal(o.total)
+        : st === 'updating'
+          ? txt().patchOf(o.total)
+          : ''
     return vm({
       tap,
       art: art(g, 'hero', 0, 0, W, ah, { scrim: 0.1 }),

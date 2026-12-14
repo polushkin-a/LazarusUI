@@ -5,6 +5,7 @@ import type { MetricData } from './metrics'
 import { P, type Paint, R, T, type TileNode, tw } from './nodes'
 import { spark } from './parts'
 import { tbOpt } from './textBlock'
+import { txt } from '../text'
 
 /** A metric's label: full contrast, semibold (user 2026-11-30, as the old tiles). */
 export const LB = { fw: 600, c: 'var(--on)' } as const
@@ -353,7 +354,7 @@ export function graphB(W: number, H: number, d: MetricData): TileNode[] {
     const m = subTxt(d)
     const mw = tw(m, 12, true) + 4
     const ftT = { mono: true, fs: 12, c: 'var(--on-var)' } as const
-    if (d.avg) out.push(T(px, H - py - ft, W - 2 * px - mw - 8, ft, `avg ${d.avg}`, ftT))
+    if (d.avg) out.push(T(px, H - py - ft, W - 2 * px - mw - 8, ft, txt().avg(d.avg), ftT))
     if (m) out.push(T(W - px - mw, H - py - ft, mw, ft, m, { ...ftT, ta: 'right' }))
   }
   return out

@@ -1,6 +1,10 @@
 // Every word a tile draws by itself (not the caller's data): one dictionary, English by default. An app passes its
 // own (whole or in part) through `TileTextProvider`, or `frameTile`'s `text` option; nothing else in the package
-// holds user-facing text.
+// holds user-facing text. The builders read it with `txt()`, set by `withText` around one synchronous build.
+import { MISC_TEXT } from './words/misc'
+import { STEAM_TEXT } from './words/steam'
+import { WAVE_TEXT } from './words/wave'
+import { WEATHER_TEXT } from './words/weather'
 
 /** The words of the bundled tiles. A function builds a phrase around a value. */
 export const TILE_TEXT = {
@@ -92,8 +96,47 @@ export const TILE_TEXT = {
     replay_10: 'Back 10 seconds',
     forward_10: 'Forward 10 seconds',
   },
+  ...MISC_TEXT,
+  ...WAVE_TEXT,
+  ...STEAM_TEXT,
+  ...WEATHER_TEXT,
 }
 export type TileText = typeof TILE_TEXT
+/** An app's words: any key; a group (`ctrl`, `status`, `cond`…) in part. */
+export type TileTextOver = {
+  [K in keyof TileText]?: TileText[K] extends (...a: never[]) => unknown
+    ? TileText[K]
+    : TileText[K] extends readonly unknown[]
+      ? TileText[K]
+      : TileText[K] extends object
+        ? Partial<TileText[K]>
+        : TileText[K]
+}
 
-/** The dictionary with an app's words over the defaults. */
-export const tileText = (over?: Partial<TileText>): TileText => (over ? { ...TILE_TEXT, ...over } : TILE_TEXT)
+const isGroup = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** `over`'s words over `base` (the defaults): a group merges key by key. */
+export function tileText(over?: TileTextOver, base: TileText = TILE_TEXT): TileText {
+  if (!over) return base
+  const out: Record<string, unknown> = { ...base }
+  for (const [k, v] of Object.entries(over)) {
+    if (v === undefined) continue
+    const b = out[k]
+    out[k] = isGroup(v) && isGroup(b) ? { ...b, ...v } : v
+  }
+  return out as TileText
+}
+
+let CUR: TileText = TILE_TEXT
+/** The words of the build under way (`withText`); the defaults outside one. */
+export const txt = (): TileText => CUR
+/** Runs one synchronous build with these words as `txt()`. */
+export function withText<T>(tx: TileText, build: () => T): T {
+  const prev = CUR
+  CUR = tx
+  try {
+    return build()
+  } finally {
+    CUR = prev
+  }
+}

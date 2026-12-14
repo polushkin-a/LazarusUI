@@ -87,7 +87,18 @@ function halo(t: Theme, size: number, ring = 2) {
 }
 
 /** Remove ✕: 28px, top-left 8px outside the corner — --s3 at rest, --crit on hover (or when `hot`). */
-export function RemoveBadge({ t, hot, onPress }: { t: Theme; hot?: boolean; onPress?: () => void }) {
+export function RemoveBadge({
+  t,
+  hot,
+  onPress,
+  label = 'Remove tile',
+}: {
+  t: Theme
+  hot?: boolean
+  onPress?: () => void
+  /** Its accessible name (i18n). */
+  label?: string
+}) {
   const [hover, setHover] = useState(false)
   const red = hot || hover
   return (
@@ -97,7 +108,7 @@ export function RemoveBadge({ t, hot, onPress }: { t: Theme; hot?: boolean; onPr
       onHoverOut={() => setHover(false)}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel="Remove tile"
+      accessibilityLabel={label}
       style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}
     >
       <View
@@ -130,11 +141,25 @@ export function LockBadge({ t }: { t: Theme }) {
 
 /** Rotate ↻ (edit mode, selected tile): 28px, 10px outside the bottom-left corner — turns a rotatable tile a
  * quarter (4×3 → 3×4). --s3, --primary while pressed; dimmed and inert (`disabled`) when there's no room. */
-export function RotateBadge({ t, disabled, onPress }: { t: Theme; disabled?: boolean; onPress?: () => void }) {
+export function RotateBadge({
+  t,
+  disabled,
+  onPress,
+  label = 'Rotate tile',
+}: {
+  t: Theme
+  disabled?: boolean
+  onPress?: () => void
+  /** Its accessible name (i18n). */
+  label?: string
+}) {
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
+      onPress={onPress}
+      disabled={disabled}
       hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={{ ...ABS, left: -10, bottom: -10, zIndex: 6, opacity: disabled ? 0.45 : 1, ...halo(t, 28) }}
     >
       {({ pressed }) => (

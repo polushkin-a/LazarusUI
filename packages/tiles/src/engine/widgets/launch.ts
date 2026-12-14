@@ -125,7 +125,7 @@ export function launchNodes(W: number, H: number, d: LaunchData, tx: TileText): 
           showText
             ? G({ minWidth: 0, maxWidth: '100%', gap: 2, alignItems: shape === 'wide' ? 'flex-start' : 'center' }, [
                 X(name, { ff: 'uiBold', fs: m.name, fw: 700, ls: -0.01 * m.name, c: fg }, { lc: 1 }),
-                showTarget ? X(a?.target ?? '', { ff: 'monoReg', fs: 11.5, c: 'var(--on-var)' }, { lc: 1 }) : null,
+                showTarget ? X(String(a?.target), { ff: 'monoReg', fs: 11.5, c: 'var(--on-var)' }, { lc: 1 }) : null,
               ])
             : null,
         ],

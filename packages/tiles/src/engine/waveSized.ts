@@ -3,6 +3,7 @@
 // and the status messages (closed, connecting, removed) still draw with the old Wave Link renderer.
 import type { MicData, MixerData, SliderData } from './tileSizing'
 import type { FaderTileIn, WaveChannel, WaveMicState, WaveMix } from './waveTiles'
+import { txt } from './text'
 
 /** A dragged value (shown until it rests) and the fader a finger is on — the client's, merged over the plugin's. */
 export interface WaveDrag {
@@ -43,7 +44,7 @@ export function waveMixerData(o: WaveMixerIn): MixerData & { targets: string[] }
     const c = o.channels.find((x) => x.id === id)
     const target = c ? `ch:${id}:${o.mix.id}` : ''
     targets.push(target)
-    if (!c) return { name: 'Removed', g: 'link_off', v: 0, val: '—', muted: true }
+    if (!c) return { name: txt().removed, g: 'link_off', v: 0, val: '—', muted: true }
     const lv = c.mixes[o.mix.id] ?? { level: 0, muted: false }
     const level = dr.vals[target] ?? lv.level
     return {
@@ -61,7 +62,7 @@ export function waveMixerData(o: WaveMixerIn): MixerData & { targets: string[] }
   const head =
     o.mixes.length > 1 || o.mix.muted
       ? {
-          txt: o.mix.muted ? `${waveMixShort(o.mix.name)} muted` : waveMixShort(o.mix.name),
+          txt: o.mix.muted ? txt().mixMuted(waveMixShort(o.mix.name)) : waveMixShort(o.mix.name),
           g: o.mix.glyph,
           alert: o.mix.muted,
         }

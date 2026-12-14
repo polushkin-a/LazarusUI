@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 import type { PlaylistItem } from './PlaylistGrid'
 import type { WidgetBox } from './helpers'
 
@@ -46,6 +47,7 @@ function markOf(it: PlaylistItem): CoverMark | undefined {
  */
 export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick, onHold, mosaic }: CoversTileProps) {
   const scale = useTileScale()
+  const text = useTileText()
   const [page, setPage] = useState(0)
   const [starting, setStarting] = useState<string | null>(null)
   useEffect(() => {
@@ -58,6 +60,7 @@ export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick
   const at = items.findIndex((it, i) => (it.id ?? String(i)) === now)
   const frame = frameTile(KINDS.playlists, box.width, box.height, {
     scale,
+    text,
     cell,
     d: {
       items: items.map((it): Playlist => [it.title, hueOf(it.title), it.cover, markOf(it)]),

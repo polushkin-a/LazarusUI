@@ -27,7 +27,8 @@ export function gaugeNodes(W: number, H: number, d: GaugeData, tx: TileText): Ti
   const lv = levelOf(value, warn, crit)
   // With no reading the value arc has zero length — its round cap leaves the canon's start dot.
   const arcC = value === null ? 'var(--primary)' : levelFill(lv)
-  const valueC = d.textColor ?? (lv === 0 ? 'var(--on)' : value === null ? 'var(--on-var)' : levelInk(lv))
+  // No reading is level 0: --on, like an ok one.
+  const valueC = d.textColor ?? (lv === 0 ? 'var(--on)' : levelInk(lv))
   const sweep = value === null ? 0 : fraction(value, min, max) * ARC_FULL
   const display = value === null ? tx.noValue : String(whole(value))
   const ring = (c: Paint, dash: number, sw: number) => ({
