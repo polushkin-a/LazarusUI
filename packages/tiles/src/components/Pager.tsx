@@ -5,8 +5,9 @@
 // The page is the caller's. A turn is reported (`onTurn`) and the strip waits where the finger let go; when the caller
 // puts the page on screen the strip glides there, once. A caller that hasn't within half a second (or doesn't listen)
 // gets the strip back on the page it shows, so a release always settles on a page the caller chose. While a turn is on
-// its way every further one (a swipe, a wheel notch) counts from the page it asked for, and each new choice is
-// reported, going back included; a finger holding the strip is never pulled from under it. A host given page turns
+// its way every further one (a swipe, a wheel notch) counts from the page it asked for, each new choice is reported
+// once (going back included), and the caller drawing an earlier page of a run keeps the newest awaited; a finger
+// holding the strip is never pulled from under it. A host given page turns
 // must answer them (draw the page), or the strip waits that half second before it slides back.
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Animated, View, type ViewStyle } from 'react-native'
@@ -39,13 +40,15 @@ export function Pager({
   const offset = useRef(new Animated.Value(0)).current
   const start = useRef(0)
   const first = useRef(true)
-  // Read by callbacks that outlive a render: the page on screen, the page the strip is headed for (the last one asked
-  // for, while its turn is on its way), the width, whether a finger holds the strip, the wait for a reported turn.
+  // Read by callbacks that outlive a render: the page on screen, the page the strip is headed for (the newest one asked
+  // for, while it is on its way), the width, whether a finger holds the strip (and which drag), where the strip was
+  // last put (a native value tells its own only later), the wait for the page asked for.
   const shown = useRef(pg)
   const aim = useRef(pg)
   const wide = useRef(width)
   const held = useRef(false)
-  const pos = useRef(0) // where the strip was last put (a native value reports its own only later)
+  const drag = useRef(0)
+  const pos = useRef(0)
   const check = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const wait = (t?: ReturnType<typeof setTimeout>) => {
     clearTimeout(check.current)
@@ -59,19 +62,19 @@ export function Pager({
     pos.current = to
     offset.setValue(to)
   }
-  const settle = () => {
-    aim.current = shown.current
-    glide(-shown.current * wide.current)
-  }
+  /** Back to the page on screen (a turn on its way keeps going: its page glides in when drawn). */
+  const rest = () => glide(-shown.current * wide.current)
+  const pending = () => aim.current !== shown.current
   useEffect(() => () => clearTimeout(check.current), [])
   useLayoutEffect(() => {
     wide.current = width
   }, [width])
-  // At commit, before the paint: the caller's page is on screen, so the wait for it is over.
+  // At commit, before the paint. The page asked for is on screen: the wait is over. An earlier one of a run of turns:
+  // the newest is still awaited. One the caller turned to by itself: that's where the strip is headed now.
   useLayoutEffect(() => {
     shown.current = pg
-    aim.current = pg
-    wait()
+    if (pg === aim.current) wait()
+    else if (check.current === undefined) aim.current = pg
   }, [pg])
   useEffect(() => {
     // Until it has a width the strip only snaps, so one that mounts on a later page doesn't slide there. A finger on
@@ -83,21 +86,21 @@ export function Pager({
   }, [pg, width])
   const turn = (to: number) => {
     const t = fit(to)
-    const asked = aim.current !== shown.current // a turn on its way the caller should hear is off
-    wait()
-    if (!onTurn || (t === shown.current && !asked)) return settle()
-    if (t === shown.current) {
-      // Back to the page on screen before the caller drew the one asked for: tell it, and slide back.
-      settle()
-      return onTurn(t)
-    }
+    if (!onTurn) return rest()
+    // Nothing new: keep waiting for the page asked for, or back to the one on screen.
+    if (t === aim.current) return pending() ? undefined : rest()
     aim.current = t
-    wait(
-      setTimeout(() => {
-        check.current = undefined
-        if (!held.current) settle()
-      }, WAIT),
-    )
+    if (t === shown.current) {
+      wait() // back to the page on screen: nothing to wait for, but the caller hears it
+      rest()
+    } else
+      wait(
+        setTimeout(() => {
+          check.current = undefined
+          aim.current = shown.current // the caller didn't draw it: the page on screen it is
+          if (!held.current) rest()
+        }, WAIT),
+      )
     onTurn(t)
   }
   const wheelRef = useWheel((d) => turn(aim.current + d))
@@ -105,12 +108,11 @@ export function Pager({
     .minDistance(6)
     .runOnJS(true)
     .onStart(() => {
-      wait() // the finger settles the strip now
       held.current = true
+      const mine = ++drag.current
       start.current = pos.current
       offset.stopAnimation((v) => {
-        start.current = v
-        pos.current = v
+        if (drag.current === mine && held.current) start.current = v // this drag's, if still on
       })
     })
     .onUpdate((e) => {
@@ -120,18 +122,17 @@ export function Pager({
     })
     .onEnd((e, ok) => {
       held.current = false
-      if (!ok) return settle() // the grid's long-press drag took the finger: no turn
+      if (!ok) return rest() // the grid's long-press drag took the finger: nothing new
       // From the page the strip is headed for (one asked for and on its way counts), like a wheel notch.
-      const from = aim.current
       const d = e.translationX
       const w = wide.current
       const dir = d < -w * COMMIT || e.velocityX < -FLICK ? 1 : d > w * COMMIT || e.velocityX > FLICK ? -1 : 0
-      turn(from + dir)
+      turn(aim.current + dir)
     })
     .onFinalize((_e, ok) => {
       held.current = false
-      // A tap (the pan never took the finger): back to the page, unless a reported turn is on its way.
-      if (!ok && check.current === undefined) settle()
+      // A tap (the pan never took the finger): back to the page, unless a turn is on its way.
+      if (!ok && !pending()) rest()
     })
   return (
     <GestureDetector gesture={gesture}>

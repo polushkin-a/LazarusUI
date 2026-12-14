@@ -180,7 +180,7 @@ function listen() {
     sub?.remove()
   }
 }
-if (!MEDIA) listen()
+if (NATIVE) listen() // (a web page without the media query, e.g. a server render, just moves)
 let quit: (() => void) | undefined
 function watch(w: () => void) {
   watchers.add(w)

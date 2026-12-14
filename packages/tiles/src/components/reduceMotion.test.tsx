@@ -218,23 +218,41 @@ describe('Reduce Motion on the web, with nothing on screen', () => {
     for (const b of bars(container)) expect(b.style.animation).toBe('')
     vi.unstubAllGlobals()
   })
+})
 
-  it('native asks at start, so the very first part already knows', async () => {
-    vi.stubGlobal('matchMedia', undefined)
+describe('Reduce Motion on native', () => {
+  // motion.tsx loaded as on a phone: its own copy, with the platform said to be iOS.
+  async function onNative() {
     vi.resetModules()
-    const { AccessibilityInfo: A } = await import('react-native')
-    vi.spyOn(A, 'isReduceMotionEnabled').mockResolvedValue(true)
-    const { Equalizer: Eq } = await import('./motion')
-    await act(async () => {})
-    const { container } = render(<Eq color="red" />)
-    for (const b of bars(container)) expect(b.style.animation).toBe('')
-    vi.unstubAllGlobals()
+    vi.doMock('react-native', async () => {
+      const rn = await vi.importActual<typeof import('react-native')>('react-native')
+      return { ...rn, Platform: { ...rn.Platform, OS: 'ios' } }
+    })
+    const rn = await import('react-native')
+    return rn.AccessibilityInfo
+  }
+  async function probe() {
+    const { useStill } = await import('./motion')
+    return function Probe() {
+      return <span>{String(useStill())}</span>
+    }
+  }
+  afterEach(() => {
+    vi.doUnmock('react-native')
+    vi.resetModules()
   })
 
-  it('native hears a change made while nothing was on screen, so the next part starts from it', async () => {
-    vi.stubGlobal('matchMedia', undefined)
-    vi.resetModules()
-    const { AccessibilityInfo: A } = await import('react-native')
+  it('asks at start, so the very first part already knows', async () => {
+    const A = await onNative()
+    vi.spyOn(A, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const Probe = await probe()
+    await act(async () => {})
+    const { container } = render(<Probe />)
+    expect(container.textContent).toBe('true')
+  })
+
+  it('hears a change made while nothing was on screen, so the next part starts from it', async () => {
+    const A = await onNative()
     let told: (on: boolean) => void = () => {}
     vi.spyOn(A, 'isReduceMotionEnabled').mockResolvedValue(false)
     // A listener removed hears nothing more, as on a device.
@@ -247,12 +265,28 @@ describe('Reduce Motion on the web, with nothing on screen', () => {
         },
       }
     }) as never)
-    const { Equalizer: Eq } = await import('./motion')
+    const Probe = await probe()
     await act(async () => {})
-    render(<Eq color="red" />).unmount()
+    render(<Probe />).unmount()
     told(true) // the user turns it on in Settings while no tile is on screen
-    const { container } = render(<Eq color="red" />)
-    for (const b of bars(container)) expect(b.style.animation).toBe('')
+    const { container } = render(<Probe />)
+    expect(container.textContent).toBe('true')
+  })
+})
+
+describe('Reduce Motion on a web page without the media query (a server render)', () => {
+  it('moves: react-native-web answers "reduce" there, which would hold everything still', async () => {
+    vi.stubGlobal('matchMedia', undefined)
+    vi.resetModules()
+    const { AccessibilityInfo: A } = await import('react-native')
+    vi.spyOn(A, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const { useStill } = await import('./motion')
+    function Probe() {
+      return <span>{String(useStill())}</span>
+    }
+    const { container } = render(<Probe />)
+    await act(async () => {})
+    expect(container.textContent).toBe('false')
     vi.unstubAllGlobals()
   })
 })

@@ -150,11 +150,11 @@ export function Drawing({
 /** Whether the tap zone around a node is pressed (what `sink`, `prIn` and `pv` react to). */
 export const PressedContext = createContext(false)
 
-/** A canon transport button: pressed, it springs down to .9 and its corners square off; a bare one also dims. Its
- * nodes hear that it is pressed (`PressedContext`). */
 /** A tap zone's press delay (`pd`) as Pressable props: native reads the first, react-native-web the second. */
 export const pressDelay = (ms?: number) => (ms ? ({ unstable_pressDelay: ms, delayPressIn: ms } as object) : null)
 
+/** A canon transport button: pressed, it springs down to .9 and its corners square off; a bare one also dims. Its
+ * nodes hear that it is pressed (`PressedContext`). */
 export function Spring({
   style,
   onPress,

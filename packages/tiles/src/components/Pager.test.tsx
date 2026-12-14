@@ -216,7 +216,7 @@ describe('Pager', () => {
   })
 
   /** A host whose page follows each reported turn `ms` later; it records the turns. */
-  function slow(ms: number, page = 0) {
+  function slow(ms: number, page = 0, count = 3) {
     const turns: number[] = []
     let turnTo: (p: number) => void = () => {}
     function Host() {
@@ -225,14 +225,14 @@ describe('Pager', () => {
       return (
         <Pager
           page={pg}
-          count={3}
+          count={count}
           style={{}}
           onTurn={(p) => {
             turns.push(p)
             setTimeout(() => turnTo(p), ms)
           }}
         >
-          {[0, 1, 2].map((i) => (
+          {Array.from({ length: count }, (_, i) => (
             <View key={i} style={{ width: W }} />
           ))}
         </Pager>
@@ -338,5 +338,54 @@ describe('Pager', () => {
     })
     expect(x()).toBe(-0.3 * W - 10)
     later.mockRestore()
+  })
+
+  it('the caller drawing an earlier page of a run of turns keeps the newest one awaited', async () => {
+    const { root, x, turns } = slow(450, 0, 4)
+    fireEvent.wheel(root, { deltaY: 100 })
+    await pause(400)
+    fireEvent.wheel(root, { deltaY: 100 })
+    await pause(100) // page 1 is drawn; 2 is still on its way
+    await pause(300)
+    fireEvent.wheel(root, { deltaY: 100 })
+    expect(turns).toEqual([1, 2, 3])
+    await pause(1200)
+    expect(x()).toBe(-3 * W)
+  })
+
+  it('a release that chooses nothing new while a turn is on its way does not ask again', async () => {
+    const { x, turns } = slow(300)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.4 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.4 * W, velocityX: 0 }, true)
+    })
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -5, velocityX: 0 })
+      pan.onEnd?.({ translationX: -5, velocityX: 0 }, true)
+    })
+    await pause(800)
+    expect(turns).toEqual([1])
+    expect(x()).toBe(-W)
+  })
+
+  it("a native value's late answer from an earlier drag never moves where the next one starts", () => {
+    let late: ((v: number) => void) | undefined
+    const stop = vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation((cb) => {
+      late = cb ?? undefined
+    })
+    const { x } = setup(vi.fn())
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.1 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.1 * W, velocityX: 0 }, true) // too short: back to page 0
+    })
+    const first = late
+    act(() => pan.onStart?.({ translationX: 0, velocityX: 0 }))
+    act(() => first?.(-50)) // the first drag's answer, arriving now
+    act(() => pan.onUpdate?.({ translationX: -10, velocityX: 0 }))
+    expect(x()).toBe(-10)
+    stop.mockRestore()
   })
 })
