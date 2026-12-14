@@ -1,58 +1,13 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { Animated, Easing, View, type ViewInstance } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { EASE, NATIVE } from './spotifyParts'
+// Motion and input shared by the flow renderer: the canon easing, the PC wheel, drag-to-scroll, the playing
+// equaliser and the "starting…" spinner (canon "Motion & input").
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Platform, View, type ViewInstance } from 'react-native'
+import { Gesture } from 'react-native-gesture-handler'
 
-// Input + motion for the Playlists wall, the Queue and the Steam Friends list (canon "Motion & input").
-
-const SLIDE_MS = 280
-const COMMIT = 0.18 // of the tile width
-const FLICK = 450 // px/s (the canon's 0.45 px/ms)
-const RUBBER = 0.3
-
-const glide = (v: Animated.Value, to: number, ms = SLIDE_MS) =>
-  Animated.timing(v, { toValue: to, duration: ms, easing: EASE, useNativeDriver: NATIVE }).start()
-
-/**
- * The wall's pages on a strip, one tile-width apart: the strip follows the finger, rubber-bands past the first /
- * last page, and on release turns the page on 18 % of the width or a flick, else slides back (280 ms). The pan
- * claims the finger after 6 px in any direction — before the dashboard pager (12 px) — and leaves taps to covers.
- */
-export function useWallPager(pages: number, width: number) {
-  const [at, setAt] = useState(0)
-  const pg = Math.min(at, pages - 1)
-  const offset = useRef(new Animated.Value(0)).current
-  const start = useRef(0)
-  useEffect(() => glide(offset, -pg * width), [offset, pg, width])
-  const go = (i: number) => setAt(Math.max(0, Math.min(pages - 1, i)))
-
-  const last = pages - 1
-  const gesture = Gesture.Pan()
-    .minDistance(6)
-    .runOnJS(true)
-    .onStart(() => {
-      start.current = -pg * width
-      offset.stopAnimation((v) => {
-        start.current = v
-      })
-    })
-    .onUpdate((e) => {
-      const x = start.current + e.translationX
-      const min = -last * width
-      offset.setValue(x > 0 ? x * RUBBER : x < min ? min + (x - min) * RUBBER : x)
-    })
-    .onEnd((e) => {
-      const d = e.translationX
-      const dir = d < -width * COMMIT || e.velocityX < -FLICK ? 1 : d > width * COMMIT || e.velocityX > FLICK ? -1 : 0
-      const to = Math.max(0, Math.min(last, pg + dir))
-      if (to === pg) glide(offset, -pg * width)
-      else setAt(to)
-    })
-    .onFinalize((_e, ok) => {
-      if (!ok) glide(offset, -pg * width) // the grid's long-press drag took the finger
-    })
-  return { pg, go, offset, gesture }
-}
+export const NATIVE = Platform.OS !== 'web'
+const WEB = !NATIVE
+/** The canon's cubic-bezier(.2,.8,.2,1): page slides, rubber-band returns. */
+export const EASE = Easing.bezier(0.2, 0.8, 0.2, 1)
 
 /** The PC's mouse wheel on a tile (web only): `step(±1, delta px)` per notch, at most every `every` ms (0 = every
  * event, for smooth scrolling). Returns the ref to put on the View that takes the wheel; the page itself doesn't
@@ -137,39 +92,6 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
   return { off, fade, gesture, wheel }
 }
 
-/** A vertical drag-to-scroll viewport for a list inside a tile (`useDragScroll` + the PC wheel). A plain ScrollView
- * loses the drag to the grid's page swipe; this gesture activates first (6 px vs the pager's 12). */
-export function DragScrollY({
-  style,
-  contentStyle,
-  children,
-}: {
-  style?: object
-  contentStyle?: object
-  children: ReactNode
-}) {
-  const [vp, setVp] = useState(0)
-  const [content, setContent] = useState(0)
-  const scroll = useDragScroll(false, Math.max(0, content - vp), null)
-  const wheelRef = useWheel(scroll.wheel, 0)
-  return (
-    <GestureDetector gesture={scroll.gesture}>
-      <View
-        ref={wheelRef}
-        onLayout={(e) => setVp(e.nativeEvent.layout.height)}
-        style={[{ flex: 1, minHeight: 0, overflow: 'hidden' }, style]}
-      >
-        <Animated.View
-          onLayout={(e) => setContent(e.nativeEvent.layout.height)}
-          style={[contentStyle, { transform: [{ translateY: scroll.off }] }]}
-        >
-          {children}
-        </Animated.View>
-      </View>
-    </GestureDetector>
-  )
-}
-
 /** The canon's morphing "starting…" mark: a rounded square that turns and breathes until Spotify confirms. */
 export function Spinner({ color, size }: { color: string; size: number }) {
   const v = useRef(new Animated.Value(0)).current
@@ -193,5 +115,48 @@ export function Spinner({ color, size }: { color: string; size: number }) {
         ],
       }}
     />
+  )
+}
+
+/** A 0→1 value looping every `ms` while `run` — native's stand-in for a web CSS keyframe (the web keeps its CSS
+ * animation, so nothing ticks in JS there). Native driver: it runs off the JS thread. */
+function useLoop(ms: number, run: boolean): Animated.Value {
+  const v = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    if (WEB || !run || ms <= 0) return
+    const loop = Animated.loop(
+      Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }),
+    )
+    loop.start()
+    return () => {
+      loop.stop()
+      v.setValue(0)
+    }
+  }, [v, ms, run])
+  return v
+}
+
+// lzEq's curve sampled over one cycle — .35 → 1 → .35, eased — so a linear loop can start at any phase.
+const EQ_STEPS = Array.from({ length: 13 }, (_, i) => i / 12)
+const eqAt = (x: number) => 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x))
+
+/** One equalizer bar: scaleY .35 → 1 → .35 from the bottom (canon lzEq); `delay` offsets its cycle. */
+function EqBar({ color, ms, delay }: { color: string; ms: number; delay: number }) {
+  const v = useLoop(ms, true)
+  const base = { width: 3, height: 11, borderRadius: 2, backgroundColor: color, transformOrigin: 'bottom' } as const
+  if (WEB) return <View style={{ ...base, animation: `lzEq ${ms}ms ease-in-out ${-delay}ms infinite` } as object} />
+  const p = delay / ms // start part-way through, like the web's negative animation-delay
+  const scaleY = v.interpolate({ inputRange: EQ_STEPS, outputRange: EQ_STEPS.map((x) => eqAt((x + p) % 1)) })
+  return <Animated.View style={[base, { transform: [{ scaleY }] }]} />
+}
+
+/** The three animated "playing" equalizer bars. */
+export function Equalizer({ color }: { color: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 11 }}>
+      <EqBar color={color} ms={800} delay={0} />
+      <EqBar color={color} ms={600} delay={200} />
+      <EqBar color={color} ms={1000} delay={500} />
+    </View>
   )
 }

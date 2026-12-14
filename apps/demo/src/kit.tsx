@@ -128,7 +128,9 @@ export function Spec({
 }) {
   return (
     <View style={{ gap: 8, width: Math.max(px(w), 120) }}>
-      <View style={box(w, h)}>{children}</View>
+      <View testID={`spec:${label ?? ''}:${w}x${h}`} style={box(w, h)}>
+        {children}
+      </View>
       <View>
         {label ? (
           <Text numberOfLines={1} style={{ fontFamily: FONT.uiMed, fontSize: 12.5, fontWeight: '600', color: t.on }}>

@@ -7,6 +7,7 @@ import { GeistMono_400Regular, GeistMono_700Bold, GeistMono_800ExtraBold } from 
 import { Onest_400Regular, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold } from '@expo-google-fonts/onest'
 import { DEFAULT_PALETTE, FONT, getTheme, Icon, injectWebStyles, type Palette, type Scheme } from '@lazarus-ui/native'
 import { TilesSection } from './src/sections/Tiles'
+import { Baseline } from './src/baseline/Baseline'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
 
 const PAGES = [
@@ -42,6 +43,17 @@ export default function App() {
   useEffect(() => injectWebStyles(t, { fonts: false }), [t])
 
   if (!fontsLoaded) return null
+
+  // `?baseline[=prefix]` (web): the visual-regression fixtures alone.
+  const q = typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search) : null
+  if (q?.has('baseline'))
+    return (
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
+        <ScrollView>
+          <Baseline t={t} only={q.get('baseline') || undefined} />
+        </ScrollView>
+      </GestureHandlerRootView>
+    )
 
   const nav = (
     <View style={{ gap: 4, ...(wide ? { width: 220 } : { flexDirection: 'row', flexWrap: 'wrap' }) }}>

@@ -14,6 +14,8 @@ export interface TileProps {
   /** Draw the pulsing alert ring. Defaults to on for a crit-c tint (a metric over its limit); a button that
    * merely uses the crit-c colour (Leave, a liked heart) passes false. */
   alert?: boolean
+  /** What a screen reader calls a pressable tile (default: its text). */
+  label?: string
 }
 
 /** Interaction state a wrapper (the PC canvas, the gallery) passes down to the tile body without every widget
@@ -57,7 +59,7 @@ const StyledTilePressable = styled.Pressable<{ bg: string }>`
   position: relative;
 `
 
-export function Tile({ t, style, children, onPress, tint, alert: alertOn = tint === t.critC }: TileProps) {
+export function Tile({ t, style, children, onPress, tint, label, alert: alertOn = tint === t.critC }: TileProps) {
   const { hover, ring = 'pulse' } = useContext(TileStateContext)
   const bg = tint ?? (hover ? t.s2 : t.s1)
   // Canon "Alert": a value over its limit sits on --crit-c AND carries a 3px --crit ring outside the tile that
@@ -77,6 +79,7 @@ export function Tile({ t, style, children, onPress, tint, alert: alertOn = tint 
         onPress={onPress}
         // A pressable tile is a button to a screen reader (its name: the tile's text).
         accessibilityRole="button"
+        accessibilityLabel={label}
         bg={bg}
         style={() => [style, alert, Platform.OS === 'web' && ({ cursor: 'pointer' } as unknown as ViewStyle)]}
       >

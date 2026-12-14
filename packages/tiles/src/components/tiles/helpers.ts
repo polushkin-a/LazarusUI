@@ -11,12 +11,6 @@ export interface WidgetBox {
   bottom?: number
 }
 
-export const whole = (v: number) => Math.round(v)
-
-/** Where `v` sits on a min…max scale, 0–1 (clamped; an empty scale reads 0). Gauges and bars fill by it. */
-export const fraction = (v: number, min: number, max: number) =>
-  max > min ? Math.min(1, Math.max(0, (v - min) / (max - min))) : 0
-
 export function cellBox(x: number, y: number, w: number, h: number, cell: number) {
   const step = cell + gapFor(cell)
   return {

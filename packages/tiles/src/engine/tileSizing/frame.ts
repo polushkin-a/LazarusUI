@@ -1,7 +1,8 @@
 // Render a kind in a real box: pick the layout, scale it, build it for the stretched design box — or the blocked tile.
 import { CELL_MAX, CELL_MIN, gapFor, radiusFor, spanPx } from '@lazarus-ui/core'
 import { MIN_SCALE, type Shape, shapeOf } from '../tileFit'
-import type { Builder, Kind, Layout } from './kind'
+import { type TileText, tileText } from '../text'
+import type { Builder, Kind, Layout, Shell } from './kind'
 import { atScale, fits, I, R, T, type TileNode } from './nodes'
 import { relax } from './relax'
 
@@ -63,6 +64,8 @@ export interface FrameOpts<D> {
   need?: string
   /** Force a layout (review: show each one at its design box). */
   layout?: Layout<D>
+  /** The tile's words (default `TILE_TEXT`). */
+  text?: Partial<TileText>
 }
 export interface Frame {
   /** The layout drawn, or 'blocked'. */
@@ -80,6 +83,8 @@ export interface Frame {
   need?: [number, number]
   minCell?: number
   editNodes?: TileNode[]
+  /** The tile's own look for its data (tint, alert ring, a whole-tile tap). */
+  shell?: Shell
 }
 
 /** A box's footprint in cells, read back from its px at this cell. */
@@ -91,17 +96,20 @@ function footprint(W: number, H: number, cell: number): [number, number] {
 export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D>): Frame {
   const radius = radiusFor(o.cell)
   const d = o.d ?? kind.d
+  const tx = tileText(o.text)
   const [fw, fh] = footprint(W, H, o.cell)
   const l = kind.reject?.(fw, fh, d) ? null : (o.layout ?? pickFor(kind, W, H, o.scale))
-  if (!l) return blockedFrame(kind, W, H, radius, o)
+  if (!l) return blockedFrame(kind, W, H, radius, o, tx)
+  const shell = kind.shell?.(d, W, H, tx)
+  const sh = shell ? { shell } : {}
   const rt = kind.route?.(fw, fh, d, { iconsOut: !!o.iconsOut }) ?? null
   const real = rt === 'old' && kind.old ? kind.old : rt === 'r12' && l.b ? undefined : kind.real
-  const ctx = { cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut, fw, fh, rt }
+  const ctx = { cell: o.cell, met: !!o.met, iconsOut: !!o.iconsOut, fw, fh, rt, tx }
   if (real) {
     // Real px: built at s = 1; a fixed scale builds for the box / scale and draws it scaled.
     const s = o.scale ?? 1
     const nodes = atScale(1, () => real(W / s, H / s, d, { ...ctx, R: radius / s, s: 1 }))
-    return { id: l.id, shape: l.shape, s, dw: W / s, dh: H / s, radius, nodes: relax(nodes, W / s, H / s) }
+    return { id: l.id, shape: l.shape, s, dw: W / s, dh: H / s, radius, nodes: relax(nodes, W / s, H / s), ...sh }
   }
   const s = o.scale ?? scaleFor(kind, l, W, H, o.cell)
   const dw = W / s
@@ -109,17 +117,17 @@ export function frameTile<D>(kind: Kind<D>, W: number, H: number, o: FrameOpts<D
   // A kind without `real` gives every layout a builder.
   const b = l.b as Builder<D>
   const nodes = atScale(s, () => b(dw, dh, d, { ...ctx, R: radius / s, s }), !!kind.realText || rt === 'r12')
-  return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes: relax(nodes, dw, dh) }
+  return { id: l.id, shape: l.shape, s, dw, dh, radius, nodes: relax(nodes, dw, dh), ...sh }
 }
 
 /** The blocked tile and how to fix it: its footprint is read back from the box. */
-function blockedFrame<D>(kind: Kind<D>, W: number, H: number, radius: number, o: FrameOpts<D>): Frame {
+function blockedFrame<D>(kind: Kind<D>, W: number, H: number, radius: number, o: FrameOpts<D>, tx: TileText): Frame {
   const [fw, fh] = footprint(W, H, o.cell)
   const need = kindSizes(kind, o.cell)
     .filter(([a, b]) => a >= fw && b >= fh)
     .sort((p, q) => p[0] * p[1] - q[0] * q[1])[0]
   const minCell = minCellFor(kind, fw, fh) ?? undefined
-  const say = { need: o.need ?? (need ? `${need[0]}×${need[1]}` : 'more room') }
+  const say = { need: o.need ?? (need ? `${need[0]}×${need[1]}` : tx.moreRoom), tx }
   const editNodes = blocked(W, H, kind.name, { ...say, edit: true })
   return {
     id: 'blocked',
@@ -146,36 +154,37 @@ export function faderAt(z: { x: number; y: number; w: number; h: number }, ax: n
 }
 
 /** The tile is too small for any layout: it says so (canon §05). Edit Mode offers the two fixes. */
-function blocked(W: number, H: number, name: string, o: { edit?: boolean; need: string }): TileNode[] {
+function blocked(W: number, H: number, name: string, o: { edit?: boolean; need: string; tx: TileText }): TileNode[] {
   const need = o.need
+  const tx = o.tx
   const g = 'open_in_full'
   const tone = o.edit ? 'var(--warn)' : 'var(--on-var)'
   // No room for two buttons: in Edit Mode the whole tile is "Bigger tile".
   const whole = o.edit ? [R(0, 0, W, H, 'transparent', 0, { hit: 'tap:bigger-tile' })] : []
   if (W < 100) return [I((W - 26) / 2, (H - 26) / 2, 26, g, tone), ...whole]
   if (H < 100) {
-    const tx = W - 44
+    const tw = W - 44
     // "Too small" always fits a tile ≥ 100 wide.
-    const msg = [`${name} needs ${need}`, `Needs ${need}`, 'Too small'].find(
-      (s, i) => i === 2 || fits(s, tx, H - 8, 14, 2),
+    const msg = [tx.needs(name, need), tx.needsOnly(need), tx.tooSmall].find(
+      (s, i) => i === 2 || fits(s, tw, H - 8, 14, 2),
     )
     return [
       I(10, (H - 20) / 2, 20, g, tone),
-      T(36, 4, tx, H - 8, msg as string, { fw: 700, lc: 2, c: o.edit ? 'var(--on)' : 'var(--on-var)' }),
+      T(36, 4, tw, H - 8, msg as string, { fw: 700, lc: 2, c: o.edit ? 'var(--on)' : 'var(--on-var)' }),
       ...whole,
     ]
   }
-  const msg = [`${name} needs ${need}`, `Needs ${need}`].find((s) => fits(s, W - 20, 40, 14, 2)) ?? 'Too small'
+  const msg = [tx.needs(name, need), tx.needsOnly(need)].find((s) => fits(s, W - 20, 40, 14, 2)) ?? tx.tooSmall
   if (o.edit)
     return [
       I(10, 10, 20, g, 'var(--warn)'),
       T(36, 8, W - 46, 40, msg, { fw: 700, lc: 2, ai: 'flex-start' }),
       R(10, H - 96, W - 20, 40, 'var(--primary)', 20, { hit: 'tap:bigger-tile' }),
-      T(10, H - 96, W - 20, 40, 'Bigger tile', { ta: 'center', fw: 700, c: 'var(--on-primary)' }),
+      T(10, H - 96, W - 20, 40, tx.biggerTile, { ta: 'center', fw: 700, c: 'var(--on-primary)' }),
       R(10, H - 50, W - 20, 40, 'var(--s2)', 20, { hit: 'tap:bigger-cells' }),
-      T(10, H - 50, W - 20, 40, 'Bigger cells', { ta: 'center', fw: 700 }),
+      T(10, H - 50, W - 20, 40, tx.biggerCells, { ta: 'center', fw: 700 }),
     ]
-  const fix = fits('Tap to see how to fix it', W - 16, 20, 14) ? 'Tap to see how to fix it' : 'Tap to fix'
+  const fix = fits(tx.howToFix, W - 16, 20, 14) ? tx.howToFix : tx.tapToFix
   return [
     I((W - 24) / 2, H / 2 - 40, 24, g, 'var(--on-var)'),
     T(8, H / 2 - 10, W - 16, 40, msg, { ta: 'center', fw: 700, c: 'var(--on-var)', lc: 2, ai: 'flex-start' }),
