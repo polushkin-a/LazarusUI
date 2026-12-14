@@ -59,13 +59,14 @@ export function VoiceGrid({
 
   // On the sizing engine (canon round 16 `voiceOld`, every size): the header says who's speaking (else the channel),
   // faces as big as fit, the rest a "+N" chip; out of voice a "Join <channel>" pill. A face opens its volume sheet.
-  const speaking = inVoice ? users.filter((u) => u.speaking).map((u) => (u.self ? text.you : u.name.split(' ')[0])) : []
+  const talkers = inVoice ? users.filter((u) => u.speaking) : []
+  const speaking = talkers.map((u) => (u.self ? text.you : u.name.split(' ')[0]))
   const frame = frameTile(KINDS.voice, box.width, box.height, {
     scale,
     text,
     cell,
     d: {
-      channel: speaking.length ? text.speaking(speaking, speaking[0] === text.you) : (channel ?? ''),
+      channel: speaking.length ? text.speaking(speaking, !!talkers[0]?.self) : (channel ?? ''),
       members: inVoice
         ? users.map((u): Member => [initialsOf(u.name), hueOf(u.id), !!u.speaking, !!u.muted, u.avatar])
         : [],

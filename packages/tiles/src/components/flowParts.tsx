@@ -1,7 +1,7 @@
 // The flow renderer's leaves and moving parts: text styles, a node's animation, a vector drawing, the springing
 // transport button.
 import { FONT } from '@lazarus-ui/native'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { createContext, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, type TextStyle, type ViewStyle } from 'react-native'
 import Svg, {
   Circle,
@@ -150,7 +150,11 @@ export function Drawing({
   )
 }
 
-/** A canon transport button: pressed, it springs down to .9 and its corners square off; a bare one also dims. */
+/** Whether the tap zone around a node is pressed (what `sink`, `prIn` and `pv` react to). */
+export const PressedContext = createContext(false)
+
+/** A canon transport button: pressed, it springs down to .9 and its corners square off; a bare one also dims. Its
+ * nodes hear that it is pressed (`PressedContext`). */
 export function Spring({
   style,
   onPress,
@@ -183,7 +187,7 @@ export function Spring({
       <Animated.View
         style={[style, { borderRadius: down ? r * 0.6 : r, opacity: down && bare ? 0.55 : 1, transform: [{ scale }] }]}
       >
-        {children}
+        <PressedContext.Provider value={down}>{children}</PressedContext.Provider>
       </Animated.View>
     </Pressable>
   )

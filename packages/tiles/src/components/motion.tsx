@@ -1,7 +1,7 @@
 // Motion and input shared by the flow renderer: the canon easing, the PC wheel, drag-to-scroll, the playing
 // equaliser and the "starting…" spinner (canon "Motion & input").
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Platform, View, type ViewInstance } from 'react-native'
+import { AccessibilityInfo, Animated, Easing, Platform, View, type ViewInstance } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 
 export const NATIVE = Platform.OS !== 'web'
@@ -140,10 +140,31 @@ function useLoop(ms: number, run: boolean): Animated.Value {
 const EQ_STEPS = Array.from({ length: 13 }, (_, i) => i / 12)
 const eqAt = (x: number) => 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x))
 
-/** One equalizer bar: scaleY .35 → 1 → .35 from the bottom (canon lzEq); `delay` offsets its cycle. */
+/** Reduce Motion (the OS setting), followed while it changes. */
+export function useStill(): boolean {
+  const [still, setStill] = useState(false)
+  useEffect(() => {
+    let live = true
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (r) => live && setStill(r),
+      () => {},
+    )
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill)
+    return () => {
+      live = false
+      sub?.remove()
+    }
+  }, [])
+  return still
+}
+
+/** One equalizer bar: scaleY .35 → 1 → .35 from the bottom (canon lzEq); `delay` offsets its cycle. Reduce Motion:
+ * it holds at the height its offset gives it, so the three still read as an equalizer. */
 function EqBar({ color, ms, delay }: { color: string; ms: number; delay: number }) {
-  const v = useLoop(ms, true)
+  const still = useStill()
+  const v = useLoop(ms, !still)
   const base = { width: 3, height: 11, borderRadius: 2, backgroundColor: color, transformOrigin: 'bottom' } as const
+  if (still) return <View style={{ ...base, transform: [{ scaleY: eqAt(delay / ms) }] }} />
   if (WEB) return <View style={{ ...base, animation: `lzEq ${ms}ms ease-in-out ${-delay}ms infinite` } as object} />
   const p = delay / ms // start part-way through, like the web's negative animation-delay
   const scaleY = v.interpolate({ inputRange: EQ_STEPS, outputRange: EQ_STEPS.map((x) => eqAt((x + p) % 1)) })

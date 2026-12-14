@@ -132,16 +132,21 @@ export const DISCORD: Entry[] = [
       bool('avatars', 'Avatar images', false),
       num('unread', 'Unread', 2, 0, 99),
     ],
-    render: ({ t, box, v }) => (
-      <Feed
-        t={t}
-        box={box}
-        items={feed(v)}
-        unread={n(v, 'unread')}
-        needsAuth={on(v, 'needsAuth')}
-        title={opt(v, 'title')}
-        authTitle={opt(v, 'authTitle')}
-      />
-    ),
+    render: ({ t, box, v }) => {
+      // One clock for the items and their ages: "now", "2m", "14m", "1h", "1d" whatever the time.
+      const now = Date.now()
+      return (
+        <Feed
+          t={t}
+          box={box}
+          now={now}
+          items={feed(v, now)}
+          unread={n(v, 'unread')}
+          needsAuth={on(v, 'needsAuth')}
+          title={opt(v, 'title')}
+          authTitle={opt(v, 'authTitle')}
+        />
+      )
+    },
   },
 ]

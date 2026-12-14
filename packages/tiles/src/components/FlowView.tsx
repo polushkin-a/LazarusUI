@@ -19,7 +19,7 @@ import { type Theme, TileStateContext } from '@lazarus-ui/native'
 import { WaveFader } from './tiles/WaveFader'
 import { DragScroll } from './DragScroll'
 import { Follow } from './Follow'
-import { Animate, css, Drawing, Spring } from './flowParts'
+import { Animate, css, Drawing, PressedContext, Spring } from './flowParts'
 import { inkStyle } from './flowParts'
 export { inkStyle } from './flowParts'
 import { Pager } from './Pager'
@@ -128,9 +128,6 @@ function WaveFaderPart({ n, onSet, onStep }: { n: FlowPart } & FlowHandlers) {
 const WASH = Platform.OS !== 'web' ? 9 / PixelRatio.get() : 40
 
 const FILL: ViewStyle = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }
-
-/** Whether the tap zone around a node is pressed (what `sink`, `prIn` and `pv` react to). */
-const PressedContext = createContext(false)
 
 /** A group's picture; its `imgAlt` in its place once it fails to load. */
 function Picture({ n, paint }: { n: GroupNode; paint: (p: string) => string }) {
@@ -275,8 +272,12 @@ function Group({
         onLongPress={onHold ? () => onHold(id) : undefined}
         style={({ pressed }) => [style, WEB ? ({ cursor: 'pointer' } as object) : null, pressed ? pr : null]}
       >
-        {fill}
-        {kids}
+        {({ pressed }) => (
+          <PressedContext.Provider value={pressed}>
+            {fill}
+            {kids}
+          </PressedContext.Provider>
+        )}
       </Pressable>
     )
   }

@@ -19,11 +19,18 @@ import {
 import { initial, MAX_CELL, MIN_CELL, reduce, valuesOf } from './state'
 import { TEXT_MODES, textFor } from './texts'
 
-/** A tile's render error, shown in its place instead of taking the page down; cleared when its settings change. */
-class Guard extends Component<{ t: Theme; children: ReactNode }, { error: string | null }> {
-  state = { error: null as string | null }
+/** A tile's render error, shown in its place instead of taking the page down. A new `again` (the words changed) tries
+ * the tile again; the error is kept for the `again` it happened under, so the retry happens once, not twice. */
+class Guard extends Component<
+  { t: Theme; again: string; children: ReactNode },
+  { error: string | null; at: string | null }
+> {
+  state = { error: null as string | null, at: null as string | null }
   static getDerivedStateFromError(e: unknown) {
     return { error: e instanceof Error ? e.message : String(e) }
+  }
+  static getDerivedStateFromProps(p: { again: string }, s: { at: string | null }) {
+    return s.at === p.again ? null : { at: p.again, error: null }
   }
   render() {
     const { t } = this.props
@@ -35,6 +42,9 @@ class Guard extends Component<{ t: Theme; children: ReactNode }, { error: string
     )
   }
 }
+
+/** English: the library's own words, nothing over them. */
+const DEFAULT_WORDS = {}
 
 /** A type's tile, drawn as a component so its errors land in the guard around it. */
 function Draw({ entry, ...a }: RenderArgs & { entry: Entry }) {
@@ -49,6 +59,7 @@ function Specimen({
   h,
   cell,
   v,
+  mode,
 }: {
   t: Theme
   entry: Entry
@@ -56,12 +67,15 @@ function Specimen({
   h: number
   cell: number
   v: Values
+  mode: string
 }) {
   const box = boxFor(w, h, cell)
   return (
     <View style={{ gap: 8 }}>
       <View testID={`gallery:tile:${entry.id}:${w}x${h}`} style={box}>
-        <Guard key={JSON.stringify([v, w, h, cell])} t={t}>
+        {/* A new setting is a new tile (state seeded from a setting, like a picked mix, starts over); new words are
+            the same tile, its page and open sheet kept. */}
+        <Guard key={JSON.stringify([v, w, h, cell])} again={mode} t={t}>
           <Draw entry={entry} t={t} box={box} cell={cell} w={w} h={h} v={v} />
         </Guard>
       </View>
@@ -102,12 +116,13 @@ export function GallerySection({ t, entries = ENTRIES }: { t: Theme; entries?: E
   const preview = (
     <View style={{ gap: 22 }}>
       <ScrollView horizontal contentContainerStyle={{ paddingBottom: 4 }}>
-        <Specimen t={t} entry={entry} w={s.w} h={s.h} cell={s.cell} v={v} />
+        {/* Keyed by type: another type is a new tile, never this one's state with new props. */}
+        <Specimen key={entry.id} t={t} entry={entry} w={s.w} h={s.h} cell={s.cell} v={v} mode={s.text} />
       </ScrollView>
       {s.strip ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 22, alignItems: 'flex-start' }}>
           {STRIP.map(([w, h]) => (
-            <Specimen key={`${w}x${h}`} t={t} entry={entry} w={w} h={h} cell={s.cell} v={v} />
+            <Specimen key={`${entry.id}:${w}x${h}`} t={t} entry={entry} w={w} h={h} cell={s.cell} v={v} mode={s.text} />
           ))}
         </View>
       ) : null}
@@ -214,7 +229,8 @@ export function GallerySection({ t, entries = ENTRIES }: { t: Theme; entries?: E
           </Card>
         </View>
         <Card t={t} title={entry.name} grow>
-          {words ? <TileTextProvider text={words}>{preview}</TileTextProvider> : preview}
+          {/* Always the provider, so switching the words never remounts the tile. */}
+          <TileTextProvider text={words ?? DEFAULT_WORDS}>{preview}</TileTextProvider>
         </Card>
       </View>
     </Section>

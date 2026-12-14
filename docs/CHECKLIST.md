@@ -71,11 +71,23 @@ Check each changed component in every state it can reach, not only the resting o
 
 ## 7. Pixel parity
 
-- Shoot every fixture before and after the change and diff the shots.
-- Every diff is either intended (named in the PR) or fixed.
-- Re-run the diffs that look like animation phases. A diff that does not repeat is a flake; one that repeats is a bug.
+- Shoot every fixture (`apps/demo/src/baseline`) before and after the change and diff the shots:
+
+  ```sh
+  # Playwright + Chromium on Node's require path (cloud sessions have it; locally see the header of shoot.mjs)
+  npm run export:web --workspace @lazarus-ui/demo   # → apps/demo/dist; copy it aside, once per side
+  node scripts/visual/shoot.mjs <before-dist> <before-shots>
+  node scripts/visual/shoot.mjs <after-dist> <after-shots>
+  node scripts/visual/compare.mjs <before-shots> <after-shots> <diff-dir>
+  ```
+
+  For the "before" side, export the base branch (stash the change, export, pop).
+- The shoot is deterministic (the page's clock is paused and stepped, CSS animations sit on one frame), so the compare
+  counts any changed pixel. Every diff is either intended (named in the PR) or fixed: look at each strip
+  (before | after | diff).
+- Shoot the same build twice and compare: every shot must be the same (N/N). A diff between two shots of one build is
+  motion the shoot does not hold still, and it hides real diffs; fix that first.
 - Light and dark themes, and at least one custom `createTheme` seed.
-- **Gap:** the harness currently lives outside the repo. Move it into `scripts/` so every session can run it.
 
 ## 8. Data edge cases
 

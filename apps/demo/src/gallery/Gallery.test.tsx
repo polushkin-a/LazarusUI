@@ -1,11 +1,30 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { getTheme } from '@lazarus-ui/native'
+import { useTileText } from '@lazarus-ui/tiles'
+import { useState } from 'react'
+import { Pressable, Text } from 'react-native'
 import { ENTRIES } from './entries'
 import { GallerySection } from './Gallery'
 import { boxFor, defaultsOf, type Entry, type Field, GROUPS, STRIP, text, type Value } from './schema'
 
 const t = getTheme('palenight', 'dark')
+
+/** A tile with state of its own: a count its button raises. */
+function Counter() {
+  const [n, setN] = useState(0)
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="more" onPress={() => setN(n + 1)}>
+      <Text>{`count ${n}`}</Text>
+    </Pressable>
+  )
+}
+
+/** A tile that cannot draw in the pseudo-locale. */
+function Picky() {
+  if (useTileText().max.startsWith('[')) throw new Error('no pseudo here')
+  return null
+}
 
 /** The values worth trying for a field: each choice, both switch states, the ends of a range, an empty text. */
 function variants(f: Field): Value[] {
@@ -116,6 +135,63 @@ describe('GallerySection', () => {
     expect(within(tile()[0]).getByText('[max]')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'English' }))
     expect(within(tile()[0]).getByText('max')).toBeTruthy()
+  })
+
+  it('switching the words keeps the tile’s own state (the playlist page stays turned)', () => {
+    render(<GallerySection t={t} />)
+    fireEvent.click(screen.getByText('Spotify'))
+    fireEvent.click(screen.getByText('Playlists'))
+    // The page dots: the current one is the wide one (26 px). Their labels are words, so found by position.
+    const dots = () => within(tile()[0]).getAllByRole('button').slice(-2)
+    const pageNow = () => dots().findIndex((d) => d.style.width === '26px') + 1
+    expect(pageNow()).toBe(1)
+    fireEvent.click(dots()[1])
+    expect(pageNow()).toBe(2)
+    for (const mode of ['Русский', 'Pseudo', 'English']) {
+      fireEvent.click(screen.getByRole('radio', { name: mode }))
+      expect(pageNow(), mode).toBe(2)
+    }
+  })
+
+  it('a new setting starts the tile over; new words keep its state', () => {
+    const counter: Entry = {
+      id: 'counter',
+      name: 'Counter',
+      group: 'Metrics',
+      icon: 'tag',
+      size: [1, 1],
+      fields: [text('label', 'Label', 'a')],
+      render: () => <Counter />,
+    }
+    render(<GallerySection t={t} entries={[counter]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'more' }))
+    expect(screen.getByText('count 1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'Pseudo' }))
+    expect(screen.getByText('count 1')).toBeTruthy()
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Label'), { target: { value: 'b' } })
+    })
+    expect(screen.getByText('count 0')).toBeTruthy()
+  })
+
+  it('an error shown under one language clears when the language changes', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const picky: Entry = {
+      id: 'picky',
+      name: 'Picky',
+      group: 'Metrics',
+      icon: 'tag',
+      size: [1, 1],
+      fields: [],
+      render: () => <Picky />,
+    }
+    render(<GallerySection t={t} entries={[picky]} />)
+    expect(screen.queryByTestId('gallery:error')).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Pseudo' }))
+    expect(screen.getByTestId('gallery:error').textContent).toBe('no pseudo here')
+    fireEvent.click(screen.getByRole('radio', { name: 'Русский' }))
+    expect(screen.queryByTestId('gallery:error')).toBeNull()
+    spy.mockRestore()
   })
 
   it('a tile that throws shows its error in its place; a new setting tries again', () => {

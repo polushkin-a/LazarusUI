@@ -55,6 +55,26 @@ describe('weather', () => {
     expect(texts(real(2, 2, 74).nodes)).toContain('Partly cloudy')
     expect(texts(real(1, 1, 74).nodes)).toEqual(['21°'])
   })
+  it('details are picked by key, not by their words: a language where two share a word keeps both', () => {
+    const same = { humidity: 'Ветер', wind: 'Ветер' }
+    const hum = `${wx.d.hum}%`
+    let side = 0
+    for (const [w, h] of [
+      [4, 4],
+      [4, 5],
+      [5, 5],
+      [6, 6],
+      [8, 8],
+    ])
+      for (const cell of [74, 96, 128]) {
+        const own = texts(real(w, h, cell).nodes)
+        const f = frameTile(wx, spanPx(w, cell), spanPx(h, cell), { cell, text: same })
+        // the humidity cell shows exactly where it shows with the library's words
+        expect(texts(f.nodes).includes(hum), `${w}×${h} @${cell}`).toBe(own.includes(hum))
+        if (own.includes(hum) && own.filter((x) => x === 'Feels').length === 1) side++
+      }
+    expect(side).toBeGreaterThan(0)
+  })
   it('the details setting picks the cells', () => {
     const t = texts(real(2, 2, 96, { ...wx.d, det: ['hum'] }).nodes)
     expect(t).toContain('Humidity')

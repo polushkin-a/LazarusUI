@@ -75,6 +75,16 @@ describe('the dictionary', () => {
     for (const k of kinds) expect(TILE_TEXT.kindNames[k.name], k.name).toBeTruthy()
   })
 
+  it("the blocked tile names its kind in the app's words", () => {
+    const text = { kindNames: { 'Spotify Lyrics': 'Текст песни' }, needs: (k: string, n: string) => `${k}: нужно ${n}` }
+    // Lyrics 2×2 at twice the text size has no layout: the tile says what it needs.
+    const f = engine.frameTile(KINDS.lyrics, 120, 120, { cell: 52, scale: 2, text })
+    expect(f.id).toBe('blocked')
+    const said = JSON.stringify(f.nodes)
+    expect(said).toContain('Текст песни: нужно')
+    expect(said).not.toContain('Lyrics')
+  })
+
   it('merges an app’s words over the defaults, a group key by key', () => {
     const tx = tileText({ connecting: 'Verbinden…', ctrl: { pause: 'Pausieren' }, status: { away: 'Weg' } })
     expect(tx.connecting).toBe('Verbinden…')

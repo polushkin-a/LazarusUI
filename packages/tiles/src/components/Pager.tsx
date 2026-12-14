@@ -1,7 +1,8 @@
 // A group whose kids are pages one tile-width apart (`GroupNode.pager`). The strip follows the finger, rubber-bands
 // past the first / last page, and on release turns the page on 18 % of the width or a flick (else slides back, 280 ms).
 // The pan claims the finger after 6 px, before the dashboard pager (12 px), and leaves taps to what's on the page. The
-// page is the caller's: a turn is reported (`onTurn`) and the strip glides once the new page comes back.
+// page is the caller's: a turn is reported (`onTurn`) and the strip glides to the page that comes back; a caller that
+// doesn't turn (or doesn't listen) gets the strip back on its page, so a release always settles on one.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, View, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -32,6 +33,11 @@ export function Pager({
   const offset = useRef(new Animated.Value(0)).current
   const start = useRef(0)
   const first = useRef(true)
+  // The page as last drawn, and the check after a reported turn: read after the caller had its chance to turn.
+  const drawn = useRef(pg)
+  drawn.current = pg
+  const check = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(check.current), [])
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -41,8 +47,15 @@ export function Pager({
   const last = count - 1
   const turn = (to: number) => {
     const t = Math.max(0, Math.min(last, to))
-    if (t === pg) glide(offset, -pg * width)
-    else onTurn?.(t)
+    if (t === pg || !onTurn) return glide(offset, -pg * width)
+    onTurn(t)
+    // A caller that turns draws the new page and the effect above glides there; one that doesn't leaves the strip
+    // where the finger let go, so once it has had its chance, back to the page we're on.
+    const was = pg
+    clearTimeout(check.current)
+    check.current = setTimeout(() => {
+      if (drawn.current === was) glide(offset, -was * width)
+    }, 0)
   }
   const wheelRef = useWheel((d) => turn(pg + d))
   const gesture = Gesture.Pan()

@@ -69,6 +69,13 @@ describe('Feed', () => {
     expect(container.textContent).toContain('1 new')
     expect(container.textContent).toContain('hi there')
   })
+  it('ages count from the given clock, so a pinned one reads the same every day', () => {
+    const at = Date.UTC(2026, 0, 1)
+    const items = [{ title: 'Bob (#general)', name: 'Bob', body: 'hi there', at }]
+    const { container } = render(<Feed t={t} box={box(4, 2)} items={items} now={at + 2 * 3_600_000} />)
+    expect(container.textContent).toContain('2h')
+    expect(container.textContent).not.toMatch(/\d+d/)
+  })
 })
 
 describe('QueueWidget', () => {
@@ -133,6 +140,16 @@ describe('VoiceGrid', () => {
     expect(btn('Me (you)')).toBeTruthy()
     expect(container.textContent).toContain('Bob is speaking')
     expect(container.textContent).toContain('2')
+  })
+  it('"you are speaking" only for you: someone named "You" is not you', () => {
+    const header = (users: { id: string; name: string; volume: number; speaking?: boolean; self?: boolean }[]) => {
+      const r = render(<VoiceGrid t={t} box={box(4, 2)} channel="Lounge" users={users} />)
+      const said = r.container.textContent
+      r.unmount()
+      return said
+    }
+    expect(header([{ id: 'a', name: 'You Kim', volume: 100, speaking: true }])).toContain('You is speaking')
+    expect(header([{ id: 'b', name: 'Me', volume: 100, speaking: true, self: true }])).toContain('You are speaking')
   })
   it('a face opens its volume sheet; the +N chip opens the first one that did not fit', () => {
     const users = Array.from({ length: 30 }, (_, i) => ({ id: `u${i}`, name: `Member ${i}`, volume: 100 }))

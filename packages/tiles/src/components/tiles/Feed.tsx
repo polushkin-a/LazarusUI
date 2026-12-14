@@ -6,7 +6,8 @@ import type { WidgetBox } from './helpers'
 
 export type { FeedItem } from '../../engine'
 
-export interface FeedProps extends Omit<FeedData, 'now'> {
+/** `now`: the clock the ages count from (default: the current time; fixtures and tests pin it). */
+export interface FeedProps extends FeedData {
   t: Theme
   box: WidgetBox
   /** Tap: authorize when `needsAuth`, else e.g. mark the feed read. */
@@ -18,6 +19,6 @@ export interface FeedProps extends Omit<FeedData, 'now'> {
  * is tapped. While the source isn't authorized (`needsAuth`) the tile is a tap-to-authorize state.
  */
 export function Feed({ t, box, onPress, ...d }: FeedProps) {
-  const frame = useWidgetFrame(FEED_TILE, box, { ...d, now: Date.now() })
+  const frame = useWidgetFrame(FEED_TILE, box, { ...d, now: d.now ?? Date.now() })
   return <SizedTile t={t} box={box} frame={frame} onTap={onPress ? () => onPress() : undefined} />
 }
