@@ -58,7 +58,7 @@
     box-shadow: none;
   }
   .lz-toggle:focus-visible .lz-toggle__track {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-toggle__knob {

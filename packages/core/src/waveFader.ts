@@ -2,6 +2,7 @@
 // (two halves with a gap around a thin handle) extended with step ticks, a value chip, a catch halo, a mute badge, a
 // Mic/PC balance mode and level meters. Pure geometry in % along the axis and px across it: the renderer measures
 // its length and places everything from this.
+import { clamp } from './math'
 
 /** A theme colour token the fader paints with. */
 export type FdTok = 'primary' | 'tertiary' | 'onVar' | 'on' | 'onPrimary' | 'tc' | 'track' | 'ok' | 'warn' | 'crit'
@@ -76,12 +77,11 @@ export interface FaderVM {
   meters: { level: number; tone: FdTok; op: number }[]
 }
 
-const clamp = (lo: number, hi: number, v: number) => Math.max(lo, Math.min(hi, v))
 /** A 0…100 gain as dB when `db` (the gain at 100) is known: "+39 dB"; else "52 %". */
 export const gainText = (v: number, db?: number) => (db ? `+${Math.round((v * db) / 100)} dB` : `${v} %`)
 
 /** Where the handle sits (%), from a level or a balance. */
-const posOf = (o: FaderIn) => (o.bal !== undefined ? 50 + o.bal / 2 : clamp(0, 100, o.v ?? 0))
+const posOf = (o: FaderIn) => (o.bal !== undefined ? 50 + o.bal / 2 : clamp(o.v ?? 0, 0, 100))
 
 /** The fader's picture for one value and state. */
 export function fader(o: FaderIn): FaderVM {
@@ -91,7 +91,7 @@ export function fader(o: FaderIn): FaderVM {
   const p = posOf(o)
   const G = th >= 48 ? 8 : th >= 28 ? 6 : 4
   const R = Math.round(th * 0.34)
-  const r = clamp(3, 8, Math.round(th * 0.16))
+  const r = clamp(Math.round(th * 0.16), 3, 8)
   const fill: FdTok = o.muted ? 'onVar' : bal ? 'tertiary' : 'primary'
   const seg = (a: number, aPx: number, b: number, bPx: number, tone: FdTok, ra: number, rb: number): FdSeg => ({
     a,
@@ -147,7 +147,7 @@ export function fader(o: FaderIn): FaderVM {
         : small && o.dir === 'v'
           ? String(p)
           : `${p} %`
-  const bz = clamp(18, 28, Math.round(th * 0.7))
+  const bz = clamp(Math.round(th * 0.7), 18, 28)
   return {
     dir: o.dir,
     th,
@@ -174,11 +174,11 @@ export function fader(o: FaderIn): FaderVM {
  * centre within one step. */
 export function faderValueAt(frac: number, o: { bal?: boolean; step?: number }): number {
   const st = o.step || 5
-  const f = clamp(0, 1, frac)
+  const f = clamp(frac, 0, 1)
   // a step can be fractional (1 dB of a +75 dB gain = 4/3 %); rounding keeps 75 × 4/3 at exactly 100
-  if (!o.bal) return clamp(0, 100, Math.round(Math.round((f * 100) / st) * st * 1e6) / 1e6)
+  if (!o.bal) return clamp(Math.round(Math.round((f * 100) / st) * st * 1e6) / 1e6, 0, 100)
   const v = Math.round((f * 200 - 100) / st) * st
-  return Math.abs(v) <= st ? 0 : clamp(-100, 100, v)
+  return Math.abs(v) <= st ? 0 : clamp(v, -100, 100)
 }
 
 /** The feedback for moving from `prev` to `next`: 0 none, 1 a step (light haptic + click), 2 an end (strong). */

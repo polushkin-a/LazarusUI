@@ -6,7 +6,7 @@
 //   shows (the rest of the layout reflows live, as for a drag), Esc puts it back;
 // - Shift + arrows resize it one cell (→ / ↓ grow, ← / ↑ shrink), R turns it a quarter, Delete removes it.
 // Every step is announced through a polite live region. Geometry is @lazarus-ui/core, as for the pointer.
-import { type Box, type Edge, previewMove, resizeStep, rotateStep, sizeLabel } from '@lazarus-ui/core'
+import { clamp, type Box, type Edge, previewMove, resizeStep, rotateStep, sizeLabel } from '@lazarus-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useState } from 'react'
 import type { GridItem } from './types'
 
@@ -119,11 +119,11 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       if (STEP[k]) {
         const [dx, dy] = STEP[k]
         const base = pageOf(held.to.y) * o.rows
-        const x = Math.max(0, Math.min(o.cols - cur.w, held.to.x + dx))
-        const y = Math.max(base, Math.min(base + o.rows - cur.h, held.to.y + dy))
+        const x = clamp(held.to.x + dx, 0, o.cols - cur.w)
+        const y = clamp(held.to.y + dy, base, base + o.rows - cur.h)
         hold(cur, { x, y })
       } else if (k === 'PageDown' || k === 'PageUp') {
-        const p = Math.max(0, Math.min(o.maxPage, pageOf(held.to.y) + (k === 'PageDown' ? 1 : -1)))
+        const p = clamp(pageOf(held.to.y) + (k === 'PageDown' ? 1 : -1), 0, o.maxPage)
         if (p === pageOf(held.to.y)) return e.preventDefault()
         hold(cur, { x: held.to.x, y: p * o.rows + (held.to.y % o.rows) })
         o.onPageChange(p)

@@ -4,6 +4,7 @@
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
 // drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
+import { clamp } from '@lazarus-ui/core'
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -82,7 +83,7 @@ export function PageStrip({
       dragged.current = true
       // Measured from the strip's inline start, past its 6px padding.
       const along = rtl ? (box?.right ?? 0) - 6 - ev.clientX : ev.clientX - (box?.left ?? 0) - 6
-      to = Math.max(0, Math.min(movable - 1, Math.floor((along + 3) / SLOT)))
+      to = clamp(Math.floor((along + 3) / SLOT), 0, movable - 1)
       setDrag({ from, to })
     }
     const end = (commit: boolean) => () => {

@@ -1,13 +1,14 @@
 'use client'
 // v2 scrollable category tabs (canon: Ref - Components §03): a pill track that scrolls sideways (wheel + arrows), fade
 // arrows at the ends, the selected tab is --pc, an off plugin shows a power icon. A tablist: one tab stop, ←/→
-// (mirrored in RTL) / Home / End move focus and selection and scroll the tab into view.
+// (mirrored in RTL) / Home / End move focus and selection and scroll the tab into view; give it an `id` and render a
+// `TabPanel` for the current value to link the panel, as with Tabs.
 // Tokens: --lz-scroll-tab-height 32 · --lz-tabs-radius · --lz-tabs-font-size · --lz-tabs-bg.
 // Parts: .lz-scrollable-tabs · __strip · __tab[data-selected] · __off · __arrow[data-side=start|end] · __arrow-icon.
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { isRtl, tabStop, useRovingKeys } from '../a11y'
+import { isRtl, useTabList } from '../a11y'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './scrolltabs.css'
 
 export interface CatOption {
@@ -15,6 +16,7 @@ export interface CatOption {
   label: ReactNode
   /** Shows a power glyph (a plugin that's switched off). */
   off?: boolean
+  disabled?: boolean
 }
 export interface ScrollableTabsProps
   extends StyleProps,
@@ -31,16 +33,14 @@ export interface ScrollableTabsProps
 }
 export function ScrollableTabs({
   options,
-  value: valueProp,
+  value,
   defaultValue,
   onChange,
   step = 160,
   labels = {},
   ...props
 }: ScrollableTabsProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const onKey = useRovingKeys({ items: '[role="tab"]', orientation: 'horizontal', select: true })
-  const stop = tabStop(options, (o) => o.value === value)
+  const { group, item } = useTabList({ options, value, defaultValue, onChange }, props.id)
   const ref = useRef<HTMLDivElement>(null)
   // Which ends have more tabs past them. Logical (start / end), so RTL — where scrollLeft runs 0 → negative — reads
   // the same; re-read on scroll, on resize and when the tabs change.
@@ -96,25 +96,13 @@ export function ScrollableTabs({
           <Icon className="lz-scrollable-tabs__arrow-icon" name={rtl ? 'chevron_right' : 'chevron_left'} />
         </button>
       )}
-      <div
-        className="lz-scrollable-tabs__strip"
-        role="tablist"
-        aria-orientation="horizontal"
-        ref={ref}
-        onKeyDown={onKey}
-        onScroll={sync}
-      >
+      <div className="lz-scrollable-tabs__strip" {...group} ref={ref} onScroll={sync}>
         {options.map((o, i) => (
           <button
             key={o.value}
-            type="button"
-            role="tab"
-            tabIndex={i === stop ? 0 : -1}
-            onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
             className="lz-scrollable-tabs__tab"
-            aria-selected={o.value === value}
-            data-selected={o.value === value || undefined}
-            onClick={() => setValue(o.value)}
+            {...item(o, i)}
+            onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
           >
             {o.label}
             {o.off && <Icon className="lz-scrollable-tabs__off" name="power_settings_new" />}

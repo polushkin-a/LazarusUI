@@ -5,8 +5,8 @@
 // --lz-tabs-bg (--s2) · --lz-tabs-selected (--s1) · --lz-tabs-radius 18 · --lz-badge-font-size 11.
 // Parts: .lz-tabs[data-full-width] · __tab[data-selected] · __badge; .lz-tab-panel.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { tabStop, useRovingKeys } from '../a11y'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { panelId, tabId, useTabList } from '../a11y'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './tabs.css'
 
 export interface TabOption {
@@ -29,53 +29,17 @@ export interface TabsProps
   ref?: Ref<HTMLDivElement>
 }
 
-// Option values become id parts: anything but letters, digits, `-` and `_` is escaped (` ` → `_20`), so a value with
-// spaces still makes one id that aria-controls / aria-labelledby can name.
-const idPart = (v: string) => v.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)
-const tabId = (base: string, v: string) => `${base}-tab-${idPart(v)}`
-const panelId = (base: string, v: string) => `${base}-panel-${idPart(v)}`
-
-export function Tabs({ options, value: valueProp, defaultValue, onChange, fullWidth, ...props }: TabsProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
-  const onKey = useRovingKeys({ items: '[role="tab"]', orientation: 'horizontal', select: true })
-  const stop = tabStop(
-    options,
-    (o) => o.value === value,
-    (o) => !!o.disabled,
-  )
-  const base = props.id
+export function Tabs({ options, value, defaultValue, onChange, fullWidth, onKeyDown, ...props }: TabsProps) {
+  const { group, item } = useTabList({ options, value, defaultValue, onChange, onKeyDown }, props.id)
   const { className, style, rest } = rootProps('lz-tabs', props)
   return (
-    <div
-      role="tablist"
-      aria-orientation="horizontal"
-      data-full-width={fullWidth || undefined}
-      onKeyDown={onKey}
-      {...rest}
-      className={className}
-      style={style}
-    >
-      {options.map((o, i) => {
-        const sel = o.value === value
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="tab"
-            id={base ? tabId(base, o.value) : undefined}
-            aria-controls={base && sel ? panelId(base, o.value) : undefined}
-            aria-selected={sel}
-            tabIndex={i === stop ? 0 : -1}
-            className="lz-tabs__tab"
-            data-selected={sel || undefined}
-            disabled={o.disabled}
-            onClick={() => setValue(o.value)}
-          >
-            {o.label}
-            {o.badge ? <span className="lz-tabs__badge">{o.badge}</span> : null}
-          </button>
-        )
-      })}
+    <div data-full-width={fullWidth || undefined} {...rest} {...group} className={className} style={style}>
+      {options.map((o, i) => (
+        <button key={o.value} className="lz-tabs__tab" {...item(o, i)}>
+          {o.label}
+          {o.badge ? <span className="lz-tabs__badge">{o.badge}</span> : null}
+        </button>
+      ))}
     </div>
   )
 }

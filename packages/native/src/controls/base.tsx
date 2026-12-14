@@ -15,7 +15,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import { FONT, getTheme, type Theme } from '@lazarus-ui/core'
+import { clamp, FONT, getTheme, type Theme } from '@lazarus-ui/core'
 import { useOptionalTheme } from '../theme/ThemeProvider'
 
 const FALLBACK = getTheme('palenight', 'dark')
@@ -142,7 +142,7 @@ export function useTrack(
   const w = useRef(1)
   const origin = useRef(0)
   const at = (pageX: number) => {
-    const f = Math.max(0, Math.min(1, (pageX - origin.current) / w.current))
+    const f = clamp((pageX - origin.current) / w.current, 0, 1)
     onChange?.(Math.round((min + f * (max - min)) / step) * step)
   }
   return {
@@ -161,11 +161,4 @@ export function useTrack(
     onResponderRelease: () => setDrag(false),
     onResponderTerminate: () => setDrag(false),
   }
-}
-
-/** The 3px-period sine the wave progress / CSV recorder draw (28px wavelength, ±1.9). */
-export const wavePath = (len: number) => {
-  let d = 'M 0 5'
-  for (let x = 0; x <= len; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
-  return d
 }

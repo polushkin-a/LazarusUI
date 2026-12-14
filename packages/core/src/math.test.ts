@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, snapToStep } from './math'
+import { clamp, snapToStep, wavePath } from './math'
 
 describe('clamp', () => {
   it('holds a value to its range', () => {
@@ -28,5 +28,15 @@ describe('snapToStep', () => {
   })
   it('no grid for a step ≤ 0', () => {
     expect(snapToStep(0.123, 0, 1, 0)).toBe(0.123)
+  })
+})
+
+describe('wavePath', () => {
+  it('draws a 28px-period sine around y 5, one point per px', () => {
+    const d = wavePath(28)
+    expect(d.startsWith('M 0 5 L 0 5.00 L 1 ')).toBe(true)
+    expect(d.split(' L ')).toHaveLength(30)
+    expect(d).toContain(' L 7 6.90') // a quarter period up the swing: 5 + 1.9
+    expect(d.endsWith(' L 28 5.00')).toBe(true)
   })
 })

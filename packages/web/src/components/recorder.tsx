@@ -5,16 +5,13 @@
 // Parts: .lz-csv-recorder[data-recording] · __header · __meta · __title · __badge · __badge-icon · __sub · __timer ·
 // __wave · __wave-svg · __wave-line · __result[data-ok] · __result-chip · __result-icon · __result-title ·
 // __result-detail · __button · __button-icon.
+import { wavePath } from '@lazarus-ui/core'
 import { type HTMLAttributes, type Ref, useEffect, useState } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './recorder.css'
 
-const WAVE = (() => {
-  let d = 'M 0 5'
-  for (let x = 0; x <= 448; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
-  return d
-})()
+const WAVE = wavePath(448)
 
 export interface CsvResult {
   ok: boolean

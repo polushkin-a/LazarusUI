@@ -63,7 +63,7 @@
     cursor: pointer;
   }
   .lz-path-field__browse:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
@@ -140,7 +140,7 @@
     border-radius: inherit;
   }
   .lz-drop-area:has(.lz-drop-area__action:focus-visible) {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-drop-area[data-state="disabled"] {

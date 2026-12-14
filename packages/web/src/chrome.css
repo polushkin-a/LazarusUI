@@ -68,7 +68,7 @@
     opacity: 0.45;
   }
   .lz-tile-badge:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-tile-badge[data-kind="remove"][data-hot] {
@@ -290,7 +290,7 @@
     color: var(--primary);
   }
   .lz-undo-bar__button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (forced-colors: active) {

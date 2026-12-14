@@ -3,6 +3,7 @@ import { Modal, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
+import { Button } from './buttons'
 
 /** List row: an h60 --s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
 export function ListRow({
@@ -166,8 +167,6 @@ export function Dialog({
 }) {
   const t = useT(tp)
   const crit = tone === 'crit'
-  const btn = { height: 48, paddingHorizontal: 22, borderRadius: 24, justifyContent: 'center' as const }
-  const label = { ...ui(700), fontSize: 15, letterSpacing: -0.15 }
   const card = (
     // Swallows taps so they don't reach the scrim; the card itself is a container, not a control.
     <Pressable
@@ -207,16 +206,12 @@ export function Dialog({
       </Text>
       {body ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar }}>{body}</Text> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 6 }}>
-        <Pressable
-          {...a11yProps()}
-          onPress={onCancel}
-          style={(s) => ({ ...btn, backgroundColor: pstate(s).hovered ? t.s2 : 'transparent' })}
-        >
-          <Text style={{ ...label, color: t.primary }}>{cancelLabel}</Text>
-        </Pressable>
-        <Pressable {...a11yProps()} onPress={onConfirm} style={{ ...btn, backgroundColor: crit ? t.crit : t.primary }}>
-          <Text style={{ ...label, color: crit ? t.onStatus : t.onPrimary }}>{confirmLabel}</Text>
-        </Pressable>
+        <Button variant="text" onClick={onCancel} t={t}>
+          {cancelLabel}
+        </Button>
+        <Button variant={crit ? 'danger' : 'filled'} onClick={onConfirm} t={t}>
+          {confirmLabel}
+        </Button>
       </View>
     </Pressable>
   )

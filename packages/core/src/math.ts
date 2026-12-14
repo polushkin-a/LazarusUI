@@ -1,5 +1,5 @@
-// Small numeric helpers every renderer shares (one clamp, one step snap) — so the DOM and React Native controls
-// round the same way.
+// Small numeric helpers every renderer shares (one clamp, one step snap, one wave line) — so the DOM and React
+// Native controls round and draw the same way.
 
 /** `v` held to `lo…hi`. */
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v))
@@ -25,4 +25,12 @@ export function snapToStep(v: number, min: number, max: number, step: number): n
   // The last whole step can overshoot `max` when the range isn't a multiple of the step.
   while (out > max) out = Number((out - step).toFixed(d))
   return out
+}
+
+/** The SVG path of the flowing line the wave progress and the CSV recorder draw: a sine with a 28px period and a
+ * ±1.9 swing around y 5 (a 10px-tall box), `len` px long in 1px steps. */
+export function wavePath(len: number): string {
+  let d = 'M 0 5'
+  for (let x = 0; x <= len; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
+  return d
 }

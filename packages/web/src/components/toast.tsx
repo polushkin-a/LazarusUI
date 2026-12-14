@@ -4,6 +4,7 @@
 // --lz-toast-title-font-size 14.5 · --lz-toast-font-size 12.5 · --lz-toast-chip-radius 12.
 // Parts: .lz-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
 // __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast.
+import { clamp } from '@lazarus-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
@@ -65,9 +66,7 @@ export function Toast({
     }
   }, [auto, onClose, paused])
   const hold = (on: boolean) => () => auto && setPaused(on)
-  const bar: CSSVars = auto
-    ? { '--_dur': `${duration}s` }
-    : { '--_pct': `${Math.max(0, Math.min(100, progress * 100))}%` }
+  const bar: CSSVars = auto ? { '--_dur': `${duration}s` } : { '--_pct': `${clamp(progress * 100, 0, 100)}%` }
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: pointer / focus inside only pause the auto-dismiss timer
     <div

@@ -38,7 +38,7 @@
     }
   }
   .lz-chip:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-chip:disabled,
@@ -63,7 +63,7 @@
     cursor: pointer;
   }
   .lz-chip__main:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -85,7 +85,7 @@
     cursor: pointer;
   }
   .lz-chip__remove:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
   }
   .lz-chip__remove:disabled {
     cursor: default;

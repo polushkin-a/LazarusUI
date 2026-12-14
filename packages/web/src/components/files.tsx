@@ -4,6 +4,7 @@
 // Parts: .lz-path-field · __row · __pill[data-over][data-invalid] · __glyph · __text[data-set] · __browse ·
 // __browse-icon · __error · __error-icon; .lz-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
 // __browse · __bar · __fill.
+import { clamp } from '@lazarus-ui/core'
 import {
   type CSSProperties,
   type DragEvent,
@@ -159,7 +160,7 @@ export function DropArea({
   const ic = DROP_ICON[s]
   const t = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
   const sb = sub ?? (s === 'idle' ? <span className="lz-drop-area__browse">{labels.browse ?? 'or browse'}</span> : null)
-  const pct = Math.round(Math.max(0, Math.min(1, progress)) * 100)
+  const pct = Math.round(clamp(progress, 0, 1) * 100)
   return (
     <div data-state={s} {...lzRest} className={lzClass} style={lzStyle} {...handlers}>
       {ic && <Icon className="lz-drop-area__icon" name={ic} />}

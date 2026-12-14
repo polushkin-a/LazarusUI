@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import Animated, { runOnJS, type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
+  clamp,
   type Box,
   EDGES,
   type Edge,
@@ -180,8 +181,8 @@ export function DraggableTile({
   })
   const veilStyle = useAnimatedStyle(() => ({ opacity: tapOpacity.value }))
   const ghostStyle = useAnimatedStyle(() => {
-    const cx = Math.max(0, Math.min(cols - p.w, Math.round(px.value / step)))
-    const cy = Math.max(0, Math.min(rows - p.h, Math.round(py.value / step)))
+    const cx = clamp(Math.round(px.value / step), 0, cols - p.w)
+    const cy = clamp(Math.round(py.value / step), 0, rows - p.h)
     return { opacity: dragSV.value, transform: [{ translateX: cx * step }, { translateY: cy * step }] }
   })
 

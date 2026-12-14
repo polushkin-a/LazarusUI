@@ -92,7 +92,8 @@ Everything is customizable at four levels — details in [docs/customization.md]
 
 - **Theme** — `createTheme` (a built-in palette, your own oklch seed, exact token overrides), `ThemeScope` for a
   subtree.
-- **Global knobs** — `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono`.
+- **Global knobs** — `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono`, and
+  `--lz-focus-ring` (the keyboard focus outline, default `2px solid var(--primary)`).
 - **Component tokens** — `--lz-button-height`, `--lz-field-radius`, … (listed on each component page).
 - **Props** — every DOM component takes `className`, `style`, `ref`, native attributes, layout props (`width`,
   `height`, `min/max*`, `flex`, `grow`, `shrink`, `basis`, `alignSelf`, `margin`; a number is px, a string is any CSS

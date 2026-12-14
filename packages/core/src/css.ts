@@ -1,6 +1,7 @@
-// The CSS the components need on the web, as one string: font stacks, the canon spring easings, and every
-// keyframe the tiles / controls animate with. React Native ignores it; on the web `@lazarus-ui/native`
-// injects it once (`injectWebStyles`) and `@lazarus-ui/web` ships it in `<LazarusGlobalStyle />`.
+// The one source of the CSS the components share on the web: font stacks, the canon spring easings and every
+// keyframe the tiles / controls animate with. React Native ignores it; on the web `@lazarus-ui/native` injects
+// LAZARUS_CSS once (`injectWebStyles`), and `@lazarus-ui/web` ships MOTION_CSS as the static file
+// styles/motion.css (`npm run css` writes it; a test fails when it is stale).
 // Colours are NOT here — they come from the Theme (`themeCssVars`).
 
 const spring = (pts: number[]) => `linear(${pts.join(', ')})`
@@ -33,8 +34,7 @@ export const FONT_STACKS = {
 export const FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Geist+Mono:wght@400..800&display=swap'
 
-const KEYFRAMES = `
-@keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--crit) 30%, transparent); } }
+const KEYFRAMES = `@keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--crit) 30%, transparent); } }
 @keyframes lzEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes lzWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
 @keyframes lzMarq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -82,8 +82,13 @@ const FONT_FACES = [
   ),
 ].join('\n')
 
-/** `:root` vars (fonts + easings) + the font-name aliases + every keyframe. */
-export const LAZARUS_CSS = `:root { ${Object.entries({ ...FONT_STACKS, ...EASINGS })
+/** `:root` vars (fonts + easings) + every keyframe: what the DOM components animate with. */
+export const MOTION_CSS = `:root { ${Object.entries({ ...FONT_STACKS, ...EASINGS })
   .map(([k, v]) => `${k}: ${v};`)
   .join(' ')} }
-${FONT_FACES}${KEYFRAMES}`
+${KEYFRAMES}`
+
+/** MOTION_CSS + the font-name aliases React Native Web needs for the expo font names. */
+export const LAZARUS_CSS = `${MOTION_CSS}
+${FONT_FACES}
+`

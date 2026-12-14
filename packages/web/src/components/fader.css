@@ -54,7 +54,7 @@
     touch-action: none;
   }
   .lz-volume-fader__track:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 4px;
     border-radius: 22px;
   }

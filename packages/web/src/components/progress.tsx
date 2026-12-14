@@ -4,6 +4,7 @@
 // · --lz-progress-track; --lz-skeleton-width / -height / -radius; --lz-wave-width 150 · --lz-wave-color;
 // --lz-loader-size 20 · --lz-loader-color. Parts: .lz-progress · __fill · __indeterminate; .lz-skeleton;
 // .lz-wave-progress · __wave · __line; .lz-loader[data-container] · __blob.
+import { clamp, wavePath } from '@lazarus-ui/core'
 import type { HTMLAttributes, Ref } from 'react'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
 import './progress.css'
@@ -42,10 +43,7 @@ export function Progress({ value, width, thickness, color, label = 'Progress', .
       {value == null ? (
         <div className="lz-progress__indeterminate" />
       ) : (
-        <div
-          className="lz-progress__fill"
-          style={{ '--_pct': `${Math.max(0, Math.min(100, value * 100))}%` } as CSSVars}
-        />
+        <div className="lz-progress__fill" style={{ '--_pct': `${clamp(value * 100, 0, 100)}%` } as CSSVars} />
       )}
     </div>
   )
@@ -72,11 +70,7 @@ export function Skeleton({ width, height, radius, ...props }: SkeletonProps) {
 
 // A flowing wave line (28px period, drawn 1:1 so the wavelength reads gently) — used while streaming.
 const WAVELEN = 476
-const WAVE = (() => {
-  let d = 'M 0 5'
-  for (let x = 0; x <= WAVELEN; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
-  return d
-})()
+const WAVE = wavePath(WAVELEN)
 export interface WaveProgressProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   /** px or CSS. Default 150 (`--lz-wave-width`). */
   width?: Size

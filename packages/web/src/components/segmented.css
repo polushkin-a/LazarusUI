@@ -38,7 +38,7 @@
     transition: background-color 0.23s var(--fx);
   }
   .lz-segmented__option:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: -2px;
   }
   .lz-segmented__option:disabled {

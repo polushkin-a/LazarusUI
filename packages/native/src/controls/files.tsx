@@ -2,7 +2,7 @@
 // drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
 // picker.
 import { Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import { clamp, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 
@@ -184,7 +184,7 @@ export function DropArea({
             <View
               style={{
                 height: '100%',
-                width: `${Math.max(0, Math.min(100, progress * 100))}%`,
+                width: `${clamp(progress * 100, 0, 100)}%`,
                 borderRadius: 3,
                 backgroundColor: t.primary,
               }}

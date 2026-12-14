@@ -35,7 +35,7 @@
     color: var(--on);
   }
   .lz-check[data-labelled]:focus-visible > .lz-check__box {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-check[data-disabled] {

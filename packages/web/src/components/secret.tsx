@@ -3,6 +3,7 @@
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
 // --lz-field-radius-inner 10 · --lz-field-action-font-size 13. Parts: .lz-field.lz-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
+import { clamp } from '@lazarus-ui/core'
 import { type InputHTMLAttributes, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
@@ -41,7 +42,7 @@ export function SecretField({
   required,
   ...frame
 }: SecretFieldProps) {
-  const ids = useFieldIds(inputProps?.id, required, error)
+  const ids = useFieldIds(inputProps?.id, required, error, helper)
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
   // Nothing to mask once the secret is cleared: an empty value is always edited.
   const editing = editingOwn || value === ''
@@ -58,7 +59,7 @@ export function SecretField({
     focusInput.current = true
     setEditing(true)
   }
-  const masked = value.slice(0, visibleChars) + '•'.repeat(Math.max(6, Math.min(16, value.length - visibleChars)))
+  const masked = value.slice(0, visibleChars) + '•'.repeat(clamp(value.length - visibleChars, 6, 16))
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   return (
     <FieldFrame
@@ -90,7 +91,6 @@ export function SecretField({
             placeholder={placeholder}
             name={name}
             {...ids.control}
-            aria-describedby={error || helper ? ids.desc : undefined}
             {...inputProps}
             ref={input}
             id={ids.control.id}

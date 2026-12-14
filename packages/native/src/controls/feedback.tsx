@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import type { Theme } from '@lazarus-ui/core'
+import { clamp, type Theme, wavePath } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, Squish, ui, useLoop, useT, wavePath } from './base'
+import { a11yProps, mono, pstate, Squish, ui, useLoop, useT } from './base'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -136,7 +136,7 @@ export function Toast({
   }, [auto, duration, drain])
   const width = auto
     ? drain.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] })
-    : (`${Math.max(0, Math.min(100, progress * 100))}%` as const)
+    : (`${clamp(progress * 100, 0, 100)}%` as const)
   return (
     <View
       accessibilityRole={level === 'crit' ? 'alert' : undefined}
@@ -332,7 +332,7 @@ export function Progress({
         <View
           style={{
             height: '100%',
-            width: `${Math.max(0, Math.min(100, value * 100))}%`,
+            width: `${clamp(value * 100, 0, 100)}%`,
             borderRadius: 3,
             backgroundColor: t.primary,
           }}

@@ -95,7 +95,7 @@
   }
   .lz-toast__action:focus-visible,
   .lz-toast__close:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {

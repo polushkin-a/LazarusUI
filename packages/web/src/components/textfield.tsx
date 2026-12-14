@@ -32,8 +32,9 @@ export const focusInside = (e: PointerEvent<HTMLElement>) => {
   field.focus()
 }
 
-/** The ids and ARIA a built-in field puts on its `<input>` / `<textarea>`. */
-export function useFieldIds(id: string | undefined, required: boolean | undefined, error: ReactNode) {
+/** The ids and ARIA a built-in field puts on its `<input>` / `<textarea>`, and the ids its FieldFrame uses: `hint` is
+ * whatever the frame shows under the control (error, meta or helper), so `aria-describedby` points at it. */
+export function useFieldIds(id: string | undefined, required: boolean | undefined, error: ReactNode, hint: ReactNode) {
   const auto = useId()
   const control = id ?? `${auto}-control`
   const desc = `${auto}-desc`
@@ -43,8 +44,8 @@ export function useFieldIds(id: string | undefined, required: boolean | undefine
       id: control,
       required: required || undefined,
       'aria-invalid': error ? true : undefined,
+      'aria-describedby': error || hint ? desc : undefined,
     },
-    desc,
   }
 }
 
@@ -103,8 +104,8 @@ export function TextField({
   ...frame
 }: TextFieldProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  const ids = useFieldIds(inputProps?.id, required, error)
   const meta = maxLength ? `${value.length} / ${maxLength}` : undefined
+  const ids = useFieldIds(inputProps?.id, required, error, helper || meta)
   const h = toCss(fieldHeight)
   const vars: CSSVars = { ...fieldSizeVars(size), ...(h ? { '--lz-field-height': h } : null), ...style }
   return (
@@ -138,7 +139,6 @@ export function TextField({
           // biome-ignore lint/a11y/noAutofocus: only when the caller asks for it
           autoFocus={autoFocus}
           {...ids.control}
-          aria-describedby={error || helper || meta ? ids.desc : undefined}
           {...inputProps}
           id={ids.control.id}
           ref={inputRef}
@@ -192,8 +192,8 @@ export function TextArea({
 }: TextAreaProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [focus, setFocus] = useState(false)
-  const ids = useFieldIds(textareaProps?.id, required, error)
   const meta = focus ? `${value.length}${max ? ` / ${max}` : ''}` : undefined
+  const ids = useFieldIds(textareaProps?.id, required, error, helper || meta)
   return (
     <FieldFrame
       {...frame}
@@ -214,7 +214,6 @@ export function TextArea({
         disabled={disabled}
         name={name}
         {...ids.control}
-        aria-describedby={error || helper || meta ? ids.desc : undefined}
         {...textareaProps}
         id={ids.control.id}
         ref={textareaRef}

@@ -2,7 +2,7 @@
 // (canon: Ref - Components §04–§08). h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import { clamp, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 
@@ -214,7 +214,7 @@ export function SecretField({
   const [editing, setEditing] = useState(defaultEditing ?? value === '')
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
-  const masked = value.slice(0, 4) + '•'.repeat(Math.max(6, Math.min(16, value.length - 4)))
+  const masked = value.slice(0, 4) + '•'.repeat(clamp(value.length - 4, 6, 16))
   const pill = {
     height: 44,
     borderRadius: 14,
@@ -384,7 +384,7 @@ export function Stepper({
   const t = useT(tp)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
-  const clamp = (v: number) => Math.max(min, Math.min(max, v))
+  const fit = (v: number) => clamp(v, min, max)
   // canon: 84 wide with a unit, 64 without
   const w = suffix ? 84 : 64
   const btn = (icon: string, off: boolean, d: number, name: string) => (
@@ -392,7 +392,7 @@ export function Stepper({
       scale={0.88}
       disabled={off}
       a11y={{ label: name }}
-      onPress={() => onChange(clamp(value + d))}
+      onPress={() => onChange(fit(value + d))}
       style={() => ({
         width: 36,
         height: 36,
@@ -432,7 +432,7 @@ export function Stepper({
           onChangeText={setDraft}
           onBlur={() => {
             const n = Number(draft)
-            if (draft !== '' && !Number.isNaN(n)) onChange(clamp(n))
+            if (draft !== '' && !Number.isNaN(n)) onChange(fit(n))
             setEditing(false)
           }}
           style={{
@@ -453,7 +453,7 @@ export function Stepper({
           accessibilityValue={{ min, max, now: value, text: `${value}${suffix}` }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) =>
-            onChange(clamp(value + (e.nativeEvent.actionName === 'increment' ? step : -step)))
+            onChange(fit(value + (e.nativeEvent.actionName === 'increment' ? step : -step)))
           }
           onPress={() => {
             setDraft(String(value))

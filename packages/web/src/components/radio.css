@@ -28,7 +28,7 @@
     transition: box-shadow 0.15s var(--fx);
   }
   .lz-radio-group__option:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
   .lz-radio-group__option:disabled {

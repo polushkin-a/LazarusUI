@@ -22,7 +22,6 @@ const GRANDFATHERED = new Set([
   'packages/native/src/controls/feedback.tsx',
   'packages/native/src/controls/fields.tsx',
   'packages/native/src/controls/inputs.tsx',
-  'packages/web/src/grid/GridCanvas.tsx',
   'apps/demo/src/dom/parity.web.tsx',
   'apps/demo/src/sections/parityNative.tsx',
 ])

@@ -1,4 +1,4 @@
-import { coverWall, initials, wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
+import { clamp, coverWall, initials, wallDots, wallLayout, wallMosaic } from '@lazarus-ui/core'
 import { LinearGradient } from 'expo-linear-gradient'
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, View } from 'react-native'
@@ -52,7 +52,6 @@ export interface PlaylistGridProps {
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
-const clamp = (lo: number, hi: number, v: number) => Math.max(lo, Math.min(hi, v))
 // A generated cover's glyph, by what the list is.
 const glyphOf = (title: string) =>
   /Radio/.test(title)
@@ -262,7 +261,7 @@ const CoverButton = memo(function CoverButton(p: {
     Animated.spring(scale, { toValue: on ? 0.92 : 1, useNativeDriver: NATIVE, speed: 28, bounciness: 6 }).start()
   }
   const veil = pressed || starting
-  const pbs = clamp(30, 52, Math.round(c * 0.36))
+  const pbs = clamp(Math.round(c * 0.36), 30, 52)
   return (
     <Pressable
       unstable_pressDelay={PRESS_DELAY}
@@ -317,7 +316,7 @@ const CoverButton = memo(function CoverButton(p: {
               {starting ? (
                 <Spinner color={t.primary} size={Math.round(pbs * 0.45)} />
               ) : (
-                <Icon name="play_arrow" size={clamp(18, 30, Math.round(c * 0.22))} color={t.primary} />
+                <Icon name="play_arrow" size={clamp(Math.round(c * 0.22), 18, 30)} color={t.primary} />
               )}
             </View>
           </View>

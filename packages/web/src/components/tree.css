@@ -32,7 +32,7 @@
     padding-inline-start: 62px;
   }
   .lz-tree-select__row:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: -2px;
   }
   .lz-tree-select__row[data-disabled] {

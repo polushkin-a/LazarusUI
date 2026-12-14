@@ -16,8 +16,6 @@ export function overlaps(a: Box, x: number, y: number, w: number, h: number): bo
   return x < a.x + a.w && x + w > a.x && y < a.y + a.h && y + h > a.y
 }
 
-export const clampCell = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v))
-
 /** First free slot for a w×h tile within ONE page (page-local scan), or null if the page is full. */
 export function findSlot(
   placed: Box[],
