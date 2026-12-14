@@ -20,6 +20,7 @@
     "src",
     "!src/**/*.test.ts",
     "!src/icons/generate.mjs",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ]
 }

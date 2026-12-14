@@ -9,16 +9,6 @@ import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../s
 import './badge.css'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
-export const TONE: Record<Tone, { bg: string; fg: string }> = {
-  pc: { bg: 'var(--pc)', fg: 'var(--on-pc)' },
-  primary: { bg: 'var(--primary)', fg: 'var(--on-primary)' },
-  alert: { bg: 'var(--crit)', fg: 'var(--on-status)' },
-  ok: { bg: 'var(--ok-c)', fg: 'var(--ok)' },
-  warn: { bg: 'var(--warn-c)', fg: 'var(--warn)' },
-  crit: { bg: 'var(--crit-c)', fg: 'var(--crit)' },
-  tertiary: { bg: 'var(--tc)', fg: 'var(--on-tc)' },
-  neutral: { bg: 'var(--s3)', fg: 'var(--on-var)' },
-}
 
 export interface BadgeProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
   children?: ReactNode

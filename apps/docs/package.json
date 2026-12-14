@@ -13,7 +13,6 @@
     "typecheck": "npm run api && tsc --noEmit -p ."
   },
   "dependencies": {
-    "@lazarus-ui/core": "0.1.0",
     "@lazarus-ui/web": "0.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

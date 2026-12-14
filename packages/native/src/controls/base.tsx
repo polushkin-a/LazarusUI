@@ -12,7 +12,6 @@ import {
   Pressable,
   type PressableStateCallbackType,
   type StyleProp,
-  Text,
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
@@ -43,15 +42,6 @@ export const mono = (w: 400 | 700 = 700): TextStyle => ({
   fontFamily: w === 700 ? FONT.monoBold : FONT.monoReg,
   fontWeight: String(w) as TextStyle['fontWeight'],
 })
-
-/** A text line that never wraps (the DOM's white-space: nowrap + ellipsis). */
-export function Line({ style, children }: { style?: StyleProp<TextStyle>; children: ReactNode }) {
-  return (
-    <Text numberOfLines={1} style={style}>
-      {children}
-    </Text>
-  )
-}
 
 /** What a screen reader hears for a pressable: its role (default `button`), name and state. */
 export interface A11y {

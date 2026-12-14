@@ -8,7 +8,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg'
 import { Icon } from '../../icons/Icon'
 
 /** Reduce motion (OS setting): scenes, skeleton and spinner stand still. */
-export function useReduceMotion(): boolean {
+function useReduceMotion(): boolean {
   const [on, setOn] = useState(false)
   useEffect(() => {
     let live = true

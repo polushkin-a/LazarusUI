@@ -7,7 +7,7 @@ import { GROUPS, PAGES } from './content'
 import { href } from './router'
 import { useSite } from './site'
 
-export const REPO_URL = 'https://github.com/polushkin-a/LazarusUI'
+const REPO_URL = 'https://github.com/polushkin-a/LazarusUI'
 
 export const GUIDES: { slug: string; title: string }[] = [
   { slug: 'getting-started', title: 'Getting started' },

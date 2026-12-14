@@ -7,7 +7,7 @@
 // Parts: .lz-field · __label · __required · __error · __error-icon · __meta · __helper.
 import { createContext, type HTMLAttributes, type ReactNode, type Ref, useContext, useId } from 'react'
 import { Icon } from '../Icon'
-import { ftok, type NativeProps, rootProps, rtok, sc, type StyleProps, tok } from '../system'
+import { type NativeProps, rootProps, sc, type StyleProps } from '../system'
 import './field.css'
 
 /** Size presets shared by the fields: default h44 · medium h40 · small h36. */
@@ -16,14 +16,6 @@ const FIELD_H: Record<FieldSize, number> = { default: 44, medium: 40, small: 36 
 /** A local `--lz-field-height` for a size preset (nothing for the default, so a global token still wins). */
 export const fieldSizeVars = (size: FieldSize | undefined) =>
   size && size !== 'default' ? { '--lz-field-height': sc(FIELD_H[size]) } : undefined
-
-export const fieldH = tok('field-height', 44)
-export const fieldR = rtok('field-radius', 14)
-export const fieldPx = tok('field-padding-x', 14)
-export const fieldFs = ftok('field-font-size', 14)
-export const fieldBg = 'var(--lz-field-bg, var(--s2))'
-export const fieldBgHover = 'var(--lz-field-bg-hover, var(--s3))'
-export const fieldRing = 'var(--lz-field-ring, var(--primary))'
 
 export interface FieldFrameProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'children'> {
   /** Text above the control. */
@@ -41,9 +33,6 @@ export interface FieldFrameProps extends StyleProps, NativeProps<HTMLAttributes<
   htmlFor?: string
   /** `id` of the helper / error / counter line, for the control's `aria-describedby`. Generated when left out. */
   descriptionId?: string
-  /** @deprecated The frame is always a `<div>` now — the label is a `<label htmlFor>`, so helper and error text no
-   * longer leak into the control's accessible name. Kept so existing code still type-checks. */
-  as?: 'label' | 'div'
   children: ReactNode
   ref?: Ref<HTMLElement>
 }
@@ -70,7 +59,6 @@ export function FieldFrame({
   meta,
   htmlFor,
   descriptionId,
-  as: _as,
   children,
   ...props
 }: FieldFrameProps) {

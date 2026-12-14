@@ -14,7 +14,7 @@ export const EASE = Easing.bezier(0.2, 0.8, 0.2, 1)
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 
 /** A stable hue from a name (FNV-1a, as the canon's `hue()`), so a cover without art keeps its colour. */
-export function spHue(s: string): number {
+function spHue(s: string): number {
   let h = 2166136261
   for (const ch of s) {
     h ^= ch.charCodeAt(0)

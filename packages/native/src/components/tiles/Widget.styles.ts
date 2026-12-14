@@ -16,11 +16,6 @@ export const TileCol = styled(TileBase)`
   gap: 8px;
 `
 
-export const FluidBox = styled.View`
-  flex: 1;
-  min-width: 0;
-`
-
 // v2 Tile canon: the tile heading is Onest, readable (13px / 600), normal case, full contrast — not the
 // old tiny all-caps tracked label. Callers pass $bold for the 14px/700 headings (fps, graph, row).
 export const LabelText = styled.Text<{ $color: string; $size?: number; $bold?: boolean }>`

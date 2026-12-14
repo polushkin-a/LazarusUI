@@ -303,6 +303,8 @@ const ts = `/**
  * Each icon is a named export, so importing a few (\`registerIcons({ bolt: iconBolt })\`) bundles only those;
  * \`ICON_PATHS\` is the whole set by name. To add or change one, edit the mapping in generate.mjs and run
  * \`npm run icons\`.
+ * Licences: Material Design Icons — Apache 2.0; Simple Icons — CC0, the logos are their owners' trademarks.
+ * See NOTICE.
  */
 
 ${consts}

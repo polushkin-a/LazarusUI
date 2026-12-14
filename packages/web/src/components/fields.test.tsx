@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Check, Toggle } from './fields'
+import { Check } from './check'
+import { Toggle } from './toggle'
 
 describe('Toggle', () => {
   it('is a named switch with its state; a click toggles', () => {

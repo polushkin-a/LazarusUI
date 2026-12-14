@@ -76,7 +76,7 @@ const Bar = styled.div`
   color: var(--on-var);
 `
 // Focusable, so a keyboard user can scroll a wide snippet.
-export const Pre = styled.pre.attrs({ tabIndex: 0 })`
+const Pre = styled.pre.attrs({ tabIndex: 0 })`
   margin: 0;
   padding: 16px 20px;
   overflow: auto;

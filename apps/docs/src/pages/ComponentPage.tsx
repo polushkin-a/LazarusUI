@@ -18,7 +18,7 @@ type Api = Record<
 >
 const API = api as Api
 
-export const H2 = styled.h2`
+const H2 = styled.h2`
   margin: 48px 0 4px;
   font: 800 24px/1.2 var(--font-ui);
   letter-spacing: -0.02em;
@@ -31,7 +31,7 @@ const H3 = styled.h3`
   color: var(--on);
   scroll-margin-top: 88px;
 `
-export const P = styled.p`
+const P = styled.p`
   margin: 8px 0;
   font: 400 15px/1.65 var(--font-ui);
   color: var(--on-var);
@@ -85,7 +85,7 @@ const Table = styled.table`
 `
 
 /** `backticks` → <code>. */
-export function md(text: string): ReactNode[] {
+function md(text: string): ReactNode[] {
   return text.split(/(`[^`]+`)/g).map((t, i) => (t.startsWith('`') ? <code key={i}>{t.slice(1, -1)}</code> : t))
 }
 

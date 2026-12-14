@@ -33,11 +33,6 @@ export function radiusFor(cell: number): number {
   return Math.min(32, Math.round(0.3 * cell))
 }
 
-/** A cell size inside the slider range — for values saved under older bounds. */
-export function clampCellSize(cell: number): number {
-  return Math.max(CELL_MIN, Math.min(CELL_MAX, Math.round(cell)))
-}
-
 /**
  * The area (px) available for the grid itself — screen minus the phone's own chrome/safe-areas.
  * `screen*` sizes the preview shell; `grid*` is what cells are fitted into.

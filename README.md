@@ -294,3 +294,6 @@ workspaces — the packages resolve as workspaces, with one copy of React. To up
 ## License
 
 [MIT](LICENSE) © 2026 Alexander Polushkin
+
+The icon set inlines paths from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0) and brand
+logos from [Simple Icons](https://simpleicons.org) (CC0; the logos stay their owners' trademarks). See [NOTICE](NOTICE).

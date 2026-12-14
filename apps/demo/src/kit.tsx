@@ -1,14 +1,13 @@
 import { Children, type ReactNode } from 'react'
-import { Platform, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { FONT, type Theme, sizeLabel, spanPx } from '@lazarus-ui/native'
 
 /** The demo's cell: 74px (the canon reference size), 16px gap. */
-export const CELL = 74
+const CELL = 74
 export const px = (n: number) => spanPx(n, CELL)
 export const box = (w: number, h: number) => ({ width: px(w), height: px(h) })
-export const isWeb = Platform.OS === 'web'
 
-export function H1({ t, children }: { t: Theme; children: ReactNode }) {
+function H1({ t, children }: { t: Theme; children: ReactNode }) {
   return (
     <Text style={{ fontFamily: FONT.uiBold, fontSize: 34, fontWeight: '800', letterSpacing: -1.4, color: t.on }}>
       {children}

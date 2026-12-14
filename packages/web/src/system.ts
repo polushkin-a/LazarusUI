@@ -26,17 +26,6 @@ export const sc = (px: number) => `calc(${px}px * var(--lz-scale, 1))`
 /** A font size that follows `--lz-scale` × `--lz-font-scale` (no per-component token). */
 export const fs = (px: number) => `calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1))`
 
-/** A component dimension: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale`. */
-export const tok = (name: string, px: number) => `var(--lz-${name}, ${sc(px)})`
-
-/** A font size: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale` × `--lz-font-scale`. */
-export const ftok = (name: string, px: number) =>
-  `var(--lz-${name}, calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1)))`
-
-/** A corner radius: the `--lz-<name>` token if set, else `px` scaled by `--lz-scale` × `--lz-radius-scale`. */
-export const rtok = (name: string, px: number) =>
-  `var(--lz-${name}, calc(${px}px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)))`
-
 /** Layout props every component accepts — sizing, flex-item behaviour and outer spacing. */
 export interface LayoutProps {
   width?: Size

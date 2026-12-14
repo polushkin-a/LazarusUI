@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import styled from 'styled-components'
 import { Code } from '../live/Live'
 
-export const Prose = styled.div`
+const Prose = styled.div`
   font: 400 15.5px/1.7 var(--font-ui);
   color: var(--on-var);
   max-width: 80ch;

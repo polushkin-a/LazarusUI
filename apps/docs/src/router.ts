@@ -18,6 +18,3 @@ export function useRoute(): string {
 }
 
 export const href = (path: string) => `#${path}`
-export const go = (path: string) => {
-  window.location.hash = path
-}

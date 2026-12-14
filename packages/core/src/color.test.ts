@@ -44,7 +44,6 @@ describe('createTheme with non-hex tokens', () => {
     })
     const css = Object.values(themeCssVars(t)).join(' ')
     expect(css).not.toMatch(/NaN/)
-    expect(t.cardHi).toMatch(/^rgba\(/)
-    expect(t.glow).toBe('color-mix(in srgb, tomato 40%, transparent)')
+    expect(themeCssVars(t)['--shadow']).toMatch(/rgba\(51, 51, 51, /)
   })
 })

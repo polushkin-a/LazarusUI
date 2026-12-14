@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { SearchBar, SecretField, TextArea, TextField } from './inputs'
+import { SearchBar } from './search'
+import { SecretField } from './secret'
+import { TextArea, TextField } from './textfield'
 
 describe('TextArea', () => {
   it('the counter shows while focused, with the limit when there is one; an error replaces it', () => {

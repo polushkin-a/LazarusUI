@@ -12,9 +12,7 @@ import {
 } from './palettes'
 
 // Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
-// `Theme` from those tokens: it adds the things the generator doesn't carry (shadows), and — for now —
-// keeps a handful of **deprecated compat aliases** (card/sheet/blue/…) so the existing widgets keep
-// compiling while they migrate to the v2 token names. Delete the aliases once nothing reads them.
+// `Theme` from those tokens and adds what the generator doesn't carry (shadows).
 
 export type Palette = PaletteV2
 export type Scheme = 'dark' | 'light'
@@ -33,18 +31,6 @@ export interface Theme extends TokensV2 {
   // shadows (RN elevation — not expressible as an oklch token)
   shadowCard: Shadow
   shadowButton: Shadow
-  // ── deprecated compat aliases → remove after widgets migrate to the v2 tokens above ──
-  /** @deprecated use `s1` */ card: string
-  /** @deprecated */ cardHi: string
-  /** @deprecated */ cardHiStop: number
-  /** @deprecated use `bg` */ sheet: string
-  /** @deprecated use `s1` */ sheetCard: string
-  /** @deprecated */ wash: string
-  /** @deprecated */ inset: string
-  /** @deprecated use `primary` */ blue: string
-  /** @deprecated use `tertiary` */ cyan: string
-  /** @deprecated use `warn` */ orange: string
-  /** @deprecated */ glow: string
 }
 
 const shadow = (color: string, h: number, r: number, o: number, e: number): Shadow => ({
@@ -55,7 +41,7 @@ const shadow = (color: string, h: number, r: number, o: number, e: number): Shad
   elevation: e,
 })
 
-/** Wrap a v2 token set into a full Theme (shadows + compat aliases). */
+/** Wrap a v2 token set into a full Theme (adds the shadows). */
 function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
   const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
   return {
@@ -63,18 +49,6 @@ function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
     dark,
     shadowCard: shadow(sh, dark ? 12 : 10, dark ? 28 : 24, dark ? 0.35 : 0.16, dark ? 8 : 5),
     shadowButton: shadow(sh, 4, 14, dark ? 0.25 : 0.3, dark ? 4 : 3),
-    // aliases
-    card: t.s1,
-    cardHi: dark ? 'rgba(255,255,255,0.05)' : withAlpha(t.primary, 0.05),
-    cardHiStop: dark ? 0.42 : 0.46,
-    sheet: t.bg,
-    sheetCard: t.s1,
-    wash: withAlpha(t.on, 0.05),
-    inset: dark ? 'rgba(0,0,0,0.22)' : withAlpha(t.on, 0.06),
-    blue: t.primary,
-    cyan: t.tertiary,
-    orange: t.warn,
-    glow: withAlpha(t.crit, dark ? 0.5 : 0.4),
   }
 }
 
@@ -159,16 +133,6 @@ export function themeCssVars(t: Theme): Record<string, string> {
     // The fader handle: a light bar on dark, the slider's own colour on light (never black).
     '--fader-hd': t.dark ? t.on : t.primary,
     '--shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${withAlpha(sc.shadowColor, sc.shadowOpacity)}`,
-    // ── compat CSS vars: the hand-written PC chrome still references these names. Emit them from the v2
-    // tokens so every palette renders in v2 colours without touching the chrome yet (migrate in Phase 5). ──
-    '--card': t.s1,
-    '--card-hi': t.cardHi,
-    '--blue': t.blue,
-    '--cyan': t.cyan,
-    '--orange': t.orange,
-    '--sheet-bg': t.s2,
-    '--sheet-border': t.outline,
-    '--guide': withAlpha(t.on, 0.14),
   }
 }
 
@@ -182,10 +146,6 @@ export function huePaint(t: Theme, h: number, part: string): string {
   const map: Record<string, string> = { primary: x.primary, 'on-primary': x.onPrimary, pc: x.pc, 'on-pc': x.onPc }
   return part === 'hd' ? (t.dark ? t.on : x.primary) : (map[part] ?? 'transparent')
 }
-
-/** Type guard for a persisted palette string (localStorage / phone intent) → falls back to the default. */
-export const asPalette = (v: unknown): Palette =>
-  typeof v === 'string' && v in THEMES ? (v as Palette) : DEFAULT_PALETTE
 
 /** OLED power-saver — mobile-only, dark-only, standalone (not part of the palette grid). Max black to keep
  * pixels off; severity shown by brightness, not hue. */
