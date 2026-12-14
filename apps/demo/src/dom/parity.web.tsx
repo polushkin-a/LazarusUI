@@ -68,9 +68,9 @@ function Switchy() {
   const [b, setB] = useState(false)
   return (
     <Row col>
-      <Toggle title="Haptics" sub="Vibrate on tap" on={a} onToggle={() => setA(!a)} />
-      <Toggle card title="Keep screen awake" sub="While the dashboard is open" on={b} onToggle={() => setB(!b)} />
-      <Toggle title="Start with Windows" sub="Not wired yet" on={false} onToggle={() => {}} disabled />
+      <Toggle title="Haptics" sub="Vibrate on tap" on={a} onChange={setA} />
+      <Toggle card title="Keep screen awake" sub="While the dashboard is open" on={b} onChange={setB} />
+      <Toggle title="Start with Windows" sub="Not wired yet" on={false} onChange={() => {}} disabled />
     </Row>
   )
 }
@@ -174,8 +174,8 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     const [b, setB] = useState('main')
     return (
       <Row col>
-        <RadioGroup items={D.RADIO} value={a} onChange={setA} />
-        <RadioGroup cards items={D.RADIO_CARDS} value={b} onChange={setB} />
+        <RadioGroup options={D.RADIO} value={a} onChange={setA} />
+        <RadioGroup cards options={D.RADIO_CARDS} value={b} onChange={setB} />
       </Row>
     )
   },
@@ -239,13 +239,20 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     const [b, setB] = useState('')
     return (
       <Row col>
-        <Select value={a} placeholder="Pick an app" options={D.SELECT} onPick={setA} onBrowse={() => {}} />
-        <Select value={b} placeholder="Pick an app" options={D.SELECT} onPick={setB} searchable error="Choose an app" />
+        <Select value={a} placeholder="Pick an app" options={D.SELECT} onChange={setA} onBrowse={() => {}} />
+        <Select
+          value={b}
+          placeholder="Pick an app"
+          options={D.SELECT}
+          onChange={setB}
+          searchable
+          error="Choose an app"
+        />
         <Select
           value=""
           placeholder="Choose a channel first"
           options={[]}
-          onPick={() => {}}
+          onChange={() => {}}
           disabled
           note="Depends on Server"
         />
@@ -273,7 +280,12 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   multi: function Mu() {
     const [sel, setSel] = useState<string[]>(['d1'])
     return (
-      <MultiSelect items={D.MULTI} selected={sel} onChange={setSel} countLabel={`${sel.length} of ${D.MULTI.length}`} />
+      <MultiSelect
+        options={D.MULTI}
+        selected={sel}
+        onChange={setSel}
+        countLabel={`${sel.length} of ${D.MULTI.length}`}
+      />
     )
   },
   note: () => (
@@ -285,7 +297,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   ),
   iconGrid: function Ig() {
     const [v, setV] = useState('rocket_launch')
-    return <IconGrid icons={D.ICONS} value={v} onPick={setV} disabledIcons={['videocam']} onUpload={() => {}} />
+    return <IconGrid icons={D.ICONS} value={v} onChange={setV} disabledIcons={['videocam']} onUpload={() => {}} />
   },
   slider: function Sd() {
     const [a, setA] = useState(40)
@@ -316,9 +328,9 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     const [b, setB] = useState(175)
     return (
       <Row col>
-        <VolumeFader name="Sasha" value={a} onChange={setA} />
-        <VolumeFader name="Dmitri" value={b} onChange={setB} />
-        <VolumeFader name="You" value={100} readOnly />
+        <VolumeFader title="Sasha" value={a} onChange={setA} />
+        <VolumeFader title="Dmitri" value={b} onChange={setB} />
+        <VolumeFader title="You" value={100} readOnly />
       </Row>
     )
   },

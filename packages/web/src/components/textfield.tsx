@@ -142,7 +142,10 @@ export function TextField({
           {...inputProps}
           id={ids.control.id}
           ref={inputRef}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            inputProps?.onChange?.(e)
+            setValue(e.target.value)
+          }}
         />
         {endAdornment ?? (suffix && <span className="lz-text-field__adornment">{suffix}</span>)}
       </div>
@@ -217,9 +220,18 @@ export function TextArea({
         {...textareaProps}
         id={ids.control.id}
         ref={textareaRef}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        onChange={(e) => setValue(e.target.value)}
+        onFocus={(e) => {
+          textareaProps?.onFocus?.(e)
+          setFocus(true)
+        }}
+        onBlur={(e) => {
+          textareaProps?.onBlur?.(e)
+          setFocus(false)
+        }}
+        onChange={(e) => {
+          textareaProps?.onChange?.(e)
+          setValue(e.target.value)
+        }}
       />
     </FieldFrame>
   )

@@ -1,6 +1,6 @@
 // Shared specimen data for the React DOM ↔ React Native parity table: both columns render the same component
 // with these exact props, so any visual difference is the renderer's, not the demo's.
-import type { MenuEntry, MultiItem, SelectOption, TreeSection } from '@lazarus-ui/native'
+import type { MenuEntry, MultiOption, SelectOption, TreeSection } from '@lazarus-ui/native'
 
 /** Table rows: key → component name + what the specimens show. Both spec files implement every key. */
 export const ROWS: { key: string; name: string; cap: string }[] = [
@@ -108,10 +108,10 @@ export const SELECT: SelectOption[] = [
   { value: 'obs', label: 'OBS Studio', icon: 'videocam', group: 'Apps', hint: 'obs64.exe' },
   { value: 'disc', label: 'Discord', icon: 'forum', group: 'Apps', disabled: true },
 ]
-export const MULTI: MultiItem[] = [
-  { value: 'd1', name: 'Arctis Nova Pro', sub: 'USB · headset', current: true },
-  { value: 'd2', name: 'Realtek Audio', sub: 'Speakers' },
-  { value: 'd3', name: 'NVIDIA HDMI', sub: 'Monitor' },
+export const MULTI: MultiOption[] = [
+  { value: 'd1', label: 'Arctis Nova Pro', sub: 'USB · headset', current: true },
+  { value: 'd2', label: 'Realtek Audio', sub: 'Speakers' },
+  { value: 'd3', label: 'NVIDIA HDMI', sub: 'Monitor' },
 ]
 export const ICONS = [
   'rocket_launch',

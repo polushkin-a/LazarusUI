@@ -14,6 +14,7 @@ import { MultiSelect } from './multiselect'
 import { ShortcutRecorder } from './shortcut'
 import { Slider } from './slider'
 import { Stepper } from './stepper'
+import { TextArea, TextField } from './textfield'
 import { TabPanel, Tabs } from './tabs'
 import { Toast } from './toast'
 import { Tooltip } from './tooltip'
@@ -92,7 +93,7 @@ describe('Slider and VolumeFader step grid', () => {
   it('the fader snaps keys to its step, labels its scale from min and moves its detent', () => {
     const onChange = vi.fn()
     const { container } = render(
-      <VolumeFader name="Mic" min={10} max={200} step={5} defaultValue={12} detent={null} onChange={onChange} />,
+      <VolumeFader title="Mic" min={10} max={200} step={5} defaultValue={12} detent={null} onChange={onChange} />,
     )
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenLastCalledWith(15)
@@ -169,7 +170,7 @@ describe('IconGrid', () => {
       <IconGrid
         icons={['bolt', 'home']}
         value="bolt"
-        image={{ src: 'data:,', title: 'App icon', selected: true, onPick: () => {} }}
+        image={{ src: 'data:,', title: 'App icon', selected: true, onSelect: () => {} }}
       />,
     )
     const checked = screen.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true')
@@ -182,9 +183,9 @@ describe('MultiSelect', () => {
     const onChange = vi.fn()
     render(
       <MultiSelect
-        items={[
-          { value: 'a', name: 'A' },
-          { value: 'b', name: 'B' },
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
         ]}
         onChange={onChange}
       />,
@@ -259,5 +260,30 @@ describe('FormValue', () => {
   it('repeated values each submit', () => {
     const { container } = render(<FormValue name="v" value={['a', 'a']} />)
     expect(container.querySelectorAll('input[name="v"]')).toHaveLength(2)
+  })
+})
+
+describe('fields keep the caller handlers', () => {
+  it('TextField and TextArea call inputProps / textareaProps handlers too', () => {
+    const onInput = vi.fn()
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    const onArea = vi.fn()
+    render(
+      <>
+        <TextField label="Name" inputProps={{ onChange: onInput }} />
+        <TextArea label="Notes" textareaProps={{ onFocus, onBlur, onChange: onArea }} />
+      </>,
+    )
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'a' } })
+    const area = screen.getByLabelText('Notes')
+    fireEvent.focus(area)
+    fireEvent.change(area, { target: { value: 'b' } })
+    fireEvent.blur(area)
+    expect(onInput).toHaveBeenCalledOnce()
+    expect(onFocus).toHaveBeenCalledOnce()
+    expect(onArea).toHaveBeenCalledOnce()
+    expect(onBlur).toHaveBeenCalledOnce()
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('a')
   })
 })

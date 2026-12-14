@@ -251,7 +251,7 @@ function RadioRing({ t, sel }: { t: Theme; sel: boolean }) {
   )
 }
 
-export interface RadioItem {
+export interface RadioOption {
   value: string
   label: string
   sub?: string
@@ -259,13 +259,13 @@ export interface RadioItem {
 }
 
 export function RadioGroup({
-  items,
+  options,
   value,
   onChange,
   cards,
   t: tp,
 }: {
-  items: RadioItem[]
+  options: RadioOption[]
   value: string
   onChange: (v: string) => void
   cards?: boolean
@@ -274,7 +274,7 @@ export function RadioGroup({
   const t = useT(tp)
   return (
     <View accessibilityRole="radiogroup" style={{ gap: cards ? 8 : 4 }}>
-      {items.map((o) => {
+      {options.map((o) => {
         const sel = o.value === value
         return (
           <Pressable

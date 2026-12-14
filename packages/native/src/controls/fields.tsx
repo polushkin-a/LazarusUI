@@ -130,7 +130,7 @@ export function Toggle({
   title,
   sub,
   on,
-  onToggle,
+  onChange,
   disabled,
   card,
   t: tp,
@@ -138,7 +138,8 @@ export function Toggle({
   title: string
   sub?: string
   on: boolean
-  onToggle: () => void
+  /** Fires with the new state. */
+  onChange: (on: boolean) => void
   disabled?: boolean
   card?: boolean
   t?: Theme
@@ -148,7 +149,7 @@ export function Toggle({
     <Pressable
       {...a11yProps({ role: 'switch', label: sub ? `${title}, ${sub}` : title, state: { checked: on } }, disabled)}
       disabled={disabled}
-      onPress={onToggle}
+      onPress={() => onChange(!on)}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -196,37 +197,40 @@ export function Check({ on, mixed, required, t: tp }: { on: boolean; mixed?: boo
   )
 }
 
-export interface MultiItem {
+export interface MultiOption {
   value: string
-  name: string
+  label: string
   sub?: string
   current?: boolean
 }
 
 /** MultiSelect: an --s2 card with a "Select all" header row + checkbox item rows. */
 export function MultiSelect({
-  items,
+  options,
   selected,
-  onToggle,
-  onAll,
+  onChange,
   countLabel,
+  labels = {},
   t: tp,
 }: {
-  items: MultiItem[]
+  options: MultiOption[]
   selected: string[]
-  onToggle: (v: string) => void
-  onAll: () => void
-  countLabel: string
+  /** Fires with the whole new selection — after a row flips, or after "Select all" (clears all when all are on). */
+  onChange: (selected: string[]) => void
+  /** Right side of the header row (`3 of 5`). Default `n / total`. */
+  countLabel?: string
+  /** Texts (i18n), as on the DOM list. */
+  labels?: { all?: string; inUse?: string }
   t?: Theme
 }) {
   const t = useT(tp)
-  const all = items.length > 0 && items.every((i) => selected.includes(i.value))
-  const some = items.some((i) => selected.includes(i.value))
+  const all = options.length > 0 && options.every((i) => selected.includes(i.value))
+  const some = options.some((i) => selected.includes(i.value))
   return (
     <View style={{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }}>
       <Pressable
         {...a11yProps({ role: 'checkbox', state: { checked: all ? true : some ? 'mixed' : false } })}
-        onPress={onAll}
+        onPress={() => onChange(all ? [] : options.map((i) => i.value))}
         style={{
           minHeight: 44,
           flexDirection: 'row',
@@ -238,14 +242,18 @@ export function MultiSelect({
         }}
       >
         <Check t={t} on={all} mixed={some && !all} />
-        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>Select all</Text>
-        <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 12, color: t.onVar }}>{countLabel}</Text>
+        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{labels.all ?? 'Select all'}</Text>
+        <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 12, color: t.onVar }}>
+          {countLabel ?? `${options.filter((i) => selected.includes(i.value)).length} / ${options.length}`}
+        </Text>
       </Pressable>
-      {items.map((i) => (
+      {options.map((i) => (
         <Pressable
           key={i.value}
           {...a11yProps({ role: 'checkbox', state: { checked: selected.includes(i.value) } })}
-          onPress={() => onToggle(i.value)}
+          onPress={() =>
+            onChange(selected.includes(i.value) ? selected.filter((s) => s !== i.value) : [...selected, i.value])
+          }
           style={(s) => ({
             minHeight: 52,
             flexDirection: 'row',
@@ -257,7 +265,7 @@ export function MultiSelect({
         >
           <Check t={t} on={selected.includes(i.value)} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ ...ui(600), fontSize: 14, color: t.on }}>{i.name}</Text>
+            <Text style={{ ...ui(600), fontSize: 14, color: t.on }}>{i.label}</Text>
             {i.sub ? <Text style={{ ...ui(400), fontSize: 11.5, color: t.onVar }}>{i.sub}</Text> : null}
           </View>
           {i.current ? (
@@ -273,7 +281,7 @@ export function MultiSelect({
                 overflow: 'hidden',
               }}
             >
-              In use
+              {labels.inUse ?? 'In use'}
             </Text>
           ) : null}
         </Pressable>
@@ -325,7 +333,7 @@ export function Note({
 export function IconGrid({
   icons,
   value,
-  onPick,
+  onChange,
   onUpload,
   uploadLabel = 'Custom image or emoji',
   disabledIcons,
@@ -334,13 +342,13 @@ export function IconGrid({
 }: {
   icons: string[]
   value: string
-  onPick: (n: string) => void
+  onChange: (n: string) => void
   onUpload?: () => void
   /** The upload cell's accessible name. */
   uploadLabel?: string
   disabledIcons?: string[]
   /** A leading image cell (e.g. the app's own icon), selected on its own flag. */
-  image?: { src: string; title: string; selected: boolean; onPick: () => void }
+  image?: { src: string; title: string; selected: boolean; onSelect: () => void }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -355,7 +363,7 @@ export function IconGrid({
       {cell > 0 && image ? (
         <Pressable
           {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
-          onPress={image.onPick}
+          onPress={image.onSelect}
           style={{
             width: cell,
             height: cell,
@@ -379,7 +387,7 @@ export function IconGrid({
               key={n}
               {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
               disabled={dis}
-              onPress={() => onPick(n)}
+              onPress={() => onChange(n)}
               style={{
                 width: cell,
                 height: cell,

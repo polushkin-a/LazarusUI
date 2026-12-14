@@ -21,7 +21,7 @@ export function Select({
   value,
   placeholder,
   options,
-  onPick,
+  onChange,
   disabled,
   error,
   note,
@@ -34,7 +34,7 @@ export function Select({
   value: string
   placeholder: string
   options: SelectOption[]
-  onPick: (v: string) => void
+  onChange: (v: string) => void
   disabled?: boolean
   error?: string
   note?: string
@@ -65,7 +65,7 @@ export function Select({
         {...a11yProps({ role: 'menuitem', state: { selected: sel } }, o.disabled)}
         disabled={o.disabled}
         onPress={() => {
-          onPick(o.value)
+          onChange(o.value)
           close()
         }}
         style={(s) => ({

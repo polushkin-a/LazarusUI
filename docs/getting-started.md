@@ -75,7 +75,7 @@ export function SignIn() {
   return (
     <Stack gap={16} width={360}>
       <TextField label="Email" type="email" />
-      <Button fullWidth icon="arrow_forward">
+      <Button block icon="arrow_forward">
         Continue
       </Button>
     </Stack>

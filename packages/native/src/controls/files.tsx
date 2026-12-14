@@ -114,6 +114,7 @@ export function DropArea({
   sub,
   progress = 0,
   onClick,
+  labels = {},
   t: tp,
 }: {
   state?: DropState
@@ -123,6 +124,8 @@ export function DropArea({
   /** Web DOM only — accepted for API parity, unused on RN. */
   onFiles?: (files: FileList) => void
   onClick?: () => void
+  /** Texts (i18n), as on the DOM drop area. */
+  labels?: { title?: string; over?: string; browse?: string }
   t?: Theme
 }) {
   const t = useT(tp)
@@ -136,14 +139,9 @@ export function DropArea({
     disabled: { bd: t.outline, bg: 'transparent', fg: t.on },
   }[s]
   const ic = DROP_ICON[s]
-  const head = title ?? (s === 'over' ? 'Release to install' : 'Drop a plugin')
+  const head = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
   const subText =
-    sub ??
-    (s === 'idle' ? (
-      <>
-        folder · .zip · .streamDeckPlugin · or <Text style={{ ...ui(700), color: t.primary }}>browse</Text>
-      </>
-    ) : null)
+    sub ?? (s === 'idle' ? <Text style={{ ...ui(700), color: t.primary }}>{labels.browse ?? 'or browse'}</Text> : null)
   return (
     <Pressable
       {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, s === 'disabled')}

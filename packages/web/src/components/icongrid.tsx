@@ -13,15 +13,18 @@ export interface IconGridImage {
   src: string
   title: string
   selected: boolean
-  onPick: () => void
+  onSelect: () => void
 }
 
-export interface IconGridProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'defaultValue'> {
+export interface IconGridProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   icons: string[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled grid. */
   value?: string
   defaultValue?: string
-  onPick?: (n: string) => void
+  /** Fires with the picked icon's name. */
+  onChange?: (n: string) => void
   /** Submits the picked icon with a `<form>` under this name. */
   name?: string
   /** Adds a dashed trailing "upload" cell. */
@@ -42,7 +45,7 @@ export function IconGrid({
   icons,
   value: valueProp,
   defaultValue = '',
-  onPick,
+  onChange,
   name,
   onUpload,
   disabledIcons,
@@ -52,7 +55,7 @@ export function IconGrid({
   uploadLabel = 'Custom image or emoji',
   ...props
 }: IconGridProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onPick)
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const onKey = useRovingKeys({ items: '[role="radio"]', select: true, grid: true })
   const off = (n: string) => !!disabledIcons?.includes(n)
   // One choice in the group: a selected image cell outranks the value, so no glyph shows as checked beside it.
@@ -75,7 +78,7 @@ export function IconGrid({
           aria-label={image.title}
           tabIndex={stop === 'image' ? 0 : -1}
           data-selected={image.selected || undefined}
-          onClick={image.onPick}
+          onClick={image.onSelect}
           title={image.title}
         >
           <img className="lz-icon-grid__image" src={image.src} alt="" />

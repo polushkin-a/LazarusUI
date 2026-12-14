@@ -9,16 +9,16 @@ import { type NativeProps, rootProps, type StyleProps, useControlled } from '../
 import { Check } from './check'
 import './multiselect.css'
 
-export interface MultiItem {
+export interface MultiOption {
   value: string
-  name: string
+  label: ReactNode
   sub?: string
   current?: boolean
-  /** A glyph before the name (an output's headphones / speaker). */
+  /** A glyph before the label (an output's headphones / speaker). */
   icon?: string
 }
 export interface MultiSelectProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  items: MultiItem[]
+  options: MultiOption[]
   /** Selected values (controlled). Leave out, optionally with `defaultSelected`, for an uncontrolled list. */
   selected?: string[]
   defaultSelected?: string[]
@@ -36,7 +36,7 @@ export interface MultiSelectProps extends StyleProps, NativeProps<HTMLAttributes
 const NONE: string[] = []
 
 export function MultiSelect({
-  items,
+  options,
   selected: selectedProp,
   defaultSelected = NONE,
   onChange,
@@ -46,9 +46,9 @@ export function MultiSelect({
   ...props
 }: MultiSelectProps) {
   const [selected, setSelected] = useControlled(selectedProp, defaultSelected, onChange)
-  const all = items.length > 0 && items.every((i) => selected.includes(i.value))
-  const some = items.some((i) => selected.includes(i.value))
-  const all_ = () => setSelected(all ? [] : items.map((i) => i.value))
+  const all = options.length > 0 && options.every((i) => selected.includes(i.value))
+  const some = options.some((i) => selected.includes(i.value))
+  const all_ = () => setSelected(all ? [] : options.map((i) => i.value))
   const flip = (v: string) => setSelected(selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v])
   const { className, style, rest } = rootProps('lz-multi-select', props)
   return (
@@ -66,10 +66,10 @@ export function MultiSelect({
         <Check on={all} mixed={some && !all} aria-hidden />
         <span className="lz-multi-select__all">{labels.all ?? 'Select all'}</span>
         <span className="lz-multi-select__count">
-          {countLabel ?? `${items.filter((i) => selected.includes(i.value)).length} / ${items.length}`}
+          {countLabel ?? `${options.filter((i) => selected.includes(i.value)).length} / ${options.length}`}
         </span>
       </button>
-      {items.map((i) => (
+      {options.map((i) => (
         // biome-ignore lint/a11y/useSemanticElements: a whole row is the checkbox (icon + name + sub), per the ARIA pattern
         <button
           type="button"
@@ -82,7 +82,7 @@ export function MultiSelect({
           <Check on={selected.includes(i.value)} aria-hidden />
           {i.icon && <Icon className="lz-multi-select__icon" name={i.icon} />}
           <span className="lz-multi-select__meta">
-            <span className="lz-multi-select__name">{i.name}</span>
+            <span className="lz-multi-select__name">{i.label}</span>
             {i.sub && <span className="lz-multi-select__sub">{i.sub}</span>}
           </span>
           {i.current && <span className="lz-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}

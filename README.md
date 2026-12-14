@@ -239,7 +239,9 @@ the theme from the nearest `ThemeProvider`). Platform differences: `FieldText` o
 DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the state comes from the `dragOver`/`state`
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
 react-native-web; `Tooltip` is hover on the web and long press on a phone; `Dialog` without `inline` is a `Modal` on
-RN.
+RN. The web controls can also run uncontrolled (`defaultValue`, `defaultOn`, `defaultSelected`); the RN ones are
+controlled. Value controls report through one callback, `onChange(value)` (Toggle, Select, IconGrid, MultiSelect,
+RadioGroup, Segmented, …), and list their choices in `options`.
 
 Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
 `Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,

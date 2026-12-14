@@ -60,7 +60,7 @@ export const INPUTS: DocPage[] = [
         title: 'Size it any way',
         text: 'Layout props take numbers (px) or any CSS string. Tokens re-size one instance or a whole subtree; `radius` and `fontSize` are shortcuts.',
         code: `<Stack gap={12} width="100%">
-  <Button fullWidth icon="rocket_launch">Full width</Button>
+  <Button block icon="rocket_launch">Full width</Button>
   <Row gap={12}>
     <Button flex={1} variant="tonal">flex: 1</Button>
     <Button flex={2} variant="tonal">flex: 2</Button>

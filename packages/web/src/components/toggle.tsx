@@ -13,7 +13,7 @@ import './toggle.css'
 
 export interface ToggleProps
   extends StyleProps,
-    NativeProps<ButtonHTMLAttributes<HTMLButtonElement>, 'onToggle' | 'onChange' | 'value' | 'type'> {
+    NativeProps<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value' | 'type'> {
   /** Row title — also the switch's accessible name. Leave out for a bare switch (then pass `aria-label`). */
   title?: ReactNode
   /** Second line under the title. */
@@ -21,8 +21,6 @@ export interface ToggleProps
   /** Controlled state; leave out (with `defaultOn`) for an uncontrolled switch. */
   on?: boolean
   defaultOn?: boolean
-  /** Fires on every flip (no argument — the classic API). */
-  onToggle?: () => void
   /** Fires with the new state. */
   onChange?: (on: boolean) => void
   disabled?: boolean
@@ -40,7 +38,6 @@ export function Toggle({
   sub,
   on: onProp,
   defaultOn = false,
-  onToggle,
   onChange,
   disabled,
   card,
@@ -50,10 +47,6 @@ export function Toggle({
 }: ToggleProps) {
   const id = useId()
   const [on, setOn] = useControlled(onProp, defaultOn, onChange)
-  const flip = () => {
-    setOn(!on)
-    onToggle?.()
-  }
   const { className, style, rest } = rootProps('lz-toggle', props)
   return (
     <button
@@ -66,7 +59,7 @@ export function Toggle({
       data-checked={on || undefined}
       data-card={card || undefined}
       data-disabled={disabled || undefined}
-      onClick={flip}
+      onClick={() => setOn(!on)}
       {...rest}
       className={cx(className, 'lz-unbutton')}
       style={style}

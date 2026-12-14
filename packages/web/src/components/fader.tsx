@@ -16,7 +16,7 @@ export interface VolumeFaderProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   /** Title above the track (also the accessible name). */
-  name: string
+  title: string
   /** Controlled value (percent); leave out (with `defaultValue`) for an uncontrolled fader. */
   value?: number
   defaultValue?: number
@@ -30,14 +30,14 @@ export interface VolumeFaderProps
   /** The long tick (unity gain). Default 100; `null` for none. */
   detent?: number | null
   readOnly?: boolean
-  /** Shown after the name when read-only. Default `read-only`. */
+  /** Shown after the title when read-only. Default `read-only`. */
   readOnlyLabel?: string
   onChange?: (v: number) => void
   ref?: Ref<HTMLDivElement>
 }
 
 export function VolumeFader({
-  name,
+  title,
   value: valueProp,
   defaultValue = 100,
   min = 0,
@@ -79,7 +79,7 @@ export function VolumeFader({
     >
       <div className="lz-volume-fader__header">
         <span className="lz-volume-fader__name">
-          {name}
+          {title}
           {readOnly && <span className="lz-volume-fader__readonly"> · {readOnlyLabel}</span>}
         </span>
         <span className="lz-volume-fader__value">
@@ -91,7 +91,7 @@ export function VolumeFader({
         className="lz-volume-fader__track"
         role="slider"
         tabIndex={readOnly ? -1 : 0}
-        aria-label={name}
+        aria-label={title}
         aria-readonly={readOnly || undefined}
         aria-valuemin={min}
         aria-valuemax={max}

@@ -8,7 +8,7 @@ import { FormValue, useRadioGroup } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './radio.css'
 
-export interface RadioItem {
+export interface RadioOption {
   value: string
   label: ReactNode
   sub?: ReactNode
@@ -17,7 +17,7 @@ export interface RadioItem {
 export interface RadioGroupProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
-  items: RadioItem[]
+  options: RadioOption[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled group. */
   value?: string
   defaultValue?: string
@@ -33,7 +33,7 @@ export interface RadioGroupProps
   ref?: Ref<HTMLDivElement>
 }
 export function RadioGroup({
-  items,
+  options,
   value: valueProp,
   defaultValue = '',
   onChange,
@@ -49,7 +49,7 @@ export function RadioGroup({
     group,
     item: radio,
   } = useRadioGroup({
-    options: items,
+    options,
     value: valueProp,
     defaultValue,
     onChange,
@@ -65,7 +65,7 @@ export function RadioGroup({
       className={className}
       style={style}
     >
-      {items.map((o, i) => (
+      {options.map((o, i) => (
         <button key={o.value} className="lz-radio-group__option" {...radio(o, i)}>
           <span className="lz-radio-group__ring" aria-hidden="true">
             <span className="lz-radio-group__dot" />

@@ -46,7 +46,7 @@ All components accept the same layout props on their root element:
 </Row>
 
 <Stack gap={16} maxWidth={480} margin="0 auto">
-  <Select fullWidth … />
+  <Select width="100%" … />
 </Stack>
 ```
 

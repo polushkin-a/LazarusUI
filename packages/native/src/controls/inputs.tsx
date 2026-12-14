@@ -193,7 +193,7 @@ export function SecretField({
   label,
   value,
   onChange,
-  placeholder = 'Paste from the dashboard',
+  placeholder,
   helper,
   defaultEditing,
   labels,

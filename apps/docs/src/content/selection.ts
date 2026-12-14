@@ -123,11 +123,11 @@ export const SELECTION: DocPage[] = [
       {
         title: 'List, row and cards',
         code: `<Stack gap={24} width={360}>
-  <RadioGroup defaultValue="m" row items={[{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }, { value: 'l', label: 'Large' }]} />
+  <RadioGroup defaultValue="m" row options={[{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }, { value: 'l', label: 'Large' }]} />
   <RadioGroup
     cards
     defaultValue="oled"
-    items={[
+    options={[
       { value: 'std', label: 'Standard', sub: 'Your palette, dark or light' },
       { value: 'oled', label: 'OLED', sub: 'Pure black, saves power' },
     ]}
@@ -228,7 +228,7 @@ export const SELECTION: DocPage[] = [
       },
       {
         title: 'Volume fader',
-        code: `<VolumeFader name="Game" defaultValue={120} width={380} />`,
+        code: `<VolumeFader title="Game" defaultValue={120} width={380} />`,
       },
     ],
     tokens: [['--lz-slider-rest', 'var(--pc)']],
@@ -252,10 +252,10 @@ export const SELECTION: DocPage[] = [
   const [sel, setSel] = useState(['hp'])
   return (
     <MultiSelect width={380} selected={sel} onChange={setSel}
-      items={[
-        { value: 'hp', name: 'Headphones', sub: 'USB · 48 kHz', icon: 'headphones', current: true },
-        { value: 'sp', name: 'Speakers', sub: 'Realtek', icon: 'speaker' },
-        { value: 'tv', name: 'Living-room TV', sub: 'HDMI', icon: 'tv' },
+      options={[
+        { value: 'hp', label: 'Headphones', sub: 'USB · 48 kHz', icon: 'headphones', current: true },
+        { value: 'sp', label: 'Speakers', sub: 'Realtek', icon: 'speaker' },
+        { value: 'tv', label: 'Living-room TV', sub: 'HDMI', icon: 'tv' },
       ]} />
   )
 }`,
@@ -264,7 +264,7 @@ export const SELECTION: DocPage[] = [
         title: 'IconGrid',
         code: `function Demo() {
   const [icon, setIcon] = useState('bolt')
-  return <IconGrid width={380} columns={7} value={icon} onPick={setIcon} onUpload={() => {}}
+  return <IconGrid width={380} columns={7} value={icon} onChange={setIcon} onUpload={() => {}}
     icons={['bolt', 'rocket_launch', 'sports_esports', 'music_note', 'mic', 'terminal', 'wifi', 'speed', 'thermostat', 'memory', 'tv', 'star', 'favorite']} />
 }`,
       },

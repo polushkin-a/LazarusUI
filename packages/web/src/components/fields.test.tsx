@@ -5,26 +5,26 @@ import { Toggle } from './toggle'
 
 describe('Toggle', () => {
   it('is a named switch with its state; a click toggles', () => {
-    const onToggle = vi.fn()
+    const onChange = vi.fn()
     const { rerender } = render(
-      <Toggle title="Launch at startup" sub="Start with Windows" on={false} onToggle={onToggle} />,
+      <Toggle title="Launch at startup" sub="Start with Windows" on={false} onChange={onChange} />,
     )
     const sw = screen.getByRole('switch', { name: 'Launch at startup' })
     expect(sw.getAttribute('aria-checked')).toBe('false')
     expect(screen.getByText('Start with Windows')).toBeTruthy()
     fireEvent.click(sw)
-    expect(onToggle).toHaveBeenCalledOnce()
-    rerender(<Toggle title="Launch at startup" on onToggle={onToggle} />)
+    expect(onChange).toHaveBeenCalledWith(true)
+    rerender(<Toggle title="Launch at startup" on onChange={onChange} />)
     expect(sw.getAttribute('aria-checked')).toBe('true')
   })
 
   it('disabled: says so and ignores clicks', () => {
-    const onToggle = vi.fn()
-    render(<Toggle title="Log" on={false} disabled onToggle={onToggle} />)
+    const onChange = vi.fn()
+    render(<Toggle title="Log" on={false} disabled onChange={onChange} />)
     const sw = screen.getByRole('switch', { name: 'Log' })
     expect((sw as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(sw)
-    expect(onToggle).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
 

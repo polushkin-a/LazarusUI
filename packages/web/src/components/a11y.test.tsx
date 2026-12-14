@@ -66,10 +66,10 @@ describe('accessible names', () => {
 
   it('MultiSelect: "Select all" is a tri-state checkbox; inner boxes are hidden', () => {
     const items = [
-      { value: 'a', name: 'Alpha' },
-      { value: 'b', name: 'Beta' },
+      { value: 'a', label: 'Alpha' },
+      { value: 'b', label: 'Beta' },
     ]
-    const { container } = render(<MultiSelect items={items} selected={['a']} onChange={() => {}} />)
+    const { container } = render(<MultiSelect options={items} selected={['a']} onChange={() => {}} />)
     const all = screen.getByRole('checkbox', { name: /Select all/ })
     expect(all.getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getAllByRole('checkbox')).toHaveLength(3)

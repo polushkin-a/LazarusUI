@@ -49,8 +49,6 @@ export interface SelectProps
   value?: string
   defaultValue?: string
   /** Fires with the picked option's value. */
-  onPick?: (v: string) => void
-  /** Alias of `onPick`. */
   onChange?: (v: string) => void
   placeholder?: string
   options: SelectOption[]
@@ -76,7 +74,6 @@ export interface SelectProps
 export function Select({
   value: valueProp,
   defaultValue = '',
-  onPick,
   onChange,
   placeholder = '',
   options,
@@ -91,10 +88,7 @@ export function Select({
   name,
   ...props
 }: SelectProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, (v: string) => {
-    onPick?.(v)
-    onChange?.(v)
-  })
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
