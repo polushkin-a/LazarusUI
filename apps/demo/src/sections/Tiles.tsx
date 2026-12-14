@@ -1,23 +1,22 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { FONT, type Theme } from '@lazarus-ui/native'
 import {
   type ActionTileState,
   BarWidget,
   ButtonTile,
   type ButtonTileData,
-  FONT,
   GraphWidget,
   LaunchWidget,
   LyricsWidget,
   MicVolume,
   NowPlayingTile,
   SpeedometerWidget,
-  type Theme,
   ValueWidget,
   VerticalBarWidget,
   VoiceGrid,
   VoiceMixer,
-} from '@lazarus-ui/native'
+} from '@lazarus-ui/tiles'
 import { ART, BOOSTED, LYRICS, NINE, NP, POG, USERS, wave } from '../data'
 import { Block, box, Pane, Section, Spec } from '../kit'
 import { ClockFeed, Disabled } from './ClockFeed'
@@ -369,7 +368,7 @@ export function TilesSection({ t }: { t: Theme }) {
           </Pressable>
         ))}
       </View>
-      <Pane t={t} label="React Native" pkg="@lazarus-ui/native">
+      <Pane t={t} label="React Native" pkg="@lazarus-ui/tiles">
         {tab === 'Metrics' ? <Metrics t={t} /> : null}
         {tab === 'Actions' ? <Actions t={t} /> : null}
         {tab === 'Buttons' ? <Buttons t={t} /> : null}

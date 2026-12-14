@@ -2,14 +2,12 @@ import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import {
   arrowPos,
-  BarWidget,
   DropGhost,
   EDGES,
   EditOutline,
   FocusRing,
   FONT,
   Icon,
-  OffVeil,
   padPos,
   PressVeil,
   RemoveBadge,
@@ -21,6 +19,7 @@ import {
   TileStateContext,
   UndoBar,
 } from '@lazarus-ui/native'
+import { BarWidget, OffVeil } from '@lazarus-ui/tiles'
 import { box, px } from '../kit'
 import { STATES, type StateSpec, WRAP } from '../states'
 

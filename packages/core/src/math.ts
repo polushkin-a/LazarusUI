@@ -29,8 +29,11 @@ export function snapToStep(v: number, min: number, max: number, step: number): n
 
 /** The SVG path of the flowing line the wave progress and the CSV recorder draw: a sine with a 28px period and a
  * ±1.9 swing around y 5 (a 10px-tall box), `len` px long in 1px steps. */
+/** The progress wave's height at `x` px along it, in a 10-px-tall band (period 28, amplitude 1.9 around 5). */
+export const waveY = (x: number) => 5 + Math.sin((x / 28) * Math.PI * 2) * 1.9
+
 export function wavePath(len: number): string {
   let d = 'M 0 5'
-  for (let x = 0; x <= len; x += 1) d += ` L ${x} ${(5 + Math.sin((x / 28) * Math.PI * 2) * 1.9).toFixed(2)}`
+  for (let x = 0; x <= len; x += 1) d += ` L ${x} ${waveY(x).toFixed(2)}`
   return d
 }

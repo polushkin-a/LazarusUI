@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { BarWidget, OffVeil, type Theme, TileStateContext } from '@lazarus-ui/native'
+import { type Theme, TileStateContext } from '@lazarus-ui/native'
+import { BarWidget, OffVeil } from '@lazarus-ui/tiles'
 import {
   arrowPos,
   DropGhost,

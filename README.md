@@ -11,7 +11,8 @@ as props.
 ```
 packages/
   core/     @lazarus-ui/core     pure TS: palettes → theme, grid, collisions, pages, snap/resize, chrome geometry, icons, web CSS
-  native/   @lazarus-ui/native   React Native: tiles, tile chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
+  native/   @lazarus-ui/native   React Native: tile surface + chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
+  tiles/    @lazarus-ui/tiles    ready-made RN tiles (media, metrics, voice, weather, clock, …) + the engine that sizes them
   web/      @lazarus-ui/web      React DOM: the same ~40 controls, DOM chrome, GridCanvas (mouse)
 apps/
   demo/     @lazarus-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (phone)
@@ -48,8 +49,9 @@ any difference is a bug. Refresh the design snapshot with `node apps/demo/script
 ### React Native
 
 ```tsx
-import { getTheme, BarWidget, resolveAndFit } from '@lazarus-ui/native'
+import { getTheme, resolveAndFit } from '@lazarus-ui/core'
 import { GridView, usePager, PageDots, EdgeCue } from '@lazarus-ui/native/grid'   // the gesture grid is a separate entry
+import { BarWidget } from '@lazarus-ui/tiles'                                       // the ready-made tiles
 
 const t = getTheme('palenight', 'dark')
 
@@ -125,8 +127,10 @@ webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
   SSD endurance). `zone` / `zoneFill` — the status / fill colour.
 - `FONT`, `TYPE`, `RADII`, `SPACING`, `GRID`, `cellSize(w, h, cols, rows)`.
 
-## Tiles (`native`)
+## Tiles (`@lazarus-ui/tiles`)
 
+The ready-made tiles are a package of their own, on top of `@lazarus-ui/native` (its `Tile` surface and controls).
+Their sizing engine and view models are pure TypeScript, also importable alone as `@lazarus-ui/tiles/engine`.
 Every tile is `({ t, box, ...props })`, where `box = { width, height }` in px. Tiles are presentational: data and
 callbacks come in as props, with no data-source logic.
 
@@ -148,8 +152,9 @@ callbacks come in as props, with no data-source logic.
 | `MicVolume`         | your own microphone / output, horizontal or vertical | `volume muted channel onVolume`                                                                               |
 | `OffVeil`           | an "off" veil over any tile                          | `label children`                                                                                              |
 
-Surface: `Tile` (`tint`, `onPress`; an alert pulse when `tint === t.critC`), `TileStateContext` (`hover` → `--s2`),
-`useTileSurface`. Tile primitives: `Fader` (a fader inside a tile), `Avatar`, `Icon`. Controls — see below.
+Surface (in `@lazarus-ui/native`, for your own tiles too): `Tile` (`tint`, `onPress`; an alert pulse when
+`tint === t.critC`), `TileStateContext` (`hover` → `--s2`), `useTileSurface`. Tile primitives (`@lazarus-ui/tiles`):
+`Fader` (a fader inside a tile), `Avatar`. Controls — see below.
 
 ## Tile chrome — "Tile states"
 
@@ -271,7 +276,7 @@ To add an icon to the set, extend the mapping in `packages/core/src/icons/genera
 ## Development
 
 ```bash
-npm test                # vitest: core (node) + web DOM controls + native tiles through react-native-web (happy-dom + Testing Library)
+npm test                # vitest: the engines (node) + web DOM controls + native controls and tiles through react-native-web
 npm run test:coverage   # core holds 100%; web and native are counted whole and may not drop below today's level
 npm run typecheck       # every package + the demo + the docs site
 npm run lint            # biome

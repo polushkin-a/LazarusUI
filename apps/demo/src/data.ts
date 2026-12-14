@@ -1,4 +1,4 @@
-import type { FeedItem, VoiceUser } from '@lazarus-ui/native'
+import type { FeedItem, VoiceUser } from '@lazarus-ui/tiles'
 
 /** A deterministic wavy history around `base` — stands in for a live reading's recent window. */
 export const wave = (base: number, amp: number, n = 40) =>

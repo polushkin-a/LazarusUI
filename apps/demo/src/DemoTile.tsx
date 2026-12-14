@@ -1,3 +1,4 @@
+import type { Theme } from '@lazarus-ui/native'
 import {
   BarWidget,
   ButtonTile,
@@ -5,10 +6,9 @@ import {
   GraphWidget,
   LaunchWidget,
   SpeedometerWidget,
-  type Theme,
   ValueWidget,
   VerticalBarWidget,
-} from '@lazarus-ui/native'
+} from '@lazarus-ui/tiles'
 import { type DemoItem, wave } from './data'
 
 /** Draws one dashboard item of the grid demos — the same tiles on both grids (DOM renders them through
