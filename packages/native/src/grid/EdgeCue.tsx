@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated from 'react-native-reanimated'
-import type { Theme } from '@lazarus-ui/core'
+import { type Theme, withAlpha } from '@lazarus-ui/core'
 import type { Pager } from './usePager'
 
 /**
@@ -24,7 +24,7 @@ export function EdgeCue({ t, pager }: { t: Theme; pager: Pager }) {
     >
       <LinearGradient
         style={{ flex: 1 }}
-        colors={[`${t.primary}80`, `${t.primary}00`]}
+        colors={[withAlpha(t.primary, 128 / 255), withAlpha(t.primary, 0)]} // any colour a theme takes
         start={land ? { x: 0, y: side < 0 ? 0 : 1 } : { x: side < 0 ? 0 : 1, y: 0 }}
         end={land ? { x: 0, y: side < 0 ? 1 : 0 } : { x: side < 0 ? 1 : 0, y: 0 }}
       />

@@ -18,3 +18,14 @@ export function useRoute(): string {
 }
 
 export const href = (path: string) => `#${path}`
+
+/** The anchor of a route (`/#playground` → `playground`), or null. */
+export const anchorIn = (route: string): string | null => route.split('#')[1] || null
+
+/** After a route renders: to its anchor's element if it names one (a deep link too), else the page stays at top. */
+export function useAnchorScroll(route: string) {
+  useEffect(() => {
+    const id = anchorIn(route)
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [route])
+}

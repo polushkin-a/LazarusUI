@@ -15,7 +15,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import { clamp, FONT, getTheme, type Theme } from '@lazarus-ui/core'
+import { clamp, FONT, getTheme, snapToStep, type Theme } from '@lazarus-ui/core'
 import { useOptionalTheme } from '../theme/ThemeProvider'
 
 const FALLBACK = getTheme('palenight', 'dark')
@@ -161,7 +161,7 @@ export function useTrack(
   const origin = useRef(0)
   const at = (pageX: number) => {
     const f = clamp((pageX - origin.current) / w.current, 0, 1)
-    onChange?.(Math.round((min + f * (max - min)) / step) * step)
+    onChange?.(snapToStep(min + f * (max - min), min, max, step))
   }
   return {
     onLayout: (e: LayoutChangeEvent) => {

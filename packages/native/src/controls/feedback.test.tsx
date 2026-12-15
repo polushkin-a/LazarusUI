@@ -95,6 +95,16 @@ describe('Progress, loaders, skeleton', () => {
   })
 })
 
+describe('WaveProgress length', () => {
+  it('draws a line a period longer than a wide bar, so it never runs out while it slides', () => {
+    const { container } = render(<WaveProgress width={800} />)
+    const svg = container.querySelector('svg') as SVGElement
+    expect(Number(svg.getAttribute('width'))).toBeGreaterThanOrEqual(828)
+    const { container: small } = render(<WaveProgress width={150} />)
+    expect((small.querySelector('svg') as SVGElement).getAttribute('width')).toBe('476')
+  })
+})
+
 describe('CsvRecorder', () => {
   it('starts and stops recording; shows the last result', () => {
     const onChange = vi.fn()

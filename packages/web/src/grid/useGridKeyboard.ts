@@ -105,9 +105,19 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   const drop = (commit: boolean) => {
     if (!held) return
     const w = o.items.find((i) => i.key === held.key)
+    if (!commit || !w) {
+      setHeld(null)
+      return setMessage(L.cancelled)
+    }
+    // Worked out again from the layout as it is now: tiles changed while this one was held (live data, the settings
+    // panel) are kept, not put back as they were at the last arrow key.
+    const p = previewMove(o.items, held.key, held.to, o.cols, o.rows)
+    if (!p.valid) {
+      setHeld({ ...held, layout: p.layout, valid: false })
+      return setMessage(L.noRoom)
+    }
     setHeld(null)
-    if (!commit || !w) return setMessage(L.cancelled)
-    if (held.to.x !== w.x || held.to.y !== w.y) o.onChange(held.layout)
+    if (held.to.x !== w.x || held.to.y !== w.y) o.onChange(p.layout)
     setMessage(L.dropped(name(w)))
   }
 
@@ -127,10 +137,8 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
         if (p === pageOf(held.to.y)) return e.preventDefault()
         hold(cur, { x: held.to.x, y: p * o.rows + (held.to.y % o.rows) })
         o.onPageChange(p)
-      } else if (k === ' ' || k === 'Enter') {
-        if (held.valid) drop(true)
-        else setMessage(L.noRoom)
-      } else if (k === 'Escape') drop(false)
+      } else if (k === ' ' || k === 'Enter') drop(true)
+      else if (k === 'Escape') drop(false)
       else if (k !== 'Tab') return
       if (k !== 'Tab') e.preventDefault()
       return

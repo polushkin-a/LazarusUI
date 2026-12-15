@@ -10,7 +10,7 @@ import { pageBySlug } from './content'
 import { ComponentPage } from './pages/ComponentPage'
 import { GuidePage } from './pages/GuidePage'
 import { Landing } from './pages/Landing'
-import { useRoute } from './router'
+import { useAnchorScroll, useRoute } from './router'
 import { DocsLayout, Footer, GUIDES, TopBar } from './Shell'
 import { SiteProvider } from './site'
 import './site.css'
@@ -35,6 +35,7 @@ function NotFound() {
 function App() {
   const route = useRoute()
   const [path] = route.split('#')
+  useAnchorScroll(route)
   useEffect(() => {
     const title = path.startsWith('/components/')
       ? pageBySlug(path.slice(12))?.title

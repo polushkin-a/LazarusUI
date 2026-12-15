@@ -1,3 +1,5 @@
+import { snapToStep } from '@lazarus-ui/core'
+
 /** For TalkBack / VoiceOver (Slider, VolumeFader): an adjustable named by its label, read as its display, swiped a
  * step at a time. No `onChange` = read-only. */
 export function sliderA11y(
@@ -10,7 +12,7 @@ export function sliderA11y(
   onChange: ((v: number) => void) | undefined,
 ) {
   const nudge = (d: number) => {
-    const v = Math.max(min, Math.min(max, Math.round((value + d) / step) * step))
+    const v = snapToStep(value + d, min, max, step)
     if (onChange && v !== value) onChange(v)
   }
   return {

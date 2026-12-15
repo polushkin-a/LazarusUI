@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { domain } from './graph'
 import type { SteamVM } from '../steamLayout'
 import { TILE_TEXT } from '../text'
 import { frameTile } from '../tileSizing/frame'
@@ -246,5 +247,19 @@ describe('dictionary phrases', () => {
     expect(TILE_TEXT.speaking(['Kira'], false)).toBe('Kira is speaking')
     expect(TILE_TEXT.speaking(['Kira', 'Milo'], false)).toBe('Kira and Milo are speaking')
     expect(TILE_TEXT.speaking(['A', 'B', 'C'], false)).toBe('3 are speaking')
+  })
+})
+
+describe('graph domain', () => {
+  it('leaves headroom outward on both sides, whatever the sign of the readings', () => {
+    const inside = (data: number[]) => {
+      const [lo, hi] = domain(data)
+      expect(lo).toBeLessThan(Math.min(...data))
+      expect(hi).toBeGreaterThan(Math.max(...data))
+    }
+    inside([-10, -5]) // a winter temperature
+    inside([-5, 5]) // crossing zero
+    inside([3, 8])
+    expect(domain([3, 8])).toEqual([3 * 0.85, 8 * 1.15]) // positive readings as before
   })
 })

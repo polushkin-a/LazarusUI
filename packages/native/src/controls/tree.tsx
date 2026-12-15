@@ -49,7 +49,7 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
 export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: Theme }) {
   const t = useT(tp)
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(sections.map((s, i) => [s.id, i === 0])),
+    Object.fromEntries(sections.map((s, i) => [s.id, i === 0 && !s.disabled])),
   )
   const [on, setOn] = useState<Record<string, boolean>>({})
   const flip = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
@@ -85,15 +85,19 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
         },
         disabled,
       ),
-      accessibilityActions: [{ name: 'activate' }, { name: 'selectAll', label: 'Select all' }],
-      onAccessibilityAction: (e: AccessibilityActionEvent) =>
-        e.nativeEvent.actionName === 'selectAll' ? setAll(rows) : flip(k),
+      // A disabled section takes no screen-reader actions either (`disabled` only stops the press).
+      accessibilityActions: disabled ? [] : [{ name: 'activate' }, { name: 'selectAll', label: 'Select all' }],
+      onAccessibilityAction: (e: AccessibilityActionEvent) => {
+        if (disabled) return
+        if (e.nativeEvent.actionName === 'selectAll') setAll(rows)
+        else flip(k)
+      },
     }
   }
-  const triBox = (rows: TreeRow[]) => {
+  const triBox = (rows: TreeRow[], disabled?: boolean) => {
     const n = count(rows)
     return (
-      <Pressable onPress={() => setAll(rows)} hitSlop={6}>
+      <Pressable onPress={() => setAll(rows)} disabled={disabled} hitSlop={6}>
         <Box t={t} on={n === rows.length && n > 0} mixed={n > 0 && n < rows.length} />
       </Pressable>
     )
@@ -149,12 +153,12 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
               style={rowStyle(10, s.disabled)}
             >
               {chevron(s.id)}
-              {triBox(s.rows)}
+              {triBox(s.rows, s.disabled)}
               <Icon name={s.icon} size={19} color={t.onVar} />
               {title(s.name)}
               {countText(count(s.rows), s.total)}
             </Pressable>
-            {open[s.id]
+            {open[s.id] && !s.disabled
               ? groups.map((g) => {
                   const rows = s.rows.filter((r) => r.group === g)
                   const key = `${s.id}/${g}`
@@ -171,7 +175,7 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
                   )
                 })
               : null}
-            {open[s.id] ? loose.map((r) => leaf(r, 36)) : null}
+            {open[s.id] && !s.disabled ? loose.map((r) => leaf(r, 36)) : null}
           </View>
         )
       })}

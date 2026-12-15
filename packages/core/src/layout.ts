@@ -37,9 +37,9 @@ export function snapMove(
 
 /**
  * What a resize snaps to: the nearest ALLOWED footprint to the freely-dragged size (`rawW`×`rawH` in
- * whole cells), with the edge OPPOSITE the grabbed one held in place, then clamped so the tile never
- * spills past the grid's right edge or its page's bottom. Clamp — never drop — so a resize at the very
- * edge shrinks to fit instead of silently doing nothing.
+ * whole cells) among those that fit, with the edge OPPOSITE the grabbed one held in place and the tile on its
+ * page. When none fits it is clamped — never dropped — so a resize at the very edge shrinks to fit instead of
+ * silently doing nothing.
  */
 export function snapResize(
   cur: Box,
@@ -50,14 +50,22 @@ export function snapResize(
   cols: number,
   rows: number,
 ): Box {
-  let [w, h] = nearestAllowed(allowed, rawW, rawH)
+  const right = cur.x + cur.w
+  const bottom = cur.y + cur.h
+  const pageTop = pageOf(cur.y, rows) * rows
+  // The room the tile can grow into with the opposite edge held: to the grid's left edge (west) or right edge, to
+  // its page's top (north) or bottom. Of the allowed footprints that fit, the nearest to the drag wins.
+  const roomW = edge === 'w' ? right : cols - cur.x
+  const roomH = edge === 'n' ? bottom - pageTop : pageTop + rows - cur.y
+  const fits = allowed.filter(([aw, ah]) => aw <= roomW && ah <= roomH)
+  let [w, h] = nearestAllowed(fits.length ? fits : allowed, rawW, rawH)
   let x = cur.x
   let y = cur.y
-  if (edge === 'w') x = clamp(cur.x + cur.w - w, 0, cols - w) // dragging the left edge keeps the right one
-  if (edge === 'n') y = clamp(cur.y + cur.h - h, 0, cur.y + cur.h - 1) // dragging the top keeps the bottom
-  w = Math.min(w, cols - x) // never past the grid's right edge
-  const pageEnd = (pageOf(y, rows) + 1) * rows
-  h = Math.min(h, pageEnd - y) // never past this page's bottom
+  if (edge === 'w') x = clamp(right - w, 0, right - 1) // dragging the left edge keeps the right one
+  if (edge === 'n') y = clamp(bottom - h, pageTop, bottom - 1) // dragging the top keeps the bottom, on its page
+  // Nothing allowed fits (a tile already bigger than its room): clamp — never drop — so it stays on the grid.
+  w = Math.min(w, edge === 'w' ? right - x : cols - x)
+  h = Math.min(h, edge === 'n' ? bottom - y : pageTop + rows - y)
   return { x, y, w, h }
 }
 

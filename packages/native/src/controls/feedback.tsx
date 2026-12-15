@@ -1,6 +1,6 @@
 // RN twin of web/components/feedback + recorder — Badge, StatusDot, Toast, Tooltip, Progress, Skeleton,
 // WaveProgress, Loader, CsvRecorder (canon: Ref - Components §20–§24). The DOM's CSS keyframes become Animated loops.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { clamp, type Theme, wavePath } from '@lazarus-ui/core'
@@ -368,8 +368,14 @@ export function Skeleton({
   )
 }
 
+const PERIOD = 28
 const WAVELEN = 476
 const WAVE = wavePath(WAVELEN)
+/** The line drawn for a `width`-wide bar: one period longer than the bar (it slides a period), in whole periods. */
+const waveFor = (width: number) => {
+  const len = Math.max(WAVELEN, Math.ceil((width + PERIOD) / PERIOD) * PERIOD)
+  return { len, d: len === WAVELEN ? WAVE : wavePath(len) }
+}
 
 /** A flowing wave line (28px period) — used while streaming. `color` is a Theme colour (default --primary). */
 export function WaveProgress({
@@ -386,6 +392,7 @@ export function WaveProgress({
 }) {
   const t = useT(tp)
   const v = useLoop(1400)
+  const wave = useMemo(() => waveFor(width), [width])
   return (
     <View
       accessibilityRole="progressbar"
@@ -398,12 +405,12 @@ export function WaveProgress({
           position: 'absolute',
           left: 0,
           top: 0,
-          transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -28] }) }],
+          transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -PERIOD] }) }],
         }}
       >
-        <Svg width={WAVELEN} height={10} viewBox={`0 0 ${WAVELEN} 10`}>
+        <Svg width={wave.len} height={10} viewBox={`0 0 ${wave.len} 10`}>
           <Path
-            d={WAVE}
+            d={wave.d}
             fill="none"
             stroke={color ?? t.primary}
             strokeWidth={3}

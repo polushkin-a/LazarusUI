@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { DropArea, PathField } from './files'
 import { SearchBar, SecretField, Stepper, TextArea, TextField } from './inputs'
@@ -56,15 +57,36 @@ describe('SecretField', () => {
   it('a saved secret is hidden: edit opens it, show reveals, remove clears', () => {
     const onChange = vi.fn()
     render(<SecretField label="API key" value="abcd1234" helper="Stored on this PC" onChange={onChange} />)
-    expect(screen.queryByText('abcd1234')).toBeNull()
+    expect(screen.queryByText(/abcd/)).toBeNull() // a short secret shows none of itself
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
     expect(onChange).toHaveBeenCalledWith('')
+    cleanup()
+    render(<SecretField label="API key" value="abcd1234" helper="Stored on this PC" onChange={onChange} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const input = screen.getByLabelText('API key')
     type(input, 'xyz')
     expect(onChange).toHaveBeenLastCalledWith('xyz')
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
     expect(screen.getByRole('button', { name: 'Hide' })).toBeTruthy()
+  })
+  it('removed, it opens for the new secret, which stays in the input as it is typed', () => {
+    function Host() {
+      const [v, setV] = useState('sk-abcdef123456')
+      return <SecretField label="Key" value={v} onChange={setV} />
+    }
+    render(<Host />)
+    expect(screen.getByText(/^sk-a•+$/)).toBeTruthy() // a long one shows its head
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    type(screen.getByLabelText('Key'), 'n')
+    expect(screen.getByLabelText('Key')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+  })
+  it('cleared by the app, it stays open while the new secret is typed', () => {
+    const { rerender } = render(<SecretField label="Key" value="sk-abcdef123456" onChange={() => {}} />)
+    rerender(<SecretField label="Key" value="" onChange={() => {}} />)
+    rerender(<SecretField label="Key" value="n" onChange={() => {}} />)
+    expect(screen.getByLabelText('Key')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
   })
   it('an empty one starts in editing, with no show button until it has a value', () => {
     const { rerender } = render(<SecretField label="Key" value="" labels={{ show: 'Zeigen' }} onChange={() => {}} />)
@@ -83,6 +105,22 @@ describe('SearchBar and Stepper', () => {
     expect(onChange).toHaveBeenCalledWith('mic')
     fireEvent.click(screen.getByRole('button', { name: 'Leeren' }))
     expect(onChange).toHaveBeenLastCalledWith('')
+  })
+
+  it('the stepper steps without float noise; disabled, neither its buttons nor a screen reader move it', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<Stepper label="Gain" value={0.2} min={0} max={1} step={0.1} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+    expect(onChange).toHaveBeenLastCalledWith(0.3)
+    onChange.mockClear()
+    rerender(<Stepper label="Gain" value={0.2} min={0} max={1} step={0.1} disabled onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+    const adj = screen.getAllByLabelText('Gain').find((e) => e.getAttribute('aria-valuenow')) as HTMLElement
+    const props = Object.entries(adj).find(([k]) => k.startsWith('__reactProps'))?.[1] as {
+      onAccessibilityAction?: (e: { nativeEvent: { actionName: string } }) => void
+    }
+    props.onAccessibilityAction?.({ nativeEvent: { actionName: 'increment' } })
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it('the stepper steps within its range and reads its value', () => {
@@ -120,6 +158,15 @@ describe('Select', () => {
     expect(onChange).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Beta'))
     expect(onChange).toHaveBeenCalledWith('b')
+  })
+  it('options without a group show beside the grouped ones', () => {
+    const onChange = vi.fn()
+    render(
+      <Select placeholder="Pick" value="" options={[{ value: 'x', label: 'Loose' }, ...options]} onChange={onChange} />,
+    )
+    fireEvent.click(screen.getByRole('combobox'))
+    fireEvent.click(screen.getByText('Loose'))
+    expect(onChange).toHaveBeenCalledWith('x')
   })
   it('searchable: filters, says when nothing matches; browse calls back', () => {
     const onBrowse = vi.fn()
@@ -182,6 +229,28 @@ describe('TreeSelect', () => {
   })
 })
 
+describe('TreeSelect, disabled section', () => {
+  it('a disabled section neither opens nor ticks — by press, its box or a screen reader', () => {
+    render(
+      <TreeSelect
+        sections={[
+          { id: 'off', name: 'Disk', icon: 'storage', total: 1, rows: [{ path: 'd.r', name: 'Read' }], disabled: true },
+        ]}
+      />,
+    )
+    expect(screen.queryByRole('checkbox', { name: 'Read' })).toBeNull()
+    const head = screen.getByLabelText('Disk, 0 of 1')
+    const props = Object.entries(head).find(([k]) => k.startsWith('__reactProps'))?.[1] as {
+      onAccessibilityAction?: (e: { nativeEvent: { actionName: string } }) => void
+    }
+    act(() => props.onAccessibilityAction?.({ nativeEvent: { actionName: 'selectAll' } }))
+    act(() => props.onAccessibilityAction?.({ nativeEvent: { actionName: 'activate' } }))
+    for (const el of head.querySelectorAll('[tabindex], [role="button"]')) fireEvent.click(el)
+    expect(screen.getByLabelText('Disk, 0 of 1')).toBeTruthy()
+    expect(screen.queryByRole('checkbox', { name: 'Read' })).toBeNull()
+  })
+})
+
 describe('PathField and DropArea', () => {
   it('a path field shows its value or placeholder, browses, and says when something is over it', () => {
     const onBrowse = vi.fn()
@@ -225,6 +294,17 @@ describe('ShortcutRecorder', () => {
     expect(onChange).toHaveBeenLastCalledWith([])
     fireEvent.click(screen.getByRole('button', { name: 'Re-record' }))
     expect(screen.getByText('Listening… press a combo')).toBeTruthy()
+  })
+  it('records the key, not its shifted character; a modifier let go leaves the hint', () => {
+    const onChange = vi.fn()
+    render(<ShortcutRecorder combo={[]} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }))
+    fireEvent.keyDown(document, { key: 'Shift', code: 'ShiftLeft', shiftKey: true })
+    expect(screen.getByText('Shift')).toBeTruthy()
+    fireEvent.keyUp(document, { key: 'Shift', code: 'ShiftLeft' })
+    expect(screen.queryByText('Shift')).toBeNull()
+    fireEvent.keyDown(document, { key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true })
+    expect(onChange).toHaveBeenCalledWith(['Ctrl', 'Shift', '1'])
   })
   it('disabled: no recording', () => {
     const onChange = vi.fn()

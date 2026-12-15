@@ -1,3 +1,4 @@
+import { gapFor } from '@lazarus-ui/core'
 import {
   faderTileIn,
   type WaveChannel,
@@ -23,8 +24,6 @@ import { SizedTile } from '../SizedTile'
 import { useWidgetFrame } from '../useWidgetFrame'
 import { WaveSheet } from './WaveSheet'
 import { useWaveEngine } from './WaveSized'
-
-const cells = (px: number) => Math.max(1, Math.round((px + 16) / 90))
 
 /** What a Wave Link tile asks of its host: a control's action, a fader's new value, a felt step. */
 interface Handlers {
@@ -113,6 +112,8 @@ export function WaveWidget({
     const tm = setTimeout(() => setPending(null), 3000)
     return () => clearTimeout(tm)
   }, [pending, data.main])
+  const g = gapFor(cell)
+  const cells = (px: number) => Math.max(1, Math.round((px + g) / (cell + g)))
   const b = { w: cells(box.width), h: cells(box.height), width: box.width, height: box.height }
   const met = live?.m
   const channels = (data.channels ?? []).map((c) => ({ ...c, uri: assets?.[c.id], meter: met?.[c.id] }))

@@ -90,7 +90,7 @@ export function VoiceGrid({
               )
         }
         labels={{
-          ...Object.fromEntries(users.map((u, i) => [String(i), u.self ? `${u.name} (you)` : u.name])),
+          ...Object.fromEntries(users.map((u, i) => [String(i), u.self ? `${u.name}${text.youMark}` : u.name])),
           more: text.moreN(users.length - shown),
           join: text.joinChannel(joinTarget ?? ''),
           tap: channel ?? text.voice,

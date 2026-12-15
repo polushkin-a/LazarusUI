@@ -45,10 +45,17 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const pageBase = page * rows
   const pageItems = items.filter((w) => Math.floor(w.y / rows) === page || w.key === draggingKey)
 
-  // Keep the page in range when items change (except mid-drag onto a fresh page).
+  // Keep the page in range when the layout changes: a page past the last one with tiles (emptied) steps back to it.
+  // Only on a change of the layout, with no tile held — a drop onto a fresh page waits for its commit (it may be a
+  // round-trip to the PC) on that page, where the tile then lands; letting go alone mustn't turn the page back.
+  // The layout, not the array: a host that rebuilds `items` for live data (same places) is no change.
+  const layout = items.map((w) => `${w.key}:${w.x},${w.y},${w.w},${w.h}`).join(' ')
+  const seenLayout = useRef(layout)
   useEffect(() => {
-    if (!draggingKey && page > 0 && page >= totalPages) setPage(totalPages - 1)
-  }, [page, totalPages, draggingKey])
+    if (seenLayout.current === layout) return
+    seenLayout.current = layout
+    if (!draggingKey && page > 0 && page >= pages) setPage(pages - 1)
+  }, [layout, page, pages, draggingKey])
 
   const flipRef = useRef({ page, maxPage: pages })
   flipRef.current = { page, maxPage: pages }

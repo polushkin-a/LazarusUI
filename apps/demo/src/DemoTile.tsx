@@ -58,8 +58,8 @@ export function DemoTile({ t, item, width, height }: { t: Theme; item: DemoItem;
         <LaunchWidget
           t={t}
           box={b}
-          w={Math.round(width / 90)}
-          h={Math.round(height / 90)}
+          w={item.w}
+          h={item.h}
           displayName={item.label}
           action={{ kind: 'launch', target: `${item.label.toLowerCase()}.exe` }}
         />

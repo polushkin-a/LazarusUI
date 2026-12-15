@@ -7,6 +7,7 @@ import * as React from 'react'
 import { el } from '../el'
 import { transform } from 'sucrase'
 import { highlight } from './highlight'
+import { copyText, snippetBody } from './snippet'
 
 const SCOPE: Record<string, unknown> = {
   ...Lz,
@@ -20,10 +21,7 @@ const SCOPE: Record<string, unknown> = {
 const NAMES = Object.keys(SCOPE).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k))
 
 function compile(code: string): React.ComponentType {
-  const body = /\bfunction Demo\b/.test(code)
-    ? `${code}\nreturn Demo`
-    : `return function Demo() { return (${code.trim()}) }`
-  const js = transform(body.replace(/^import .*$/gm, ''), {
+  const js = transform(snippetBody(code), {
     transforms: ['jsx', 'typescript'],
     jsxRuntime: 'classic',
     production: true,
@@ -108,8 +106,8 @@ export function Live({ code: initial, center, pad, open }: LiveProps) {
           size={32}
           glyph={16}
           title="Copy code"
-          onClick={() => {
-            navigator.clipboard?.writeText(code)
+          onClick={async () => {
+            if (!(await copyText(code))) return
             setCopied(true)
             setTimeout(() => setCopied(false), 1200)
           }}
@@ -150,8 +148,8 @@ export function Code({ children, lang }: { children: string; lang?: string }) {
           size={32}
           glyph={16}
           title="Copy"
-          onClick={() => {
-            navigator.clipboard?.writeText(children)
+          onClick={async () => {
+            if (!(await copyText(children))) return
             setCopied(true)
             setTimeout(() => setCopied(false), 1200)
           }}

@@ -91,7 +91,8 @@ export function useRovingKeys({
     }
     if (next === null) return
     e.preventDefault()
-    if (at < 0 && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) next = list.length - 1
+    // From the container itself (no item focused yet): a step back lands on the last item — ←, or → in RTL.
+    if (at < 0 && (e.key === 'ArrowUp' || next < 0)) next = list.length - 1
     next = loop ? (next + list.length) % list.length : clamp(next, 0, list.length - 1)
     const target = list[next]
     target.focus()

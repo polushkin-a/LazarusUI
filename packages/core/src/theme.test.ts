@@ -43,6 +43,17 @@ describe('theme', () => {
     expect(pinned.shadowCard.shadowColor).toBe('#112233')
   })
 
+  it('an oklch() token or shadow comes out as an rgba() React Native can paint', () => {
+    const t = createTheme({
+      tokens: { crit: 'oklch(0.6 0.2 25)', ok: 'oklch(70% 0.15 150 / 0.5)' },
+      shadowColor: 'oklch(0 0 0)',
+    })
+    expect(t.crit).toMatch(/^rgba\(\d+, \d+, \d+, 1\)$/)
+    expect(t.ok).toMatch(/^rgba\(\d+, \d+, \d+, 0\.5\)$/)
+    expect(t.shadowCard.shadowColor).toBe('rgba(0, 0, 0, 1)')
+    expect(createTheme({ tokens: { crit: 'oklch(bad)' } }).crit).toBe('oklch(bad)') // unreadable: left as given
+  })
+
   it('levels ascending and inverse thresholds', () => {
     expect([50, 80, 90].map((v) => level(v, 75, 85))).toEqual([0, 1, 2])
     expect([50, 15, 5].map((v) => level(v, 20, 10))).toEqual([0, 1, 2])

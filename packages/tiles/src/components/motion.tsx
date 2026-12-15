@@ -58,10 +58,15 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
     return () => off.removeListener(id)
   }, [off])
   useEffect(() => setFade({ start: -at.current > 2, end: -at.current < max - 2 }), [max])
-  const to = (v: number, ms: number, then?: () => void) =>
+  // Where the wheel's glide is headed: a run of notches (a trackpad sends one every frame) adds up from there, not from
+  // where the glide has got to, so every px of input scrolls. Anything else moving the content forgets it.
+  const wheelTo = useRef<number | null>(null)
+  const to = (v: number, ms: number, then?: () => void) => {
+    wheelTo.current = null
     Animated.timing(off, { toValue: v, duration: ms, easing: EASE, useNativeDriver: false }).start(({ finished }) => {
       if (finished) then?.()
     })
+  }
   useEffect(() => to(0, 520), [reset]) // only a new `reset` scrolls back
   const settle = (v: number) => {
     const lo = -max
@@ -76,6 +81,7 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
     .minDistance(6)
     .runOnJS(true)
     .onStart(() => {
+      wheelTo.current = null
       off.stopAnimation()
       start.current = at.current
     })
@@ -88,7 +94,13 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
     .onFinalize((_e, ok) => {
       if (!ok) settle(0)
     })
-  const wheel = (_dir: number, d: number) => to(Math.max(-max, Math.min(0, at.current - d)), 160)
+  const wheel = (_dir: number, d: number) => {
+    const dest = Math.max(-max, Math.min(0, (wheelTo.current ?? at.current) - d))
+    to(dest, 160, () => {
+      wheelTo.current = null
+    })
+    wheelTo.current = dest
+  }
   return { off, fade, gesture, wheel }
 }
 

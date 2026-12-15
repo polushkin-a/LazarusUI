@@ -71,6 +71,14 @@ export interface SelectProps
   ref?: Ref<HTMLDivElement>
 }
 
+/** Options in the order the sheet renders them: ungrouped first, then each group under its header. */
+function arrange(shown: SelectOption[]): SelectOption[] {
+  const groups = [...new Set(shown.map((o) => o.group).filter(Boolean))]
+  return [...shown.filter((o) => !o.group), ...groups.flatMap((g) => shown.filter((o) => o.group === g))]
+}
+/** The first option that can be picked (-1: none can). */
+const firstEnabled = (list: SelectOption[]) => list.findIndex((o) => !o.disabled)
+
 export function Select({
   value: valueProp,
   defaultValue = '',
@@ -100,11 +108,12 @@ export function Select({
   const list = useRef<HTMLDivElement>(null)
   const id = useId()
   const current = options.find((o) => o.value === value)
-  const shown = searchable && q ? options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())) : options
+  const matching = (query: string) =>
+    searchable && query ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())) : options
+  const shown = matching(q)
   // Ungrouped options first, then each group under its header — in the order they're rendered, so the ids line up.
   const groups = [...new Set(shown.map((o) => o.group).filter(Boolean))] as string[]
-  const loose = shown.filter((o) => !o.group)
-  const ordered = [...loose, ...groups.flatMap((g) => shown.filter((o) => o.group === g))]
+  const ordered = arrange(shown)
   const optId = (i: number) => `${id}-opt-${i}`
   const shownOpen = open && !disabled
   useFloating(row, sheet, shownOpen && !!floating, { matchWidth: true })
@@ -116,12 +125,8 @@ export function Select({
     if (refocus) head.current?.focus()
   }
   const openSheet = () => {
-    setActive(
-      Math.max(
-        0,
-        ordered.findIndex((o) => o.value === value && !o.disabled),
-      ),
-    )
+    const at = ordered.findIndex((o) => o.value === value && !o.disabled)
+    setActive(at >= 0 ? at : firstEnabled(ordered))
     setOpen(true)
   }
   // A click outside closes the sheet (focus stays where the click put it).
@@ -242,7 +247,11 @@ export function Select({
       ref={wrapRef}
       className={className}
       style={style}
-      onKeyDown={onKey}
+      // The caller's keys run too; onKey itself skips a key the caller prevented.
+      onKeyDown={(e) => {
+        rest.onKeyDown?.(e)
+        onKey(e)
+      }}
     >
       {label != null && (
         <label className="lz-field__label lz-select__label" id={labelId} htmlFor={`${id}-head`}>
@@ -310,7 +319,7 @@ export function Select({
                 onKeyDown={onSearchKey}
                 onChange={(e) => {
                   setQ(e.target.value)
-                  setActive(0)
+                  setActive(firstEnabled(arrange(matching(e.target.value))))
                 }}
               />
             </div>
@@ -328,7 +337,7 @@ export function Select({
               aria-labelledby={label != null ? labelId : undefined}
               onKeyDown={searchable ? undefined : onListKey}
             >
-              {loose.map(renderRow)}
+              {shown.filter((o) => !o.group).map(renderRow)}
               {groups.map((g) => (
                 // biome-ignore lint/a11y/useSemanticElements: an ARIA listbox groups options with role="group", not <fieldset>
                 <div key={g} role="group" aria-label={g}>

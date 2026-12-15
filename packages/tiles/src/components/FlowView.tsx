@@ -57,8 +57,8 @@ export function FlowView({ n, paint: base, top, ...h }: Props): ReactNode {
     ? (p: string) =>
         base(
           p
-            .replace('var(--raise)', hover ? 'var(--s3)' : 'var(--s2)')
-            .replace('var(--surface)', hover ? 'var(--s2)' : 'var(--s1)'),
+            .replaceAll('var(--raise)', hover ? 'var(--s3)' : 'var(--s2)')
+            .replaceAll('var(--surface)', hover ? 'var(--s2)' : 'var(--s1)'),
         )
     : base
   const box: ViewStyle =

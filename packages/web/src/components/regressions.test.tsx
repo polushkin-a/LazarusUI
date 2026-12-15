@@ -136,6 +136,31 @@ describe('ShortcutRecorder keyboard', () => {
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'k', metaKey: true })
     expect(onChange).toHaveBeenCalledWith(['Cmd', 'K'])
   })
+
+  it('records the key pressed, not the character Shift or Option made of it', () => {
+    const onChange = vi.fn()
+    render(<ShortcutRecorder combo={[]} onChange={onChange} />)
+    const arm = () => {
+      fireEvent.click(screen.getByRole('button', { name: /Record/ }))
+      return document.activeElement as HTMLElement
+    }
+    fireEvent.keyDown(arm(), { key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true })
+    expect(onChange).toHaveBeenLastCalledWith(['Ctrl', 'Shift', '1'])
+    fireEvent.keyDown(arm(), { key: '˚', code: 'KeyK', altKey: true })
+    expect(onChange).toHaveBeenLastCalledWith(['Alt', 'K'])
+    fireEvent.keyDown(arm(), { key: 'q', code: 'KeyA', ctrlKey: true }) // AZERTY: the layout's own name
+    expect(onChange).toHaveBeenLastCalledWith(['Ctrl', 'Q'])
+  })
+
+  it('a modifier let go leaves the keycaps shown', () => {
+    render(<ShortcutRecorder combo={[]} onChange={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: /Record/ }))
+    const pad = document.activeElement as HTMLElement
+    fireEvent.keyDown(pad, { key: 'Control', ctrlKey: true })
+    expect(pad.textContent).toContain('Ctrl')
+    fireEvent.keyUp(pad, { key: 'Control', ctrlKey: false })
+    expect(pad.textContent).not.toContain('Ctrl')
+  })
 })
 
 describe('Stepper', () => {
@@ -148,6 +173,14 @@ describe('Stepper', () => {
     expect(onChange).not.toHaveBeenCalled()
     expect(screen.queryByRole('textbox')).toBeNull()
     for (const b of screen.getAllByRole('button')) expect((b as HTMLButtonElement).disabled).toBe(true)
+  })
+  it('steps without float noise, by button and by key', () => {
+    const onChange = vi.fn()
+    render(<Stepper min={0} max={1} step={0.1} defaultValue={0.2} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+    expect(onChange).toHaveBeenLastCalledWith(0.3)
+    fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'ArrowUp' })
+    expect(onChange).toHaveBeenLastCalledWith(0.4)
   })
   it('Home / End jump to the limits; Esc while typing cancels', () => {
     const onChange = vi.fn()
