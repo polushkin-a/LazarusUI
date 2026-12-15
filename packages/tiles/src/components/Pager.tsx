@@ -8,7 +8,8 @@
 // its way every further one (a swipe, a wheel notch) counts from the page it asked for, each new choice is reported
 // once (going back included), and the caller drawing an earlier page of a run keeps the newest awaited; a finger
 // holding the strip is never pulled from under it. A host given page turns
-// must answer them (draw the page), or the strip waits that half second before it slides back.
+// must answer them (draw the page), or the strip waits that half second before it slides back; and while a turn is
+// awaited its pages keep their places (pages may be added after them, or the one asked for removed).
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Animated, View, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -75,10 +76,8 @@ export function Pager({
   // turns keeps the newest awaited; any other (the caller turned by itself) is where the strip is headed now, nothing
   // asked for awaited any more. A new page count alone ends the wait only if the page asked for is gone, and then the
   // strip goes back to the page on screen.
-  const drawn = useRef(pg)
   useLayoutEffect(() => {
-    const moved = drawn.current !== pg
-    drawn.current = pg
+    const moved = shown.current !== pg
     shown.current = pg
     if (!moved) {
       if (aim.current <= last) return

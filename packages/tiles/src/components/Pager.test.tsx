@@ -436,12 +436,16 @@ describe('Pager', () => {
     return { root, x, turns, setCount: (c: number) => act(() => setCount(c)) }
   }
 
-  it('a page added while a turn is awaited keeps it awaited: the next notch steps on from it', async () => {
+  it('a page added while a turn is awaited keeps it awaited: the next turn steps on from it', () => {
     const { root, turns, setCount } = counted(5)
     fireEvent.wheel(root, { deltaY: 100 })
     setCount(6)
-    await pause(400)
-    fireEvent.wheel(root, { deltaY: 100 })
+    // A swipe (no wheel throttle, no timing to race): it counts from the page awaited.
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.4 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.4 * W, velocityX: 0 }, true)
+    })
     expect(turns).toEqual([1, 2])
   })
 

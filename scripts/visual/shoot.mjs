@@ -90,9 +90,13 @@ try {
     }
   })
   const ids = await page.$$eval('[data-testid^="fx:"]', (els) => els.map((e) => e.getAttribute('data-testid')))
+  const named = new Map() // shot name → fixture id: two ids that read alike would overwrite each other
   for (const id of ids) {
+    const name = `${id.slice(3).replace(/[^\w@-]/g, '_')}.png`
+    if (named.has(name)) errors.push(`fixtures ${named.get(name)} and ${id} both shoot to ${name}`)
+    named.set(name, id)
     const el = await page.$(`[data-testid="${id}"]`)
-    await el.screenshot({ path: join(outDir, `${id.slice(3).replace(/[^\w@-]/g, '_')}.png`) })
+    await el.screenshot({ path: join(outDir, name) })
   }
   console.log(`${ids.length} shots → ${outDir}`)
   if (!ids.length) errors.push('no fixtures on the page')

@@ -78,7 +78,10 @@ if (
   (existsSync(diffDir) && [before, after].some((d) => realpathSync(d) === realpathSync(diffDir))) ||
   (!ours && existsSync(diffDir) && readdirSync(diffDir).length)
 ) {
-  console.error(`${diffDir} is not an empty folder or one compare.mjs made: give another diff dir`)
+  const older = existsSync(join(diffDir, '.lazarus-visual-diffs'))
+    ? ' (it is from an older compare.mjs: delete it)'
+    : ''
+  console.error(`${diffDir} is not an empty folder or one compare.mjs made${older}: give another diff dir`)
   process.exit(2)
 }
 mkdirSync(diffDir, { recursive: true })
