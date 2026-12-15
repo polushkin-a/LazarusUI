@@ -507,6 +507,27 @@ describe('Pager', () => {
     expect(x()).toBe(-40)
   })
 
+  it("taken at rest, a native value's late answer (from before the drag's first moves) doesn't undo them", () => {
+    let answer: ((v: number) => void) | undefined
+    const { x } = setup(vi.fn())
+    vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation((cb) => {
+      answer = cb ?? undefined
+    })
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -40, velocityX: 0 })
+    })
+    act(() => answer?.(0)) // read before the move above reached the value
+    // Flicked on: the turn is reported and the strip waits where it was let go.
+    act(() => pan.onEnd?.({ translationX: -40, velocityX: -1000 }, true))
+    act(() => {
+      answer = undefined
+      pan.onStart?.({ translationX: 0, velocityX: 0 }) // taken again before the host draws the page
+      pan.onUpdate?.({ translationX: -10, velocityX: 0 })
+    })
+    expect(x()).toBe(-50)
+  })
+
   /** Swipes a host that draws a turn `late` ms after it (never, if Infinity), on a pager given `wait`; returns where the
    * strip was each frame until it reached the next page, or for `watch` ms (time enough for a loaded machine). */
   async function slowHost(wait: number, late: number, watch = late + 3000) {

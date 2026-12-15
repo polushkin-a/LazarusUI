@@ -6,6 +6,8 @@ import { ClockWidget } from './ClockWidget'
 import { Feed } from './Feed'
 import { QueueWidget } from './QueueWidget'
 import { VoiceGrid } from './VoiceGrid'
+import { TILE_TEXT } from '../../engine'
+import { TileTextProvider } from '../text'
 
 // The tiles plugins draw on: a button, the clock, the notifications feed, the queue, the voice channel.
 
@@ -117,6 +119,14 @@ describe('QueueWidget', () => {
 })
 
 describe('VoiceGrid', () => {
+  it("your own face is named in the app's words", () => {
+    render(
+      <TileTextProvider text={{ ...TILE_TEXT, youMark: ' (вы)' }}>
+        <VoiceGrid t={t} box={box(4, 2)} channel="Lounge" users={[{ id: 'b', name: 'Me', volume: 100, self: true }]} />
+      </TileTextProvider>,
+    )
+    expect(btn('Me (вы)')).toBeTruthy()
+  })
   it('not in a channel: a Join button for the picked one', () => {
     const onJoin = vi.fn()
     render(<VoiceGrid t={t} box={box(4, 2)} channel={null} joinTarget="Lounge" onJoin={onJoin} />)

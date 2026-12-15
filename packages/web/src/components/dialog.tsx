@@ -7,7 +7,7 @@
 // (focus can't leave it), and turns Esc into a `cancel`. Focus starts on `[autofocus]` / `[data-autofocus]` inside, or
 // else on Cancel for a destructive (crit) dialog and on the confirm button otherwise (APG alert dialog); it returns to
 // where it was when the dialog unmounts. Page scrolling is locked while it's open.
-import { type HTMLAttributes, type MouseEvent, type ReactNode, type Ref, useId, useRef } from 'react'
+import { type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type Ref, useId, useRef } from 'react'
 import { lockScroll, useIsoLayoutEffect } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
@@ -78,9 +78,16 @@ export function Dialog({
       if (before?.isConnected) before.focus()
     }
   }, [inline])
-  // A press on the scrim (the <dialog> box around the card) cancels.
+  // A press on the scrim (the <dialog> box around the card) cancels — only when it also began there: a drag
+  // that selects text in the card and is let go over the scrim clicks the <dialog> too, and must not close it.
+  const pressedScrim = useRef(false)
+  const onPress = (e: PointerEvent<HTMLDialogElement>) => {
+    pressedScrim.current = e.target === e.currentTarget
+  }
   const onScrim = (e: MouseEvent<HTMLDialogElement>) => {
-    if (!inline && dismissible && e.target === e.currentTarget) onCancel?.()
+    const began = pressedScrim.current
+    pressedScrim.current = false
+    if (!inline && dismissible && began && e.target === e.currentTarget) onCancel?.()
   }
   const {
     'aria-label': ariaLabel,
@@ -101,6 +108,7 @@ export function Dialog({
       aria-labelledby={ariaLabel ? ariaLabelledby : (ariaLabelledby ?? `${id}-t`)}
       aria-describedby={ariaDescribedby ?? bodyId}
       data-inline={inline || undefined}
+      onPointerDown={onPress}
       onClick={onScrim}
     >
       <div data-tone={tone} {...rest} className={className} style={style}>

@@ -59,10 +59,14 @@ export function Toggle({
       data-checked={on || undefined}
       data-card={card || undefined}
       data-disabled={disabled || undefined}
-      onClick={() => setOn(!on)}
       {...rest}
       className={cx(className, 'lz-unbutton')}
       style={style}
+      // The caller's click runs too (it can stop the flip with preventDefault).
+      onClick={(e) => {
+        rest.onClick?.(e)
+        if (!e.defaultPrevented) setOn(!on)
+      }}
     >
       {(title != null || sub != null) && (
         <span className="lz-toggle__meta">

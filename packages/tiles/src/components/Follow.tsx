@@ -38,14 +38,28 @@ export function Follow({
   const held = useRef(false)
   const resume = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(resume.current), [])
+  // Whether a glide is under way (only the value knows where the column is then), whether a held column's start is
+  // known, which grab is on, and whether a finger is down.
+  const gliding = useRef(false)
+  const known = useRef(true)
+  const grab = useRef(0)
+  const down = useRef(false)
+  const put = (to: number) => {
+    at.current = to
+    gliding.current = false
+    shift.setValue(to)
+  }
   const moveTo = (to: number, ms: number) => {
     at.current = to
+    gliding.current = true
     Animated.timing(shift, {
       toValue: to,
       duration: ms,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: NATIVE,
-    }).start()
+    }).start(({ finished }) => {
+      if (finished) gliding.current = false
+    })
   }
   const follow0 = () => {
     const y = ys.current[idx]
@@ -53,8 +67,7 @@ export function Follow({
     const to = Math.min(0, height * anchor - y)
     if (first.current) {
       first.current = false
-      at.current = to
-      shift.setValue(to)
+      put(to)
     } else moveTo(to, 480)
   }
   const latest = useRef(follow0)
@@ -75,20 +88,35 @@ export function Follow({
     .runOnJS(true)
     .onStart(() => {
       held.current = true
+      down.current = true
       clearTimeout(resume.current)
+      const mine = ++grab.current
+      // At rest the column is where it was put; mid-glide only the value knows, and a native one tells it a moment
+      // later: until then the finger's moves wait (they add up from the start, so none is lost). At rest the answer is
+      // ignored: a native one reads the value from before this grab's first moves.
+      const sure = !gliding.current
+      known.current = sure
       start.current = at.current
       shift.stopAnimation((v) => {
+        if (sure || grab.current !== mine || !down.current) return
         start.current = v
+        at.current = v
+        known.current = true
+        gliding.current = false
       })
     })
     .onUpdate((e) => {
+      if (!known.current) return
       const y = start.current + e.translationY
       const min = lowest()
-      at.current = y > 0 ? y * RUBBER : y < min ? min + (y - min) * RUBBER : y
-      shift.setValue(at.current)
+      put(y > 0 ? y * RUBBER : y < min ? min + (y - min) * RUBBER : y)
     })
-    .onEnd((e) => release(e.velocityY))
+    .onEnd((e) => {
+      down.current = false
+      release(e.velocityY)
+    })
     .onFinalize((_e, ok) => {
+      down.current = false
       if (!ok && held.current) release(0)
     })
   return (

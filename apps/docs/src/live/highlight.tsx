@@ -3,7 +3,9 @@
 import type { ReactNode } from 'react'
 
 const RULES: [RegExp, string][] = [
-  [/^\/\/[^\n]*|^\/\*[\s\S]*?\*\/|^#[^\n]*(?=\n|$)/, 'var(--on-var)'],
+  // A shell comment is `#` and a space, `#!` or a bare `#`: `#e11d48` in CSS is a colour, not the rest of the line.
+  [/^\/\/[^\n]*|^\/\*[\s\S]*?\*\/|^#(?=[ \t\n!]|$)[^\n]*/, 'var(--on-var)'],
+  [/^#[0-9a-fA-F]{3,8}\b/, 'var(--warn)'],
   [/^(['"`])(?:\\.|(?!\1)[^\\\n])*\1/, 'var(--ok)'],
   [/^<\/?[A-Za-z][\w.]*|^\/?>/, 'var(--primary)'],
   [

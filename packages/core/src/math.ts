@@ -6,11 +6,11 @@ export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo,
 
 /** How many decimals a number is written with (`0.25` → 2), to strip float noise from stepped values. */
 const decimals = (n: number): number => {
-  const s = String(n)
-  const e = s.indexOf('e-')
-  if (e >= 0) return Number(s.slice(e + 2))
-  const dot = s.indexOf('.')
-  return dot < 0 ? 0 : s.length - dot - 1
+  const [m, e] = String(n).split('e')
+  const dot = m.indexOf('.')
+  const own = dot < 0 ? 0 : m.length - dot - 1
+  // `1.5e-7`: the mantissa's own decimals, moved by the exponent (an `e+21` needs none).
+  return Math.max(0, own - Number(e ?? 0))
 }
 
 /**
@@ -27,6 +27,12 @@ export function snapToStep(v: number, min: number, max: number, step: number): n
   return out
 }
 
+/** `v` moved by `d` (a stepper's ± step), within `min…max`, without float noise: 0.1 + 0.2 is 0.3. Unlike
+ * {@link snapToStep} it keeps a value that is off the grid off it (a typed 7 steps by 5 to 12). */
+export function stepBy(v: number, d: number, min: number, max: number): number {
+  return clamp(Number((v + d).toFixed(Math.max(decimals(v), decimals(d)))), min, max)
+}
+
 /** The SVG path of the flowing line the wave progress and the CSV recorder draw: a sine with a 28px period and a
  * ±1.9 swing around y 5 (a 10px-tall box), `len` px long in 1px steps. */
 /** The progress wave's height at `x` px along it, in a 10-px-tall band (period 28, amplitude 1.9 around 5). */
@@ -36,4 +42,11 @@ export function wavePath(len: number): string {
   let d = 'M 0 5'
   for (let x = 0; x <= len; x += 1) d += ` L ${x} ${waveY(x).toFixed(2)}`
   return d
+}
+
+/** A saved secret as a masked field shows it: its first `visible` characters only when at least twice as many stay
+ * hidden (a PIN or a short password shows none), then 6–16 dots. */
+export function maskSecret(value: string, visible = 4): string {
+  const head = value.length >= visible * 3 ? visible : 0
+  return value.slice(0, head) + '•'.repeat(clamp(value.length - head, 6, 16))
 }

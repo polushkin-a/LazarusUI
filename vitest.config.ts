@@ -17,7 +17,7 @@ export default defineConfig({
         test: {
           name: 'core',
           environment: 'node',
-          include: ['packages/*/src/**/*.test.ts', 'apps/demo/src/**/*.test.ts'],
+          include: ['packages/*/src/**/*.test.ts', 'apps/demo/src/**/*.test.ts', 'apps/docs/src/**/*.test.ts'],
           exclude: ['**/node_modules/**', '**/dist/**'],
         },
       },

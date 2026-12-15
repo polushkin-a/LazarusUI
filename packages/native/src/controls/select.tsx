@@ -210,28 +210,30 @@ export function Select({
             >
               {labels.empty ?? 'No matches'}
             </Text>
-          ) : groups.length > 0 ? (
-            groups.map((g) => (
-              <View key={g}>
-                <Text
-                  style={{
-                    ...ui(700),
-                    fontSize: 11,
-                    letterSpacing: 0.66,
-                    textTransform: 'uppercase',
-                    color: t.onVar,
-                    paddingTop: 8,
-                    paddingHorizontal: 10,
-                    paddingBottom: 4,
-                  }}
-                >
-                  {g}
-                </Text>
-                {shown.filter((o) => o.group === g).map(row)}
-              </View>
-            ))
           ) : (
-            shown.map(row)
+            <>
+              {/* Ungrouped options first, then each group under its header (as on the DOM select). */}
+              {shown.filter((o) => !o.group).map(row)}
+              {groups.map((g) => (
+                <View key={g}>
+                  <Text
+                    style={{
+                      ...ui(700),
+                      fontSize: 11,
+                      letterSpacing: 0.66,
+                      textTransform: 'uppercase',
+                      color: t.onVar,
+                      paddingTop: 8,
+                      paddingHorizontal: 10,
+                      paddingBottom: 4,
+                    }}
+                  >
+                    {g}
+                  </Text>
+                  {shown.filter((o) => o.group === g).map(row)}
+                </View>
+              ))}
+            </>
           )}
         </View>
       ) : null}

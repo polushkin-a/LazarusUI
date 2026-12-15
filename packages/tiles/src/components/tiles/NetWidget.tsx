@@ -1,5 +1,5 @@
 import { frameTile, KINDS } from '../../engine'
-import { useRef } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
@@ -36,8 +36,15 @@ export function NetWidget({ t, box, cell = 74, label, down, up, hd, hu }: NetWid
   const scale = useTileScale()
   const text = useTileText()
   const reading = (r: NetRate) => (r.value === null ? text.noValue : r.value.toFixed(r.digits))
-  const widest = useRef(0)
-  widest.current = Math.max(widest.current, reading(down).length, reading(up).length)
+  // The widest reading so far, per unit and precision (another unit, digits or "no reading" mark starts over: never
+  // sized for an old width), counted from committed renders only (one React throws away changes nothing).
+  const of = JSON.stringify([down.unit, down.digits, up.unit, up.digits, text.noValue])
+  const chars = Math.max(reading(down).length, reading(up).length)
+  const [widest, setWidest] = useState({ of, n: chars })
+  const wide = widest.of === of ? Math.max(widest.n, chars) : chars
+  useLayoutEffect(() => {
+    if (widest.of !== of || widest.n !== wide) setWidest({ of, n: wide })
+  }, [of, wide, widest])
   const top = Math.max(1e-9, ...(hd ?? []), ...(hu ?? []))
   const d = {
     label,
@@ -45,7 +52,7 @@ export function NetWidget({ t, box, cell = 74, label, down, up, hd, hu }: NetWid
     du: down.unit,
     up: reading(up),
     uu: up.unit,
-    wide: widest.current,
+    wide,
     ...(hd && hu ? { hd: hd.map((v) => v / top), hu: hu.map((v) => v / top) } : {}),
   }
   return <SizedTile t={t} box={box} frame={frameTile(KINDS.net, box.width, box.height, { scale, text, cell, d })} />

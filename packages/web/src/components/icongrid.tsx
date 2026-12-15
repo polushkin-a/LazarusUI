@@ -67,7 +67,17 @@ export function IconGrid({
   const vars: CSSVars = { '--lz-icon-grid-columns': columns, '--lz-icon-grid-glyph': toCss(glyph) }
   const { className, style, rest } = rootProps('lz-icon-grid', props, vars)
   return (
-    <div role="radiogroup" onKeyDown={onKey} {...rest} className={className} style={style}>
+    <div
+      role="radiogroup"
+      {...rest}
+      className={className}
+      style={style}
+      // The caller's keys run too (preventDefault keeps the arrows from moving).
+      onKeyDown={(e) => {
+        rest.onKeyDown?.(e)
+        if (!e.defaultPrevented) onKey(e)
+      }}
+    >
       {image && (
         // biome-ignore lint/a11y/useSemanticElements: the ARIA radio-group pattern — styled buttons, not native radios
         <button

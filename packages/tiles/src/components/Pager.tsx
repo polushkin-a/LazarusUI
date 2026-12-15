@@ -143,11 +143,13 @@ export function Pager({
       held.current = true
       const mine = ++drag.current
       // At rest the strip is where it was put; mid-glide only the value knows, and a native one tells it a moment
-      // later: until then the finger's moves wait (they add up from the start, so none is lost).
-      known.current = !gliding.current
+      // later: until then the finger's moves wait (they add up from the start, so none is lost). At rest the answer
+      // is ignored: a native one reads the value as it was before this drag's first moves, which would undo them.
+      const sure = !gliding.current
+      known.current = sure
       start.current = pos.current
       offset.stopAnimation((v) => {
-        if (drag.current !== mine || !held.current) return // an earlier drag's answer
+        if (sure || drag.current !== mine || !held.current) return // at rest, or an earlier drag's answer
         start.current = v
         pos.current = v // where it stopped: a release before the next move leaves it there
         known.current = true

@@ -25,13 +25,16 @@ const VH = 32
 /** The left gutter the Y labels sit in. */
 const GUTTER = 24
 
-/** The chart's value domain: 15 % headroom over the max and under the min. With a budget it starts at 0 and leaves the
- * budget at ~70 % height, so the frame-time budget reads the same everywhere. */
+/** The chart's value domain: 15 % headroom over the max and under the min, outward whatever their sign (below zero a
+ * reading grows by shrinking). With a budget it starts at 0 and leaves the budget at ~70 % height, so the frame-time
+ * budget reads the same everywhere. */
 export function domain(data: number[], budget?: number, range?: [number, number]): [number, number] {
   if (range && range[1] > range[0]) return range
   if (budget !== undefined) return [0, Math.max(Math.max(...data) * 1.15, budget * 1.44)]
-  const hi = Math.max(...data) * 1.15
-  const lo = Math.min(...data) * 0.85
+  const max = Math.max(...data)
+  const min = Math.min(...data)
+  const hi = max * (max < 0 ? 0.85 : 1.15)
+  const lo = min * (min < 0 ? 1.15 : 0.85)
   return [lo, hi > lo ? hi : lo + 1]
 }
 const yOf = (v: number, [lo, hi]: [number, number]) => VH - ((v - lo) / (hi - lo)) * VH

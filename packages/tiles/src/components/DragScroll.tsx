@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { type ReactNode, useContext, useState } from 'react'
 import { Animated, View, type ViewStyle } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
+import { withAlpha } from '@lazarus-ui/core'
 import { TileStateContext } from '@lazarus-ui/native'
 import type { GroupNode } from '../engine'
 import { useDragScroll, useWheel } from './motion'
@@ -54,8 +55,8 @@ export function DragScroll({
   )
 }
 
-/** The fade on a scroll edge: the tile's surface melting into the rows. */
-function Fade({
+/** The fade on a scroll edge: the tile's surface melting into the rows (any colour a theme takes: hex, rgb(), oklch()). */
+export function Fade({
   surface,
   edge,
   across,
@@ -66,7 +67,7 @@ function Fade({
   across: boolean
   size: number
 }) {
-  const clear = `${surface}00`
+  const clear = withAlpha(surface, 0)
   const colors: [string, string] = edge === 'start' ? [surface, clear] : [clear, surface]
   return (
     <LinearGradient

@@ -30,9 +30,11 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     const p = load<string>('palette', 'palenight')
     return (PALETTE_LIST.some((x) => x.name === p) ? p : 'palenight') as Palette
   })
-  const [scheme, setScheme] = useState<Scheme>(() =>
-    load<Scheme>('scheme', window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'),
-  )
+  const [scheme, setScheme] = useState<Scheme>(() => {
+    const os: Scheme = window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    const s = load<string>('scheme', os)
+    return s === 'light' || s === 'dark' ? s : os // a value from an older or edited store falls back to the OS
+  })
   useEffect(() => save('palette', palette), [palette])
   useEffect(() => save('scheme', scheme), [scheme])
   const theme = useMemo(() => createTheme({ palette, scheme }), [palette, scheme])

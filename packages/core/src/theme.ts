@@ -1,4 +1,4 @@
-import { withAlpha } from './color'
+import { parseColor, withAlpha } from './color'
 import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD, maxCellFor } from './grid'
 import {
   genTokens,
@@ -97,8 +97,17 @@ export function createTheme(opts: CreateThemeOptions = {}): Theme {
         scheme,
       )
     : genTokens(opts.palette ?? DEFAULT_PALETTE, scheme)
-  return buildTheme({ ...base, ...opts.tokens }, scheme === 'dark', opts.shadowColor)
+  return buildTheme(
+    { ...base, ...paintable(opts.tokens) },
+    scheme === 'dark',
+    opts.shadowColor && toPaint(opts.shadowColor),
+  )
 }
+
+/** An `oklch()` colour as the `rgba()` React Native can paint (the browser takes either); others as given. */
+const toPaint = (c: string): string => (/^\s*oklch\(/i.test(c) && parseColor(c) ? withAlpha(c, 1) : c)
+const paintable = (tokens: Partial<TokensV2> | undefined): Partial<TokensV2> =>
+  Object.fromEntries(Object.entries(tokens ?? {}).map(([k, v]) => [k, toPaint(v as string)]))
 
 /** The active Theme as CSS custom properties for the PC chrome (applied inline on the root element), so the
  * hand-written HTML/CSS surfaces track the active palette from one source. Structural extras stay in

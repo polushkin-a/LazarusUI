@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { useRovingKeys } from '../a11y'
 import { Check } from './check'
 import { Chip } from './chip'
 import { ConnectedGroup } from './connectedgroup'
@@ -200,6 +201,20 @@ describe('Select', () => {
     expect(onChange).toHaveBeenCalledWith('b')
   })
 
+  it('searchable: a filter, and the sheet opening with nothing picked, start on an option that can be picked', () => {
+    const onChange = vi.fn()
+    const opts = [{ value: 'a', label: 'Alpha', disabled: true }, ...ABC.slice(1)]
+    render(<Select label="Letter" options={opts} searchable onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: /Letter/ }))
+    const box = screen.getByRole('combobox')
+    const at = () => document.getElementById(box.getAttribute('aria-activedescendant') ?? '')?.textContent
+    expect(at()).toBe('Beta')
+    fireEvent.change(box, { target: { value: 'a' } }) // Alpha (disabled), Beta, Gamma
+    expect(at()).toBe('Beta')
+    key(box, 'Enter')
+    expect(onChange).toHaveBeenCalledWith('b')
+  })
+
   it('shows options without a group next to grouped ones, describes its note, submits with a form', () => {
     const { container } = render(
       <form>
@@ -251,6 +266,19 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(active().textContent).toBe('Remove')
     const scrim = screen.getByRole('dialog', { name: 'Sure?' })
+    fireEvent.pointerDown(scrim)
+    fireEvent.click(scrim)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('a drag that selects text in the card and is let go over the scrim keeps the dialog open', () => {
+    render(<Harness tone="primary" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const scrim = screen.getByRole('dialog', { name: 'Sure?' })
+    fireEvent.pointerDown(screen.getByText('Sure?'))
+    fireEvent.click(scrim) // the browser clicks the common ancestor: the <dialog>
+    expect(screen.getByRole('dialog', { name: 'Sure?' })).toBeTruthy()
+    fireEvent.pointerDown(scrim)
     fireEvent.click(scrim)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
@@ -413,5 +441,65 @@ describe('forms and uncontrolled state', () => {
     const s = screen.getByRole('slider', { name: 'Balance' })
     key(s, 'ArrowLeft')
     expect(s.getAttribute('aria-valuenow')).toBe('51')
+  })
+})
+
+describe("a caller's own handlers run beside the control's", () => {
+  it('Toggle and Check still flip when the caller listens to clicks too', () => {
+    const seen = vi.fn()
+    render(<Toggle title="Wi-Fi" onClick={(e) => e.stopPropagation()} onChange={seen} />)
+    fireEvent.click(screen.getByRole('switch'))
+    expect(seen).toHaveBeenCalledWith(true)
+    const ticked = vi.fn()
+    render(<Check label="Sync" onClick={() => {}} onChange={ticked} />)
+    fireEvent.click(screen.getByRole('checkbox'))
+    expect(ticked).toHaveBeenCalledWith(true)
+  })
+
+  it('IconGrid and Select keep their arrow keys when the caller listens to keys too', () => {
+    const logged = vi.fn()
+    const onPick = vi.fn()
+    render(<IconGrid icons={['home', 'star']} defaultValue="home" onChange={onPick} onKeyDown={logged} />)
+    const cells = screen.getAllByRole('radio')
+    cells[0].focus()
+    key(cells[0], 'ArrowRight')
+    expect(onPick).toHaveBeenLastCalledWith('star')
+    expect(logged).toHaveBeenCalled()
+    const heard = vi.fn()
+    render(<Select label="Letter" options={ABC} defaultValue="b" onKeyDown={heard} />)
+    const head = screen.getByRole('button', { name: 'Letter Beta' })
+    head.focus()
+    key(head, 'ArrowDown')
+    expect(heard).toHaveBeenCalled()
+    expect(screen.getByRole('listbox')).toBeTruthy()
+  })
+})
+
+describe('roving keys from the container itself', () => {
+  function Row() {
+    const onKeyDown = useRovingKeys({ items: 'button', orientation: 'horizontal' })
+    return (
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the container takes focus before any item does
+      <div role="toolbar" tabIndex={0} onKeyDown={onKeyDown}>
+        <button type="button">One</button>
+        <button type="button">Two</button>
+        <button type="button">Three</button>
+      </div>
+    )
+  }
+  it('a step back lands on the last item, a step forward on the first — by direction, in LTR and RTL', () => {
+    const { unmount } = render(<Row />)
+    key(screen.getByRole('toolbar'), 'ArrowLeft')
+    expect(active().textContent).toBe('Three')
+    unmount()
+    render(
+      <div dir="rtl">
+        <Row />
+      </div>,
+    )
+    key(screen.getByRole('toolbar'), 'ArrowRight')
+    expect(active().textContent).toBe('Three')
+    key(screen.getByRole('toolbar'), 'ArrowLeft')
+    expect(active().textContent).toBe('One')
   })
 })

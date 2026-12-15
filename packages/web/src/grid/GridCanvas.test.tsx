@@ -10,8 +10,10 @@ const ITEMS: GridItem[] = [
   { key: 'c', x: 3, y: 1, w: 1, h: 1, locked: true },
 ]
 
+let setOutside: (n: GridItem[]) => void = () => {}
 function Grid(props: { onChange?: (n: GridItem[]) => void; onRemove?: (k: string) => void }) {
   const [items, setItems] = useState(ITEMS)
+  setOutside = setItems
   return (
     <GridCanvas
       items={items}
@@ -65,6 +67,21 @@ describe('GridCanvas keyboard', () => {
     expect(onChange).toHaveBeenCalledOnce()
     expect(onChange.mock.calls[0][0].find((w: GridItem) => w.key === 'a')).toMatchObject({ x: 2, y: 0 })
     expect(screen.getByText('a, 1×1 dropped.')).toBeTruthy()
+  })
+
+  it('a drop keeps what changed in the layout while the tile was held', () => {
+    const onChange = vi.fn()
+    render(<Grid onChange={onChange} />)
+    const a = tile('a')
+    a.focus()
+    key(a, ' ')
+    key(a, 'ArrowDown')
+    // Meanwhile the settings panel removes tile c.
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'c')))
+    key(tile('a'), ' ')
+    const laid = onChange.mock.calls[0][0] as GridItem[]
+    expect(laid.map((w) => w.key).sort()).toEqual(['a', 'b'])
+    expect(laid.find((w) => w.key === 'a')).toMatchObject({ x: 0, y: 1 })
   })
 
   it('Esc puts a held tile back; a locked tile does not lift', () => {

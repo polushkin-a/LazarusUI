@@ -4,7 +4,7 @@
 // Tokens: --lz-stepper-height 44 · --lz-stepper-radius 22 · --lz-stepper-button 36 · --lz-stepper-font-size 17 ·
 // --lz-stepper-value-width (64, 84 with a unit). Parts: .lz-stepper[data-unit][data-editing][data-disabled] · __button ·
 // __icon · __value · __unit · __input.
-import { clamp as clampTo } from '@lazarus-ui/core'
+import { clamp as clampTo, stepBy } from '@lazarus-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
@@ -71,10 +71,10 @@ export function Stepper({
   }, [editing])
   // As an APG spinbutton: ↑ / ↓ by a step, Page keys by ten, Home / End to the limits, Enter to type.
   const KEYS: Record<string, (v: number) => number> = {
-    ArrowUp: (v) => v + step,
-    ArrowDown: (v) => v - step,
-    PageUp: (v) => v + step * 10,
-    PageDown: (v) => v - step * 10,
+    ArrowUp: (v) => stepBy(v, step, min, max),
+    ArrowDown: (v) => stepBy(v, -step, min, max),
+    PageUp: (v) => stepBy(v, step * 10, min, max),
+    PageDown: (v) => stepBy(v, -step * 10, min, max),
     Home: () => min,
     End: () => max,
   }
@@ -106,7 +106,7 @@ export function Stepper({
         type="button"
         className="lz-stepper__button"
         disabled={disabled || value <= min}
-        onClick={() => setValue(clamp(value - step))}
+        onClick={() => setValue(stepBy(value, -step, min, max))}
         title={dec}
         aria-label={dec}
       >
@@ -160,7 +160,7 @@ export function Stepper({
         type="button"
         className="lz-stepper__button"
         disabled={disabled || value >= max}
-        onClick={() => setValue(clamp(value + step))}
+        onClick={() => setValue(stepBy(value, step, min, max))}
         title={inc}
         aria-label={inc}
       >

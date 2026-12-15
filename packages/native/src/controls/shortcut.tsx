@@ -2,7 +2,7 @@
 // keyboard: the recorder listens to the keyboard on react-native-web only.
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import { keyName, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useLoop, useT } from './base'
 
@@ -99,18 +99,24 @@ export function ShortcutRecorder({
   const pulse = useLoop(600, rec, true)
   useEffect(() => {
     if (!rec || Platform.OS !== 'web' || typeof document === 'undefined') return
+    const held = (e: KeyboardEvent) =>
+      [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Win'].filter(Boolean) as string[]
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault()
-      const m = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Win'].filter(
-        Boolean,
-      ) as string[]
-      if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return setMods(m)
-      onChange([...m, (PRETTY[e.key] ?? e.key).toUpperCase()])
+      const m = held(e)
+      if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS'].includes(e.key)) return setMods(m)
+      onChange([...m, keyName(e, PRETTY)])
       setRec(false)
       setMods([])
     }
+    // A modifier let go leaves the hint: the keys shown are the keys held.
+    const onUp = (e: KeyboardEvent) => setMods(held(e))
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('keyup', onUp)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keyup', onUp)
+    }
   }, [rec, onChange])
   const start = () => {
     if (disabled) return

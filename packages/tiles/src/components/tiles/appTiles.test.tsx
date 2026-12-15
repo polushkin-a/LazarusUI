@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { SteamTileData } from '../../engine'
+import { spanPx } from '@lazarus-ui/core'
 import { getTheme } from '@lazarus-ui/native'
 import { SteamWidget } from './SteamTile'
 import { type WaveTileData, WaveWidget } from './WaveTile'
@@ -115,6 +116,22 @@ describe('WaveWidget', () => {
     render(<WaveWidget t={t} box={box(4, 4)} data={wave as unknown as WaveTileData} onInput={onInput} />)
     fireEvent.click(btn('fx.0') as HTMLElement)
     expect(onInput).toHaveBeenCalledWith({ fx: 'clip' })
+  })
+  it('the tile reads its footprint at the grid cell it is drawn at, not at a 74 px one', () => {
+    const at = (w: number, h: number, cell: number) =>
+      text(
+        <WaveWidget
+          t={t}
+          box={{ width: spanPx(w, cell), height: spanPx(h, cell) }}
+          cell={cell}
+          data={{ view: 'outsw', conn: 'open', outputs: [], mixes: [], channels: [] } as unknown as WaveTileData}
+        />,
+      )
+    // A 1×1 or 2×1 says it short; from 2×2 it names Wave Link (and says what to do, where there is room).
+    expect(at(1, 1, 74)).toBe('No outputs')
+    expect(at(2, 2, 74)).toContain('No outputs in Wave Link')
+    expect(at(2, 2, 40)).toContain('No outputs in Wave Link') // a phone's small cells
+    expect(at(1, 1, 120)).toBe('No outputs') // big cells
   })
   it('Wave Link closed: the tile says so', () => {
     expect(

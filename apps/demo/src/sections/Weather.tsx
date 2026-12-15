@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pressable } from 'react-native'
 import type { Theme } from '@lazarus-ui/native'
 import { type WeatherTileData, WeatherWidget } from '@lazarus-ui/tiles'
@@ -104,11 +104,15 @@ const CONDS: [WxCond, string][] = [
 /** Weather tiles on the canon sample data: every size, day / night, scenes, states; a tap refreshes. */
 export function WeatherDemo({ t }: { t: Theme }) {
   const [busy, setBusy] = useState<string | null>(null)
+  // One refresh at a time: a tap restarts the timer, so an earlier tile's timer can't end a later one's refresh.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => clearTimeout(timer.current ?? undefined), [])
   const W = (k: string, view: View, w: number, h: number, x: Partial<WeatherTileData> = {}) => (
     <Pressable
       onPress={() => {
         setBusy(k)
-        setTimeout(() => setBusy(null), 1300)
+        clearTimeout(timer.current ?? undefined)
+        timer.current = setTimeout(() => setBusy(null), 1300)
       }}
     >
       <WeatherWidget

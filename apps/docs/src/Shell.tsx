@@ -51,7 +51,10 @@ export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }
         </NavLink>
         <NavLink
           href={href('/#playground')}
-          onClick={() => setTimeout(() => document.getElementById('playground')?.scrollIntoView(), 50)}
+          // Already there, the hash doesn't change: scroll by hand (a change scrolls through useAnchorScroll).
+          onClick={() => {
+            if (location.hash === href('/#playground')) document.getElementById('playground')?.scrollIntoView()
+          }}
         >
           Playground
         </NavLink>

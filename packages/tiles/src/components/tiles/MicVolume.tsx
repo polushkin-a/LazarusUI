@@ -71,10 +71,16 @@ export function MicVolume({
   // A finger on the fader (until it rests HOLD_MS): the value gets the room before the icon.
   const [active, setActive] = useState(false)
   const timers = useRef<{ hold?: ReturnType<typeof setTimeout>; send?: ReturnType<typeof setTimeout> }>({})
+  // A value still waiting on the send debounce, and the newest callback: a tile leaving the screen (page swiped, edit
+  // mode left) sends what the finger last set rather than dropping it.
+  const unsent = useRef<number | null>(null)
+  const send = useRef(onVolume)
+  send.current = onVolume
   useEffect(
     () => () => {
       clearTimeout(timers.current.hold)
       clearTimeout(timers.current.send)
+      if (unsent.current !== null) send.current?.(unsent.current)
     },
     [],
   )
@@ -115,7 +121,11 @@ export function MicVolume({
     if (max <= 100) onVolume?.(next)
     else {
       clearTimeout(timers.current.send)
-      timers.current.send = setTimeout(() => onVolume?.(next), SEND_MS)
+      unsent.current = next
+      timers.current.send = setTimeout(() => {
+        unsent.current = null
+        onVolume?.(next)
+      }, SEND_MS)
     }
   }
 

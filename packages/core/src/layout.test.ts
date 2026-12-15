@@ -95,6 +95,36 @@ describe('snapResize', () => {
     expect(out.y + out.h).toBeLessThanOrEqual(16) // still within page 1 (rows 8..15)
     expect(out.h).toBeGreaterThan(1) // the grow actually took effect
   })
+
+  it('dragging north at a page’s top keeps the tile on its page, its bottom where it was', () => {
+    const cur: Box = { x: 0, y: 8, w: 2, h: 1 } // page 1's first row
+    const out = snapResize(cur, 2, 2, 'n', ALLOWED, COLS, ROWS)
+    expect(pageOf(out.y, ROWS)).toBe(1)
+    expect(out.y + out.h).toBe(9)
+  })
+
+  it('near an edge it takes the nearest allowed footprint that fits, not a trimmed one', () => {
+    const allowed: [number, number][] = [
+      [2, 2],
+      [4, 2],
+    ]
+    const cur: Box = { x: 1, y: 0, w: 2, h: 2 } // room for 3 to the left of its right edge: 4×2 can't fit
+    expect(snapResize(cur, 4, 2, 'w', allowed, COLS, ROWS)).toEqual({ x: 1, y: 0, w: 2, h: 2 })
+    const low: Box = { x: 0, y: 9, w: 2, h: 2 } // 1 row above it on page 1: a 2-high grow up can't fit, it stays
+    expect(snapResize(low, 2, 4, 'n', allowed, COLS, ROWS)).toEqual({ x: 0, y: 9, w: 2, h: 2 })
+  })
+
+  it('when no allowed footprint fits, it is clamped to the room, never dropped', () => {
+    const cur: Box = { x: 0, y: 6, w: 2, h: 2 } // the page's last two rows; only 2×4 is allowed
+    expect(snapResize(cur, 2, 4, 's', [[2, 4]], COLS, ROWS)).toEqual({ x: 0, y: 6, w: 2, h: 2 })
+  })
+
+  it('dragging west at the grid’s left edge keeps the right edge where it was', () => {
+    const cur: Box = { x: 1, y: 0, w: 1, h: 1 } // col 1 only; its right edge at 2
+    const out = snapResize(cur, 4, 1, 'w', ALLOWED, COLS, ROWS)
+    expect(out.x).toBe(0)
+    expect(out.x + out.w).toBe(2)
+  })
 })
 
 describe('resizeStep', () => {

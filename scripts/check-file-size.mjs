@@ -33,7 +33,10 @@ for (const arg of files) {
   if (GRANDFATHERED.has(rel) || rel.includes('.test.')) continue
   let lines
   try {
-    lines = readFileSync(arg, 'utf8').split('\n').length
+    // Lines as an editor numbers them: the newline that ends the last one starts no new line.
+    lines = readFileSync(arg, 'utf8')
+      .replace(/\r?\n$/, '')
+      .split('\n').length
   } catch {
     continue // deleted / renamed — nothing to measure
   }

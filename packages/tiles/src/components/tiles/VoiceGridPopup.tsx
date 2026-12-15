@@ -9,6 +9,9 @@ import { Avatar, isDarkBg, MAX_VOL, surfaceTokens, volColorFor, type VoiceUser }
 
 /** The quick levels; 0 reads "Mute". */
 const PRESETS = [0, 100, 150, 200]
+/** After a value is sent the sheet shows it until the PC echoes it (or this long), so the handle doesn't jump back; then
+ * the member's own volume shows again, whoever changed it. */
+const HOLD_MS = 700
 const TICKS = [25, 50, 75, 100, 125, 150, 175]
 
 /** Volume → its state line (colour is never the only signal — there's always a word). */
@@ -56,13 +59,28 @@ const MixerControls = memo(function MixerControls({
   const faderRef = useRef<ViewInstance>(null)
   const faderX = useRef(0)
   const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const frame = useRef<number | null>(null)
   const latest = useRef<number | null>(null)
+  const held = useRef(false) // a finger on the fader: what it shows stays until it lets go
   useEffect(() => setDrag(null), [user.id]) // a fresh member starts from its own volume
+  // The echo arrived: the member's volume is the PC's again (a later change from elsewhere shows).
+  // Not under a finger still on the fader: what it shows stays until it lets go.
+  useEffect(() => {
+    if (drag !== null && user.volume === drag && sendTimer.current === null && !held.current) setDrag(null)
+  }, [user.volume, drag])
+  // Closed (or its member changes) with a value still waiting: it goes out, to the member it was set for.
+  const flush = useRef<() => void>(() => {})
+  flush.current = () => {
+    if (sendTimer.current && latest.current !== null) onUserVolume?.(user.id, latest.current)
+  }
   useEffect(
     () => () => {
+      flush.current()
       if (frame.current !== null) cancelAnimationFrame(frame.current)
       if (sendTimer.current) clearTimeout(sendTimer.current)
+      sendTimer.current = null
+      clearTimeout(holdTimer.current)
     },
     [],
   )
@@ -74,11 +92,20 @@ const MixerControls = memo(function MixerControls({
     if (sendTimer.current) clearTimeout(sendTimer.current)
     sendTimer.current = null
     onUserVolume?.(user.id, v)
+    if (!held.current) hold()
+  }
+  // No echo a moment after the value went out (the PC clamped it, or no one listens): the member's own value shows.
+  const hold = () => {
+    clearTimeout(holdTimer.current)
+    holdTimer.current = setTimeout(() => {
+      if (sendTimer.current === null && !held.current) setDrag(null)
+    }, HOLD_MS)
   }
   // A drag: touch events can outpace the screen, so they're coalesced to one render per frame with the newest
   // value, and the PC hears it 300 ms after the finger rests (or at once on release, below).
   const set = (v: number) => {
     latest.current = v
+    clearTimeout(holdTimer.current)
     if (frame.current === null)
       frame.current = requestAnimationFrame(() => {
         frame.current = null
@@ -92,6 +119,13 @@ const MixerControls = memo(function MixerControls({
     latest.current = v
     setDrag(v)
     send(v)
+  }
+  // The finger lets go: a value still waiting goes out now; one sent while the finger rested starts its wait now.
+  const letGo = () => {
+    held.current = false
+    if (latest.current === null) return
+    if (sendTimer.current) commit(latest.current)
+    else hold()
   }
   const measure = () =>
     faderRef.current?.measureInWindow((x, _y, w) => {
@@ -150,6 +184,7 @@ const MixerControls = memo(function MixerControls({
 
       <View
         ref={faderRef}
+        testID="voice-fader"
         pointerEvents="box-only"
         style={{ marginTop: gap, height: 64 }}
         onLayout={measure}
@@ -157,13 +192,13 @@ const MixerControls = memo(function MixerControls({
         onMoveShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
         onResponderGrant={(e) => {
+          held.current = true
           measure()
           if (faderW > 0) set(toVolume(e.nativeEvent.pageX - faderX.current, faderW, step))
         }}
         onResponderMove={(e) => faderW > 0 && set(toVolume(e.nativeEvent.pageX - faderX.current, faderW, step))}
-        onResponderRelease={() => {
-          if (sendTimer.current && latest.current !== null) commit(latest.current)
-        }}
+        onResponderRelease={letGo}
+        onResponderTerminate={letGo}
       >
         {/* fill and rest stop 8 short of the handle on each side (canon split track) */}
         <View

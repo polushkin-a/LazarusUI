@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { keyName } from '@lazarus-ui/core'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './shortcut.css'
@@ -120,7 +121,7 @@ export function ShortcutRecorder({
     e.preventDefault()
     if (k === 'Escape' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) return stop()
     if (MODIFIERS.includes(k)) return setMods(curMods(e))
-    onChange([...curMods(e), (PRETTY[k] ?? k).toUpperCase()])
+    onChange([...curMods(e), keyName(e, PRETTY)])
     stop()
   }
   const leave = (e: FocusEvent) => {
@@ -168,6 +169,8 @@ export function ShortcutRecorder({
         tabIndex={rec ? 0 : undefined}
         aria-describedby={rec ? hintId : undefined}
         onKeyDown={capture}
+        // A modifier let go drops out of the keycaps shown.
+        onKeyUp={rec ? (e) => setMods(curMods(e)) : undefined}
         onBlur={rec ? leave : undefined}
       >
         {rec ? (

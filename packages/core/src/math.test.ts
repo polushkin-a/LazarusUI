@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, snapToStep, wavePath } from './math'
+import { clamp, maskSecret, snapToStep, stepBy, wavePath } from './math'
 
 describe('clamp', () => {
   it('holds a value to its range', () => {
@@ -38,5 +38,26 @@ describe('wavePath', () => {
     expect(d.split(' L ')).toHaveLength(30)
     expect(d).toContain(' L 7 6.90') // a quarter period up the swing: 5 + 1.9
     expect(d.endsWith(' L 28 5.00')).toBe(true)
+  })
+})
+
+describe('maskSecret', () => {
+  it('shows the head of a long secret only, then 6–16 dots', () => {
+    expect(maskSecret('sk-abcdef123456')).toBe(`sk-a${'•'.repeat(11)}`)
+    expect(maskSecret('1234')).toBe('••••••') // a PIN shows none of itself
+    expect(maskSecret('abcd1234')).toBe('••••••••')
+    expect(maskSecret('x'.repeat(40), 2)).toBe(`xx${'•'.repeat(16)}`)
+  })
+})
+
+describe('stepBy', () => {
+  it('steps without float noise, within the range, keeping an off-grid value off it', () => {
+    expect(stepBy(0.2, 0.1, 0, 1)).toBe(0.3)
+    expect(stepBy(0.3, -0.1, 0, 1)).toBe(0.2)
+    expect(stepBy(7, 5, 0, 100)).toBe(12)
+    expect(stepBy(98, 5, 0, 100)).toBe(100)
+    expect(stepBy(1, -5, 0, 100)).toBe(0)
+    expect(stepBy(1.5e-7, 1e-7, 0, 1)).toBe(2.5e-7) // e-notation keeps its mantissa's digits
+    expect(stepBy(1e21, 1e21, 0, 1e22)).toBe(2e21)
   })
 })

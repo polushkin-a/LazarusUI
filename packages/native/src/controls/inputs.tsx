@@ -2,7 +2,7 @@
 // (canon: Ref - Components §04–§08). h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
-import { clamp, type Theme } from '@lazarus-ui/core'
+import { clamp, maskSecret, stepBy, type Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
 
@@ -187,7 +187,7 @@ function InlineText({ t, crit, label, onPress }: { t: Theme; crit?: boolean; lab
   )
 }
 
-/** Secret field: when set shows the first 4 chars + dots with inline Edit / Remove; editing is a masked input
+/** Secret field: when set shows the first 4 chars (of a long one) + dots with inline Edit / Remove; editing is a masked input
  * with a reveal toggle. */
 export function SecretField({
   label,
@@ -211,10 +211,14 @@ export function SecretField({
 }) {
   const t = useT(tp)
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
-  const [editing, setEditing] = useState(defaultEditing ?? value === '')
+  const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
+  // Nothing to mask once the secret is cleared — by Remove or by the app: an empty value opens the input, and it
+  // stays open while the new secret is typed (until the field loses focus), not only while it is empty.
+  if (value === '' && !editingOwn) setEditing(true)
+  const editing = editingOwn || value === ''
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
-  const masked = value.slice(0, 4) + '•'.repeat(clamp(value.length - 4, 6, 16))
+  const masked = maskSecret(value)
   const pill = {
     height: 44,
     borderRadius: 14,
@@ -280,7 +284,15 @@ export function SecretField({
             {masked}
           </Text>
           <InlineText t={t} label={L.edit} onPress={() => setEditing(true)} />
-          <InlineText t={t} crit label={L.remove} onPress={() => onChange('')} />
+          <InlineText
+            t={t}
+            crit
+            label={L.remove}
+            onPress={() => {
+              setEditing(true) // the new secret is typed here: its first key must not mask it again
+              onChange('')
+            }}
+          />
         </View>
       )}
       {helper ? <Helper t={t}>{helper}</Helper> : null}
@@ -390,9 +402,9 @@ export function Stepper({
   const btn = (icon: string, off: boolean, d: number, name: string) => (
     <Squish
       scale={0.88}
-      disabled={off}
+      disabled={off || disabled}
       a11y={{ label: name }}
-      onPress={() => onChange(fit(value + d))}
+      onPress={() => onChange(stepBy(value, d, min, max))}
       style={() => ({
         width: 36,
         height: 36,
@@ -450,11 +462,14 @@ export function Stepper({
           // The value reads as a slider-like control: swipe up / down steps it, a tap types a number.
           accessibilityRole="adjustable"
           accessibilityLabel={label}
+          disabled={disabled}
+          aria-disabled={disabled || undefined}
           {...ariaValue({ min, max, now: value, text: `${value}${suffix}` })}
-          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-          onAccessibilityAction={(e) =>
-            onChange(fit(value + (e.nativeEvent.actionName === 'increment' ? step : -step)))
-          }
+          // Disabled: no swipes either — `pointerEvents` stops fingers, not a screen reader's actions.
+          accessibilityActions={disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) => {
+            if (!disabled) onChange(stepBy(value, e.nativeEvent.actionName === 'increment' ? step : -step, min, max))
+          }}
           onPress={() => {
             setDraft(String(value))
             setEditing(true)

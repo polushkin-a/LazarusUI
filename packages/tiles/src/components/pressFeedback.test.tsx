@@ -128,3 +128,21 @@ function findHit(nodes: readonly (TileNode | FlowNode)[], hit: string): string |
   }
   return undefined
 }
+
+describe('FlowView paint', () => {
+  it("a top node's colours read the tile's own surface and rows wherever they appear, every time", () => {
+    const seen: string[] = []
+    const n = G({ width: 74, height: 74, backgroundColor: 'mix(var(--surface), var(--raise), var(--surface))' }, [])
+    render(
+      <FlowView
+        n={n}
+        top
+        paint={(p) => {
+          seen.push(p)
+          return p
+        }}
+      />,
+    )
+    expect(seen).toContain('mix(var(--s1), var(--s2), var(--s1))')
+  })
+})

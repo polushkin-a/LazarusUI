@@ -7,7 +7,9 @@ import type { GridItem } from './types'
 import { usePager } from './usePager'
 
 // Reanimated's own mock (no Babel plugin here), with shared values that last across renders, as on a device, and
-// timings that land at once without their end callbacks (the edge cue would otherwise flip pages in a loop).
+// timings that land at once without their end callbacks (the edge cue would otherwise flip pages in a loop) —
+// unless a test asks for the next `timing.finish` of them to finish.
+const timing = vi.hoisted(() => ({ finish: 0 }))
 vi.mock('react-native-reanimated', async () => {
   const { useRef } = await import('react')
   // @ts-expect-error reanimated ships its mock without types
@@ -21,7 +23,14 @@ vi.mock('react-native-reanimated', async () => {
       if (!r.current) r.current = { value: init }
       return r.current
     },
-    withTiming: <V,>(to: V) => to,
+    withTiming: <V,>(to: V, _cfg?: unknown, done?: (finished: boolean) => void) => {
+      if (timing.finish > 0 && done) {
+        timing.finish--
+        done(true)
+      }
+      return to
+    },
+    runOnJS: <F,>(f: F) => f,
   }
 })
 // A gesture builder that keeps its handlers, so a test can play a swipe through them.
@@ -77,6 +86,37 @@ describe('usePager', () => {
     expect(r.result.current.sidePages.map((s) => s.page)).toEqual([1])
     act(() => r.result.current.goToPage(-3))
     expect(r.result.current.page).toBe(0)
+  })
+
+  it('a page left without tiles — the last ones moved off it — steps back to the last page that has some', () => {
+    const r = renderHook(
+      (p: { items: GridItem[] }) =>
+        usePager({ items: p.items, rows: 4, landscape: false, editing: false, stride: 400 }),
+      { initialProps: { items } },
+    )
+    act(() => r.result.current.goToPage(2))
+    expect(r.result.current.page).toBe(2)
+    r.rerender({ items: items.filter((i) => i.key !== 'd') })
+    expect(r.result.current.page).toBe(1)
+    expect(r.result.current.totalPages).toBe(2)
+  })
+
+  it('a tile let go on a fresh page keeps that page while its commit is on its way', () => {
+    const r = renderHook(
+      (p: { items: GridItem[] }) => usePager({ items: p.items, rows: 4, landscape: false, editing: true, stride: 400 }),
+      { initialProps: { items } },
+    )
+    act(() => r.result.current.goToPage(2))
+    act(() => r.result.current.setDraggingKey('a'))
+    timing.finish = 2 // the fill, then the arrow's pulse
+    act(() => r.result.current.onEdge(1)) // held at the edge until the cue fills: flips onto the fresh page 3
+    expect(r.result.current.page).toBe(3)
+    act(() => r.result.current.setDraggingKey(null)) // let go; the PC hasn't answered yet
+    expect(r.result.current.page).toBe(3)
+    r.rerender({ items: items.map((i) => ({ ...i })) }) // a live-data tick: new objects, the same places
+    expect(r.result.current.page).toBe(3)
+    r.rerender({ items: items.map((i) => (i.key === 'a' ? { ...i, y: 12 } : i)) }) // the commit lands there
+    expect(r.result.current.page).toBe(3)
   })
 
   it('a swipe past 30 % of the stride or a flick turns the page; a short slow one settles back', () => {
@@ -166,5 +206,17 @@ describe('GridView', () => {
     expect(screen.getByRole('button', { name: 'Rotate tile' })).toBeTruthy()
     expect(screen.queryByText('b:74x74')).toBeNull()
     expect(screen.getByRole('progressbar')).toBeTruthy()
+  })
+
+  it('the edge cue glows in any colour a theme takes (rgb(), #rgb), fading to a clear version of it', () => {
+    const pager = { edgeSide: 1, landscape: false, edgeFillStyle: {} } as unknown as Parameters<
+      typeof EdgeCue
+    >[0]['pager']
+    const glow = (primary: string) =>
+      [...render(<EdgeCue t={{ ...t, primary }} pager={pager} />).container.querySelectorAll('div')]
+        .map((d) => d.style.backgroundImage)
+        .join(' ')
+    expect(glow('rgb(120, 90, 255)')).toContain('rgba(120, 90, 255, 0)')
+    expect(glow('#abc')).toContain('rgba(170, 187, 204, 0)')
   })
 })

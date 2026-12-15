@@ -79,11 +79,15 @@ export function Check({
       data-labelled=""
       data-disabled={disabled || undefined}
       disabled={disabled}
-      onClick={() => setOn(!on)}
       {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
       ref={ref as Ref<HTMLButtonElement>}
       className={cx(className, 'lz-unbutton')}
       style={style}
+      // The caller's click runs too (it can stop the tick with preventDefault).
+      onClick={(e) => {
+        ;(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>).onClick?.(e)
+        if (!e.defaultPrevented) setOn(!on)
+      }}
     >
       <span className="lz-check__box" data-checked={state} data-required={required || undefined}>
         {glyph}

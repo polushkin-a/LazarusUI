@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { SearchBar } from './search'
 import { SecretField } from './secret'
@@ -53,6 +54,32 @@ describe('SecretField', () => {
     expect(screen.queryByText(/1234/)).toBeNull()
     fireEvent.click(screen.getByText('Remove'))
     expect(onChange).toHaveBeenCalledWith('')
+  })
+
+  it('a short secret (a PIN, a password) shows none of itself when masked', () => {
+    render(<SecretField value="1234" onChange={vi.fn()} />)
+    expect(screen.queryByText(/1/)).toBeNull()
+    expect(screen.getByText(/^•+$/)).toBeTruthy()
+  })
+
+  it('Remove opens the input for the new secret, which stays open as it is typed', () => {
+    function Host() {
+      const [v, setV] = useState('abcd1234567890')
+      return <SecretField value={v} placeholder="Paste the key" onChange={setV} />
+    }
+    render(<Host />)
+    fireEvent.click(screen.getByText('Remove'))
+    fireEvent.change(screen.getByPlaceholderText('Paste the key'), { target: { value: 'n' } })
+    expect(screen.getByDisplayValue('n')).toBeTruthy()
+    expect(screen.queryByText('Edit')).toBeNull()
+  })
+
+  it('cleared by the app, it stays open while the new secret is typed', () => {
+    const { rerender } = render(<SecretField value="abcd1234567890" placeholder="Paste the key" onChange={vi.fn()} />)
+    rerender(<SecretField value="" placeholder="Paste the key" onChange={vi.fn()} />)
+    rerender(<SecretField value="n" placeholder="Paste the key" onChange={vi.fn()} />)
+    expect(screen.getByDisplayValue('n')).toBeTruthy()
+    expect(screen.queryByText('Edit')).toBeNull()
   })
 
   it('Edit opens a password input; the eye toggles it; leaving with a value masks it again', () => {
