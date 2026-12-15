@@ -218,6 +218,17 @@ describe('Status dots', () => {
     expect(running.size).toBe(1)
   })
 
+  it('Reduce Motion going off, a resting dot starts breathing from lit (no drop to half-faded)', async () => {
+    vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const { container } = render(<Animate anim="live" />)
+    await act(async () => {})
+    const opacity = () => (container.firstChild as HTMLElement).style.opacity
+    expect(opacity()).toBe('1')
+    turn(false)
+    expect(running.size).toBe(1)
+    expect(opacity()).toBe('1')
+  })
+
   it('a row of them keeps its wave: a status dot honours its delay like a placeholder', async () => {
     vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
     const delay = vi.spyOn(Animated, 'delay')
