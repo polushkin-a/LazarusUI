@@ -50,9 +50,11 @@ export function Pager({
   const drag = useRef(0)
   const pos = useRef(0)
   const check = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const run = useRef<number[]>([]) // the pages asked for while waiting, in order
   const wait = (t?: ReturnType<typeof setTimeout>) => {
     clearTimeout(check.current)
     check.current = t
+    if (!t) run.current = []
   }
   const glide = (to: number) => {
     pos.current = to
@@ -70,12 +72,14 @@ export function Pager({
     wide.current = width
   }, [width])
   // At commit, before the paint. The page asked for is on screen: the wait is over. An earlier one of a run of turns:
-  // the newest is still awaited. One the caller turned to by itself: that's where the strip is headed now.
+  // the newest is still awaited. Any other (the caller turned by itself, or has fewer pages now): that's where the
+  // strip is headed, and nothing asked for is awaited any more.
   useLayoutEffect(() => {
     shown.current = pg
-    if (pg === aim.current) wait()
-    else if (check.current === undefined) aim.current = pg
-  }, [pg])
+    if (pg !== aim.current && check.current !== undefined && run.current.includes(pg) && aim.current <= last) return
+    aim.current = pg
+    wait()
+  }, [pg, last])
   useEffect(() => {
     // Until it has a width the strip only snaps, so one that mounts on a later page doesn't slide there. A finger on
     // the strip keeps it: its release settles it.
@@ -93,14 +97,17 @@ export function Pager({
     if (t === shown.current) {
       wait() // back to the page on screen: nothing to wait for, but the caller hears it
       rest()
-    } else
+    } else {
+      const asked = [...run.current, t]
       wait(
         setTimeout(() => {
-          check.current = undefined
+          wait()
           aim.current = shown.current // the caller didn't draw it: the page on screen it is
           if (!held.current) rest()
         }, WAIT),
       )
+      run.current = asked
+    }
     onTurn(t)
   }
   const wheelRef = useWheel((d) => turn(aim.current + d))

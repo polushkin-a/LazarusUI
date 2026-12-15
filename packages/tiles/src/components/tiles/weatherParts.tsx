@@ -98,10 +98,10 @@ export function SceneLayer({ scene }: { scene: WxScene }) {
   )
 }
 
-/** A pulsing block (skeleton) — opacity .45 ↔ 1 over 1.6 s. */
+/** A pulsing block (skeleton) — opacity .45 ↔ 1 over 1.6 s. Like every loading placeholder it breathes whatever the
+ * motion setting: it only fades (nothing moves), and it is what says "loading". */
 function Pulse({ b, bg }: { b: WxSkBox; bg: string }) {
-  const still = useStill()
-  const v = useLoop(1.6, -b.delay / 1000, still)
+  const v = useLoop(1.6, -b.delay / 1000, false)
   return (
     <Animated.View
       style={{
@@ -110,7 +110,7 @@ function Pulse({ b, bg }: { b: WxSkBox; bg: string }) {
         height: b.h === 'auto' ? undefined : b.h,
         borderRadius: b.r,
         backgroundColor: bg,
-        opacity: still ? 0.7 : v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.45, 1, 0.45] }),
+        opacity: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.45, 1, 0.45] }),
       }}
     />
   )

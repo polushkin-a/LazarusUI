@@ -388,4 +388,28 @@ describe('Pager', () => {
     expect(x()).toBe(-10)
     stop.mockRestore()
   })
+
+  it('a caller that goes to another page by itself while a turn is awaited: the next turn counts from there', async () => {
+    const turns: number[] = []
+    let goTo: (p: number) => void = () => {}
+    function Host() {
+      const [pg, setPg] = useState(0)
+      goTo = setPg
+      return (
+        <Pager page={pg} count={5} style={{}} onTurn={(p) => turns.push(p)}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <View key={i} style={{ width: W }} />
+          ))}
+        </Pager>
+      )
+    }
+    const r = render(<Host />)
+    const root = r.container.firstChild as Laid
+    act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width: W, height: 100 } } }))
+    fireEvent.wheel(root, { deltaY: 100 }) // asks for page 1; it never comes
+    act(() => goTo(3)) // a dot tapped meanwhile
+    await pause(400)
+    fireEvent.wheel(root, { deltaY: 100 })
+    expect(turns).toEqual([1, 4])
+  })
 })

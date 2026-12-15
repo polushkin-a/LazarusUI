@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compares two folders of fixture shots (shoot.mjs) pixel by pixel and writes a before | after | diff strip for each
-// shot that changed. Exits 1 when any shot changed, is missing or changed size.
+// shot that changed (`<shot>.diff.png`; only those are ever cleared from the diff dir). Exits 1 when any shot changed, is missing or changed size.
 //
 //   node scripts/visual/compare.mjs <before-dir> <after-dir> [diff-dir] [fixture-id-prefix]
 //
@@ -10,9 +10,19 @@
 // makes a new one in the system temp folder (kept only if it holds strips); a given one must be empty or one this script made (it leaves a marker
 // file), never a folder of shots, and its old strips are cleared first, so every strip in it is from this run.
 // Comparing nothing is an error.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { PNG } from 'pngjs'
 
 const [before, after, given, only = ''] = process.argv.slice(2)
@@ -58,13 +68,14 @@ if (!shots.length && !gone.length) {
 // (the marker) or empty: a mistyped argument must never wipe a folder of shots.
 const diffDir = given || mkdtempSync(join(tmpdir(), 'lazarus-visual-diffs-'))
 const MARK = '.lazarus-visual-diffs'
+const STRIP = '.diff.png'
 if (existsSync(diffDir) && !statSync(diffDir).isDirectory()) {
   console.error(`${diffDir} is a file, not a folder: give a diff dir`)
   process.exit(2)
 }
 const ours = existsSync(join(diffDir, MARK))
 if (
-  [before, after].some((d) => resolve(d) === resolve(diffDir)) ||
+  (existsSync(diffDir) && [before, after].some((d) => realpathSync(d) === realpathSync(diffDir))) ||
   (!ours && existsSync(diffDir) && readdirSync(diffDir).length)
 ) {
   console.error(`${diffDir} is not an empty folder or one compare.mjs made: give another diff dir`)
@@ -72,7 +83,8 @@ if (
 }
 mkdirSync(diffDir, { recursive: true })
 writeFileSync(join(diffDir, MARK), '')
-for (const f of readdirSync(diffDir)) if (f.endsWith('.png')) rmSync(join(diffDir, f))
+// Only its own strips go (a shot is never named *.diff.png), whatever else ended up in the folder.
+for (const f of readdirSync(diffDir)) if (f.endsWith(STRIP)) rmSync(join(diffDir, f))
 let same = 0
 let strips = 0
 const changed = []
@@ -105,7 +117,7 @@ for (const f of shots.sort()) {
   const share = px / (a.width * a.height)
   if (px >= MIN_PX) {
     changed.push(`${(share * 100).toFixed(2).padStart(6)}% ${String(px).padStart(6)}px ${f}`)
-    writeFileSync(join(diffDir, f), strip(a, b, mask))
+    writeFileSync(join(diffDir, f.replace(/\.png$/, STRIP)), strip(a, b, mask))
     strips++
   } else same++
 }

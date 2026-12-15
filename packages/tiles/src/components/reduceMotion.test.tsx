@@ -7,7 +7,7 @@ import { frameTile } from '../engine'
 import { SAMPLE_KINDS as KINDS } from '../samples'
 import { Animate } from './flowParts'
 import { Equalizer, Spinner } from './motion'
-import { Spin } from './tiles/weatherParts'
+import { Skeleton, Spin } from './tiles/weatherParts'
 import { SizedTile } from './SizedTile'
 
 // Reduce Motion (the OS setting) is one shared answer: every moving part follows it while it changes, a part mounted
@@ -202,6 +202,30 @@ describe('Moving parts, whatever the setting', () => {
   it('a host without the Reduce Motion calls still draws its moving parts', () => {
     vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockReturnValue(undefined as never)
     expect(() => render(<Equalizer color="red" />)).not.toThrow()
+  })
+})
+
+describe('Loading placeholders', () => {
+  it("breathe whatever the setting: the weather's skeleton like every other", async () => {
+    vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    let started = 0
+    const sequence = Animated.sequence
+    vi.spyOn(Animated, 'sequence').mockImplementation((a) => {
+      const q = sequence(a)
+      return {
+        ...q,
+        start: (cb) => {
+          started++
+          q.start(cb)
+        },
+      }
+    })
+    render(<Equalizer color="red" />) // something on screen that knows the setting
+    turn(true)
+    const box = { flex: null, w: 40, h: 10, r: 4, delay: 0 }
+    render(<Skeleton sk={{ dir: 'column', ai: 'stretch', gap: 4, boxes: [box, { ...box, delay: 120 }] }} bg="red" />)
+    await act(async () => {})
+    expect(started).toBe(2)
   })
 })
 
