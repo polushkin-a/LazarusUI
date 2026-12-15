@@ -1,8 +1,8 @@
 // The flow renderer's leaves and moving parts: text styles, a node's animation, a vector drawing, the springing
 // transport button.
 import { FONT } from '@lazarus-ui/native'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, type TextStyle, type ViewStyle } from 'react-native'
+import { createContext, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { Animated, Easing, Platform, Pressable, type TextStyle, type ViewStyle } from 'react-native'
 import Svg, {
   Circle,
   Defs,
@@ -15,6 +15,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg'
 import type { Anim, Css, FlowNode, Ink } from '../engine'
+import { useStill } from './motion'
 import { WEB } from './sizedZones'
 
 const FAMILY: Record<string, string> = {
@@ -70,37 +71,33 @@ export function Animate({
   children?: ReactNode
 }) {
   const v = useRef(new Animated.Value(0)).current
+  const reduce = useStill()
+  // A placeholder breathes whatever the motion setting (it says "loading"), staggered by its delay; the rest stand
+  // still under Reduce Motion.
+  const still = reduce && anim !== 'skel'
   useEffect(() => {
-    let still = false
+    if (still) return
     const native = Platform.OS !== 'web'
-    const spin = anim === 'spin'
     const half = (to: number) =>
       Animated.timing(v, { toValue: to, duration: (dur ?? 1400) / 2, useNativeDriver: native })
-    // A placeholder breathes whatever the motion setting (it says "loading"), staggered by its delay.
-    if (anim === 'skel') {
-      const loop = Animated.loop(Animated.sequence([Animated.delay(delay), half(1), half(0)]))
-      loop.start()
-      return () => loop.stop()
-    }
     const loop = Animated.loop(
-      spin
-        ? Animated.timing(v, { toValue: 1, duration: dur ?? 900, easing: Easing.linear, useNativeDriver: native })
-        : Animated.sequence([
-            Animated.timing(v, { toValue: 1, duration: anim === 'eq' ? 420 : 700, useNativeDriver: native }),
-            Animated.timing(v, { toValue: 0, duration: anim === 'eq' ? 420 : 700, useNativeDriver: native }),
-          ]),
+      anim === 'skel'
+        ? Animated.sequence([half(1), half(0)])
+        : anim === 'spin'
+          ? Animated.timing(v, { toValue: 1, duration: dur ?? 900, easing: Easing.linear, useNativeDriver: native })
+          : Animated.sequence([
+              Animated.timing(v, { toValue: 1, duration: anim === 'eq' ? 420 : 700, useNativeDriver: native }),
+              Animated.timing(v, { toValue: 0, duration: anim === 'eq' ? 420 : 700, useNativeDriver: native }),
+            ]),
     )
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (r) => {
-        still = r
-        if (!r) loop.start()
-      },
-      () => loop.start(),
-    )
+    // A placeholder's delay staggers it once (like CSS animation-delay), so a row of them keeps its wave.
+    const run = anim === 'skel' && delay > 0 ? Animated.sequence([Animated.delay(delay), loop]) : loop
+    run.start()
     return () => {
-      if (!still) loop.stop()
+      run.stop()
+      v.setValue(0)
     }
-  }, [anim, v, delay, dur])
+  }, [anim, v, delay, dur, still])
   const a =
     anim === 'skel'
       ? { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) }
@@ -150,16 +147,26 @@ export function Drawing({
   )
 }
 
-/** A canon transport button: pressed, it springs down to .9 and its corners square off; a bare one also dims. */
+/** Whether the tap zone around a node is pressed (what `sink`, `prIn` and `pv` react to). */
+export const PressedContext = createContext(false)
+
+/** A tap zone's press delay (`pd`) as Pressable props: native reads the first, react-native-web the second. */
+export const pressDelay = (ms?: number) => (ms ? ({ unstable_pressDelay: ms, delayPressIn: ms } as object) : null)
+
+/** A canon transport button: pressed, it springs down to .9 and its corners square off; a bare one also dims. Its
+ * nodes hear that it is pressed (`PressedContext`). */
 export function Spring({
   style,
   onPress,
   label,
+  delay,
   children,
 }: {
   style: ViewStyle
   onPress: () => void
   label: string
+  /** The press shows only after this many ms (`pd`). */
+  delay?: number
   children: ReactNode
 }) {
   const scale = useRef(new Animated.Value(1)).current
@@ -175,6 +182,7 @@ export function Spring({
       onPress={onPress}
       onPressIn={() => press(true)}
       onPressOut={() => press(false)}
+      {...pressDelay(delay)}
       hitSlop={4}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -183,7 +191,7 @@ export function Spring({
       <Animated.View
         style={[style, { borderRadius: down ? r * 0.6 : r, opacity: down && bare ? 0.55 : 1, transform: [{ scale }] }]}
       >
-        {children}
+        <PressedContext.Provider value={down}>{children}</PressedContext.Provider>
       </Animated.View>
     </Pressable>
   )

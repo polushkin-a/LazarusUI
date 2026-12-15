@@ -19,8 +19,12 @@ export interface ValueWidgetProps extends Omit<ValueData, 'chars'> {
  */
 export function ValueWidget({ t, box, cell, ...d }: ValueWidgetProps) {
   const text = useTileText()
-  // Fitted to the widest reading so far: a live value crossing a digit doesn't resize on every tick.
-  const widest = useRef(0)
-  widest.current = Math.max(widest.current, (d.value === null ? text.noValue : d.value.toFixed(d.digits ?? 0)).length)
-  return <SizedTile t={t} box={box} frame={useWidgetFrame(VALUE_TILE, box, { ...d, chars: widest.current }, cell)} />
+  // Fitted to the widest reading so far: a live value crossing a digit doesn't resize on every tick. Another reading
+  // (label, digits or unit changed) or other words (the "no reading" mark) start over: never sized for an old width.
+  const widest = useRef({ of: '', n: 0 })
+  const of = JSON.stringify([d.label, d.digits, d.unit, text.noValue])
+  if (widest.current.of !== of) widest.current = { of, n: 0 }
+  const chars = (d.value === null ? text.noValue : d.value.toFixed(d.digits ?? 0)).length
+  widest.current.n = Math.max(widest.current.n, chars)
+  return <SizedTile t={t} box={box} frame={useWidgetFrame(VALUE_TILE, box, { ...d, chars: widest.current.n }, cell)} />
 }

@@ -1,9 +1,10 @@
-import { type FaderIn, type FdTok, fader, faderStep, faderValueAt } from '../../engine'
+import { type FaderIn, type FdTok, fader, faderStep, faderValueAt, withText } from '../../engine'
 import { useEffect, useRef, useState } from 'react'
 import { Text, View, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { Icon } from '@lazarus-ui/native'
 import { FONT, type Theme } from '@lazarus-ui/native'
+import { useTileText } from '../text'
 
 const tok = (t: Theme, k: FdTok) => t[k]
 /** How long the handle's halo (the felt step) shows. */
@@ -36,6 +37,7 @@ export function WaveFader({
   const V = fd.dir === 'v'
   const bal = fd.bal !== undefined
   const prop = bal ? (fd.bal as number) : (fd.v ?? 0)
+  const tx = useTileText()
   const [len, setLen] = useState(0)
   const [drag, setDrag] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -86,7 +88,10 @@ export function WaveFader({
     })
 
   const shown = drag ?? prop
-  const m = fader({ ...fd, ...(bal ? { bal: shown } : { v: shown }), chip: dragging, catch: dragging ? caught : 0 })
+  // Its labels ("52 %", "Centre", "· muted") are words: built in the app's dictionary, not the default one.
+  const m = withText(tx, () =>
+    fader({ ...fd, ...(bal ? { bal: shown } : { v: shown }), chip: dragging, catch: dragging ? caught : 0 }),
+  )
   const th = m.th
   const at100 = (q: number) => (q / 100) * len // % along → px
   // Along the axis from the start (left / bottom).

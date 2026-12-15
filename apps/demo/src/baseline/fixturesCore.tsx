@@ -200,16 +200,20 @@ add('net', S('1x1', '2x1', '2x2', '4x2', '1x2', '4x1'), (t, b) => (
   />
 ))
 const T0 = Date.UTC(2026, 0, 1)
+// The feed's clock, pinned: its ages read the same on every run.
+const NOW = T0 + 2 * 3_600_000
 const FEED = [
   { title: 'Kira in #clips', name: 'Kira', body: '@you that clutch was unreal', at: T0 },
   { title: 'Dmitri sent a DM', name: 'Dmitri', body: 'ready for ranked?', at: T0 },
   { title: 'Sasha in #general', name: 'Sasha', body: '@everyone scrims at 9', at: T0 },
 ]
 add('feed', S('2x1', '2x2', '4x2', '2x4', '4x4'), (t, b) => (
-  <Feed t={t} box={b} items={FEED} unread={2} title="Discord" />
+  <Feed t={t} box={b} items={FEED} unread={2} title="Discord" now={NOW} />
 ))
-add('feed-auth', S('2x2', '4x2'), (t, b) => <Feed t={t} box={b} needsAuth authTitle="Enable Discord notifications" />)
-add('feed-empty', S('2x2'), (t, b) => <Feed t={t} box={b} items={[]} title="Discord" />)
+add('feed-auth', S('2x2', '4x2'), (t, b) => (
+  <Feed t={t} box={b} needsAuth authTitle="Enable Discord notifications" now={NOW} />
+))
+add('feed-empty', S('2x2'), (t, b) => <Feed t={t} box={b} items={[]} title="Discord" now={NOW} />)
 
 // ── voice
 add('voice', S('2x2', '4x2', '4x4', '2x1', '4x1'), (t, b) => (

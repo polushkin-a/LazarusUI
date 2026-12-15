@@ -66,7 +66,9 @@ export const chip = (x: number, y: number, z: number, g: string) => [
 /** A whole-tile target (the grid fires the tap: refresh). */
 export const tap0 = (W: number, H: number, r: number) => R(0, 0, W, H, 'transparent', r, { hit: 'tap:tap' })
 const KEYS = ['feels', 'rain', 'wind', 'hum', 'rise', 'set']
-export function cells(d: WeatherData): Cell[] {
+/** The detail cells the "Details" setting keeps, less the `skip` keys (drawn elsewhere). Picked by key, never by
+ * their words: two details may share a word in some language. */
+export function cells(d: WeatherData, skip: readonly string[] = []): Cell[] {
   const all: Cell[] = [
     [txt().feels, deg(d.feels)],
     [txt().rain, `${d.rain}%`, 'umbrella', d.rain >= 20],
@@ -76,7 +78,7 @@ export function cells(d: WeatherData): Cell[] {
     [txt().sunset, d.set, 'wb_twilight'],
   ]
   const det = d.det
-  return det ? all.filter((_, i) => det.includes(KEYS[i])) : all
+  return all.filter((_, i) => (!det || det.includes(KEYS[i])) && !skip.includes(KEYS[i]))
 }
 
 /** Label-over-value cells, `cols` across, as many rows as fit `h` (`top`: from the top, else centred). */

@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { getTheme } from '@lazarus-ui/native'
 import { BarWidget, markAt } from './BarWidget'
 import { GraphWidget } from './GraphWidget'
 import { NetWidget } from './NetWidget'
 import { SpeedometerWidget } from './SpeedometerWidget'
+import { TileTextProvider } from '../text'
 import { ValueWidget } from './ValueWidget'
 import { VerticalBarWidget } from './VerticalBarWidget'
 
@@ -36,6 +37,40 @@ describe('ValueWidget', () => {
     expect(text(<ValueWidget t={t} box={box(1, 1)} label="Load" value={1.23456} unit="" digits={2} />)).toContain(
       '1.23',
     )
+  })
+  it('sized to the widest reading of this source only: another source starts over', () => {
+    const big = { label: 'Disk read', value: 12345.6, digits: 1, unit: 'MB' }
+    const small = { label: 'CPU load', value: 50, digits: 0, unit: '%' }
+    const size = (c: HTMLElement, txt: string) => getComputedStyle(within(c).getByText(txt)).fontSize
+    const fresh = render(<ValueWidget t={t} box={box(2, 1)} {...small} />)
+    const want = size(fresh.container, '50')
+    fresh.unmount()
+    const r = render(<ValueWidget t={t} box={box(2, 1)} {...big} />)
+    const wide = size(r.container, '12345.6')
+    r.rerender(<ValueWidget t={t} box={box(2, 1)} {...small} />)
+    expect(size(r.container, '50')).toBe(want)
+    expect(want).not.toBe(wide)
+    // the same source crossing a digit keeps its size
+    r.rerender(<ValueWidget t={t} box={box(2, 1)} {...small} value={100} />)
+    const hundred = size(r.container, '100')
+    r.rerender(<ValueWidget t={t} box={box(2, 1)} {...small} value={7} />)
+    expect(size(r.container, '7')).toBe(hundred)
+    r.unmount()
+  })
+  it('no reading: sized for the mark in the words now, not a longer one from before', () => {
+    const none = { label: 'CPU load', value: null, unit: '%' }
+    const fresh = render(<ValueWidget t={t} box={box(2, 1)} {...none} />)
+    const want = getComputedStyle(within(fresh.container).getByText('—')).fontSize
+    fresh.unmount()
+    const tile = (o: object) => (
+      <TileTextProvider text={o}>
+        <ValueWidget t={t} box={box(2, 1)} {...none} />
+      </TileTextProvider>
+    )
+    const r = render(tile({ noValue: 'no reading yet' }))
+    r.rerender(tile({}))
+    expect(getComputedStyle(within(r.container).getByText('—')).fontSize).toBe(want)
+    r.unmount()
   })
   it('2×2 adds the session max', () => {
     expect(text(v(62.4, 2, 2, { history: [50, 70, 62] }))).toContain('max70°')

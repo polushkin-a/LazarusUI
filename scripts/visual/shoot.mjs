@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+// Shoots every baseline fixture of the demo (apps/demo/src/baseline) to one PNG each, for compare.mjs.
+//
+//   node scripts/visual/shoot.mjs <exported-demo-dir> <out-dir> [fixture-id-prefix]
+//
+// Export the demo first: npm run export:web --workspace @lazarus-ui/demo (→ apps/demo/dist). Needs Playwright with
+// Chromium, found through Node's require path: the cloud sessions set NODE_PATH to the global install; locally run
+// `npm i -g playwright && npx playwright install chromium` and then `NODE_PATH=$(npm root -g) node scripts/visual/…`.
+// Animations are frozen and motion reduced, so the same build shoots the same pixels.
+import { mkdirSync, readFile, existsSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { extname, join, resolve, sep } from 'node:path'
+
+const require = createRequire(import.meta.url)
+const { chromium } = require('playwright')
+
+const [dir, outDir, only = ''] = process.argv.slice(2)
+if (!dir || !outDir) {
+  console.error('usage: shoot.mjs <exported-demo-dir> <out-dir> [fixture-id-prefix]')
+  process.exit(2)
+}
+mkdirSync(outDir, { recursive: true })
+
+const TYPES = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.png': 'image/png',
+  '.ttf': 'font/ttf',
+}
+// The export is a single-page app: a route (a path with no extension) is index.html; a missing asset is a 404, so a
+// broken font or image path fails the shoot. Served on loopback only, never a file outside the export.
+const root = resolve(dir)
+const INDEX = join(root, 'index.html')
+/** The file a request path serves, or null (a 404). */
+const fileFor = (url = '/') => {
+  let path
+  try {
+    path = decodeURIComponent(url.split('?')[0])
+  } catch {
+    return null
+  }
+  const f = resolve(root, `.${path}`)
+  if (f !== root && !f.startsWith(root + sep)) return null
+  if (existsSync(f) && !statSync(f).isDirectory()) return f
+  return extname(path) ? null : INDEX
+}
+const missing = []
+const server = createServer((q, r) => {
+  const f = fileFor(q.url)
+  if (!f) {
+    missing.push(q.url)
+    r.writeHead(404)
+    r.end()
+    return
+  }
+  readFile(f, (e, b) => {
+    r.writeHead(e ? 404 : 200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream' })
+    r.end(e ? '' : b)
+  })
+})
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+
+// No transitions or caret; CSS animations are set to one fixed frame below.
+const STILL = '*,*::before,*::after{transition:none!important;caret-color:transparent!important}'
+// The page's clock is Playwright's: JS motion (Animated loops, timers) and Date.now() only move when told, so two
+// shoots of one build see the same frame.
+const T0 = Date.UTC(2026, 0, 1, 12)
+
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)))
+  // Paused from the start: the page's time stands still while it loads (fonts come over the network in real time),
+  // then moves exactly 2.5 s, so every animation is at the same phase on every shoot.
+  await page.clock.install({ time: T0 })
+  await page.clock.pauseAt(T0 + 1000)
+  await page.goto(`http://127.0.0.1:${server.address().port}/?baseline=${encodeURIComponent(only)}`)
+  await page.waitForSelector('[data-testid^="fx:"]', { timeout: 60_000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.clock.runFor(2500)
+  await page.addStyleTag({ content: STILL })
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      a.pause()
+      a.currentTime = 0
+    }
+  })
+  const ids = await page.$$eval('[data-testid^="fx:"]', (els) => els.map((e) => e.getAttribute('data-testid')))
+  const named = new Map() // shot name → fixture id: two ids that read alike would overwrite each other
+  for (const id of ids) {
+    const name = `${id.slice(3).replace(/[^\w@-]/g, '_')}.png`
+    if (named.has(name)) errors.push(`fixtures ${named.get(name)} and ${id} both shoot to ${name}`)
+    named.set(name, id)
+    const el = await page.$(`[data-testid="${id}"]`)
+    await el.screenshot({ path: join(outDir, name) })
+  }
+  console.log(`${ids.length} shots → ${outDir}`)
+  if (!ids.length) errors.push('no fixtures on the page')
+  for (const url of missing) errors.push(`missing in the export: ${url}`)
+  // Only the page's own failures: an outside host (fonts, telemetry) may be blocked where this runs.
+  const real = errors.filter((e) => !/ERR_|Failed to load resource/.test(e))
+  if (real.length) {
+    console.error(real.slice(0, 20).join('\n'))
+    process.exitCode = 1
+  }
+} finally {
+  await browser.close()
+  server.close()
+}

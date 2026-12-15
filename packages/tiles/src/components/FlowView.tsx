@@ -19,7 +19,7 @@ import { type Theme, TileStateContext } from '@lazarus-ui/native'
 import { WaveFader } from './tiles/WaveFader'
 import { DragScroll } from './DragScroll'
 import { Follow } from './Follow'
-import { Animate, css, Drawing, Spring } from './flowParts'
+import { Animate, css, Drawing, PressedContext, pressDelay, Spring } from './flowParts'
 import { inkStyle } from './flowParts'
 export { inkStyle } from './flowParts'
 import { Pager } from './Pager'
@@ -129,9 +129,6 @@ const WASH = Platform.OS !== 'web' ? 9 / PixelRatio.get() : 40
 
 const FILL: ViewStyle = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }
 
-/** Whether the tap zone around a node is pressed (what `sink`, `prIn` and `pv` react to). */
-const PressedContext = createContext(false)
-
 /** A group's picture; its `imgAlt` in its place once it fails to load. */
 function Picture({ n, paint }: { n: GroupNode; paint: (p: string) => string }) {
   const [failed, setFailed] = useState(false)
@@ -224,6 +221,7 @@ function Group({
         page={n.pager.page}
         count={n.pager.count}
         style={style}
+        // A host given taps gets the turns as `page:<n>` and must answer them (draw that page): see Pager.
         onTurn={h.onTap ? (p) => h.onTap?.(`page:${p}`) : undefined}
       >
         {kids}
@@ -258,7 +256,7 @@ function Group({
     )
   if (zone === 'tap' && h.onTap && n.pr === 'spring')
     return (
-      <Spring style={style} onPress={() => h.onTap?.(id)} label={n.lbl ?? id}>
+      <Spring style={style} onPress={() => h.onTap?.(id)} label={n.lbl ?? id} delay={n.pd}>
         {fill}
         {kids}
       </Spring>
@@ -273,10 +271,16 @@ function Group({
         accessibilityLabel={n.lbl ?? id}
         onPress={() => onTap(id)}
         onLongPress={onHold ? () => onHold(id) : undefined}
+        // `pd`: the press shows only after a moment, so a finger starting a swipe never lights it up.
+        {...pressDelay(n.pd)}
         style={({ pressed }) => [style, WEB ? ({ cursor: 'pointer' } as object) : null, pressed ? pr : null]}
       >
-        {fill}
-        {kids}
+        {({ pressed }) => (
+          <PressedContext.Provider value={pressed}>
+            {fill}
+            {kids}
+          </PressedContext.Provider>
+        )}
       </Pressable>
     )
   }

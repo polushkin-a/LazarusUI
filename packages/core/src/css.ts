@@ -34,6 +34,7 @@ export const FONT_STACKS = {
 export const FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Geist+Mono:wght@400..800&display=swap'
 
+// Every keyframe the components name. Under Reduce Motion the alert ring stays (it is the alert) but holds still.
 const KEYFRAMES = `@keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--crit) 30%, transparent); } }
 @keyframes lzEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes lzWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
@@ -45,6 +46,7 @@ const KEYFRAMES = `@keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--c
 @keyframes lzArrowIn { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes lzMorph { 0%, 100% { border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%; } 33% { border-radius: 60% 40% 45% 55% / 55% 55% 45% 45%; } 66% { border-radius: 45% 55% 58% 42% / 60% 40% 55% 45%; } }
 @keyframes lzMorphBtn { 0%, 100% { border-radius: 2px; transform: rotate(0deg); } 50% { border-radius: 50%; transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { @keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } } }
 `
 
 // The tiles key `fontFamily` on the expo-google-fonts names (`GeistMono_700Bold`, `Onest_600SemiBold`, …) so

@@ -66,7 +66,8 @@ function fore(W: number, H: number, d: WeatherData, r: number): TileNode[] {
   const room0 = H - p - y0 - 10 - ph - 8
   const all = d.days.length
   const n = Math.max(0, Math.min(all, Math.floor(room0 / 23)))
-  const dc = cells(d).filter((q) => !side || (q[0] !== txt().feels && q[0] !== txt().wind))
+  // Feels and wind already sit beside the title in the side layout.
+  const dc = cells(d, side ? ['feels', 'wind'] : [])
   const detH = n === all ? grid(0, 0, w1, 999, dc, 2, 15, true).h : 0
   const rh = n ? Math.min(n === all ? 40 : 34, (room0 - (detH && room0 - n * 40 >= detH + 18 ? detH + 18 : 0)) / n) : 0
   const det = detH > 0 && room0 - n * rh >= detH + 18
