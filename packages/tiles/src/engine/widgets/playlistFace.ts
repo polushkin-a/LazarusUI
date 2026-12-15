@@ -86,7 +86,7 @@ function gameFace(it: PlaylistItem, c: number, inside: boolean): FlowNode[] {
             alignItems: 'center',
             justifyContent: 'center',
           },
-          [BX({ width: 7, height: 7, borderRadius: 3.5, backgroundColor: 'var(--on-status)' }, { anim: 'skel' })],
+          [BX({ width: 7, height: 7, borderRadius: 3.5, backgroundColor: 'var(--on-status)' }, { anim: 'live' })],
         )
       : null,
     g.dl !== undefined

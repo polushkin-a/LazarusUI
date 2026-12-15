@@ -96,7 +96,7 @@ export function badge(b: StBadge): FlowNode {
       gap: 5,
     },
     [
-      b.live ? BX({ width: 8, height: 8, borderRadius: 4, backgroundColor: fg }, { anim: 'skel' }) : null,
+      b.live ? BX({ width: 8, height: 8, borderRadius: 4, backgroundColor: fg }, { anim: 'live' }) : null,
       b.text ? X(b.text, { ff: 'monoBold', fs: 11.5, fw: 700, c: fg }) : null,
     ],
   )

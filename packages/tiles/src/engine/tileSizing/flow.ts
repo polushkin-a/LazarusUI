@@ -93,8 +93,9 @@ export interface Ink {
 }
 
 /** What a node may animate: a spinner turning, a dot blinking, a soft pulse, a skeleton shimmering, an equaliser, a
- * loading placeholder breathing (opacity .45 ↔ 1, 1.4 s). */
-export type Anim = 'spin' | 'pulse' | 'blink' | 'shimmer' | 'eq' | 'skel'
+ * loading placeholder breathing (opacity .45 ↔ 1, 1.4 s; it keeps breathing under Reduce Motion, as it says
+ * "loading"), a status dot breathing the same way (`live`: "playing", "in game"; under Reduce Motion it rests lit). */
+export type Anim = 'spin' | 'pulse' | 'blink' | 'shimmer' | 'eq' | 'skel' | 'live'
 
 interface Flow {
   css?: Css
@@ -141,8 +142,9 @@ export interface GroupNode extends Flow {
    * `fade`: the size of the fade on the edge it can still scroll towards (start, end). */
   drag?: { axis: 'x' | 'y'; reset?: string; end?: number; fade?: [number, number] }
   /** Its kids are pages one tile-width apart, `page` showing: a finger slides them (rubber-banding at the ends) and
-   * turns a page on a flick or past 18 % of the width; the PC wheel turns them too. A turn reports `tap:page:<n>`. */
-  pager?: { page: number; count: number }
+   * turns a page on a flick or past 18 % of the width; the PC wheel turns them too. A turn reports `tap:page:<n>`;
+   * `wait`: how long the host has to draw it (ms, default 500), else the strip slides back. */
+  pager?: { page: number; count: number; wait?: number }
   /** A tap zone's press shows only after this many ms (a finger starting a swipe never lights it up). */
   pd?: number
   /** Inside a pressed tap zone: it springs down to this scale. */

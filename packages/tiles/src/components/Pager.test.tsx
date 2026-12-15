@@ -2,8 +2,11 @@ import { act, fireEvent, render } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Animated, View } from 'react-native'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Pager } from './Pager'
+
+// A spy left by a failed test would skew every test after it.
+afterEach(() => vi.restoreAllMocks())
 
 // A paged strip always settles on a page when the finger lifts: the one the caller turns to, else the one it was on.
 
@@ -178,7 +181,6 @@ describe('Pager', () => {
     const { x } = setup(vi.fn(), 2)
     expect(x()).toBe(-2 * W)
     expect(timing).not.toHaveBeenCalled()
-    timing.mockRestore()
   })
 
   it('a tap while a reported turn is on its way leaves the strip for the turn to settle', async () => {
@@ -331,13 +333,12 @@ describe('Pager', () => {
       pan.onEnd?.({ translationX: -0.3 * W, velocityX: 0 }, true)
     })
     // A native-driven value tells its position only later.
-    const later = vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation(() => {})
+    vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation(() => {})
     act(() => {
       pan.onStart?.({ translationX: 0, velocityX: 0 })
       pan.onUpdate?.({ translationX: -10, velocityX: 0 })
     })
     expect(x()).toBe(-0.3 * W - 10)
-    later.mockRestore()
   })
 
   it('the caller drawing an earlier page of a run of turns keeps the newest one awaited', async () => {
@@ -372,7 +373,7 @@ describe('Pager', () => {
 
   it("a native value's late answer from an earlier drag never moves where the next one starts", () => {
     let late: ((v: number) => void) | undefined
-    const stop = vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation((cb) => {
+    vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation((cb) => {
       late = cb ?? undefined
     })
     const { x } = setup(vi.fn())
@@ -386,7 +387,6 @@ describe('Pager', () => {
     act(() => first?.(-50)) // the first drag's answer, arriving now
     act(() => pan.onUpdate?.({ translationX: -10, velocityX: 0 }))
     expect(x()).toBe(-10)
-    stop.mockRestore()
   })
 
   it('a caller that goes to another page by itself while a turn is awaited: the next turn counts from there', async () => {
@@ -460,5 +460,86 @@ describe('Pager', () => {
     setCount(1)
     await pause(400) // short of the wait: the count change itself sends it back
     expect(x()).toBe(0)
+  })
+
+  it('taken mid-glide, the strip waits for a native value to say where it is before following the finger', () => {
+    let answer: ((v: number) => void) | undefined
+    const { x } = setup(vi.fn())
+    vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation((cb) => {
+      answer = cb ?? undefined
+    })
+    // A glide still under way (here it never ends; in the test page they can finish at once).
+    vi.spyOn(Animated, 'timing').mockReturnValue({ start: () => {}, stop: () => {}, reset: () => {} })
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.1 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.1 * W, velocityX: 0 }, true) // too short: glides back to page 0
+      pan.onStart?.({ translationX: 0, velocityX: 0 }) // taken again at once, mid-glide
+      pan.onUpdate?.({ translationX: -10, velocityX: 0 })
+    })
+    expect(x()).toBe(-0.1 * W) // held where it was, not drawn from the glide's end (0) before the value answers
+    act(() => answer?.(-25))
+    act(() => pan.onUpdate?.({ translationX: -12, velocityX: 0 }))
+    expect(x()).toBe(-37)
+  })
+
+  /** Swipes a host that draws a turn `late` ms after it (never, if Infinity), on a pager given `wait`; returns where the
+   * strip was each frame until it reached the next page, or for `watch` ms (time enough for a loaded machine). */
+  async function slowHost(wait: number, late: number, watch = late + 3000) {
+    let turnTo: (p: number) => void = () => {}
+    function Host() {
+      const [page, setPage] = useState(0)
+      turnTo = setPage
+      return (
+        <Pager
+          page={page}
+          count={3}
+          style={{}}
+          wait={wait}
+          onTurn={(p) => late < Infinity && setTimeout(() => turnTo(p), late)}
+        >
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={{ width: W }} />
+          ))}
+        </Pager>
+      )
+    }
+    const r = render(<Host />)
+    const root = r.container.firstChild as Laid
+    act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width: W, height: 100 } } }))
+    const strip = root.firstChild as HTMLElement
+    const x = () => Number(/translateX\((-?[\d.]+)px\)/.exec(strip.style.transform)?.[1] ?? 0)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.4 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.4 * W, velocityX: 0 }, true)
+    })
+    const seen = [x()]
+    for (const end = Date.now() + watch; Date.now() < end && seen.at(-1) !== -W; ) {
+      await act(() => new Promise((ok) => setTimeout(ok, 16)))
+      seen.push(x())
+    }
+    r.unmount()
+    return seen
+  }
+  /** The strip only ever moved toward the next page, and got there. */
+  const oneWay = (seen: number[]) => {
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeLessThanOrEqual(seen[i - 1] + 0.5)
+    expect(seen.at(-1)).toBe(-W)
+  }
+
+  it("a host that answers turns slowly can ask for a longer wait, and the strip doesn't slide back first", async () => {
+    oneWay(await slowHost(1500, 700))
+  })
+
+  it.each([0, -1, Number.NaN])('a wait setTimeout would fire at once (%s) is the default half second', async (w) => {
+    oneWay(await slowHost(w, 300))
+  })
+
+  it('a wait past what setTimeout holds (≈ 24.8 days) is clamped to it, not fired at once', async () => {
+    oneWay(await slowHost(3e9, 300))
+    // Unanswered, the strip is still waiting where the finger let go long after the default half second.
+    const seen = await slowHost(3e9, Infinity, 900)
+    expect(Math.max(...seen)).toBeLessThan(-0.3 * W)
   })
 })

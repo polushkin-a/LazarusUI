@@ -220,6 +220,7 @@ function Group({
       <Pager
         page={n.pager.page}
         count={n.pager.count}
+        wait={n.pager.wait}
         style={style}
         // A host given taps gets the turns as `page:<n>` and must answer them (draw that page): see Pager.
         onTurn={h.onTap ? (p) => h.onTap?.(`page:${p}`) : undefined}

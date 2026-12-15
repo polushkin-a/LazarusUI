@@ -205,6 +205,28 @@ describe('Moving parts, whatever the setting', () => {
   })
 })
 
+describe('Status dots', () => {
+  it('a "playing" / "in game" dot stops breathing under Reduce Motion and rests lit; a placeholder breathes on', async () => {
+    vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+    const { container } = render(<Animate anim="live" />)
+    await act(async () => {})
+    expect(running.size).toBe(1)
+    turn(true)
+    expect(running.size).toBe(0)
+    expect((container.firstChild as HTMLElement).style.opacity).toBe('1')
+    render(<Animate anim="skel" />)
+    expect(running.size).toBe(1)
+  })
+
+  it('a row of them keeps its wave: a status dot honours its delay like a placeholder', async () => {
+    vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+    const delay = vi.spyOn(Animated, 'delay')
+    render(<Animate anim="live" delay={120} />)
+    render(<Animate anim="skel" delay={240} />)
+    expect(delay.mock.calls.map(([ms]) => ms)).toEqual([120, 240])
+  })
+})
+
 describe('Loading placeholders', () => {
   it("breathe whatever the setting: the weather's skeleton like every other", async () => {
     vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)

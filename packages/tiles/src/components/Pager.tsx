@@ -3,13 +3,13 @@
 // The pan claims the finger after 6 px, before the dashboard pager (12 px), and leaves taps to what's on the page.
 //
 // The page is the caller's. A turn is reported (`onTurn`) and the strip waits where the finger let go; when the caller
-// puts the page on screen the strip glides there, once. A caller that hasn't within half a second (or doesn't listen)
-// gets the strip back on the page it shows, so a release always settles on a page the caller chose. While a turn is on
-// its way every further one (a swipe, a wheel notch) counts from the page it asked for, each new choice is reported
-// once (going back included), and the caller drawing an earlier page of a run keeps the newest awaited; a finger
-// holding the strip is never pulled from under it. A host given page turns
-// must answer them (draw the page), or the strip waits that half second before it slides back; and while a turn is
-// awaited its pages keep their places (pages may be added after them, or the one asked for removed).
+// puts the page on screen the strip glides there, once. A caller that hasn't within `wait` (half a second by default),
+// or doesn't listen, gets the strip back on the page it shows, so a release always settles on a page the caller chose.
+// While a turn is on its way every further one (a swipe, a wheel notch) counts from the page it asked for, each new
+// choice is reported once (going back included), and the caller drawing an earlier page of a run keeps the newest
+// awaited; a finger holding the strip is never pulled from under it. A host given page turns must answer them (draw the
+// page), or the strip waits that long before it slides back; and while a turn is awaited its pages keep their places
+// (pages may be added after them, or the one asked for removed).
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Animated, View, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -26,14 +26,21 @@ export function Pager({
   count,
   style,
   onTurn,
+  wait: within = WAIT,
   children,
 }: {
   page: number
   count: number
   style: ViewStyle
   onTurn?: (page: number) => void
+  /** How long a reported turn has to reach the screen before the strip slides back (ms; a host that answers turns
+   * asynchronously sets what it needs). */
+  wait?: number
   children: ReactNode
 }) {
+  // setTimeout fires at once on NaN, ≤ 0 or past 2^31−1 ms. None of those means "don't wait": NaN and ≤ 0 get the
+  // default, and a longer wait is clamped to the longest setTimeout holds.
+  const patience = Number.isFinite(within) && within > 0 ? Math.min(within, 2 ** 31 - 1) : WAIT
   const [width, setWidth] = useState(0)
   const last = count - 1
   const fit = (p: number) => Math.max(0, Math.min(last, p))
@@ -57,12 +64,20 @@ export function Pager({
     check.current = t
     if (!t) run.current = []
   }
+  const gliding = useRef(false)
+  const known = useRef(true) // a held strip's start is known
   const glide = (to: number) => {
     pos.current = to
-    Animated.timing(offset, { toValue: to, duration: GLIDE, easing: EASE, useNativeDriver: NATIVE }).start()
+    gliding.current = true
+    Animated.timing(offset, { toValue: to, duration: GLIDE, easing: EASE, useNativeDriver: NATIVE }).start(
+      ({ finished }) => {
+        if (finished) gliding.current = false
+      },
+    )
   }
   const put = (to: number) => {
     pos.current = to
+    gliding.current = false
     offset.setValue(to)
   }
   /** Back to the page on screen (a turn on its way keeps going: its page glides in when drawn). */
@@ -114,7 +129,7 @@ export function Pager({
           wait()
           aim.current = shown.current // the caller didn't draw it: the page on screen it is
           if (!held.current) rest()
-        }, WAIT),
+        }, patience),
       )
       run.current = asked
     }
@@ -127,12 +142,19 @@ export function Pager({
     .onStart(() => {
       held.current = true
       const mine = ++drag.current
+      // At rest the strip is where it was put; mid-glide only the value knows, and a native one tells it a moment
+      // later: until then the finger's moves wait (they add up from the start, so none is lost).
+      known.current = !gliding.current
       start.current = pos.current
       offset.stopAnimation((v) => {
-        if (drag.current === mine && held.current) start.current = v // this drag's, if still on
+        if (drag.current !== mine || !held.current) return // an earlier drag's answer
+        start.current = v
+        known.current = true
+        gliding.current = false
       })
     })
     .onUpdate((e) => {
+      if (!known.current) return
       const x = start.current + e.translationX
       const min = -last * wide.current
       put(x > 0 ? x * RUBBER : x < min ? min + (x - min) * RUBBER : x)
