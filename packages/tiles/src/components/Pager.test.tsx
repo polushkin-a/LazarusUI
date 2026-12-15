@@ -412,4 +412,49 @@ describe('Pager', () => {
     fireEvent.wheel(root, { deltaY: 100 })
     expect(turns).toEqual([1, 4])
   })
+
+  /** A host on page 0 that never draws the pages asked for, whose page count the test sets. */
+  function counted(n: number) {
+    const turns: number[] = []
+    let setCount: (n: number) => void = () => {}
+    function Host() {
+      const [count, set] = useState(n)
+      setCount = set
+      return (
+        <Pager page={0} count={count} style={{}} onTurn={(p) => turns.push(p)}>
+          {Array.from({ length: count }, (_, i) => (
+            <View key={i} style={{ width: W }} />
+          ))}
+        </Pager>
+      )
+    }
+    const r = render(<Host />)
+    const root = r.container.firstChild as Laid
+    act(() => root.__reactLayoutHandler?.({ nativeEvent: { layout: { width: W, height: 100 } } }))
+    const strip = root.firstChild as HTMLElement
+    const x = () => Number(/translateX\((-?[\d.]+)px\)/.exec(strip.style.transform)?.[1] ?? 0)
+    return { root, x, turns, setCount: (c: number) => act(() => setCount(c)) }
+  }
+
+  it('a page added while a turn is awaited keeps it awaited: the next notch steps on from it', async () => {
+    const { root, turns, setCount } = counted(5)
+    fireEvent.wheel(root, { deltaY: 100 })
+    setCount(6)
+    await pause(400)
+    fireEvent.wheel(root, { deltaY: 100 })
+    expect(turns).toEqual([1, 2])
+  })
+
+  it('the page asked for gone while awaited: the strip goes back to the page on screen', async () => {
+    const { x, turns, setCount } = counted(2)
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.4 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.4 * W, velocityX: 0 }, true)
+    })
+    expect(turns).toEqual([1])
+    setCount(1)
+    await pause(400) // short of the wait: the count change itself sends it back
+    expect(x()).toBe(0)
+  })
 })

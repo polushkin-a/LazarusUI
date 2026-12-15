@@ -71,11 +71,22 @@ export function Pager({
   useLayoutEffect(() => {
     wide.current = width
   }, [width])
-  // At commit, before the paint. The page asked for is on screen: the wait is over. An earlier one of a run of turns:
-  // the newest is still awaited. Any other (the caller turned by itself, or has fewer pages now): that's where the
-  // strip is headed, and nothing asked for is awaited any more.
+  // At commit, before the paint. A new page on screen: the one asked for ends the wait; an earlier one of a run of
+  // turns keeps the newest awaited; any other (the caller turned by itself) is where the strip is headed now, nothing
+  // asked for awaited any more. A new page count alone ends the wait only if the page asked for is gone, and then the
+  // strip goes back to the page on screen.
+  const drawn = useRef(pg)
   useLayoutEffect(() => {
+    const moved = drawn.current !== pg
+    drawn.current = pg
     shown.current = pg
+    if (!moved) {
+      if (aim.current <= last) return
+      aim.current = pg
+      wait()
+      if (!held.current) rest()
+      return
+    }
     if (pg !== aim.current && check.current !== undefined && run.current.includes(pg) && aim.current <= last) return
     aim.current = pg
     wait()

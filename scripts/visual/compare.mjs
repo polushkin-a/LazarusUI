@@ -67,7 +67,7 @@ if (!shots.length && !gone.length) {
 // Without a diff dir, a new one of its own in the temp folder. A given one gets its strips cleared only if it is ours
 // (the marker) or empty: a mistyped argument must never wipe a folder of shots.
 const diffDir = given || mkdtempSync(join(tmpdir(), 'lazarus-visual-diffs-'))
-const MARK = '.lazarus-visual-diffs'
+const MARK = '.lazarus-visual-diffs-2' // (-2: strips named *.diff.png; an older folder isn't reused)
 const STRIP = '.diff.png'
 if (existsSync(diffDir) && !statSync(diffDir).isDirectory()) {
   console.error(`${diffDir} is a file, not a folder: give a diff dir`)
@@ -83,7 +83,7 @@ if (
 }
 mkdirSync(diffDir, { recursive: true })
 writeFileSync(join(diffDir, MARK), '')
-// Only its own strips go (a shot is never named *.diff.png), whatever else ended up in the folder.
+// Only its own strips go (shoot.mjs keeps dots out of shot names, so no shot is *.diff.png), whatever else is there.
 for (const f of readdirSync(diffDir)) if (f.endsWith(STRIP)) rmSync(join(diffDir, f))
 let same = 0
 let strips = 0

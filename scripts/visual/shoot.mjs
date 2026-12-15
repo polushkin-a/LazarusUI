@@ -92,7 +92,7 @@ try {
   const ids = await page.$$eval('[data-testid^="fx:"]', (els) => els.map((e) => e.getAttribute('data-testid')))
   for (const id of ids) {
     const el = await page.$(`[data-testid="${id}"]`)
-    await el.screenshot({ path: join(outDir, `${id.slice(3).replace(/[^\w@.-]/g, '_')}.png`) })
+    await el.screenshot({ path: join(outDir, `${id.slice(3).replace(/[^\w@-]/g, '_')}.png`) })
   }
   console.log(`${ids.length} shots → ${outDir}`)
   if (!ids.length) errors.push('no fixtures on the page')
