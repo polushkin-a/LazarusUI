@@ -483,6 +483,30 @@ describe('Pager', () => {
     expect(x()).toBe(-37)
   })
 
+  it('a strip stopped mid-glide and flicked on is taken again from where it stopped, not where the glide was headed', () => {
+    let answer: ((v: number) => void) | undefined
+    const { x } = setup(vi.fn())
+    vi.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation((cb) => {
+      answer = cb ?? undefined
+    })
+    vi.spyOn(Animated, 'timing').mockReturnValue({ start: () => {}, stop: () => {}, reset: () => {} })
+    act(() => {
+      pan.onStart?.({ translationX: 0, velocityX: 0 })
+      pan.onUpdate?.({ translationX: -0.1 * W, velocityX: 0 })
+      pan.onEnd?.({ translationX: -0.1 * W, velocityX: 0 }, true) // glides back to page 0 (never ends here)
+      pan.onStart?.({ translationX: 0, velocityX: 0 }) // caught mid-glide
+    })
+    act(() => answer?.(-30)) // the native value: stopped at -30
+    // Flicked on before another move: the turn is reported and the strip waits where it stopped.
+    act(() => pan.onEnd?.({ translationX: -8, velocityX: -1000 }, true))
+    act(() => {
+      answer = undefined
+      pan.onStart?.({ translationX: 0, velocityX: 0 }) // taken again; this answer is slow
+      pan.onUpdate?.({ translationX: -10, velocityX: 0 })
+    })
+    expect(x()).toBe(-40)
+  })
+
   /** Swipes a host that draws a turn `late` ms after it (never, if Infinity), on a pager given `wait`; returns where the
    * strip was each frame until it reached the next page, or for `watch` ms (time enough for a loaded machine). */
   async function slowHost(wait: number, late: number, watch = late + 3000) {

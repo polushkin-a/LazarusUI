@@ -100,15 +100,14 @@ export function Animate({
     }
   }, [anim, v, delay, dur, still])
   const a =
-    still && anim === 'live'
-      ? { opacity: 1 }
-      : breathes
-        ? { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) }
-        : anim === 'spin'
-          ? { transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }
-          : anim === 'eq'
-            ? { transform: [{ scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }] }
-            : { opacity: v.interpolate({ inputRange: [0, 1], outputRange: anim === 'blink' ? [1, 0.2] : [1, 0.55] }) }
+    // A status dot breathes down from lit: its rest pose (v = 0, Reduce Motion) is lit, and it starts from there.
+    breathes
+      ? { opacity: v.interpolate({ inputRange: [0, 1], outputRange: anim === 'live' ? [1, 0.45] : [0.45, 1] }) }
+      : anim === 'spin'
+        ? { transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }
+        : anim === 'eq'
+          ? { transform: [{ scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }] }
+          : { opacity: v.interpolate({ inputRange: [0, 1], outputRange: anim === 'blink' ? [1, 0.2] : [1, 0.55] }) }
   return <Animated.View style={[style, a as object]}>{children}</Animated.View>
 }
 

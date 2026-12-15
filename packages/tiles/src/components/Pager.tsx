@@ -34,7 +34,7 @@ export function Pager({
   style: ViewStyle
   onTurn?: (page: number) => void
   /** How long a reported turn has to reach the screen before the strip slides back (ms; a host that answers turns
-   * asynchronously sets what it needs). */
+   * asynchronously sets what it needs). A change counts from the next turn: one already awaited keeps its wait. */
   wait?: number
   children: ReactNode
 }) {
@@ -149,6 +149,7 @@ export function Pager({
       offset.stopAnimation((v) => {
         if (drag.current !== mine || !held.current) return // an earlier drag's answer
         start.current = v
+        pos.current = v // where it stopped: a release before the next move leaves it there
         known.current = true
         gliding.current = false
       })
