@@ -297,6 +297,29 @@ describe('widget kinds at every size', () => {
       { items: [] },
     ])
   })
+
+  it('a running game wears a status dot that rests under Reduce Motion (live), not a loading placeholder (skel)', () => {
+    const [W, H] = box(2, 2)
+    const f = JSON.stringify(
+      frameTile(PLAYLIST_TILE, W, H, {
+        cell: 74,
+        d: { items: [{ id: 'g1', title: 'Hollow Reach', game: { running: true } }], aspect: 1.5 },
+      }),
+    )
+    expect(f).toContain('"anim":"live"')
+    expect(f).not.toContain('"anim":"skel"')
+  })
+
+  it('a host that answers page turns slowly can give the wall a longer wait; none leaves the pager its default', () => {
+    const items = Array.from({ length: 30 }, (_, i) => ({ id: `p${i}`, title: `List ${i}` }))
+    const pager = (d: object) => {
+      const [W, H] = box(2, 2)
+      const s = JSON.stringify(frameTile(PLAYLIST_TILE, W, H, { cell: 74, d: { items, ...d } }))
+      return JSON.parse(/"pager":(\{[^}]*\})/.exec(s)?.[1] ?? 'null')
+    }
+    expect(pager({ pageWait: 1500 })).toEqual({ page: 0, count: expect.any(Number), wait: 1500 })
+    expect(pager({}).wait).toBeUndefined()
+  })
 })
 
 describe('plugin widgets at every size', () => {
@@ -391,6 +414,21 @@ describe('plugin widgets at every size', () => {
         const f = frameTile(STEAM_TILE, W, H, { cell: 74, d: { vm, cells } })
         expect(JSON.stringify(f), `${d.view} ${w}×${h}`).not.toMatch(/NaN|Infinity/)
       }
+  })
+
+  it('steam: the live badge dot rests under Reduce Motion (live); only loading placeholders breathe (skel)', () => {
+    const anims = new Set<string>()
+    for (const d of STEAM)
+      for (const [w, h] of SIZES) {
+        const [W, H] = box(w, h)
+        const cells = stCells(W, H)
+        const vm = withText(TILE_TEXT, () => steamVM(d, ...cells, W, H, now))
+        const f = JSON.stringify(frameTile(STEAM_TILE, W, H, { cell: 74, d: { vm, cells } }))
+        for (const m of f.matchAll(/"anim":"(\w+)"/g)) anims.add(`${d.view}/${d.state ?? ''}/${m[1]}`)
+      }
+    expect([...anims].filter((a) => a.endsWith('/live')).length).toBeGreaterThan(0)
+    // A placeholder means loading: no running, live game wears one.
+    expect([...anims].filter((a) => a.includes('/running/skel'))).toEqual([])
   })
 
   const CH = (id: string, name: string, o: Partial<WaveChannel> = {}): WaveChannel => ({

@@ -73,7 +73,8 @@ export function Animate({
   const v = useRef(new Animated.Value(0)).current
   const reduce = useStill()
   // A placeholder breathes whatever the motion setting (it says "loading"), staggered by its delay; the rest stand
-  // still under Reduce Motion.
+  // still under Reduce Motion (a status dot rests lit).
+  const breathes = anim === 'skel' || anim === 'live'
   const still = reduce && anim !== 'skel'
   useEffect(() => {
     if (still) return
@@ -81,7 +82,7 @@ export function Animate({
     const half = (to: number) =>
       Animated.timing(v, { toValue: to, duration: (dur ?? 1400) / 2, useNativeDriver: native })
     const loop = Animated.loop(
-      anim === 'skel'
+      breathes
         ? Animated.sequence([half(1), half(0)])
         : anim === 'spin'
           ? Animated.timing(v, { toValue: 1, duration: dur ?? 900, easing: Easing.linear, useNativeDriver: native })
@@ -90,8 +91,8 @@ export function Animate({
               Animated.timing(v, { toValue: 0, duration: anim === 'eq' ? 420 : 700, useNativeDriver: native }),
             ]),
     )
-    // A placeholder's delay staggers it once (like CSS animation-delay), so a row of them keeps its wave.
-    const run = anim === 'skel' && delay > 0 ? Animated.sequence([Animated.delay(delay), loop]) : loop
+    // A breathing dot's delay staggers it once (like CSS animation-delay), so a row of them keeps its wave.
+    const run = breathes && delay > 0 ? Animated.sequence([Animated.delay(delay), loop]) : loop
     run.start()
     return () => {
       run.stop()
@@ -99,13 +100,15 @@ export function Animate({
     }
   }, [anim, v, delay, dur, still])
   const a =
-    anim === 'skel'
-      ? { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) }
-      : anim === 'spin'
-        ? { transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }
-        : anim === 'eq'
-          ? { transform: [{ scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }] }
-          : { opacity: v.interpolate({ inputRange: [0, 1], outputRange: anim === 'blink' ? [1, 0.2] : [1, 0.55] }) }
+    still && anim === 'live'
+      ? { opacity: 1 }
+      : breathes
+        ? { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) }
+        : anim === 'spin'
+          ? { transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }
+          : anim === 'eq'
+            ? { transform: [{ scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }] }
+            : { opacity: v.interpolate({ inputRange: [0, 1], outputRange: anim === 'blink' ? [1, 0.2] : [1, 0.55] }) }
   return <Animated.View style={[style, a as object]}>{children}</Animated.View>
 }
 

@@ -7,7 +7,7 @@ import type { WidgetBox } from './helpers'
 
 export type { PlaylistItem } from '../../engine'
 
-export interface PlaylistGridProps extends Omit<PlaylistData, 'page' | 'starting'> {
+export interface PlaylistGridProps extends Omit<PlaylistData, 'page' | 'starting' | 'pageWait'> {
   t: Theme
   box: WidgetBox
   /** A cover was pressed: start that playlist. */

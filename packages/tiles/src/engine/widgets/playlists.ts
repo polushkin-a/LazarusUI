@@ -39,6 +39,9 @@ export interface PlaylistData {
   empty?: { icon: string; title: string; short: string; sub: string }
   /** The page showing. */
   page?: number
+  /** How long a page turn waits for the host to draw the page asked for, in ms (default 500): a host that answers
+   * turns over a slow link (a phone asking the PC) raises it, so the strip doesn't slide back before the page lands. */
+  pageWait?: number
   /** The cover just pressed (its id, else its index): it spins until it plays. */
   starting?: string | null
 }
@@ -251,7 +254,7 @@ export function playlistNodes(W: number, H: number, d: PlaylistData, tx: TileTex
       G(
         FILL,
         Array.from({ length: pages }, (_, p) => G({ width: W, height: H }, Math.abs(p - pg) <= 1 ? page(p) : [])),
-        { pager: { page: pg, count: pages } },
+        { pager: { page: pg, count: pages, wait: d.pageWait } },
       ),
       dots
         ? G(
