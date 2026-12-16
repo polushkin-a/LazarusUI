@@ -58,6 +58,8 @@ export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }
         >
           Playground
         </NavLink>
+        {/* The demo app, published next to the site by `npm run pages:build` (not served by `npm run docs`). */}
+        <NavLink href="demo/">Demo</NavLink>
       </Nav>
       <Row gap={8} margin="0 0 0 auto" style={{ minWidth: 0 }}>
         <PaletteSelect aria-label="Palette" value={palette} onChange={(e) => setPalette(e.target.value as Palette)}>
@@ -100,6 +102,7 @@ export function DocsLayout({ route, children }: { route: string; children: React
               {g.title}
             </SideLink>
           ))}
+          <SideLink href="demo/">Demo app</SideLink>
           {GROUPS.map((group) => {
             const pages = PAGES.filter((p) => p.group === group)
             if (!pages.length) return null
@@ -132,6 +135,10 @@ export function Footer() {
         Lazarus UI · React 19 · DOM + Native ·{' '}
         <a href={REPO_URL} style={{ color: 'var(--primary)' }}>
           GitHub
+        </a>{' '}
+        ·{' '}
+        <a href="demo/" style={{ color: 'var(--primary)' }}>
+          Demo app
         </a>{' '}
         · Released under the{' '}
         <a href={`${REPO_URL}/blob/main/LICENSE`} style={{ color: 'var(--primary)' }}>

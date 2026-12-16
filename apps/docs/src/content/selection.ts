@@ -208,12 +208,13 @@ export const SELECTION: DocPage[] = [
   },
   {
     slug: 'slider',
-    title: 'Slider & VolumeFader',
+    title: 'Slider, HueSlider & VolumeFader',
     group: 'Selection',
-    summary: 'A two-tone slider in three forms, and a percentage fader with ticks and a 100% detent.',
+    summary:
+      'A two-tone slider in three forms, a hue picker on a rainbow track, and a percentage fader with ticks and a 100% detent.',
     module: 'slider',
-    imports: ['Slider', 'VolumeFader'],
-    api: ['Slider', 'VolumeFader'],
+    imports: ['Slider', 'HueSlider', 'VolumeFader'],
+    api: ['Slider', 'HueSlider', 'VolumeFader'],
     demos: [
       {
         title: 'Forms',
@@ -227,11 +228,26 @@ export const SELECTION: DocPage[] = [
 </Stack>`,
       },
       {
+        title: 'Hue',
+        code: `function Demo() {
+  const [h, setH] = useState(265)
+  return (
+    <Stack gap={20} width={380}>
+      <HueSlider label="Accent hue" value={h} onChange={setH} />
+      <HueSlider aria-label="Muted hue" chroma={0.06} lightness={0.8} defaultValue={140} />
+    </Stack>
+  )
+}`,
+      },
+      {
         title: 'Volume fader',
         code: `<VolumeFader title="Game" defaultValue={120} width={380} />`,
       },
     ],
-    tokens: [['--lz-slider-rest', 'var(--pc)']],
+    tokens: [
+      ['--lz-slider-rest', 'var(--pc)'],
+      ['--lz-hue-track', 'the hue circle (HueSlider)'],
+    ],
     a11y: [
       'Both are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.',
       'In RTL the track fills from the right and ← / → are mirrored; Slider takes `name` for forms.',

@@ -8,6 +8,7 @@
 | [Review](REVIEW.md)                   | Tech-lead review of the repository: findings, what was fixed, roadmap              |
 
 The same guides, plus a live, editable page for every component and API tables generated from the sources, are on the
-docs site: `npm run docs` (dev) / `npm run docs:build` (static build in `apps/docs/dist`).
+docs site: `npm run docs` (dev) / `npm run docs:build` (static build in `apps/docs/dist`), online at
+<https://polushkin-a.github.io/LazarusUI/>, with the demo app at <https://polushkin-a.github.io/LazarusUI/demo/>.
 
 Lazarus UI is released under the [MIT License](../LICENSE).

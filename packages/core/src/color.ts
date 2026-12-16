@@ -40,3 +40,11 @@ export function withAlpha(colour: string, a: number): string {
   const round = (x: number) => Math.round(x * 1000) / 1000
   return `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${round(c[3] * a)})`
 }
+
+/**
+ * The hue circle as `n + 1` even sRGB stops (0°, 360/n°, … 360°) at one oklch lightness and chroma, each pulled into
+ * gamut: a hue slider's track. The swatch of one hue is `oklch(l, c, h)`.
+ */
+export function hueStops(c = 0.15, l = 0.7, n = 12): string[] {
+  return Array.from({ length: n + 1 }, (_, i) => oklch(l, c, (i * 360) / n))
+}
