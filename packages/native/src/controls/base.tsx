@@ -1,8 +1,9 @@
 // Shared plumbing for the React Native controls — the RN twins of @lazarus-ui/web's controls. Same names, same
 // props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
+  AccessibilityInfo,
   type AccessibilityRole,
   type AccessibilityState,
   Animated,
@@ -124,6 +125,24 @@ export function Squish({
 }
 
 /** A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave / lzMorph). */
+/** The system's "reduce motion" setting, live (iOS / Android settings; `prefers-reduced-motion` on the web). */
+export function useReducedMotion(): boolean {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    let live = true
+    AccessibilityInfo.isReduceMotionEnabled?.().then(
+      (v) => live && setOn(v),
+      () => {},
+    )
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setOn)
+    return () => {
+      live = false
+      sub?.remove()
+    }
+  }, [])
+  return on
+}
+
 export function useLoop(ms: number, run = true, yoyo = false): Animated.Value {
   const v = useRef(new Animated.Value(0)).current
   useEffect(() => {

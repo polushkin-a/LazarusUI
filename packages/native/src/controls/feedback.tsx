@@ -1,11 +1,11 @@
 // RN twin of web/components/feedback + recorder — Badge, StatusDot, Toast, Tooltip, Progress, Skeleton,
 // WaveProgress, Loader, CsvRecorder (canon: Ref - Components §20–§24). The DOM's CSS keyframes become Animated loops.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Pressable, Text, View } from 'react-native'
+import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { clamp, type Theme, wavePath } from '@lazarus-ui/core'
+import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaValue, mono, pstate, Squish, ui, useLoop, useT } from './base'
+import { a11yProps, ariaValue, mono, pstate, Squish, ui, useLoop, useReducedMotion, useT } from './base'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -423,7 +423,13 @@ export function WaveProgress({
   )
 }
 
-/** Morph loader — a blob that liquid-morphs its corners; `container` sits it on a --pc tile. */
+// Loader shapes (core `morphPath`): same commands each, so Animated blends their numbers into a morph.
+const SHAPES = LOADER_SHAPES.map((s) => morphPath(s))
+const AnimatedPath = Animated.createAnimatedComponent(Path)
+// the web's cubic-bezier(.65, 0, .35, 1) on each third of the loop
+const EASE = Easing.bezier(0.65, 0, 0.35, 1)
+
+/** Loader — a shape that spins and morphs circle → diamond → star → circle; `container` sits it on a --pc tile. */
 export function Loader({
   size = 20,
   container,
@@ -437,17 +443,18 @@ export function Loader({
   t?: Theme
 }) {
   const t = useT(tp)
-  const v = useLoop(1000, true, true)
-  const blob = (s: number, c: string) => (
-    <Animated.View
-      style={{
-        width: s,
-        height: s,
-        backgroundColor: c,
-        borderRadius: v.interpolate({ inputRange: [0, 1], outputRange: [s * 0.18, s * 0.5] }),
-        transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }],
-      }}
-    />
+  // reduced motion: no loop, so a still circle
+  const v = useLoop(2400, !useReducedMotion())
+  // one third of the loop per morph, eased like the web's spline keyTimes
+  const thirds = { inputRange: [0, 1 / 3, 2 / 3, 1], easing: EASE }
+  const d = v.interpolate({ ...thirds, outputRange: [...SHAPES, SHAPES[0]] })
+  const rotate = v.interpolate({ ...thirds, outputRange: ['0deg', '150deg', '300deg', '450deg'] })
+  const shape = (s: number, c: string) => (
+    <Animated.View style={{ width: s, height: s, transform: [{ rotate }] }}>
+      <Svg width={s} height={s} viewBox="0 0 100 100">
+        <AnimatedPath d={d} fill={c} />
+      </Svg>
+    </Animated.View>
   )
   if (container) {
     return (
@@ -464,13 +471,13 @@ export function Loader({
           justifyContent: 'center',
         }}
       >
-        {blob(20, t.onPc)}
+        {shape(size, t.onPc)}
       </View>
     )
   }
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy>
-      {blob(size, t.primary)}
+      {shape(size, t.primary)}
     </View>
   )
 }

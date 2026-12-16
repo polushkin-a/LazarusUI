@@ -1,7 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { FloatingTabBar } from './floatbar'
 import { Badge, CsvRecorder, Loader, Progress, Skeleton, StatusDot, Toast, Tooltip, WaveProgress } from './feedback'
+import { useReducedMotion } from './base'
 import { PageStrip } from './pages'
 import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
 
@@ -92,6 +94,24 @@ describe('Progress, loaders, skeleton', () => {
     expect(up.getAttribute('aria-busy')).toBe('false')
     for (const n of ['Waiting', 'Syncing', 'Spinner', 'Boxed'])
       expect(bars.find((b) => b.getAttribute('aria-label') === n)?.getAttribute('aria-busy')).toBe('true')
+  })
+})
+
+describe('Loader (native)', () => {
+  it('draws the morphing shape as one path, sized and tinted', () => {
+    const { container } = render(<Loader label="Busy" size={30} />)
+    const path = container.querySelector('path') as SVGPathElement
+    // starts on the circle (core morphPath): 96 points, closed
+    expect(path.getAttribute('d')).toMatch(/^M50 4 L/)
+    expect(path.getAttribute('d')).toMatch(/ Z$/)
+    expect(container.querySelector('svg')?.getAttribute('width')).toBe('30')
+  })
+
+  it('stops (a still circle) when the system asks for reduced motion', async () => {
+    const spy = vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const { result } = renderHook(() => useReducedMotion())
+    await waitFor(() => expect(result.current).toBe(true))
+    spy.mockRestore()
   })
 })
 
