@@ -72,6 +72,8 @@ export function WaveSheet({
       <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={tx.close}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: t.scrim }}
         />
         {s ? (
@@ -119,6 +121,7 @@ export function WaveSheet({
                 </View>
                 <Pressable
                   onPress={onClose}
+                  accessibilityRole="button"
                   accessibilityLabel={tx.close}
                   style={{
                     width: 44,
@@ -154,6 +157,8 @@ export function WaveSheet({
                 </View>
                 <Pressable
                   onPress={() => onInput?.({ mute: s.target })}
+                  accessibilityRole="button"
+                  accessibilityLabel={s.muted ? tx.unmuteNamed(s.name) : tx.muteNamed(s.name)}
                   style={{
                     height: 44,
                     paddingLeft: 12,
@@ -183,6 +188,7 @@ export function WaveSheet({
               <WaveFader
                 t={t}
                 fd={{ v: s.v, dir: 'h', th: 64, step, muted: s.muted, ticks: 'all', meter: s.meter }}
+                label={s.mixName ? `${s.name}, ${s.mixName}` : s.name}
                 onChange={(v) => set(s.target, v)}
                 onStep={onStep}
                 style={{ marginTop: 44, height: 64 }}
@@ -198,6 +204,9 @@ export function WaveSheet({
                 {s.presets.map((p, i) => (
                   <Pressable
                     key={p.v}
+                    accessibilityRole="button"
+                    accessibilityLabel={tx.pct(p.v)}
+                    aria-selected={p.on}
                     onPress={() => {
                       onStep?.(p.v === 0 || p.v === 100 ? 2 : 1)
                       set(s.target, p.v)
@@ -237,6 +246,8 @@ export function WaveSheet({
                   >
                     <Pressable
                       onPress={() => onPickMix(r.id)}
+                      accessibilityRole="button"
+                      aria-selected={r.on}
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: 118 }}
                     >
                       <View
@@ -264,12 +275,14 @@ export function WaveSheet({
                     <WaveFader
                       t={t}
                       fd={{ v: r.v, dir: 'h', th: 28, step, muted: r.muted, ticks: 'major' }}
+                      label={r.name}
                       onChange={(v) => set(r.target, v)}
                       onStep={onStep}
                       style={{ flex: 1, height: 28 }}
                     />
                     <Pressable
                       onPress={() => onInput?.({ mute: r.target })}
+                      accessibilityRole="button"
                       accessibilityLabel={r.muted ? tx.unmuteNamed(r.name) : tx.muteNamed(r.name)}
                       style={{
                         width: 40,

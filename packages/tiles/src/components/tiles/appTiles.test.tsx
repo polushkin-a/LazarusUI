@@ -76,6 +76,27 @@ describe('SteamWidget', () => {
     S({ view: 'friends', needKey: 'Friends need a Web API key' })
     expect(btn(/Add a Web API key/)?.textContent).toContain('Friends need a Web API key')
   })
+  it('a friend button is named by the name drawn with the face, even when the face is a picture', () => {
+    const friends = ['Ana', 'Bo', 'Cy', 'Di'].map((name, i) => ({
+      id: `7656${i}`,
+      name,
+      avatar: `https://x/${i}.jpg`,
+      status: 'online',
+    }))
+    for (const [w, h] of [
+      [2, 2],
+      [4, 2],
+      [4, 4],
+    ] as const) {
+      const r = render(
+        <SteamWidget t={t} box={box(w, h)} data={{ view: 'friends', friends } as unknown as SteamTileData} />,
+      )
+      const names = r.getAllByRole('button').map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim())
+      expect(names.length).toBeGreaterThan(0)
+      expect(names.filter((n) => !n)).toEqual([])
+      r.unmount()
+    }
+  })
   it('the status tile: your name and the status you set here', () => {
     S({ view: 'status', status: 'online', me: { id: 'me', name: 'Tester', status: 'online' } }, vi.fn(), 2, 1)
     expect(btn(/Online/)?.textContent).toContain('Last set here')
@@ -107,14 +128,14 @@ describe('WaveWidget', () => {
     const onInput = vi.fn()
     const r = render(<WaveWidget t={t} box={box(2, 2)} data={wave as unknown as WaveTileData} onInput={onInput} />)
     expect(r.container.textContent).toContain('47')
-    fireEvent.click(btn('mute') as HTMLElement)
-    fireEvent.click(btn('lock') as HTMLElement)
+    fireEvent.click(btn('Mute mic') as HTMLElement)
+    fireEvent.click(btn('Lock gain') as HTMLElement)
     expect(onInput.mock.calls.map((c) => c[0])).toEqual([{ mute: 'mic' }, { lock: true }])
   })
   it('the effect buttons (big tiles) toggle an effect', () => {
     const onInput = vi.fn()
     render(<WaveWidget t={t} box={box(4, 4)} data={wave as unknown as WaveTileData} onInput={onInput} />)
-    fireEvent.click(btn('fx.0') as HTMLElement)
+    fireEvent.click(btn('Clipguard') as HTMLElement)
     expect(onInput).toHaveBeenCalledWith({ fx: 'clip' })
   })
   it('the tile reads its footprint at the grid cell it is drawn at, not at a 74 px one', () => {

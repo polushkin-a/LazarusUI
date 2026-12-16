@@ -2,7 +2,7 @@ import { type FaderIn, type FdTok, fader, faderStep, faderValueAt, withText } fr
 import { useEffect, useRef, useState } from 'react'
 import { Text, View, type ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { Icon } from '@lazarus-ui/native'
+import { Icon, sliderA11y } from '@lazarus-ui/native'
 import { FONT, type Theme } from '@lazarus-ui/native'
 import { useTileText } from '../text'
 
@@ -26,9 +26,12 @@ export function WaveFader({
   onChange,
   onStep,
   style,
+  label,
 }: {
   t: Theme
   fd: FaderIn
+  /** What a screen reader calls it (its channel). */
+  label?: string
   locked?: boolean
   onChange?: (v: number) => void
   onStep?: (strength: 1 | 2) => void
@@ -88,6 +91,26 @@ export function WaveFader({
     })
 
   const shown = drag ?? prop
+  // A screen reader swipes it a step at a time; each step lands like a touch there (shown, felt, sent).
+  const [lo, hi] = bal ? [-100, 100] : [0, 100]
+  const said = bal ? (shown === 0 ? tx.balCentre : shown < 0 ? tx.balMic(-shown) : tx.balPc(shown)) : tx.pct(shown)
+  const a11y = sliderA11y(
+    label,
+    lo,
+    hi,
+    fd.step || 5,
+    shown,
+    said,
+    locked || !onChange
+      ? undefined
+      : (v) => {
+          setDrag(v)
+          clearTimeout(timers.current.h)
+          timers.current.h = setTimeout(() => setDrag(null), HOLD_MS)
+          onStep?.(v === lo || v === hi || (bal && v === 0) ? 2 : 1)
+          onChange(v)
+        },
+  )
   // Its labels ("52 %", "Centre", "· muted") are words: built in the app's dictionary, not the default one.
   const m = withText(tx, () =>
     fader({ ...fd, ...(bal ? { bal: shown } : { v: shown }), chip: dragging, catch: dragging ? caught : 0 }),
@@ -108,6 +131,7 @@ export function WaveFader({
   return (
     <GestureDetector gesture={pan}>
       <View
+        {...a11y}
         onLayout={(e) => setLen(V ? e.nativeEvent.layout.height : e.nativeEvent.layout.width)}
         style={[
           V ? { width: th, alignSelf: 'center', minHeight: 0 } : { height: th, alignSelf: 'stretch', minWidth: 0 },

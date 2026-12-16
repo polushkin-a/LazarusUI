@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, Modal, useWindowDimensions, type ViewInstance } from 'react-native'
-import { Icon } from '@lazarus-ui/native'
+import { Icon, sliderA11y } from '@lazarus-ui/native'
 import type { TileText } from '../../engine'
 import { useTileOverlay } from '../../overlay'
 import { useTileText } from '../text'
@@ -133,6 +133,8 @@ const MixerControls = memo(function MixerControls({
       setFaderW(w)
     })
   const at = (v: number) => (faderW * v) / MAX_VOL
+  // A screen reader swipes the fader a notch at a time; each one is sent at once, like a preset.
+  const a11y = sliderA11y(user.name, 0, MAX_VOL, Math.max(1, step), vol, `${vol}%, ${st.text}`, (v) => commit(v))
 
   return (
     <>
@@ -168,6 +170,7 @@ const MixerControls = memo(function MixerControls({
         </View>
         <Pressable
           onPress={() => commit(100)}
+          accessibilityRole="button"
           accessibilityLabel={tx.resetTo100}
           style={{
             width: 52,
@@ -185,6 +188,7 @@ const MixerControls = memo(function MixerControls({
       <View
         ref={faderRef}
         testID="voice-fader"
+        {...a11y}
         pointerEvents="box-only"
         style={{ marginTop: gap, height: 64 }}
         onLayout={measure}
@@ -280,6 +284,8 @@ const MixerControls = memo(function MixerControls({
             <Pressable
               key={v}
               onPress={() => commit(v)}
+              accessibilityRole="button"
+              aria-selected={on}
               style={{
                 flex: on ? 1.35 : 1,
                 height: 50,
@@ -364,6 +370,7 @@ export function VoiceGridPopup({
           <Pressable
             key={m.id}
             onPress={() => onPick(m.id)}
+            accessibilityRole="button"
             style={{
               height: 58,
               flexDirection: 'row',
@@ -421,7 +428,13 @@ export function VoiceGridPopup({
     () =>
       // the selected one always shows, then the rest in order
       [...users.filter((m) => m.id === openId), ...users.filter((m) => m.id !== openId)].slice(0, maxStrip).map((m) => (
-        <Pressable key={m.id} onPress={() => onPick(m.id)} accessibilityLabel={m.name}>
+        <Pressable
+          key={m.id}
+          onPress={() => onPick(m.id)}
+          accessibilityRole="button"
+          accessibilityLabel={m.name}
+          aria-selected={m.id === openId}
+        >
           <Avatar
             t={t}
             user={m}
@@ -460,6 +473,8 @@ export function VoiceGridPopup({
         {/* Scrim: a plain dim (not a blur), tap to dismiss. */}
         <Pressable
           onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={tx.close}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: s.scrim }}
         />
 
@@ -501,6 +516,7 @@ export function VoiceGridPopup({
                 </View>
                 <Pressable
                   onPress={onClose}
+                  accessibilityRole="button"
                   style={{
                     height: 48,
                     paddingHorizontal: 22,

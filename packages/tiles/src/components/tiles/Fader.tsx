@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import type { Theme } from '@lazarus-ui/native'
+import { sliderA11y, type Theme } from '@lazarus-ui/native'
 import { MAX_VOL, volColorFor } from './voiceGridParts'
 
 /**
@@ -29,6 +29,7 @@ export function Fader({
   detentInset = 2,
   radius = 15,
   step = 5,
+  label,
 }: {
   t: Theme
   value: number
@@ -45,6 +46,8 @@ export function Fader({
   radius?: number
   /** The notch the drag snaps to, in % (the tile's "Volume step" setting; default 5). */
   step?: number
+  /** What a screen reader calls it (it swipes it a notch at a time). */
+  label?: string
 }) {
   const size = useRef(0) // length along the axis
   const [drag, setDrag] = useState<number | null>(null)
@@ -69,6 +72,7 @@ export function Fader({
     .onFinalize(() => setDrag(null))
 
   const shown = drag ?? value
+  const a11y = sliderA11y(label, 0, max, Math.max(1, step), shown, `${shown}%`, disabled ? undefined : onChange)
   const fg = color ?? volColorFor(t, shown)
   const pct = `${(shown / max) * 100}%` as const
   const detent = `${(100 / max) * 100}%` as const
@@ -76,6 +80,7 @@ export function Fader({
   return (
     <GestureDetector gesture={pan}>
       <View
+        {...a11y}
         style={{ flex: 1 }}
         onLayout={(e) => {
           size.current = horizontal ? e.nativeEvent.layout.width : e.nativeEvent.layout.height

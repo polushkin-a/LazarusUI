@@ -69,7 +69,7 @@ export type WvItem =
   | { k: 'dots'; n: number; at: number; small?: boolean }
   | { k: 'sp' }
   | { k: 'gone'; txt: string; flex?: Flex }
-  | { k: 'f'; fd: FaderIn; target: string; flex?: Flex; locked?: boolean }
+  | { k: 'f'; fd: FaderIn; target: string; flex?: Flex; locked?: boolean; lbl?: string }
 
 export interface WvStack {
   dir: 'row' | 'column'
@@ -331,6 +331,7 @@ export function waveMixer(b: WaveBox, o: MixerIn): WaveVM {
     const th = Math.min(cw - (met ? 12 : 0), tall ? 44 : 38)
     const fd = (ticks: 'all' | 'major'): WvItem => ({
       k: 'f',
+      lbl: c.name,
       target: `ch:${id}:${mix.id}`,
       flex: 1,
       fd: {
@@ -426,6 +427,7 @@ export function waveFaderTile(b: WaveBox, o: FaderTileIn): WaveVM {
   const muteAct: WvAct = { verb: 'mute', id: o.target }
   const F = (fd: Partial<FaderIn> & Pick<FaderIn, 'dir' | 'th'>, flex?: Flex): WvItem => ({
     k: 'f',
+    lbl: o.name,
     target: o.target,
     flex: flex ?? (fd.dir === 'v' ? 1 : undefined),
     fd: { v, step, muted: m, meter: o.meter ?? null, ...fd },

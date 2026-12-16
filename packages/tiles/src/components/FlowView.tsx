@@ -116,6 +116,7 @@ function WaveFaderPart({ n, onSet, onStep }: { n: FlowPart } & FlowHandlers) {
       t={t}
       fd={n.fd}
       locked={n.locked}
+      label={n.lbl}
       onChange={onSet ? (v) => onSet(id, v) : undefined}
       onStep={onStep}
       style={{ flex: 1 }}
@@ -257,7 +258,7 @@ function Group({
     )
   if (zone === 'tap' && h.onTap && n.pr === 'spring')
     return (
-      <Spring style={style} onPress={() => h.onTap?.(id)} label={n.lbl ?? id} delay={n.pd}>
+      <Spring style={style} onPress={() => h.onTap?.(id)} label={n.lbl} delay={n.pd}>
         {fill}
         {kids}
       </Spring>
@@ -269,7 +270,7 @@ function Group({
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={n.lbl ?? id}
+        accessibilityLabel={n.lbl}
         onPress={() => onTap(id)}
         onLongPress={onHold ? () => onHold(id) : undefined}
         // `pd`: the press shows only after a moment, so a finger starting a swipe never lights it up.
@@ -305,7 +306,7 @@ function Group({
       {fill}
       {kids}
       {zone === 'fader' && h.onFader ? <FaderZone id={id} onFader={h.onFader} style={FILL} /> : null}
-      {zone === 'seek' && h.onSeek ? <SeekZone id={id} label={n.lbl ?? id} onSeek={h.onSeek} style={FILL} /> : null}
+      {zone === 'seek' && h.onSeek ? <SeekZone id={id} label={n.lbl} onSeek={h.onSeek} style={FILL} /> : null}
     </View>
   )
 }

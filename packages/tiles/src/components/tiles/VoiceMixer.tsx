@@ -6,6 +6,7 @@ import { Icon } from '@lazarus-ui/native'
 import { useTileText } from '../text'
 import { FONT, type Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
+import type { ZoneValue } from '../sizedZones'
 import { useTileSurface, useTileScale } from '@lazarus-ui/native'
 import type { WidgetBox } from './helpers'
 import { MAX_VOL, type VoiceUser } from './voiceGridParts'
@@ -58,7 +59,18 @@ export function VoiceMixer({
   // The channel a finger is on (until it rests): its value gets the room before its icon.
   const [active, setActive] = useState<string | null>(null)
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
-  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), [])
+  const unsent = useRef<Record<string, number>>({}) // a level still waiting for its send, by user
+  const send = useRef(onUserVolume)
+  send.current = onUserVolume
+  useEffect(
+    () => () => {
+      Object.values(timers.current).forEach(clearTimeout)
+      // Gone before a level went out: send it now, or the PC never hears the last move.
+      for (const [id, v] of Object.entries(unsent.current)) send.current?.(id, v)
+    },
+    [],
+  )
+  const notch = Math.max(1, step || 0) // 0 / NaN would make every level NaN
   // Echoes: a level the plugin confirmed is its own again.
   useEffect(() => {
     const done = users.filter((u) => drag[u.id] !== undefined && u.volume === drag[u.id]).map((u) => u.id)
@@ -110,11 +122,15 @@ export function VoiceMixer({
   const onFader = (id: string, v: number) => {
     const u = users[Number(id)]
     if (!u || u.self) return
-    const next = Math.max(0, Math.min(MAX_VOL, Math.round((v * MAX_VOL) / step) * step))
+    const next = Math.max(0, Math.min(MAX_VOL, Math.round((v * MAX_VOL) / notch) * notch))
     if (next === level(u)) return
     setDrag((d) => ({ ...d, [u.id]: next }))
     clearTimeout(timers.current[u.id])
-    timers.current[u.id] = setTimeout(() => onUserVolume?.(u.id, next), SEND_MS)
+    unsent.current[u.id] = next
+    timers.current[u.id] = setTimeout(() => {
+      delete unsent.current[u.id]
+      onUserVolume?.(u.id, next)
+    }, SEND_MS)
     clearTimeout(timers.current[`h${u.id}`])
     setActive(u.id)
     timers.current[`h${u.id}`] = setTimeout(() => {
@@ -128,5 +144,28 @@ export function VoiceMixer({
     if (u && !u.self) onUserMute?.(u.id)
   }
 
-  return <SizedTile t={t} box={box} frame={frame} onFader={onUserVolume ? onFader : undefined} onTap={onTap} />
+  const labels: Record<string, string> = {}
+  const values: Record<string, ZoneValue> = {}
+  users.forEach((u, i) => {
+    labels[i] = u.self ? `${u.name}${text.youMark}` : u.name
+    labels[`mute.${i}`] = u.muted ? text.unmuteNamed(u.name) : text.muteNamed(u.name)
+    // Your own column is read-only: read, not adjustable.
+    values[i] = {
+      now: Math.max(0, Math.min(1, level(u) / MAX_VOL)),
+      step: notch / MAX_VOL,
+      text: `${level(u)}%`,
+      fixed: !!u.self,
+    }
+  })
+  return (
+    <SizedTile
+      t={t}
+      box={box}
+      frame={frame}
+      onFader={onUserVolume ? onFader : undefined}
+      onTap={onTap}
+      labels={labels}
+      values={values}
+    />
+  )
 }

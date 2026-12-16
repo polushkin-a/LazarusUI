@@ -20,6 +20,7 @@ import { useTileScale } from '@lazarus-ui/native'
 import { useTileText } from '../text'
 import type { WidgetBox } from './helpers'
 import type { WaveTileData } from './WaveTile'
+import type { ZoneValue } from '../sizedZones'
 
 /** After a drag the shown value stays until it rests this long (the plugin echoes it meanwhile). */
 const HOLD_MS = 700
@@ -68,6 +69,9 @@ export interface WaveEngine {
   onFader: (id: string, v: number) => void
   onTap: (id: string) => void
   onHold: (id: string) => void
+  /** What a screen reader calls its zones, and reads its faders at (by zone id). */
+  labels?: Record<string, string>
+  values?: Record<string, ZoneValue>
 }
 
 /**
@@ -109,7 +113,13 @@ function waveEngine(o: WaveEngineIn, drag: Drag, scale: number | undefined, text
       hues: o.hues,
     })
     const chOf = (id: string) => md.targets[Number(id.replace('mute.', ''))] ?? ''
+    const labels: Record<string, string> = { mix: mix.muted ? text.unmuteMix : mix.name }
+    md.channels.forEach((c, i) => {
+      labels[i] = c.name
+      labels[`mute.${i}`] = c.muted ? text.unmuteNamed(c.name) : text.muteNamed(c.name)
+    })
     return {
+      labels,
       frame: frameTile(KINDS.mixer, box.width, box.height, { ...at, d: md }),
       onFader: (id, v) => {
         const tg = md.targets[Number(id)]
@@ -144,6 +154,7 @@ function waveEngine(o: WaveEngineIn, drag: Drag, scale: number | undefined, text
     const sd = waveFaderData(fin, drag, o.hues !== false)
     if (!sd) return null
     return {
+      labels: { v: sd.name, mute: sd.muted ? text.unmuteNamed(sd.name) : text.muteNamed(sd.name) },
       frame: frameTile(KINDS.slider, box.width, box.height, { ...at, d: sd }),
       onFader: (_, v) => send(fin.target, waveLevelAt(v, d.step), Number(sd.val)),
       onTap: (id) => id === 'mute' && mute(fin.target),
@@ -157,6 +168,21 @@ function waveEngine(o: WaveEngineIn, drag: Drag, scale: number | undefined, text
     const mic = o.mic
     const r = waveMicData(mic, { hide: d.hide, drag })
     const gainNow = drag.vals.gain ?? mic.gain
+    const labels: Record<string, string> = {
+      v: text.gain,
+      gain: text.gain,
+      mix: text.micPcMix,
+      mute: mic.muted ? text.unmuteNamed(text.mic) : text.muteMic,
+      lock: text.lockGain,
+    }
+    mic.fx.forEach((f, i) => {
+      labels[`fx.${i}`] = f.name
+    })
+    const bal = drag.vals.bal ?? mic.bal ?? 0
+    const values: Record<string, ZoneValue> = {
+      ...(mic.db ? { gain: { text: text.dbPlus(Math.round((gainNow * mic.db) / 100)), fixed: !!mic.lock } } : {}),
+      mix: { text: bal === 0 ? text.balCentre : bal < 0 ? text.balMic(-bal) : text.balPc(bal) },
+    }
     const onTap = (id: string) => {
       if (id === 'mute') mute('mic')
       else if (id === 'lock') o.onInput?.({ lock: true })
@@ -164,12 +190,15 @@ function waveEngine(o: WaveEngineIn, drag: Drag, scale: number | undefined, text
     }
     if (r.kind === 'slider')
       return {
+        labels,
         frame: frameTile(KINDS.slider, box.width, box.height, { ...at, d: r.d }),
         onFader: (_, v) => send('gain', waveLevelAt(v, d.step), gainNow),
         onTap,
         onHold: () => {},
       }
     return {
+      labels,
+      values,
       frame: frameTile(KINDS.mic, box.width, box.height, { ...at, d: r.d }),
       onFader: (id, v) => {
         if (id === 'mix') return send('bal', waveBalAt(v, d.step), drag.vals.bal ?? mic.bal ?? 0, [-100, 100])

@@ -166,7 +166,8 @@ export function Spring({
 }: {
   style: ViewStyle
   onPress: () => void
-  label: string
+  /** Its name; without one, the words inside it. */
+  label?: string
   /** The press shows only after this many ms (`pd`). */
   delay?: number
   children: ReactNode

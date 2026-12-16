@@ -124,7 +124,7 @@ export function fader(x: number, y: number, w: number, h: number, v: number, o: 
       ? R(x - OV, y + L - a - hd / 2, t + 2 * OV, hd, hc, hd / 2)
       : R(x + a - hd / 2, y - OV, hd, t + 2 * OV, hc, hd / 2),
   )
-  out.push(R(x, y, w, h, 'transparent', 0, { hit: `fader:${o.hit}` }))
+  out.push(R(x, y, w, h, 'transparent', 0, { hit: `fader:${o.hit}`, av: vv }))
   return out
 }
 
