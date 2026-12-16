@@ -264,4 +264,31 @@
       background: GrayText;
     }
   }
+  /* HueSlider: one rainbow track the whole width (no fill / rest split, no end dot) under a 14×48 handle in the
+     picked hue (the value text stays --on), ringed in --on so it reads on any colour. In RTL the track is mirrored with the value. */
+  .lz-slider[data-hue] .lz-slider__fill,
+  .lz-slider[data-hue] .lz-slider__end {
+    display: none;
+  }
+  .lz-slider[data-hue] .lz-slider__rest {
+    inset-inline: 0;
+    width: auto;
+    border-radius: 16px;
+    background: var(--lz-hue-track);
+  }
+  /* The value stays --on: the swatch is too faint for text on a light surface (≈2.5:1). */
+  .lz-slider[data-hue] .lz-slider__value {
+    color: var(--on);
+  }
+  .lz-slider[data-hue] .lz-slider__rest:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  /* [data-variant] lifts it over the compact / inline handles and the thinner dragging handle. */
+  .lz-slider[data-hue][data-variant] .lz-slider__handle {
+    inset-inline-start: calc(var(--_pct) - 7px);
+    width: 14px;
+    box-sizing: border-box;
+    border-radius: 7px;
+    border: 3px solid var(--on);
+  }
 }

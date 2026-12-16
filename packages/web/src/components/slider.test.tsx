@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Slider } from './slider'
+import { HueSlider, Slider } from './slider'
 
 describe('Slider', () => {
   it('is a named slider with its value, in every form', () => {
@@ -47,5 +47,42 @@ describe('Slider', () => {
     const s = screen.getByRole('slider')
     expect(s.tabIndex).toBe(-1)
     expect(s.getAttribute('aria-disabled')).toBe('true')
+  })
+})
+
+describe('HueSlider', () => {
+  it('is a 0–360 slider read in degrees, on a rainbow track, its value painted the picked hue', () => {
+    const { container } = render(<HueSlider label="Seed hue" value={120} onChange={() => {}} />)
+    const s = screen.getByRole('slider', { name: 'Seed hue' })
+    expect(s.getAttribute('aria-valuemin')).toBe('0')
+    expect(s.getAttribute('aria-valuemax')).toBe('360')
+    expect(s.getAttribute('aria-valuetext')).toBe('120°')
+    const root = container.firstElementChild as HTMLElement
+    expect(root.hasAttribute('data-hue')).toBe(true)
+    expect(root.style.getPropertyValue('--lz-hue-track')).toMatch(/^linear-gradient\(to right, #/)
+    expect(root.style.getPropertyValue('--lz-slider-fill')).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('moves by keys, controlled or not, and repaints with the new hue', () => {
+    const onChange = vi.fn()
+    const { container } = render(<HueSlider label="Hue" defaultValue={200} step={10} onChange={onChange} />)
+    const s = screen.getByRole('slider')
+    const before = (container.firstElementChild as HTMLElement).style.getPropertyValue('--lz-slider-fill')
+    fireEvent.keyDown(s, { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenLastCalledWith(210)
+    expect(s.getAttribute('aria-valuenow')).toBe('210')
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--lz-slider-fill')).not.toBe(before)
+    fireEvent.keyDown(s, { key: 'End' })
+    expect(s.getAttribute('aria-valuenow')).toBe('360')
+  })
+
+  it('keeps a style of its own next to the track and formats as asked', () => {
+    const { container } = render(
+      <HueSlider aria-label="Accent" value={10} format={(v) => `${v} deg`} style={{ marginTop: 4 }} />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    expect(root.style.marginTop).toBe('4px')
+    expect(root.style.getPropertyValue('--lz-hue-track')).not.toBe('')
+    expect(screen.getByRole('slider', { name: 'Accent' }).getAttribute('aria-valuetext')).toBe('10 deg')
   })
 })

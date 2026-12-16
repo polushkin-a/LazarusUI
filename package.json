@@ -16,6 +16,7 @@
     "demo:native": "npm run start --workspace @lazarus-ui/demo",
     "docs": "npm run dev --workspace @lazarus-ui/docs",
     "docs:build": "npm run build --workspace @lazarus-ui/docs",
+    "pages:build": "node scripts/build-pages.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "npm run typecheck --workspaces --if-present",

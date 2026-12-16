@@ -7,6 +7,7 @@
 // Parts: .lz-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
 // Tokens: --lz-slider-fill (--primary) · --lz-slider-rest (--pc) · --lz-slider-width (100%) · --lz-label-font-size.
+import { hueStops, oklch } from '@lazarus-ui/core'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
@@ -153,5 +154,43 @@ export function Slider({
       )}
       <FormValue name={name} value={value} disabled={disabled} />
     </div>
+  )
+}
+
+export interface HueSliderProps
+  extends Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'ticks' | 'tone'> {
+  /** Chroma of the track and the swatch (oklch, 0–0.37). Default 0.15. */
+  chroma?: number
+  /** Lightness of the track and the swatch (oklch, 0–1). Default 0.7. */
+  lightness?: number
+}
+
+/**
+ * A hue picker, 0–360°: the Slider on a rainbow track (the hue circle at one oklch lightness and chroma) with a
+ * handle painted the picked hue (the value text stays `--on`, readable on any surface). Same keys, forms submission and a11y as Slider.
+ * Parts: Slider's, under .lz-slider[data-hue]. Token: --lz-hue-track (the track's background).
+ */
+export function HueSlider({
+  chroma = 0.15,
+  lightness = 0.7,
+  format = (v) => `${v}°`,
+  style,
+  ...props
+}: HueSliderProps) {
+  const swatch = (h: number) => oklch(lightness, chroma, h)
+  const track = `linear-gradient(to right, ${hueStops(chroma, lightness).join(', ')})`
+  const [h, setH] = useControlled(props.value, props.defaultValue ?? 0, props.onChange)
+  return (
+    <Slider
+      {...props}
+      data-hue=""
+      min={0}
+      max={360}
+      value={h}
+      onChange={setH}
+      format={format}
+      tone={swatch(h)}
+      style={{ '--lz-hue-track': track, ...style } as CSSProperties}
+    />
   )
 }

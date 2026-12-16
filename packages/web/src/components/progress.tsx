@@ -50,7 +50,7 @@ export function Progress({ value, width, thickness, color, label = 'Progress', .
 }
 
 export interface SkeletonProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
-  /** px or CSS. Default `100%` (`--lz-skeleton-width`). */
+  /** px or CSS. Default `100%` (`--lz-skeleton-width`). In px, a flex row keeps it (no shrinking, at most 100%). */
   width?: Size
   /** px or CSS. Default 16 (`--lz-skeleton-height`). */
   height?: Size
@@ -63,6 +63,9 @@ export function Skeleton({ width, height, radius, ...props }: SkeletonProps) {
     '--lz-skeleton-width': toCss(width),
     '--lz-skeleton-height': toCss(height),
     '--lz-skeleton-radius': toCss(radius),
+    // An absolute width is the shape (a 40×40 avatar circle): a flex row must not squeeze it into an oval. A
+    // relative one (`100%`, `80%`) still shares the row.
+    '--lz-skeleton-shrink': typeof width === 'number' || /^\d+(\.\d+)?px$/.test(width ?? '') ? 0 : undefined,
   }
   const { className, style, rest } = rootProps('lz-skeleton', props, vars)
   return <div aria-hidden {...rest} className={className} style={style} />

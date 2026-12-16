@@ -21,8 +21,13 @@ docs/                            guides: getting started, customization, theming
 ```
 
 **Documentation:** `npm run docs` starts the site — live, editable examples for every DOM component, props tables
-generated from the sources and a theme playground; `npm run docs:build` writes a static build to `apps/docs/dist`
-(GitHub Pages: `.github/workflows/docs.yml`). The guides live in [`docs/`](docs/README.md).
+generated from the sources and a theme playground; `npm run docs:build` writes a static build to `apps/docs/dist`.
+The guides live in [`docs/`](docs/README.md).
+
+**Online:** the docs site is at <https://polushkin-a.github.io/LazarusUI/> and the demo app (tile gallery included)
+at <https://polushkin-a.github.io/LazarusUI/demo/> — a page opens with `?page=`, e.g.
+[`demo/?page=gallery`](https://polushkin-a.github.io/LazarusUI/demo/?page=gallery). `.github/workflows/docs.yml`
+publishes both on every push to `main` (`npm run pages:build`); Settings → Pages → Source must be "GitHub Actions".
 
 `native` and `web` re-export `core`, so an app imports everything from one package.
 

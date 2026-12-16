@@ -38,6 +38,8 @@
 
   .lz-skeleton {
     width: var(--lz-skeleton-width, 100%);
+    max-width: 100%;
+    flex-shrink: var(--lz-skeleton-shrink, 1);
     height: var(--lz-skeleton-height, 16px);
     border-radius: var(--lz-skeleton-radius, 8px);
     background: linear-gradient(90deg, var(--s2) 25%, var(--s3) 50%, var(--s2) 75%);

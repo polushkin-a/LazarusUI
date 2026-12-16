@@ -145,7 +145,8 @@ A second pass against the WAI-ARIA Authoring Practices (and the behaviour of Rad
   seed/scale/font/radius playground that prints its code), a page per component with live **editable** examples, a
   token table, accessibility notes and props tables **generated from the TypeScript sources**
   (`scripts/gen-api.mjs`). The guides are rendered from the same `docs/*.md`.
-- Deploy: `.github/workflows/docs.yml` → GitHub Pages (enable: Settings → Pages → Source: GitHub Actions).
+- Deploy: `.github/workflows/docs.yml` → GitHub Pages (enable: Settings → Pages → Source: GitHub Actions): the docs
+  site at the root and the demo app under `demo/` (`npm run pages:build`; Expo's `baseUrl` from `DEMO_BASE_URL`).
 
 ### Licence and dependencies
 
@@ -183,6 +184,10 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 - Tiles: `SizedTile` takes `values` (a zone's current level, step, spoken text, read-only) for its fader and seek zones;
   `Fader` and `WaveFader` take a `label`; `sliderA11y` is exported from `@lazarus-ui/native`.
 - Tiles: `MicVolume` / `VoiceMixer` treat a `step` below 1 as 1; `VoiceMixer` sends a pending level on unmount.
+- `Skeleton` with a `width` no longer shrinks in a flex row (a 40×40 circle next to a full-width line stayed an oval);
+  it is capped at 100% of its parent instead.
+- New: `HueSlider` (web and native) — a 0–360° hue picker on a rainbow track; `hueStops()` in `core`. The docs
+  playground's seed hue uses it.
 
 ---
 

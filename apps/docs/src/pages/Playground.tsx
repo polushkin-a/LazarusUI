@@ -6,6 +6,7 @@ import {
   Chip,
   createTheme,
   Grid,
+  HueSlider,
   Progress,
   Row,
   Segmented,
@@ -17,7 +18,6 @@ import {
   TextField,
   ThemeScope,
   Toggle,
-  View,
 } from '@lazarus-ui/web'
 import { useMemo, useState } from 'react'
 import { Code } from '../live/Live'
@@ -114,15 +114,7 @@ export function Playground() {
             ]}
           />
         </Row>
-        <View
-          height={14}
-          radius={7}
-          aria-hidden
-          style={{
-            background: `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, i) => `oklch(0.7 0.15 ${i * 30})`).join(', ')})`,
-          }}
-        />
-        <Slider label="Seed hue" min={0} max={360} value={hue} onChange={setHue} format={(v) => `${v}°`} />
+        <HueSlider label="Seed hue" value={hue} onChange={setHue} />
         <Slider
           label="Chroma"
           min={0}

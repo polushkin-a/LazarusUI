@@ -1,5 +1,6 @@
 import { render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { HueSlider } from './hueSlider'
 import { Slider, VolumeFader } from './slider'
 import { useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
@@ -74,5 +75,38 @@ describe('useTrack', () => {
     expect(setDrag.mock.calls).toEqual([[true], [false]])
     tr.onResponderTerminate()
     expect(tr.onResponderTerminationRequest()).toBe(false)
+  })
+})
+
+describe('HueSlider (native)', () => {
+  const fiberAction = (el: Element) => {
+    // RNW keeps accessibilityActions off the DOM: read the handler from the React fiber.
+    const key = Object.keys(el).find((k) => k.startsWith('__reactFiber'))
+    // biome-ignore lint/suspicious/noExplicitAny: walking React internals in a test
+    let f: any = key ? (el as any)[key] : null
+    while (f && !f.memoizedProps?.onAccessibilityAction) f = f.return
+    return f?.memoizedProps?.onAccessibilityAction as (e: { nativeEvent: { actionName: string } }) => void
+  }
+
+  it('is a named 0–360 slider read in degrees; swipes step it', () => {
+    const onChange = vi.fn()
+    render(<HueSlider label="Hue" value={120} step={10} onChange={onChange} />)
+    const s = screen.getByRole('slider', { name: 'Hue' })
+    expect(s.getAttribute('aria-valuemax')).toBe('360')
+    expect(s.getAttribute('aria-valuetext')).toBe('120°')
+    // the value text stays --on: the swatch is too faint for text on a light surface
+    expect(getComputedStyle(screen.getByText('120°')).color).toBe(getComputedStyle(screen.getByText('Hue')).color)
+    fiberAction(s)({ nativeEvent: { actionName: 'increment' } })
+    expect(onChange).toHaveBeenLastCalledWith(130)
+  })
+
+  it('disabled: read-only, and a display of its own', () => {
+    const onChange = vi.fn()
+    render(<HueSlider label="Accent" value={30} display="30 deg" disabled onChange={onChange} />)
+    const s = screen.getByRole('slider', { name: 'Accent' })
+    expect(s.getAttribute('aria-valuetext')).toBe('30 deg')
+    expect(s.getAttribute('aria-disabled')).toBe('true')
+    fiberAction(s)?.({ nativeEvent: { actionName: 'increment' } })
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

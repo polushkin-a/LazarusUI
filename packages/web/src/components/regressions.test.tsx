@@ -8,6 +8,7 @@ import { useThemeVars } from '../theme'
 import { Button } from './buttons'
 import { VolumeFader } from './fader'
 import { IconGrid } from './icongrid'
+import { Skeleton } from './progress'
 import { SecretField } from './secret'
 import { Grid } from './layout'
 import { MultiSelect } from './multiselect'
@@ -318,5 +319,31 @@ describe('fields keep the caller handlers', () => {
     expect(onArea).toHaveBeenCalledOnce()
     expect(onBlur).toHaveBeenCalledOnce()
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('a')
+  })
+})
+
+describe('Skeleton in a flex row', () => {
+  it('a sized skeleton (a 40×40 circle) is not squeezed into an oval by a full-width neighbour', () => {
+    const { container } = render(
+      <div style={{ display: 'flex' }}>
+        <Skeleton width={40} height={40} radius="50%" />
+        <Skeleton height={10} />
+      </div>,
+    )
+    const [circle, line] = [...container.querySelectorAll<HTMLElement>('.lz-skeleton')]
+    expect(circle.style.getPropertyValue('--lz-skeleton-shrink')).toBe('0')
+    expect(line.style.getPropertyValue('--lz-skeleton-shrink')).toBe('')
+  })
+
+  it('a relative width still shares the row (no overflow next to the circle); a px string keeps its size', () => {
+    const { container } = render(
+      <div style={{ display: 'flex' }}>
+        <Skeleton width="40px" height={40} radius="50%" />
+        <Skeleton width="100%" height={10} />
+      </div>,
+    )
+    const [circle, line] = [...container.querySelectorAll<HTMLElement>('.lz-skeleton')]
+    expect(circle.style.getPropertyValue('--lz-skeleton-shrink')).toBe('0')
+    expect(line.style.getPropertyValue('--lz-skeleton-shrink')).toBe('')
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { parseColor, withAlpha } from './color'
+import { hueStops, parseColor, withAlpha } from './color'
+import { oklch } from './palettes'
 import { createTheme, themeCssVars } from './theme'
 
 describe('parseColor', () => {
@@ -45,5 +46,22 @@ describe('createTheme with non-hex tokens', () => {
     const css = Object.values(themeCssVars(t)).join(' ')
     expect(css).not.toMatch(/NaN/)
     expect(themeCssVars(t)['--shadow']).toMatch(/rgba\(51, 51, 51, /)
+  })
+})
+
+describe('hueStops', () => {
+  it('walks the hue circle in even in-gamut sRGB stops, ending where it began', () => {
+    const s = hueStops()
+    expect(s).toHaveLength(13)
+    for (const c of s) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+    expect(s[0]).toBe(s[12])
+    expect(s[3]).toBe(oklch(0.7, 0.15, 90))
+    expect(new Set(s).size).toBe(12)
+  })
+
+  it('takes a chroma, a lightness and a stop count', () => {
+    const s = hueStops(0, 0.5, 4)
+    expect(s).toHaveLength(5)
+    expect(new Set(s).size).toBe(1) // no chroma: one grey all the way round
   })
 })
