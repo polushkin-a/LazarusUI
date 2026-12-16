@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { gapFor, getTheme } from '@lazarus-ui/core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
-import type { GridItem } from './types'
+import { DraggableTile } from './DraggableTile'
+import type { GridChromeLabels, GridItem } from './types'
 import { usePager } from './usePager'
 
 // Reanimated's own mock (no Babel plugin here), with shared values that last across renders, as on a device, and
@@ -164,7 +165,13 @@ describe('usePager', () => {
 })
 
 describe('GridView', () => {
-  const Grid = (p: { editing: boolean; busy?: boolean; onRemove?: (k: string) => void; onSelect?: () => void }) => {
+  const Grid = (p: {
+    editing: boolean
+    busy?: boolean
+    onRemove?: (k: string) => void
+    onSelect?: () => void
+    labels?: GridChromeLabels
+  }) => {
     const pager = usePager({ items, rows: 4, landscape: false, editing: p.editing, stride: 400 })
     return (
       <GridView
@@ -185,6 +192,7 @@ describe('GridView', () => {
         onRemove={p.onRemove}
         canRotate={(i) => i.key === 'a'}
         busy={p.busy ? { key: 'b', box: { x: 2, y: 0, w: 1, h: 1 } } : null}
+        labels={p.labels}
         renderTile={(i, size) => <span>{`${i.key}:${size.width}x${size.height}`}</span>}
       />
     )
@@ -206,6 +214,44 @@ describe('GridView', () => {
     expect(screen.getByRole('button', { name: 'Rotate tile' })).toBeTruthy()
     expect(screen.queryByText('b:74x74')).toBeNull()
     expect(screen.getByRole('progressbar')).toBeTruthy()
+  })
+
+  it('edit mode: the chrome speaks the given language', () => {
+    render(<Grid editing onRemove={() => {}} labels={{ remove: 'Убрать плитку', rotate: 'Повернуть плитку' }} />)
+    expect(screen.getAllByRole('button', { name: 'Убрать плитку' }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: 'Повернуть плитку' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Remove tile' })).toBeNull()
+  })
+
+  it("a drop that won't land shows the given “no room” on its ghost", () => {
+    const tileProps = {
+      p: { key: 'a', x: 0, y: 0, w: 1, h: 1 },
+      t,
+      step: 80,
+      cols: 4,
+      rows: 4,
+      pageBase: 0,
+      box: { left: 0, top: 0, width: 74, height: 74 },
+      selected: false,
+      allowed: [[1, 1]] as [number, number][],
+      others: [],
+      screenW: 400,
+      screenH: 800,
+      landscape: false,
+      editing: true,
+      index: 0,
+      onSelect: () => {},
+      onCommit: () => true,
+      dropOk: false,
+      onDrag: () => {},
+      onEdge: () => {},
+      renderContent: () => null,
+    }
+    const { rerender } = render(<DraggableTile {...tileProps} />)
+    expect(screen.getByText('No room')).toBeTruthy()
+    rerender(<DraggableTile {...tileProps} labels={{ noRoom: 'Нет места' }} />)
+    expect(screen.getByText('Нет места')).toBeTruthy()
+    expect(screen.queryByText('No room')).toBeNull()
   })
 
   it('the edge cue glows in any colour a theme takes (rgb(), #rgb), fading to a clear version of it', () => {

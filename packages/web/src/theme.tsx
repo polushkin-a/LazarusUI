@@ -1,5 +1,6 @@
 'use client'
 import { type ReactNode, type Ref, useEffect } from 'react'
+import { useIsoLayoutEffect } from './a11y'
 import { FONTS_URL, type Theme, themeCssVars } from '@lazarus-ui/core'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
 import './theme.css'
@@ -49,7 +50,8 @@ export function knobVars(k: DesignKnobs): Record<string, string> {
  * components and the grid chrome all read them. Also sets `data-theme` for any scheme-keyed CSS of your own. */
 export function useThemeVars(theme: Theme, scheme?: 'dark' | 'light', knobs: DesignKnobs = {}) {
   const { scale, fontScale, radiusScale, fontFamily, monoFamily } = knobs
-  useEffect(() => {
+  // A layout effect: the vars are on <html> before the first paint (no unthemed flash) and before layout reads.
+  useIsoLayoutEffect(() => {
     const root = document.documentElement
     const vars = { ...themeCssVars(theme), ...knobVars({ scale, fontScale, radiusScale, fontFamily, monoFamily }) }
     for (const [name, v] of Object.entries(vars)) root.style.setProperty(name, v)

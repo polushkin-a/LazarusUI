@@ -55,6 +55,8 @@ export interface TreeSelectProps
   defaultExpanded?: string[]
   /** Submits each ticked path with a `<form>` under this name. */
   name?: string
+  /** Texts (i18n): `warn` reads under a `warn` row (default `May stall polling`). */
+  labels?: { warn?: string }
   ref?: Ref<HTMLDivElement>
 }
 
@@ -67,6 +69,7 @@ export function TreeSelect({
   onChange,
   defaultExpanded,
   name,
+  labels = {},
   ...props
 }: TreeSelectProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-tree-select', props)
@@ -208,7 +211,7 @@ export function TreeSelect({
             {r.warn && <Icon className="lz-tree-select__warn-icon" name="warning" />}
           </span>
           <span className="lz-tree-select__path" id={domId(`${key}-d`)}>
-            {r.warn ? 'May stall polling' : r.path}
+            {r.warn ? (labels.warn ?? 'May stall polling') : r.path}
           </span>
         </span>
         {r.value && (

@@ -116,3 +116,130 @@ describe('GridCanvas keyboard', () => {
     expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy()
   })
 })
+
+describe('GridCanvas pointer', () => {
+  it('a press still waiting to lift dies with the canvas: no drag starts after unmount', () => {
+    vi.useFakeTimers()
+    try {
+      const onDragActiveChange = vi.fn()
+      const { unmount } = render(
+        <GridCanvas
+          items={ITEMS}
+          onChange={() => {}}
+          cell={80}
+          cols={4}
+          rows={2}
+          page={0}
+          onPageChange={() => {}}
+          maxPage={1}
+          allowedSizes={() => [[1, 1]]}
+          onDragActiveChange={onDragActiveChange}
+          renderTile={(w) => <span>{w.key}</span>}
+        />,
+      )
+      fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
+      unmount()
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(onDragActiveChange).not.toHaveBeenCalled()
+      // and no window listener from the press is left to fire either
+      act(() => void window.dispatchEvent(new Event('pointerup')))
+      expect(onDragActiveChange).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a held press lifts the tile (control: the hold timer itself works)', () => {
+    vi.useFakeTimers()
+    try {
+      const onDragActiveChange = vi.fn()
+      render(
+        <GridCanvas
+          items={ITEMS}
+          onChange={() => {}}
+          cell={80}
+          cols={4}
+          rows={2}
+          page={0}
+          onPageChange={() => {}}
+          maxPage={1}
+          allowedSizes={() => [[1, 1]]}
+          onDragActiveChange={onDragActiveChange}
+          renderTile={(w) => <span>{w.key}</span>}
+        />,
+      )
+      fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
+      act(() => void vi.advanceTimersByTime(600))
+      expect(onDragActiveChange).toHaveBeenCalledWith(true, 'a')
+      act(() => void window.dispatchEvent(new Event('pointercancel')))
+      expect(onDragActiveChange).toHaveBeenLastCalledWith(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('GridCanvas texts', () => {
+  const RU = {
+    remove: 'Убрать',
+    locked: 'Закреплено',
+    rotate: 'Повернуть',
+    noRoomToRotate: 'Некуда повернуть',
+    grow: 'Больше',
+    shrink: 'Меньше',
+    noRoom: 'Нет места',
+  }
+  const canvas = (labels?: typeof RU, onDragActiveChange?: () => void) => (
+    <GridCanvas
+      items={[
+        { key: 'a', x: 0, y: 0, w: 2, h: 1 },
+        { key: 'c', x: 3, y: 1, w: 1, h: 1, locked: true },
+      ]}
+      onChange={() => {}}
+      cell={80}
+      cols={4}
+      rows={2}
+      page={0}
+      onPageChange={() => {}}
+      maxPage={1}
+      allowedSizes={() => [
+        [1, 1],
+        [2, 1],
+        [1, 2],
+      ]}
+      canRotate={() => true}
+      onRemove={() => {}}
+      onDragActiveChange={onDragActiveChange}
+      labels={labels}
+      renderTile={(w) => <span>{w.key}</span>}
+    />
+  )
+
+  it('the chrome on a tile speaks the given language', () => {
+    render(canvas(RU))
+    act(() => tile('a').focus())
+    expect(screen.getByRole('button', { name: 'Убрать' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Повернуть' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+    act(() => tile('c').focus())
+    expect(screen.getByRole('img', { name: 'Закреплено' })).toBeTruthy()
+  })
+
+  it('…and English without labels', () => {
+    render(canvas())
+    act(() => tile('a').focus())
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Rotate' })).toBeTruthy()
+  })
+
+  it('a pointer drag onto a locked tile labels its ghost with the given “no room”', () => {
+    render(canvas(RU))
+    fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
+    // past the 5px slop: the tile lifts; then over the locked tile's row (cell 2,1 → covers 3,1)
+    act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 30, clientY: 10 })))
+    act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
+    expect(screen.getByText('Нет места')).toBeTruthy()
+    expect(screen.queryByText('No room')).toBeNull()
+    act(() => void window.dispatchEvent(new Event('pointercancel')))
+  })
+})

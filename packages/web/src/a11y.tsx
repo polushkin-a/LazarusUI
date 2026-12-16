@@ -12,6 +12,9 @@ import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef 
 import { useControlled } from './system'
 
 /** Right-to-left? Reads the nearest `dir` attribute (`<html dir="rtl">`, a `dir` on any ancestor). */
+/** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
+export const composing = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
+
 export function isRtl(el: Element | null): boolean {
   return el?.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl'
 }

@@ -36,6 +36,8 @@ interface Options<T extends GridItem> {
   onSelect?: (key: string | null) => void
   onActivate?: (item: T) => void
   onDragActiveChange?: (active: boolean, key?: string) => void
+  /** The ghost's text where the drop won't land (i18n). Default `No room`. */
+  noRoomLabel?: string
 }
 
 export function useGridDrag<T extends GridItem>({
@@ -54,6 +56,7 @@ export function useGridDrag<T extends GridItem>({
   onSelect,
   onActivate,
   onDragActiveChange,
+  noRoomLabel = 'No room',
 }: Options<T>) {
   const dragElRef = useRef<HTMLDivElement>(null)
   const ghostRef = useRef<HTMLDivElement>(null)
@@ -78,6 +81,8 @@ export function useGridDrag<T extends GridItem>({
   }>(null)
   const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const edgeRef = useRef(0)
+  // A press still deciding between a click and a lift: its hold timer and window listeners, dropped on unmount.
+  const pressEnd = useRef<(() => void) | null>(null)
   // Latest values for the window listeners / timer callbacks.
   const live = useRef({ page, maxPage, items, onChange, onPageChange })
   live.current = { page, maxPage, items, onChange, onPageChange }
@@ -158,7 +163,7 @@ export function useGridDrag<T extends GridItem>({
     lastMoveCell.current = cell
     const moved = drop.box.x !== drop.cur.x || drop.box.y !== drop.cur.y
     setPreview(moved ? drop.layout : null)
-    setDropState({ valid: drop.valid, label: drop.valid ? sizeLabel(drop.cur.w, drop.cur.h) : 'No room' })
+    setDropState({ valid: drop.valid, label: drop.valid ? sizeLabel(drop.cur.w, drop.cur.h) : noRoomLabel })
   }
 
   // ── Pick up: hold or move 5px; a plain click selects; Ctrl/⌘-click activates ──
@@ -180,6 +185,7 @@ export function useGridDrag<T extends GridItem>({
     let done = false
     const finish = () => {
       done = true
+      pressEnd.current = null
       clearTimeout(timer)
       window.removeEventListener('pointermove', onWinMove)
       window.removeEventListener('pointerup', onWinUp)
@@ -204,6 +210,7 @@ export function useGridDrag<T extends GridItem>({
     window.addEventListener('pointerup', onWinUp)
     // The browser took the gesture over (a scroll, a system gesture): neither a select nor a lift.
     window.addEventListener('pointercancel', finish)
+    pressEnd.current = finish
   }
 
   // Window listeners are attached synchronously on pick-up (a fast release must not slip past them) and call
@@ -270,6 +277,7 @@ export function useGridDrag<T extends GridItem>({
   // Unmounting mid-drag: drop the listeners and any pending flip.
   useEffect(
     () => () => {
+      pressEnd.current?.()
       unbind()
       if (edgeTimer.current) clearTimeout(edgeTimer.current)
     },

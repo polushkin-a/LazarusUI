@@ -6,7 +6,7 @@ import { type Box, gapFor, previewMove, RADII, rotateStep, type Theme } from '@l
 import { DraggableTile } from './DraggableTile'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
-import type { GridFeedback, GridItem } from './types'
+import type { GridChromeLabels, GridFeedback, GridItem } from './types'
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 
@@ -88,6 +88,8 @@ export interface GridViewProps<T extends GridItem> {
    * your own alignment, so a swipe on the spare space beside the grid flips pages too. Default: only over the
    * grid itself. */
   area?: StyleProp<ViewStyle>
+  /** Texts of the tile chrome and the landing ghost (i18n). */
+  labels?: GridChromeLabels
 }
 
 /**
@@ -121,6 +123,7 @@ export function GridView<T extends GridItem>({
   renderTile,
   busy = null,
   area,
+  labels,
 }: GridViewProps<T>) {
   const { width: screenW, height: screenH } = useWindowDimensions()
   const step = cell + gap
@@ -248,6 +251,7 @@ export function GridView<T extends GridItem>({
                 onEdge={pager.onEdge}
                 drift={pager.drift}
                 renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
+                labels={labels}
               />
             )
           })}

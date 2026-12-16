@@ -4,7 +4,6 @@
 // The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
 // drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
-import { clamp } from '@lazarus-ui/core'
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -18,8 +17,6 @@ import { isRtl } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './pages.css'
-
-const SLOT = 40 // a card (34) + the gap (6)
 
 export interface PageStripProps
   extends StyleProps,
@@ -75,15 +72,17 @@ export function PageStrip({
     dragged.current = false
     if (!onMove || !canMove || e.button !== 0 || from >= movable) return
     const x0 = e.clientX
-    const box = strip.current?.getBoundingClientRect()
     const rtl = isRtl(strip.current)
+    // The slots as drawn (the cards scale with --lz-scale): slot i starts halfway across the gap before it.
+    const cards = [...(strip.current?.querySelectorAll<HTMLElement>('.lz-page-strip__page') ?? [])]
+      .slice(0, movable)
+      .map((c) => c.getBoundingClientRect())
+    const starts = cards.slice(1).map((r, i) => (rtl ? (cards[i].left + r.right) / 2 : (cards[i].right + r.left) / 2))
     let to = from
     const move = (ev: PointerEvent) => {
       if (!dragged.current && Math.abs(ev.clientX - x0) < 4) return
       dragged.current = true
-      // Measured from the strip's inline start, past its 6px padding.
-      const along = rtl ? (box?.right ?? 0) - 6 - ev.clientX : ev.clientX - (box?.left ?? 0) - 6
-      to = clamp(Math.floor((along + 3) / SLOT), 0, movable - 1)
+      to = starts.filter((b) => (rtl ? ev.clientX <= b : ev.clientX >= b)).length
       setDrag({ from, to })
     }
     const end = (commit: boolean) => () => {

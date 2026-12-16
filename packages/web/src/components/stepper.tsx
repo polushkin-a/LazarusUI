@@ -6,7 +6,7 @@
 // __icon · __value · __unit · __input.
 import { clamp as clampTo, stepBy } from '@lazarus-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
-import { FormValue } from '../a11y'
+import { composing, FormValue } from '../a11y'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import './stepper.css'
@@ -105,8 +105,11 @@ export function Stepper({
       <button
         type="button"
         className="lz-stepper__button"
-        disabled={disabled || value <= min}
-        onClick={() => setValue(stepBy(value, -step, min, max))}
+        // At a limit the button only reads as disabled (aria-disabled): a real `disabled` would drop the keyboard focus
+        // that pressed it to <body>.
+        disabled={disabled}
+        aria-disabled={(!disabled && value <= min) || undefined}
+        onClick={() => value > min && setValue(stepBy(value, -step, min, max))}
         title={dec}
         aria-label={dec}
       >
@@ -121,7 +124,7 @@ export function Stepper({
           inputMode="decimal"
           defaultValue={value}
           onKeyDown={(e) => {
-            if (e.key !== 'Enter' && e.key !== 'Escape') return
+            if ((e.key !== 'Enter' && e.key !== 'Escape') || composing(e)) return
             e.preventDefault()
             cancelled.current = e.key === 'Escape'
             refocus.current = true
@@ -159,8 +162,9 @@ export function Stepper({
       <button
         type="button"
         className="lz-stepper__button"
-        disabled={disabled || value >= max}
-        onClick={() => setValue(stepBy(value, step, min, max))}
+        disabled={disabled}
+        aria-disabled={(!disabled && value >= max) || undefined}
+        onClick={() => value < max && setValue(stepBy(value, step, min, max))}
         title={inc}
         aria-label={inc}
       >

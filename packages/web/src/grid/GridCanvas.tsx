@@ -16,7 +16,7 @@ import { DropGhost } from '../chrome'
 import { GridLayer } from './GridLayer'
 import { boxVars, GridTile, type ResizeEdge } from './GridTile'
 import './grid.css'
-import type { GridItem, TileRenderState } from './types'
+import type { GridChromeLabels, GridItem, TileRenderState } from './types'
 import { useGridDrag } from './useGridDrag'
 import { type GridKeyboardLabels, useGridKeyboard } from './useGridKeyboard'
 
@@ -68,6 +68,8 @@ export interface GridCanvasProps<T extends GridItem> {
   'aria-label'?: string
   /** Texts the keyboard control speaks and shows (i18n). */
   keyboardLabels?: GridKeyboardLabels
+  /** Texts of the tile chrome — ✕, padlock, ↻, resize arrows — and of the drag's "No room" ghost (i18n). */
+  labels?: GridChromeLabels
 }
 
 /**
@@ -105,6 +107,7 @@ export function GridCanvas<T extends GridItem>({
   id,
   'aria-label': ariaLabel = 'Tiles',
   keyboardLabels,
+  labels,
 }: GridCanvasProps<T>) {
   const step = cell + gap
   const span = (n: number) => n * step - gap
@@ -153,6 +156,7 @@ export function GridCanvas<T extends GridItem>({
     onSelect,
     onActivate,
     onDragActiveChange,
+    noRoomLabel: labels?.noRoom,
   })
   const { dragKey, dragged, screenScale } = drag
 
@@ -302,6 +306,7 @@ export function GridCanvas<T extends GridItem>({
             live={liveTile?.(w)}
             onResizeHover={setResizePreview}
             onResizeCommit={(box) => commitResize(w, box)}
+            labels={labels}
           />
         )
       })}

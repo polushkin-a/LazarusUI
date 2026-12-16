@@ -46,8 +46,31 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
   )
 }
 
-export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: Theme }) {
+/** Texts (i18n). */
+export interface TreeSelectLabels {
+  /** Under a `warn` row. Default `May stall polling`. */
+  warn?: string
+  /** The screen-reader action that ticks a whole section / group. Default `Select all`. */
+  selectAll?: string
+  /** A header's ticked count, read after its name. Default `2 of 5`. */
+  count?: (ticked: number, total: number) => string
+}
+
+export function TreeSelect({
+  sections,
+  labels = {},
+  t: tp,
+}: {
+  sections: TreeSection[]
+  labels?: TreeSelectLabels
+  t?: Theme
+}) {
   const t = useT(tp)
+  const L = {
+    warn: labels.warn ?? 'May stall polling',
+    selectAll: labels.selectAll ?? 'Select all',
+    count: labels.count ?? ((n: number, of: number) => `${n} of ${of}`),
+  }
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(sections.map((s, i) => [s.id, i === 0 && !s.disabled])),
   )
@@ -80,13 +103,13 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
     return {
       ...a11yProps(
         {
-          label: `${name}, ${n} of ${rows.length}`,
+          label: `${name}, ${L.count(n, rows.length)}`,
           state: { expanded: !!open[k], checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false },
         },
         disabled,
       ),
       // A disabled section takes no screen-reader actions either (`disabled` only stops the press).
-      accessibilityActions: disabled ? [] : [{ name: 'activate' }, { name: 'selectAll', label: 'Select all' }],
+      accessibilityActions: disabled ? [] : [{ name: 'activate' }, { name: 'selectAll', label: L.selectAll }],
       onAccessibilityAction: (e: AccessibilityActionEvent) => {
         if (disabled) return
         if (e.nativeEvent.actionName === 'selectAll') setAll(rows)
@@ -118,7 +141,7 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
       <Pressable
         key={r.path}
         {...a11yProps({ role: 'checkbox', label: r.name, state: { checked: ron } })}
-        accessibilityHint={r.warn ? 'May stall polling' : r.path}
+        accessibilityHint={r.warn ? L.warn : r.path}
         onPress={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}
         style={rowStyle(pl)}
       >
@@ -132,7 +155,7 @@ export function TreeSelect({ sections, t: tp }: { sections: TreeSection[]; t?: T
             {r.warn ? <Icon name="warning" size={15} color={t.warn} /> : null}
           </View>
           <Text numberOfLines={1} style={{ ...mono(400), fontSize: 10.5, color: t.onVar }}>
-            {r.warn ? 'May stall polling' : r.path}
+            {r.warn ? L.warn : r.path}
           </Text>
         </View>
         {r.value ? <Text style={{ ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on }}>{r.value}</Text> : null}

@@ -40,16 +40,17 @@
     outline: var(--lz-focus-ring, 2px solid var(--primary));
     outline-offset: 2px;
   }
-  .lz-stepper__button:disabled {
+  .lz-stepper__button:disabled,
+  .lz-stepper__button[aria-disabled="true"] {
     opacity: 0.35;
     cursor: default;
   }
   @media (hover: hover) {
-    .lz-stepper__button:hover:not(:disabled) {
+    .lz-stepper__button:hover:not(:disabled, [aria-disabled="true"]) {
       filter: brightness(1.12);
     }
   }
-  .lz-stepper__button:active:not(:disabled) {
+  .lz-stepper__button:active:not(:disabled, [aria-disabled="true"]) {
     transform: scale(0.88);
   }
   .lz-stepper__icon {
