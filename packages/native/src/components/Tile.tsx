@@ -18,33 +18,20 @@ export interface TileProps {
   label?: string
 }
 
-/** Interaction state a wrapper (the PC canvas, the gallery) passes down to the tile body without every widget
- * knowing about it. `hover` lifts the surface to --s2 (canon "Hover · PC"). */
+/** Interaction state a wrapper (e.g. the web canvas) passes down to the tile body without every widget
+ * knowing about it. `hover` lifts the surface to --s2. */
 export const TileStateContext = createContext<{
   hover?: boolean
   /** The alert ring of a tile over its limit: pulsing (default), steady, or none (the crit fill stays). */
   ring?: 'pulse' | 'static' | 'none'
-  /** The grid is in Edit Mode: a blocked tile shows its two fixes. */
-  editing?: boolean
-  /** A blocked tile's fix: grow it to `tile` (w×h) or set the grid's cell to `cell`. */
-  onFix?: (fix: { tile?: [number, number]; cell?: number }) => void
-  /** The tile reports whether it is blocked now — the grid keeps a blocked tile's content live in edit mode. */
-  onBlocked?: (blocked: boolean) => void
-  /** The tile's own scale (Adaptive size off): replaces the engine's s. */
-  scale?: number
-  /** The app's Scrolling text (default on): a text too long for its box scrolls; off — it ends in an ellipsis. */
-  marquee?: boolean
 }>({})
-
-/** The tile's fixed scale (Adaptive size off), for `frameTile`; undefined = adaptive. */
-export const useTileScale = () => useContext(TileStateContext).scale
 
 /** The tile surface colour under the current interaction state — for tiles that paint their own shell. */
 export function useTileSurface(t: Theme): string {
   return useContext(TileStateContext).hover ? t.s2 : t.s1
 }
 
-// v2 tile: a flat s1 surface, radius 24, no border / sheen / shadow. The alert state is a crit-c `tint`.
+// tile: a flat s1 surface, radius 24, no border / sheen / shadow. The alert state is a crit-c `tint`.
 const StyledTileView = styled.View<{ bg: string }>`
   background-color: ${(props) => props.bg};
   border-radius: ${RADII.widget}px;

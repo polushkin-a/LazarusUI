@@ -3,12 +3,13 @@ import { type ReactNode, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   type Box,
+  type CollisionRules,
   clamp,
   EDGES,
   type Edge,
   gapFor,
+  previewMove,
   resizeStep,
-  resolveAndFit,
   rotateStep,
   sizeLabel,
 } from '@lazarus-ui/core'
@@ -22,8 +23,12 @@ import { type GridKeyboardLabels, useGridKeyboard } from './useGridKeyboard'
 
 export interface GridCanvasProps<T extends GridItem> {
   items: T[]
-  /** The whole layout after a move / resize, already collision-resolved (core `resolveAndFit`). */
+  /** The whole layout after a move / resize, already collision-resolved under `rules` (core `previewMove`). */
   onChange: (next: T[]) => void
+  /** What a drop does to the tiles in its way — swap, push, compact, locked tiles, rules of your own (core
+   * `CollisionRules`). A refused move or resize shows the red ghost and changes nothing. Default: every built-in
+   * rule on. */
+  rules?: CollisionRules<T>
   /** Cell size in px. */
   cell: number
   cols: number
@@ -108,6 +113,7 @@ export function GridCanvas<T extends GridItem>({
   'aria-label': ariaLabel = 'Tiles',
   keyboardLabels,
   labels,
+  rules,
 }: GridCanvasProps<T>) {
   const step = cell + gap
   const span = (n: number) => n * step - gap
@@ -138,6 +144,7 @@ export function GridCanvas<T extends GridItem>({
     onSelect,
     onRemove,
     onResize: (w, box) => commitResize(w, box),
+    rules,
     labels: keyboardLabels,
   })
   const drag = useGridDrag({
@@ -157,6 +164,7 @@ export function GridCanvas<T extends GridItem>({
     onActivate,
     onDragActiveChange,
     noRoomLabel: labels?.noRoom,
+    rules,
   })
   const { dragKey, dragged, screenScale } = drag
 
@@ -165,35 +173,38 @@ export function GridCanvas<T extends GridItem>({
     (w) => Math.floor(w.y / rows) === page && w.key !== dragKey,
   )
 
-  // ── Arrow resize: core `resizeStep` gives each edge's valid one-cell grow/shrink ──
+  // A resize or turn to `box` as the rules leave it: the new layout, or null when a rule refuses it.
+  const resized = (w: T, box: Box) => {
+    const p = previewMove(items, w.key, box, cols, rows, rules)
+    return p.valid ? p.layout : null
+  }
+  const ruled = (w: T, box: Box | null) => (box && resized(w, box) ? box : null)
+  // ── Arrow resize: core `resizeStep` gives each edge's valid one-cell grow/shrink (and the rules must allow it) ──
   const resizeEdges = (w: T): ResizeEdge[] => {
     const allowed = allowedSizes(w)
     const others = items.filter((o) => o.key !== w.key)
-    const one = (edge: Edge, dir: 1 | -1) => resizeStep(w, edge, dir, allowed, others, cols, rows)
+    const one = (edge: Edge, dir: 1 | -1) => ruled(w, resizeStep(w, edge, dir, allowed, others, cols, rows))
     return EDGES.map((edge) => ({ edge, grow: one(edge, 1), shrink: one(edge, -1) }))
   }
   // A rotatable tile's quarter turn (null = no room); undefined for a tile that doesn't rotate.
   const rotateOf = (w: T): Box | null | undefined =>
     canRotate?.(w)
-      ? rotateStep(
+      ? ruled(
           w,
-          allowedSizes(w),
-          items.filter((o) => o.key !== w.key),
-          cols,
-          rows,
+          rotateStep(
+            w,
+            allowedSizes(w),
+            items.filter((o) => o.key !== w.key),
+            cols,
+            rows,
+          ),
         )
       : undefined
   const commitResize = (w: T, box: Box) => {
     setResizePreview(null)
-    onChange(
-      resolveAndFit(
-        { ...w, ...box },
-        { x: w.x, y: w.y },
-        items.filter((x) => x.key !== w.key),
-        cols,
-        rows,
-      ),
-    )
+    const next = resized(w, box)
+    if (next) onChange(next)
+    return next !== null
   }
 
   // Page-local cell under the cursor for an external drag-in, the footprint centred on the cursor.

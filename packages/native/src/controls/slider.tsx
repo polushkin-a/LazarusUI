@@ -86,7 +86,7 @@ export function Slider({
   display: string
   onChange: (v: number) => void
   compact?: boolean
-  /** The settings-row form: track 16, handle 4×32, no end dot (canon page sliders). */
+  /** The settings-row form: track 16, handle 4×32, no end dot . */
   inline?: boolean
   icon?: string
   ticks?: number[]

@@ -1,5 +1,5 @@
 'use client'
-// v2 Tooltip (canon: Ref - Components §23): a hint bubble with an optional shortcut keycap, on hover and focus.
+// Tooltip: a hint bubble with an optional shortcut keycap, on hover and focus.
 // Parts: .lz-tooltip · __bubble · __shortcut. Tokens: --lz-tooltip-bg (--s3) · --lz-tooltip-radius 10 ·
 // --lz-tooltip-font-size 12.5 · --lz-tooltip-max-width · --lz-tooltip-white-space (nowrap) · --lz-z-tooltip 1100.
 // APG tooltip: the trigger (the single child element) carries `aria-describedby`; the bubble shows on hover and on

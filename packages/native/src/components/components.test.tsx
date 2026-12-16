@@ -7,7 +7,7 @@ import { PageDots } from '../grid/PageDots'
 import { Icon } from '../icons/Icon'
 import { ThemeProvider, useLazarusTheme, useOptionalTheme } from '../theme'
 import { injectWebStyles } from '../webStyles'
-import { Tile, TileStateContext, useTileScale, useTileSurface } from './Tile'
+import { Tile, TileStateContext, useTileSurface } from './Tile'
 import {
   DropGhost,
   EditOutline,
@@ -62,11 +62,10 @@ describe('Tile', () => {
     }
   })
 
-  it('the tile state hooks read the context', () => {
+  it('the surface hook reads the hover state', () => {
     const wrap = ({ children }: { children: ReactNode }) => (
-      <TileStateContext.Provider value={{ hover: true, scale: 0.9 }}>{children}</TileStateContext.Provider>
+      <TileStateContext.Provider value={{ hover: true }}>{children}</TileStateContext.Provider>
     )
-    expect(renderHook(() => useTileScale(), { wrapper: wrap }).result.current).toBe(0.9)
     expect(renderHook(() => useTileSurface(t), { wrapper: wrap }).result.current).toBe(t.s2)
     expect(renderHook(() => useTileSurface(t)).result.current).toBe(t.s1)
   })

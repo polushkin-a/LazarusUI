@@ -1,4 +1,4 @@
-// RN twin of web/components/surfaces — ListRow, Menu, Dialog, EmptyState (canon: Ref - Components §25–§28).
+// RN twin of web/components/surfaces — ListRow, Menu, Dialog, EmptyState.
 import { Modal, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'

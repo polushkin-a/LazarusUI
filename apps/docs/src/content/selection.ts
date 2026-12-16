@@ -30,15 +30,15 @@ export const SELECTION: DocPage[] = [
       {
         title: 'Groups, search, disabled options, a note',
         code: `<Select
-  placeholder="Pick a sensor"
+  placeholder="Pick a city"
   searchable
-  note="Only sensors in the active pool"
+  note="Only cities with an office"
   width={320}
   options={[
-    { value: 'cpu', label: 'CPU package', group: 'Processor', hint: '°C' },
-    { value: 'core', label: 'Core max', group: 'Processor', hint: '°C' },
-    { value: 'gpu', label: 'GPU hot spot', group: 'Graphics', hint: '°C' },
-    { value: 'vram', label: 'Memory junction', group: 'Graphics', disabled: true },
+    { value: 'lis', label: 'Lisbon', group: 'Europe', hint: 'PT' },
+    { value: 'ber', label: 'Berlin', group: 'Europe', hint: 'DE' },
+    { value: 'tor', label: 'Toronto', group: 'Americas', hint: 'CA' },
+    { value: 'lim', label: 'Lima', group: 'Americas', disabled: true },
   ]}
 />`,
       },
@@ -187,11 +187,11 @@ export const SELECTION: DocPage[] = [
       {
         title: 'Filters',
         code: `function Demo() {
-  const [on, setOn] = useState(['cpu'])
+  const [on, setOn] = useState(['open'])
   const flip = (v) => setOn(on.includes(v) ? on.filter((x) => x !== v) : [...on, v])
   return (
     <Row gap={8} wrap>
-      {[['cpu', 'CPU', 4], ['gpu', 'GPU', 2], ['net', 'Network', 3]].map(([v, l, n]) => (
+      {[['open', 'Open', 4], ['review', 'In review', 2], ['done', 'Done', 3]].map(([v, l, n]) => (
         <Chip key={v} label={l} count={n} selected={on.includes(v)} onClick={() => flip(v)} />
       ))}
       <Chip label="Removable" icon="tag" onRemove={() => alert('removed')} />
@@ -241,7 +241,7 @@ export const SELECTION: DocPage[] = [
       },
       {
         title: 'Volume fader',
-        code: `<VolumeFader title="Game" defaultValue={120} width={380} />`,
+        code: `<VolumeFader title="Music" defaultValue={120} width={380} />`,
       },
     ],
     tokens: [

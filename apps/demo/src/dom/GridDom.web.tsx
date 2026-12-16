@@ -1,22 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Theme, TileStateContext } from '@lazarus-ui/native'
-import { contentPages, GridCanvas, PageStrip, resolveAndFit, UNDO_MS, UndoBar } from '@lazarus-ui/web'
-import { DASH, type DemoItem, SIZES } from '../data'
+import { Button, contentPages, GridCanvas, IconButton, PageStrip, UNDO_MS, UndoBar } from '@lazarus-ui/web'
+import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
+import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'
 
-const COLS = 4
-const ROWS = 8
+const mono = { font: '400 12px var(--font-mono)', color: 'var(--on-var)' }
 
 /** The same dashboard on the DOM grid: always editable. Click selects (pads → arrows resize one cell), press-and-
- * hold or drag moves, holding a dragged tile past the frame's side flips the page, Ctrl/⌘-click activates. */
-export function GridDom({ t }: { t: Theme }) {
-  const [items, setItems] = useState<DemoItem[]>(DASH)
+ * hold or drag moves, holding a dragged tile past the frame's side flips the page, Ctrl/⌘-click activates. The
+ * page's controls set the phone's orientation, the cell size and the collision rules. */
+export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
+  const { cols, rows, cell, gap, width, height } = demoDims(s)
+  const rules = useMemo(() => demoRules(s), [s])
+  const [items, setItems] = useDemoLayout(cols, rows)
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [removed, setRemoved] = useState<DemoItem | null>(null)
-  const [tapped, setTapped] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const pages = contentPages(items, ROWS)
+  const pages = contentPages(items, rows)
+  // Every page with tiles, the one shown, and one blank page past the last (where a drag may flip).
+  const total = Math.max(pages, page + 1)
+
+  // A turn of the phone or a bigger cell can leave fewer pages: step back to the blank one past the last.
+  useEffect(() => {
+    if (page > pages) setPage(pages)
+  }, [page, pages])
 
   useEffect(() => {
     if (!removed) return
@@ -24,90 +34,158 @@ export function GridDom({ t }: { t: Theme }) {
     return () => clearTimeout(id)
   }, [removed])
 
+  const put = (item: DemoItem, keepSpot: boolean) => {
+    const next = place(item, items, page, cols, rows, rules, keepSpot)
+    if (next) {
+      setItems(next)
+      // show where it landed (a full page — or a rule — can send it further on)
+      const landed = next.find((w) => w.key === item.key)
+      if (landed) setPage(Math.floor(landed.y / rows))
+    }
+    setNote(next ? null : 'no room the rules allow')
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-      <span
-        style={{
-          font: '400 12px var(--font-mono)',
-          color: 'var(--on-var)',
-          height: 40,
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
-        {tapped
-          ? `activated “${tapped}”`
-          : 'click selects · drag moves · hold past the frame edge flips · ⌘/Ctrl-click activates'}
+      <span style={{ ...mono, height: 40, display: 'flex', alignItems: 'center' }}>
+        {note ?? 'click selects · drag moves · hold past the frame edge flips · ⌘/Ctrl-click activates'}
       </span>
       <div
-        ref={frame}
-        style={{ padding: 16, borderRadius: 36, background: 'var(--bg)', border: '8px solid var(--s3)' }}
-      >
-        <GridCanvas
-          items={items}
-          onChange={setItems}
-          cell={64}
-          cols={COLS}
-          rows={ROWS}
-          page={page}
-          onPageChange={setPage}
-          maxPage={pages}
-          allowedSizes={(it) => SIZES[it.kind]}
-          selectedKey={selected}
-          onSelect={setSelected}
-          onActivate={(it) => setTapped(it.label)}
-          onRemove={(key) => {
-            setRemoved(items.find((w) => w.key === key) ?? null)
-            setItems((prev) => prev.filter((w) => w.key !== key))
-            setSelected(null)
-          }}
-          flipZone={() => frame.current}
-          renderTile={(it, s) => (
-            <TileStateContext.Provider value={{ hover: s.hover }}>
-              <DemoTile t={t} item={it} width={s.width} height={s.height} />
-            </TileStateContext.Provider>
-          )}
-        />
-      </div>
-      <div
         style={{
           display: 'flex',
-          gap: 6,
-          padding: '0 10px',
-          height: 28,
-          borderRadius: 14,
-          background: 'var(--s2)',
+          flexDirection: s.landscape ? 'row' : 'column',
           alignItems: 'center',
+          gap: 12,
         }}
       >
-        {Array.from({ length: Math.max(pages, page + 1) }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => setPage(i)}
-            style={{
-              width: i === page ? 20 : 6,
-              height: 6,
-              borderRadius: 3,
-              border: 'none',
-              padding: 0,
-              cursor: 'pointer',
-              background: i === page ? 'var(--on)' : 'var(--on-var)',
+        <div
+          ref={frame}
+          style={{
+            padding: 16,
+            borderRadius: 36,
+            background: 'var(--bg)',
+            border: '8px solid var(--s3)',
+            width,
+            height,
+            boxSizing: 'content-box',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <GridCanvas
+            items={items}
+            onChange={setItems}
+            rules={rules}
+            cell={cell}
+            gap={gap}
+            cols={cols}
+            rows={rows}
+            page={page}
+            onPageChange={setPage}
+            maxPage={pages}
+            vertical={s.landscape}
+            allowedSizes={(it) => SIZES[it.kind]}
+            selectedKey={selected}
+            onSelect={setSelected}
+            onActivate={(it) => setNote(`activated “${it.label}”`)}
+            onRemove={(key) => {
+              setRemoved(items.find((w) => w.key === key) ?? null)
+              setItems((prev) => prev.filter((w) => w.key !== key))
+              setSelected(null)
             }}
+            flipZone={() => frame.current}
+            renderTile={(it, st) => (
+              <TileStateContext.Provider value={{ hover: st.hover }}>
+                <DemoTile t={t} item={it} width={st.width} height={st.height} />
+              </TileStateContext.Provider>
+            )}
           />
-        ))}
+        </div>
+        <PageDots landscape={s.landscape} total={total} page={page} onPage={setPage} />
       </div>
-      {/* the big page selector (canon PC - Home) under the small in-phone dots */}
-      <PageStrip pages={Math.max(pages, page + 1)} page={page} onPage={setPage} />
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <IconButton
+          icon="chevron_left"
+          size={40}
+          title="Previous page"
+          disabled={page === 0}
+          onClick={() => setPage(page - 1)}
+        />
+        <span style={{ ...mono, color: 'var(--on)', minWidth: 92, textAlign: 'center' }}>
+          {`Page ${page + 1} of ${total}`}
+        </span>
+        <IconButton
+          icon="chevron_right"
+          size={40}
+          title="Next page"
+          disabled={page >= total - 1}
+          onClick={() => setPage(page + 1)}
+        />
+        <Button variant="tonal" icon="add" onClick={() => put(newTile(items), false)}>
+          Add tile
+        </Button>
+      </div>
+      {/* the big page selector: cards per page, plus one that opens an empty page */}
+      <PageStrip pages={total} page={page} onPage={setPage} onAdd={() => setPage(pages)} />
       {removed ? (
         <UndoBar
           label={`${removed.label} removed`}
           onUndo={() => {
-            setItems((prev) => resolveAndFit(removed, { x: removed.x, y: removed.y }, prev, COLS, ROWS))
+            put(removed, true)
             setRemoved(null)
           }}
         />
       ) : null}
+    </div>
+  )
+}
+
+/** The small in-phone page dots (the DOM twin of native `PageDots`): a pill, the current page a wide dash. */
+function PageDots({
+  landscape,
+  total,
+  page,
+  onPage,
+}: {
+  landscape: boolean
+  total: number
+  page: number
+  onPage: (page: number) => void
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: landscape ? 'column' : 'row',
+        gap: 6,
+        padding: landscape ? '12px 0' : '0 12px',
+        [landscape ? 'width' : 'height']: 28,
+        borderRadius: 14,
+        background: 'var(--s1)',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {Array.from({ length: total }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          aria-label={`Page ${i + 1}`}
+          aria-current={i === page || undefined}
+          onClick={() => onPage(i)}
+          style={{
+            width: landscape ? 6 : i === page ? 20 : 6,
+            height: landscape ? (i === page ? 20 : 6) : 6,
+            borderRadius: 3,
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            background: i === page ? 'var(--on)' : 'var(--on-var)',
+            opacity: i === page ? 1 : 0.5,
+          }}
+        />
+      ))}
     </div>
   )
 }

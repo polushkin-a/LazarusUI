@@ -1,5 +1,5 @@
 /**
- * Geometry of the tile chrome (canon "Tile states") — where the resize pads and arrows sit around a W×H tile,
+ * Geometry of the tile chrome — where the resize pads and arrows sit around a W×H tile,
  * which glyph each arrow carries, and how long an Undo stays. Pure numbers, shared by the React Native chrome
  * (`@lazarus-ui/native`) and the DOM chrome (`@lazarus-ui/web`) so both draw the exact same picture.
  */
@@ -8,7 +8,7 @@ import type { ResizeEdge } from './layout'
 export type Edge = ResizeEdge
 export const EDGES: Edge[] = ['n', 'e', 's', 'w']
 
-/** Pad body at scale 1: 14×36 (e/w), 36×14 (n/s); `scale` shrinks it (the PC draws it at .7). */
+/** Pad body at scale 1: 14×36 (e/w), 36×14 (n/s); `scale` shrinks it (the web grid draws it at .7). */
 export const padSize = (scale = 1) => ({ short: Math.round(14 * scale), long: Math.round(36 * scale) })
 
 /** Top-left of a pad's box (its 3px halo included): centred on its edge, half outside. */
@@ -30,7 +30,7 @@ export function arrowPos(edge: Edge, grow: boolean, W: number, H: number): { lef
   return { left: W / 2 - 14, top: grow ? -30 : 4 }
 }
 
-/** The PC's arrow pair: one pill straddling the edge (28 thick incl. its 2px halo, 56 long) — the shrink half
+/** The web grid's arrow pair: one pill straddling the edge (28 thick incl. its 2px halo, 56 long) — the shrink half
  * inside the tile, the grow half outside, no gap between them — so a pointer moving from one to the other never
  * leaves the tile and the arrows can't vanish mid-move. `outsideFirst`: the grow half leads (w / n edges). */
 export function arrowPairPos(
@@ -52,7 +52,7 @@ export const ARROW_ICON: Record<Edge, { grow: string; shrink: string }> = {
   n: { grow: 'arrow_upward', shrink: 'arrow_downward' },
 }
 
-/** How long the Undo bar stays after a tile is removed (canon: 5 s). */
+/** How long the Undo bar stays after a tile is removed(5 s). */
 export const UNDO_MS = 5000
 
 /** "2×1" — the footprint label on size chips and ghosts. */

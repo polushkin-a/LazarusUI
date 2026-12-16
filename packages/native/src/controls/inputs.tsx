@@ -1,5 +1,5 @@
 // RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
-// (canon: Ref - Components §04–§08). h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
+//. h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
 import { clamp, maskSecret, stepBy, type Theme } from '@lazarus-ui/core'
@@ -93,7 +93,7 @@ export function TextField({
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           onChangeText={onChange}
-          // a value with a unit reads in mono (canon "suffix unit")
+          // a value with a unit reads in mono
           style={{ flex: 1, minWidth: 0, ...(suffix ? mono(400) : ui(400)), fontSize: 14, color: t.on, ...NO_OUTLINE }}
         />
         {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}

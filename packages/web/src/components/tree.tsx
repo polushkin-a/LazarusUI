@@ -1,11 +1,11 @@
 'use client'
-// v2 tree select (canon: Ref - Components §16). Hardware sections → sensor groups → sensors with tri-state
-// checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a warning. Rows with a
-// `group` nest under an expandable group row. The ticked sensor paths are the value (`value` / `defaultValue` /
+// tree select. Sections → groups → items with tri-state
+// checkboxes that roll up; counts show ticked/total; rows flagged `warn` carry a warning. Rows with a
+// `group` nest under an expandable group row. The ticked item paths are the value (`value` / `defaultValue` /
 // `onChange`, plus `name` for forms).
 // Keyboard (APG tree view): one tab stop; ↑/↓ move, → expands (or steps into a branch), ← collapses (or steps out to
-// the parent), Home / End, a letter jumps; Space ticks the focused row (a branch ticks all its sensors), Enter toggles
-// a branch open / ticks a sensor. A `disabled` section can't be ticked or opened.
+// the parent), Home / End, a letter jumps; Space ticks the focused row (a branch ticks all its items), Enter toggles
+// a branch open / ticks an item. A `disabled` section can't be ticked or opened.
 // Parts: .lz-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron ·
 // __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
@@ -22,7 +22,7 @@ export interface TreeRow {
   /** Value tone: --crit when over its limit. */
   crit?: boolean
   warn?: boolean
-  /** Sensor group (Temperature / Load / …) — rows with one nest under a group row. */
+  /** Group (Reports / Notes / …) — rows with one nest under a group row. */
   group?: string
 }
 export interface TreeSection {
@@ -46,7 +46,7 @@ export interface TreeSelectProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   sections: TreeSection[]
-  /** Ticked sensor paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
+  /** Ticked item paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
   value?: string[]
   defaultValue?: string[]
   /** Fires with every ticked path after a change. */
@@ -55,7 +55,7 @@ export interface TreeSelectProps
   defaultExpanded?: string[]
   /** Submits each ticked path with a `<form>` under this name. */
   name?: string
-  /** Texts (i18n): `warn` reads under a `warn` row (default `May stall polling`). */
+  /** Texts (i18n): `warn` reads under a `warn` row (default `Needs attention`). */
   labels?: { warn?: string }
   ref?: Ref<HTMLDivElement>
 }
@@ -211,7 +211,7 @@ export function TreeSelect({
             {r.warn && <Icon className="lz-tree-select__warn-icon" name="warning" />}
           </span>
           <span className="lz-tree-select__path" id={domId(`${key}-d`)}>
-            {r.warn ? (labels.warn ?? 'May stall polling') : r.path}
+            {r.warn ? (labels.warn ?? 'Needs attention') : r.path}
           </span>
         </span>
         {r.value && (

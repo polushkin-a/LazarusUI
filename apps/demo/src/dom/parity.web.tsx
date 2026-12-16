@@ -8,7 +8,6 @@ import {
   Check,
   Chip,
   ConnectedGroup,
-  CsvRecorder,
   Dialog,
   DropArea,
   EmptyState,
@@ -128,7 +127,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     return <Tabs value={v} onChange={setV} options={D.TABS} />
   },
   scrollTabs: function St() {
-    const [v, setV] = useState('telemetry')
+    const [v, setV] = useState('overview')
     return (
       <div style={{ width: 300 }}>
         <ScrollableTabs value={v} onChange={setV} options={D.CATS} />
@@ -136,19 +135,19 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     )
   },
   chip: function Ch() {
-    const [on, setOn] = useState<string[]>(['gaming'])
+    const [on, setOn] = useState<string[]>(['work'])
     const tf = (v: string) => setOn((f) => (f.includes(v) ? f.filter((x) => x !== v) : [...f, v]))
     return (
       <Row>
-        <Chip label="Gaming" selected={on.includes('gaming')} onClick={() => tf('gaming')} />
+        <Chip label="Work" selected={on.includes('work')} onClick={() => tf('work')} />
         <Chip label="System" count={9} selected={on.includes('system')} onClick={() => tf('system')} />
-        <Chip label="Lyrics" icon="lyrics" selected={on.includes('lyrics')} onClick={() => tf('lyrics')} />
+        <Chip label="Starred" icon="star" selected={on.includes('starred')} onClick={() => tf('starred')} />
         <Chip label="Media" disabled />
       </Row>
     )
   },
   floatBar: function Fb() {
-    const [v, setV] = useState('deck')
+    const [v, setV] = useState('home')
     return <FloatingTabBar value={v} onChange={setV} options={D.NAV} />
   },
   pageStrip: function Ps() {
@@ -183,16 +182,16 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     <Row col>
       <Breadcrumbs path={D.CRUMBS} onDeeper={() => {}} />
       <Breadcrumbs path={D.CRUMBS} collapse />
-      <Breadcrumbs path={['Telemetry']} canBack={false} />
+      <Breadcrumbs path={['Projects']} canBack={false} />
     </Row>
   ),
   textField: function Tf() {
-    const [a, setA] = useState('Main rig')
+    const [a, setA] = useState('Office desktop')
     const [b, setB] = useState('250')
     const [c, setC] = useState('GG WP')
     return (
       <Row col>
-        <TextField label="Device name" required helper="Shown on the phone" value={a} onChange={setA} />
+        <TextField label="Device name" required helper="Shown to your other devices" value={a} onChange={setA} />
         <TextField icon="schedule" suffix="ms" value={b} onChange={setB} />
         <TextField label="Text to type" maxLength={40} value={c} onChange={setC} />
         <TextField label="Port" value="80800" error="Port must be 1–65535" onChange={() => {}} />
@@ -214,14 +213,14 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     const [b, setB] = useState('')
     return (
       <Row col>
-        <SecretField label="Client secret" value={a} onChange={setA} helper="Stored on this PC only" />
+        <SecretField label="Client secret" value={a} onChange={setA} helper="Stored on this device only" />
         <SecretField label="Token" value={b} onChange={setB} />
       </Row>
     )
   },
   search: function Sb() {
-    const [q, setQ] = useState('gpu')
-    return <SearchBar value={q} matches={7} placeholder="Search sensors" onChange={setQ} />
+    const [q, setQ] = useState('report')
+    return <SearchBar value={q} matches={7} placeholder="Search files" onChange={setQ} />
   },
   stepper: function Sp() {
     const [a, setA] = useState(85)
@@ -235,26 +234,26 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     )
   },
   select: function Sl() {
-    const [a, setA] = useState('cs2')
+    const [a, setA] = useState('site')
     const [b, setB] = useState('')
     return (
       <Row col>
-        <Select value={a} placeholder="Pick an app" options={D.SELECT} onChange={setA} onBrowse={() => {}} />
+        <Select value={a} placeholder="Pick a project" options={D.SELECT} onChange={setA} onBrowse={() => {}} />
         <Select
           value={b}
-          placeholder="Pick an app"
+          placeholder="Pick a project"
           options={D.SELECT}
           onChange={setB}
           searchable
-          error="Choose an app"
+          error="Choose a project"
         />
         <Select
           value=""
-          placeholder="Choose a channel first"
+          placeholder="Choose a folder first"
           options={[]}
           onChange={() => {}}
           disabled
-          note="Depends on Server"
+          note="Depends on Project"
         />
       </Row>
     )
@@ -290,9 +289,9 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   },
   note: () => (
     <Row col>
-      <Note>Edits apply on the phone instantly.</Note>
-      <Note tone="warn">Needs an extra Discord scope.</Note>
-      <Note tone="ok">Connected to Spotify.</Note>
+      <Note>Edits sync to every device instantly.</Note>
+      <Note tone="warn">Needs an extra permission.</Note>
+      <Note tone="ok">Connected to the service.</Note>
     </Row>
   ),
   iconGrid: function Ig() {
@@ -307,7 +306,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
       <Row col>
         <Slider min={0} max={100} value={a} display={`${a}%`} onChange={setA} />
         <Slider
-          label="Polling interval"
+          label="Refresh interval"
           min={100}
           max={2000}
           step={50}
@@ -347,9 +346,9 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     <Row col>
       <DropArea />
       <DropArea state="over" />
-      <DropArea state="uploading" title="Installing discord.zip" progress={0.62} />
-      <DropArea state="success" title="Discord installed" sub="12 tile types added" />
-      <DropArea state="error" title="Not a plugin" sub="No manifest.json found" />
+      <DropArea state="uploading" title="Uploading photos.zip" progress={0.62} />
+      <DropArea state="success" title="photos.zip uploaded" sub="128 files added" />
+      <DropArea state="error" title="Unsupported file" sub="Only .zip archives are accepted" />
       <DropArea state="disabled" />
     </Row>
   ),
@@ -368,7 +367,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   badge: () => (
     <Row>
       <Badge tone="pc" icon="extension">
-        Plugin
+        Beta
       </Badge>
       <Badge tone="ok" icon="check">
         Working
@@ -391,13 +390,13 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   toast: () => (
     <Row col>
       <Toast
-        title="Plugin updated"
-        text="Discord 1.4 is ready."
+        title="Update installed"
+        text="Version 1.4 is ready."
         action={{ label: 'Open', onClick: () => {} }}
         progress={0.7}
       />
-      <Toast level="crit" title="GPU hotspot 96°C" text="Over the 90°C limit." progress={0.4} />
-      <Toast level="ok" title="Paired" text="Pixel 8 connected." auto />
+      <Toast level="crit" title="Storage almost full" text="96 of 100 GB used." progress={0.4} />
+      <Toast level="ok" title="Paired" text="Headphones connected." auto />
     </Row>
   ),
   tooltip: () => (
@@ -419,30 +418,22 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
       </Row>
     </Row>
   ),
-  csv: () => (
-    <Row col>
-      <CsvRecorder title="Diagnostic CSV log" badge="Working" sub="Compare against HWiNFO · active pool only" />
-      <CsvRecorder result={{ ok: true, title: 'Saved · 212 KB', detail: 'session-2026-10-10-2141.csv' }} />
-      <CsvRecorder result={{ ok: false, title: "Can't write the log", detail: 'D:\\Logs is read-only' }} />
-      <CsvRecorder disabled />
-    </Row>
-  ),
   listRow: () => (
     <Row col>
-      <ListRow icon="wifi" title="Main rig" sub="192.168.1.20" chevron />
-      <ListRow icon="schedule" title="Polling" sub="How often sensors refresh" value="250 ms" />
+      <ListRow icon="wifi" title="Office desktop" sub="192.168.1.20" chevron />
+      <ListRow icon="schedule" title="Refresh" sub="How often data reloads" value="250 ms" />
       <ListRow icon="dark_mode" title="Theme" right={<Badge tone="pc">Dark</Badge>} />
-      <ListRow icon="extension" title="Plugins" sub="Coming soon" disabled chevron />
+      <ListRow icon="extension" title="Extensions" sub="Coming soon" disabled chevron />
     </Row>
   ),
   menu: () => <Menu items={D.MENU} />,
-  dialog: () => <Dialog inline title="Remove this tile?" body="CPU temp leaves page 1. You can undo for 5 seconds." />,
+  dialog: () => <Dialog inline title="Remove this tile?" body="Storage leaves page 1. You can undo for 5 seconds." />,
   empty: () => (
     <EmptyState
       icon="extension_off"
-      title="Discord is turned off"
-      text="Turn it on in Plugins to add its tiles."
-      action={{ label: 'Open Plugins', onClick: () => {} }}
+      title="Sync is turned off"
+      text="Turn it on in Settings to see your files here."
+      action={{ label: 'Open Settings', onClick: () => {} }}
     />
   ),
 }

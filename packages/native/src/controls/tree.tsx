@@ -1,5 +1,5 @@
-// RN twin of web/components/tree — TreeSelect (canon: Ref - Components §16). Hardware sections → sensor groups →
-// sensors with tri-state checkboxes that roll up; counts show ticked/total; rows that may stall polling carry a
+// RN twin of web/components/tree — TreeSelect. Sections → groups →
+// items with tri-state checkboxes that roll up; counts show ticked/total; rows flagged `warn` carry a
 // warning. Rows with a `group` nest under an expandable group row.
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
@@ -14,7 +14,7 @@ export interface TreeRow {
   /** Value tone: --crit when over its limit. */
   crit?: boolean
   warn?: boolean
-  /** Sensor group (Temperature / Load / …) — rows with one nest under a group row. */
+  /** Group (Reports / Notes / …) — rows with one nest under a group row. */
   group?: string
 }
 export interface TreeSection {
@@ -48,7 +48,7 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
 
 /** Texts (i18n). */
 export interface TreeSelectLabels {
-  /** Under a `warn` row. Default `May stall polling`. */
+  /** Under a `warn` row. Default `Needs attention`. */
   warn?: string
   /** The screen-reader action that ticks a whole section / group. Default `Select all`. */
   selectAll?: string
@@ -67,7 +67,7 @@ export function TreeSelect({
 }) {
   const t = useT(tp)
   const L = {
-    warn: labels.warn ?? 'May stall polling',
+    warn: labels.warn ?? 'Needs attention',
     selectAll: labels.selectAll ?? 'Select all',
     count: labels.count ?? ((n: number, of: number) => `${n} of ${of}`),
   }

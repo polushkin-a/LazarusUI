@@ -1,5 +1,5 @@
 'use client'
-// v2 Tabs (canon: Ref - Components §03): a pill track; the selected tab lifts to --s1, with an optional count badge.
+// Tabs: a pill track; the selected tab lifts to --s1, with an optional count badge.
 // A tablist to assistive tech: one tab stop, ←/→ (mirrored in RTL) / Home / End move focus and selection; give the
 // Tabs an `id` and render a `TabPanel` for the current value to link the panel. Tokens: --lz-tabs-height 36 · --lz-tabs-font-size 13 ·
 // --lz-tabs-bg (--s2) · --lz-tabs-selected (--s1) · --lz-tabs-radius 18 · --lz-badge-font-size 11.

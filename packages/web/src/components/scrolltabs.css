@@ -1,5 +1,5 @@
 /* ScrollableTabs — a pill track that scrolls sideways (wheel + arrows), fade arrows at the ends; the selected tab
-   is --pc; an off plugin shows a power icon. */
+   is --pc; an `off` tab shows a power icon. */
 @layer lazarus {
   .lz-scrollable-tabs {
     position: relative;

@@ -9,10 +9,10 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   { key: 'segmented', name: 'Segmented', cap: 'text · icon-only 36 · disabled option · disabled' },
   { key: 'connected', name: 'ConnectedGroup', cap: 'selected member grows + checks' },
   { key: 'tabs', name: 'Tabs', cap: 'badge · disabled' },
-  { key: 'scrollTabs', name: 'ScrollableTabs', cap: 'scrolls sideways · arrows · plugin-off icon' },
+  { key: 'scrollTabs', name: 'ScrollableTabs', cap: 'scrolls sideways · arrows · off icon' },
   { key: 'chip', name: 'Chip', cap: 'selected · count · icon · disabled' },
   { key: 'floatBar', name: 'FloatingTabBar', cap: 'selected expands with its label' },
-  { key: 'pageStrip', name: 'PageStrip', cap: 'big page selector (PC - Home) · current · drop target · add page' },
+  { key: 'pageStrip', name: 'PageStrip', cap: 'big page selector · current · drop target · add page' },
   { key: 'radio', name: 'RadioGroup', cap: 'list · cards' },
   { key: 'breadcrumbs', name: 'Breadcrumbs', cap: 'full · collapsed · at root' },
   { key: 'textField', name: 'TextField', cap: 'label + helper · icon + suffix · counter · error · disabled' },
@@ -33,7 +33,7 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
     cap: 'readout · labelled + ticks + scale · compact (drag for the bubble) · disabled',
   },
   { key: 'fader', name: 'VolumeFader', cap: 'drag · warn > 150 · read-only' },
-  { key: 'tree', name: 'TreeSelect', cap: 'sections → groups → sensors · tri-state · over limit · warning · disabled' },
+  { key: 'tree', name: 'TreeSelect', cap: 'sections → groups → items · tri-state · over limit · warning · disabled' },
   { key: 'path', name: 'PathField', cap: 'set · empty · drag-over · error' },
   { key: 'drop', name: 'DropArea', cap: 'idle · over · uploading · success · error · disabled' },
   { key: 'shortcut', name: 'ShortcutRecorder', cap: 'empty · combo · conflict · disabled' },
@@ -45,7 +45,6 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
     name: 'Progress · Skeleton · WaveProgress · Loader',
     cap: 'determinate · indeterminate · shimmer · wave · morph',
   },
-  { key: 'csv', name: 'CsvRecorder', cap: 'live (tap: timer + wave) · saved · error · disabled' },
   { key: 'listRow', name: 'ListRow', cap: 'chevron · value · slot · disabled' },
   { key: 'menu', name: 'Menu', cap: 'icons · shortcuts · divider · danger' },
   { key: 'dialog', name: 'Dialog', cap: 'inline confirm (crit)' },
@@ -74,22 +73,22 @@ export const GROUP = [
 ]
 export const TABS = [
   { value: 'home', label: 'Home' },
-  { value: 'tel', label: 'Telemetry' },
-  { value: 'plug', label: 'Plugins', badge: 3 },
+  { value: 'files', label: 'Files' },
+  { value: 'shared', label: 'Shared', badge: 3 },
   { value: 'set', label: 'Settings', disabled: true },
 ]
 export const CATS = [
-  { value: 'telemetry', label: 'Telemetry' },
-  { value: 'actions', label: 'Actions' },
-  { value: 'discord', label: 'Discord' },
-  { value: 'spotify', label: 'Spotify', off: true },
-  { value: 'clock', label: 'Clock' },
-  { value: 'obs', label: 'OBS Studio' },
+  { value: 'overview', label: 'Overview' },
+  { value: 'activity', label: 'Activity' },
+  { value: 'messages', label: 'Messages' },
+  { value: 'music', label: 'Music', off: true },
+  { value: 'calendar', label: 'Calendar' },
+  { value: 'video', label: 'Video' },
 ]
 export const NAV = [
-  { value: 'deck', label: 'Deck', icon: 'widgets' },
-  { value: 'tel', label: 'Telemetry', icon: 'monitoring' },
-  { value: 'plug', label: 'Plugins', icon: 'extension' },
+  { value: 'home', label: 'Home', icon: 'home' },
+  { value: 'stats', label: 'Stats', icon: 'monitoring' },
+  { value: 'apps', label: 'Apps', icon: 'apps' },
   { value: 'set', label: 'Settings', icon: 'settings', disabled: true },
 ]
 export const RADIO = [
@@ -98,20 +97,20 @@ export const RADIO = [
   { value: 'bt', label: 'Bluetooth', disabled: true },
 ]
 export const RADIO_CARDS = [
-  { value: 'main', label: 'Main rig', sub: '192.168.1.20 · paired' },
+  { value: 'main', label: 'Office desktop', sub: '192.168.1.20 · paired' },
   { value: 'laptop', label: 'Laptop', sub: 'Last seen 2 days ago' },
 ]
-export const CRUMBS = ['Telemetry', 'GPU', 'Temperatures', 'Hotspot']
+export const CRUMBS = ['Projects', 'Website', 'Assets', 'Logos']
 export const SELECT: SelectOption[] = [
-  { value: 'cs2', label: 'Counter-Strike 2', icon: 'stadia_controller', group: 'Games', hint: 'cs2.exe' },
-  { value: 'val', label: 'Valorant', icon: 'stadia_controller', group: 'Games', hint: 'VALORANT.exe' },
-  { value: 'obs', label: 'OBS Studio', icon: 'videocam', group: 'Apps', hint: 'obs64.exe' },
-  { value: 'disc', label: 'Discord', icon: 'forum', group: 'Apps', disabled: true },
+  { value: 'site', label: 'Website', icon: 'language', group: 'Active', hint: 'web' },
+  { value: 'app', label: 'Mobile app', icon: 'smartphone', group: 'Active', hint: 'ios' },
+  { value: 'video', label: 'Launch video', icon: 'videocam', group: 'Archived', hint: 'mp4' },
+  { value: 'chat', label: 'Support chat', icon: 'forum', group: 'Archived', disabled: true },
 ]
 export const MULTI: MultiOption[] = [
-  { value: 'd1', label: 'Arctis Nova Pro', sub: 'USB · headset', current: true },
-  { value: 'd2', label: 'Realtek Audio', sub: 'Speakers' },
-  { value: 'd3', label: 'NVIDIA HDMI', sub: 'Monitor' },
+  { value: 'd1', label: 'Headset', sub: 'USB', current: true },
+  { value: 'd2', label: 'Speakers', sub: 'Built-in' },
+  { value: 'd3', label: 'Display audio', sub: 'HDMI' },
 ]
 export const ICONS = [
   'rocket_launch',
@@ -127,36 +126,36 @@ export const ICONS = [
 ]
 export const TREE: TreeSection[] = [
   {
-    id: 'cpu',
-    name: 'AMD Ryzen 7 7800X3D',
-    icon: 'developer_board',
+    id: 'docs',
+    name: 'Documents',
+    icon: 'folder_open',
     total: 32,
     rows: [
       {
-        path: 'hardware.cpu.temperature.core_tctl_tdie',
-        name: 'Core (Tctl/Tdie)',
-        value: '62°C',
-        group: 'Temperature',
+        path: 'documents/reports/2026-q3-financial-summary.pdf',
+        name: 'Q3 summary',
+        value: '2.4 MB',
+        group: 'Reports',
       },
-      { path: 'hardware.cpu.temperature.ccd1', name: 'CCD1', value: '58°C', group: 'Temperature' },
-      { path: 'hardware.cpu.load.cpu_total', name: 'CPU total', value: '43%', group: 'Load' },
+      { path: 'documents/reports/q4.pdf', name: 'Q4 summary', value: '3.1 MB', group: 'Reports' },
+      { path: 'documents/notes/ideas.md', name: 'Ideas', value: '12 KB', group: 'Notes' },
     ],
   },
   {
-    id: 'gpu',
-    name: 'AMD Radeon RX 9070 XT',
-    icon: 'deployed_code',
+    id: 'media',
+    name: 'Media',
+    icon: 'photo_library',
     total: 28,
-    rows: [{ path: 'hardware.gpu.temperature.hotspot', name: 'Hotspot', value: '96°C', crit: true }],
+    rows: [{ path: 'media/video/raw-footage.mov', name: 'Raw footage', value: '18 GB', crit: true }],
   },
   {
-    id: 'ram',
-    name: 'G.SKILL Trident Z5',
-    icon: 'memory_alt',
+    id: 'archive',
+    name: 'Archive',
+    icon: 'hard_drive',
     total: 6,
-    rows: [{ path: 'hardware.memory.timings.spd', name: 'DIMM timings', warn: true }],
+    rows: [{ path: 'archive/backups/2019.zip', name: 'Old backups', warn: true }],
   },
-  { id: 'nic', name: 'Realtek 2.5GbE', icon: 'lan', total: 4, rows: [], disabled: true },
+  { id: 'shared', name: 'Shared drive', icon: 'lan', total: 4, rows: [], disabled: true },
 ]
 export const MENU: MenuEntry[] = [
   { icon: 'edit', label: 'Rename page', shortcut: 'F2' },

@@ -1,5 +1,5 @@
 'use client'
-// v2 MultiSelect (canon: Tile Settings isMulti): an --s2 card with a "Select all" header row + checkbox item rows.
+// MultiSelect: an --s2 card with a "Select all" header row + checkbox item rows.
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .lz-multi-select · __row[data-all] · __all · __count ·
 // __icon · __meta · __name · __sub · __in-use. Tokens: --lz-card-radius 16 · --lz-field-bg · --lz-chip-radius 8.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
@@ -14,7 +14,7 @@ export interface MultiOption {
   label: ReactNode
   sub?: string
   current?: boolean
-  /** A glyph before the label (an output's headphones / speaker). */
+  /** A glyph before the label (e.g. a device type). */
   icon?: string
 }
 export interface MultiSelectProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {

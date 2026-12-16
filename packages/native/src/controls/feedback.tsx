@@ -1,11 +1,11 @@
-// RN twin of web/components/feedback + recorder — Badge, StatusDot, Toast, Tooltip, Progress, Skeleton,
-// WaveProgress, Loader, CsvRecorder (canon: Ref - Components §20–§24). The DOM's CSS keyframes become Animated loops.
+// RN twin of the web feedback components — Badge, StatusDot, Toast, Tooltip, Progress, Skeleton, WaveProgress,
+// Loader. The DOM's CSS keyframes become Animated loops.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Pressable, Text, View } from 'react-native'
+import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { clamp, type Theme, wavePath } from '@lazarus-ui/core'
+import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaValue, mono, pstate, Squish, ui, useLoop, useT } from './base'
+import { a11yProps, ariaValue, mono, pstate, ui, useLoop, useReducedMotion, useT } from './base'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -423,7 +423,13 @@ export function WaveProgress({
   )
 }
 
-/** Morph loader — a blob that liquid-morphs its corners; `container` sits it on a --pc tile. */
+// Loader shapes (core `morphPath`): same commands each, so Animated blends their numbers into a morph.
+const SHAPES = LOADER_SHAPES.map((s) => morphPath(s))
+const AnimatedPath = Animated.createAnimatedComponent(Path)
+// the web's cubic-bezier(.65, 0, .35, 1) on each third of the loop
+const EASE = Easing.bezier(0.65, 0, 0.35, 1)
+
+/** Loader — a shape that spins and morphs circle → diamond → star → circle; `container` sits it on a --pc tile. */
 export function Loader({
   size = 20,
   container,
@@ -437,17 +443,18 @@ export function Loader({
   t?: Theme
 }) {
   const t = useT(tp)
-  const v = useLoop(1000, true, true)
-  const blob = (s: number, c: string) => (
-    <Animated.View
-      style={{
-        width: s,
-        height: s,
-        backgroundColor: c,
-        borderRadius: v.interpolate({ inputRange: [0, 1], outputRange: [s * 0.18, s * 0.5] }),
-        transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }],
-      }}
-    />
+  // reduced motion: no loop, so a still circle
+  const v = useLoop(2400, !useReducedMotion())
+  // one third of the loop per morph, eased like the web's spline keyTimes
+  const thirds = { inputRange: [0, 1 / 3, 2 / 3, 1], easing: EASE }
+  const d = v.interpolate({ ...thirds, outputRange: [...SHAPES, SHAPES[0]] })
+  const rotate = v.interpolate({ ...thirds, outputRange: ['0deg', '150deg', '300deg', '450deg'] })
+  const shape = (s: number, c: string) => (
+    <Animated.View style={{ width: s, height: s, transform: [{ rotate }] }}>
+      <Svg width={s} height={s} viewBox="0 0 100 100">
+        <AnimatedPath d={d} fill={c} />
+      </Svg>
+    </Animated.View>
   )
   if (container) {
     return (
@@ -464,147 +471,13 @@ export function Loader({
           justifyContent: 'center',
         }}
       >
-        {blob(20, t.onPc)}
+        {shape(size, t.onPc)}
       </View>
     )
   }
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy>
-      {blob(size, t.primary)}
-    </View>
-  )
-}
-
-/** A log-recording card: while recording it turns --crit-c, shows a timer + a moving wave, and the button squares off
- * into "Stop & save". Self-managed by default; pass `recording` + `onChange` to drive it from real logging state. */
-export interface CsvResult {
-  ok: boolean
-  title: string
-  detail: string
-}
-
-export function CsvRecorder({
-  recording,
-  onChange,
-  result,
-  disabled,
-  title = 'CSV log',
-  badge,
-  sub,
-  labels = {},
-  t: tp,
-}: {
-  recording?: boolean
-  /** Fires with the new state when the button starts or stops the recording. */
-  onChange?: (recording: boolean) => void
-  result?: CsvResult
-  disabled?: boolean
-  title?: string
-  /** A status chip beside the title (`Working`). */
-  badge?: string
-  sub?: string
-  /** Button texts (i18n), as on the DOM card. */
-  labels?: { start?: string; stop?: string }
-  t?: Theme
-} = {}) {
-  const t = useT(tp)
-  const [own, setOwn] = useState(false)
-  const rec = recording ?? own
-  const [secs, setSecs] = useState(0)
-  useEffect(() => {
-    if (!rec) return
-    setSecs(0)
-    const id = setInterval(() => setSecs((s) => s + 1), 1000)
-    return () => clearInterval(id)
-  }, [rec])
-  const toggle = () => {
-    if (recording === undefined) setOwn(!rec)
-    onChange?.(!rec)
-  }
-  const mm = String(Math.floor(secs / 60)).padStart(2, '0')
-  const ss = String(secs % 60).padStart(2, '0')
-  return (
-    <View
-      style={{ borderRadius: 20, padding: 14, gap: 10, backgroundColor: rec ? t.critC : t.s2, alignSelf: 'stretch' }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{title}</Text>
-            {badge ? (
-              <View
-                style={{
-                  height: 20,
-                  paddingHorizontal: 8,
-                  borderRadius: 10,
-                  backgroundColor: t.okC,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 3,
-                }}
-              >
-                <Icon name="check" size={13} color={t.ok} />
-                <Text style={{ ...ui(700), fontSize: 11, color: t.ok }}>{badge}</Text>
-              </View>
-            ) : null}
-          </View>
-          {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
-        </View>
-        {rec ? <Text style={{ ...mono(700), fontSize: 15, color: t.crit }}>{`${mm}:${ss}`}</Text> : null}
-      </View>
-      {rec ? <WaveProgress t={t} width={2000} color={t.crit} /> : null}
-      {!rec && result ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            paddingVertical: 8,
-            paddingHorizontal: 10,
-            borderRadius: 14,
-            backgroundColor: t.s1,
-          }}
-        >
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 10,
-              backgroundColor: result.ok ? t.okC : t.critC,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name={result.ok ? 'description' : 'error'} size={18} color={result.ok ? t.ok : t.crit} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ ...ui(700), fontSize: 13, color: t.on }}>{result.title}</Text>
-            <Text numberOfLines={1} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
-              {result.detail}
-            </Text>
-          </View>
-        </View>
-      ) : null}
-      <Squish
-        scale={0.97}
-        disabled={disabled}
-        onPress={toggle}
-        wrap={{ alignSelf: 'stretch', opacity: disabled ? 0.45 : 1 }}
-        style={({ pressed }) => ({
-          height: 44,
-          borderRadius: rec || pressed ? 14 : 22,
-          backgroundColor: rec ? t.crit : t.primary,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-        })}
-      >
-        <Icon name={rec ? 'stop' : 'fiber_manual_record'} size={20} color={rec ? t.onStatus : t.onPrimary} />
-        <Text style={{ ...ui(700), fontSize: 14.5, color: rec ? t.onStatus : t.onPrimary }}>
-          {rec ? (labels.stop ?? 'Stop & save CSV') : (labels.start ?? 'Record CSV log')}
-        </Text>
-      </Squish>
+      {shape(size, t.primary)}
     </View>
   )
 }

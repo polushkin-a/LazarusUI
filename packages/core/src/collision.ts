@@ -1,5 +1,5 @@
 /**
- * Grid collision + placement math, shared by the phone and the PC canvas so both resolve a drop the
+ * Grid collision + placement math, shared by the touch (native) and mouse (web) grids so both resolve a drop the
  * exact same way. All coordinates are whole grid cells; a "page" is `rows` rows tall, and a tile's
  * page is `floor(y / rows)`. Pure functions — no rendering, no platform APIs.
  */
@@ -86,8 +86,25 @@ export function nearestFreeSlot(
 }
 
 /**
+ * Whether the one tile `b` in the way can trade places with `moved`: it fits fully, on one page, where `moved` came
+ * from (`oldPos`), without hitting `moved` or anyone else.
+ */
+export function canSwap(
+  b: Box,
+  moved: Box,
+  oldPos: { x: number; y: number },
+  others: Box[],
+  cols: number,
+  rows: number,
+) {
+  const { x: bx, y: by } = oldPos
+  const fitsPage = bx >= 0 && by >= 0 && bx + b.w <= cols && by + b.h <= (Math.floor(by / rows) + 1) * rows
+  return fitsPage && !overlaps(moved, bx, by, b.w, b.h) && !others.some((o) => o !== b && overlaps(o, bx, by, b.w, b.h))
+}
+
+/**
  * Resolve collisions after `moved` is dropped (it used to sit at `oldPos`):
- * - one collider that fits where `moved` came from -> SWAP (two tiles trade places);
+ * - one collider that fits where `moved` came from -> SWAP (two tiles trade places), unless `swap` is false;
  * - otherwise relocate ONLY the tiles `moved` actually overlaps, each to its nearest free slot
  *   (minimal shift from where it sits), leaving every other tile untouched. Slots always fit a tile
  *   fully inside a page, so nothing overflows the grid, and the search fills the tile's current page
@@ -100,18 +117,15 @@ export function resolveCollisions<T extends Box>(
   others: T[],
   cols: number,
   rows: number,
+  swap = true,
 ): T[] {
   const hits = others.filter((o) => overlaps(o, moved.x, moved.y, moved.w, moved.h))
   if (hits.length === 0) return others
 
   // Swap: single collider that fits fully where `moved` came from, hitting no one else or `moved`.
-  if (hits.length === 1) {
+  if (swap && hits.length === 1 && canSwap(hits[0], moved, oldPos, others, cols, rows)) {
     const b = hits[0]
-    const bx = oldPos.x,
-      by = oldPos.y
-    const fitsPage = bx >= 0 && by >= 0 && bx + b.w <= cols && by + b.h <= (Math.floor(by / rows) + 1) * rows
-    const clash = overlaps(moved, bx, by, b.w, b.h) || others.some((o) => o !== b && overlaps(o, bx, by, b.w, b.h))
-    if (fitsPage && !clash) return others.map((o) => (o === b ? { ...o, x: bx, y: by } : { ...o }))
+    return others.map((o) => (o === b ? { ...o, x: oldPos.x, y: oldPos.y } : { ...o }))
   }
 
   // Minimal-displacement: move only the overlapped tiles, each to its nearest free slot avoiding
@@ -135,7 +149,7 @@ export function pagesUsed(boxes: Box[], rows: number): number {
 
 /**
  * Pages a layout occupies for paging, never fewer than one — an empty dashboard is still a single blank
- * page. Both clients (the phone's pager and the PC canvas) size their dot strip / flip bounds from this,
+ * page. Both grids (the native pager and the web canvas) size their dot strip / flip bounds from this,
  * so it lives in core instead of a `Math.max(1, Math.ceil(maxRow / rows))` re-derived on each side.
  */
 export function contentPages(boxes: Box[], rows: number): number {
@@ -170,11 +184,15 @@ export function compact<T extends Box>(widgets: T[], cols: number, rows: number,
     })
 }
 
+/** When a drop closes the gaps it leaves: only when that saves a page (default), after every drop, or never. */
+export type CompactMode = 'auto' | 'always' | 'never'
+
 /**
  * Resolve a drop like `resolveCollisions`, but compact upward ONLY when the minimal-shift result would
  * spill onto more pages than a fully-packed layout needs. So a gap the user left on purpose stays put,
  * yet a tile never gets pushed to the next page while its original page still has room once its holes are
- * closed. Returns the whole layout (all tiles incl. `moved`).
+ * closed. Returns the whole layout (all tiles incl. `moved`). `opts.swap: false` never trades places;
+ * `opts.compact` packs after every drop (`always`) or never (`never`) instead.
  */
 export function resolveAndFit<T extends Box>(
   moved: T,
@@ -182,10 +200,13 @@ export function resolveAndFit<T extends Box>(
   others: T[],
   cols: number,
   rows: number,
+  opts: { swap?: boolean; compact?: CompactMode } = {},
 ): T[] {
+  const { swap = true, compact: mode = 'auto' } = opts
   // resolveCollisions returns `others` in order (copies), so index i is the same tile before and after.
-  const resolved = resolveCollisions(moved, oldPos, others, cols, rows)
+  const resolved = resolveCollisions(moved, oldPos, others, cols, rows, swap)
   const minimal = [...resolved, moved]
+  if (mode === 'never') return minimal
   // The re-pack keeps the dropped tile where it was dropped; every other tile starts from the earlier of its old and
   // new page, so one that spilled over can come back to the page it came from.
   const repacked = compact(
@@ -198,6 +219,7 @@ export function resolveAndFit<T extends Box>(
     [moved],
   )
   const compacted = [...repacked, moved]
+  if (mode === 'always') return compacted
   return pagesUsed(compacted, rows) < pagesUsed(minimal, rows) ? compacted : minimal
 }
 
@@ -241,51 +263,5 @@ export function refitLayout<T extends Box>(widgets: T[], cols: number, rows: num
     }
     /* v8 ignore next -- unreachable in practice */
     return { ...wgt, w, h, x: 0, y: startPage * rows }
-  })
-}
-
-/**
- * The live drop preview while a tile is dragged: the whole layout as it would be if tile `key` dropped at `to`
- * (absolute cells, same w×h) — exactly the `resolveAndFit` the drop commits, so neighbours can slide aside
- * during the hover and the drop changes nothing more. `valid` is false when the dragged tile itself would be
- * pushed off `to`'s page (no room there) — the red "No room" ghost. A move that would shift a locked tile (or
- * move a locked one) changes nothing: `layout` is `items` as they are, `valid` false.
- */
-export function previewMove<T extends Box & { key: string; locked?: boolean }>(
-  items: T[],
-  key: string,
-  to: { x: number; y: number },
-  cols: number,
-  rows: number,
-): { layout: T[]; valid: boolean } {
-  const cur = items.find((w) => w.key === key)
-  if (!cur || cur.locked) return { layout: items, valid: false }
-  const others = items.filter((w) => w.key !== key)
-  const layout = resolveAndFit({ ...cur, x: to.x, y: to.y }, { x: cur.x, y: cur.y }, others, cols, rows)
-  if (shiftsLocked(items, layout)) return { layout: items, valid: false }
-  const me = layout.find((w) => w.key === key) as T
-  return { layout, valid: Math.floor(me.y / rows) === Math.floor(to.y / rows) }
-}
-
-/**
- * Drop a NEW tile (a catalog drop, a paste) at absolute cell `item.x/y`, pushing the tiles it lands on aside like
- * any drop — or null when that would shift a locked tile, so the caller puts it somewhere free instead.
- */
-export function dropNew<T extends Box & { key: string; locked?: boolean }>(
-  item: T,
-  items: T[],
-  cols: number,
-  rows: number,
-): T[] | null {
-  const layout = resolveAndFit(item, { x: item.x, y: item.y }, items, cols, rows)
-  return shiftsLocked(items, layout) ? null : layout
-}
-
-/** Whether `after` puts any tile that's locked in `before` somewhere else (or drops it). */
-export function shiftsLocked<T extends Box & { key: string; locked?: boolean }>(before: T[], after: T[]): boolean {
-  return before.some((b) => {
-    if (!b.locked) return false
-    const a = after.find((w) => w.key === b.key)
-    return !a || a.x !== b.x || a.y !== b.y || a.w !== b.w || a.h !== b.h
   })
 }

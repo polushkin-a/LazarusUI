@@ -109,7 +109,7 @@ const toPaint = (c: string): string => (/^\s*oklch\(/i.test(c) && parseColor(c) 
 const paintable = (tokens: Partial<TokensV2> | undefined): Partial<TokensV2> =>
   Object.fromEntries(Object.entries(tokens ?? {}).map(([k, v]) => [k, toPaint(v as string)]))
 
-/** The active Theme as CSS custom properties for the PC chrome (applied inline on the root element), so the
+/** The active Theme as CSS custom properties for DOM surfaces (applied inline on the root element), so the
  * hand-written HTML/CSS surfaces track the active palette from one source. Structural extras stay in
  * index.css keyed on [data-theme]. */
 export function themeCssVars(t: Theme): Record<string, string> {
@@ -146,7 +146,7 @@ export function themeCssVars(t: Theme): Record<string, string> {
 }
 
 /**
- * A per-item colour the sizing engine writes `var(--hue-<h>-<part>)` (a Wave Link channel in its own colour): the hue's
+ * The colour behind `var(--hue-<h>-<part>)` (one item drawn in its own hue, e.g. a channel or a tag): the hue's
  * tone for this theme — `primary`, `on-primary`, `pc`, `on-pc`, or `hd` (the fader handle: light ink on dark, the colour
  * itself on light). Unknown parts → transparent.
  */
@@ -188,7 +188,7 @@ export const OLED_THEME: Theme = buildTheme(
   true,
 )
 
-/** Palette metadata for the picker (canon PC Settings): a sentence-case label + a two-tone swatch — the
+/** Palette metadata for the picker : a sentence-case label + a two-tone swatch — the
  * primary hue as the dot, the secondary hue as its ring, both at 74% lightness. */
 const LABELS: Record<Palette, string> = {
   palenight: 'Palenight',
@@ -243,14 +243,14 @@ export const SPACING = {
   touch: 48,
 } as const
 
-// v2 fonts: Geist Mono for numbers/codes, Onest for UI prose/labels. On native load them with
+// fonts: Geist Mono for numbers/codes, Onest for UI prose/labels. On native load them with
 // @expo-google-fonts (`useFonts`); on the web `LAZARUS_CSS` (./css) aliases these names to the web fonts. A
 // family name encodes its weight, so an Onest/Geist fontFamily makes fontWeight redundant — fontWeight stays
 // only as a fallback for surfaces that haven't loaded the font yet.
 export const FONT = {
   mono: 'GeistMono_800ExtraBold',
   monoBold: 'GeistMono_700Bold',
-  /** Regular-weight mono for secondary read-outs (an action's target path, sensor keys). */
+  /** Regular-weight mono for secondary read-outs (paths, keys). */
   monoReg: 'GeistMono_400Regular',
   ui: 'Onest_400Regular',
   uiMed: 'Onest_600SemiBold',
@@ -284,7 +284,7 @@ export function zone(t: Theme, v: number, warn: number, crit: number): string {
   return l === 2 ? t.crit : l === 1 ? t.warn : t.ok
 }
 
-// v2 Tile canon fill colour (bars, gauge arcs): the OK state fills with `primary`, not the green `ok`
+// Tile canon fill colour (bars, gauge arcs): the OK state fills with `primary`, not the green `ok`
 // status — `bc: var(--${st==='ok'?'primary':st})`. Green (`ok`) is reserved for voice/speaking accents.
 export function zoneFill(t: Theme, v: number, warn: number, crit: number): string {
   const l = level(v, warn, crit)

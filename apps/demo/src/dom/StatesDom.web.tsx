@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { type Theme, TileStateContext } from '@lazarus-ui/native'
-import { BarWidget, OffVeil } from '@lazarus-ui/tiles'
 import {
   arrowPos,
   DropGhost,
@@ -17,6 +16,7 @@ import {
   SizeChip,
   UndoBar,
 } from '@lazarus-ui/web'
+import { SampleTile } from '../DemoTile'
 import { box, px } from '../kit'
 import { STATES, type StateSpec, WRAP } from '../states'
 
@@ -124,7 +124,7 @@ function chrome(id: string): { under?: ReactNode; over?: ReactNode } {
       return {
         over: (
           <div style={{ position: 'absolute', top: H + 14, left: '50%', transform: 'translateX(-50%)' }}>
-            <UndoBar label="CPU temp removed" onUndo={() => {}} />
+            <UndoBar label="Temperature removed" onUndo={() => {}} />
           </div>
         ),
       }
@@ -138,13 +138,11 @@ function Stage({ t, s }: { t: Theme; s: StateSpec }) {
   const c = chrome(s.id)
   const tile =
     s.id === 'alert' ? (
-      <BarWidget t={t} box={B} label="GPU hotspot" value={96} unit="°C" warn={75} crit={85} />
+      <SampleTile t={t} {...B} label="Temperature" icon="thermostat" value="96°" tone="crit" />
     ) : s.id === 'disabled' ? (
-      <OffVeil t={t} box={B} label="Telemetry off">
-        <BarWidget t={t} box={B} label="CPU temp" value={62} unit="°C" warn={75} crit={85} />
-      </OffVeil>
+      <SampleTile t={t} {...B} label="Temperature" icon="thermostat" value="62°" tone="off" />
     ) : (
-      <BarWidget t={t} box={B} label="CPU temp" value={62} unit="°C" warn={75} crit={85} />
+      <SampleTile t={t} {...B} label="Temperature" icon="thermostat" value="62°" />
     )
   return (
     <div style={{ position: 'relative', width: W, height: H }}>

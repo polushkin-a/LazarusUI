@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import {
   FONT,
@@ -10,9 +11,11 @@ import {
   type Theme,
   ThemeProvider,
 } from '@lazarus-ui/native'
-import { DesignSpecimen, DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
+import { DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
 import { P, Pane, Panes, Section } from '../kit'
 import { ROWS } from '../parity/data'
+import { GRID_DEFAULTS, type GridSettings } from '../gridDemo'
+import { GridControls } from './GridControls'
 import { GridNative } from './GridNative'
 import { RN_SPECS } from './parityNative'
 import { StatesNative } from './StatesNative'
@@ -30,10 +33,10 @@ function DomPane({ t, note, children }: { t: Theme; note?: string; children: Rea
 
 const CODE = `// React Native (or react-native-web)
 import { getTheme } from '@lazarus-ui/core'
+import { Tile, Button } from '@lazarus-ui/native'
 import { GridView, usePager } from '@lazarus-ui/native/grid'
-import { BarWidget } from '@lazarus-ui/tiles'
 const t = getTheme('palenight', 'dark')
-<BarWidget t={t} box={{ width: 164, height: 74 }} label="CPU temp" value={62} unit="°C" warn={75} crit={85} />
+<Tile t={t} style={{ width: 164, height: 74 }}>{/* your content */}</Tile>
 
 // React DOM
 import { useThemeVars, LazarusGlobalStyle, Button, GridCanvas } from '@lazarus-ui/web'
@@ -52,10 +55,6 @@ export function Overview({ t }: { t: Theme }) {
       'React Native (iOS / Android / react-native-web): the tile surface and chrome, the full control set (one-for-one twins of the DOM controls — same names and props), and GridView — the paged gesture grid (gesture-handler + reanimated) with pager, edge-dwell flip, wiggle edit mode.',
     ],
     [
-      '@lazarus-ui/tiles',
-      'Ready-made tiles on top of the native package — metrics, media, voice, weather, clock, launchers — and the pure engine that picks each tile’s layout for its footprint (100% unit-covered).',
-    ],
-    [
       '@lazarus-ui/web',
       'React DOM (static CSS): ~40 controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips. Controls compares every one against its RN twin.',
     ],
@@ -64,7 +63,7 @@ export function Overview({ t }: { t: Theme }) {
     <Section
       t={t}
       title="Lazarus UI"
-      intro="Tiles, controls and a paged drag-and-drop tile grid — one design, two renderers. Every page of this demo shows a capability in React Native and in React DOM side by side, both driven by the same pure engine, so a drop, a resize or a page flip lands identically on a phone and on the desktop."
+      intro="Controls and a paged drag-and-drop grid — one design, two renderers. Every page of this demo shows a capability in React Native and in React DOM side by side, both driven by the same pure engine, so a drop, a resize or a page flip lands identically on touch and with a mouse."
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
         {pkgs.map(([name, body]) => (
@@ -193,20 +192,24 @@ export function StatesSection({ t }: { t: Theme }) {
 }
 
 export function GridSection({ t }: { t: Theme }) {
+  const [s, setS] = useState<GridSettings>(GRID_DEFAULTS)
+  const panes = [
+    <Pane key="rn" t={t} label="React Native" pkg="@lazarus-ui/native · GridView + usePager">
+      <GridNative t={t} s={s} />
+    </Pane>,
+    <DomPane key="dom" t={t}>
+      <GridDom t={t} s={s} />
+    </DomPane>,
+  ]
   return (
     <Section
       t={t}
       title="Grid · drag & drop · pages"
-      intro="A 4×8 paged dashboard on both grids. Moves snap to whole cells; a drop onto other tiles swaps or shifts them minimally (never off the page while it has room); resize steps one cell along an edge, only to footprints the tile allows; hold a dragged tile at the edge to flip pages; removing a tile leaves an Undo for 5 s."
+      intro="A paged dashboard on both grids, driven by one engine. Moves snap to whole cells; a drop onto other tiles swaps or shifts them under the collision rules below; resize steps one cell along an edge, only to footprints the tile allows; hold a dragged tile at the edge to flip pages, or page with the arrows and the strip; removing a tile leaves an Undo for 5 s. Every switch below changes both grids at once."
     >
-      <Panes>
-        <Pane t={t} label="React Native" pkg="@lazarus-ui/native · GridView + usePager">
-          <GridNative t={t} />
-        </Pane>
-        <DomPane t={t}>
-          <GridDom t={t} />
-        </DomPane>
-      </Panes>
+      <GridControls t={t} s={s} onChange={setS} />
+      {/* the landscape phone is too wide to share a row */}
+      {s.landscape ? <View style={{ gap: 22 }}>{panes}</View> : <Panes>{panes}</Panes>}
     </Section>
   )
 }
@@ -251,12 +254,11 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
     <Section
       t={t}
       title="Controls"
-      intro={`Every control in both renderers, row by row — React DOM, React Native, and the design itself: the "Ref - Components" page's own markup (scripts/design-specimens.mjs), drawn with the same theme vars, so all three follow the palette and scheme. Same names, same props, same initial state (src/parity). A difference is a bug. ${ROWS.length} rows.`}
+      intro={`Every control in both renderers, row by row — React DOM and React Native, drawn with the same theme, so both follow the palette and scheme. Same names, same props, same initial state (src/parity). A difference is a bug. ${ROWS.length} rows.`}
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
         {head('React DOM', '@lazarus-ui/web')}
         {head('React Native', '@lazarus-ui/native')}
-        {head('Design', 'Ref - Components')}
       </View>
       {ROWS.map((r) => {
         const Dom = DOM_SPECS[r.key]
@@ -283,15 +285,6 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
                 <ThemeProvider palette={palette} scheme={scheme}>
                   {Rn ? <Rn /> : <P t={t}>Missing</P>}
                 </ThemeProvider>
-              </Cell>
-              <Cell t={t}>
-                {DOM_AVAILABLE ? (
-                  <DomScope t={t}>
-                    <DesignSpecimen k={r.key} />
-                  </DomScope>
-                ) : (
-                  <P t={t}>{WEB_ONLY}</P>
-                )}
               </Cell>
             </View>
           </View>

@@ -1,5 +1,5 @@
 'use client'
-// v2 buttons (canon: Ref - Components §01). Filled for the main action, tonal secondary, outlined/text
+// buttons. Filled for the main action, tonal secondary, outlined/text
 // low-emphasis, danger destructive. h48·r24·Onest700/15 default; medium h40·r20 dense; small h32·r16.
 // Press squishes on a spring — corners square off, scale .94. Loading swaps a morphing glyph for the icon.
 // Parts: .lz-button[data-variant][data-size][data-block][aria-busy] · __icon · __icon-end · __spinner ·

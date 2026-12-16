@@ -1,9 +1,9 @@
 'use client'
-// v2 Slider (canon: Ref - Components §14). Track 32 two-tone (--primary before the handle, --pc after,
+// Slider. Track 32 two-tone (--primary before the handle, --pc after,
 // asymmetric 16/6 radii) with an end-stop dot; a 5×48 handle that thins to 3 while dragging and shows a
 // value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
 // `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
-// 4×32, no end dot) for settings rows — the canon page sliders (phone click volume, PC polling interval).
+// 4×32, no end dot) for settings rows — compact sliders that sit inside a settings row.
 // Parts: .lz-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
 // Tokens: --lz-slider-fill (--primary) · --lz-slider-rest (--pc) · --lz-slider-width (100%) · --lz-label-font-size.
@@ -31,7 +31,7 @@ export interface SliderProps
   format?: (v: number) => string
   /** The pill form: track 8, handle 3×24, leading icon. */
   compact?: boolean
-  /** The settings-row form: track 16, handle 4×32, no end dot (canon page sliders). */
+  /** The settings-row form: track 16, handle 4×32, no end dot . */
   inline?: boolean
   icon?: string
   /** Tick marks at fractions 0–1. */

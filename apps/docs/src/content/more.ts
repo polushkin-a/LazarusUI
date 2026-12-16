@@ -107,17 +107,17 @@ export const MORE: DocPage[] = [
         title: 'Basics',
         text: 'The value is the list of ticked paths; a row with a `group` nests under an expandable group row.',
         code: `function Demo() {
-  const [paths, setPaths] = useState(['cpu/temp'])
+  const [paths, setPaths] = useState(['docs/q3'])
   return (
     <TreeSelect width={420} value={paths} onChange={setPaths} sections={[
-      { id: 'cpu', name: 'CPU', icon: 'memory', total: 3, rows: [
-        { path: 'cpu/temp', name: 'Package', value: '61 °C', group: 'Temperature' },
-        { path: 'cpu/core', name: 'Core max', value: '74 °C', group: 'Temperature' },
-        { path: 'cpu/load', name: 'Total load', value: '23 %', group: 'Load' },
+      { id: 'docs', name: 'Documents', icon: 'folder', total: 3, rows: [
+        { path: 'docs/q3', name: 'Q3 summary', value: '2.4 MB', group: 'Reports' },
+        { path: 'docs/q4', name: 'Q4 summary', value: '3.1 MB', group: 'Reports' },
+        { path: 'docs/ideas', name: 'Ideas', value: '12 KB', group: 'Notes' },
       ] },
-      { id: 'gpu', name: 'GPU', icon: 'tv', total: 2, rows: [
-        { path: 'gpu/temp', name: 'Hot spot', value: '88 °C', crit: true },
-        { path: 'gpu/fan', name: 'Fan', value: '1 900 rpm' },
+      { id: 'media', name: 'Media', icon: 'photo_library', total: 2, rows: [
+        { path: 'media/raw', name: 'Raw footage', value: '18 GB', crit: true },
+        { path: 'media/cover', name: 'Cover', value: '840 KB' },
       ] },
     ]} />
   )
@@ -188,25 +188,5 @@ export const MORE: DocPage[] = [
     a11y: [
       'Cards are buttons; the current one carries `aria-current="page"`. `title` names each card, `addLabel` the add card.',
     ],
-  },
-  {
-    slug: 'csv-recorder',
-    title: 'CsvRecorder',
-    group: 'Feedback',
-    summary: 'A log-recording card: a timer and a moving wave while recording, the saved file (or the error) after.',
-    module: 'recorder',
-    imports: ['CsvRecorder'],
-    api: ['CsvRecorder'],
-    demos: [
-      {
-        title: 'Basics',
-        text: 'Self-managed by default; pass `recording` + `onChange` to drive it from your logger, and `result` to report.',
-        code: `<Grid columns={2} gap={16} width={640}>
-  <CsvRecorder title="Sensor log" badge="Ready" sub="Every 500 ms" />
-  <CsvRecorder title="Sensor log" result={{ ok: true, title: 'Saved · 212 KB', detail: 'session-2026-10-10.csv' }} />
-</Grid>`,
-      },
-    ],
-    a11y: ['The start / stop control is a button whose text says what it does; `labels` translates it.'],
   },
 ]

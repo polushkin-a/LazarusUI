@@ -6,7 +6,16 @@
 //   shows (the rest of the layout reflows live, as for a drag), Esc puts it back;
 // - Shift + arrows resize it one cell (→ / ↓ grow, ← / ↑ shrink), R turns it a quarter, Delete removes it.
 // Every step is announced through a polite live region. Geometry is @lazarus-ui/core, as for the pointer.
-import { clamp, type Box, type Edge, previewMove, resizeStep, rotateStep, sizeLabel } from '@lazarus-ui/core'
+import {
+  type Box,
+  type CollisionRules,
+  clamp,
+  type Edge,
+  previewMove,
+  resizeStep,
+  rotateStep,
+  sizeLabel,
+} from '@lazarus-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useState } from 'react'
 import type { GridItem } from './types'
 
@@ -68,8 +77,10 @@ interface Options<T extends GridItem> {
   onPageChange: (page: number) => void
   onSelect?: (key: string | null) => void
   onRemove?: (key: string) => void
-  /** Commit a one-cell resize / rotation (the canvas resolves it like a pointer resize). */
-  onResize: (item: T, box: Box) => void
+  /** Commit a one-cell resize / rotation (the canvas resolves it like a pointer resize); false if a rule refused it. */
+  onResize: (item: T, box: Box) => boolean
+  /** The collision rules a move follows (core `previewMove`). */
+  rules?: CollisionRules<T>
   labels?: GridKeyboardLabels
 }
 
@@ -97,7 +108,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   }, [o.page])
 
   const hold = (w: T, to: { x: number; y: number }) => {
-    const p = previewMove(o.items, w.key, to, o.cols, o.rows)
+    const p = previewMove(o.items, w.key, to, o.cols, o.rows, o.rules)
     setHeld({ key: w.key, to, layout: p.layout, valid: p.valid })
     const local = to.y - pageOf(to.y) * o.rows
     setMessage(`${L.at(to.x + 1, local + 1, pageOf(to.y) + 1)}${p.valid ? '' : ` ${L.noRoom}`}`)
@@ -111,7 +122,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     }
     // Worked out again from the layout as it is now: tiles changed while this one was held (live data, the settings
     // panel) are kept, not put back as they were at the last arrow key.
-    const p = previewMove(o.items, held.key, held.to, o.cols, o.rows)
+    const p = previewMove(o.items, held.key, held.to, o.cols, o.rows, o.rules)
     if (!p.valid) {
       setHeld({ ...held, layout: p.layout, valid: false })
       return setMessage(L.noRoom)
@@ -149,8 +160,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       const [edge, dir] = RESIZE[k]
       const others = o.items.filter((i) => i.key !== w.key)
       const box = resizeStep(w, edge, dir, o.allowedSizes(w), others, o.cols, o.rows)
-      if (!box) return setMessage(L.noRoom)
-      o.onResize(w, box)
+      if (!box || !o.onResize(w, box)) return setMessage(L.noRoom)
       setMessage(L.resized(name(w), sizeLabel(box.w, box.h)))
     } else if (STEP[k]) {
       e.preventDefault()
@@ -168,15 +178,14 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       e.preventDefault()
       if (w.locked) return setMessage(L.locked(name(w)))
       setMessage(L.pickedUp(name(w)))
-      const p = previewMove(o.items, w.key, w, o.cols, o.rows)
+      const p = previewMove(o.items, w.key, w, o.cols, o.rows, o.rules)
       setHeld({ key: w.key, to: { x: w.x, y: w.y }, layout: p.layout, valid: p.valid })
     } else if ((k === 'r' || k === 'R') && !e.ctrlKey && !e.metaKey && o.canRotate?.(w)) {
       e.preventDefault()
       if (w.locked) return setMessage(L.locked(name(w)))
       const others = o.items.filter((i) => i.key !== w.key)
       const box = rotateStep(w, o.allowedSizes(w), others, o.cols, o.rows)
-      if (!box) return setMessage(L.noRoom)
-      o.onResize(w, box)
+      if (!box || !o.onResize(w, box)) return setMessage(L.noRoom)
       setMessage(L.resized(name(w), sizeLabel(box.w, box.h)))
     } else if ((k === 'Delete' || k === 'Backspace') && o.onRemove && !w.locked) {
       e.preventDefault()

@@ -1,4 +1,4 @@
-// RN twin of web/components/select — Select (canon: Ref - Components §09). A 44px --s2 pill that opens an --s1
+// RN twin of web/components/select — Select. A 44px --s2 pill that opens an --s1
 // options sheet below it (in flow, like the DOM): primary text + check on the selected row, group headers,
 // icons, hints, disabled rows, an in-sheet search, an error / note line and an optional Browse square.
 import { useState } from 'react'

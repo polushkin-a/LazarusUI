@@ -1,21 +1,19 @@
 # [WIP] Lazarus UI
 
-Tiles, controls and a paged drag-and-drop tile grid — **one design, two renderers**: React Native
+Controls and a paged drag-and-drop grid — **one design, two renderers**: React Native
 (iOS / Android / react-native-web) and React DOM. Both sides make their decisions with one pure engine, so a drag,
-a resize or a page flip lands the same way on a phone and on a desktop.
+a resize or a page flip lands the same way on touch and with a mouse.
 
-Lazarus UI is a standalone library: themeable controls, layout primitives, presentational dashboard tiles and a
-drag-and-drop grid engine, with no app logic and no data sources of its own — your app passes data and callbacks in
-as props.
+Lazarus UI is a standalone library: themeable controls, layout primitives and a drag-and-drop grid engine, with no
+app logic and no data sources of its own — your app passes data and callbacks in as props.
 
 ```
 packages/
   core/     @lazarus-ui/core     pure TS: palettes → theme, grid, collisions, pages, snap/resize, chrome geometry, icons, web CSS
   native/   @lazarus-ui/native   React Native: tile surface + chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
-  tiles/    @lazarus-ui/tiles    ready-made RN tiles (media, metrics, voice, weather, clock, …) + the engine that sizes them
   web/      @lazarus-ui/web      React DOM: the same ~40 controls, DOM chrome, GridCanvas (mouse)
 apps/
-  demo/     @lazarus-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (phone)
+  demo/     @lazarus-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (device)
   docs/     @lazarus-ui/docs     documentation site and landing page (Vite): live examples, API tables, theme playground
 docs/                            guides: getting started, customization, theming, repository review (REVIEW.md)
 ```
@@ -24,9 +22,9 @@ docs/                            guides: getting started, customization, theming
 generated from the sources and a theme playground; `npm run docs:build` writes a static build to `apps/docs/dist`.
 The guides live in [`docs/`](docs/README.md).
 
-**Online:** the docs site is at <https://polushkin-a.github.io/LazarusUI/> and the demo app (tile gallery included)
+**Online:** the docs site is at <https://polushkin-a.github.io/LazarusUI/> and the demo app
 at <https://polushkin-a.github.io/LazarusUI/demo/> — a page opens with `?page=`, e.g.
-[`demo/?page=gallery`](https://polushkin-a.github.io/LazarusUI/demo/?page=gallery). `.github/workflows/docs.yml`
+[`demo/?page=grid`](https://polushkin-a.github.io/LazarusUI/demo/?page=grid). `.github/workflows/docs.yml`
 publishes both on every push to `main` (`npm run pages:build`); Settings → Pages → Source must be "GitHub Actions".
 
 `native` and `web` re-export `core`, so an app imports everything from one package.
@@ -40,39 +38,39 @@ publishes both on every push to `main` (`npm run pages:build`); Settings → Pag
 ```bash
 npm install
 npm run demo          # web: http://localhost:8790 — every page shows React Native and React DOM side by side
-npm run demo:native   # Expo dev server: open on a phone (Expo Go / dev build) — the RN half
+npm run demo:native   # Expo dev server: open on a device (Expo Go / dev build) — the RN half
 ```
 
-Demo pages: **Overview · Theme** (23 palettes, tokens in RN and as CSS variables) · **Tiles** (every tile in every
-size and state) · **Tile states** (the 15 canonical chrome states, RN and DOM) · **Grid & DnD** (the same 4×8 board
-on `GridView` and `GridCanvas`: drag, collisions, arrow resize, pages — small dots and the large `PageStrip`, Undo) ·
-**Controls** (a table: one control per row — React DOM, React Native and the design itself: the "Ref - Components"
-page markup, painted with the same theme CSS variables; identical props and initial state from `apps/demo/src/parity`;
-any difference is a bug. Refresh the design snapshot with `node apps/demo/scripts/design-specimens.mjs
-"<path>/Ref - Components.dc.html"`) · **Icons**.
+Demo pages: **Overview · Theme** (23 palettes, tokens in RN and as CSS variables) · **Tile states** (the 15 chrome
+states, RN and DOM) · **Grid & DnD** (the same board on `GridView` and `GridCanvas`: drag, arrow resize, pages —
+small dots, prev / next, the large `PageStrip`, Add tile, Undo; one panel drives both grids: portrait / landscape,
+the cell size, and every collision rule, built-in and custom) · **Controls** (a table: one control per row — React DOM
+and React Native, painted with the same theme; identical props and initial state from `apps/demo/src/parity`; any
+difference is a bug) · **Icons**.
 
 ### React Native
 
 ```tsx
-import { getTheme, resolveAndFit } from '@lazarus-ui/core'
+import { getTheme, previewMove } from '@lazarus-ui/core'
+import { Button, Tile } from '@lazarus-ui/native'
 import { GridView, usePager, PageDots, EdgeCue } from '@lazarus-ui/native/grid'   // the gesture grid is a separate entry
-import { BarWidget } from '@lazarus-ui/tiles'                                       // the ready-made tiles
 
 const t = getTheme('palenight', 'dark')
 
-<BarWidget t={t} box={{ width: 164, height: 74 }} label="CPU temp" value={62} unit="°C" warn={75} crit={85} />
+<Tile t={t} style={{ width: 164, height: 74 }} onPress={open}>{/* your content */}</Tile>
+<Button t={t} icon="check">Save</Button>
 ```
 
 Peer dependencies: `react`, `react-native`, `react-native-svg`, `expo-linear-gradient`. The grid
 (`@lazarus-ui/native/grid`) also needs `react-native-gesture-handler` and `react-native-reanimated`
-(+ `react-native-worklets`, its babel plugin last); an app that only draws tiles does not pull them in.
-Load the Onest / Geist Mono fonts with `@expo-google-fonts/*` (`useFonts`) — tiles refer to names like
+(+ `react-native-worklets`, its babel plugin last); an app that only draws controls does not pull them in.
+Load the Onest / Geist Mono fonts with `@expo-google-fonts/*` (`useFonts`) — components refer to names like
 `GeistMono_700Bold`, `Onest_600SemiBold`.
 
-On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the keyframes (equalizer, progress wave,
-marquee, alert pulse) and the font aliases.
+On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the keyframes (progress wave, alert pulse,
+…) and the font aliases.
 
-**Vite + react-native-web.** For a DOM app that draws the native tiles through Vite, `packages/native/vite/` holds
+**Vite + react-native-web.** For a DOM app that draws the native components through Vite, `packages/native/vite/` holds
 stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `react-native-gesture-handler`, assets-registry,
 codegen): add `react-native-web` and alias those modules to the stubs in your `vite.config.ts` (the root
 `vitest.config.ts` does exactly that for the native test suite).
@@ -129,41 +127,17 @@ webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
   own oklch seed (`{ h, c, h2?, c2? }`) and/or exact token overrides.
 - `themeCssVars(t)` — the theme as `--bg`, `--primary`, … for the DOM. `OLED_THEME` — a pure black theme.
 - `level(v, warn, crit)` → 0/1/2; descending thresholds (`warn > crit`) mean an inverted scale (lower is worse, e.g.
-  SSD endurance). `zone` / `zoneFill` — the status / fill colour.
+  a battery's remaining charge). `zone` / `zoneFill` — the status / fill colour.
 - `FONT`, `TYPE`, `RADII`, `SPACING`, `GRID`, `cellSize(w, h, cols, rows)`.
 
-## Tiles (`@lazarus-ui/tiles`)
+## Tile surface (`native`)
 
-The ready-made tiles are a package of their own, on top of `@lazarus-ui/native` (its `Tile` surface and controls).
-Their sizing engine and view models are pure TypeScript, also importable alone as `@lazarus-ui/tiles/engine`.
-Every tile is `({ t, box, ...props })`, where `box = { width, height }` in px. Tiles are presentational: data and
-callbacks come in as props, with no data-source logic.
+`Tile` (`tint`, `onPress`; an alert pulse when `tint === t.critC`), `TileStateContext` (`hover` → `--s2`) and
+`useTileSurface` — the rounded surface a grid item sits on; put your own content inside.
 
-| Tile                | What                                                 | Key props                                                                                                     |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `ValueWidget`       | number + unit; at 2×2 a sparkline and a second line  | `label value unit warn crit digits history sub accent`                                                        |
-| `BarWidget`         | bar (h1) / tall bar (h≥2), 90% mark                  | `label value max unit warn crit mark`                                                                         |
-| `VerticalBarWidget` | vertical column                                      | as Bar                                                                                                        |
-| `GraphWidget`       | line, min/max axes, avg/max, budget line             | `label value history unit digits budgetVal subLabels`                                                         |
-| `SpeedometerWidget` | r42 arc                                              | `label value max unit warn crit`                                                                              |
-| `LaunchWidget`      | action shortcut: 1×1 / N×1 / 2×2, states             | `action: LaunchSpec, displayName, w h, state: 'pressed' \| 'unset' \| 'failed'`                               |
-| `ButtonTile`        | button (1×1) / row with a chip (2×1+) / text         | `data: ButtonTileData` (`icon primary secondary tone badge dim highlight pager imagePad`), `image`, `onPress` |
-| `ClockWidget`       | time, sized to the footprint                         | `time ampm date`                                                                                              |
-| `NowPlayingWidget`  | track: compact / default / full, wave or line        | `track artist album art pos len playing shuffle repeat liked progress on*`                                    |
-| `LyricsWidget`      | synced lyrics                                        | `track artist lines idx pos`                                                                                  |
-| `Feed`              | notification feed, "N new", sign-in state            | `items unread needsAuth title authTitle onPress`                                                              |
-| `VoiceGrid`         | voice channel roster, a mixer sheet on tap           | `channel users joinTarget onJoin onUserVolume`                                                                |
-| `VoiceMixer`        | per-member faders                                    | `channel users onUserVolume`                                                                                  |
-| `MicVolume`         | your own microphone / output, horizontal or vertical | `volume muted channel onVolume`                                                                               |
-| `OffVeil`           | an "off" veil over any tile                          | `label children`                                                                                              |
+## Tile chrome — states
 
-Surface (in `@lazarus-ui/native`, for your own tiles too): `Tile` (`tint`, `onPress`; an alert pulse when
-`tint === t.critC`), `TileStateContext` (`hover` → `--s2`), `useTileSurface`. Tile primitives (`@lazarus-ui/tiles`):
-`Fader` (a fader inside a tile), `Avatar`. Controls — see below.
-
-## Tile chrome — "Tile states"
-
-The 15 canonical states: rest, hover, pressed, focus, alert, disabled, edit (a ±0.6° / .32s wiggle + ✕), hover ✕,
+The 15 states: rest, hover, pressed, focus, alert, disabled, edit (a ±0.6° / .32s wiggle + ✕), hover ✕,
 selected (3px ring, size chip, pads on every edge), pad → arrows, resizing ok / not allowed, dragging ok / occupied,
 removed + Undo (5 s, `UNDO_MS`).
 
@@ -178,17 +152,53 @@ Model: items are `{ key, x, y, w, h }` in **absolute** cells; a page is `rows` r
 
 ### Engine (`core`)
 
-|                                                               |                                                                                                                                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `snapMove(cur, px, py, step, pageBase, cols, rows)`           | where a freely dragged tile lands                                                                                                                                                    |
-| `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)`      | the nearest allowed size, with the opposite edge kept in place                                                                                                                       |
-| `resizeStep(cur, edge, ±1, allowed, others, cols, rows)`      | one arrow step: a box or `null` (size not allowed / off the page / a neighbour)                                                                                                      |
-| `resolveCollisions` / `resolveAndFit`                         | swap with a single neighbour or the minimal shift of the ones hit; never pushes onto the next page while the current one has room                                                    |
-| `previewMove(items, key, to, cols, rows)`                     | live reflow: the layout a drop would leave, + `valid` (the tile stayed on its page). Both grids show it while hovering (neighbours glide on a spring) and commit exactly that layout |
-| `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout`       | the first free slot, the nearest one, "gravity", re-layout for a new grid shape                                                                                                      |
-| `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage`         | pages                                                                                                                                                                                |
-| `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | cell geometry for the screen, rotation                                                                                                                                               |
-| `EDGE_DWELL_MS`                                               | how long to hold a tile at the edge before the page flips                                                                                                                            |
+|                                                               |                                                                                                                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapMove(cur, px, py, step, pageBase, cols, rows)`           | where a freely dragged tile lands                                                                                                                                         |
+| `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)`      | the nearest allowed size, with the opposite edge kept in place                                                                                                            |
+| `resizeStep(cur, edge, ±1, allowed, others, cols, rows)`      | one arrow step: a box or `null` (size not allowed / off the page / a neighbour)                                                                                           |
+| `resolveCollisions` / `resolveAndFit`                         | swap with a single neighbour or the minimal shift of the ones hit; never pushes onto the next page while the current one has room                                         |
+| `previewMove(items, key, to, cols, rows, rules?)`             | live reflow: the layout a drop would leave, + `valid` (the tile stayed on its page and no rule refused). Both grids show it while hovering and commit exactly that layout |
+| `dropNew(item, items, cols, rows, rules?)`                    | a new tile (a catalog drop, a paste) at its cell, under the same rules; `null` when they refuse                                                                           |
+| `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout`       | the first free slot, the nearest one, "gravity", re-layout for a new grid shape                                                                                           |
+| `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage`         | pages                                                                                                                                                                     |
+| `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | cell geometry for the screen, rotation                                                                                                                                    |
+| `EDGE_DWELL_MS`                                               | how long to hold a tile at the edge before the page flips                                                                                                                 |
+
+### Collision rules
+
+What a drop does to the tiles in its way is a `CollisionRules` object, given to `GridView` / `GridCanvas` as `rules`
+and to `previewMove` / `dropNew` — every field optional, the defaults are what a grid does without it:
+
+| rule            | default  | what it does                                                                                                |
+| --------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `swap`          | `true`   | one tile in the way trades places with the dragged one when it fits where that came from                    |
+| `push`          | `true`   | tiles in the way step aside to their nearest free cells; off, a drop onto a tile is refused unless it swaps |
+| `compact`       | `'auto'` | close the gaps a drop leaves: only when that saves a page, `'always'`, or `'never'`                         |
+| `respectLocked` | `true`   | a drop that would shift a `locked` tile is refused                                                          |
+| `custom`        | `[]`     | rules of your own, `(ctx) => boolean`: false refuses the drop (the red "No room" ghost)                     |
+
+A custom rule sees the tile at its new place and size (`moved`), where it came from (`from`), the layout before and
+the one the built-in rules leave (`before`, `after`), and `cols`, `rows`. Ready-made: `maxPerPage(n)` (a drop may
+not leave a page fuller than `n`), `keepClear(area)` (a reserved page-local zone), `maxSize(w, h)`.
+
+```ts
+import { type CollisionRules, keepClear, maxPerPage } from '@lazarus-ui/core'
+
+const rules: CollisionRules<Item> = {
+  push: false, // only swaps — never shove other tiles around
+  custom: [
+    maxPerPage(8),
+    keepClear({ x: 0, y: 0, w: 4, h: 1 }), // the top row of every page stays empty
+    ({ moved }) => moved.kind !== 'chart' || moved.w >= 2, // a rule of your own
+  ],
+}
+```
+
+The grids use the rules everywhere a tile can move: the live preview and the drop, the resize arrows and pads (a
+step a rule refuses is not offered), the ↻ turn, and the keyboard ("No room here"). `GridCanvas` commits the
+previewed layout itself; with `GridView` commit `previewMove(items, key, box, cols, rows, rules).layout` (return
+false when `valid` is false and the tile glides back).
 
 ### `GridView` (React Native) — `@lazarus-ui/native/grid`
 
@@ -200,7 +210,12 @@ const pager = usePager({ items, rows, landscape, editing })   // stride?: the pa
   t={t} items={items} pager={pager} cols={4} rows={8} cell={64}
   editing={editing} selectedKey={sel} onSelect={setSel}
   allowedSizes={(it) => SIZES[it.kind]}
-  onCommit={(key, box) => setItems((p) => /* resolveAndFit(...) or send to the server */)}
+  rules={rules}                            {/* optional — see Collision rules */}
+  onCommit={(key, box) => {                // or ask your backend
+    const { layout, valid } = previewMove(items, key, box, 4, 8, rules)
+    if (valid) setItems(layout)
+    return valid
+  }}
   onRemove={remove} onActivate={(it, hold) => fire(it, hold)}
   onFeedback={(kind) => haptics(kind)} onLongPressEmpty={() => setEditing(true)}
   renderTile={(it, size) => <MyTile item={it} {...size} />}
@@ -211,7 +226,8 @@ const pager = usePager({ items, rows, landscape, editing })   // stride?: the pa
 
 View mode: swipe between pages, tap / hold a tile. Edit mode: wiggle, ✕, long press to drag (the tile lifts over a
 green ghost; at the screen edge the page flips), tap to select, tap a pad for arrows, tap an arrow to step one cell.
-`usePager` is headless: put the dots and the edge glow wherever you like.
+`usePager` is headless: put the dots and the edge glow wherever you like; `goToPage` goes up to one blank page past
+the last (an "add page" button), as a drag held at the edge does.
 
 ### `GridCanvas` (React DOM)
 
@@ -219,6 +235,7 @@ green ghost; at the screen edge the page flips), tap to select, tap a pad for ar
 ;<GridCanvas
   items={items}
   onChange={setItems}
+  rules={rules} // optional — see Collision rules
   cell={64}
   cols={4}
   rows={8}
@@ -249,7 +266,7 @@ One set in two renderers: the same names and props (the RN version also takes an
 the theme from the nearest `ThemeProvider`). Platform differences: `FieldText` on RN uses `onChangeText` instead of a
 DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the state comes from the `dragOver`/`state`
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
-react-native-web; `Tooltip` is hover on the web and long press on a phone; `Dialog` without `inline` is a `Modal` on
+react-native-web; `Tooltip` is hover on the web and long press on touch; `Dialog` without `inline` is a `Modal` on
 RN. The web controls can also run uncontrolled (`defaultValue`, `defaultOn`, `defaultSelected`); the RN ones are
 controlled. Value controls report through one callback, `onChange(value)` (Toggle, Select, IconGrid, MultiSelect,
 RadioGroup, Segmented, …), and list their choices in `options`.
@@ -257,14 +274,14 @@ RadioGroup, Segmented, …), and list their choices in `options`.
 Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
 `Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,
 `SecretField`, `SearchBar`, `Stepper`, `Select` (groups, search, browse), `MultiSelect`, `IconGrid`, `Check`,
-`Toggle`, `Slider`, `VolumeFader`, `TreeSelect`, `PathField`, `DropArea`, `ShortcutRecorder`, `CsvRecorder`, `Badge`,
+`Toggle`, `Slider`, `VolumeFader`, `TreeSelect`, `PathField`, `DropArea`, `ShortcutRecorder`, `Badge`,
 `StatusDot`, `Toast`, `Tooltip`, `Progress`, `WaveProgress`, `Loader`, `Skeleton`, `ListRow`, `Menu`, `Dialog`,
 `EmptyState`, `Note`, `FieldLabel`, `FieldText`, `Icon` (+ a bare `Switch` on RN). Every state of both renderers,
 side by side, is on the demo's Controls page.
 
 ## Icons
 
-235 icons (Material Design Icons + simple-icons brands) — inline 24×24 paths in `core`, no icon font. Each icon is a
+231 icons (Material Design Icons) — inline 24×24 paths in `core`, no icon font. Each icon is a
 named export (`iconBolt`) and `ICON_PATHS` maps every name to its path. `Icon` exists in both renderers and draws by
 name from a registry:
 
@@ -281,7 +298,7 @@ To add an icon to the set, extend the mapping in `packages/core/src/icons/genera
 ## Development
 
 ```bash
-npm test                # vitest: the engines (node) + web DOM controls + native controls and tiles through react-native-web
+npm test                # vitest: the engines (node) + web DOM controls + native controls through react-native-web
 npm run test:coverage   # core holds 100%; web and native are counted whole and may not drop below today's level
 npm run typecheck       # every package + the demo + the docs site
 npm run lint            # biome
@@ -309,5 +326,5 @@ workspaces — the packages resolve as workspaces, with one copy of React. To up
 
 [MIT](LICENSE) © 2026 Alexander Polushkin
 
-The icon set inlines paths from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0) and brand
-logos from [Simple Icons](https://simpleicons.org) (CC0; the logos stay their owners' trademarks). See [NOTICE](NOTICE).
+The icon set inlines paths from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0). See
+[NOTICE](NOTICE).

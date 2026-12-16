@@ -1,5 +1,5 @@
-/* TreeSelect — hardware sections → sensor groups → sensors, with tri-state checkboxes that roll up, ticked / total
-   counts and a warning on rows that may stall polling. */
+/* TreeSelect — sections → groups → items, with tri-state checkboxes that roll up, ticked / total
+   counts and a warning on rows flagged `warn`. */
 @layer lazarus {
   .lz-tree-select {
     box-sizing: border-box;

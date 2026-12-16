@@ -34,7 +34,7 @@ export interface TileGesturesConfig {
   /** The dragged tile crossed into another cell (live grid-origin px) — drives the live reflow. */
   onHoverCell?: (liveX: number, liveY: number) => void
   /** The grid's shape (e.g. "4x8@93"). When it changes (a rotation, a new cell size) the tile jumps to its new
-   * place instead of springing there — the whole deck re-lays at once, not tile by tile. */
+   * place instead of springing there — the whole grid re-lays at once, not tile by tile. */
   geometry?: string
 }
 
@@ -86,8 +86,8 @@ export function useTileGestures({
 
   // The gestures are built once (and again only when a primitive below changes), never per render. Their worklets
   // are copied to the UI runtime, and every copy kept the JS callbacks it closed over alive — this render's props,
-  // the app's whole plugin state through `onActivate` — until the UI runtime's rare GC: a deck redrawing on every
-  // telemetry tick grew the JS heap by ~360 KB per render (docs/mobile/CLIENT.md §8). So the worklets call these
+  // the host's whole state through `onActivate` — until the UI runtime's rare GC: a dashboard redrawing on every
+  // data tick grew the JS heap by ~360 KB per render. So the worklets call these
   // stable trampolines, which read the latest callbacks from a ref.
   const cb = useRef({
     editing,

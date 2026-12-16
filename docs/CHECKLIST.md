@@ -5,20 +5,20 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 
 ## 1. CI parity (run locally, all must pass)
 
-| Check                                      | Command                                                |
-| ------------------------------------------ | ------------------------------------------------------ |
-| Clean install, no high/critical advisories | `npm ci && npm audit --omit=dev --audit-level=high`    |
-| Types, every workspace (the demo included) | `npm run typecheck`                                    |
-| Lint, warnings fail too                    | `npx biome check --error-on-warnings .`                |
-| 400-line cap on every tracked file         | `npm run check:size`                                   |
-| Tests and coverage thresholds              | `npm run test:coverage`                                |
-| Docs site builds                           | `npm run docs:build`                                   |
-| Demo exports for the web                   | `npm run export:web --workspace @lazarus-ui/demo`      |
-| Pages site (docs + demo under `demo/`)     | `npm run pages:build`                                  |
-| Generated files are up to date             | `npm run css && npm run icons && git diff --exit-code` |
+| Check                                      | Command                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Clean install, no high/critical advisories | `npm ci && npm audit --omit=dev --audit-level=high`                                         |
+| Types, every workspace (the demo included) | `npm run typecheck`                                                                         |
+| Lint, warnings fail too                    | `npx biome check --error-on-warnings .`                                                     |
+| 400-line cap on every tracked file         | `npm run check:size`                                                                        |
+| Tests and coverage thresholds              | `npm run test:coverage`                                                                     |
+| Docs site builds                           | `npm run docs:build`                                                                        |
+| Demo exports for the web                   | `npm run export:web --workspace @lazarus-ui/demo`                                           |
+| Pages site (docs + demo under `demo/`)     | `npm run pages:build`                                                                       |
+| Generated files are up to date             | `npm run css && npm run icons && npm run api --workspace apps/docs && git diff --exit-code` |
 
 The coverage thresholds in `vitest.config.ts` never go down to make a change pass.
-`packages/core` and `packages/tiles/src/engine` stay at 100%.
+`packages/core` stays at 100%.
 
 ## 2. Review the diff
 
@@ -51,28 +51,28 @@ Check each changed component in every state it can reach, not only the resting o
 - **Prop changes:** a component reused with new props (another source, another unit, another size) resets what it measured or cached.
 - **Remounts:** switching a setting (language, theme) does not throw away user state such as the page, the sheet or a scroll position.
 
-## 5. Text and dictionary
+## 5. Text and i18n
 
-- No hard-coded user-facing text outside demo data. Every word comes from `TILE_TEXT` / the app dictionary.
-- **Pseudo pass:** render every tile, in every state from section 4, with the `Pseudo` dictionary.
-  Any text without brackets is a miss. Include sheets, faders, "tile too small" messages, errors and tooltips.
-- **Override test:** wrap in `TileTextProvider` with a partial dictionary and check that the override reaches components that render later (hooks, child components), not just the first frame.
-- Names that end up on screen (tile kind names, units, labels) are in the dictionary too.
+- No hard-coded user-facing text in a component. Every word a component writes itself comes in through a prop
+  (`labels`, `closeLabel`, `clearLabel`, …) with an English default; sample text lives only in the demo and docs.
+- **Pseudo pass:** render each changed component with every text prop set to a bracketed pseudo string
+  (`[Ŝåṽé]`). Any text without brackets is a miss. Include menus, dialogs, toasts, tooltips, errors and the grid
+  chrome (`labels` / `keyboardLabels` on `GridCanvas` / `GridView`).
 - Logic never compares translated strings. Filter and branch on keys.
 - **Long text:** the longest likely word and a long name in each language. Text clips, ellipsizes or wraps on purpose, and nothing else gets pushed out.
 - **Cyrillic:** check the font actually covers it, with no fallback font.
+- **No app references:** the library, the demo and the docs describe no particular product — no brand names, no
+  app features, no screens of an app in comments, defaults or sample data.
 
 ## 6. Sizes and layout
 
-- Every tile kind at every allowed size (1…8 × 1…8 cells), plus the extremes: 1×1, 6×1, 1×6, 8×2, 8×8.
+- Grid items at the extremes the grid allows: 1×1, the widest, the tallest, a full page.
 - Cell size at 48, 56, 80 and 128.
-- Too-small sizes show the blocked frame with the right minimum.
-- Gallery "Every size" view: no overlaps, no clipping, nothing escaping the tile.
 - Web: narrow (360 px) and wide (1440 px) viewports; zoom 200%.
 
 ## 7. Pixel parity
 
-- Shoot every fixture (`apps/demo/src/baseline`) before and after the change and diff the shots:
+- Shoot every demo page (`?page=<id>`, both colour schemes) before and after the change and diff the shots:
 
   ```sh
   # Playwright + Chromium on Node's require path (cloud sessions have it; locally see the header of shoot.mjs)

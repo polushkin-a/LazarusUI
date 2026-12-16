@@ -74,19 +74,19 @@ function Showcase() {
         <Row justify="space-between">
           <Stack gap={2}>
             <Text variant="overline" tone="muted">
-              Gaming PC
+              Workspace
             </Text>
             <Text as="p" variant="subtitle">
-              Performance
+              Usage
             </Text>
           </Stack>
           <StatusDot pulse>Live</StatusDot>
         </Row>
         <Grid columns={3} gap={10}>
           {[
-            ['CPU', '62°', 0.62],
-            ['GPU', '71°', 0.71],
-            ['RAM', '58%', 0.58],
+            ['Storage', '62%', 0.62],
+            ['Traffic', '71%', 0.71],
+            ['Seats', '58%', 0.58],
           ].map(([k, v, p]) => (
             <Stack key={k as string} gap={8} padding={14} bg="s2" radius={18}>
               <Text variant="overline" tone="muted">
@@ -99,18 +99,18 @@ function Showcase() {
         </Grid>
         <Segmented
           fullWidth
-          defaultValue="bal"
+          defaultValue="week"
           options={[
-            { value: 'quiet', label: 'Quiet', icon: 'mode_fan' },
-            { value: 'bal', label: 'Balanced' },
-            { value: 'turbo', label: 'Turbo', icon: 'bolt' },
+            { value: 'day', label: 'Day', icon: 'schedule' },
+            { value: 'week', label: 'Week' },
+            { value: 'month', label: 'Month', icon: 'calendar_month' },
           ]}
         />
-        <Slider label="Fan curve" defaultValue={64} format={(v) => `${v}%`} />
-        <Toggle title="Overlay in games" sub="Ctrl+Shift+O" defaultOn card />
+        <Slider label="Usage alert" defaultValue={64} format={(v) => `${v}%`} />
+        <Toggle title="Weekly report" sub="Every Monday, 9:00" defaultOn card />
         <Row gap={10}>
           <Button flex={1} icon="rocket_launch">
-            Boost
+            Upgrade
           </Button>
           <Button flex={1} variant="tonal" icon="restart_alt">
             Reset
@@ -142,7 +142,7 @@ export function Landing() {
             </Headline>
             <Lead>
               Lazarus UI is a themeable React component library — 45+ controls, layout primitives and a paged
-              drag-and-drop tile grid — that renders the same on the web and on a phone. Every colour, size, unit and
+              drag-and-drop grid — that renders the same on the web and in React Native. Every colour, size, unit and
               font is yours to change.
             </Lead>
             <Row gap={12} wrap>

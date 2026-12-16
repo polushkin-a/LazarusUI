@@ -1,5 +1,5 @@
 'use client'
-// v2 Toggle (canon: Tile Settings isToggle / Ref - Components §13): title + sub on the left, a 52×32 track with a
+// Toggle: title + sub on the left, a 52×32 track with a
 // sliding knob on the right. `card` wraps the row in an --s2 panel ("row with label"). The knob swells on hover
 // (16 → 20) and press (24 → 28). A <button role="switch">: focusable, Space / Enter toggles; named by its title and
 // described by its sub line; `name` submits it with a form (as `value`, default "on", while on).

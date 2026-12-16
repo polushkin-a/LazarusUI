@@ -1,4 +1,4 @@
-// RN twin of web/components/shortcut — ShortcutRecorder (canon: Ref - Components §19). A phone has no global
+// RN twin of web/components/shortcut — ShortcutRecorder. A phone has no global
 // keyboard: the recorder listens to the keyboard on react-native-web only.
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View } from 'react-native'

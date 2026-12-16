@@ -1,4 +1,4 @@
-/** Canon "Tile states" — the 15 interaction / edit states every tile can be in, the same on both renderers. */
+/** The 15 interaction / edit states every tile can be in, the same on both renderers. */
 export interface StateSpec {
   id: string
   name: string
@@ -26,7 +26,7 @@ export const STATES: StateSpec[] = [
     desc: 'Value over its limit. Pulses as well as turning red.',
     spec: 'bg --crit-c · ring pulse 1.4s',
   },
-  { id: 'disabled', name: 'Disabled', desc: 'Source is off or the sensor left the pool.', spec: 'overlay --s1 .88' },
+  { id: 'disabled', name: 'Disabled', desc: 'Its data source is off or unavailable.', spec: 'overlay --s1 .88' },
   {
     id: 'edit',
     name: 'Edit · idle',

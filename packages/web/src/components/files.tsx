@@ -1,5 +1,5 @@
 'use client'
-// v2 path / drop controls (canon: Ref - Components §17 Folder & file select, §18 Drop area). A path pill with a
+// path / drop controls. A path pill with a
 // Browse square that also accepts a dropped file or folder; a dashed drop zone that is also a file-picker button.
 // Parts: .lz-path-field · __row · __pill[data-over][data-invalid] · __glyph · __text[data-set] · __browse ·
 // __browse-icon · __error · __error-icon; .lz-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·

@@ -1,4 +1,4 @@
-// RN twin of web/components/buttons — Button, IconButton, Fab (canon: Ref - Components §01).
+// RN twin of web/components/buttons — Button, IconButton, Fab.
 import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'

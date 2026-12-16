@@ -1,5 +1,5 @@
 'use client'
-// v2 List row (canon: Ref - Components §25): an --s2 settings row with an icon chip, title / sub and a trailing
+// List row: an --s2 settings row with an icon chip, title / sub and a trailing
 // chevron / value / slot. With `onClick` the title is a <button> stretched over the whole row (so the row is one
 // press target), while a `right` slot (a Toggle) stays its own control above it — never a control inside a button.
 // Tokens: --lz-row-height 60 · --lz-row-radius 18 · --lz-row-bg · --lz-row-bg-hover ·

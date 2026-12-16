@@ -1,5 +1,5 @@
 'use client'
-// v2 Toast (canon: Ref - Components §22): an --s3 card bordered by level, icon chip, title + text, an action, close,
+// Toast: an --s3 card bordered by level, icon chip, title + text, an action, close,
 // and a progress bar. Tokens: --lz-toast-width 340 · --lz-toast-radius 20 · --lz-toast-bg · --lz-toast-shadow ·
 // --lz-toast-title-font-size 14.5 · --lz-toast-font-size 12.5 · --lz-toast-chip-radius 12.
 // Parts: .lz-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·

@@ -1,5 +1,5 @@
 'use client'
-// v2 Note (canon: Tile Settings isNote): a tinted info / warn / ok / crit row with a leading icon.
+// Note: a tinted info / warn / ok / crit row with a leading icon.
 // Parts: .lz-note[data-tone] · __icon · __text. Tokens: --lz-note-bg · --lz-note-fg · --lz-note-radius 14 ·
 // --lz-note-font-size 12.5. A static `role="note"`; pass `role="alert"` for a message that appears in response to an action.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'

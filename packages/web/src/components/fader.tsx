@@ -1,5 +1,5 @@
 'use client'
-// v2 Fader (canon: Ref - Components §14 "Fader · per-user volume on the phone"). Thick and squared for a
+// Fader. Thick and squared for a
 // thumb: 64 tall, outer r22 / inner r8, an 8px gap around a 6px --on handle that overhangs by 4. Ticks
 // every 12.5%, a long detent at 100%. Fill turns --warn above 150% and --crit at 0. Pointer capture keeps
 // the value when a finger drifts off; values land on the step grid from `min`.

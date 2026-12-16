@@ -1,5 +1,5 @@
 'use client'
-// v2 Tile Settings primitives (canon: v2/Tile Settings.dc.html): a section label with a kind tag, and the bare
+// Settings-form primitives: a section label with a kind tag, and the bare
 // 44px text pill. Parts: .lz-field-label · __text · __kind; .lz-field-text. Tokens: the field family (./field) +
 // --lz-section-label-font-size 12.5 · --lz-tag-font-size 10.5.
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from 'react'

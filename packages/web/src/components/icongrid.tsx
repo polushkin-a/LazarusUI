@@ -1,5 +1,5 @@
 'use client'
-// v2 IconGrid (canon: Tile Settings isIcons / Ref - Components §10): square cells, rest r12 → selected r14 (--pc +
+// IconGrid: square cells, rest r12 → selected r14 (--pc +
 // 2px --primary ring). Tokens: --lz-icon-grid-columns 6 · --lz-icon-grid-gap 8 · --lz-icon-grid-glyph 22 ·
 // --lz-icon-cell-radius 12 · --lz-icon-cell-radius-selected 14. Parts: .lz-icon-grid · __cell[data-selected] · __icon ·
 // __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.

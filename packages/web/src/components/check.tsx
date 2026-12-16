@@ -1,5 +1,5 @@
 'use client'
-// v2 Checkbox (canon: Ref - Components §11): 22×22·r6, outline ring → --primary fill + check on; `mixed` shows a dash;
+// Checkbox: 22×22·r6, outline ring → --primary fill + check on; `mixed` shows a dash;
 // `required` draws a --crit ring. Presentational by default (a row around it handles the click); pass `onChange` and
 // it becomes a <button role="checkbox"> of its own, with an optional `label` — controlled (`on`) or not
 // (`defaultOn`), and `name` submits it with a form.

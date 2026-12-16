@@ -1,5 +1,5 @@
 'use client'
-// v2 secret field (canon: Ref - Components §05): one --s2 pill. When set it shows the first chars + dots with inline
+// secret field: one --s2 pill. When set it shows the first chars + dots with inline
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
 // --lz-field-radius-inner 10 · --lz-field-action-font-size 13. Parts: .lz-field.lz-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.

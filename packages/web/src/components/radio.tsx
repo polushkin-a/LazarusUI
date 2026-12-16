@@ -1,5 +1,5 @@
 'use client'
-// v2 Radio (canon: Ref - Components §12): a 22 ring whose dot springs 0 → 1 on select. RadioGroup lays out a labelled
+// Radio: a 22 ring whose dot springs 0 → 1 on select. RadioGroup lays out a labelled
 // list, a row, or cards — one tab stop; arrows / Home / End move the choice (APG radio group); `name` submits it
 // with a form; `disabled` disables the group. Tokens: --lz-radio-size 22 · --lz-card-radius 16 · the field family.
 // Parts: .lz-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.

@@ -47,7 +47,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
 
   // Keep the page in range when the layout changes: a page past the last one with tiles (emptied) steps back to it.
   // Only on a change of the layout, with no tile held — a drop onto a fresh page waits for its commit (it may be a
-  // round-trip to the PC) on that page, where the tile then lands; letting go alone mustn't turn the page back.
+  // round-trip to the host) on that page, where the tile then lands; letting go alone mustn't turn the page back.
   // The layout, not the array: a host that rebuilds `items` for live data (same places) is no change.
   const layout = items.map((w) => `${w.key}:${w.x},${w.y},${w.w},${w.h}`).join(' ')
   const seenLayout = useRef(layout)
@@ -119,7 +119,8 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     else offset.value = rotated ? to : withTiming(to, SETTLE)
   }, [page, stride, offset])
 
-  const goToPage = (next: number) => setPage(clamp(next, 0, totalPages - 1))
+  // Up to one blank page past the last with tiles (as a drag flips there) — an "add page" opens it.
+  const goToPage = (next: number) => setPage(clamp(next, 0, Math.max(totalPages - 1, pages)))
   // Bumped as a swipe starts: the (memoised) neighbour pages redraw with current values just before they slide in.
   const [peek, setPeek] = useState(0)
   const bumpPeek = () => setPeek((n) => n + 1)

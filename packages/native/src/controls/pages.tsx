@@ -1,4 +1,4 @@
-// RN twin of web/components/pages — PageStrip (canon: PC - Home, under the deck): a 64 --s1 pill of 34×52 page
+// RN twin of web/components/pages — PageStrip: a 64 --s1 pill of 34×52 page
 // cards (current = --pc + 2px --primary ring, drop target = --primary) and an "add page" card.
 import { Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'

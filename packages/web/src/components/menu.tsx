@@ -1,5 +1,5 @@
 'use client'
-// v2 Menu (canon: Ref - Components §26): a floating --s1 card of items — icon + label + shortcut, danger rows,
+// Menu: a floating --s1 card of items — icon + label + shortcut, danger rows,
 // dividers. Tokens: --lz-menu-min-width 240 · --lz-menu-radius 18 · --lz-menu-bg · --lz-menu-shadow ·
 // --lz-option-height 40 · --lz-option-radius 12. Parts: .lz-menu · __item[data-danger] · __icon · __label · __shortcut ·
 // __divider.

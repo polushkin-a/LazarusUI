@@ -9,7 +9,7 @@ import { GRID, gapFor, RADII, type Theme } from '@lazarus-ui/core'
  * by DraggableTile.
  */
 
-/** Cell guides under the tiles (canon: a quiet 1.5px --outline ring at the tile radius) — shows the cells the
+/** Cell guides under the tiles(a quiet 1.5px --outline ring at the tile radius) — shows the cells the
  * tiles snap to. */
 export function Guides({
   t,

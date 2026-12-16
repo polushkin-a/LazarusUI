@@ -1,10 +1,10 @@
 'use client'
-// v2 progress (canon: Ref - Components §24): a determinate / indeterminate bar, a skeleton block, a flowing wave
-// line, and a morphing loader. Tokens: --lz-progress-width 240 · --lz-progress-height 6 · --lz-progress-color (--primary)
+// progress: a determinate / indeterminate bar, a skeleton block, a flowing wave
+// line, and a loader that spins and morphs circle → diamond → star. Tokens: --lz-progress-width 240 · --lz-progress-height 6 · --lz-progress-color (--primary)
 // · --lz-progress-track; --lz-skeleton-width / -height / -radius; --lz-wave-width 150 · --lz-wave-color;
 // --lz-loader-size 20 · --lz-loader-color. Parts: .lz-progress · __fill · __indeterminate; .lz-skeleton;
-// .lz-wave-progress · __wave · __line; .lz-loader[data-container] · __blob.
-import { clamp, wavePath } from '@lazarus-ui/core'
+// .lz-wave-progress · __wave · __line; .lz-loader[data-container] · __shape · __morph · __still.
+import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@lazarus-ui/core'
 import type { HTMLAttributes, Ref } from 'react'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
 import './progress.css'
@@ -95,13 +95,18 @@ export function WaveProgress({ width, color, label = 'Loading', ...props }: Wave
   )
 }
 
-// Morph loader — a blob that liquid-morphs its corners (lzMorph). `container` sits it on a --pc tile.
+// Loader — a shape that spins and morphs circle → diamond → star → circle (the Android expressive loading
+// indicator). `container` sits it on a --pc tile. The morph is SMIL on the path's `d` (every shape has the same
+// commands, see core `morphPath`), the spin a CSS rotation; with reduced motion a still circle shows instead.
+const SHAPES = LOADER_SHAPES.map((s) => morphPath(s))
+const MORPH = [...SHAPES, SHAPES[0]].join(';')
+const EASE = '0.65 0 0.35 1'
 export interface LoaderProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
-  /** Blob size (px or CSS; a number follows `--lz-scale`). Default 20 (`--lz-loader-size`). */
+  /** Shape size (px or CSS; a number follows `--lz-scale`). Default 20 (`--lz-loader-size`). */
   size?: Size
   /** Sit it on a 44px --pc tile. */
   container?: boolean
-  /** Blob colour (any CSS colour, `--lz-loader-color`). Default `--primary`, or `--on-pc` on the tile. */
+  /** Shape colour (any CSS colour, `--lz-loader-color`). Default `--primary`, or `--on-pc` on the tile. */
   color?: string
   /** Accessible name. Default `Loading`. */
   label?: string
@@ -113,6 +118,22 @@ export function Loader({ size, container, color, label = 'Loading', ...props }: 
     '--lz-loader-color': color,
   }
   const { className, style, rest } = rootProps('lz-loader', props, vars)
+  const shape = (
+    <svg className="lz-loader__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path className="lz-loader__morph" d={SHAPES[0]}>
+        <animate
+          attributeName="d"
+          dur="2.4s"
+          repeatCount="indefinite"
+          values={MORPH}
+          keyTimes="0;0.3333;0.6667;1"
+          calcMode="spline"
+          keySplines={`${EASE};${EASE};${EASE}`}
+        />
+      </path>
+      <path className="lz-loader__still" d={SHAPES[0]} />
+    </svg>
+  )
   return (
     <span
       role="status"
@@ -122,7 +143,7 @@ export function Loader({ size, container, color, label = 'Loading', ...props }: 
       className={className}
       style={style}
     >
-      {container && <span className="lz-loader__blob" />}
+      {shape}
     </span>
   )
 }

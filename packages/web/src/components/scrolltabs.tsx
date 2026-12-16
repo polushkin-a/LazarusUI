@@ -1,6 +1,6 @@
 'use client'
-// v2 scrollable category tabs (canon: Ref - Components §03): a pill track that scrolls sideways (wheel + arrows), fade
-// arrows at the ends, the selected tab is --pc, an off plugin shows a power icon. A tablist: one tab stop, ←/→
+// scrollable category tabs: a pill track that scrolls sideways (wheel + arrows), fade
+// arrows at the ends, the selected tab is --pc, an `off` tab shows a power icon. A tablist: one tab stop, ←/→
 // (mirrored in RTL) / Home / End move focus and selection and scroll the tab into view; give it an `id` and render a
 // `TabPanel` for the current value to link the panel, as with Tabs.
 // Tokens: --lz-scroll-tab-height 32 · --lz-tabs-radius · --lz-tabs-font-size · --lz-tabs-bg.
@@ -14,7 +14,7 @@ import './scrolltabs.css'
 export interface CatOption {
   value: string
   label: ReactNode
-  /** Shows a power glyph (a plugin that's switched off). */
+  /** Shows a power glyph (something that's switched off). */
   off?: boolean
   disabled?: boolean
 }

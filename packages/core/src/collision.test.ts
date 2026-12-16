@@ -3,18 +3,16 @@ import {
   type Box,
   compact,
   contentPages,
-  dropNew,
   findSlot,
   nearestAllowed,
   nearestFreeSlot,
   overlaps,
   pagesUsed,
-  previewMove,
   refitLayout,
-  shiftsLocked,
   resolveAndFit,
   resolveCollisions,
 } from './collision'
+import { dropNew, previewMove, shiftsLocked } from './drop'
 
 type Tile = Box & { key: string }
 const t = (key: string, x: number, y: number, w: number, h: number): Tile => ({ key, x, y, w, h })

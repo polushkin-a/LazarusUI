@@ -8,7 +8,7 @@ import { useThemeVars } from '../theme'
 import { Button } from './buttons'
 import { VolumeFader } from './fader'
 import { IconGrid } from './icongrid'
-import { Skeleton } from './progress'
+import { Loader, Skeleton } from './progress'
 import { SecretField } from './secret'
 import { Grid } from './layout'
 import { MultiSelect } from './multiselect'
@@ -345,5 +345,32 @@ describe('Skeleton in a flex row', () => {
     const [circle, line] = [...container.querySelectorAll<HTMLElement>('.lz-skeleton')]
     expect(circle.style.getPropertyValue('--lz-skeleton-shrink')).toBe('0')
     expect(line.style.getPropertyValue('--lz-skeleton-shrink')).toBe('')
+  })
+})
+
+describe('Loader', () => {
+  it('spins and morphs circle → diamond → star → circle: one SMIL animation over same-shaped paths', () => {
+    const { container } = render(<Loader label="Saving" />)
+    expect(screen.getByRole('status', { name: 'Saving' })).toBeTruthy()
+    const anim = container.querySelector('animate') as SVGElement
+    expect(anim.getAttribute('attributeName')).toBe('d')
+    expect(anim.getAttribute('repeatCount')).toBe('indefinite')
+    const values = (anim.getAttribute('values') ?? '').split(';')
+    expect(values).toHaveLength(4)
+    expect(values[3]).toBe(values[0]) // back to the circle: a seamless loop
+    expect(new Set(values).size).toBe(3)
+    expect(anim.getAttribute('keyTimes')?.split(';')).toHaveLength(4)
+    // a still circle for reduced motion (CSS swaps it in), the svg out of the a11y tree
+    expect(container.querySelector('.lz-loader__still')?.getAttribute('d')).toBe(values[0])
+    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('container: the shape on a tile; size and colour as vars', () => {
+    const { container } = render(<Loader container size={28} color="red" />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.hasAttribute('data-container')).toBe(true)
+    expect(root.querySelector('.lz-loader__shape')).toBeTruthy()
+    expect(root.style.getPropertyValue('--lz-loader-color')).toBe('red')
+    expect(root.style.getPropertyValue('--lz-loader-size')).not.toBe('')
   })
 })

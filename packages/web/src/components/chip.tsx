@@ -1,5 +1,5 @@
 'use client'
-// v2 Chip (canon: Ref - Components §03): an outlined filter pill that fills --pc and squares a touch when selected.
+// Chip: an outlined filter pill that fills --pc and squares a touch when selected.
 // Tokens: --lz-chip-height 36 · --lz-chip-radius 18 · --lz-chip-radius-selected 10 · --lz-chip-font-size 13.5 ·
 // --lz-chip-selected-bg (--pc) · --lz-chip-selected-fg (--on-pc) · --lz-chip-padding-x 14.
 // Parts: .lz-chip[data-selected][data-removable][data-disabled] · __icon · __main · __count · __remove · __remove-icon.

@@ -12,7 +12,7 @@ export interface PageDotsProps {
   pageLabel?: (i: number) => string
 }
 
-// A floating s1 pill (canon Phone Preview: 28 thick, 12px ends): under the grid in portrait; in landscape the same
+// A floating s1 pill (28 thick, 12px ends): under the grid in portrait; in landscape the same
 // pill stood up on the right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.
 const DotsContainer = styled.View<{ landscape: boolean; bgColor: string }>`
   flex-direction: ${(p) => (p.landscape ? 'column' : 'row')};

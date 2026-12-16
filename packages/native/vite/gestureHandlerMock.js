@@ -9,7 +9,7 @@ const chain = new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : () 
 
 export const Gesture = new Proxy({}, { get: () => () => chain })
 export const GestureDetector = ({ children }) => children
-// A sheet's Modal wraps its content in one (Wave Link); here it's a plain View (its style lays the sheet out).
+// A sheet's Modal may wrap its content in one; here it's a plain View (its style lays the sheet out).
 export const GestureHandlerRootView = (props) => createElement(View, props)
 
 export default { Gesture, GestureDetector, GestureHandlerRootView }

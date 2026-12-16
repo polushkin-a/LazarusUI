@@ -1,5 +1,5 @@
 // @lazarus-ui/native — React Native (and react-native-web) renderer: the theme provider, icons, the tile surface and
-// chrome, and the controls (twins of @lazarus-ui/web). The ready-made tiles live in @lazarus-ui/tiles.
+// chrome, and the controls (twins of @lazarus-ui/web).
 export * from './theme'
 export * from './icons/Icon'
 export * from './webStyles'

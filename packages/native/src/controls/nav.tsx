@@ -1,4 +1,4 @@
-// RN twin of web/components/nav — Segmented, Tabs, Chip, RadioGroup (canon: Ref - Components §02/§03/§12).
+// RN twin of web/components/nav — Segmented, Tabs, Chip, RadioGroup.
 import { useEffect, useRef } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'

@@ -78,25 +78,56 @@
     stroke-linejoin: round;
   }
 
-  .lz-loader:not([data-container]),
-  .lz-loader__blob {
-    display: inline-block;
+  .lz-loader {
+    display: inline-grid;
+    place-items: center;
     flex: none;
+  }
+  .lz-loader__shape {
     width: var(--lz-loader-size, calc(20px * var(--lz-scale, 1)));
     height: var(--lz-loader-size, calc(20px * var(--lz-scale, 1)));
-    background: var(--lz-loader-color, var(--primary));
-    animation: lzMorph 2s ease-in-out infinite;
+    fill: var(--lz-loader-color, var(--primary));
+    animation: lzLoaderSpin 2.4s infinite;
+  }
+  .lz-loader__still {
+    display: none;
   }
   .lz-loader[data-container] {
     width: calc(44px * var(--lz-scale, 1));
     height: calc(44px * var(--lz-scale, 1));
-    flex: none;
     border-radius: var(--lz-field-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
     background: var(--pc);
-    display: grid;
-    place-items: center;
   }
-  .lz-loader__blob {
-    background: var(--lz-loader-color, var(--on-pc));
+  .lz-loader[data-container] .lz-loader__shape {
+    fill: var(--lz-loader-color, var(--on-pc));
+  }
+  /* Each morph turns it a third more, easing with the shape: a spin that surges as it changes. */
+  @keyframes lzLoaderSpin {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    33.333% {
+      transform: rotate(150deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    66.667% {
+      transform: rotate(300deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(450deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lz-loader__shape {
+      animation: none;
+    }
+    .lz-loader__morph {
+      display: none;
+    }
+    .lz-loader__still {
+      display: inline;
+    }
   }
 }

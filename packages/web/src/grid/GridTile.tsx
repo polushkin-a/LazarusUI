@@ -65,7 +65,7 @@ interface GridTileProps<T extends GridItem> {
   labels?: GridChromeLabels
 }
 
-// The DOM grid is always editable (canon "PC - Home"): hover (or keyboard focus, or selection — a touch screen's
+// The DOM grid is always editable: hover (or keyboard focus, or selection — a touch screen's
 // tap) shows the editing affordances — the ✕ plus a pad on every edge (touching a live pad turns it into its arrow
 // pill, pressing a half steps one cell) and a 2px --outline ring — and tells the tile it's hovered, so it can lift
 // its surface. A selected tile (its settings
