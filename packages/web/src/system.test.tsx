@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, useLayoutEffect } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button } from './components/buttons'
 import { Dialog } from './components/dialog'
@@ -9,7 +9,7 @@ import { TextField } from './components/textfield'
 import { Toggle } from './components/toggle'
 import { Icon } from './Icon'
 import { cx, layoutStyle, rootProps, toCss } from './system'
-import { knobVars, ThemeScope } from './theme'
+import { knobVars, ThemeScope, useThemeVars } from './theme'
 import { createTheme } from '@lazarus-ui/core'
 
 describe('system helpers', () => {
@@ -256,5 +256,58 @@ describe('layout & typography primitives', () => {
     expect(el.style.getPropertyValue('--primary')).toBe(t.primary)
     expect(el.style.getPropertyValue('--lz-scale')).toBe('0.8')
     expect(el.hasAttribute('data-paint')).toBe(true)
+  })
+})
+
+describe('refs and theme timing', () => {
+  it('a React 19 callback ref gets its own cleanup on detach, not a null call', () => {
+    const seen: (HTMLElement | null)[] = []
+    const cleanup = vi.fn()
+    const ref = (el: HTMLDivElement | null) => {
+      seen.push(el)
+      return cleanup
+    }
+    const obj = createRef<HTMLDivElement>()
+    const { unmount } = render(<Select ref={ref} options={[{ value: 'a', label: 'A' }]} />)
+    const { unmount: unmount2 } = render(<Select ref={obj} options={[{ value: 'a', label: 'A' }]} />)
+    expect(seen).toHaveLength(1)
+    expect(seen[0]).toBeInstanceOf(HTMLElement)
+    unmount()
+    expect(cleanup).toHaveBeenCalledTimes(1)
+    expect(seen).toHaveLength(1) // never called with null
+    expect(obj.current).toBeInstanceOf(HTMLElement)
+    unmount2()
+    expect(obj.current).toBeNull()
+  })
+
+  it('a plain callback ref still gets null on detach', () => {
+    const ref = vi.fn()
+    const { unmount } = render(<Select ref={ref} options={[{ value: 'a', label: 'A' }]} />)
+    unmount()
+    expect(ref).toHaveBeenLastCalledWith(null)
+  })
+
+  it('useThemeVars puts the vars on <html> before paint (a later layout effect already sees them)', () => {
+    const t = createTheme({ seed: { h: 150 } })
+    let read = ''
+    function Themed() {
+      useThemeVars(t)
+      return null
+    }
+    function Reader() {
+      useLayoutEffect(() => {
+        read = document.documentElement.style.getPropertyValue('--primary')
+      }, [])
+      return null
+    }
+    const { unmount } = render(
+      <>
+        <Themed />
+        <Reader />
+      </>,
+    )
+    expect(read).toBe(t.primary)
+    unmount()
+    expect(document.documentElement.style.getPropertyValue('--primary')).toBe('')
   })
 })

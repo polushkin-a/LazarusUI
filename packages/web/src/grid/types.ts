@@ -16,3 +16,20 @@ export interface TileRenderState {
   width: number
   height: number
 }
+
+/** The grid chrome's texts (i18n) — the badges and arrows on a tile, and the landing ghost. English by default. */
+export interface GridChromeLabels {
+  /** ✕. Default `Remove`. */
+  remove?: string
+  /** A locked tile's padlock. Default `Locked`. */
+  locked?: string
+  /** ↻. Default `Rotate`. */
+  rotate?: string
+  /** ↻ when the turned tile has no room. Default `No room to rotate`. */
+  noRoomToRotate?: string
+  /** A resize arrow's halves. Defaults `Grow one cell` / `Shrink one cell`. */
+  grow?: string
+  shrink?: string
+  /** The landing ghost of a drag that won't land. Default `No room`. */
+  noRoom?: string
+}

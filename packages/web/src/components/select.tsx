@@ -24,7 +24,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { FormValue, useFloating, useRovingKeys } from '../a11y'
+import { composing, FormValue, useFloating, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './field.css'
@@ -155,7 +155,8 @@ export function Select({
 
   const onListKey = useRovingKeys({ items: '[role="option"]', orientation: 'vertical', loop: false, typeahead: true })
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.defaultPrevented) return
+    // An input method mid-conversion owns its keys (Escape drops the candidate, not the sheet).
+    if (e.defaultPrevented || composing(e)) return
     if (e.key === 'Escape' && shownOpen) {
       e.preventDefault()
       close(true)
@@ -173,6 +174,7 @@ export function Select({
     return -1
   }
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e)) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const dir = e.key === 'ArrowDown' ? 1 : -1

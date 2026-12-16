@@ -10,3 +10,15 @@ export interface GridItem extends Box {
 
 /** Tactile feedback moments, so the app decides how they feel (haptics, a click sound…). */
 export type GridFeedback = 'tap' | 'hold'
+
+/** The grid chrome's texts (i18n): the ✕ and ↻ names and the landing ghost. English by default. */
+export interface GridChromeLabels {
+  /** ✕'s accessible name. Default `Remove tile`. */
+  remove?: string
+  /** ↻'s accessible name. Default `Rotate tile`. */
+  rotate?: string
+  /** The ghost of a move or resize that won't fit. Default `No room`. */
+  noRoom?: string
+  /** The resize ghost of a size the tile doesn't come in (`size` reads like `2×1`). Default `2×1 not supported`. */
+  notSupported?: (size: string) => string
+}

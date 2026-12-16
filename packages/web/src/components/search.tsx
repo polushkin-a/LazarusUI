@@ -3,6 +3,7 @@
 // Tokens: --lz-search-height 42 · --lz-search-radius 21 · the field family (./field).
 // Parts: .lz-search-bar · __icon · __input · __count · __clear · __clear-icon.
 import { type HTMLAttributes, type InputHTMLAttributes, type Ref, useRef } from 'react'
+import { composing } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './search.css'
@@ -63,7 +64,7 @@ export function SearchBar({
         }}
         onKeyDown={(e) => {
           inputProps?.onKeyDown?.(e)
-          if (e.key === 'Enter') onSubmit?.(value)
+          if (e.key === 'Enter' && !composing(e)) onSubmit?.(value)
         }}
       />
       {value && matches != null && <span className="lz-search-bar__count">{matches}</span>}

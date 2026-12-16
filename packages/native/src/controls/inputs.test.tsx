@@ -229,6 +229,27 @@ describe('TreeSelect', () => {
   })
 })
 
+describe('TreeSelect texts', () => {
+  it('the warning, the header count and the select-all action take translations', () => {
+    render(
+      <TreeSelect
+        labels={{ warn: 'Может тормозить опрос', selectAll: 'Выбрать все', count: (n, of) => `${n} из ${of}` }}
+        sections={[
+          { id: 'cpu', name: 'CPU', icon: 'memory', total: 1, rows: [{ path: 'cpu.f', name: 'Fan', warn: true }] },
+        ]}
+      />,
+    )
+    expect(screen.getByText('Может тормозить опрос')).toBeTruthy()
+    expect(screen.queryByText('May stall polling')).toBeNull()
+    const head = screen.getByLabelText('CPU, 0 из 1')
+    // react-native-web keeps accessibilityActions off the DOM: read them from the Pressable's fiber.
+    type Fiber = { memoizedProps?: { accessibilityActions?: { name: string; label?: string }[] }; return?: Fiber }
+    let f = Object.entries(head).find(([k]) => k.startsWith('__reactFiber'))?.[1] as Fiber | undefined
+    while (f && !f.memoizedProps?.accessibilityActions) f = f.return
+    expect(f?.memoizedProps?.accessibilityActions?.find((a) => a.name === 'selectAll')?.label).toBe('Выбрать все')
+  })
+})
+
 describe('TreeSelect, disabled section', () => {
   it('a disabled section neither opens nor ticks — by press, its box or a screen reader', () => {
     render(

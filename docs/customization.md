@@ -188,5 +188,22 @@ their own state: `TextField`, `TextArea`, `SearchBar`, `Select`, `Stepper`, `Sli
 ## Texts and i18n
 
 User-facing words that a component writes itself are props: `labels` on `Select`, `SecretField`, `Stepper`,
-`MultiSelect`, `Breadcrumbs`; `closeLabel` on `Toast`; `uploadLabel` on `IconGrid`; `clearLabel` on `SearchBar`;
-`cancelLabel` / `confirmLabel` on `Dialog`.
+`MultiSelect`, `Breadcrumbs`, `TreeSelect`, `DropArea`, `PathField`; `closeLabel` on `Toast`; `uploadLabel` on
+`IconGrid`; `clearLabel` on `SearchBar`; `cancelLabel` / `confirmLabel` on `Dialog`.
+
+The tile grid has two sets: `keyboardLabels` (what the keyboard control announces) and `labels` (the tile chrome —
+✕, padlock, ↻, the resize arrows — and the drag ghost's "No room"):
+
+```tsx
+<GridCanvas
+  keyboardLabels={{ noRoom: 'Здесь нет места.' }}
+  labels={{ remove: 'Убрать', locked: 'Закреплено', rotate: 'Повернуть', grow: 'Больше', shrink: 'Меньше', noRoom: 'Нет места' }}
+  …
+/>
+```
+
+The React Native `GridView` takes the same `labels` (`remove`, `rotate`, `noRoom`, `notSupported(size)`), and its
+`TreeSelect` takes `warn`, `selectAll` and `count(ticked, total)`.
+
+Text fields leave Enter to an input method while it is composing (Japanese, Chinese, Korean): confirming a
+conversion never submits a `SearchBar`, picks a `Select` option or commits a `Stepper` value.

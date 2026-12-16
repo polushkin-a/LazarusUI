@@ -58,6 +58,24 @@ describe('Select', () => {
     expect((screen.getByPlaceholderText('Search…') as HTMLInputElement).value).toBe('')
   })
 
+  it('searchable: keys that drive an IME conversion stay with the IME (no pick, no move)', () => {
+    const onChange = vi.fn()
+    const plain = [
+      { value: 'a', label: 'Alpha' },
+      { value: 'b', label: 'Beta' },
+    ]
+    render(<Select value="" placeholder="Pick one" options={plain} onChange={onChange} searchable />)
+    open()
+    const box = screen.getByPlaceholderText('Search…')
+    fireEvent.keyDown(box, { key: 'ArrowDown', isComposing: true })
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(box, { key: 'Escape', isComposing: true }) // drops the IME candidate, not the sheet
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByText('Beta')).toBeTruthy() // still open
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(onChange).toHaveBeenCalledWith('a')
+  })
+
   it('disabled: does not open', () => {
     render(<Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} disabled />)
     open()

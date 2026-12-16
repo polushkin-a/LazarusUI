@@ -156,14 +156,24 @@ export function useControlled<T>(
 
 /**
  * One ref callback that feeds several refs — a component's own `useRef` and the caller's `ref` prop — so neither
- * overrides the other.
+ * overrides the other. A callback ref that returns a cleanup (React 19) gets that cleanup on detach, not a `null`
+ * call; every other ref is reset with `null` as usual.
  */
 export function useMergedRef<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
   return useMemo(
     () => (el: T | null) => {
-      for (const r of refs) {
-        if (typeof r === 'function') r(el)
-        else if (r) (r as { current: T | null }).current = el
+      const undo = refs.map((r) => {
+        if (typeof r === 'function') {
+          const cleanup = r(el)
+          return typeof cleanup === 'function' ? cleanup : () => r(null)
+        }
+        if (r) (r as { current: T | null }).current = el
+        return () => {
+          if (r) (r as { current: T | null }).current = null
+        }
+      })
+      return () => {
+        for (const u of undo) u()
       }
     },
     refs,

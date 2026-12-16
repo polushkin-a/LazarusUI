@@ -155,8 +155,10 @@ export function DropArea({
 }: DropAreaProps) {
   const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-drop-area', props)
   const input = useRef<HTMLInputElement>(null)
-  const { over, handlers } = useDropTarget((files) => onFiles?.(files), !!state)
-  const s: DropState = state ?? (over ? 'over' : 'idle')
+  // An outside `state` drives the look; drops are refused only while the zone can't take one (disabled, uploading) —
+  // elsewhere a refused drop would let the browser open the file itself.
+  const { over, handlers } = useDropTarget((files) => onFiles?.(files), state === 'disabled' || state === 'uploading')
+  const s: DropState = state === 'idle' || state === undefined ? (over ? 'over' : 'idle') : state
   const ic = DROP_ICON[s]
   const t = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
   const sb = sub ?? (s === 'idle' ? <span className="lz-drop-area__browse">{labels.browse ?? 'or browse'}</span> : null)

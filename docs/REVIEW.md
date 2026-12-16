@@ -38,6 +38,15 @@ was the **public API of the DOM components**: it was built for a single consumer
 | 23  | Docs site: the top bar overflowed on phones (390 px), no `<main>` on the landing, skipped heading levels, scrollable code not focusable, unlabelled demo inputs                                                                                                                                                 | medium   | fixed                                                                        |
 | 24  | Package `files`/`exports` shipped and exposed test files; Biome schema behind the CLI                                                                                                                                                                                                                           | low      | fixed                                                                        |
 | 25  | GitHub Pages deploy fails until Pages is enabled for the repository                                                                                                                                                                                                                                             | low      | owner: Settings → Pages → Source: GitHub Actions                             |
+| 26  | Grid chrome (✕, padlock, ↻, resize arrows, the drag ghost's "No room") could not be translated on web or native                                                                                                                                                                                                 | medium   | fixed — `labels` on `GridCanvas` / `GridView`                                |
+| 27  | `TreeSelect`'s "May stall polling" (web + native) and native "Select all" / "2 of 5" were hard-coded                                                                                                                                                                                                            | medium   | fixed — `labels`                                                             |
+| 28  | `useMergedRef` ignored the cleanup a React 19 callback ref returns (and called it with `null` instead)                                                                                                                                                                                                          | medium   | fixed                                                                        |
+| 29  | `useThemeVars` set the variables after the first paint (one unthemed frame)                                                                                                                                                                                                                                     | medium   | fixed — layout effect                                                        |
+| 30  | `Stepper` ± disabled itself at a limit and dropped the keyboard focus to `<body>`                                                                                                                                                                                                                               | medium   | fixed — `aria-disabled`                                                      |
+| 31  | A `GridCanvas` unmounted mid-press still lifted the tile 500 ms later and leaked window listeners                                                                                                                                                                                                               | medium   | fixed                                                                        |
+| 32  | `DropArea` with any `state` refused drops, so the browser opened the dropped file                                                                                                                                                                                                                               | high     | fixed — only `disabled` / `uploading` refuse                                 |
+| 33  | `PageStrip` drag used a fixed 40 px slot, wrong at any `--lz-scale` but 1                                                                                                                                                                                                                                       | medium   | fixed — measures the cards                                                   |
+| 34  | Enter during IME composition submitted `SearchBar`, picked a `Select` option, committed `Stepper`                                                                                                                                                                                                               | medium   | fixed                                                                        |
 
 ---
 
@@ -158,6 +167,10 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 - `FieldFrame`/`TextField` root is a `<div>` with a `<label for>`; the `as` prop is deprecated and ignored.
 - Composite widgets have one tab stop: Tab leaves a radio group, tab list or menu instead of visiting every item.
 - `Select` and `Tooltip` floating layers use the `popover` attribute (top layer) and position with `position: fixed`.
+- `Stepper`: at a limit its − / + button is `aria-disabled="true"` (still focusable), not `disabled`.
+- `DropArea`: a `state` other than `disabled` / `uploading` no longer turns drops off; `state="idle"` still shows
+  the drag-over look.
+- `useThemeVars` applies the variables in a layout effect (before paint) instead of a passive one.
 
 ---
 
@@ -172,3 +185,39 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 4. **Lazy theme**: compute a palette on demand instead of `THEMES` at load.
 5. **Visual regression tests** (Playwright screenshots of the site's pages) and accessibility checks (axe) in CI.
 6. Drop the `overrides` once Expo and `react-native-svg` ship the patched `minimatch` / `css-what`.
+7. **Toast region**: a `ToastRegion` (one persistent `aria-live` region, a stack, focus hotkey) so every toast is
+   announced, whatever the screen reader does with live regions that arrive already filled.
+8. **Forced colours**: `@media (forced-colors: active)` for every state drawn only by a fill — `Toggle`, `Check`,
+   `Radio`, `Slider` / `VolumeFader`, `Progress`, `Tabs`, `Chip` — checked in Playwright with `forcedColors: 'active'`.
+9. **Composition**: `asChild` on buttons and list rows, a `MenuButton` / `Popover` pair, an `open` prop on `Dialog`.
+10. **Size budget**: `size-limit` per entry in CI.
+
+---
+
+## 4. Against UI-library practice
+
+Compared with Radix UI, React Aria, MUI, Chakra / Mantine (web) and React Native Paper / Tamagui (native).
+
+| Practice                                                                  | Reference                                            | Lazarus UI                                                        | Status                                        |
+| ------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| Controlled + uncontrolled (`value` / `defaultValue` / `onChange`)         | all                                                  | every input (`useControlled`)                                     | done                                          |
+| `ref` on every component, merged with internal refs, React 19 ref cleanup | Radix, MUI                                           | `ref` prop + `useMergedRef`                                       | done (#28)                                    |
+| `className` / `style` / native attributes pass through                    | all                                                  | `rootProps`                                                       | done                                          |
+| One tab stop per composite widget, APG keyboard maps, tested              | React Aria, Radix                                    | `useRovingKeys`, `apg.test.tsx`                                   | done                                          |
+| Focus never lost when a control changes state                             | React Aria                                           | Stepper fixed (#30)                                               | done                                          |
+| Reduced motion respected globally                                         | React Aria, Chakra                                   | `prefers-reduced-motion` in `base.css`                            | done                                          |
+| RTL (logical properties, mirrored keys)                                   | React Aria, MUI                                      | logical CSS, `isRtl`                                              | done                                          |
+| IME-safe Enter handling                                                   | React Aria, Mantine                                  | `composing()` (#34)                                               | done                                          |
+| Every built-in string overridable (i18n)                                  | React Aria (locale packs), MUI                       | `labels` props (#26, #27)                                         | done; a single locale provider is not offered |
+| Styles overridable without specificity wars                               | Mantine (`@layer`), Radix Themes                     | `@layer lazarus` + BEM + `--lz-*` tokens                          | done                                          |
+| SSR / RSC safe (`'use client'`, no DOM at import)                         | all                                                  | `'use client'`, guarded globals, `ThemeScope` renders vars inline | done                                          |
+| No flash of unthemed content                                              | MUI, Chakra                                          | layout effect (#29); `ThemeScope` for SSR                         | done                                          |
+| Per-component entries, tree-shakable, icons on demand                     | MUI, Mantine                                         | `exports` map, `sideEffects` (web/core), icon registry            | done (web, core)                              |
+| Built `dist` (ESM + `.d.ts`), semver, changelog                           | all                                                  | sources only, no changesets                                       | roadmap 1                                     |
+| Prefixed global CSS variables                                             | Radix Themes (`--accent-*`), Mantine (`--mantine-*`) | `--bg`, `--primary`, …                                            | roadmap 2                                     |
+| Same contract on native                                                   | Tamagui, Paper                                       | controlled-only, no `style` props                                 | roadmap 3                                     |
+| Toasts announced from a persistent live region                            | Radix Toast viewport, React Aria `ToastRegion`       | each `Toast` is its own `role="status"` / `alert`                 | roadmap 7                                     |
+| Windows High Contrast (`forced-colors`) for state shown by fill only      | React Aria, Fluent                                   | handled in `Segmented`, `ConnectedGroup`, `Search` only           | roadmap 8                                     |
+| Composable primitives (`asChild` / slots, a menu trigger, a popover)      | Radix, React Aria                                    | fixed shapes; `Menu` has no trigger, `Dialog` opens by mounting   | roadmap 9                                     |
+| Automated axe + visual regression in CI                                   | Radix, Chakra                                        | local Playwright harness only                                     | roadmap 5                                     |
+| Bundle-size budget in CI                                                  | MUI, Mantine (size-limit)                            | none                                                              | roadmap 10                                    |

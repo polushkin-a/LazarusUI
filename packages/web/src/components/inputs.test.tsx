@@ -117,4 +117,15 @@ describe('SearchBar', () => {
     fireEvent.click(screen.getByTitle('Clear'))
     expect(onChange).toHaveBeenCalledWith('')
   })
+
+  it('Enter that confirms an IME conversion does not submit; a plain Enter does', () => {
+    const onSubmit = vi.fn()
+    render(<SearchBar defaultValue="とうきょう" onSubmit={onSubmit} />)
+    const input = screen.getByRole('searchbox')
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 }) // Safari reports composition this way
+    expect(onSubmit).not.toHaveBeenCalled()
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledWith('とうきょう')
+  })
 })
