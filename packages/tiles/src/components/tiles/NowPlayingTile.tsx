@@ -1,4 +1,4 @@
-import { frameTile, KINDS, type NowPlayingData } from '../../engine'
+import { frameTile, fT, KINDS, type NowPlayingData } from '../../engine'
 import type { Theme } from '@lazarus-ui/native'
 import { SizedTile } from '../SizedTile'
 import { useTileScale } from '@lazarus-ui/native'
@@ -63,6 +63,13 @@ export function NowPlayingTile({ t, box, cell = 74, d, onControl, onJump, onSeek
         repeat: d.repeat === 'one' ? text.ctrl.repeat_one : text.ctrl.repeat,
         like: text.ctrl.favorite,
         track: text.seek,
+        vol: text.volume,
+      }}
+      values={{
+        ...(d.len > 0
+          ? { track: { now: Math.min(1, d.pos / d.len), step: 10 / d.len, text: text.timeOf(fT(d.pos), fT(d.len)) } }
+          : {}),
+        ...(d.vol !== undefined ? { vol: { text: `${Math.round(d.vol * 100)}%` } } : {}),
       }}
     />
   )

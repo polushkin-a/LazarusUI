@@ -83,6 +83,7 @@ export function CoversTile({ t, box, cell = 74, items, playingId, aspect, onPick
       box={box}
       frame={frame}
       onTap={pick}
+      labels={Object.fromEntries(items.map((it, i) => [String(i), it.title]))}
       onHold={onHold ? (id) => id !== 'page' && items[Number(id)] && onHold(Number(id)) : undefined}
     />
   )

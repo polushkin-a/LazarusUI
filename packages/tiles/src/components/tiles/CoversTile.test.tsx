@@ -9,7 +9,8 @@ import { CoversTile } from './CoversTile'
 const t = getTheme('palenight', 'dark')
 const box = (w: number, h: number) => ({ width: w * 74 + (w - 1) * 15, height: h * 74 + (h - 1) * 15 })
 const items = Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, title: `List ${i}` }))
-const zone = (id: string) => screen.getByRole('button', { name: id })
+// A cover is named by its title (a screen reader hears it), the dots by "Next page".
+const zone = (name: string) => screen.getByRole('button', { name })
 const badges = (c: HTMLElement) => c.innerHTML.split('graphic_eq').length - 1
 afterEach(() => vi.useRealTimers())
 
@@ -19,7 +20,7 @@ describe('CoversTile', () => {
     const onPick = vi.fn()
     const r = render(<CoversTile t={t} box={box(4, 4)} items={items} onPick={onPick} />)
     const before = r.container.innerHTML
-    fireEvent.click(zone('2'))
+    fireEvent.click(zone('List 2'))
     expect(onPick).toHaveBeenCalledWith(2)
     expect(r.container.innerHTML).not.toBe(before) // the badge
     act(() => vi.advanceTimersByTime(6100))
@@ -27,7 +28,7 @@ describe('CoversTile', () => {
   })
   it('the player confirming ends the wait; the playing one keeps its badge', () => {
     const r = render(<CoversTile t={t} box={box(4, 4)} items={items} />)
-    fireEvent.click(zone('1'))
+    fireEvent.click(zone('List 1'))
     r.rerender(<CoversTile t={t} box={box(4, 4)} items={items} playingId="p1" />)
     const plain = render(<CoversTile t={t} box={box(4, 4)} items={items} playingId="p1" />)
     expect(r.container.innerHTML).toBe(plain.container.innerHTML)
@@ -43,9 +44,9 @@ describe('CoversTile', () => {
       game: i === 2 ? { running: true, dl: 40, off: true } : undefined,
     }))
     render(<CoversTile t={t} box={box(2, 1)} items={many} aspect={1.5} onHold={onHold} />)
-    fireEvent.contextMenu(zone('0'))
+    fireEvent.contextMenu(zone('Game 0'))
     const first = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))
-    fireEvent.click(zone('page'))
+    fireEvent.click(zone('Next page'))
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).not.toEqual(first)
   })
 })

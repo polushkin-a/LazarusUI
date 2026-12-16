@@ -76,6 +76,12 @@ export const TILE_TEXT = {
   tapToAllow: 'Tap to allow',
   djMark: 'DJ',
   pageN: (n: number) => `Page ${n}`,
+  /** A pager's zone, for a screen reader. */
+  nextPage: 'Next page',
+  /** A volume fader, for a screen reader. */
+  volume: 'Volume',
+  /** Where a track is, for a screen reader: "1:23 of 3:45". */
+  timeOf: (pos: string, len: string) => `${pos} of ${len}`,
 
   muteMic: 'Mute mic',
   mute: 'Mute',

@@ -161,6 +161,8 @@ export function WaveWidget({
           onFader={onInput ? eng.onFader : undefined}
           onTap={eng.onTap}
           onHold={eng.onHold}
+          labels={eng.labels}
+          values={eng.values}
         />
         {sheetEl}
       </>

@@ -90,13 +90,15 @@ export function MicVolume({
   }, [volume, drag])
 
   const shown = drag ?? volume
+  const notch = Math.max(1, step || 0) // 0 / NaN would make every value NaN
+  const title = name ?? (isOutput ? text.output : text.mic)
   const frame = frameTile(KINDS.slider, box.width, box.height, {
     scale,
     text,
     cell,
     iconsOut,
     d: {
-      name: name ?? (isOutput ? text.output : text.mic),
+      name: title,
       g: icon ?? (isOutput ? 'headphones' : 'mic'),
       v: Math.max(0, Math.min(1, shown / max)),
       val: String(shown),
@@ -108,7 +110,7 @@ export function MicVolume({
   })
 
   const onFader = (_: string, v: number) => {
-    const next = Math.max(0, Math.min(max, Math.round((v * max) / step) * step))
+    const next = Math.max(0, Math.min(max, Math.round((v * max) / notch) * notch))
     if (next === shown) return
     onStep?.(next === 0 || next === max ? 2 : 1)
     setDrag(next)
@@ -136,6 +138,8 @@ export function MicVolume({
       frame={frame}
       onFader={onVolume ? onFader : undefined}
       onTap={(id) => id === 'mute' && onMute?.()}
+      labels={{ v: title, mute: mutedIn && !isOutput ? text.unmuteNamed(title) : text.muteNamed(title) }}
+      values={{ v: { now: Math.max(0, Math.min(1, shown / max)), step: notch / max, text: `${shown}%` } }}
     />
   )
 }

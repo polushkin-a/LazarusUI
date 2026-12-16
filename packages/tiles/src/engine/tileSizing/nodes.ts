@@ -17,6 +17,8 @@ interface Base {
   /** A touch zone the renderer wires: `tap:<id>` (a long press reports the same id as a hold) or `fader:<id>` (the
    * node's box is the zone). */
   hit?: string
+  /** A fader zone's level, 0–1: what a screen reader reads and steps from. */
+  av?: number
 }
 export interface RectNode extends Base {
   k: 'r'
@@ -97,7 +99,7 @@ export const R = (
   h: number,
   bg: Paint,
   rad: RectNode['rad'] = 0,
-  o: { sh?: string; op?: number; hit?: string; img?: string } = {},
+  o: { sh?: string; op?: number; hit?: string; img?: string; av?: number } = {},
 ): RectNode => ({
   k: 'r',
   x,
@@ -109,6 +111,7 @@ export const R = (
   op: o.op ?? 1,
   ...(o.sh ? { sh: o.sh } : {}),
   ...(o.hit ? { hit: o.hit } : {}),
+  ...(o.av !== undefined ? { av: o.av } : {}),
   ...(o.img ? { img: o.img } : {}),
 })
 

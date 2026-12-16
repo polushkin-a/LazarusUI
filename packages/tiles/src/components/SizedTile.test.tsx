@@ -76,27 +76,27 @@ describe('SizedTile', () => {
         <SizedTile t={t} box={box} frame={f} />
       </TileStateContext.Provider>,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'bigger-tile' }))
-    fireEvent.click(screen.getByRole('button', { name: 'bigger-cells' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bigger tile' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bigger cells' }))
     expect(onFix.mock.calls.map((c) => c[0])).toEqual([{ tile: f.need }, { cell: f.minCell }])
   })
   it('a pressed button shrinks and squares off (a bare one dims); a big zone gets a state layer', () => {
     const box = at(4, 4, 74)
     const np = frameTile(KINDS.nowPlaying, box.width, box.height, { cell: 74 })
     const { container } = render(<SizedTile t={t} box={box} frame={np} onTap={vi.fn()} />)
-    const next = screen.getByRole('button', { name: 'next' })
+    const next = screen.getByRole('button', { name: 'Next' })
     const shrunk = () => container.innerHTML.match(/scale\(0\.9\)/g)?.length ?? 0
     expect(shrunk()).toBe(0)
     fireEvent.keyDown(next, KEY)
     expect(shrunk()).toBe(2)
     fireEvent.keyUp(next, KEY)
     expect(shrunk()).toBe(0)
-    fireEvent.keyDown(screen.getByRole('button', { name: 'shuffle' }), KEY)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Shuffle' }), KEY)
     expect(container.innerHTML).toContain('opacity: 0.55')
     const one = at(1, 1)
     const ring = frameTile(KINDS.nowPlaying, one.width, one.height, { cell: 52 })
     const r = render(<SizedTile t={t} box={one} frame={ring} onTap={vi.fn()} />)
-    const play = r.getAllByRole('button', { name: 'play' }).at(-1) as HTMLElement
+    const play = r.getAllByRole('button').at(-1) as HTMLElement // the whole ring plays
     fireEvent.keyDown(play, KEY)
     expect(play.style.opacity).toBe('0.1')
   })
@@ -105,7 +105,7 @@ describe('SizedTile', () => {
     const box = at(3, 3)
     const np = frameTile(KINDS.nowPlaying, box.width, box.height, { cell: 52 })
     render(<SizedTile t={t} box={box} frame={np} onTap={onTap} onFader={vi.fn()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(onTap).toHaveBeenCalledWith('next')
     const g = frameTile(KINDS.graph, ...([at(2, 2).width, at(2, 2).height] as const), { cell: 52 })
     const { container } = render(<SizedTile t={t} box={at(2, 2)} frame={g} />)

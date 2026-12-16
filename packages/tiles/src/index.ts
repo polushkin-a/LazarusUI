@@ -5,6 +5,7 @@ export * from './engine'
 
 // sizing: a tile that picks its layout for its footprint, and the "too small" state a grid host can track
 export * from './components/SizedTile'
+export type { ZoneValue } from './components/sizedZones'
 export * from './components/useBlockedTiles'
 export * from './overlay'
 

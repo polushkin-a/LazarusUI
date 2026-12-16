@@ -300,6 +300,10 @@ export const STEAM_TILE = widget<SteamVmData>(
   (d) => ({
     ...(d.vm.surface === 'pc' && !d.vm.msg ? { tint: 'var(--pc)' } : {}),
     alert: false,
-    ...(d.vm.tap ? { tap: 'tile' } : {}),
+    ...(d.vm.tap ? { tap: 'tile', lbl: steamName(d.vm) } : {}),
   }),
 )
+
+/** What a screen reader calls a tile that is one button: its message, else the game it shows. */
+const steamName = (v: SteamVM) =>
+  v.msg?.title ?? v.text?.title ?? v.text?.logo ?? v.logoOver?.text ?? v.art?.seed ?? undefined

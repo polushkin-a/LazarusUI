@@ -42,7 +42,7 @@ describe('MicVolume', () => {
     const onMute = vi.fn()
     render(<MicVolume t={t} box={box(2, 2)} volume={64} max={100} name="Spotify" onMute={onMute} />)
     expect(screen.getByText('Spotify')).toBeTruthy()
-    fireEvent.click(btn('mute') as HTMLElement)
+    fireEvent.click(btn('Mute Spotify') as HTMLElement)
     expect(onMute).toHaveBeenCalled()
   })
 })

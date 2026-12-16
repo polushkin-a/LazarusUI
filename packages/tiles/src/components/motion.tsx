@@ -57,7 +57,11 @@ export function useDragScroll(horizontal: boolean, max: number, reset: unknown) 
     })
     return () => off.removeListener(id)
   }, [off])
-  useEffect(() => setFade({ start: -at.current > 2, end: -at.current < max - 2 }), [max])
+  useEffect(() => {
+    setFade({ start: -at.current > 2, end: -at.current < max - 2 })
+    // Less to scroll (a song gone from the queue, a bigger tile): from past the new end back to it.
+    if (at.current < -max) to(-max, 520)
+  }, [max])
   // Where the wheel's glide is headed: a run of notches (a trackpad sends one every frame) adds up from there, not from
   // where the glide has got to, so every px of input scrolls. Anything else moving the content forgets it.
   const wheelTo = useRef<number | null>(null)

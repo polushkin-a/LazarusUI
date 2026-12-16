@@ -207,6 +207,8 @@ export interface FlowPart extends Flow {
   fd?: FaderIn
   id?: string
   locked?: boolean
+  /** What a screen reader calls the fader (its channel). */
+  lbl?: string
 }
 export type FlowNode = GroupNode | FlowText | FlowIcon | FlowSvg | FlowPart
 

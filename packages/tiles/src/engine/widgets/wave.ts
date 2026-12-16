@@ -235,6 +235,7 @@ function item(it: WvItem, fg: string, col: boolean, tx: TileText): FlowNode | nu
         fd: it.fd,
         id: it.target,
         locked: it.locked,
+        lbl: it.lbl,
         css: it.flex !== undefined ? flexOf(it.flex) : undefined,
       })
   }
