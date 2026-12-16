@@ -2,7 +2,15 @@
 // activates it. The lifted tile follows the pointer in a <body> portal, painted straight to the DOM (no re-render per
 // move); the rest of the layout reflows live as the drop would leave it, and holding past the flip zone's edge turns
 // the page. Every decision is @lazarus-ui/core, as for the keyboard (./useGridKeyboard).
-import { clamp, EDGE_DWELL_MS, nextFlipPage, previewMove, sizeLabel, snapMove } from '@lazarus-ui/core'
+import {
+  type CollisionRules,
+  clamp,
+  EDGE_DWELL_MS,
+  nextFlipPage,
+  previewMove,
+  sizeLabel,
+  snapMove,
+} from '@lazarus-ui/core'
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -38,6 +46,8 @@ interface Options<T extends GridItem> {
   onDragActiveChange?: (active: boolean, key?: string) => void
   /** The ghost's text where the drop won't land (i18n). Default `No room`. */
   noRoomLabel?: string
+  /** The collision rules a drop follows (core `previewMove`). */
+  rules?: CollisionRules<T>
 }
 
 export function useGridDrag<T extends GridItem>({
@@ -57,6 +67,7 @@ export function useGridDrag<T extends GridItem>({
   onActivate,
   onDragActiveChange,
   noRoomLabel = 'No room',
+  rules,
 }: Options<T>) {
   const dragElRef = useRef<HTMLDivElement>(null)
   const ghostRef = useRef<HTMLDivElement>(null)
@@ -150,7 +161,7 @@ export function useGridDrag<T extends GridItem>({
     const cur = all.find((w) => w.key === d.key)
     if (!cur) return null
     const box = snapMove(cur, d.px, d.py, step, p * rows, cols, rows)
-    return { cur, box, ...previewMove(all, d.key, box, cols, rows) }
+    return { cur, box, ...previewMove(all, d.key, box, cols, rows, rules) }
   }
   // Re-preview when the hovered cell (or the page under it) changes — not on every pixel.
   const refreshPreview = (force = false) => {
@@ -267,9 +278,10 @@ export function useGridDrag<T extends GridItem>({
     setDragKey(null)
     onDragActiveChange?.(false)
     if (!d || !commit) return
-    // Commit exactly what the hover previewed.
+    // Commit exactly what the hover previewed — nothing under the red "No room" ghost (a rule refused the drop, or
+    // the tile would be pushed off the page it was dropped on), as the keyboard drop and the ghost itself say.
     const drop = dropFor(d)
-    if (!drop || (drop.box.x === drop.cur.x && drop.box.y === drop.cur.y)) return
+    if (!drop?.valid || (drop.box.x === drop.cur.x && drop.box.y === drop.cur.y)) return
     live.current.onChange(drop.layout)
   }
 

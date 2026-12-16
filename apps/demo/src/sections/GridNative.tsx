@@ -1,26 +1,42 @@
-import { useEffect, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import { type Box, FONT, PageStrip, resolveAndFit, type Theme, UNDO_MS, UndoBar } from '@lazarus-ui/native'
+import { useEffect, useMemo, useState } from 'react'
+import { Text, View } from 'react-native'
+import {
+  type Box,
+  Button,
+  FONT,
+  IconButton,
+  PageStrip,
+  previewMove,
+  type Theme,
+  UNDO_MS,
+  UndoBar,
+} from '@lazarus-ui/native'
 import { EdgeCue, GridView, PageDots, usePager } from '@lazarus-ui/native/grid'
-import { DASH, type DemoItem, SIZES } from '../data'
+import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
+import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'
 
-const CELL = 64
-const COLS = 4
-const ROWS = 8
-const GAP = 16
-const span = (n: number) => n * CELL + (n - 1) * GAP
+const FRAME_PAD = 16
 
 /** A phone-sized React Native dashboard: view mode swipes pages and taps tiles; edit mode (long-press empty space
- * or the button) wiggles, drags (long-press a tile, hold it at the screen edge to flip), and resizes from pads. */
-export function GridNative({ t }: { t: Theme }) {
-  const [items, setItems] = useState<DemoItem[]>(DASH)
+ * or the button) wiggles, drags (long-press a tile, hold it at the screen edge to flip), and resizes from pads.
+ * The page's controls set the phone's orientation, the cell size and the collision rules. */
+export function GridNative({ t, s }: { t: Theme; s: GridSettings }) {
+  const { cols, rows, cell, gap, width, height } = demoDims(s)
+  const rules = useMemo(() => demoRules(s), [s])
+  const [items, setItems] = useDemoLayout(cols, rows)
   const [editing, setEditing] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const [removed, setRemoved] = useState<DemoItem | null>(null)
-  const [tapped, setTapped] = useState<string | null>(null)
-  // The "phone" frame below is the visible window: pages swipe in from its edge.
-  const pager = usePager({ items, rows: ROWS, stride: span(COLS) + 2 * 16, landscape: false, editing })
+  const [note, setNote] = useState<string | null>(null)
+  // The "phone" frame below is the visible window: pages swipe in from its edge (from below in landscape).
+  const pager = usePager({
+    items,
+    rows,
+    stride: (s.landscape ? height : width) + 2 * FRAME_PAD,
+    landscape: s.landscape,
+    editing,
+  })
 
   useEffect(() => {
     if (!removed) return
@@ -28,93 +44,135 @@ export function GridNative({ t }: { t: Theme }) {
     return () => clearTimeout(id)
   }, [removed])
 
-  const commit = (key: string, box: Box) =>
-    setItems((prev) => {
-      const cur = prev.find((w) => w.key === key)
-      if (!cur) return prev
-      return resolveAndFit(
-        { ...cur, ...box },
-        { x: cur.x, y: cur.y },
-        prev.filter((w) => w.key !== key),
-        COLS,
-        ROWS,
-      )
-    })
+  // Commit exactly what the drop previewed, under the same rules; a refused one returns false → the tile glides back.
+  const commit = (key: string, box: Box) => {
+    const { layout, valid } = previewMove(items, key, box, cols, rows, rules)
+    if (!valid) {
+      setNote('no room there under these rules')
+      return false
+    }
+    setItems(layout)
+    setNote(null)
+    return true
+  }
+  const put = (item: DemoItem, keepSpot: boolean) => {
+    const next = place(item, items, pager.page, cols, rows, rules, keepSpot)
+    if (next) {
+      setItems(next)
+      // show where it landed (a full page — or a rule — can send it further on)
+      const landed = next.find((w) => w.key === item.key)
+      if (landed) pager.goToPage(Math.floor(landed.y / rows))
+    }
+    setNote(next ? null : 'no room the rules allow')
+    return !!next
+  }
 
   return (
     <View style={{ alignItems: 'center', gap: 14 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Pressable
-          onPress={() => {
+        <Button
+          t={t}
+          variant={editing ? 'filled' : 'tonal'}
+          onClick={() => {
             setEditing(!editing)
             setSelected(null)
           }}
-          style={{
-            height: 40,
-            paddingHorizontal: 18,
-            borderRadius: 20,
-            justifyContent: 'center',
-            backgroundColor: editing ? t.primary : t.s2,
-          }}
         >
-          <Text style={{ fontFamily: FONT.uiBold, fontSize: 14, color: editing ? t.onPrimary : t.on }}>
-            {editing ? 'Done' : 'Edit'}
-          </Text>
-        </Pressable>
-        <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>
-          {editing
-            ? 'long-press a tile to drag · tap to select'
-            : tapped
-              ? `tapped “${tapped}”`
-              : 'swipe pages · long-press empty space'}
+          {editing ? 'Done' : 'Edit'}
+        </Button>
+        <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar, flexShrink: 1 }}>
+          {note ??
+            (editing ? 'long-press a tile to drag · tap to select' : 'swipe pages · long-press empty space to edit')}
         </Text>
       </View>
 
-      {/* The "phone": a frame holding the grid, the edge cue over it, and the page dots below. */}
-      <View
-        style={{
-          padding: 16,
-          borderRadius: 36,
-          backgroundColor: t.bg,
-          borderWidth: 8,
-          borderColor: t.s3,
-          overflow: 'hidden',
-        }}
-      >
-        <EdgeCue t={t} pager={pager} />
-        <GridView
-          t={t}
-          items={items}
-          pager={pager}
-          cols={COLS}
-          rows={ROWS}
-          cell={CELL}
-          gap={GAP}
-          editing={editing}
-          selectedKey={selected}
-          onSelect={setSelected}
-          allowedSizes={(it) => SIZES[it.kind]}
-          onCommit={commit}
-          onRemove={(key) => {
-            setRemoved(items.find((w) => w.key === key) ?? null)
-            setItems((prev) => prev.filter((w) => w.key !== key))
-            setSelected(null)
+      <View style={{ flexDirection: s.landscape ? 'row' : 'column', alignItems: 'center', gap: 12 }}>
+        {/* The "phone": a frame holding the grid, the edge cue over it, and the page dots beside it. */}
+        <View
+          style={{
+            padding: FRAME_PAD,
+            borderRadius: 36,
+            backgroundColor: t.bg,
+            borderWidth: 8,
+            borderColor: t.s3,
+            overflow: 'hidden',
           }}
-          onActivate={(it, hold) => setTapped(`${it.label}${hold ? ' (hold)' : ''}`)}
-          onLongPressEmpty={() => setEditing(true)}
-          renderTile={(it, size) => <DemoTile t={t} item={it} width={size.width} height={size.height} />}
+        >
+          <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
+            <EdgeCue t={t} pager={pager} />
+            <GridView
+              t={t}
+              items={items}
+              pager={pager}
+              cols={cols}
+              rows={rows}
+              cell={cell}
+              gap={gap}
+              rules={rules}
+              editing={editing}
+              selectedKey={selected}
+              onSelect={setSelected}
+              allowedSizes={(it) => SIZES[it.kind]}
+              onCommit={commit}
+              onRemove={(key) => {
+                setRemoved(items.find((w) => w.key === key) ?? null)
+                setItems((prev) => prev.filter((w) => w.key !== key))
+                setSelected(null)
+              }}
+              onActivate={(it, hold) => setNote(`tapped “${it.label}”${hold ? ' (hold)' : ''}`)}
+              onLongPressEmpty={() => setEditing(true)}
+              renderTile={(it, size) => <DemoTile t={t} item={it} width={size.width} height={size.height} />}
+            />
+          </View>
+        </View>
+        <PageDots
+          t={t}
+          totalPages={pager.totalPages}
+          page={pager.page}
+          goToPage={pager.goToPage}
+          landscape={s.landscape}
         />
       </View>
-      <PageDots t={t} totalPages={pager.totalPages} page={pager.page} goToPage={pager.goToPage} />
-      {/* the big page selector under the small in-phone dots */}
-      <PageStrip t={t} pages={pager.totalPages} page={pager.page} onPage={pager.goToPage} />
+
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <IconButton
+          t={t}
+          icon="chevron_left"
+          size={40}
+          title="Previous page"
+          disabled={pager.page === 0}
+          onClick={() => pager.goToPage(pager.page - 1)}
+        />
+        <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.on, minWidth: 92, textAlign: 'center' }}>
+          {`Page ${pager.page + 1} of ${pager.totalPages}`}
+        </Text>
+        <IconButton
+          t={t}
+          icon="chevron_right"
+          size={40}
+          title="Next page"
+          disabled={pager.page >= pager.totalPages - 1}
+          onClick={() => pager.goToPage(pager.page + 1)}
+        />
+        <Button t={t} variant="tonal" icon="add" onClick={() => put(newTile(items), false)}>
+          Add tile
+        </Button>
+      </View>
+      {/* the big page selector: cards per page, plus one that opens an empty page */}
+      <PageStrip
+        t={t}
+        pages={pager.totalPages}
+        page={pager.page}
+        onPage={pager.goToPage}
+        onAdd={() => pager.goToPage(pager.totalPages)}
+      />
 
       {removed ? (
         <UndoBar
           t={t}
           label={`${removed.label} removed`}
           onUndo={() => {
-            setItems((prev) => resolveAndFit(removed, { x: removed.x, y: removed.y }, prev, COLS, ROWS))
+            put(removed, true)
             setRemoved(null)
           }}
         />

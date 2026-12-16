@@ -2,7 +2,7 @@ import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'reac
 import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, gapFor, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
+import { type Box, type CollisionRules, gapFor, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
 import { DraggableTile } from './DraggableTile'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
@@ -54,9 +54,13 @@ export interface GridViewProps<T extends GridItem> {
   /** The footprints a tile may take — a drag-resize only commits these. */
   allowedSizes: (item: T) => [number, number][]
   /** A gesture landed: a move (same w/h) or a resize, in ABSOLUTE cells. Resolve it however your app does —
-   * locally with core `resolveAndFit`, or by sending it to a server (show `busy` meanwhile). Return false to
-   * refuse it (e.g. still busy): the tile then glides back into its cell. */
+   * locally with core `previewMove(items, key, box, cols, rows, rules).layout`, or by asking a backend (show `busy`
+   * meanwhile). Return false to refuse it (e.g. still busy): the tile then glides back into its cell. */
   onCommit: (key: string, box: Box) => unknown
+  /** What a drop does to the tiles in its way — swap, push, compact, locked tiles, rules of your own (core
+   * `CollisionRules`). Drives the live reflow and the red ghost of a refused move or resize; commit with the same
+   * rules. Default: every built-in rule on. */
+  rules?: CollisionRules<T>
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
   /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge while selected in edit mode (core `rotateStep`; the
@@ -124,6 +128,7 @@ export function GridView<T extends GridItem>({
   busy = null,
   area,
   labels,
+  rules,
 }: GridViewProps<T>) {
   const { width: screenW, height: screenH } = useWindowDimensions()
   const step = cell + gap
@@ -145,10 +150,13 @@ export function GridView<T extends GridItem>({
   // until the layout actually changes (a server round-trip under `busy`), so nothing snaps back in between.
   const [hover, setHover] = useState<{ key: string; to: Box } | null>(null)
   const preview = useMemo(
-    () => (hover ? previewMove(items, hover.key, hover.to, cols, rows) : null),
-    [hover, items, cols, rows],
+    () => (hover ? previewMove(items, hover.key, hover.to, cols, rows, rules) : null),
+    [hover, items, cols, rows, rules],
   )
   const shown = new Map((preview?.layout ?? items).map((w) => [w.key, w]))
+  // A resize or turn of tile `w` to `b`: do the rules allow it?
+  const fitsRules = (w: T, b: Box) => previewMove(items, w.key, b, cols, rows, rules).valid
+  const ruled = (w: T, b: Box | null) => (b && (!rules || fitsRules(w, b)) ? b : null)
   useEffect(() => setHover(null), [items])
   const committed = useRef(false)
   const wasBusy = useRef(false)
@@ -226,12 +234,15 @@ export function GridView<T extends GridItem>({
                 onRemove={onRemove ? () => onRemove(p.key) : undefined}
                 rotate={
                   editing && selectedKey === p.key && canRotate?.(p)
-                    ? rotateStep(
+                    ? ruled(
                         p,
-                        allowedSizes(p),
-                        items.filter((o) => o.key !== p.key),
-                        cols,
-                        rows,
+                        rotateStep(
+                          p,
+                          allowedSizes(p),
+                          items.filter((o) => o.key !== p.key),
+                          cols,
+                          rows,
+                        ),
                       )
                     : undefined
                 }
@@ -242,6 +253,7 @@ export function GridView<T extends GridItem>({
                 }}
                 onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
                 dropOk={dragging ? (preview?.valid ?? true) : true}
+                fits={rules ? (b) => fitsRules(p, b) : undefined}
                 onDrag={(active) => {
                   pager.setDraggingKey(active ? p.key : null)
                   if (active) committed.current = false

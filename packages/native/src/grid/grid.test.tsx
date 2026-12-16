@@ -1,6 +1,6 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { gapFor, getTheme } from '@lazarus-ui/core'
+import { type CollisionRules, gapFor, getTheme } from '@lazarus-ui/core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'
@@ -76,15 +76,19 @@ const items: GridItem[] = [
 const pan = () => [...built].reverse().find((g) => g.kind === 'Pan' && g.h.onEnd) as { h: Handlers }
 
 describe('usePager', () => {
-  it('pages by rows: the page’s tiles, its neighbours, goToPage clamps', () => {
+  it('pages by rows: the page’s tiles, its neighbours, goToPage clamps to one blank page past the last', () => {
     const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride: 400 }))
     expect(r.result.current.totalPages).toBe(3)
     expect(r.result.current.pageItems.map((i) => i.key)).toEqual(['a', 'b'])
     expect(r.result.current.sidePages.map((s) => s.page)).toEqual([1])
-    act(() => r.result.current.goToPage(9))
-    expect(r.result.current.page).toBe(2)
+    act(() => r.result.current.goToPage(2))
     expect(r.result.current.pageBase).toBe(8)
-    expect(r.result.current.sidePages.map((s) => s.page)).toEqual([1])
+    act(() => r.result.current.goToPage(9))
+    expect(r.result.current.page).toBe(3)
+    expect(r.result.current.totalPages).toBe(4)
+    expect(r.result.current.pageItems).toEqual([])
+    act(() => r.result.current.goToPage(9)) // no second blank page
+    expect(r.result.current.page).toBe(3)
     act(() => r.result.current.goToPage(-3))
     expect(r.result.current.page).toBe(0)
   })
@@ -171,6 +175,8 @@ describe('GridView', () => {
     onRemove?: (k: string) => void
     onSelect?: () => void
     labels?: GridChromeLabels
+    rules?: CollisionRules<GridItem>
+    sizes?: [number, number][]
   }) => {
     const pager = usePager({ items, rows: 4, landscape: false, editing: p.editing, stride: 400 })
     return (
@@ -184,15 +190,18 @@ describe('GridView', () => {
         editing={p.editing}
         selectedKey={p.editing ? 'a' : null}
         onSelect={p.onSelect}
-        allowedSizes={() => [
-          [1, 1],
-          [2, 1],
-        ]}
+        allowedSizes={() =>
+          p.sizes ?? [
+            [1, 1],
+            [2, 1],
+          ]
+        }
         onCommit={() => true}
         onRemove={p.onRemove}
         canRotate={(i) => i.key === 'a'}
         busy={p.busy ? { key: 'b', box: { x: 2, y: 0, w: 1, h: 1 } } : null}
         labels={p.labels}
+        rules={p.rules}
         renderTile={(i, size) => <span>{`${i.key}:${size.width}x${size.height}`}</span>}
       />
     )
@@ -214,6 +223,17 @@ describe('GridView', () => {
     expect(screen.getByRole('button', { name: 'Rotate tile' })).toBeTruthy()
     expect(screen.queryByText('b:74x74')).toBeNull()
     expect(screen.getByRole('progressbar')).toBeTruthy()
+  })
+
+  it('a turn the collision rules refuse greys out the ↻ badge', () => {
+    const turns: [number, number][] = [
+      [2, 1],
+      [1, 2],
+    ]
+    const { rerender } = render(<Grid editing rules={{}} sizes={turns} />)
+    expect(screen.getByRole('button', { name: 'Rotate tile' }).getAttribute('aria-disabled')).not.toBe('true')
+    rerender(<Grid editing rules={{ custom: [() => false] }} sizes={turns} />)
+    expect(screen.getByRole('button', { name: 'Rotate tile' }).getAttribute('aria-disabled')).toBe('true')
   })
 
   it('edit mode: the chrome speaks the given language', () => {

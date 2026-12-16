@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { resolveAndFit } from './collision'
+import { type DropContext, type DropItem, dropNew, keepClear, maxPerPage, maxSize, previewMove } from './drop'
+
+const t = (key: string, x: number, y: number, w = 1, h = 1, locked?: boolean): DropItem => ({
+  key,
+  x,
+  y,
+  w,
+  h,
+  ...(locked ? { locked } : {}),
+})
+const at = (layout: DropItem[], key: string) => {
+  const w = layout.find((i) => i.key === key) as DropItem
+  return [w.x, w.y, w.w, w.h]
+}
+
+describe('collision rules', () => {
+  // 4×4 page: a and b side by side on the top row
+  const items = [t('a', 0, 0), t('b', 1, 0)]
+
+  it('swaps by default, or pushes the tile in the way aside when swap is off', () => {
+    expect(at(previewMove(items, 'a', { x: 1, y: 0 }, 4, 4).layout, 'b')).toEqual([0, 0, 1, 1])
+    const noSwap = previewMove(items, 'a', { x: 1, y: 0 }, 4, 4, { swap: false })
+    expect(noSwap.valid).toBe(true)
+    expect(at(noSwap.layout, 'a')).toEqual([1, 0, 1, 1])
+    // b steps aside to a free cell of its own
+    expect(at(noSwap.layout, 'b')).not.toEqual([1, 0, 1, 1])
+  })
+
+  it('push off: a drop onto a tile is refused unless it swaps', () => {
+    expect(previewMove(items, 'a', { x: 1, y: 0 }, 4, 4, { push: false }).valid).toBe(true) // a swap
+    const refused = previewMove(items, 'a', { x: 1, y: 0 }, 4, 4, { push: false, swap: false })
+    expect(refused).toEqual({ layout: items, valid: false })
+    // two tiles in the way never swap
+    const wide = [t('a', 0, 1, 2, 1), t('b', 0, 0), t('c', 1, 0)]
+    expect(previewMove(wide, 'a', { x: 0, y: 0 }, 4, 4, { push: false }).valid).toBe(false)
+    // a free cell is always fine
+    expect(previewMove(items, 'a', { x: 3, y: 3 }, 4, 4, { push: false }).valid).toBe(true)
+  })
+
+  it('compact: never keeps gaps, always packs them, auto only when it saves a page', () => {
+    // b sits low on the page; moving a to the bottom-right corner leaves a gap at the top
+    const gap = [t('a', 0, 0), t('b', 0, 2)]
+    expect(at(previewMove(gap, 'a', { x: 3, y: 3 }, 4, 4).layout, 'b')).toEqual([0, 2, 1, 1])
+    expect(at(previewMove(gap, 'a', { x: 3, y: 3 }, 4, 4, { compact: 'never' }).layout, 'b')).toEqual([0, 2, 1, 1])
+    expect(at(previewMove(gap, 'a', { x: 3, y: 3 }, 4, 4, { compact: 'always' }).layout, 'b')).toEqual([0, 0, 1, 1])
+    expect(resolveAndFit(t('a', 3, 3), { x: 0, y: 0 }, [t('b', 0, 2)], 4, 4, { compact: 'always' })[0].y).toBe(0)
+  })
+
+  it('respectLocked off lets a drop shift a locked tile and moves a locked one', () => {
+    const locked = [t('a', 0, 0), t('b', 1, 0, 1, 1, true)]
+    expect(previewMove(locked, 'a', { x: 1, y: 0 }, 4, 4).valid).toBe(false)
+    expect(previewMove(locked, 'a', { x: 1, y: 0 }, 4, 4, { respectLocked: false }).valid).toBe(true)
+    expect(previewMove(locked, 'b', { x: 3, y: 3 }, 4, 4, { respectLocked: false }).valid).toBe(true)
+  })
+
+  it('takes a new size: a resize goes through the same rules', () => {
+    const r = previewMove(items, 'a', { x: 0, y: 0, w: 2, h: 2 }, 4, 4)
+    expect(r.valid).toBe(true)
+    expect(at(r.layout, 'a')).toEqual([0, 0, 2, 2])
+    expect(previewMove(items, 'a', { x: 0, y: 0, w: 3, h: 1 }, 4, 4, { custom: [maxSize(2, 2)] }).valid).toBe(false)
+    expect(previewMove(items, 'a', { x: 0, y: 0, w: 1, h: 3 }, 4, 4, { custom: [maxSize(2, 2)] }).valid).toBe(false)
+  })
+
+  it('custom rules see the context and refuse with false', () => {
+    const seen: unknown[] = []
+    const spy = (ctx: DropContext) => {
+      seen.push([ctx.moved.key, ctx.from.x, ctx.before.length, ctx.after.length, ctx.cols, ctx.rows])
+      return true
+    }
+    expect(previewMove(items, 'a', { x: 2, y: 0 }, 4, 4, { custom: [spy] }).valid).toBe(true)
+    expect(seen).toEqual([['a', 0, 2, 2, 4, 4]])
+    expect(previewMove(items, 'a', { x: 2, y: 0 }, 4, 4, { custom: [() => false] })).toEqual({
+      layout: items,
+      valid: false,
+    })
+  })
+
+  it('maxPerPage counts the tiles on each page', () => {
+    const three = [t('a', 0, 0), t('b', 1, 0), t('c', 0, 4)]
+    expect(previewMove(three, 'c', { x: 2, y: 0 }, 4, 4, { custom: [maxPerPage(2)] }).valid).toBe(false)
+    expect(previewMove(three, 'c', { x: 2, y: 4 }, 4, 4, { custom: [maxPerPage(2)] }).valid).toBe(true)
+    // a page already over the limit keeps its tiles moving, but takes no more
+    expect(previewMove(three, 'a', { x: 3, y: 0 }, 4, 4, { custom: [maxPerPage(1)] }).valid).toBe(true)
+    expect(previewMove(three, 'c', { x: 3, y: 0 }, 4, 4, { custom: [maxPerPage(1)] }).valid).toBe(false)
+  })
+
+  it('keepClear reserves a page-local area on every page', () => {
+    const corner = keepClear({ x: 3, y: 3, w: 1, h: 1 })
+    expect(previewMove(items, 'a', { x: 3, y: 3 }, 4, 4, { custom: [corner] }).valid).toBe(false)
+    expect(previewMove(items, 'a', { x: 3, y: 7 }, 4, 4, { custom: [corner] }).valid).toBe(false)
+    expect(previewMove(items, 'a', { x: 2, y: 3 }, 4, 4, { custom: [corner] }).valid).toBe(true)
+    // a tile already in the zone doesn't block other drops; it may leave, not come back
+    const squatter = [...items, t('z', 3, 3)]
+    expect(previewMove(squatter, 'a', { x: 2, y: 3 }, 4, 4, { custom: [corner] }).valid).toBe(true)
+    expect(previewMove(squatter, 'z', { x: 3, y: 2 }, 4, 4, { custom: [corner] }).valid).toBe(true)
+  })
+
+  it('dropNew follows the rules too', () => {
+    expect(dropNew(t('n', 0, 0), items, 4, 4, { push: false, swap: false })).toBeNull()
+    expect(dropNew(t('n', 3, 3), items, 4, 4, { custom: [maxPerPage(3)] })?.length).toBe(3)
+  })
+})

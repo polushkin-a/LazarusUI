@@ -13,6 +13,8 @@ export interface DemoItem {
   label: string
   icon: string
   value?: string
+  /** Pinned: it can't be dragged, and (with the rule on) a drop that would shift it is refused. */
+  locked?: boolean
 }
 export const DASH: DemoItem[] = [
   { key: 'visits', x: 0, y: 0, w: 2, h: 2, kind: 'stat', label: 'Visitors', icon: 'groups', value: '1 284' },
@@ -21,7 +23,7 @@ export const DASH: DemoItem[] = [
   { key: 'trend', x: 0, y: 2, w: 4, h: 2, kind: 'chart', label: 'Trend', icon: 'trending_up', value: '+12%' },
   { key: 'play', x: 0, y: 4, w: 1, h: 1, kind: 'action', label: 'Play', icon: 'play_arrow' },
   { key: 'alerts', x: 1, y: 4, w: 1, h: 1, kind: 'action', label: 'Alerts', icon: 'notifications' },
-  { key: 'time', x: 2, y: 4, w: 2, h: 1, kind: 'stat', label: 'Time', icon: 'schedule', value: '21:41' },
+  { key: 'time', x: 2, y: 4, w: 2, h: 1, kind: 'stat', label: 'Time', icon: 'schedule', value: '21:41', locked: true },
   { key: 'power', x: 0, y: 5, w: 2, h: 2, kind: 'gauge', label: 'Power', icon: 'bolt', value: '71%' },
   { key: 'memory', x: 2, y: 5, w: 1, h: 3, kind: 'tall', label: 'Memory', icon: 'memory', value: '58%' },
   { key: 'disk', x: 3, y: 5, w: 1, h: 3, kind: 'tall', label: 'Disk', icon: 'hard_drive', value: '91%' },

@@ -66,6 +66,8 @@ export interface DraggableTileProps {
   onHover?: (geom: Box) => void
   /** Mid-drag: will the drop land (green ghost) or not (red "No room")? */
   dropOk?: boolean
+  /** Whether the collision rules allow this box (a resize); false shows the red ghost. Default: always. */
+  fits?: (geom: Box) => boolean
   onDrag: (active: boolean) => void
   onEdge: (dir: -1 | 0 | 1) => void
   /** The page strip's distance from rest (usePager) — a lifted tile cancels it to stay under the finger. */
@@ -110,6 +112,7 @@ export function DraggableTile({
   rotate,
   onHover,
   dropOk = true,
+  fits,
   onDrag,
   onEdge,
   drift,
@@ -194,9 +197,14 @@ export function DraggableTile({
   const H = box.height
   const gap = p.w * step - W // span(n) = n·step − gap
   const span = (n: number) => n * step - gap
+  // A resize candidate, with a box the rules refuse counted as not free (the red ghost).
+  const candFor = (edge: Edge, k: number) => {
+    const c = resizeBy(cur, edge, k, allowed, others, cols, rows)
+    return c?.allowed && c.free && fits && !fits(c.box) ? { ...c, free: false } : c
+  }
   const canResize = (edge: Edge) =>
     [1, -1].some((k) => {
-      const c = resizeBy(cur, edge, k, allowed, others, cols, rows)
+      const c = candFor(edge, k)
       return !!c && c.allowed && c.free
     })
   const endResize = () => {
@@ -282,7 +290,7 @@ export function DraggableTile({
               H={H}
               step={step}
               live={canResize(edge)}
-              onMove={(k) => setResize({ edge, cand: resizeBy(cur, edge, k, allowed, others, cols, rows) })}
+              onMove={(k) => setResize({ edge, cand: candFor(edge, k) })}
               onEnd={endResize}
             />
           ))}

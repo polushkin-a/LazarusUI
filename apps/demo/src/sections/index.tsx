@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import {
   FONT,
@@ -13,6 +14,8 @@ import {
 import { DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
 import { P, Pane, Panes, Section } from '../kit'
 import { ROWS } from '../parity/data'
+import { GRID_DEFAULTS, type GridSettings } from '../gridDemo'
+import { GridControls } from './GridControls'
 import { GridNative } from './GridNative'
 import { RN_SPECS } from './parityNative'
 import { StatesNative } from './StatesNative'
@@ -189,20 +192,24 @@ export function StatesSection({ t }: { t: Theme }) {
 }
 
 export function GridSection({ t }: { t: Theme }) {
+  const [s, setS] = useState<GridSettings>(GRID_DEFAULTS)
+  const panes = [
+    <Pane key="rn" t={t} label="React Native" pkg="@lazarus-ui/native · GridView + usePager">
+      <GridNative t={t} s={s} />
+    </Pane>,
+    <DomPane key="dom" t={t}>
+      <GridDom t={t} s={s} />
+    </DomPane>,
+  ]
   return (
     <Section
       t={t}
       title="Grid · drag & drop · pages"
-      intro="A 4×8 paged dashboard on both grids. Moves snap to whole cells; a drop onto other tiles swaps or shifts them minimally (never off the page while it has room); resize steps one cell along an edge, only to footprints the tile allows; hold a dragged tile at the edge to flip pages; removing a tile leaves an Undo for 5 s."
+      intro="A paged dashboard on both grids, driven by one engine. Moves snap to whole cells; a drop onto other tiles swaps or shifts them under the collision rules below; resize steps one cell along an edge, only to footprints the tile allows; hold a dragged tile at the edge to flip pages, or page with the arrows and the strip; removing a tile leaves an Undo for 5 s. Every switch below changes both grids at once."
     >
-      <Panes>
-        <Pane t={t} label="React Native" pkg="@lazarus-ui/native · GridView + usePager">
-          <GridNative t={t} />
-        </Pane>
-        <DomPane t={t}>
-          <GridDom t={t} />
-        </DomPane>
-      </Panes>
+      <GridControls t={t} s={s} onChange={setS} />
+      {/* the landscape phone is too wide to share a row */}
+      {s.landscape ? <View style={{ gap: 22 }}>{panes}</View> : <Panes>{panes}</Panes>}
     </Section>
   )
 }

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
+import { type CollisionRules, maxSize } from '@lazarus-ui/core'
 import { describe, expect, it, vi } from 'vitest'
 import { GridCanvas } from './GridCanvas'
 import type { GridItem } from './types'
@@ -11,7 +12,11 @@ const ITEMS: GridItem[] = [
 ]
 
 let setOutside: (n: GridItem[]) => void = () => {}
-function Grid(props: { onChange?: (n: GridItem[]) => void; onRemove?: (k: string) => void }) {
+function Grid(props: {
+  onChange?: (n: GridItem[]) => void
+  onRemove?: (k: string) => void
+  rules?: CollisionRules<GridItem>
+}) {
   const [items, setItems] = useState(ITEMS)
   setOutside = setItems
   return (
@@ -32,6 +37,7 @@ function Grid(props: { onChange?: (n: GridItem[]) => void; onRemove?: (k: string
         [2, 1],
       ]}
       onRemove={props.onRemove}
+      rules={props.rules}
       renderTile={(w) => <span>{w.key}</span>}
     />
   )
@@ -106,6 +112,21 @@ describe('GridCanvas keyboard', () => {
     expect(onChange.mock.calls[0][0].find((w: GridItem) => w.key === 'b')).toMatchObject({ w: 2, h: 1 })
     key(tile('a'), 'Delete')
     expect(onRemove).toHaveBeenCalledWith('a')
+  })
+
+  it('follows the collision rules: a refused move or resize changes nothing and says so', () => {
+    const onChange = vi.fn()
+    render(<Grid onChange={onChange} rules={{ push: false, swap: false, custom: [maxSize(1, 1)] }} />)
+    const a = tile('a')
+    key(a, ' ')
+    key(a, 'ArrowRight') // onto b: no push, no swap
+    expect(screen.getByText('Column 2, row 1, page 1. No room here.')).toBeTruthy()
+    key(a, ' ')
+    expect(onChange).not.toHaveBeenCalled()
+    key(a, 'Escape')
+    key(tile('b'), 'ArrowRight', { shiftKey: true }) // 2×1 breaks maxSize(1, 1)
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByText('No room here.')).toBeTruthy()
   })
 
   it('keyboard focus shows the tile’s edit affordances, as hover does', () => {
@@ -189,13 +210,17 @@ describe('GridCanvas texts', () => {
     shrink: 'Меньше',
     noRoom: 'Нет места',
   }
-  const canvas = (labels?: typeof RU, onDragActiveChange?: () => void) => (
+  const canvas = (
+    labels?: typeof RU,
+    onDragActiveChange?: () => void,
+    onChange: (n: GridItem[]) => void = () => {},
+  ) => (
     <GridCanvas
       items={[
         { key: 'a', x: 0, y: 0, w: 2, h: 1 },
         { key: 'c', x: 3, y: 1, w: 1, h: 1, locked: true },
       ]}
-      onChange={() => {}}
+      onChange={onChange}
       cell={80}
       cols={4}
       rows={2}
@@ -232,14 +257,16 @@ describe('GridCanvas texts', () => {
     expect(screen.getByRole('button', { name: 'Rotate' })).toBeTruthy()
   })
 
-  it('a pointer drag onto a locked tile labels its ghost with the given “no room”', () => {
-    render(canvas(RU))
+  it('a pointer drag onto a locked tile labels its ghost with the given “no room”, and the drop changes nothing', () => {
+    const onChange = vi.fn()
+    render(canvas(RU, undefined, onChange))
     fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
     // past the 5px slop: the tile lifts; then over the locked tile's row (cell 2,1 → covers 3,1)
     act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 30, clientY: 10 })))
     act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
     expect(screen.getByText('Нет места')).toBeTruthy()
     expect(screen.queryByText('No room')).toBeNull()
-    act(() => void window.dispatchEvent(new Event('pointercancel')))
+    act(() => void window.dispatchEvent(new MouseEvent('pointerup', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

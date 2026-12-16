@@ -119,7 +119,8 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     else offset.value = rotated ? to : withTiming(to, SETTLE)
   }, [page, stride, offset])
 
-  const goToPage = (next: number) => setPage(clamp(next, 0, totalPages - 1))
+  // Up to one blank page past the last with tiles (as a drag flips there) — an "add page" opens it.
+  const goToPage = (next: number) => setPage(clamp(next, 0, Math.max(totalPages - 1, pages)))
   // Bumped as a swipe starts: the (memoised) neighbour pages redraw with current values just before they slide in.
   const [peek, setPeek] = useState(0)
   const bumpPeek = () => setPeek((n) => n + 1)

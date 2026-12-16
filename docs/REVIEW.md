@@ -185,6 +185,16 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
   describe any particular app. `TreeSelect`'s default warning text is now "Needs attention".
   `TileStateContext` keeps only `hover` and `ring` (the tile engine's `editing`, `onFix`, `onBlocked`, `scale`,
   `marquee` and `useTileScale` went with it).
+- New: **collision rules** — `CollisionRules` (`swap`, `push`, `compact`, `respectLocked`, `custom`) on `GridView`,
+  `GridCanvas`, `previewMove` and `dropNew`, with ready-made `maxPerPage`, `keepClear`, `maxSize`; the rules gate the
+  drop preview, the resize arrows and pads, the ↻ turn and the keyboard. `resolveAndFit` takes `{ swap, compact }`.
+  **Breaking (subpath imports only):** `previewMove`, `dropNew` and `shiftsLocked` moved from
+  `@lazarus-ui/core/collision` to `@lazarus-ui/core/drop` (the root entry exports both). With no `rules`, every grid
+  behaves as before. `GridCanvas`'s keyboard / arrow resize and `GridView`'s pads go through `previewMove` too.
+- `GridCanvas`: a pointer drop under the red "No room" ghost changes nothing (it used to commit the layout with the
+  tile pushed onto the next page), as the keyboard drop already did.
+- Native `usePager().goToPage` goes up to one blank page past the last (it stopped at the last one), as a drag held
+  at the edge does.
 
 ---
 

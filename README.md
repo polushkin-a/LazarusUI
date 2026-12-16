@@ -42,15 +42,16 @@ npm run demo:native   # Expo dev server: open on a device (Expo Go / dev build) 
 ```
 
 Demo pages: **Overview · Theme** (23 palettes, tokens in RN and as CSS variables) · **Tile states** (the 15 chrome
-states, RN and DOM) · **Grid & DnD** (the same 4×8 board on `GridView` and `GridCanvas`: drag, collisions, arrow
-resize, pages — small dots and the large `PageStrip`, Undo) · **Controls** (a table: one control per row — React DOM
+states, RN and DOM) · **Grid & DnD** (the same board on `GridView` and `GridCanvas`: drag, arrow resize, pages —
+small dots, prev / next, the large `PageStrip`, Add tile, Undo; one panel drives both grids: portrait / landscape,
+the cell size, and every collision rule, built-in and custom) · **Controls** (a table: one control per row — React DOM
 and React Native, painted with the same theme; identical props and initial state from `apps/demo/src/parity`; any
 difference is a bug) · **Icons**.
 
 ### React Native
 
 ```tsx
-import { getTheme, resolveAndFit } from '@lazarus-ui/core'
+import { getTheme, previewMove } from '@lazarus-ui/core'
 import { Button, Tile } from '@lazarus-ui/native'
 import { GridView, usePager, PageDots, EdgeCue } from '@lazarus-ui/native/grid'   // the gesture grid is a separate entry
 
@@ -151,17 +152,53 @@ Model: items are `{ key, x, y, w, h }` in **absolute** cells; a page is `rows` r
 
 ### Engine (`core`)
 
-|                                                               |                                                                                                                                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `snapMove(cur, px, py, step, pageBase, cols, rows)`           | where a freely dragged tile lands                                                                                                                                                    |
-| `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)`      | the nearest allowed size, with the opposite edge kept in place                                                                                                                       |
-| `resizeStep(cur, edge, ±1, allowed, others, cols, rows)`      | one arrow step: a box or `null` (size not allowed / off the page / a neighbour)                                                                                                      |
-| `resolveCollisions` / `resolveAndFit`                         | swap with a single neighbour or the minimal shift of the ones hit; never pushes onto the next page while the current one has room                                                    |
-| `previewMove(items, key, to, cols, rows)`                     | live reflow: the layout a drop would leave, + `valid` (the tile stayed on its page). Both grids show it while hovering (neighbours glide on a spring) and commit exactly that layout |
-| `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout`       | the first free slot, the nearest one, "gravity", re-layout for a new grid shape                                                                                                      |
-| `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage`         | pages                                                                                                                                                                                |
-| `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | cell geometry for the screen, rotation                                                                                                                                               |
-| `EDGE_DWELL_MS`                                               | how long to hold a tile at the edge before the page flips                                                                                                                            |
+|                                                               |                                                                                                                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapMove(cur, px, py, step, pageBase, cols, rows)`           | where a freely dragged tile lands                                                                                                                                         |
+| `snapResize(cur, rawW, rawH, edge, allowed, cols, rows)`      | the nearest allowed size, with the opposite edge kept in place                                                                                                            |
+| `resizeStep(cur, edge, ±1, allowed, others, cols, rows)`      | one arrow step: a box or `null` (size not allowed / off the page / a neighbour)                                                                                           |
+| `resolveCollisions` / `resolveAndFit`                         | swap with a single neighbour or the minimal shift of the ones hit; never pushes onto the next page while the current one has room                                         |
+| `previewMove(items, key, to, cols, rows, rules?)`             | live reflow: the layout a drop would leave, + `valid` (the tile stayed on its page and no rule refused). Both grids show it while hovering and commit exactly that layout |
+| `dropNew(item, items, cols, rows, rules?)`                    | a new tile (a catalog drop, a paste) at its cell, under the same rules; `null` when they refuse                                                                           |
+| `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout`       | the first free slot, the nearest one, "gravity", re-layout for a new grid shape                                                                                           |
+| `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage`         | pages                                                                                                                                                                     |
+| `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | cell geometry for the screen, rotation                                                                                                                                    |
+| `EDGE_DWELL_MS`                                               | how long to hold a tile at the edge before the page flips                                                                                                                 |
+
+### Collision rules
+
+What a drop does to the tiles in its way is a `CollisionRules` object, given to `GridView` / `GridCanvas` as `rules`
+and to `previewMove` / `dropNew` — every field optional, the defaults are what a grid does without it:
+
+| rule            | default  | what it does                                                                                                |
+| --------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `swap`          | `true`   | one tile in the way trades places with the dragged one when it fits where that came from                    |
+| `push`          | `true`   | tiles in the way step aside to their nearest free cells; off, a drop onto a tile is refused unless it swaps |
+| `compact`       | `'auto'` | close the gaps a drop leaves: only when that saves a page, `'always'`, or `'never'`                         |
+| `respectLocked` | `true`   | a drop that would shift a `locked` tile is refused                                                          |
+| `custom`        | `[]`     | rules of your own, `(ctx) => boolean`: false refuses the drop (the red "No room" ghost)                     |
+
+A custom rule sees the tile at its new place and size (`moved`), where it came from (`from`), the layout before and
+the one the built-in rules leave (`before`, `after`), and `cols`, `rows`. Ready-made: `maxPerPage(n)` (a drop may
+not leave a page fuller than `n`), `keepClear(area)` (a reserved page-local zone), `maxSize(w, h)`.
+
+```ts
+import { type CollisionRules, keepClear, maxPerPage } from '@lazarus-ui/core'
+
+const rules: CollisionRules<Item> = {
+  push: false, // only swaps — never shove other tiles around
+  custom: [
+    maxPerPage(8),
+    keepClear({ x: 0, y: 0, w: 4, h: 1 }), // the top row of every page stays empty
+    ({ moved }) => moved.kind !== 'chart' || moved.w >= 2, // a rule of your own
+  ],
+}
+```
+
+The grids use the rules everywhere a tile can move: the live preview and the drop, the resize arrows and pads (a
+step a rule refuses is not offered), the ↻ turn, and the keyboard ("No room here"). `GridCanvas` commits the
+previewed layout itself; with `GridView` commit `previewMove(items, key, box, cols, rows, rules).layout` (return
+false when `valid` is false and the tile glides back).
 
 ### `GridView` (React Native) — `@lazarus-ui/native/grid`
 
@@ -173,7 +210,12 @@ const pager = usePager({ items, rows, landscape, editing })   // stride?: the pa
   t={t} items={items} pager={pager} cols={4} rows={8} cell={64}
   editing={editing} selectedKey={sel} onSelect={setSel}
   allowedSizes={(it) => SIZES[it.kind]}
-  onCommit={(key, box) => setItems((p) => /* resolveAndFit(...) or ask your backend */)}
+  rules={rules}                            {/* optional — see Collision rules */}
+  onCommit={(key, box) => {                // or ask your backend
+    const { layout, valid } = previewMove(items, key, box, 4, 8, rules)
+    if (valid) setItems(layout)
+    return valid
+  }}
   onRemove={remove} onActivate={(it, hold) => fire(it, hold)}
   onFeedback={(kind) => haptics(kind)} onLongPressEmpty={() => setEditing(true)}
   renderTile={(it, size) => <MyTile item={it} {...size} />}
@@ -184,7 +226,8 @@ const pager = usePager({ items, rows, landscape, editing })   // stride?: the pa
 
 View mode: swipe between pages, tap / hold a tile. Edit mode: wiggle, ✕, long press to drag (the tile lifts over a
 green ghost; at the screen edge the page flips), tap to select, tap a pad for arrows, tap an arrow to step one cell.
-`usePager` is headless: put the dots and the edge glow wherever you like.
+`usePager` is headless: put the dots and the edge glow wherever you like; `goToPage` goes up to one blank page past
+the last (an "add page" button), as a drag held at the edge does.
 
 ### `GridCanvas` (React DOM)
 
@@ -192,6 +235,7 @@ green ghost; at the screen edge the page flips), tap to select, tap a pad for ar
 ;<GridCanvas
   items={items}
   onChange={setItems}
+  rules={rules} // optional — see Collision rules
   cell={64}
   cols={4}
   rows={8}
