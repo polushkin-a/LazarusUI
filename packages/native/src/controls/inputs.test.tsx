@@ -56,12 +56,12 @@ describe('TextField and TextArea', () => {
 describe('SecretField', () => {
   it('a saved secret is hidden: edit opens it, show reveals, remove clears', () => {
     const onChange = vi.fn()
-    render(<SecretField label="API key" value="abcd1234" helper="Stored on this PC" onChange={onChange} />)
+    render(<SecretField label="API key" value="abcd1234" helper="Stored on this device" onChange={onChange} />)
     expect(screen.queryByText(/abcd/)).toBeNull() // a short secret shows none of itself
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
     expect(onChange).toHaveBeenCalledWith('')
     cleanup()
-    render(<SecretField label="API key" value="abcd1234" helper="Stored on this PC" onChange={onChange} />)
+    render(<SecretField label="API key" value="abcd1234" helper="Stored on this device" onChange={onChange} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const input = screen.getByLabelText('API key')
     type(input, 'xyz')
@@ -240,7 +240,7 @@ describe('TreeSelect texts', () => {
       />,
     )
     expect(screen.getByText('Может тормозить опрос')).toBeTruthy()
-    expect(screen.queryByText('May stall polling')).toBeNull()
+    expect(screen.queryByText('Needs attention')).toBeNull()
     const head = screen.getByLabelText('CPU, 0 из 1')
     // react-native-web keeps accessibilityActions off the DOM: read them from the Pressable's fiber.
     type Fiber = { memoizedProps?: { accessibilityActions?: { name: string; label?: string }[] }; return?: Fiber }
@@ -309,8 +309,8 @@ describe('ShortcutRecorder', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByText('Click, then press keys')).toBeTruthy()
-    rerender(<ShortcutRecorder combo={['Ctrl', 'K']} conflict="Used by OBS" onChange={onChange} />)
-    expect(screen.getByText('Used by OBS')).toBeTruthy()
+    rerender(<ShortcutRecorder combo={['Ctrl', 'K']} conflict="Used by Screenshot" onChange={onChange} />)
+    expect(screen.getByText('Used by Screenshot')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
     expect(onChange).toHaveBeenLastCalledWith([])
     fireEvent.click(screen.getByRole('button', { name: 'Re-record' }))

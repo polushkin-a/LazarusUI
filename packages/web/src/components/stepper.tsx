@@ -1,5 +1,5 @@
 'use client'
-// v2 numeric stepper (canon: Ref - Components §07). − value + on a pill; buttons dim at the limits,
+// numeric stepper. − value + on a pill; buttons dim at the limits,
 // tap the value to type a number.
 // Tokens: --lz-stepper-height 44 · --lz-stepper-radius 22 · --lz-stepper-button 36 · --lz-stepper-font-size 17 ·
 // --lz-stepper-value-width (64, 84 with a unit). Parts: .lz-stepper[data-unit][data-editing][data-disabled] · __button ·

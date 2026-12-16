@@ -106,7 +106,7 @@ export function GridNative({ t }: { t: Theme }) {
         />
       </View>
       <PageDots t={t} totalPages={pager.totalPages} page={pager.page} goToPage={pager.goToPage} />
-      {/* the big page selector (canon PC - Home) under the small in-phone dots */}
+      {/* the big page selector under the small in-phone dots */}
       <PageStrip t={t} pages={pager.totalPages} page={pager.page} onPage={pager.goToPage} />
 
       {removed ? (

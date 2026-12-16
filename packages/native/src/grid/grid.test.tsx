@@ -112,7 +112,7 @@ describe('usePager', () => {
     timing.finish = 2 // the fill, then the arrow's pulse
     act(() => r.result.current.onEdge(1)) // held at the edge until the cue fills: flips onto the fresh page 3
     expect(r.result.current.page).toBe(3)
-    act(() => r.result.current.setDraggingKey(null)) // let go; the PC hasn't answered yet
+    act(() => r.result.current.setDraggingKey(null)) // let go; the host hasn't answered yet
     expect(r.result.current.page).toBe(3)
     r.rerender({ items: items.map((i) => ({ ...i })) }) // a live-data tick: new objects, the same places
     expect(r.result.current.page).toBe(3)

@@ -1,7 +1,7 @@
 {
   "name": "lazarus-ui",
   "private": true,
-  "description": "Lazarus UI — tiles, controls and a paged drag-and-drop tile grid for React (DOM) and React Native.",
+  "description": "Lazarus UI — controls and a paged drag-and-drop grid for React (DOM) and React Native.",
   "license": "MIT",
   "packageManager": "npm@11.6.2",
   "engines": {
@@ -54,7 +54,6 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "pngjs": "^3.4.0",
-    "simple-icons": "^16.40.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
   },

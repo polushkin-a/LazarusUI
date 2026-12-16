@@ -1,14 +1,14 @@
 /**
- * Grid geometry — the single source of truth for how a dashboard's cells are sized, shared by the
- * server (computes the fit on device connect), the PC preview, and the phone.
+ * Grid geometry — the single source of truth for how a dashboard's cells are sized, shared by the web
+ * (mouse) and the native (touch) grids, and by any host that computes a fit ahead of time.
  *
  * The model: `cell` (px) is the one knob the user turns (a slider). Everything else is derived from
  * it and the area available for the grid. Columns/rows are "as many whole cells as fit", the block
  * is centered in the frame, and anything past the visible rows overflows to the next page.
  *
- * When a real phone connects it sends the area it actually has; the server keeps the current
- * columns×rows and recomputes `cell` to the largest that fills that real area — so the picture on
- * the PC matches the phone instead of guessing at 402×874.
+ * When the real area is known (a device reports its size), keep the current columns×rows and
+ * recompute `cell` to the largest that fills that area — so a preview matches the device instead of
+ * guessing at a nominal size.
  */
 
 /** The widest gap between cells (px), reached from cell 78 up; chrome that sits "one gap" off the grid uses it. */
@@ -94,8 +94,8 @@ export function maxCellFor(cols: number, rows: number, gridW: number, gridH: num
 
 /**
  * The same device turned 90°: screen and grid dimensions swap, so gridDims flips (portrait 4×8 becomes
- * landscape 8×4) with no other change to the cell math. Clients rotate the frame — the phone from its own
- * orientation, the PC from a preview toggle — then refit the one layout into the new shape. Safe insets are
+ * landscape 8×4) with no other change to the cell math. Clients rotate the frame — a device from its own
+ * orientation, a preview from a toggle — then refit the one layout into the new shape. Safe insets are
  * dropped: which edge the status bar / cutout lands on depends on the way the device turns.
  */
 export function rotateFrame(frame: DeviceFrame): DeviceFrame {

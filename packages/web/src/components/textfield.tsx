@@ -1,5 +1,5 @@
 'use client'
-// v2 text entry (canon: Ref - Components §04 Text input, §06 Textarea). h44·r14·--s2 base; hover lifts to --s3;
+// text entry. h44·r14·--s2 base; hover lifts to --s3;
 // focus/error draw a 2px inner ring. Tokens: see ./field + --lz-text-area-min-height 104.
 // Parts: .lz-field.lz-text-field · __pill[data-icon][data-invalid][data-disabled] · __icon · __input[data-mono] ·
 // __adornment; .lz-field.lz-text-area · __input[data-resize].

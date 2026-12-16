@@ -12,9 +12,9 @@ const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as c
 
 /**
  * A neighbour page on the swipe strip — off screen until a swipe reveals it. It re-renders only when its layout
- * (`shape`) changes or a swipe starts (`version`), not on every parent render: a live deck re-renders on each
- * telemetry tick, and redrawing two hidden pages with it tripled the JS work (and starved gestures like the
- * Discord mixer's fader). Values are refreshed as the finger starts the swipe, so what slides in is current.
+ * (`shape`) changes or a swipe starts (`version`), not on every parent render: a live dashboard re-renders on each
+ * data tick, and redrawing two hidden pages with it tripled the JS work (and starved gestures like a
+ * slider's drag). Values are refreshed as the finger starts the swipe, so what slides in is current.
  */
 const SidePage = memo(
   function SidePage({

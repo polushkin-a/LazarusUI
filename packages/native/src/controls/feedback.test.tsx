@@ -2,7 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import { AccessibilityInfo } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { FloatingTabBar } from './floatbar'
-import { Badge, CsvRecorder, Loader, Progress, Skeleton, StatusDot, Toast, Tooltip, WaveProgress } from './feedback'
+import { Badge, Loader, Progress, Skeleton, StatusDot, Toast, Tooltip, WaveProgress } from './feedback'
 import { useReducedMotion } from './base'
 import { PageStrip } from './pages'
 import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
@@ -122,28 +122,6 @@ describe('WaveProgress length', () => {
     expect(Number(svg.getAttribute('width'))).toBeGreaterThanOrEqual(828)
     const { container: small } = render(<WaveProgress width={150} />)
     expect((small.querySelector('svg') as SVGElement).getAttribute('width')).toBe('476')
-  })
-})
-
-describe('CsvRecorder', () => {
-  it('starts and stops recording; shows the last result', () => {
-    const onChange = vi.fn()
-    const { rerender } = render(<CsvRecorder badge="3 metrics" sub="Every second" onChange={onChange} />)
-    fireEvent.click(screen.getByText('Record CSV log'))
-    expect(onChange).toHaveBeenCalledWith(true)
-    rerender(<CsvRecorder recording onChange={onChange} labels={{ stop: 'Stop' }} />)
-    fireEvent.click(screen.getByText('Stop'))
-    expect(onChange).toHaveBeenLastCalledWith(false)
-    rerender(
-      <CsvRecorder
-        recording={false}
-        result={{ ok: false, title: 'Failed', detail: 'Disk full' }}
-        onChange={onChange}
-      />,
-    )
-    expect(screen.getByText('Disk full')).toBeTruthy()
-    rerender(<CsvRecorder recording={false} disabled result={{ ok: true, title: 'Saved', detail: 'log.csv' }} />)
-    expect(screen.getByText('log.csv')).toBeTruthy()
   })
 })
 

@@ -1,7 +1,7 @@
 'use client'
-// v2 page strip (canon: PC - Home, under the deck). The big page selector: a 64 --s1 pill of 34×52 page cards
+// page strip. The big page selector: a 64 --s1 pill of 34×52 page cards
 // (current = --pc + 2px --primary ring, a drop target while dragging = --primary) and a dashed "add page" card.
-// The small dots inside the phone are the grid's own PageDots — this is the PC-scale control. With `onMove` a card
+// The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
 // drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
 import {

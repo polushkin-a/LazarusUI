@@ -1,5 +1,5 @@
 // RN twin of web/components/groups — ConnectedGroup, ScrollableTabs, Breadcrumbs, FloatingTabBar
-// (canon: Ref - Components §02 connected group, §03 scrollable / floating tabs, §15 breadcrumbs).
+//.
 import { useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'

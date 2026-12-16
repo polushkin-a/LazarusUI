@@ -1,8 +1,8 @@
 /**
  * Gesture-commit math — turning a freely dragged / resized tile into the whole grid cell it lands on.
  * Composes the placement primitives (collision.ts) and geometry (grid.ts) into the two decisions a
- * drag ends with: where a MOVE drops, and what a RESIZE snaps to. Shared verbatim by the PC canvas and
- * the phone so a gesture resolves identically on both — the clients own only the pointer plumbing, not
+ * drag ends with: where a MOVE drops, and what a RESIZE snaps to. Shared verbatim by the web canvas and
+ * the native grid so a gesture resolves identically on both — the clients own only the pointer plumbing, not
  * the arithmetic. All coordinates are ABSOLUTE whole cells (a page is `rows` tall; page = floor(y/rows)).
  */
 import { type Box, nearestAllowed, overlaps } from './collision'
@@ -70,7 +70,7 @@ export function snapResize(
 }
 
 /**
- * One arrow-step of a resize (canon "Tile states": tap/hover a pad → its arrows → tap one): the box after
+ * One arrow-step of a resize (tap/hover a pad → its arrows → tap one): the box after
  * moving `edge` one cell out (`dir` 1, grow) or in (-1, shrink) — or null when that size isn't allowed for
  * the tile, leaves its page, or would overlap a neighbour (`others`). An edge with no non-null step shows
  * no arrows: its pad reads --s3 instead of --primary.

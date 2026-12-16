@@ -8,7 +8,7 @@ describe('chrome geometry', () => {
     expect(padPos('s', 164, 74)).toEqual({ left: 61, top: 64 })
     expect(padPos('n', 164, 74)).toEqual({ left: 61, top: -10 })
   })
-  it('a scaled pad (PC .7, 10×25) stays centred on its edge', () => {
+  it('a scaled pad (.7, 10×25) stays centred on its edge', () => {
     expect(padSize(0.7)).toEqual({ short: 10, long: 25 })
     expect(padPos('e', 164, 74, 0.7)).toEqual({ left: 156, top: 21.5 })
     expect(padPos('n', 164, 74, 0.7)).toEqual({ left: 66.5, top: -8 })

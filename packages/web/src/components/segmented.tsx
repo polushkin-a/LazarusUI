@@ -1,5 +1,5 @@
 'use client'
-// v2 Segmented (canon: Ref - Components §02): a --s2 track; the selected option lifts to --s1. Single choice, a
+// Segmented: a --s2 track; the selected option lifts to --s1. Single choice, a
 // radiogroup to assistive tech: one tab stop, arrows (mirrored in RTL) / Home / End move the choice; `name` submits it
 // with a form. `fullWidth` stretches the options to fill the row.
 // Tokens: --lz-segmented-height 40 · --lz-segmented-bg (--s2) · --lz-segmented-selected (--s1) ·

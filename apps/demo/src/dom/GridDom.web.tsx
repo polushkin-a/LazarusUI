@@ -97,7 +97,7 @@ export function GridDom({ t }: { t: Theme }) {
           />
         ))}
       </div>
-      {/* the big page selector (canon PC - Home) under the small in-phone dots */}
+      {/* the big page selector under the small in-phone dots */}
       <PageStrip pages={Math.max(pages, page + 1)} page={page} onPage={setPage} />
       {removed ? (
         <UndoBar

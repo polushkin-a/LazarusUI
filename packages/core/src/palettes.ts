@@ -1,6 +1,6 @@
-// v2 palette generator — the single source of colour for both PC (react-native-web) and phone (native RN).
+// palette generator — the single source of colour for both the web and the native renderers.
 //
-// The v2 design expresses every palette as four numbers (a primary hue/chroma + a secondary pair) and
+// The design expresses every palette as four numbers (a primary hue/chroma + a secondary pair) and
 // derives ~20 tokens by holding hue/chroma and varying OKLCH lightness per theme. CSS can do that inline
 // with `oklch(…)`, but **native RN understands neither `oklch()` nor CSS variables** — it needs a resolved
 // `#rrggbb`. So we evaluate the same formulas here and emit sRGB. One source, both platforms.
@@ -45,7 +45,7 @@ export interface Seed {
   c2: number
 }
 
-/** 4-number seeds, copied verbatim from the v2 design (`[data-palette]` blocks in Tile.dc). */
+/** 4-number seeds, copied verbatim from the v2 design . */
 export const SEEDS: Record<PaletteV2, Seed> = {
   palenight: { h: 300, c: 0.15, h2: 262, c2: 0.13 },
   oceanic: { h: 185, c: 0.1, h2: 225, c2: 0.11 },

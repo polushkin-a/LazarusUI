@@ -33,7 +33,7 @@ export function stepBy(v: number, d: number, min: number, max: number): number {
   return clamp(Number((v + d).toFixed(Math.max(decimals(v), decimals(d)))), min, max)
 }
 
-/** The SVG path of the flowing line the wave progress and the CSV recorder draw: a sine with a 28px period and a
+/** The SVG path of the flowing line the wave progress draws: a sine with a 28px period and a
  * ±1.9 swing around y 5 (a 10px-tall box), `len` px long in 1px steps. */
 /** The progress wave's height at `x` px along it, in a 10-px-tall band (period 28, amplitude 1.9 around 5). */
 export const waveY = (x: number) => 5 + Math.sin((x / 28) * Math.PI * 2) * 1.9

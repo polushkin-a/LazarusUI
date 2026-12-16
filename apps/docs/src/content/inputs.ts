@@ -142,7 +142,7 @@ export const INPUTS: DocPage[] = [
         title: 'Basics',
         text: 'Leave `value` out and the field keeps its own state (`defaultValue` seeds it); pass it to control the field.',
         code: `<Stack gap={20} width={340}>
-  <TextField label="Display name" required placeholder="Ada Lovelace" helper="Shown on your tiles" />
+  <TextField label="Display name" required placeholder="Ada Lovelace" helper="Shown on your profile" />
   <TextField label="Poll interval" defaultValue="250" suffix="ms" icon="schedule" />
   <TextField label="Server" defaultValue="localhost:" error="Add a port number" />
 </Stack>`,
@@ -151,7 +151,7 @@ export const INPUTS: DocPage[] = [
         title: 'Counter, sizes and native attributes',
         text: '`maxLength` adds a counter. `size` picks a preset; `inputProps` / `inputRef` reach the `<input>` itself.',
         code: `<Stack gap={16} width={340}>
-  <TextField label="Tag" maxLength={24} defaultValue="Gaming PC" />
+  <TextField label="Tag" maxLength={24} defaultValue="Workstation" />
   <Row gap={8}>
     <TextField size="small" placeholder="small" flex={1} />
     <TextField size="medium" placeholder="medium" flex={1} />
@@ -199,12 +199,12 @@ export const INPUTS: DocPage[] = [
       {
         title: 'Search',
         code: `function Demo() {
-  const all = ['CPU temp', 'GPU temp', 'Fan speed', 'Network', 'Clock']
-  const [q, setQ] = useState('temp')
+  const all = ['Report draft', 'Report final', 'Budget', 'Roadmap', 'Notes']
+  const [q, setQ] = useState('report')
   const hits = all.filter((x) => x.toLowerCase().includes(q.toLowerCase()))
   return (
     <Stack gap={12} width={340}>
-      <SearchBar value={q} onChange={setQ} matches={hits.length} placeholder="Search tiles" onSubmit={(v) => alert(v)} />
+      <SearchBar value={q} onChange={setQ} matches={hits.length} placeholder="Search files" onSubmit={(v) => alert(v)} />
       <Text variant="caption" tone="muted">{hits.join(' · ') || 'Nothing'}</Text>
     </Stack>
   )
@@ -214,7 +214,7 @@ export const INPUTS: DocPage[] = [
         title: 'Secret',
         code: `function Demo() {
   const [key, setKey] = useState('sk-live-4f9a2c71e0b8')
-  return <SecretField label="API key" value={key} onChange={setKey} helper="Stored on this PC only" width={340} />
+  return <SecretField label="API key" value={key} onChange={setKey} helper="Stored on this device only" width={340} />
 }`,
       },
     ],

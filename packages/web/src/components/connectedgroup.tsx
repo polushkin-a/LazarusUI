@@ -1,5 +1,5 @@
 'use client'
-// v2 connected button group (canon: Ref - Components §02): h52, 3px gaps, inner r8 / outer r26; the selected member
+// connected button group: h52, 3px gaps, inner r8 / outer r26; the selected member
 // grows, turns --primary, rounds fully and shows a check. Tokens: --lz-group-height 52 · --lz-group-radius 26 ·
 // --lz-group-radius-inner 8 · --lz-group-radius-pressed 12 · --lz-group-font-size 14 ·
 // --lz-group-grow 1.45. A radio group: one tab stop, arrows / Home / End move the choice; `name` submits it.

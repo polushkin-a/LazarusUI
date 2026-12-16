@@ -1,5 +1,5 @@
 /**
- * Grid collision + placement math, shared by the phone and the PC canvas so both resolve a drop the
+ * Grid collision + placement math, shared by the touch (native) and mouse (web) grids so both resolve a drop the
  * exact same way. All coordinates are whole grid cells; a "page" is `rows` rows tall, and a tile's
  * page is `floor(y / rows)`. Pure functions — no rendering, no platform APIs.
  */
@@ -135,7 +135,7 @@ export function pagesUsed(boxes: Box[], rows: number): number {
 
 /**
  * Pages a layout occupies for paging, never fewer than one — an empty dashboard is still a single blank
- * page. Both clients (the phone's pager and the PC canvas) size their dot strip / flip bounds from this,
+ * page. Both grids (the native pager and the web canvas) size their dot strip / flip bounds from this,
  * so it lives in core instead of a `Math.max(1, Math.ceil(maxRow / rows))` re-derived on each side.
  */
 export function contentPages(boxes: Box[], rows: number): number {

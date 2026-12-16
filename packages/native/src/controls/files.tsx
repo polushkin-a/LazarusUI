@@ -1,4 +1,4 @@
-// RN twin of web/components/files — PathField, DropArea (canon: Ref - Components §17–§18). A phone has no file
+// RN twin of web/components/files — PathField, DropArea. A phone has no file
 // drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
 // picker.
 import { Pressable, Text, View } from 'react-native'

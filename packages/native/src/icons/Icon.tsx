@@ -11,8 +11,8 @@ export interface IconProps {
   style?: StyleProp<ViewStyle>
 }
 
-/** Lazarus UI's own icon — draws a 24×24 path from the shared set. One component for the PC (react-native-web)
- * and the phone, so a glyph looks identical everywhere and there's no vendor icon-font dependency. */
+/** Lazarus UI's own icon — draws a 24×24 path from the shared set. One component for react-native-web
+ * and native, so a glyph looks identical everywhere and there's no vendor icon-font dependency. */
 export function Icon({ name, size = 24, color = 'currentColor', style }: IconProps) {
   // Accept mobile-style hyphen names (arrow-back) as well as underscore names (arrow_back).
   // React Native bundles don't tree-shake, so the whole set is always here; registered icons come first.

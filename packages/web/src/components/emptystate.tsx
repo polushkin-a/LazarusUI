@@ -1,5 +1,5 @@
 'use client'
-// v2 Empty state (canon: Ref - Components §28): a centred icon, title, one line and an action.
+// Empty state: a centred icon, title, one line and an action.
 // Parts: .lz-empty-state · __icon · __title · __text. Tokens: --lz-empty-radius 22 · --lz-empty-bg ·
 // --lz-empty-title-font-size 15 · --lz-empty-font-size 12.5.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'

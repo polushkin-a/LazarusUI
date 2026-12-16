@@ -1,5 +1,5 @@
 'use client'
-// v2 Breadcrumbs (canon: Ref - Components §15): a 32 back square (dim at the root), muted crumbs, the current one bold,
+// Breadcrumbs: a 32 back square (dim at the root), muted crumbs, the current one bold,
 // a collapsed middle "…", crumb hover → --primary underline, and an "open next ›" affordance.
 // APG breadcrumb: a labelled <nav> around an ordered list; crumbs are buttons, the current one and the "…" are text.
 // Tokens: --lz-crumb-font-size 14 · --lz-helper-font-size 12. Parts: .lz-breadcrumbs · __back[aria-disabled] ·

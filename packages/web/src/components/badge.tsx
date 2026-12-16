@@ -1,5 +1,5 @@
 'use client'
-// v2 badges (canon: Ref - Components §21): a count / label pill and a status dot.
+// badges: a count / label pill and a status dot.
 // Parts: .lz-badge[data-tone][data-compact][data-mono] · __icon; .lz-status-dot[data-tone][data-pulse] · __dot.
 // Tokens: --lz-badge-height 24 (compact 20) · --lz-badge-radius · --lz-badge-font-size 12 · --lz-badge-bg ·
 // --lz-badge-fg · --lz-dot-size 8 · --lz-dot-color · --lz-dot-ring · --lz-dot-font-size 13.

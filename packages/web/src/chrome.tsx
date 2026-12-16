@@ -1,5 +1,5 @@
 'use client'
-// The edit / interaction chrome that wraps any tile (canon "Tile states"), DOM flavour. The React Native
+// The edit / interaction chrome that wraps any tile, DOM flavour. The React Native
 // flavour lives in @lazarus-ui/native; both place their parts with the same @lazarus-ui/core geometry. Colours
 // come from the theme's CSS vars (`themeCssVars` / `<ThemeVars>`), so these work in any DOM app.
 // Parts: .lz-tile-ring[data-kind] · .lz-tile-edit-outline · .lz-tile-press-veil · .lz-tile-badge[data-kind][data-hot]
@@ -14,7 +14,7 @@ import './chrome.css'
 
 /** Selected: 3px --primary ring outside the tile. */
 export const SelectedRing = () => <div className="lz-tile-ring" data-kind="selected" />
-/** Hovered (PC): 2px --outline ring outside the tile. */
+/** Hovered (mouse): 2px --outline ring outside the tile. */
 export const HoverRing = () => <div className="lz-tile-ring" data-kind="hover" />
 /** Keyboard focus: 3px --tertiary ring, 3px off the tile. */
 export const FocusRing = () => <div className="lz-tile-ring" data-kind="focus" />
@@ -153,7 +153,7 @@ export function ResizeArrow({ edge, grow }: { edge: Edge; grow: boolean }) {
 }
 
 /**
- * The PC's arrows for one edge as ONE pill straddling it (place at core `arrowPairPos`): the shrink half inside
+ * The mouse arrows for one edge as ONE pill straddling it (place at core `arrowPairPos`): the shrink half inside
  * the tile (--s3, --primary glyph), the grow half outside (--primary), touching — so the pointer crosses from one
  * to the other without ever leaving the tile. A half that can't step stays, dimmed and inert, keeping the pill
  * whole. Each half is a button that reports hover / focus (the landing ghost) and press.
@@ -250,7 +250,7 @@ export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
   )
 }
 
-/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed (canon: --s3, r24, 48 tall).
+/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed(--s3, r24, 48 tall).
  * A status region, so a screen reader hears what was removed and that it can be undone. */
 export function UndoBar({
   label,

@@ -16,7 +16,7 @@ export const SURFACES: DocPage[] = [
   <ListRow icon="wifi" title="Network" sub="Ethernet · 1 Gbit/s" chevron onClick={() => {}} />
   <ListRow icon="thermostat" title="Units" value="°C" />
   <ListRow icon="dark_mode" title="Dark mode" right={<Toggle aria-label="Dark mode" defaultOn />} />
-  <ListRow leading={<Loader container />} title="Syncing…" sub="12 of 40 tiles" disabled onClick={() => {}} />
+  <ListRow leading={<Loader container />} title="Syncing…" sub="12 of 40 files" disabled onClick={() => {}} />
 </Stack>`,
       },
     ],
@@ -41,9 +41,9 @@ export const SURFACES: DocPage[] = [
         code: `<Menu items={[
   { icon: 'edit', label: 'Rename', shortcut: 'F2' },
   { icon: 'content_copy', label: 'Duplicate', shortcut: 'Ctrl+D' },
-  { icon: 'open_in_new', label: 'Open on phone', disabled: true },
+  { icon: 'open_in_new', label: 'Open in new window', disabled: true },
   { divider: true, label: '-' },
-  { icon: 'delete', label: 'Remove tile', danger: true, onClick: () => alert('removed') },
+  { icon: 'delete', label: 'Delete', danger: true, onClick: () => alert('removed') },
 ]} />`,
       },
     ],
@@ -71,9 +71,9 @@ export const SURFACES: DocPage[] = [
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="danger" icon="delete" onClick={() => setOpen(true)}>Remove tile</Button>
+      <Button variant="danger" icon="delete" onClick={() => setOpen(true)}>Delete file</Button>
       {open && (
-        <Dialog title="Remove this tile?" body="It goes from every page. Undo stays for 5 seconds."
+        <Dialog title="Delete this file?" body="It moves to the bin. Undo stays for 5 seconds."
           onCancel={() => setOpen(false)} onConfirm={() => setOpen(false)} />
       )}
     </>
@@ -84,7 +84,7 @@ export const SURFACES: DocPage[] = [
         title: 'Inline, custom content and actions',
         code: `<Dialog inline icon="tune" tone="primary" title="Rename" width={360}
   actions={<><Button variant="text">Cancel</Button><Button icon="check">Save</Button></>}>
-  <TextField inputProps={{ "aria-label": "Tile name" }} defaultValue="CPU temp" />
+  <TextField inputProps={{ "aria-label": "File name" }} defaultValue="Quarterly report" />
 </Dialog>`,
       },
     ],
@@ -113,8 +113,8 @@ export const SURFACES: DocPage[] = [
         title: 'Basics',
         code: `<Row gap={16} wrap>
   <EmptyState width={280} icon="search_off" title="No matches" text="Try another word" action={{ label: 'Clear search', onClick: () => {} }} />
-  <EmptyState width={280} icon="extension" title="No plugins" style={{ background: 'transparent', boxShadow: 'inset 0 0 0 1.5px var(--outline)' }}>
-    <Button size="small" icon="add">Browse plugins</Button>
+  <EmptyState width={280} icon="extension" title="No extensions" style={{ background: 'transparent', boxShadow: 'inset 0 0 0 1.5px var(--outline)' }}>
+    <Button size="small" icon="add">Browse extensions</Button>
   </EmptyState>
 </Row>`,
       },
@@ -155,7 +155,7 @@ export const LAYOUT: DocPage[] = [
         title: 'Grid',
         text: 'A fixed `columns` count, a template string, or `minColumnWidth` for a responsive auto-fill grid.',
         code: `<Grid minColumnWidth={140} gap={12} width="100%">
-  {['CPU', 'GPU', 'RAM', 'SSD', 'Fan', 'Net'].map((x, i) => (
+  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x, i) => (
     <Stack key={x} gap={4} padding={16} bg="s1" radius={18} style={{ boxShadow: 'inset 0 0 0 1px var(--outline)' }}>
       <Text variant="overline" tone="muted">{x}</Text>
       <Text variant="value">{40 + i * 7}<Text as="span" variant="caption" tone="muted"> °C</Text></Text>
@@ -203,7 +203,7 @@ export const LAYOUT: DocPage[] = [
     slug: 'icon',
     title: 'Icon',
     group: 'Data display',
-    summary: '235 inline 24×24 icons (Material Symbols + brands) — no icon font, any size, any colour.',
+    summary: '231 inline 24×24 icons (Material Design Icons) — no icon font, any size, any colour.',
     module: 'icon',
     imports: ['Icon', 'ICON_PATHS', 'iconRocketLaunch'],
     api: ['Icon'],
@@ -215,7 +215,7 @@ export const LAYOUT: DocPage[] = [
   <Icon name="bolt" />
   <Icon name="bolt" size={40} color="var(--warn)" />
   <Text size="2rem">Inline <Icon name="favorite" size="1em" color="var(--crit)" style={{ display: 'inline-block' }} /> 1em</Text>
-  <Icon name="steam" size={32} title="Steam" />
+  <Icon name="rocket_launch" size={32} title="Launch" />
 </Row>`,
       },
       {

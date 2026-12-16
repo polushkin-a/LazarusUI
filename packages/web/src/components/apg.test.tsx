@@ -338,9 +338,9 @@ describe('TreeSelect texts', () => {
       { id: 'cpu', name: 'CPU', icon: 'memory', total: 1, rows: [{ path: 'cpu.f', name: 'Fan', warn: true }] },
     ]
     const { rerender } = render(<TreeSelect sections={warned} />)
-    expect(screen.getByText('May stall polling')).toBeTruthy()
+    expect(screen.getByText('Needs attention')).toBeTruthy()
     rerender(<TreeSelect sections={warned} labels={{ warn: 'Может тормозить опрос' }} />)
-    expect(screen.queryByText('May stall polling')).toBeNull()
+    expect(screen.queryByText('Needs attention')).toBeNull()
     const row = screen.getByRole('treeitem', { name: 'Fan' })
     expect(document.getElementById(row.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
       'Может тормозить опрос',

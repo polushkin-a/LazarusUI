@@ -1,5 +1,5 @@
 'use client'
-// v2 Dialog (canon: Ref - Components §27): a confirm modal — scrim + r28 card, icon chip, title, body, Cancel / confirm.
+// Dialog: a confirm modal — scrim + r28 card, icon chip, title, body, Cancel / confirm.
 // Tokens: --lz-dialog-width 320 · --lz-dialog-radius 28 · --lz-dialog-bg · --lz-dialog-shadow · --lz-z-dialog 1200 ·
 // --lz-dialog-title-font-size 18 · --lz-dialog-font-size 13. Parts: .lz-dialog-scrim[data-inline] ·
 // .lz-dialog[data-tone] · __chip · __icon · __title · __body · __actions.

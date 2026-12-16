@@ -1,5 +1,5 @@
 'use client'
-// v2 Select (canon: Ref - Components §09). A 44px --s2 pill that opens a --s1 popover (1px outline + drop shadow) —
+// Select. A 44px --s2 pill that opens a --s1 popover (1px outline + drop shadow) —
 // in the flow by default, or `floating` over the content below. The selected row is primary text + a right-aligned
 // check (no fill); only the hovered / focused row fills. Options carry optional icons, pictures, shortcut hints, group
 // headers and a disabled flag. Error ring + message, a note, an in-sheet filter (`searchable`) and a Browse square

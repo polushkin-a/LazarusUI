@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Shoots every baseline fixture of the demo (apps/demo/src/baseline) to one PNG each, for compare.mjs.
+// Shoots every page of the demo (`?page=<id>`, both schemes) to one full-page PNG each, for compare.mjs.
 //
-//   node scripts/visual/shoot.mjs <exported-demo-dir> <out-dir> [fixture-id-prefix]
+//   node scripts/visual/shoot.mjs <exported-demo-dir> <out-dir> [page-id-prefix]
 //
 // Export the demo first: npm run export:web --workspace @lazarus-ui/demo (→ apps/demo/dist). Needs Playwright with
 // Chromium, found through Node's require path: the cloud sessions set NODE_PATH to the global install; locally run
@@ -17,7 +17,7 @@ const { chromium } = require('playwright')
 
 const [dir, outDir, only = ''] = process.argv.slice(2)
 if (!dir || !outDir) {
-  console.error('usage: shoot.mjs <exported-demo-dir> <out-dir> [fixture-id-prefix]')
+  console.error('usage: shoot.mjs <exported-demo-dir> <out-dir> [page-id-prefix]')
   process.exit(2)
 }
 mkdirSync(outDir, { recursive: true })
@@ -67,10 +67,12 @@ const STILL = '*,*::before,*::after{transition:none!important;caret-color:transp
 // The page's clock is Playwright's: JS motion (Animated loops, timers) and Date.now() only move when told, so two
 // shoots of one build see the same frame.
 const T0 = Date.UTC(2026, 0, 1, 12)
+// The demo's pages (apps/demo/App.tsx PAGES).
+const PAGES = ['overview', 'theme', 'states', 'grid', 'controls', 'icons']
 
 const browser = await chromium.launch()
 try {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: 1400, height: 5000 }, reducedMotion: 'reduce' })
   const errors = []
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)))
@@ -78,30 +80,33 @@ try {
   // then moves exactly 2.5 s, so every animation is at the same phase on every shoot.
   await page.clock.install({ time: T0 })
   await page.clock.pauseAt(T0 + 1000)
-  await page.goto(`http://127.0.0.1:${server.address().port}/?baseline=${encodeURIComponent(only)}`)
-  await page.waitForSelector('[data-testid^="fx:"]', { timeout: 60_000 })
-  await page.evaluate(() => document.fonts.ready)
-  await page.clock.runFor(2500)
-  await page.addStyleTag({ content: STILL })
-  await page.evaluate(() => {
-    for (const a of document.getAnimations()) {
-      a.pause()
-      a.currentTime = 0
+  let shots = 0
+  for (const id of PAGES.filter((p) => p.startsWith(only))) {
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+      await page.goto(`http://127.0.0.1:${server.address().port}/?page=${id}`)
+      await page.waitForSelector('text=Lazarus UI', { timeout: 60_000 })
+      await page.evaluate(() => document.fonts.ready)
+      await page.clock.runFor(2500)
+      // Text a later render brings in (the DOM columns mount their font stylesheet) starts its own font loads: wait
+      // for those too, or a shot can catch a face mid-swap.
+      await page.waitForLoadState('networkidle')
+      await page.evaluate(() => document.fonts.ready)
+      await page.addStyleTag({ content: STILL })
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) {
+          a.pause()
+          a.currentTime = 0
+        }
+      })
+      await page.screenshot({ path: join(outDir, `${id}-${scheme}.png`), fullPage: true })
+      shots++
     }
-  })
-  const ids = await page.$$eval('[data-testid^="fx:"]', (els) => els.map((e) => e.getAttribute('data-testid')))
-  const named = new Map() // shot name → fixture id: two ids that read alike would overwrite each other
-  for (const id of ids) {
-    const name = `${id.slice(3).replace(/[^\w@-]/g, '_')}.png`
-    if (named.has(name)) errors.push(`fixtures ${named.get(name)} and ${id} both shoot to ${name}`)
-    named.set(name, id)
-    const el = await page.$(`[data-testid="${id}"]`)
-    await el.screenshot({ path: join(outDir, name) })
   }
-  console.log(`${ids.length} shots → ${outDir}`)
-  if (!ids.length) errors.push('no fixtures on the page')
+  console.log(`${shots} shots → ${outDir}`)
+  if (!shots) errors.push(`no page starts with "${only}"`)
   for (const url of missing) errors.push(`missing in the export: ${url}`)
-  // Only the page's own failures: an outside host (fonts, telemetry) may be blocked where this runs.
+  // Only the page's own failures: an outside host (fonts, analytics) may be blocked where this runs.
   const real = errors.filter((e) => !/ERR_|Failed to load resource/.test(e))
   if (real.length) {
     console.error(real.slice(0, 20).join('\n'))

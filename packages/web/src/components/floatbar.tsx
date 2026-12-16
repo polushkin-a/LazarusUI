@@ -1,5 +1,5 @@
 'use client'
-// v2 floating tab bar (canon §03 "Floating tab bar"; colours as ScrollableTabs). A 64·r32 --s2 pill; the selected
+// floating tab bar (canon §03 "Floating tab bar"; colours as ScrollableTabs). A 64·r32 --s2 pill; the selected
 // tab grows to fit its label and a --pc indicator slides under it on a spring (canon "live · indicator slides on a
 // spring": left/width 430ms --sp-def, colour 230ms --fx); others are 56 icon-only and lift to --s3 on hover.
 // A tablist (APG): one tab stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.

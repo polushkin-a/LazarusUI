@@ -20,8 +20,8 @@ export const NAVIGATION: DocPage[] = [
       {
         title: 'Scrollable',
         code: `<ScrollableTabs width={380} defaultValue="media"
-  options={['System', 'Media', 'Discord', 'Steam', 'Weather', 'OBS', 'Spotify', 'Wave Link'].map((l) => ({
-    value: l.toLowerCase(), label: l, off: l === 'OBS' }))} />`,
+  options={['Overview', 'Media', 'Messages', 'Calendar', 'Weather', 'Video', 'Music', 'Contacts'].map((l) => ({
+    value: l.toLowerCase(), label: l, off: l === 'Video' }))} />`,
       },
     ],
     tokens: [
@@ -47,8 +47,8 @@ export const NAVIGATION: DocPage[] = [
       {
         title: 'Basics',
         code: `<Stack gap={16}>
-  <Breadcrumbs aria-label="Plugin path" path={['Settings', 'Plugins', 'Discord']} onNavigate={(i) => console.log(i)} />
-  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Games', 'Steam', 'Library', 'Favourites']} onDeeper={() => {}} />
+  <Breadcrumbs aria-label="Settings path" path={['Settings', 'Notifications', 'Email']} onNavigate={(i) => console.log(i)} />
+  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Projects', 'Website', 'Assets', 'Logos']} onDeeper={() => {}} />
   <Breadcrumbs aria-label="Docs path" hideBack path={['Home', 'Docs']} />
 </Stack>`,
       },
@@ -105,8 +105,8 @@ export const FEEDBACK: DocPage[] = [
         title: 'Levels',
         code: `<Stack gap={12}>
   <Toast level="info" title="Update ready" text="Restart to apply 2.4.1" action={{ label: 'Restart', onClick: () => {} }} onClose={() => {}} />
-  <Toast level="ok" title="Saved" text="Layout synced to your phone" auto duration={6} onClose={() => {}} />
-  <Toast level="warn" title="GPU is hot" text="84 °C — fans at 100%" progress={0.4} />
+  <Toast level="ok" title="Saved" text="Changes synced to all devices" auto duration={6} onClose={() => {}} />
+  <Toast level="warn" title="Storage almost full" text="84 of 100 GB used" progress={0.4} />
   <Toast level="crit" title="Disconnected" hideProgress width="100%" />
 </Stack>`,
       },
@@ -203,8 +203,8 @@ export const FEEDBACK: DocPage[] = [
         title: 'Tones',
         code: `<Stack gap={8} width={380}>
   <Note>Changes apply to every device.</Note>
-  <Note tone="ok">Plugin installed.</Note>
-  <Note tone="warn">The sensor pool is almost full.</Note>
+  <Note tone="ok">Update installed.</Note>
+  <Note tone="warn">Your storage is almost full.</Note>
   <Note tone="crit" icon="block">This action can't be undone.</Note>
 </Stack>`,
       },

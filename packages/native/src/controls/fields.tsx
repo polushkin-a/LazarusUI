@@ -1,5 +1,5 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
-// MultiSelect, Note, IconGrid (canon: v2 Tile Settings field primitives / Ref - Components §10/§11/§13).
+// MultiSelect, Note, IconGrid.
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'

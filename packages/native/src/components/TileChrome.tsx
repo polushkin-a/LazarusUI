@@ -1,4 +1,4 @@
-// The edit / interaction chrome that wraps any tile (canon "Tile states"), React Native flavour. The DOM
+// The edit / interaction chrome that wraps any tile, React Native flavour. The DOM
 // flavour lives in @lazarus-ui/web; both place their parts with the same @lazarus-ui/core geometry
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
 // OUTSIDE the tile, as canon draws them with box-shadow.
@@ -304,7 +304,7 @@ export function DropGhost({
   )
 }
 
-/** The lifted look of a tile being dragged (canon: scale 1.04, tilted 1°, deep shadow; .92 when it won't land). */
+/** The lifted look of a tile being dragged(scale 1.04, tilted 1°, deep shadow; .92 when it won't land). */
 export function liftStyle(ok: boolean) {
   return {
     transform: [{ scale: 1.04 }, { rotate: ok ? '1deg' : '0deg' }],
@@ -317,7 +317,7 @@ export function liftStyle(ok: boolean) {
   }
 }
 
-/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed (canon: --s3, r24, 48 tall). */
+/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed(--s3, r24, 48 tall). */
 export function UndoBar({ t, label, onUndo }: { t: Theme; label: string; onUndo: () => void }) {
   return (
     <View

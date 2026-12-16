@@ -81,7 +81,7 @@ export function a11yProps({ role = 'button', label, state, accessible }: A11y = 
 }
 
 /**
- * A Pressable that squishes on a spring while held (canon: scale .94, corners square off) — the RN twin of the
+ * A Pressable that squishes on a spring while held(scale .94, corners square off) — the RN twin of the
  * DOM's `:active { transform: scale(); border-radius }`. `style` gets the live press/hover state.
  */
 export function Squish({
@@ -124,7 +124,7 @@ export function Squish({
   )
 }
 
-/** A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave / lzMorph). */
+/** A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave). */
 /** The system's "reduce motion" setting, live (iOS / Android settings; `prefers-reduced-motion` on the web). */
 export function useReducedMotion(): boolean {
   const [on, setOn] = useState(false)

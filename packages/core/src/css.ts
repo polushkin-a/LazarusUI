@@ -36,21 +36,18 @@ export const FONTS_URL =
 
 // Every keyframe the components name. Under Reduce Motion the alert ring stays (it is the alert) but holds still.
 const KEYFRAMES = `@keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--crit) 30%, transparent); } }
-@keyframes lzEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes lzWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
-@keyframes lzMarq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes lzPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes lzIndet { 0% { left: -35%; } 100% { left: 100%; } }
 @keyframes lzShimmer { to { background-position: 200% 0; } }
 @keyframes lzToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes lzArrowIn { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lzMorph { 0%, 100% { border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%; } 33% { border-radius: 60% 40% 45% 55% / 55% 55% 45% 45%; } 66% { border-radius: 45% 55% 58% 42% / 60% 40% 55% 45%; } }
 @keyframes lzMorphBtn { 0%, 100% { border-radius: 2px; transform: rotate(0deg); } 50% { border-radius: 50%; transform: rotate(180deg); } }
 @media (prefers-reduced-motion: reduce) { @keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } } }
 `
 
-// The tiles key `fontFamily` on the expo-google-fonts names (`GeistMono_700Bold`, `Onest_600SemiBold`, …) so
-// the same style works on a phone. On the web, alias those names to the real variable fonts — one woff2 per
+// Native components key `fontFamily` on the expo-google-fonts names (`GeistMono_700Bold`, `Onest_600SemiBold`, …) so
+// the same style works on a device. On the web, alias those names to the real variable fonts — one woff2 per
 // family serves every weight, so each alias just pins a weight.
 const GEIST = 'https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2'
 const ONEST = 'https://fonts.gstatic.com/s/onest/v11/gNMKW3F-SZuj7xmf-HY.woff2'
@@ -63,26 +60,9 @@ const ALIASES: [string, number, string][] = [
   ['Onest_700Bold', 700, ONEST],
   ['Onest_800ExtraBold', 800, ONEST],
 ]
-// Figtree 800 — the lyrics face (closest open match to Spotify Mix); Latin + Latin-ext subsets of the variable font.
-const FIGTREE = [
-  [
-    'https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2',
-    'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212',
-  ],
-  [
-    'https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4q9DbZs.woff2',
-    'U+0100-02BA, U+02BD-02FF, U+1E00-1EFF, U+A720-A7FF',
-  ],
-]
-const FONT_FACES = [
-  ...ALIASES.map(
-    ([name, w, src]) => `@font-face { font-family: '${name}'; font-weight: ${w}; src: url('${src}') format('woff2'); }`,
-  ),
-  ...FIGTREE.map(
-    ([src, range]) =>
-      `@font-face { font-family: 'Figtree_800ExtraBold'; font-weight: 800; src: url('${src}') format('woff2'); unicode-range: ${range}; }`,
-  ),
-].join('\n')
+const FONT_FACES = ALIASES.map(
+  ([name, w, src]) => `@font-face { font-family: '${name}'; font-weight: ${w}; src: url('${src}') format('woff2'); }`,
+).join('\n')
 
 /** `:root` vars (fonts + easings) + every keyframe: what the DOM components animate with. */
 export const MOTION_CSS = `:root { ${Object.entries({ ...FONT_STACKS, ...EASINGS })

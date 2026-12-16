@@ -1,5 +1,5 @@
 'use client'
-// v2 search bar (canon: Ref - Components §08): h42 pill, live match count + clear while typing.
+// search bar: h42 pill, live match count + clear while typing.
 // Tokens: --lz-search-height 42 · --lz-search-radius 21 · the field family (./field).
 // Parts: .lz-search-bar · __icon · __input · __count · __clear · __clear-icon.
 import { type HTMLAttributes, type InputHTMLAttributes, type Ref, useRef } from 'react'

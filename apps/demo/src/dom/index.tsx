@@ -12,6 +12,5 @@ export function DomScope(_: { t: Theme; children: ReactNode }) {
 export const StatesDom: (p: { t: Theme }) => ReactNode = none
 export const GridDom: (p: { t: Theme }) => ReactNode = none
 export const DOM_SPECS: Record<string, () => ReactNode> = {}
-export const DesignSpecimen: (p: { k: string }) => ReactNode = none
 export const IconsDom: () => ReactNode = none
 export const TokensDom: (p: { t: Theme }) => ReactNode = none

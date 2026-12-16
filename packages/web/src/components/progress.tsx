@@ -1,5 +1,5 @@
 'use client'
-// v2 progress (canon: Ref - Components §24): a determinate / indeterminate bar, a skeleton block, a flowing wave
+// progress: a determinate / indeterminate bar, a skeleton block, a flowing wave
 // line, and a loader that spins and morphs circle → diamond → star. Tokens: --lz-progress-width 240 · --lz-progress-height 6 · --lz-progress-color (--primary)
 // · --lz-progress-track; --lz-skeleton-width / -height / -radius; --lz-wave-width 150 · --lz-wave-color;
 // --lz-loader-size 20 · --lz-loader-color. Parts: .lz-progress · __fill · __indeterminate; .lz-skeleton;

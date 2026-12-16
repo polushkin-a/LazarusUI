@@ -1,5 +1,5 @@
 'use client'
-// v2 shortcut recorder (canon: Ref - Components §19). Click or Enter to arm; keys show as keycaps; a conflict
+// shortcut recorder. Click or Enter to arm; keys show as keycaps; a conflict
 // draws a --warn ring + note. Re-record and clear live inside the pad.
 // Parts: .lz-shortcut-recorder[data-recording][data-conflict][data-disabled] · __pad · __dot · __keys · __key ·
 // __keycap · __plus · __hint · __start · __record · __lead · __button · __button-icon · __conflict · __conflict-icon.

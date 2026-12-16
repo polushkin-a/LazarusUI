@@ -79,8 +79,8 @@ export interface DraggableTileProps {
 const FILL = { flex: 1 } as const
 const ABS = { position: 'absolute' } as const
 
-// One tile in its canon chrome. Edit mode: wiggle + ✕ (no hairline — the canon Phone Edit Mode has none, and
-// the PC never draws one). Selected: 3px --primary ring, size chip and a pad on every edge; DRAG a pad to
+// One tile in its chrome. Edit mode: wiggle + ✕ (no hairline — the touch edit mode has none, and
+// the web grid never draws one). Selected: 3px --primary ring, size chip and a pad on every edge; DRAG a pad to
 // resize (core `resizeBy`, whole cells, a green/red ghost previews it). Long-press drags: the tile lifts and a
 // ghost marks where it lands; a drop that doesn't commit glides the tile back into its cell.
 export function DraggableTile({
@@ -128,7 +128,7 @@ export function DraggableTile({
   useEffect(() => {
     if (!selected) setResize(null)
   }, [selected])
-  // Lifted (being moved): the tile drops its chrome, like the PC's dragged tile.
+  // Lifted (being moved): the tile drops its chrome, like the web grid's dragged tile.
   const [lifted, setLifted] = useState(false)
   const committed = useRef(false)
 
@@ -244,7 +244,7 @@ export function DraggableTile({
         <GestureDetector gesture={tileGesture}>
           <Wiggle index={index} enabled={editing && !lifted} style={FILL}>
             {/* Editing: the tile's own buttons / faders / launchers are inert — a tap selects, never plays a game
-                (the PC grid's PointerNone). The tile gesture above still gets every touch. */}
+                (the web grid's pointer-events: none). The tile gesture above still gets every touch. */}
             <View pointerEvents={editing && !live ? 'none' : 'auto'} style={FILL}>
               {renderContent(p.w, p.h)}
             </View>
