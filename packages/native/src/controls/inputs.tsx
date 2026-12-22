@@ -5,6 +5,7 @@ import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, Vie
 import { clamp, maskSecret, stepBy, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 /** react-native-web draws a focus outline on inputs; the ring is ours. */
 export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle
@@ -42,6 +43,7 @@ export function TextField({
   disabled,
   onChange,
   t: tp,
+  ...box
 }: {
   label?: string
   required?: boolean
@@ -55,12 +57,12 @@ export function TextField({
   disabled?: boolean
   onChange: (v: string) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const ref = useRef<TextInputInstance>(null)
   const [focus, setFocus] = useState(false)
   return (
-    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       <Pressable
         accessible={false}
@@ -120,6 +122,7 @@ export function TextArea({
   error,
   onChange,
   t: tp,
+  ...box
 }: {
   label?: string
   value: string
@@ -128,11 +131,11 @@ export function TextArea({
   error?: string
   onChange: (v: string) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   return (
-    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {label ? <Caption t={t} label={label} /> : null}
       <TextInput
         multiline
@@ -198,6 +201,7 @@ export function SecretField({
   defaultEditing,
   labels,
   t: tp,
+  ...box
 }: {
   label?: string
   value: string
@@ -208,7 +212,7 @@ export function SecretField({
   /** Button labels (i18n), as on the DOM field. */
   labels?: { edit?: string; remove?: string; show?: string; hide?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
@@ -230,7 +234,7 @@ export function SecretField({
     paddingRight: 6,
   }
   return (
-    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {label ? <Caption t={t} label={label} /> : null}
       {editing ? (
         <View style={{ ...pill, ...ring(focus && t.primary) }}>
@@ -308,6 +312,7 @@ export function SearchBar({
   onChange,
   clearLabel = 'Clear',
   t: tp,
+  ...box
 }: {
   value: string
   placeholder?: string
@@ -316,7 +321,7 @@ export function SearchBar({
   /** Accessible name for the clear button. */
   clearLabel?: string
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   const ref = useRef<TextInputInstance>(null)
@@ -324,17 +329,20 @@ export function SearchBar({
     <Pressable
       accessible={false}
       onPress={() => ref.current?.focus()}
-      style={(s) => ({
-        height: 42,
-        borderRadius: 21,
-        backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        paddingHorizontal: 12,
-        alignSelf: 'stretch',
-        ...ring(focus && t.primary),
-      })}
+      style={(s) => [
+        {
+          height: 42,
+          borderRadius: 21,
+          backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 12,
+          alignSelf: 'stretch',
+          ...ring(focus && t.primary),
+        },
+        boxStyle(box),
+      ]}
     >
       <Icon name="search" size={20} color={t.onVar} />
       <TextInput
@@ -379,6 +387,7 @@ export function Stepper({
   label = 'Value',
   labels = {},
   t: tp,
+  ...box
 }: {
   value: number
   min?: number
@@ -392,7 +401,7 @@ export function Stepper({
   /** The buttons' accessible names (i18n), as on the DOM stepper. */
   labels?: { decrease?: string; increase?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -421,18 +430,21 @@ export function Stepper({
   return (
     <View
       pointerEvents={disabled ? 'none' : 'auto'}
-      style={{
-        height: 44,
-        borderRadius: 22,
-        backgroundColor: t.s2,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 2,
-        alignSelf: 'flex-start',
-        opacity: disabled ? 0.45 : 1,
-        ...ring(editing && t.primary),
-      }}
+      style={[
+        {
+          height: 44,
+          borderRadius: 22,
+          backgroundColor: t.s2,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          paddingHorizontal: 2,
+          alignSelf: 'flex-start',
+          opacity: disabled ? 0.45 : 1,
+          ...ring(editing && t.primary),
+        },
+        boxStyle(box),
+      ]}
     >
       {btn('remove', value <= min, -step, labels.decrease ?? 'Decrease')}
       {editing ? (

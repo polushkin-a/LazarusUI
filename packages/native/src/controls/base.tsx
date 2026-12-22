@@ -13,18 +13,18 @@ import {
   Pressable,
   type PressableStateCallbackType,
   type StyleProp,
+  StyleSheet,
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
 import { clamp, FONT, getTheme, snapToStep, type Theme } from '@vessel-ui/core'
+import { boxStyle, type StyleProps } from '../system'
 import { useOptionalTheme } from '../theme/ThemeProvider'
-
-const FALLBACK = getTheme('palenight', 'dark')
 
 /** The theme a control paints with: an explicit `t`, else the nearest ThemeProvider, else palenight dark. */
 export function useT(t?: Theme): Theme {
   const ctx = useOptionalTheme()
-  return t ?? ctx ?? FALLBACK
+  return t ?? ctx ?? getTheme('palenight', 'dark')
 }
 
 /** Pressable state incl. the web-only `hovered` flag react-native-web adds (always false on a phone). */
@@ -80,9 +80,22 @@ export function a11yProps({ role = 'button', label, state, accessible }: A11y = 
   }
 }
 
+/** A `transform` as the list Animated extends: React Native also takes it as a CSS-like string. */
+function transformList(t: ViewStyle['transform']): unknown[] {
+  if (typeof t !== 'string') return [...(t ?? [])]
+  return [...t.matchAll(/(\w+)\(([^)]*)\)/g)].flatMap(([, name = '', args = '']): object[] => {
+    const v = args.split(',').map((a) => (/^-?[\d.]+(px)?$/.test(a.trim()) ? Number.parseFloat(a) : a.trim()))
+    if (name === 'translate') return [{ translateX: v[0] }, { translateY: v[1] ?? 0 }]
+    return [{ [name]: name === 'matrix' ? v : v[0] }]
+  })
+}
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+
 /**
- * A Pressable that squishes on a spring while held(scale .94, corners square off) — the RN twin of the
- * DOM's `:active { transform: scale(); border-radius }`. `style` gets the live press/hover state.
+ * A Pressable that squishes on a spring while held (scale .94, corners square off) — the RN twin of the
+ * DOM's `:active { transform: scale(); border-radius }`. `style` gets the live press/hover state. One view carries the
+ * scale, the control's style and the caller's (`box`), so a caller's size, margin and paint land on the same box.
  */
 export function Squish({
   scale = 0.94,
@@ -91,7 +104,7 @@ export function Squish({
   style,
   children,
   hitSlop,
-  wrap,
+  box = {},
   a11y,
 }: {
   scale?: number
@@ -100,27 +113,36 @@ export function Squish({
   style: (s: PState) => StyleProp<ViewStyle>
   children: ReactNode | ((s: PState) => ReactNode)
   hitSlop?: number
-  /** Style for the animated wrapper (e.g. `{ flex: 1 }` / `{ alignSelf: 'stretch' }`). */
-  wrap?: StyleProp<ViewStyle>
+  /** The caller's style and layout props, over `style`. */
+  box?: StyleProps
   /** Role (default `button`), name and state for screen readers. */
   a11y?: A11y
 }) {
   const v = useRef(new Animated.Value(1)).current
-  const to = (n: number) => Animated.spring(v, { toValue: n, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
+  // An animated Pressable takes no style function, so the state it would pass is kept here.
+  const [held, setHeld] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const s: PState = { pressed: held && !disabled, hovered: hovered && !disabled }
+  const press = (on: boolean) => () => {
+    setHeld(on)
+    Animated.spring(v, { toValue: on ? scale : 1, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
+  }
+  const all: StyleProp<ViewStyle> = [style(s), boxStyle(box)]
+  const { transform, ...look } = StyleSheet.flatten(all) ?? {}
   return (
-    <Animated.View style={[wrap, { transform: [{ scale: v }] }]}>
-      <Pressable
-        {...a11yProps(a11y, disabled)}
-        disabled={disabled}
-        hitSlop={hitSlop}
-        onPress={onPress}
-        onPressIn={() => to(scale)}
-        onPressOut={() => to(1)}
-        style={(s) => style(pstate(s))}
-      >
-        {(s) => (typeof children === 'function' ? children(pstate(s)) : children)}
-      </Pressable>
-    </Animated.View>
+    <AnimatedPressable
+      {...a11yProps(a11y, disabled)}
+      disabled={disabled}
+      hitSlop={hitSlop}
+      onPress={onPress}
+      onPressIn={press(true)}
+      onPressOut={press(false)}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={{ ...look, transform: [...transformList(transform), { scale: v }] as never }}
+    >
+      {typeof children === 'function' ? children(s) : children}
+    </AnimatedPressable>
   )
 }
 

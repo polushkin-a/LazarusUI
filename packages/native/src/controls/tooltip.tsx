@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { mono, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 const HOLD_MS = 500 // a long press, as Pressable times it
 const LINGER_MS = 1500 // the bubble outlives the finger that covered it
@@ -20,12 +21,13 @@ export function Tooltip({
   shortcut,
   children,
   t: tp,
+  ...box
 }: {
   label: string
   shortcut?: string
   children: React.ReactNode
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [show, setShow] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -57,7 +59,7 @@ export function Tooltip({
       }}
       onTouchEnd={lift}
       onTouchCancel={lift}
-      style={{ alignSelf: 'flex-start' }}
+      style={[{ alignSelf: 'flex-start' }, boxStyle(box)]}
     >
       {show ? (
         <View

@@ -29,6 +29,12 @@ describe('theme', () => {
     expect(v['--vsl-shadow']).toMatch(/^0 \d+px \d+px rgba/)
   })
 
+  it('a palette is built once: the same object on every call', () => {
+    expect(getTheme('oceanic', 'light')).toBe(getTheme('oceanic', 'light'))
+    expect(getTheme('oceanic', 'light')).not.toBe(getTheme('oceanic', 'dark'))
+    expect([getTheme('oceanic', 'light').dark, getTheme('oceanic', 'dark').dark]).toEqual([false, true])
+  })
+
   it('creates themes from a palette, a custom seed and token overrides', () => {
     expect(createTheme()).toEqual(getTheme(DEFAULT_PALETTE, 'dark'))
     expect(createTheme({ palette: 'oceanic', scheme: 'light' }).primary).toBe(getTheme('oceanic', 'light').primary)

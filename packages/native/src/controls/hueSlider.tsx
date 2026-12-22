@@ -8,6 +8,7 @@ import { Text, View } from 'react-native'
 import { mono, ui, useT, useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
+import { boxStyle, type StyleProps } from '../system'
 
 export function HueSlider({
   value,
@@ -20,6 +21,7 @@ export function HueSlider({
   w,
   disabled,
   t: tp,
+  ...box
 }: {
   /** Hue in degrees, 0–360. */
   value: number
@@ -36,7 +38,7 @@ export function HueSlider({
   w?: number
   disabled?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [drag, setDrag] = useState(false)
   const said = display ?? `${value}°`
@@ -46,7 +48,7 @@ export function HueSlider({
   const track = useTrack(0, 360, step, disabled ? undefined : onChange, setDrag)
   const a11y = sliderA11y(label, 0, 360, step, value, said, disabled ? undefined : onChange)
   return (
-    <View style={{ opacity: disabled ? 0.4 : 1, gap: 6, width: w ?? '100%' }}>
+    <View style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: w ?? '100%' }, boxStyle(box)]}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>

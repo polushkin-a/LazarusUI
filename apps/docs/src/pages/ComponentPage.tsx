@@ -38,7 +38,13 @@ function PropsTable({ name, native }: { name: string; native?: boolean }) {
     <>
       <H3 id={`${native ? 'native' : 'api'}-${name}`}>{name}</H3>
       <P>
-        {a.extends.length > 0 && (
+        {a.extends.length > 0 && native && (
+          <>
+            Also takes <code>style</code> and every <a href={href('/docs/native')}>layout prop</a> (<code>width</code>,{' '}
+            <code>flex</code>, <code>margin</code>…).{' '}
+          </>
+        )}
+        {a.extends.length > 0 && !native && (
           <>
             Also takes every <a href={href('/docs/customization')}>style & layout prop</a> (<code>className</code>,{' '}
             <code>style</code>, <code>width</code>, <code>flex</code>, <code>margin</code>…), <code>ref</code> and the

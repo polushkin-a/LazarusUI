@@ -7,6 +7,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
+import { boxStyle, type StyleProps } from '../system'
 
 export interface SelectOption {
   value: string
@@ -30,6 +31,7 @@ export function Select({
   label,
   labels = {},
   t: tp,
+  ...box
 }: {
   value: string
   placeholder: string
@@ -45,8 +47,12 @@ export function Select({
   /** Texts (i18n), as on the DOM select. */
   labels?: { search?: string; empty?: string; browse?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
+  // A height sizes the field, not the root: the sheet and the error line below it are inside the root too.
+  const { height, ...rest } = boxStyle(box)
+  const h = typeof height === 'number' ? height : 44
+  const root = h === height ? rest : { ...rest, height }
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const current = options.find((o) => o.value === value)
@@ -98,7 +104,7 @@ export function Select({
     )
   }
   return (
-    <View style={{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }}>
+    <View style={[{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }, root]}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable
           {...a11yProps(
@@ -115,7 +121,7 @@ export function Select({
           style={(s) => ({
             flex: 1,
             minWidth: 0,
-            height: 44,
+            height: h,
             borderRadius: 14,
             backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
             borderWidth: 2,
@@ -143,7 +149,7 @@ export function Select({
             onPress={onBrowse}
             style={(s) => ({
               width: 44,
-              height: 44,
+              height: h,
               borderRadius: 14,
               backgroundColor: pstate(s).hovered ? t.primary : t.s3,
               alignItems: 'center',

@@ -9,6 +9,7 @@ import { Icon } from '../icons/Icon'
 import { mono, ui, useT, useTrack } from './base'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
+import { boxStyle, type StyleProps } from '../system'
 
 /** Two halves of a track that each stop `gap` px short of the handle at `pct` (fill left, rest right). */
 function Halves({
@@ -79,6 +80,7 @@ export function Slider({
   readout,
   disabled,
   t: tp,
+  ...box
 }: {
   min: number
   max: number
@@ -99,7 +101,7 @@ export function Slider({
   readout?: boolean
   disabled?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [drag, setDrag] = useState(false)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
@@ -125,17 +127,20 @@ export function Slider({
   if (compact) {
     return (
       <View
-        style={{
-          ...off,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          paddingHorizontal: 14,
-          width: w ?? '100%',
-        }}
+        style={[
+          {
+            ...off,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: t.s2,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingHorizontal: 14,
+            width: w ?? '100%',
+          },
+          boxStyle(box),
+        ]}
       >
         {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
         <View {...track} {...a11y} style={{ flex: 1, height: 32 }}>
@@ -162,7 +167,9 @@ export function Slider({
   }
   if (inline) {
     return (
-      <View style={{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }}>
+      <View
+        style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }, boxStyle(box)]}
+      >
         <View {...track} {...a11y} style={{ flex: 1, height: 40 }}>
           <Halves pct={pct} gap={5} h={16} top={12} rOut={8} rIn={3} fill={c} rest={t.pc} />
           {/* 4×32 at rest; thins and lengthens to 3×36 while dragging */}
@@ -186,7 +193,7 @@ export function Slider({
     )
   }
   return (
-    <View style={{ ...off, gap: 6, width: w ?? '100%' }}>
+    <View style={[{ ...off, gap: 6, width: w ?? '100%' }, boxStyle(box)]}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>
@@ -266,6 +273,7 @@ export function VolumeFader({
   readOnly,
   onChange,
   t: tp,
+  ...box
 }: {
   /** Title above the track (also the accessible name). */
   title: string
@@ -277,7 +285,7 @@ export function VolumeFader({
   readOnly?: boolean
   onChange?: (v: number) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [drag, setDrag] = useState(false)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
@@ -304,7 +312,7 @@ export function VolumeFader({
     />
   )
   return (
-    <View style={{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }}>
+    <View style={[{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>
           {title}

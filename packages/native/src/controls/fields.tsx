@@ -1,17 +1,18 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
 // MultiSelect, Note, IconGrid.
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Image, Pressable, Text, TextInput, View } from 'react-native'
+import { Animated, Image, Pressable, Text, TextInput, View, type ViewStyle } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
+import { boxStyle, splitBox, type StyleProps } from '../system'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
-export function FieldLabel({ label, kind, t: tp }: { label: string; kind?: string; t?: Theme }) {
+export function FieldLabel({ label, kind, t: tp, ...box }: { label: string; kind?: string; t?: Theme } & StyleProps) {
   const t = useT(tp)
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
       <Text style={{ ...ui(700), fontSize: 12.5, color: t.onVar }}>{label}</Text>
       {kind ? <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 10.5, color: t.onVar }}>{kind}</Text> : null}
     </View>
@@ -24,12 +25,13 @@ export function FieldText({
   placeholder,
   onChangeText,
   t: tp,
+  ...box
 }: {
   value: string
   placeholder?: string
   onChangeText?: (v: string) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   return (
@@ -40,19 +42,22 @@ export function FieldText({
       onChangeText={onChangeText}
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
-      style={{
-        height: 44,
-        borderRadius: 14,
-        backgroundColor: t.s2,
-        paddingHorizontal: 12,
-        borderWidth: 2,
-        borderColor: focus ? t.primary : 'transparent',
-        ...ui(500),
-        fontSize: 14,
-        color: t.on,
-        alignSelf: 'stretch',
-        ...NO_OUTLINE,
-      }}
+      style={[
+        {
+          height: 44,
+          borderRadius: 14,
+          backgroundColor: t.s2,
+          paddingHorizontal: 12,
+          borderWidth: 2,
+          borderColor: focus ? t.primary : 'transparent',
+          ...ui(500),
+          fontSize: 14,
+          color: t.on,
+          alignSelf: 'stretch',
+          ...NO_OUTLINE,
+        },
+        boxStyle(box),
+      ]}
     />
   )
 }
@@ -62,7 +67,17 @@ const KNOB = { off: [16, 20, 24], on: [24, 24, 28] } as const
 const KNOB_X = { off: [8, 6, 4], on: [24, 24, 22] } as const
 
 /** The 52×32 switch track: knob 16 off → 24 on, sliding on a spring and swelling on hover / press. */
-function SwitchTrack({ t, active, swell = 0 }: { t: Theme; active: boolean; swell?: 0 | 1 | 2 }) {
+function SwitchTrack({
+  t,
+  active,
+  swell = 0,
+  paint,
+}: {
+  t: Theme
+  active: boolean
+  swell?: 0 | 1 | 2
+  paint?: ViewStyle
+}) {
   const v = useRef(new Animated.Value(active ? 1 : 0)).current
   useEffect(() => {
     Animated.spring(v, { toValue: active ? 1 : 0, useNativeDriver: false, speed: 24, bounciness: 9 }).start()
@@ -72,16 +87,19 @@ function SwitchTrack({ t, active, swell = 0 }: { t: Theme; active: boolean; swel
   const left = v.interpolate({ inputRange: [0, 1], outputRange: [KNOB_X.off[swell] - 2, KNOB_X.on[swell] - 2] })
   return (
     <View
-      style={{
-        width: 52,
-        height: 32,
-        borderRadius: 16,
-        backgroundColor: active ? t.primary : t.s3,
-        // A constant 2px border (primary when on = invisible) keeps the knob's box fixed: x 8 → 24 visually.
-        borderWidth: 2,
-        borderColor: active ? t.primary : t.outline,
-        justifyContent: 'center',
-      }}
+      style={[
+        {
+          width: 52,
+          height: 32,
+          borderRadius: 16,
+          backgroundColor: active ? t.primary : t.s3,
+          // A constant 2px border (primary when on = invisible) keeps the knob's box fixed: x 8 → 24 visually.
+          borderWidth: 2,
+          borderColor: active ? t.primary : t.outline,
+          justifyContent: 'center',
+        },
+        paint,
+      ]}
     >
       <Animated.View
         style={{
@@ -99,28 +117,36 @@ function SwitchTrack({ t, active, swell = 0 }: { t: Theme; active: boolean; swel
 
 const swellOf = (s: PState): 0 | 1 | 2 => (s.pressed ? 2 : s.hovered ? 1 : 0)
 
-/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onValueChange`. */
+/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onValueChange`. The track is always
+ * 52×32: sizes and margins place it, the rest of `style` paints it. */
 export function Switch({
   active,
   onValueChange,
   disabled,
   t: tp,
+  ...box
 }: {
   active: boolean
   onValueChange?: (v: boolean) => void
   disabled?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
-  if (!onValueChange) return <SwitchTrack t={t} active={active} />
+  const { place, paint } = splitBox(box)
+  if (!onValueChange)
+    return (
+      <View style={place}>
+        <SwitchTrack t={t} active={active} paint={paint} />
+      </View>
+    )
   return (
     <Pressable
       {...a11yProps({ role: 'switch', state: { checked: active } }, disabled)}
       disabled={disabled}
       onPress={() => onValueChange(!active)}
-      style={{ opacity: disabled ? 0.38 : 1 }}
+      style={[{ opacity: disabled ? 0.38 : 1 }, place]}
     >
-      {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} />}
+      {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} paint={paint} />}
     </Pressable>
   )
 }
@@ -134,6 +160,7 @@ export function Toggle({
   disabled,
   card,
   t: tp,
+  ...box
 }: {
   title: string
   sub?: string
@@ -143,24 +170,27 @@ export function Toggle({
   disabled?: boolean
   card?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <Pressable
       {...a11yProps({ role: 'switch', label: sub ? `${title}, ${sub}` : title, state: { checked: on } }, disabled)}
       disabled={disabled}
       onPress={() => onChange(!on)}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: card ? 14 : 12,
-        minHeight: card ? 60 : 44,
-        opacity: disabled ? 0.45 : 1,
-        alignSelf: 'stretch',
-        ...(card
-          ? { backgroundColor: t.s2, borderRadius: 18, paddingVertical: 10, paddingLeft: 16, paddingRight: 12 }
-          : null),
-      }}
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: card ? 14 : 12,
+          minHeight: card ? 60 : 44,
+          opacity: disabled ? 0.45 : 1,
+          alignSelf: 'stretch',
+          ...(card
+            ? { backgroundColor: t.s2, borderRadius: 18, paddingVertical: 10, paddingLeft: 16, paddingRight: 12 }
+            : null),
+        },
+        boxStyle(box),
+      ]}
     >
       {(s) => (
         <>
@@ -177,21 +207,30 @@ export function Toggle({
 
 /** Checkbox: 22×22·r6, an outline ring → --vsl-primary fill + check; `mixed` shows a bar; `required` rings
  * --vsl-crit. */
-export function Check({ on, mixed, required, t: tp }: { on: boolean; mixed?: boolean; required?: boolean; t?: Theme }) {
+export function Check({
+  on,
+  mixed,
+  required,
+  t: tp,
+  ...box
+}: { on: boolean; mixed?: boolean; required?: boolean; t?: Theme } & StyleProps) {
   const t = useT(tp)
   const fill = on || !!mixed
   return (
     <View
-      style={{
-        width: 22,
-        height: 22,
-        borderRadius: 6,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: fill ? t.primary : 'transparent',
-        borderWidth: fill ? 0 : 2,
-        borderColor: required ? t.crit : t.onVar,
-      }}
+      style={[
+        {
+          width: 22,
+          height: 22,
+          borderRadius: 6,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: fill ? t.primary : 'transparent',
+          borderWidth: fill ? 0 : 2,
+          borderColor: required ? t.crit : t.onVar,
+        },
+        boxStyle(box),
+      ]}
     >
       {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={17} color={t.onPrimary} /> : null}
     </View>
@@ -213,6 +252,7 @@ export function MultiSelect({
   countLabel,
   labels = {},
   t: tp,
+  ...box
 }: {
   options: MultiOption[]
   selected: string[]
@@ -223,12 +263,14 @@ export function MultiSelect({
   /** Texts (i18n), as on the DOM list. */
   labels?: { all?: string; inUse?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const all = options.length > 0 && options.every((i) => selected.includes(i.value))
   const some = options.some((i) => selected.includes(i.value))
   return (
-    <View style={{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }}>
+    <View
+      style={[{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }, boxStyle(box)]}
+    >
       <Pressable
         {...a11yProps({ role: 'checkbox', state: { checked: all ? true : some ? 'mixed' : false } })}
         onPress={() => onChange(all ? [] : options.map((i) => i.value))}
@@ -299,12 +341,13 @@ export function Note({
   icon,
   children,
   t: tp,
+  ...box
 }: {
   tone?: NoteTone
   icon?: string
   children: React.ReactNode
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const c = {
     info: { bg: t.s2, fg: t.onVar, icon: 'info' },
@@ -313,16 +356,19 @@ export function Note({
   }[tone]
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        gap: 8,
-        alignItems: 'flex-start',
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        borderRadius: 14,
-        backgroundColor: c.bg,
-        alignSelf: 'stretch',
-      }}
+      style={[
+        {
+          flexDirection: 'row',
+          gap: 8,
+          alignItems: 'flex-start',
+          paddingVertical: 10,
+          paddingHorizontal: 12,
+          borderRadius: 14,
+          backgroundColor: c.bg,
+          alignSelf: 'stretch',
+        },
+        boxStyle(box),
+      ]}
     >
       <Icon name={icon ?? c.icon} size={17} color={c.fg} />
       <Text style={{ flex: 1, ...ui(400), fontSize: 12.5, lineHeight: 18, color: c.fg }}>{children}</Text>
@@ -340,6 +386,7 @@ export function IconGrid({
   disabledIcons,
   image,
   t: tp,
+  ...box
 }: {
   icons: string[]
   value: string
@@ -351,78 +398,84 @@ export function IconGrid({
   /** A leading image cell (e.g. the app's own icon), selected on its own flag. */
   image?: { src: string; title: string; selected: boolean; onSelect: () => void }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [w, setW] = useState(0)
   const cell = w ? (w - 8 * 5) / 6 : 0
   return (
-    <View
-      accessibilityRole="radiogroup"
-      onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }}
-    >
-      {cell > 0 && image ? (
-        <Pressable
-          {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
-          onPress={image.onSelect}
-          style={{
-            width: cell,
-            height: cell,
-            borderRadius: image.selected ? 14 : 12,
-            backgroundColor: image.selected ? t.pc : t.s2,
-            borderWidth: image.selected ? 2 : 0,
-            borderColor: t.primary,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Image source={{ uri: image.src }} resizeMode="contain" style={{ width: 26, height: 26, borderRadius: 6 }} />
-        </Pressable>
-      ) : null}
-      {cell > 0 &&
-        icons.map((n) => {
-          const sel = n === value
-          const dis = disabledIcons?.includes(n)
-          return (
-            <Pressable
-              key={n}
-              {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
-              disabled={dis}
-              onPress={() => onChange(n)}
-              style={{
-                width: cell,
-                height: cell,
-                borderRadius: sel ? 14 : 12,
-                backgroundColor: sel ? t.pc : t.s2,
-                borderWidth: sel ? 2 : 0,
-                borderColor: t.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: dis ? 0.4 : 1,
-              }}
-            >
-              <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
-            </Pressable>
-          )
-        })}
-      {cell > 0 && onUpload ? (
-        <Pressable
-          {...a11yProps({ label: uploadLabel })}
-          onPress={onUpload}
-          style={(s) => ({
-            width: cell,
-            height: cell,
-            borderRadius: 12,
-            borderWidth: 1.5,
-            borderStyle: 'dashed',
-            borderColor: pstate(s).hovered ? t.primary : t.outline,
-            alignItems: 'center',
-            justifyContent: 'center',
+    <View accessibilityRole="radiogroup" style={[{ alignSelf: 'stretch' }, boxStyle(box)]}>
+      {/* the cells fill this row, whatever padding or border the caller puts on the root */}
+      <View
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+      >
+        {cell > 0 && image ? (
+          <Pressable
+            {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
+            onPress={image.onSelect}
+            style={{
+              width: cell,
+              height: cell,
+              borderRadius: image.selected ? 14 : 12,
+              backgroundColor: image.selected ? t.pc : t.s2,
+              borderWidth: image.selected ? 2 : 0,
+              borderColor: t.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Image
+              source={{ uri: image.src }}
+              resizeMode="contain"
+              style={{ width: 26, height: 26, borderRadius: 6 }}
+            />
+          </Pressable>
+        ) : null}
+        {cell > 0 &&
+          icons.map((n) => {
+            const sel = n === value
+            const dis = disabledIcons?.includes(n)
+            return (
+              <Pressable
+                key={n}
+                {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
+                disabled={dis}
+                onPress={() => onChange(n)}
+                style={{
+                  width: cell,
+                  height: cell,
+                  borderRadius: sel ? 14 : 12,
+                  backgroundColor: sel ? t.pc : t.s2,
+                  borderWidth: sel ? 2 : 0,
+                  borderColor: t.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: dis ? 0.4 : 1,
+                }}
+              >
+                <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
+              </Pressable>
+            )
           })}
-        >
-          {(s) => <Icon name="add_photo_alternate" size={22} color={pstate(s).hovered ? t.on : t.onVar} />}
-        </Pressable>
-      ) : null}
+        {cell > 0 && onUpload ? (
+          <Pressable
+            {...a11yProps({ label: uploadLabel })}
+            onPress={onUpload}
+            style={(s) => ({
+              width: cell,
+              height: cell,
+              borderRadius: 12,
+              borderWidth: 1.5,
+              borderStyle: 'dashed',
+              borderColor: pstate(s).hovered ? t.primary : t.outline,
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}
+          >
+            {(s) => <Icon name="add_photo_alternate" size={22} color={pstate(s).hovered ? t.on : t.onVar} />}
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   )
 }

@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 export function PageStrip({
   pages,
@@ -15,6 +16,7 @@ export function PageStrip({
   title = (i) => `Page ${i + 1}`,
   addLabel = 'Add page',
   t: tp,
+  ...box
 }: {
   pages: number
   page: number
@@ -28,19 +30,22 @@ export function PageStrip({
   /** The add card's accessible name. */
   addLabel?: string
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <View
-      style={{
-        height: 64,
-        padding: 6,
-        borderRadius: 24,
-        backgroundColor: t.s1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-      }}
+      style={[
+        {
+          height: 64,
+          padding: 6,
+          borderRadius: 24,
+          backgroundColor: t.s1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+        },
+        boxStyle(box),
+      ]}
     >
       {Array.from({ length: pages }, (_, i) => {
         const on = i === page

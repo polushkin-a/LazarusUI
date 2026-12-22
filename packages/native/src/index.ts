@@ -3,6 +3,7 @@
 export * from './theme'
 export * from './icons/Icon'
 export * from './webStyles'
+export { boxStyle, type LayoutProps, layoutStyle, type StyleProps } from './system'
 
 // surfaces + chrome
 export * from './components/Tile'

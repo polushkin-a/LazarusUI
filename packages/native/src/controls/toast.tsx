@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
 
@@ -21,6 +22,7 @@ export function Toast({
   onClose,
   closeLabel = 'Dismiss',
   t: tp,
+  ...box
 }: {
   level?: ToastLevel
   title: string
@@ -41,7 +43,7 @@ export function Toast({
   /** The close button's accessible name. */
   closeLabel?: string
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const l = {
     info: { ring: t.primary, chipBg: t.pc, chipFg: t.onPc, icon: 'info' },
@@ -97,20 +99,23 @@ export function Toast({
       onTouchCancel={hold(false)}
       onPointerEnter={hold(true)}
       onPointerLeave={hold(false)}
-      style={{
-        width: 340,
-        maxWidth: '100%',
-        borderRadius: 20,
-        backgroundColor: t.s3,
-        borderWidth: 1.5,
-        borderColor: l.ring,
-        overflow: 'hidden',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.22,
-        shadowRadius: 16,
-        elevation: 8,
-      }}
+      style={[
+        {
+          width: 340,
+          maxWidth: '100%',
+          borderRadius: 20,
+          backgroundColor: t.s3,
+          borderWidth: 1.5,
+          borderColor: l.ring,
+          overflow: 'hidden',
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 12 },
+          shadowOpacity: 0.22,
+          shadowRadius: 16,
+          elevation: 8,
+        },
+        boxStyle(box),
+      ]}
     >
       <View
         style={{

@@ -46,11 +46,37 @@ The controls keep the names, props and defaults of the DOM ones, so the componen
 the props the React Native twin takes. The differences:
 
 - **Controlled.** Pass the value and handle `onChange`. `TreeSelect` also runs on its own from `defaultValue`.
-- **No `className`, `style` or layout props.** Put a control in a `View` to size and place it.
+- **`style` and layout props, no `className` or CSS tokens.** See [Style and size](#style-and-size) below.
 - **`FieldText`** reports through `onChangeText`.
 - **`Tooltip`** shows on a long press, and on hover in the browser.
 - **`Dialog`** without `inline` is a `Modal`.
 - **`PathField` and `DropArea`** open your own picker from `onBrowse` / `onClick`: there is no file drag and drop.
+
+## Style and size
+
+Every control takes `style` on its root view, over its own look, and the layout props of the DOM ones: `width`,
+`height`, `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `flex`, `grow`, `shrink`, `basis`, `alignSelf` and `margin`.
+Numbers are points; `'100%'` and `'auto'` work where React Native takes them.
+
+`Switch` keeps its 52×32 track: sizes place it, and the rest of `style` paints the track. A numeric `height` on `Select`
+sizes the field, so its open list still has room below.
+
+```tsx
+;<View style={{ flexDirection: 'row', gap: 12 }}>
+  <TextField flex={1} value={query} onChange={setQuery} />
+  <Button height={44} style={{ borderRadius: 12 }} onClick={search}>
+    Go
+  </Button>
+</View>
+```
+
+In a component of your own, spread the rest of the props into `boxStyle` to take the same ones:
+
+```tsx
+function Card({ children, ...box }: { children: ReactNode } & StyleProps) {
+  return <View style={[{ padding: 16 }, boxStyle(box)]}>{children}</View>
+}
+```
 
 ## The grid
 

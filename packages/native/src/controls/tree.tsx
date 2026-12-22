@@ -7,6 +7,7 @@ import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-nati
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useControlled, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 export interface TreeRow {
   path: string
@@ -67,6 +68,7 @@ export function TreeSelect({
   defaultExpanded,
   labels = {},
   t: tp,
+  ...box
 }: {
   sections: TreeSection[]
   /** Ticked item paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
@@ -78,7 +80,7 @@ export function TreeSelect({
   defaultExpanded?: string[]
   labels?: TreeSelectLabels
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const L = {
     warn: labels.warn ?? 'Needs attention',
@@ -195,7 +197,9 @@ export function TreeSelect({
     )
   }
   return (
-    <View style={{ borderRadius: 22, backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' }}>
+    <View
+      style={[{ borderRadius: 22, backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' }, boxStyle(box)]}
+    >
       {sections.map((s) => {
         const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
         const loose = s.rows.filter((r) => !r.group)

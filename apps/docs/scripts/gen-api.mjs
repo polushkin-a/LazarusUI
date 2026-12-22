@@ -70,8 +70,14 @@ function read(files, root) {
           }
           defaults[name] = d
           const exported = node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
-          if (exported && /^[A-Z]/.test(name) && p.type && ts.isTypeLiteralNode(p.type))
-            ifaces[name] = { props: propsOf(p.type.members, src), extends: [] }
+          // `{ … }`, or `{ … } & StyleProps`
+          const parts = !p.type ? [] : ts.isIntersectionTypeNode(p.type) ? p.type.types : [p.type]
+          const own = parts.find(ts.isTypeLiteralNode)
+          if (exported && /^[A-Z]/.test(name) && own)
+            ifaces[name] = {
+              props: propsOf(own.members, src),
+              extends: parts.filter(ts.isTypeReferenceNode).map((t) => t.typeName.getText(src)),
+            }
         }
       }
       ts.forEachChild(node, visit)

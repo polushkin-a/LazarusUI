@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button } from './buttons'
 import { FloatingTabBar } from './floatbar'
+import { layout } from '../../vite/layout'
 import { Badge, Loader, Progress, Skeleton, StatusDot, WaveProgress } from './feedback'
 import { Toast } from './toast'
 import { Tooltip } from './tooltip'
@@ -219,6 +220,12 @@ describe('reduced motion', () => {
 })
 
 describe('WaveProgress length', () => {
+  it('a bar stretched by its row draws the line to the width it got', () => {
+    const { container } = render(<WaveProgress flex={1} />)
+    layout(container.firstElementChild as HTMLElement, 900, 10)
+    expect(Number(container.querySelector('svg')?.getAttribute('width'))).toBeGreaterThanOrEqual(900)
+  })
+
   it('draws a line a period longer than a wide bar, so it never runs out while it slides', () => {
     const { container } = render(<WaveProgress width={800} />)
     const svg = container.querySelector('svg') as SVGElement

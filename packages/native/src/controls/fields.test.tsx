@@ -106,7 +106,7 @@ describe('IconGrid', () => {
       />,
     )
     // The grid measures itself before it lays the cells out.
-    const grid = container.querySelector('[role="radiogroup"]') as HTMLElement
+    const grid = container.querySelector('[role="radiogroup"] > div') as HTMLElement
     layout(grid, 320, 200)
     {
       const tune = screen.getByRole('radio', { name: 'tune' })
