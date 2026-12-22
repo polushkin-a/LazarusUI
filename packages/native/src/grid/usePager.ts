@@ -3,6 +3,7 @@ import { useWindowDimensions } from 'react-native'
 import {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   runOnJS,
   useAnimatedStyle,
   useDerivedValue,
@@ -26,6 +27,9 @@ export interface PagerConfig<T extends GridItem> {
   editing: boolean
 }
 
+// The edge dwell is a wait, not decoration: with "reduce motion" on reanimated would end it at once and flip page after
+// page.
+const ALWAYS = { reduceMotion: ReduceMotion.Never }
 const SETTLE = { duration: 280, easing: Easing.out(Easing.cubic) }
 const RUBBER = 0.3 // drag past the first/last page moves the strip this fraction of the finger
 const FLICK = 500 // px/s — a fast flick turns the page however short it was
@@ -82,11 +86,11 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
 
   const armEdgeFill = (dir: number) => {
     edgeProgress.value = 0
-    edgeProgress.value = withTiming(1, { duration: EDGE_DWELL_MS, easing: Easing.linear }, (fin) => {
+    edgeProgress.value = withTiming(1, { ...ALWAYS, duration: EDGE_DWELL_MS, easing: Easing.linear }, (fin) => {
       if (!fin) return
       arrowScale.value = withSequence(
-        withTiming(1.5, { duration: 110, easing: Easing.out(Easing.quad) }),
-        withTiming(1, { duration: 140, easing: Easing.in(Easing.quad) }, (f2) => {
+        withTiming(1.5, { ...ALWAYS, duration: 110, easing: Easing.out(Easing.quad) }),
+        withTiming(1, { ...ALWAYS, duration: 140, easing: Easing.in(Easing.quad) }, (f2) => {
           if (f2) runOnJS(afterDwell)(dir)
         }),
       )

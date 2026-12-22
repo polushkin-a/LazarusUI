@@ -13,6 +13,7 @@ export const GUIDES: { slug: string; title: string }[] = [
   { slug: 'getting-started', title: 'Getting started' },
   { slug: 'customization', title: 'Customization' },
   { slug: 'theming', title: 'Theming' },
+  { slug: 'native', title: 'React Native' },
 ]
 
 const Bar = el('header', 'site-bar')

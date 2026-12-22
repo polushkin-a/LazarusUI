@@ -30,8 +30,10 @@
     width: var(--_w);
     height: var(--_h);
   }
+  /* A drag-in's ghost: over the tiles, so its colour shows on a taken cell too. */
   .lz-grid-canvas__placed[data-inert] {
     pointer-events: none;
+    z-index: 12;
   }
   .lz-grid-canvas__tile {
     cursor: grab;

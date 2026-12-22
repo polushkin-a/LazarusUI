@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { type CollisionRules, getTheme, maxSize } from '@lazarus-ui/core'
+import { type CollisionRules, type DropRule, getTheme, maxSize } from '@lazarus-ui/core'
 import { describe, expect, it, vi } from 'vitest'
 import { ThemeScope } from '../theme'
 import { GridCanvas } from './GridCanvas'
@@ -307,5 +307,72 @@ describe('GridCanvas lifted tile', () => {
   it('goes to <body> in a browser without popovers', () => {
     scoped()
     expect(lift()).toBe(false)
+  })
+})
+
+describe('an item dragged in from outside', () => {
+  const canvas = (p: { pendingItem: { w: number; h: number } | Omit<GridItem, 'x' | 'y'>; rules?: CollisionRules }) => {
+    const onDropExternal = vi.fn()
+    render(
+      <GridCanvas
+        items={ITEMS}
+        onChange={() => {}}
+        cell={80}
+        gap={0}
+        cols={4}
+        rows={2}
+        page={0}
+        onPageChange={() => {}}
+        maxPage={1}
+        allowedSizes={() => [[1, 1]]}
+        labels={{ noRoom: 'Нет места' }}
+        onDropExternal={onDropExternal}
+        renderTile={(w) => <span>{w.key}</span>}
+        {...p}
+      />,
+    )
+    const area = screen.getByRole('group', { name: 'Tiles' })
+    area.getBoundingClientRect = () => ({ left: 0, top: 0, width: 320, height: 160 }) as DOMRect
+    // happy-dom's drag events carry no pointer position: set it.
+    const fire = (type: 'dragOver' | 'drop') => (col: number, row: number) => {
+      const e = createEvent[type](area)
+      Object.defineProperties(e, { clientX: { value: col * 80 + 40 }, clientY: { value: row * 80 + 40 } })
+      fireEvent(area, e)
+    }
+    return { over: fire('dragOver'), drop: fire('drop'), onDropExternal }
+  }
+
+  it('shows a red ghost over a locked tile and a green one where it lands', () => {
+    const { over, drop, onDropExternal } = canvas({ pendingItem: { w: 1, h: 1 } })
+    over(2, 0)
+    expect(screen.getByText('1×1')).toBeTruthy()
+    over(3, 1) // c is locked there
+    expect(screen.getByText('Нет места')).toBeTruthy()
+    drop(3, 1)
+    expect(onDropExternal).toHaveBeenCalledWith(3, 1) // the app may still put it somewhere free
+  })
+
+  it('asks rules of your own about a whole item only', () => {
+    const small = vi.fn<DropRule>(({ moved }) => moved.w < 2)
+    const { over } = canvas({ pendingItem: { w: 2, h: 1 }, rules: { custom: [small] } })
+    over(1, 1)
+    expect(small).not.toHaveBeenCalled()
+    expect(screen.getByText('2×1')).toBeTruthy()
+  })
+
+  it('…and shows what they say', () => {
+    const { over } = canvas({ pendingItem: { key: 'n', w: 2, h: 1 }, rules: { custom: [maxSize(1, 1)] } })
+    over(1, 1)
+    expect(screen.getByText('Нет места')).toBeTruthy()
+  })
+})
+
+describe('GridCanvas work per render', () => {
+  it('asks the rules about resizing only the tile that shows its pads', () => {
+    const rule = vi.fn(() => true)
+    render(<Grid rules={{ custom: [rule] }} />)
+    expect(rule).not.toHaveBeenCalled()
+    act(() => tile('b').focus()) // room on its right
+    expect(rule).toHaveBeenCalled()
   })
 })

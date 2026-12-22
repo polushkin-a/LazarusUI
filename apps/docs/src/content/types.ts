@@ -7,7 +7,7 @@ export interface Demo {
   center?: boolean
 }
 
-export type Group = 'Layout' | 'Inputs' | 'Selection' | 'Navigation' | 'Feedback' | 'Surfaces' | 'Data display'
+export type Group = 'Layout' | 'Inputs' | 'Selection' | 'Navigation' | 'Feedback' | 'Surfaces' | 'Data display' | 'Grid'
 
 export interface DocPage {
   slug: string
@@ -15,6 +15,8 @@ export interface DocPage {
   group: Group
   /** One line under the title. */
   summary: string
+  /** Which package the page is about (default `web`). A native page shows its examples as code, not live. */
+  platform?: 'native'
   /** The module to import it from on its own: `@lazarus-ui/web/<module>`. */
   module: string
   /** Names exported for the import line. */

@@ -11,10 +11,10 @@ import { clamp } from '@lazarus-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { useControlled } from './system'
 
-/** Right-to-left? Reads the nearest `dir` attribute (`<html dir="rtl">`, a `dir` on any ancestor). */
 /** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
 export const composing = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
 
+/** Right-to-left? Reads the nearest `dir` attribute (`<html dir="rtl">`, a `dir` on any ancestor). */
 export function isRtl(el: Element | null): boolean {
   return el?.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl'
 }
@@ -55,14 +55,15 @@ export function useRovingKeys({
     const list = [...root.querySelectorAll<HTMLElement>(items)].filter((el) =>
       focusDisabled ? !el.matches(':disabled, [hidden]') : enabled(el),
     )
-    if (!list.length) return
+    const [first] = list
+    if (!first) return
     const from = (e.target as HTMLElement).closest<HTMLElement>(items)
     const at = from ? list.indexOf(from) : -1
     const h = orientation !== 'vertical'
     const v = orientation !== 'horizontal'
     const fwd = isRtl(root) ? -1 : 1
     // In a grid, a row is the run of items sharing the first item's top edge.
-    const row = grid ? list.filter((el) => el.offsetTop === list[0].offsetTop).length : 1
+    const row = grid ? list.filter((el) => el.offsetTop === first.offsetTop).length : 1
     const step = row > 1 && row < list.length ? row : 1
     let next: number | null = null
     if (e.key === 'ArrowRight' && h) next = at + fwd
@@ -81,12 +82,12 @@ export function useRovingKeys({
       s.at = now
       // A repeated letter cycles through the items that start with it; a longer prefix searches from here.
       const same = [...s.text].every((c) => c === s.text[0])
-      const needle = same ? s.text[0] : s.text
+      const needle = same ? s.text.slice(0, 1) : s.text
       const start = same ? at + 1 : Math.max(at, 0)
       for (let i = 0; i < list.length; i++) {
-        const el = list[(start + i) % list.length]
-        if ((el.textContent ?? '').trim().toLowerCase().startsWith(needle)) {
-          next = list.indexOf(el)
+        const n = (start + i) % list.length
+        if ((list[n]?.textContent ?? '').trim().toLowerCase().startsWith(needle)) {
+          next = n
           break
         }
       }
@@ -97,7 +98,7 @@ export function useRovingKeys({
     // From the container itself (no item focused yet): a step back lands on the last item — ←, or → in RTL.
     if (at < 0 && (e.key === 'ArrowUp' || next < 0)) next = list.length - 1
     next = loop ? (next + list.length) % list.length : clamp(next, 0, list.length - 1)
-    const target = list[next]
+    const target = list[next] as HTMLElement
     target.focus()
     if (select && target !== from) target.click()
   }

@@ -4,7 +4,7 @@ Lazarus UI is a React component library with **one design and two renderers**: `
 `@lazarus-ui/native` for React Native (iOS, Android and the web through react-native-web). Both are driven by
 `@lazarus-ui/core` — a pure TypeScript engine with the palettes, theme tokens, grid maths and icons.
 
-This guide covers the DOM package. Everything here works the same in Vite, Next.js, Remix or any React 19 app.
+This guide covers the DOM package; for the other one see [React Native](#/docs/native). Everything here works the same in Vite, Next.js, Remix or any React 19 app.
 
 ## Install
 
@@ -125,4 +125,5 @@ back to system fonts; to self-host them or use your own families, set the font v
 
 - [Theming](#/docs/theming) — palettes, light and dark, your own colours.
 - [Customization](#/docs/customization) — sizes, units, flex, typography, tokens, class names.
+- [React Native](#/docs/native) — the same controls and the touch grid on iOS and Android.
 - [Components](#/components/button) — every component with live, editable examples.

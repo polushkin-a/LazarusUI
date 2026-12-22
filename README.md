@@ -229,6 +229,9 @@ green ghost; at the screen edge the page flips), tap to select, tap a pad for ar
 `usePager` is headless: put the dots and the edge glow wherever you like; `goToPage` goes up to one blank page past
 the last (an "add page" button), as a drag held at the edge does.
 
+Each tile is one stop for a screen reader and a hardware keyboard: moving, resizing, turning and removing are its
+accessibility actions, with the result announced. Name the tiles and translate those texts through `labels`.
+
 ### `GridCanvas` (React DOM)
 
 ```tsx
@@ -248,7 +251,7 @@ the last (an "add page" button), as a drag held at the edge does.
   onRemove={remove}
   onActivate={fire}
   flipZone={() => frameRef.current}
-  pendingItem={dragging}
+  pendingItem={dragging} // the size being dragged in: its ghost is red where the rules refuse it
   onDropExternal={(x, y) => add(x, y)} // drag in from outside (HTML5 DnD)
   renderTile={(it, s) => <MyTile item={it} hover={s.hover} width={s.width} height={s.height} />}
 />
@@ -268,8 +271,8 @@ DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
 react-native-web; `Tooltip` is hover on the web and long press on touch; `Dialog` without `inline` is a `Modal` on
 RN. The web controls can also run uncontrolled (`defaultValue`, `defaultOn`, `defaultSelected`); the RN ones are
-controlled. Value controls report through one callback, `onChange(value)` (Toggle, Select, IconGrid, MultiSelect,
-RadioGroup, Segmented, …), and list their choices in `options`.
+controlled, except `TreeSelect` (`defaultValue`). Value controls report through one callback, `onChange(value)`
+(Toggle, Select, IconGrid, MultiSelect, RadioGroup, Segmented, …), and list their choices in `options`.
 
 Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
 `Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,

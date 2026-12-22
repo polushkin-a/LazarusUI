@@ -5,7 +5,7 @@ import { Animated, Easing, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { ariaValue, mono, ui, useLoop, useReducedMotion, useT } from './base'
+import { ariaValue, mono, ui, useLoop, useT } from './base'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -106,7 +106,8 @@ export function Progress({
   t?: Theme
 }) {
   const t = useT(tp)
-  const v = useLoop(1300, value == null)
+  // standing still, the bar sits at the start of the track, as on the web
+  const v = useLoop(1300, value == null, false, 35 / 135)
   return (
     <View
       accessibilityRole="progressbar"
@@ -224,6 +225,7 @@ export function WaveProgress({
 
 // Loader shapes (core `morphPath`): same commands each, so Animated blends their numbers into a morph.
 const SHAPES = LOADER_SHAPES.map((s) => morphPath(s))
+const LOOP = [...SHAPES, ...SHAPES.slice(0, 1)] // back to the first
 const AnimatedPath = Animated.createAnimatedComponent(Path)
 // the web's cubic-bezier(.65, 0, .35, 1) on each third of the loop
 const EASE = Easing.bezier(0.65, 0, 0.35, 1)
@@ -242,11 +244,11 @@ export function Loader({
   t?: Theme
 }) {
   const t = useT(tp)
-  // reduced motion: no loop, so a still circle
-  const v = useLoop(2400, !useReducedMotion())
+  // reduced motion: a still circle
+  const v = useLoop(2400)
   // one third of the loop per morph, eased like the web's spline keyTimes
   const thirds = { inputRange: [0, 1 / 3, 2 / 3, 1], easing: EASE }
-  const d = v.interpolate({ ...thirds, outputRange: [...SHAPES, SHAPES[0]] })
+  const d = v.interpolate({ ...thirds, outputRange: LOOP })
   const rotate = v.interpolate({ ...thirds, outputRange: ['0deg', '150deg', '300deg', '450deg'] })
   const shape = (s: number, c: string) => (
     <Animated.View style={{ width: s, height: s, transform: [{ rotate }] }}>

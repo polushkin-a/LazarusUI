@@ -124,7 +124,6 @@ export function Squish({
   )
 }
 
-/** A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave). */
 /** The system's "reduce motion" setting, live (iOS / Android settings; `prefers-reduced-motion` on the web). */
 export function useReducedMotion(): boolean {
   const [on, setOn] = useState(false)
@@ -143,10 +142,19 @@ export function useReducedMotion(): boolean {
   return on
 }
 
-export function useLoop(ms: number, run = true, yoyo = false): Animated.Value {
+/**
+ * A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave). With "reduce motion" on it
+ * doesn't loop: it holds `rest`, the frame that reads best standing still.
+ */
+export function useLoop(ms: number, run = true, yoyo = false, rest = 0): Animated.Value {
   const v = useRef(new Animated.Value(0)).current
+  const still = useReducedMotion()
   useEffect(() => {
     if (!run) return
+    if (still) {
+      v.setValue(rest)
+      return () => v.setValue(0)
+    }
     const a = Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: false })
     const loop = yoyo
       ? Animated.loop(
@@ -161,8 +169,18 @@ export function useLoop(ms: number, run = true, yoyo = false): Animated.Value {
       loop.stop()
       v.setValue(0)
     }
-  }, [ms, run, yoyo, v])
+  }, [ms, run, yoyo, rest, still, v])
   return v
+}
+
+/** State that the parent owns when it passes `value`, and the component keeps itself (from `initial`) when it doesn't. */
+export function useControlled<T>(value: T | undefined, initial: T, onChange?: (v: T) => void): [T, (v: T) => void] {
+  const [own, setOwn] = useState(initial)
+  const set = (v: T) => {
+    if (value === undefined) setOwn(v)
+    onChange?.(v)
+  }
+  return [value === undefined ? own : value, set]
 }
 
 /**

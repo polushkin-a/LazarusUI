@@ -77,7 +77,10 @@ export function PageStrip({
     const cards = [...(strip.current?.querySelectorAll<HTMLElement>('.lz-page-strip__page') ?? [])]
       .slice(0, movable)
       .map((c) => c.getBoundingClientRect())
-    const starts = cards.slice(1).map((r, i) => (rtl ? (cards[i].left + r.right) / 2 : (cards[i].right + r.left) / 2))
+    const starts = cards.slice(1).map((r, i) => {
+      const before = cards[i] as DOMRect
+      return rtl ? (before.left + r.right) / 2 : (before.right + r.left) / 2
+    })
     let to = from
     const move = (ev: PointerEvent) => {
       if (!dragged.current && Math.abs(ev.clientX - x0) < 4) return

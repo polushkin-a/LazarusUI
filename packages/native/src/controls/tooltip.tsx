@@ -9,8 +9,8 @@ const LINGER_MS = 1500 // the bubble outlives the finger that covered it
 const SLOP = 10 // px a finger may drift and still be holding
 // The touch list holds the point on every platform; a browser's touch event has none of its own.
 const finger = ({ nativeEvent: { changedTouches } }: GestureResponderEvent) => ({
-  x: changedTouches[0].pageX,
-  y: changedTouches[0].pageY,
+  x: changedTouches[0]?.pageX ?? 0,
+  y: changedTouches[0]?.pageY ?? 0,
 })
 
 /** Tooltip: a hint bubble with an optional shortcut keycap — on hover (web) or long-press (touch). On touch it stays a

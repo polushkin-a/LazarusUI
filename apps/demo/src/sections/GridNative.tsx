@@ -121,6 +121,7 @@ export function GridNative({ t, s }: { t: Theme; s: GridSettings }) {
               }}
               onActivate={(it, hold) => setNote(`tapped “${it.label}”${hold ? ' (hold)' : ''}`)}
               onLongPressEmpty={() => setEditing(true)}
+              labels={{ tile: (key, size) => `${items.find((w) => w.key === key)?.label ?? key}, ${size}` }}
               renderTile={(it, size) => <DemoTile t={t} item={it} width={size.width} height={size.height} />}
             />
           </View>

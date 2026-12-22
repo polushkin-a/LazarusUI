@@ -3,7 +3,7 @@
  * built-in rule switchable and room for rules of your own. Both grids preview with `previewMove` while a tile
  * hovers and commit exactly that layout, so a rule refuses the drop the same way on touch and with a mouse.
  */
-import { type Box, type CompactMode, canSwap, fitsGrid, overlaps, resolveAndFit } from './collision'
+import { type Box, type CompactMode, canSwap, contentPages, fitsGrid, overlaps, resolveAndFit } from './collision'
 
 /** A tile the drop rules place: a stable key, its footprint and whether it is pinned. */
 export type DropItem = Box & { key: string; locked?: boolean }
@@ -61,8 +61,8 @@ export function applyRules<T extends DropItem>(
   const r = { ...DEFAULT_RULES, ...rules }
   if (!r.push) {
     const hits = others.filter((o) => overlaps(o, moved.x, moved.y, moved.w, moved.h))
-    if (hits.length > 1 || (hits.length === 1 && !(r.swap && canSwap(hits[0], moved, from, others, cols, rows))))
-      return null
+    const [hit] = hits
+    if (hit && (hits.length > 1 || !(r.swap && canSwap(hit, moved, from, others, cols, rows)))) return null
   }
   const after = resolveAndFit(moved, from, others, cols, rows, {
     swap: r.swap,
@@ -113,6 +113,61 @@ export function dropNew<T extends DropItem>(
   rules: CollisionRules<T> = {},
 ): T[] | null {
   return applyRules(item, item, items, items, cols, rows, rules)
+}
+
+/** A one-cell direction: left / right / up / down. */
+export type MoveDir = 'left' | 'right' | 'up' | 'down'
+
+/**
+ * Where tile `key` goes when it is moved without a pointer (a key, a screen-reader action): the nearest cell of its
+ * page in that direction whose drop the rules allow — past a place with no room, not stuck in front of it. Null when
+ * there is none.
+ */
+export function moveStep<T extends DropItem>(
+  items: T[],
+  key: string,
+  dir: MoveDir,
+  cols: number,
+  rows: number,
+  rules: CollisionRules<T> = {},
+): Box | null {
+  const cur = items.find((w) => w.key === key)
+  if (!cur) return null
+  const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0
+  const dy = dir === 'up' ? -1 : dir === 'down' ? 1 : 0
+  const page = Math.floor(cur.y / rows)
+  let to = { x: cur.x + dx, y: cur.y + dy, w: cur.w, h: cur.h }
+  while (fitsGrid(to, cols, rows) && Math.floor(to.y / rows) === page) {
+    if (previewMove(items, key, to, cols, rows, rules).valid) return to
+    to = { ...to, x: to.x + dx, y: to.y + dy }
+  }
+  return null
+}
+
+/**
+ * Where tile `key` goes when it is sent a page on (`dir` 1) or back (-1): the same place there, else the nearest one
+ * whose drop the rules allow. One fresh page past the last is open, as to a drag. Null when there is no such page or
+ * no room on it.
+ */
+export function movePage<T extends DropItem>(
+  items: T[],
+  key: string,
+  dir: 1 | -1,
+  cols: number,
+  rows: number,
+  rules: CollisionRules<T> = {},
+): Box | null {
+  const cur = items.find((w) => w.key === key)
+  if (!cur) return null
+  const page = Math.floor(cur.y / rows) + dir
+  if (page < 0 || page > contentPages(items, rows)) return null
+  const local = cur.y % rows
+  const cells = Array.from({ length: cols * rows }, (_, i) => ({ x: i % cols, y: Math.floor(i / cols) }))
+  const far = (c: { x: number; y: number }) => Math.abs(c.x - cur.x) + Math.abs(c.y - local)
+  const spot = cells
+    .sort((a, b) => far(a) - far(b))
+    .find((c) => previewMove(items, key, { x: c.x, y: page * rows + c.y }, cols, rows, rules).valid)
+  return spot ? { x: spot.x, y: page * rows + spot.y, w: cur.w, h: cur.h } : null
 }
 
 /** Whether `after` puts any tile that's locked in `before` somewhere else (or drops it). */

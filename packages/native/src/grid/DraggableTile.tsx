@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { View, type ViewProps } from 'react-native'
 import Animated, { runOnJS, type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
@@ -75,6 +75,8 @@ export interface DraggableTileProps {
   renderContent: (w: number, h: number) => React.ReactNode
   /** The chrome's texts (i18n). */
   labels?: GridChromeLabels
+  /** What a screen reader and a keyboard get on the tile (./tileA11y). */
+  a11y?: ViewProps
 }
 
 // Static fill style for the Wiggle wrapper — a module const so it isn't an inline style literal.
@@ -118,6 +120,7 @@ export function DraggableTile({
   drift,
   renderContent,
   labels = {},
+  a11y,
 }: DraggableTileProps) {
   const noRoom = labels.noRoom ?? 'No room'
   // A live drag-resize: the edge being dragged and the candidate box under the finger.
@@ -250,7 +253,13 @@ export function DraggableTile({
         ]}
       >
         <GestureDetector gesture={tileGesture}>
-          <Wiggle index={index} enabled={editing && !lifted} style={FILL}>
+          <Wiggle
+            {...a11y}
+            index={index}
+            enabled={editing && !lifted}
+            // the browser's focus outline (react-native-web) follows the tile's corners, in the theme's colour
+            style={[FILL, { borderRadius: 24, outlineColor: t.primary }]}
+          >
             {/* Editing: the tile's own controls are inert — a tap selects the tile, never fires what's in it (the web
                 grid's pointer-events: none). The tile gesture above still gets every touch. */}
             <View pointerEvents={editing && !live ? 'none' : 'auto'} style={FILL}>
@@ -267,7 +276,7 @@ export function DraggableTile({
             {selected && !lifted ? <SelectedRing t={t} /> : null}
           </Wiggle>
         </GestureDetector>
-        {editing && p.locked ? <LockBadge t={t} /> : null}
+        {editing && p.locked ? <LockBadge t={t} label={labels.locked} /> : null}
         {editing && onRemove && !lifted && !p.locked ? (
           <RemoveBadge t={t} onPress={onRemove} label={labels.remove} />
         ) : null}

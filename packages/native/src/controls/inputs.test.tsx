@@ -229,6 +229,50 @@ describe('TreeSelect', () => {
   })
 })
 
+describe('TreeSelect value', () => {
+  const sections = [
+    {
+      id: 'cpu',
+      name: 'CPU',
+      icon: 'memory',
+      total: 2,
+      rows: [
+        { path: 'cpu.load', name: 'Load' },
+        { path: 'cpu.fan', name: 'Fan', group: 'Sensors' },
+      ],
+    },
+  ]
+  const ticked = (name: string) => screen.getByRole('checkbox', { name }).getAttribute('aria-checked')
+
+  it('uncontrolled: starts from defaultValue and reports every ticked path', () => {
+    const onChange = vi.fn()
+    render(
+      <TreeSelect
+        sections={sections}
+        defaultValue={['cpu.fan']}
+        defaultExpanded={['cpu', 'cpu/Sensors']}
+        onChange={onChange}
+      />,
+    )
+    expect(ticked('Fan')).toBe('true')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Load' }))
+    expect(onChange).toHaveBeenLastCalledWith(['cpu.fan', 'cpu.load'])
+    expect(ticked('Load')).toBe('true')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Fan' }))
+    expect(onChange).toHaveBeenLastCalledWith(['cpu.load'])
+  })
+
+  it('controlled: shows the value it is given, whatever is pressed', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<TreeSelect sections={sections} value={[]} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Load' }))
+    expect(onChange).toHaveBeenCalledWith(['cpu.load'])
+    expect(ticked('Load')).toBe('false')
+    rerender(<TreeSelect sections={sections} value={['cpu.load']} onChange={onChange} />)
+    expect(ticked('Load')).toBe('true')
+  })
+})
+
 describe('TreeSelect texts', () => {
   it('the warning, the header count and the select-all action take translations', () => {
     render(

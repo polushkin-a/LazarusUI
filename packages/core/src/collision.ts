@@ -137,8 +137,8 @@ export function resolveCollisions<T extends Box>(
   if (hits.length === 0) return others
 
   // Swap: single collider that fits fully where `moved` came from, hitting no one else or `moved`.
-  if (swap && hits.length === 1 && canSwap(hits[0], moved, oldPos, others, cols, rows)) {
-    const b = hits[0]
+  const [b] = hits
+  if (swap && b && hits.length === 1 && canSwap(b, moved, oldPos, others, cols, rows)) {
     return others.map((o) => (o === b ? { ...o, x: oldPos.x, y: oldPos.y } : { ...o }))
   }
 
@@ -228,7 +228,7 @@ export function resolveAndFit<T extends Box>(
   const pinned = resolved.filter(fixed)
   const loose = resolved.flatMap((w, i) => {
     if (fixed(w)) return []
-    const page = Math.floor(Math.min(w.y, others[i].y) / rows)
+    const page = Math.floor(Math.min(w.y, (others[i] as T).y) / rows)
     return [{ ...w, y: page * rows + (w.y % rows) }]
   })
   const compacted = [...compact(loose, cols, rows, [moved, ...pinned]), ...pinned, moved]

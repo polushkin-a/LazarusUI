@@ -1,11 +1,12 @@
 // RN twin of web/components/tree — TreeSelect. Sections → groups →
 // items with tri-state checkboxes that roll up; counts show ticked/total; rows flagged `warn` carry a
-// warning. Rows with a `group` nest under an expandable group row.
+// warning. Rows with a `group` nest under an expandable group row. The ticked item paths are the value (`value` /
+// `defaultValue` / `onChange`), as on the web.
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@lazarus-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT } from './base'
+import { a11yProps, mono, pstate, ui, useControlled, useT } from './base'
 
 export interface TreeRow {
   path: string
@@ -56,12 +57,25 @@ export interface TreeSelectLabels {
   count?: (ticked: number, total: number) => string
 }
 
+const EMPTY: string[] = []
+
 export function TreeSelect({
   sections,
+  value,
+  defaultValue = EMPTY,
+  onChange,
+  defaultExpanded,
   labels = {},
   t: tp,
 }: {
   sections: TreeSection[]
+  /** Ticked item paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
+  value?: string[]
+  defaultValue?: string[]
+  /** Fires with every ticked path after a change. */
+  onChange?: (paths: string[]) => void
+  /** Rows open at first: section ids and `section/group` keys. Default: the first section. */
+  defaultExpanded?: string[]
   labels?: TreeSelectLabels
   t?: Theme
 }) {
@@ -72,14 +86,29 @@ export function TreeSelect({
     count: labels.count ?? ((n: number, of: number) => `${n} of ${of}`),
   }
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(sections.map((s, i) => [s.id, i === 0 && !s.disabled])),
+    Object.fromEntries(
+      (
+        defaultExpanded ??
+        sections
+          .slice(0, 1)
+          .filter((s) => !s.disabled)
+          .map((s) => s.id)
+      ).map((k) => [k, true]),
+    ),
   )
-  const [on, setOn] = useState<Record<string, boolean>>({})
+  const [checked, setChecked] = useControlled(value, defaultValue, onChange)
+  const on = new Set(checked)
   const flip = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
-  const count = (rows: TreeRow[]) => rows.filter((r) => on[r.path]).length
+  const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length
+  // Ticks every row, or clears them when all are ticked already.
   const setAll = (rows: TreeRow[]) => {
     const all = count(rows) === rows.length
-    setOn((o) => ({ ...o, ...Object.fromEntries(rows.map((r) => [r.path, !all])) }))
+    const next = new Set(on)
+    for (const r of rows) {
+      if (all) next.delete(r.path)
+      else next.add(r.path)
+    }
+    setChecked([...next])
   }
   const rowStyle = (pl: number, off?: boolean) => (s: Parameters<typeof pstate>[0]) => ({
     height: 40,
@@ -104,7 +133,10 @@ export function TreeSelect({
       ...a11yProps(
         {
           label: `${name}, ${L.count(n, rows.length)}`,
-          state: { expanded: !!open[k], checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false },
+          state: {
+            expanded: !!open[k] && !disabled,
+            checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false,
+          },
         },
         disabled,
       ),
@@ -136,13 +168,13 @@ export function TreeSelect({
     </Text>
   )
   const leaf = (r: TreeRow, pl: number) => {
-    const ron = !!on[r.path]
+    const ron = on.has(r.path)
     return (
       <Pressable
         key={r.path}
         {...a11yProps({ role: 'checkbox', label: r.name, state: { checked: ron } })}
         accessibilityHint={r.warn ? L.warn : r.path}
-        onPress={() => setOn((o) => ({ ...o, [r.path]: !o[r.path] }))}
+        onPress={() => setAll([r])}
         style={rowStyle(pl)}
       >
         <View style={{ width: 20 }} />
