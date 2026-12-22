@@ -1,6 +1,6 @@
 // Site-wide state: the palette and the scheme the reader picks, persisted between visits and put on
 // <html> with the library's own `useThemeVars` — the docs dogfood the theming they document.
-import { createTheme, type Palette, PALETTE_LIST, type Scheme, useThemeVars } from '@lazarus-ui/web'
+import { createTheme, type Palette, PALETTE_LIST, type Scheme, useThemeVars } from '@vessel-ui/web'
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 
 interface SiteState {
@@ -13,7 +13,7 @@ const Ctx = createContext<SiteState | null>(null)
 
 const load = <T,>(k: string, fallback: T): T => {
   try {
-    const v = localStorage.getItem(`lz-docs:${k}`)
+    const v = localStorage.getItem(`vsl-docs:${k}`)
     return v ? (JSON.parse(v) as T) : fallback
   } catch {
     return fallback
@@ -21,7 +21,7 @@ const load = <T,>(k: string, fallback: T): T => {
 }
 const save = (k: string, v: unknown) => {
   try {
-    localStorage.setItem(`lz-docs:${k}`, JSON.stringify(v))
+    localStorage.setItem(`vsl-docs:${k}`, JSON.stringify(v))
   } catch {}
 }
 

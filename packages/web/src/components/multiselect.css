@@ -1,80 +1,80 @@
-/* MultiSelect — an --s2 card with a "Select all" header row and checkbox item rows. */
-@layer lazarus {
-  .lz-multi-select {
-    border-radius: var(--lz-card-radius, calc(16px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--lz-field-bg, var(--s2));
-    padding: calc(4px * var(--lz-scale, 1)) 0;
-    font-family: var(--font-ui);
+/* MultiSelect — an --vsl-s2 card with a "Select all" header row and checkbox item rows. */
+@layer vessel {
+  .vsl-multi-select {
+    border-radius: var(--vsl-card-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-field-bg, var(--vsl-s2));
+    padding: calc(4px * var(--vsl-scale, 1)) 0;
+    font-family: var(--vsl-font-ui);
   }
-  .lz-multi-select__row {
+  .vsl-multi-select__row {
     width: 100%;
     box-sizing: border-box;
-    min-height: calc(52px * var(--lz-scale, 1));
+    min-height: calc(52px * var(--vsl-scale, 1));
     display: flex;
     align-items: center;
-    gap: calc(12px * var(--lz-scale, 1));
-    padding: 0 calc(14px * var(--lz-scale, 1));
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding: 0 calc(14px * var(--vsl-scale, 1));
     cursor: pointer;
     outline: none;
   }
-  .lz-multi-select__row:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--primary);
+  .vsl-multi-select__row:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
   }
-  .lz-multi-select__row[data-all] {
-    min-height: calc(44px * var(--lz-scale, 1));
-    box-shadow: inset 0 -1px 0 var(--outline);
+  .vsl-multi-select__row[data-all] {
+    min-height: calc(44px * var(--vsl-scale, 1));
+    box-shadow: inset 0 -1px 0 var(--vsl-outline);
   }
   @media (hover: hover) {
-    .lz-multi-select__row:not([data-all]):hover {
-      background: var(--s3);
+    .vsl-multi-select__row:not([data-all]):hover {
+      background: var(--vsl-s3);
     }
   }
-  .lz-multi-select__icon {
-    width: calc(20px * var(--lz-scale, 1));
-    height: calc(20px * var(--lz-scale, 1));
-    color: var(--on-var);
+  .vsl-multi-select__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
   }
-  .lz-multi-select__meta {
+  .vsl-multi-select__meta {
     flex: 1;
     min-width: 0;
   }
-  .lz-multi-select__name,
-  .lz-multi-select__sub {
+  .vsl-multi-select__name,
+  .vsl-multi-select__sub {
     display: block;
   }
-  .lz-multi-select__name {
-    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  .vsl-multi-select__name {
+    font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 600;
-    color: var(--on);
+    color: var(--vsl-on);
   }
-  .lz-multi-select__sub {
-    font-size: var(--lz-hint-font-size, calc(11.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    color: var(--on-var);
+  .vsl-multi-select__sub {
+    font-size: var(--vsl-hint-font-size, calc(11.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
   }
-  .lz-multi-select__all {
-    font-size: var(--lz-field-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  .vsl-multi-select__all {
+    font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
-    color: var(--on);
+    color: var(--vsl-on);
   }
-  .lz-multi-select__count {
+  .vsl-multi-select__count {
     margin-inline-start: auto;
-    font-family: var(--font-mono);
-    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    color: var(--on-var);
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
   }
-  .lz-multi-select__in-use {
-    font-size: var(--lz-overline-font-size, calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  .vsl-multi-select__in-use {
+    font-size: var(--vsl-overline-font-size, calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
-    color: var(--ok);
-    background: var(--ok-c);
-    padding: calc(2px * var(--lz-scale, 1)) calc(8px * var(--lz-scale, 1));
-    border-radius: var(--lz-chip-radius, calc(8px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    color: var(--vsl-ok);
+    background: var(--vsl-ok-c);
+    padding: calc(2px * var(--vsl-scale, 1)) calc(8px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-chip-radius, calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
   }
   @media (forced-colors: active) {
-    .lz-multi-select {
+    .vsl-multi-select {
       border: 1px solid CanvasText;
     }
-    .lz-multi-select__row:focus-visible {
+    .vsl-multi-select__row:focus-visible {
       outline: 2px solid Highlight;
     }
   }

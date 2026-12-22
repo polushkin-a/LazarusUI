@@ -1,11 +1,11 @@
 // RN twin of web/components/surfaces — ListRow, Menu, Dialog, EmptyState.
 import { Modal, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 import { Button } from './buttons'
 
-/** List row: an h60 --s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
+/** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
 export function ListRow({
   icon,
   title,
@@ -80,7 +80,7 @@ export interface MenuEntry {
   onClick?: () => void
 }
 
-/** Menu: a floating --s1 card of items — icon + label + shortcut, danger rows, dividers. `onClose` runs after an
+/** Menu: a floating --vsl-s1 card of items — icon + label + shortcut, danger rows, dividers. `onClose` runs after an
  * item is picked, as on the DOM menu. */
 export function Menu({ items, onClose, t: tp }: { items: MenuEntry[]; onClose?: () => void; t?: Theme }) {
   const t = useT(tp)

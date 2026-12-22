@@ -21,9 +21,9 @@ export const SURFACES: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-row-height', '60'],
-      ['--lz-row-radius', '18'],
-      ['--lz-row-bg / -bg-hover', 'var(--s2) / var(--s3)'],
+      ['--vsl-row-height', '60'],
+      ['--vsl-row-radius', '18'],
+      ['--vsl-row-bg / -bg-hover', 'var(--vsl-s2) / var(--vsl-s3)'],
     ],
     a11y: ['With `onClick` the row is a `button`: focusable, Enter / Space activate it.'],
   },
@@ -48,10 +48,10 @@ export const SURFACES: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-menu-min-width', '240'],
-      ['--lz-menu-radius', '18'],
-      ['--lz-menu-bg', 'var(--s1)'],
-      ['--lz-menu-shadow', '0 14px 36px rgba(0,0,0,.28)'],
+      ['--vsl-menu-min-width', '240'],
+      ['--vsl-menu-radius', '18'],
+      ['--vsl-menu-bg', 'var(--vsl-s1)'],
+      ['--vsl-menu-shadow', '0 14px 36px rgba(0,0,0,.28)'],
     ],
     a11y: ['`menu` of `menuitem`s with one tab stop; ↑ ↓ Home End and typeahead move focus.'],
   },
@@ -89,10 +89,10 @@ export const SURFACES: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-dialog-width', '320'],
-      ['--lz-dialog-radius', '28'],
-      ['--lz-dialog-bg', 'var(--s1)'],
-      ['--lz-z-dialog', '1200'],
+      ['--vsl-dialog-width', '320'],
+      ['--vsl-dialog-radius', '28'],
+      ['--vsl-dialog-bg', 'var(--vsl-s1)'],
+      ['--vsl-z-dialog', '1200'],
     ],
     a11y: [
       'A native `<dialog>` opened with `showModal()`: the page behind is inert, focus stays inside and Esc cancels.',
@@ -113,15 +113,15 @@ export const SURFACES: DocPage[] = [
         title: 'Basics',
         code: `<Row gap={16} wrap>
   <EmptyState width={280} icon="search_off" title="No matches" text="Try another word" action={{ label: 'Clear search', onClick: () => {} }} />
-  <EmptyState width={280} icon="extension" title="No extensions" style={{ background: 'transparent', boxShadow: 'inset 0 0 0 1.5px var(--outline)' }}>
+  <EmptyState width={280} icon="extension" title="No extensions" style={{ background: 'transparent', boxShadow: 'inset 0 0 0 1.5px var(--vsl-outline)' }}>
     <Button size="small" icon="add">Browse extensions</Button>
   </EmptyState>
 </Row>`,
       },
     ],
     tokens: [
-      ['--lz-empty-radius', '22'],
-      ['--lz-empty-bg', 'var(--s2)'],
+      ['--vsl-empty-radius', '22'],
+      ['--vsl-empty-bg', 'var(--vsl-s2)'],
     ],
   },
 ]
@@ -138,15 +138,15 @@ export const LAYOUT: DocPage[] = [
     demos: [
       {
         title: 'Stack and Row',
-        text: '`Stack` is a flex column (`direction="row"` for a row; `Row` is the shortcut). Numbers are px × `--lz-scale`, strings are any CSS.',
+        text: '`Stack` is a flex column (`direction="row"` for a row; `Row` is the shortcut). Numbers are px × `--vsl-scale`, strings are any CSS.',
         code: `<Stack gap={12} width="100%">
   <Row gap={8} justify="space-between" padding={12} bg="s2" radius={16}>
     <Text variant="label">Left</Text>
     <Row gap={8}><Badge>One</Badge><Badge tone="pc">Two</Badge></Row>
   </Row>
   <Row gap="1rem" wrap>
-    <View grow padding={16} bg="pc" color="var(--on-pc)" radius={14}>grow</View>
-    <View basis={160} padding={16} bg="tc" color="var(--on-tc)" radius={14}>basis 160</View>
+    <View grow padding={16} bg="pc" color="var(--vsl-on-pc)" radius={14}>grow</View>
+    <View basis={160} padding={16} bg="tc" color="var(--vsl-on-tc)" radius={14}>basis 160</View>
     <View width="30%" padding={16} bg="s3" radius={14}>30%</View>
   </Row>
 </Stack>`,
@@ -156,7 +156,7 @@ export const LAYOUT: DocPage[] = [
         text: 'A fixed `columns` count, a template string, or `minColumnWidth` for a responsive auto-fill grid.',
         code: `<Grid minColumnWidth={140} gap={12} width="100%">
   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x, i) => (
-    <Stack key={x} gap={4} padding={16} bg="s1" radius={18} style={{ boxShadow: 'inset 0 0 0 1px var(--outline)' }}>
+    <Stack key={x} gap={4} padding={16} bg="s1" radius={18} style={{ boxShadow: 'inset 0 0 0 1px var(--vsl-outline)' }}>
       <Text variant="overline" tone="muted">{x}</Text>
       <Text variant="value">{40 + i * 7}<Text as="span" variant="caption" tone="muted"> °C</Text></Text>
     </Stack>
@@ -213,21 +213,21 @@ export const LAYOUT: DocPage[] = [
         code: `<Row gap={16} align="center">
   <Icon name="bolt" size={16} />
   <Icon name="bolt" />
-  <Icon name="bolt" size={40} color="var(--warn)" />
-  <Text size="2rem">Inline <Icon name="favorite" size="1em" color="var(--crit)" style={{ display: 'inline-block' }} /> 1em</Text>
+  <Icon name="bolt" size={40} color="var(--vsl-warn)" />
+  <Text size="2rem">Inline <Icon name="favorite" size="1em" color="var(--vsl-crit)" style={{ display: 'inline-block' }} /> 1em</Text>
   <Icon name="rocket_launch" size={32} title="Launch" />
 </Row>`,
       },
       {
         title: 'Only the icons you use',
         text:
-          'The root entry `@lazarus-ui/web` registers the whole set, so any `name` draws. With per-component ' +
-          'imports (`@lazarus-ui/web/buttons`) only the glyphs components draw themselves are bundled: register ' +
+          'The root entry `@vessel-ui/web` registers the whole set, so any `name` draws. With per-component ' +
+          'imports (`@vessel-ui/web/buttons`) only the glyphs components draw themselves are bundled: register ' +
           'the rest with `registerIcons({ rocket_launch: iconRocketLaunch })`, pass a path directly, or import ' +
-          '`@lazarus-ui/web/all-icons`. Your own glyphs register the same way — any 24×24 SVG path.',
+          '`@vessel-ui/web/all-icons`. Your own glyphs register the same way — any 24×24 SVG path.',
         code: `<Row gap={16} align="center">
-  <Icon path={iconRocketLaunch} size={32} color="var(--primary)" />
-  <Icon path="M12 2 L22 22 L2 22 Z" size={32} color="var(--tertiary)" title="Custom triangle" />
+  <Icon path={iconRocketLaunch} size={32} color="var(--vsl-primary)" />
+  <Icon path="M12 2 L22 22 L2 22 Z" size={32} color="var(--vsl-tertiary)" title="Custom triangle" />
 </Row>`,
       },
       {

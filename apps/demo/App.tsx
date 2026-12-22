@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useFonts } from 'expo-font'
 import { GeistMono_400Regular, GeistMono_700Bold, GeistMono_800ExtraBold } from '@expo-google-fonts/geist-mono'
 import { Onest_400Regular, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold } from '@expo-google-fonts/onest'
-import { DEFAULT_PALETTE, FONT, getTheme, Icon, injectWebStyles, type Palette, type Scheme } from '@lazarus-ui/native'
+import { DEFAULT_PALETTE, FONT, getTheme, Icon, injectWebStyles, type Palette, type Scheme } from '@vessel-ui/native'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
 
 const PAGES = [
@@ -98,7 +98,7 @@ export default function App() {
             >
               <Icon name="bolt" size={20} color={t.onPrimary} />
             </View>
-            <Text style={{ fontFamily: FONT.uiBold, fontSize: 18, fontWeight: '800', color: t.on }}>Lazarus UI</Text>
+            <Text style={{ fontFamily: FONT.uiBold, fontSize: 18, fontWeight: '800', color: t.on }}>VesselUI</Text>
           </View>
           {nav}
           <Pressable

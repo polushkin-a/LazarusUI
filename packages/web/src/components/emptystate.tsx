@@ -1,7 +1,7 @@
 'use client'
 // Empty state: a centred icon, title, one line and an action.
-// Parts: .lz-empty-state · __icon · __title · __text. Tokens: --lz-empty-radius 22 · --lz-empty-bg ·
-// --lz-empty-title-font-size 15 · --lz-empty-font-size 12.5.
+// Parts: .vsl-empty-state · __icon · __title · __text. Tokens: --vsl-empty-radius 22 · --vsl-empty-bg ·
+// --vsl-empty-title-font-size 15 · --vsl-empty-font-size 12.5.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type Size, type StyleProps } from '../system'
@@ -21,12 +21,12 @@ export interface EmptyStateProps extends StyleProps, NativeProps<HTMLAttributes<
   ref?: Ref<HTMLDivElement>
 }
 export function EmptyState({ icon, title, text, action, children, iconSize, ...props }: EmptyStateProps) {
-  const { className, style, rest } = rootProps('lz-empty-state', props)
+  const { className, style, rest } = rootProps('vsl-empty-state', props)
   return (
     <div {...rest} className={className} style={style}>
-      {icon && <Icon className="lz-empty-state__icon" name={icon} size={iconSize} />}
-      <div className="lz-empty-state__title">{title}</div>
-      {text && <div className="lz-empty-state__text">{text}</div>}
+      {icon && <Icon className="vsl-empty-state__icon" name={icon} size={iconSize} />}
+      <div className="vsl-empty-state__title">{title}</div>
+      {text && <div className="vsl-empty-state__text">{text}</div>}
       {children ??
         (action && (
           <Button variant="tonal" size="small" onClick={action.onClick}>

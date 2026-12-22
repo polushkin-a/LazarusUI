@@ -1,6 +1,6 @@
 import { Pressable } from 'react-native'
 import styled from 'styled-components/native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 
 export interface PageDotsProps {
   t: Theme
@@ -24,7 +24,7 @@ const DotsContainer = styled.View<{ landscape: boolean; bgColor: string }>`
   ${(p) => (p.landscape ? 'width: 28px; padding-vertical: 12px;' : 'height: 28px; padding-horizontal: 12px;')}
 `
 
-// Active: --on, long; the rest: --on-var at half opacity.
+// Active: --vsl-on, long; the rest: --vsl-on-var at half opacity.
 const Dot = styled.View<{ width: number; height: number; bgColor: string; dim: boolean }>`
   width: ${(p) => p.width}px;
   height: ${(p) => p.height}px;

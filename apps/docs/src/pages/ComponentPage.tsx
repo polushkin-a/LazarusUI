@@ -1,6 +1,6 @@
 // One component page: title + summary, the standalone import, live demos, the API tables generated from the
 // TypeScript sources, the component's tokens and its keyboard / screen-reader notes.
-import { Badge, Row, Stack, Text } from '@lazarus-ui/web'
+import { Badge, Row, Stack, Text } from '@vessel-ui/web'
 import type { ReactNode } from 'react'
 import { el } from '../el'
 import api from '../api.json'
@@ -64,16 +64,16 @@ function PropsTable({ name, native }: { name: string; native?: boolean }) {
             {a.props.map((p) => (
               <tr key={p.name}>
                 <td>
-                  <code style={{ color: 'var(--primary)', fontWeight: 700 }}>
+                  <code style={{ color: 'var(--vsl-primary)', fontWeight: 700 }}>
                     {p.name}
                     {p.required ? '*' : ''}
                   </code>
                 </td>
                 <td>
-                  <code style={{ color: 'var(--tertiary)' }}>{p.type}</code>
+                  <code style={{ color: 'var(--vsl-tertiary)' }}>{p.type}</code>
                 </td>
-                <td>{p.default ? <code>{p.default}</code> : <span style={{ color: 'var(--on-var)' }}>—</span>}</td>
-                <td style={{ color: 'var(--on-var)' }}>{md(p.description)}</td>
+                <td>{p.default ? <code>{p.default}</code> : <span style={{ color: 'var(--vsl-on-var)' }}>—</span>}</td>
+                <td style={{ color: 'var(--vsl-on-var)' }}>{md(p.description)}</td>
               </tr>
             ))}
           </tbody>
@@ -85,7 +85,7 @@ function PropsTable({ name, native }: { name: string; native?: boolean }) {
 
 export function ComponentPage({ page }: { page: DocPage }) {
   const native = page.platform === 'native'
-  const from = `@lazarus-ui/${native ? 'native' : 'web'}`
+  const from = `@vessel-ui/${native ? 'native' : 'web'}`
   const names = page.imports.join(', ')
   // The React Native twins of a web page's components.
   const twins = native ? [] : page.api.filter((n) => NATIVE[n])
@@ -124,7 +124,7 @@ export function ComponentPage({ page }: { page: DocPage }) {
           <H2 id="tokens">Tokens</H2>
           <P>
             Set any of these on the component (<code>style</code>), on a parent, or globally in CSS. Unset, they follow{' '}
-            <code>--lz-scale</code>, <code>--lz-font-scale</code> and <code>--lz-radius-scale</code>.
+            <code>--vsl-scale</code>, <code>--vsl-font-scale</code> and <code>--vsl-radius-scale</code>.
           </P>
           <TableWrap>
             <Table>
@@ -138,7 +138,7 @@ export function ComponentPage({ page }: { page: DocPage }) {
                 {page.tokens.map(([k, v]) => (
                   <tr key={k}>
                     <td>
-                      <code style={{ color: 'var(--warn)' }}>{k}</code>
+                      <code style={{ color: 'var(--vsl-warn)' }}>{k}</code>
                     </td>
                     <td>
                       <code>{v}</code>
@@ -170,10 +170,10 @@ export function ComponentPage({ page }: { page: DocPage }) {
         <>
           <H2 id="react-native">React Native</H2>
           <P>
-            The same component in <code>@lazarus-ui/native</code>. How the two differ in general is in the{' '}
+            The same component in <code>@vessel-ui/native</code>. How the two differ in general is in the{' '}
             <a href={href('/docs/native')}>React Native guide</a>.
           </P>
-          <Code lang="tsx">{`import { ${twins.join(', ')} } from '@lazarus-ui/native'`}</Code>
+          <Code lang="tsx">{`import { ${twins.join(', ')} } from '@vessel-ui/native'`}</Code>
           {twins.map((n) => (
             <PropsTable key={n} name={n} native />
           ))}

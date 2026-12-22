@@ -4,7 +4,7 @@ import { copyText, snippetBody } from './snippet'
 describe('snippetBody', () => {
   it('drops imports — one line or many — and keeps the code', () => {
     const body = snippetBody(
-      `import {\n  Button,\n  Toggle,\n} from '@lazarus-ui/web';\nimport './x.css'\n<Button>Hi</Button>`,
+      `import {\n  Button,\n  Toggle,\n} from '@vessel-ui/web';\nimport './x.css'\n<Button>Hi</Button>`,
     )
     expect(body).toBe('return function Demo() { return (<Button>Hi</Button>) }')
   })
@@ -18,7 +18,7 @@ describe('snippetBody', () => {
     ).toBe('return function Demo() { return (<A />) }')
   })
   it('a comment or a statement after an import on its line stays; the import goes', () => {
-    expect(snippetBody("import { Button } from '@lazarus-ui/web' // kit\n<Button />")).toBe(
+    expect(snippetBody("import { Button } from '@vessel-ui/web' // kit\n<Button />")).toBe(
       'return function Demo() { return (// kit\n<Button />) }',
     )
     expect(snippetBody("import x from 'x'; function Demo() { return x }")).toBe(

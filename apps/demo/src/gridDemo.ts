@@ -17,7 +17,7 @@ import {
   overlaps,
   refitLayout,
   rotateFrame,
-} from '@lazarus-ui/core'
+} from '@vessel-ui/core'
 import { DASH, type DemoItem } from './data'
 
 export interface GridSettings {

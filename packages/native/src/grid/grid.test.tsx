@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { AccessibilityInfo } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
-import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme } from '@lazarus-ui/core'
+import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme } from '@vessel-ui/core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'

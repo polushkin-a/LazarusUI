@@ -1,139 +1,139 @@
-/* Toast — an --s3 card bordered by level: icon chip, title + text, an action, close, and a progress bar. */
-@layer lazarus {
-  .lz-toast {
-    --_c: var(--primary);
-    --_chip-bg: var(--pc);
-    --_chip-fg: var(--on-pc);
-    width: var(--lz-toast-width, calc(340px * var(--lz-scale, 1)));
+/* Toast — an --vsl-s3 card bordered by level: icon chip, title + text, an action, close, and a progress bar. */
+@layer vessel {
+  .vsl-toast {
+    --_c: var(--vsl-primary);
+    --_chip-bg: var(--vsl-pc);
+    --_chip-fg: var(--vsl-on-pc);
+    width: var(--vsl-toast-width, calc(340px * var(--vsl-scale, 1)));
     max-width: 100%;
     box-sizing: border-box;
-    border-radius: var(--lz-toast-radius, calc(20px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--lz-toast-bg, var(--s3));
+    border-radius: var(--vsl-toast-radius, calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-toast-bg, var(--vsl-s3));
     border: 1.5px solid var(--_c);
-    box-shadow: var(--lz-toast-shadow, 0 12px 32px rgba(0, 0, 0, 0.22));
+    box-shadow: var(--vsl-toast-shadow, 0 12px 32px rgba(0, 0, 0, 0.22));
     overflow: hidden;
   }
-  .lz-toast[data-level="ok"] {
-    --_c: var(--ok);
-    --_chip-bg: var(--ok-c);
-    --_chip-fg: var(--ok);
+  .vsl-toast[data-level="ok"] {
+    --_c: var(--vsl-ok);
+    --_chip-bg: var(--vsl-ok-c);
+    --_chip-fg: var(--vsl-ok);
   }
-  .lz-toast[data-level="warn"] {
-    --_c: var(--warn);
-    --_chip-bg: var(--warn-c);
-    --_chip-fg: var(--warn);
+  .vsl-toast[data-level="warn"] {
+    --_c: var(--vsl-warn);
+    --_chip-bg: var(--vsl-warn-c);
+    --_chip-fg: var(--vsl-warn);
   }
-  .lz-toast[data-level="crit"] {
-    --_c: var(--crit);
-    --_chip-bg: var(--crit-c);
-    --_chip-fg: var(--crit);
+  .vsl-toast[data-level="crit"] {
+    --_c: var(--vsl-crit);
+    --_chip-bg: var(--vsl-crit-c);
+    --_chip-fg: var(--vsl-crit);
   }
-  .lz-toast__body {
+  .vsl-toast__body {
     display: flex;
     align-items: flex-start;
-    gap: calc(12px * var(--lz-scale, 1));
-    padding-block: calc(12px * var(--lz-scale, 1)) calc(10px * var(--lz-scale, 1));
-    padding-inline: calc(12px * var(--lz-scale, 1)) calc(8px * var(--lz-scale, 1));
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding-block: calc(12px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
+    padding-inline: calc(12px * var(--vsl-scale, 1)) calc(8px * var(--vsl-scale, 1));
   }
-  .lz-toast__chip {
-    width: calc(34px * var(--lz-scale, 1));
-    height: calc(34px * var(--lz-scale, 1));
+  .vsl-toast__chip {
+    width: calc(34px * var(--vsl-scale, 1));
+    height: calc(34px * var(--vsl-scale, 1));
     flex: none;
-    border-radius: var(--lz-toast-chip-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    border-radius: var(--vsl-toast-chip-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--_chip-bg);
     color: var(--_chip-fg);
     display: grid;
     place-items: center;
   }
-  .lz-toast__icon {
-    width: calc(20px * var(--lz-scale, 1));
-    height: calc(20px * var(--lz-scale, 1));
+  .vsl-toast__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
   }
-  .lz-toast__meta {
+  .vsl-toast__meta {
     flex: 1;
     min-width: 0;
     padding-top: 1px;
   }
-  .lz-toast__title {
-    font-family: var(--font-ui);
-    font-size: var(--lz-toast-title-font-size, calc(14.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  .vsl-toast__title {
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-toast-title-font-size, calc(14.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: var(--on);
+    color: var(--vsl-on);
   }
-  .lz-toast__text {
-    font-family: var(--font-ui);
-    font-size: var(--lz-toast-font-size, calc(12.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    color: var(--on-var);
+  .vsl-toast__text {
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-toast-font-size, calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
     line-height: 1.4;
     margin-top: 2px;
   }
-  .lz-toast__action {
-    height: calc(30px * var(--lz-scale, 1));
+  .vsl-toast__action {
+    height: calc(30px * var(--vsl-scale, 1));
     align-self: center;
     border: none;
     background: transparent;
-    padding: 0 calc(10px * var(--lz-scale, 1));
-    border-radius: calc(15px * var(--lz-scale, 1));
-    font-family: var(--font-ui);
-    font-size: var(--lz-button-font-size, calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    padding: 0 calc(10px * var(--vsl-scale, 1));
+    border-radius: calc(15px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-button-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
-    color: var(--primary);
+    color: var(--vsl-primary);
     cursor: pointer;
   }
-  .lz-toast__close {
-    width: calc(30px * var(--lz-scale, 1));
-    height: calc(30px * var(--lz-scale, 1));
+  .vsl-toast__close {
+    width: calc(30px * var(--vsl-scale, 1));
+    height: calc(30px * var(--vsl-scale, 1));
     flex: none;
     border: none;
     background: transparent;
     border-radius: 50%;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
     display: grid;
     place-items: center;
     cursor: pointer;
   }
-  .lz-toast__action:focus-visible,
-  .lz-toast__close:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-toast__action:focus-visible,
+  .vsl-toast__close:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .lz-toast__action:hover {
-      background: var(--s2);
+    .vsl-toast__action:hover {
+      background: var(--vsl-s2);
     }
-    .lz-toast__close:hover {
-      color: var(--on);
-      background: var(--s2);
+    .vsl-toast__close:hover {
+      color: var(--vsl-on);
+      background: var(--vsl-s2);
     }
   }
-  .lz-toast__close-icon {
-    width: calc(18px * var(--lz-scale, 1));
-    height: calc(18px * var(--lz-scale, 1));
+  .vsl-toast__close-icon {
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
   }
-  .lz-toast__track {
-    height: calc(3px * var(--lz-scale, 1));
-    margin: 0 calc(14px * var(--lz-scale, 1)) calc(10px * var(--lz-scale, 1));
+  .vsl-toast__track {
+    height: calc(3px * var(--vsl-scale, 1));
+    margin: 0 calc(14px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
     border-radius: 2px;
-    background: var(--track);
+    background: var(--vsl-track);
     overflow: hidden;
   }
-  .lz-toast__bar {
-    height: calc(3px * var(--lz-scale, 1));
+  .vsl-toast__bar {
+    height: calc(3px * var(--vsl-scale, 1));
     width: var(--_pct, 100%);
     border-radius: 2px;
     background: var(--_c);
     transform-origin: left;
   }
-  .lz-toast__bar[data-auto] {
+  .vsl-toast__bar[data-auto] {
     width: 100%;
-    animation: lzToastBar var(--_dur, 5s) linear forwards;
+    animation: vslToastBar var(--_dur, 5s) linear forwards;
   }
-  .lz-toast[data-paused] .lz-toast__bar {
+  .vsl-toast[data-paused] .vsl-toast__bar {
     animation-play-state: paused;
   }
   @media (forced-colors: active) {
-    .lz-toast__bar {
+    .vsl-toast__bar {
       background: Highlight;
     }
   }

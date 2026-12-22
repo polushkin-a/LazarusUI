@@ -1,8 +1,8 @@
 'use client'
-// text entry. h44·r14·--s2 base; hover lifts to --s3;
-// focus/error draw a 2px inner ring. Tokens: see ./field + --lz-text-area-min-height 104.
-// Parts: .lz-field.lz-text-field · __pill[data-icon][data-invalid][data-disabled] · __icon · __input[data-mono] ·
-// __adornment; .lz-field.lz-text-area · __input[data-resize].
+// text entry. h44·r14·--vsl-s2 base; hover lifts to --vsl-s3;
+// focus/error draw a 2px inner ring. Tokens: see ./field + --vsl-text-area-min-height 104.
+// Parts: .vsl-field.vsl-text-field · __pill[data-icon][data-invalid][data-disabled] · __icon · __input[data-mono] ·
+// __adornment; .vsl-field.vsl-text-area · __input[data-resize].
 import {
   type InputHTMLAttributes,
   type PointerEvent,
@@ -69,7 +69,7 @@ export interface TextFieldProps extends FrameProps {
   type?: InputHTMLAttributes<HTMLInputElement>['type']
   name?: string
   autoFocus?: boolean
-  /** Size preset. Fine-tune with `--lz-field-height` etc. */
+  /** Size preset. Fine-tune with `--vsl-field-height` etc. */
   size?: FieldSize
   /** Height of the pill (px or CSS) — overrides `size`. */
   fieldHeight?: Size
@@ -107,12 +107,12 @@ export function TextField({
   const meta = maxLength ? `${value.length} / ${maxLength}` : undefined
   const ids = useFieldIds(inputProps?.id, required, error, helper || meta)
   const h = toCss(fieldHeight)
-  const vars: CSSVars = { ...fieldSizeVars(size), ...(h ? { '--lz-field-height': h } : null), ...style }
+  const vars: CSSVars = { ...fieldSizeVars(size), ...(h ? { '--vsl-field-height': h } : null), ...style }
   return (
     <FieldFrame
       {...frame}
       {...ids.frame}
-      className={cx('lz-text-field', className)}
+      className={cx('vsl-text-field', className)}
       error={error}
       helper={helper}
       required={required}
@@ -121,14 +121,14 @@ export function TextField({
     >
       <div
         onPointerDown={focusInside}
-        className="lz-text-field__pill"
+        className="vsl-text-field__pill"
         data-invalid={error ? '' : undefined}
         data-disabled={disabled || undefined}
         data-icon={icon || startAdornment ? '' : undefined}
       >
-        {startAdornment ?? (icon && <Icon className="lz-text-field__icon" name={icon} />)}
+        {startAdornment ?? (icon && <Icon className="vsl-text-field__icon" name={icon} />)}
         <input
-          className="lz-text-field__input"
+          className="vsl-text-field__input"
           data-mono={suffix ? '' : undefined}
           value={value}
           placeholder={placeholder}
@@ -147,7 +147,7 @@ export function TextField({
             setValue(e.target.value)
           }}
         />
-        {endAdornment ?? (suffix && <span className="lz-text-field__adornment">{suffix}</span>)}
+        {endAdornment ?? (suffix && <span className="vsl-text-field__adornment">{suffix}</span>)}
       </div>
     </FieldFrame>
   )
@@ -167,7 +167,7 @@ export interface TextAreaProps extends FrameProps {
   name?: string
   /** `vertical` (default), `none`, `both`, `horizontal`. */
   resize?: 'vertical' | 'none' | 'both' | 'horizontal'
-  /** Minimum height of the box (px or CSS). Default 104 (`--lz-text-area-min-height`). */
+  /** Minimum height of the box (px or CSS). Default 104 (`--vsl-text-area-min-height`). */
   areaHeight?: Size
   textareaProps?: NativeProps<TextareaHTMLAttributes<HTMLTextAreaElement>>
   textareaRef?: Ref<HTMLTextAreaElement>
@@ -200,8 +200,8 @@ export function TextArea({
   return (
     <FieldFrame
       {...frame}
-      className={cx('lz-text-area', className)}
-      style={{ '--lz-text-area-min-height': toCss(areaHeight), ...style } as CSSVars}
+      className={cx('vsl-text-area', className)}
+      style={{ '--vsl-text-area-min-height': toCss(areaHeight), ...style } as CSSVars}
       {...ids.frame}
       error={error}
       helper={helper}
@@ -209,7 +209,7 @@ export function TextArea({
       meta={meta}
     >
       <textarea
-        className="lz-text-area__input"
+        className="vsl-text-area__input"
         data-resize={resize}
         value={value}
         placeholder={placeholder}

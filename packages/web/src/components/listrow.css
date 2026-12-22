@@ -1,107 +1,107 @@
-/* ListRow — an --s2 settings row: an icon chip, title / sub, and a trailing chevron / value / slot. */
-@layer lazarus {
-  .lz-list-row {
-    min-height: var(--lz-row-height, calc(60px * var(--lz-scale, 1)));
+/* ListRow — an --vsl-s2 settings row: an icon chip, title / sub, and a trailing chevron / value / slot. */
+@layer vessel {
+  .vsl-list-row {
+    min-height: var(--vsl-row-height, calc(60px * var(--vsl-scale, 1)));
     box-sizing: border-box;
-    border-radius: var(--lz-row-radius, calc(18px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--lz-row-bg, var(--s2));
+    border-radius: var(--vsl-row-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-row-bg, var(--vsl-s2));
     display: flex;
     align-items: center;
-    gap: calc(12px * var(--lz-scale, 1));
-    padding-block: calc(8px * var(--lz-scale, 1));
-    padding-inline: calc(12px * var(--lz-scale, 1)) calc(14px * var(--lz-scale, 1));
-    font-family: var(--font-ui);
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding-block: calc(8px * var(--vsl-scale, 1));
+    padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
     position: relative;
     transition:
-      background-color 0.15s var(--fx),
-      transform 0.36s var(--sp-fast);
+      background-color 0.15s var(--vsl-fx),
+      transform 0.36s var(--vsl-sp-fast);
   }
-  .lz-list-row[data-action] {
+  .vsl-list-row[data-action] {
     cursor: pointer;
   }
-  .lz-list-row:has(.lz-list-row__action:focus-visible) {
-    box-shadow: inset 0 0 0 2px var(--primary);
+  .vsl-list-row:has(.vsl-list-row__action:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
   }
-  .lz-list-row[data-disabled] {
+  .vsl-list-row[data-disabled] {
     cursor: default;
     opacity: 0.45;
   }
   @media (hover: hover) {
-    .lz-list-row[data-action]:not([data-disabled]):hover {
-      background: var(--lz-row-bg-hover, var(--s3));
+    .vsl-list-row[data-action]:not([data-disabled]):hover {
+      background: var(--vsl-row-bg-hover, var(--vsl-s3));
     }
   }
-  .lz-list-row[data-action]:not([data-disabled]):active {
+  .vsl-list-row[data-action]:not([data-disabled]):active {
     transform: scale(0.98);
   }
   /* The action covers the row; its own box is just the title. */
-  .lz-list-row__action {
+  .vsl-list-row__action {
     flex: 1;
     min-width: 0;
     display: flex;
     outline: none;
     cursor: inherit;
   }
-  .lz-list-row__action::after {
+  .vsl-list-row__action::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
   }
   /* A control in the trailing slot sits above the stretched action. */
-  .lz-list-row__right {
+  .vsl-list-row__right {
     position: relative;
     z-index: 1;
     display: inline-flex;
     align-items: center;
   }
-  .lz-list-row__chip {
-    width: calc(36px * var(--lz-scale, 1));
-    height: calc(36px * var(--lz-scale, 1));
+  .vsl-list-row__chip {
+    width: calc(36px * var(--vsl-scale, 1));
+    height: calc(36px * var(--vsl-scale, 1));
     flex: none;
-    border-radius: var(--lz-row-chip-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--s3);
+    border-radius: var(--vsl-row-chip-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-s3);
     display: grid;
     place-items: center;
   }
-  .lz-list-row__icon {
-    width: calc(20px * var(--lz-scale, 1));
-    height: calc(20px * var(--lz-scale, 1));
-    color: var(--on);
+  .vsl-list-row__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on);
   }
-  .lz-list-row__meta {
+  .vsl-list-row__meta {
     flex: 1;
     min-width: 0;
   }
-  .lz-list-row__title,
-  .lz-list-row__sub {
+  .vsl-list-row__title,
+  .vsl-list-row__sub {
     display: block;
   }
-  .lz-list-row__title {
-    font-size: var(--lz-row-title-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  .vsl-list-row__title {
+    font-size: var(--vsl-row-title-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
-    color: var(--on);
+    color: var(--vsl-on);
   }
-  .lz-list-row__sub {
-    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    color: var(--on-var);
+  .vsl-list-row__sub {
+    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
   }
-  .lz-list-row__value {
-    font-family: var(--font-mono);
-    font-size: var(--lz-row-title-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+  .vsl-list-row__value {
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-row-title-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
-    color: var(--on);
+    color: var(--vsl-on);
   }
-  .lz-list-row__chevron {
-    width: calc(20px * var(--lz-scale, 1));
-    height: calc(20px * var(--lz-scale, 1));
-    color: var(--on-var);
+  .vsl-list-row__chevron {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
   }
   @media (forced-colors: active) {
-    .lz-list-row {
+    .vsl-list-row {
       border: 1px solid CanvasText;
     }
-    .lz-list-row:focus-visible {
+    .vsl-list-row:focus-visible {
       outline: 2px solid Highlight;
     }
   }

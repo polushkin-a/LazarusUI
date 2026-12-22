@@ -1,7 +1,7 @@
 {
-  "name": "@lazarus-ui/web",
+  "name": "@vessel-ui/web",
   "version": "0.1.0",
-  "description": "Lazarus UI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and the mouse-driven paged GridCanvas.",
+  "description": "VesselUI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and the mouse-driven paged GridCanvas.",
   "license": "MIT",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -33,7 +33,7 @@
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.strict.json"
   },
   "dependencies": {
-    "@lazarus-ui/core": "0.1.0"
+    "@vessel-ui/core": "0.1.0"
   },
   "peerDependencies": {
     "react": ">=19",

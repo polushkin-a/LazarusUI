@@ -2,10 +2,10 @@
 // The customization system every DOM component shares.
 //
 // Four layers, from global to local — each one overrides the one above it:
-//   1. Theme      — colours as CSS vars (`--primary`, `--s2`, …) from `useThemeVars` / `<ThemeScope>` / `createTheme`.
-//   2. Global knobs — `--lz-scale` (all sizes), `--lz-font-scale` (all text), `--lz-radius-scale` (all corners),
-//                   `--font-ui` / `--font-mono` (families). Set them on any element: they cascade to its subtree.
-//   3. Component tokens — `--lz-button-height`, `--lz-field-radius`, … one per dimension that matters.
+//   1. Theme      — colours as CSS vars (`--vsl-primary`, `--vsl-s2`, …) from `useThemeVars` / `<ThemeScope>` / `createTheme`.
+//   2. Global knobs — `--vsl-scale` (all sizes), `--vsl-font-scale` (all text), `--vsl-radius-scale` (all corners),
+//                   `--vsl-font-ui` / `--vsl-font-mono` (families). Set them on any element: they cascade to its subtree.
+//   3. Component tokens — `--vsl-button-height`, `--vsl-field-radius`, … one per dimension that matters.
 //   4. Props — `className`, `style`, layout props (`width`, `flex`, `margin`, …), `ref` and every native attribute.
 //
 // Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
@@ -21,11 +21,11 @@ export type Size = number | string
 export const toCss = (v: Size | undefined | null): string | undefined =>
   v == null ? undefined : typeof v === 'number' ? `${v}px` : v
 
-/** A pixel value that follows the global `--lz-scale` knob. */
-export const sc = (px: number) => `calc(${px}px * var(--lz-scale, 1))`
+/** A pixel value that follows the global `--vsl-scale` knob. */
+export const sc = (px: number) => `calc(${px}px * var(--vsl-scale, 1))`
 
-/** A font size that follows `--lz-scale` × `--lz-font-scale` (no per-component token). */
-export const fs = (px: number) => `calc(${px}px * var(--lz-scale, 1) * var(--lz-font-scale, 1))`
+/** A font size that follows `--vsl-scale` × `--vsl-font-scale` (no per-component token). */
+export const fs = (px: number) => `calc(${px}px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1))`
 
 /** Layout props every component accepts — sizing, flex-item behaviour and outer spacing. */
 export interface LayoutProps {
@@ -50,7 +50,7 @@ export interface LayoutProps {
   margin?: Size
 }
 
-/** What every Lazarus UI DOM component accepts on its root element, on top of its own props. */
+/** What every VesselUI DOM component accepts on its root element, on top of its own props. */
 export interface StyleProps extends LayoutProps {
   className?: string
   style?: CSSProperties
@@ -102,7 +102,7 @@ export function layoutStyle(p: LayoutProps): CSSProperties {
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
 /**
- * Split a component's props into what goes on its root element (`className` with the stable `lz-<Name>` class, a
+ * Split a component's props into what goes on its root element (`className` with the stable `vsl-<Name>` class, a
  * `style` that merges layout props under the caller's own `style`) and everything else (native attributes, `ref`,
  * the component's own props).
  */
@@ -127,10 +127,10 @@ export function rootProps<P extends StyleProps>(
   }
 }
 
-/** Custom properties in a `style` object (`{ '--lz-button-height': '56px' }`) without a cast at every call site. */
+/** Custom properties in a `style` object (`{ '--vsl-button-height': '56px' }`) without a cast at every call site. */
 export type CSSVars = CSSProperties & Record<`--${string}`, string | number | undefined>
 
-/** A native element's attributes minus the ones Lazarus UI owns (`style`, layout props, `color`, …) and any `Extra`. */
+/** A native element's attributes minus the ones VesselUI owns (`style`, layout props, `color`, …) and any `Extra`. */
 export type NativeProps<A, Extra extends PropertyKey = never> = Omit<A, keyof StyleProps | 'color' | 'title' | Extra>
 
 /**

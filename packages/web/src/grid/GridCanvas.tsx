@@ -12,7 +12,7 @@ import {
   resizeStep,
   rotateStep,
   sizeLabel,
-} from '@lazarus-ui/core'
+} from '@vessel-ui/core'
 import { DropGhost } from '../chrome'
 import { DragLayer } from './DragLayer'
 import { GridLayer } from './GridLayer'
@@ -80,11 +80,11 @@ export interface GridCanvasProps<T extends GridItem> {
 }
 
 /**
- * The paged, drag-and-drop tile grid for React DOM (mouse, touch and pen — pointer events). Press-and-hold or drag a tile to move it — it lifts
- * into the browser's top layer (never clipped, survives a page flip) over a ghost that turns red where it won't land;
- * select a tile to resize it one cell at a time from its edge pads. Every decision (snap, collisions, paging,
- * resize steps) is @lazarus-ui/core, so it lands exactly like the React Native `GridView`. The canvas may be
- * CSS-scaled: cursor deltas are divided by the on-screen scale.
+ * The paged, drag-and-drop tile grid for React DOM (mouse, touch and pen — pointer events). Press-and-hold or drag a
+ * tile to move it — it lifts into the browser's top layer (never clipped, survives a page flip) over a ghost that
+ * turns red where it won't land; select a tile to resize it one cell at a time from its edge pads. Every decision
+ * (snap, collisions, paging, resize steps) is @vessel-ui/core, so it lands exactly like the React Native `GridView`.
+ * The canvas may be CSS-scaled: cursor deltas are divided by the on-screen scale.
  */
 export function GridCanvas<T extends GridItem>({
   items,
@@ -232,7 +232,7 @@ export function GridCanvas<T extends GridItem>({
     <div
       id={id}
       ref={areaRef}
-      className="lz-grid-canvas"
+      className="vsl-grid-canvas"
       role="group"
       aria-label={ariaLabel}
       style={boxVars(0, 0, width, span(rows))}
@@ -248,8 +248,8 @@ export function GridCanvas<T extends GridItem>({
         const el = e.target as HTMLElement
         if (
           el === e.currentTarget ||
-          el.classList.contains('lz-grid-canvas__guides') ||
-          el.classList.contains('lz-grid-canvas__guide')
+          el.classList.contains('vsl-grid-canvas__guides') ||
+          el.classList.contains('vsl-grid-canvas__guide')
         )
           onSelect?.(null)
       }}
@@ -287,10 +287,10 @@ export function GridCanvas<T extends GridItem>({
       }}
     >
       {guides ? <GridLayer cols={cols} rows={rows} cell={cell} gap={gap} /> : null}
-      <span id={instructionsId} className="lz-visually-hidden">
+      <span id={instructionsId} className="vsl-visually-hidden">
         {kb.instructions}
       </span>
-      <span className="lz-visually-hidden" aria-live="polite">
+      <span className="vsl-visually-hidden" aria-live="polite">
         {kb.message}
       </span>
 
@@ -341,13 +341,13 @@ export function GridCanvas<T extends GridItem>({
         <>
           <div
             ref={drag.ghostRef}
-            className="lz-grid-canvas__ghost"
+            className="vsl-grid-canvas__ghost"
             style={{ ...boxVars(0, 0, span(dragged.w), span(dragged.h)), transform: drag.ghostTransform() }}
           >
             <DropGhost ok={ds?.valid ?? true} width={span(dragged.w)} height={span(dragged.h)} label={ds?.label} />
           </div>
           <DragLayer ref={drag.dragElRef} style={boxVars(0, 0, span(dragged.w), span(dragged.h))}>
-            <div className="lz-grid-drag__tile" data-invalid={ds && !ds.valid ? '' : undefined}>
+            <div className="vsl-grid-drag__tile" data-invalid={ds && !ds.valid ? '' : undefined}>
               {renderTile(dragged, {
                 hover: false,
                 selected: false,
@@ -383,7 +383,7 @@ function PlacedGhost({
   const h = span(box.h)
   return (
     <div
-      className="lz-grid-canvas__placed"
+      className="vsl-grid-canvas__placed"
       data-inert={inert ? '' : undefined}
       style={boxVars(box.x * step, box.y * step, w, h)}
     >

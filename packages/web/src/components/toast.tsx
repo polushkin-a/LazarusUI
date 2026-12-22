@@ -1,10 +1,10 @@
 'use client'
-// Toast: an --s3 card bordered by level, icon chip, title + text, an action, close,
-// and a progress bar. Tokens: --lz-toast-width 340 · --lz-toast-radius 20 · --lz-toast-bg · --lz-toast-shadow ·
-// --lz-toast-title-font-size 14.5 · --lz-toast-font-size 12.5 · --lz-toast-chip-radius 12.
-// Parts: .lz-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
+// Toast: an --vsl-s3 card bordered by level, icon chip, title + text, an action, close,
+// and a progress bar. Tokens: --vsl-toast-width 340 · --vsl-toast-radius 20 · --vsl-toast-bg · --vsl-toast-shadow ·
+// --vsl-toast-title-font-size 14.5 · --vsl-toast-font-size 12.5 · --vsl-toast-chip-radius 12.
+// Parts: .vsl-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
 // __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast.
-import { clamp } from '@lazarus-ui/core'
+import { clamp } from '@vessel-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
@@ -48,7 +48,7 @@ export function Toast({
   closeLabel = 'Dismiss',
   ...props
 }: ToastProps) {
-  const { className, style, rest } = rootProps('lz-toast', props)
+  const { className, style, rest } = rootProps('vsl-toast', props)
   // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
   // holds it, so its text and action can be read and reached).
   const [paused, setPaused] = useState(false)
@@ -101,34 +101,34 @@ export function Toast({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold(false)()
       }}
     >
-      <div className="lz-toast__body">
-        <div className="lz-toast__chip">
-          <Icon className="lz-toast__icon" name={icon ?? ICON[level]} />
+      <div className="vsl-toast__body">
+        <div className="vsl-toast__chip">
+          <Icon className="vsl-toast__icon" name={icon ?? ICON[level]} />
         </div>
-        <div className="lz-toast__meta">
-          <div className="lz-toast__title">{title}</div>
-          {text && <div className="lz-toast__text">{text}</div>}
+        <div className="vsl-toast__meta">
+          <div className="vsl-toast__title">{title}</div>
+          {text && <div className="vsl-toast__text">{text}</div>}
         </div>
         {action && (
-          <button type="button" className="lz-toast__action" onClick={action.onClick}>
+          <button type="button" className="vsl-toast__action" onClick={action.onClick}>
             {action.label}
           </button>
         )}
         {onClose && (
           <button
             type="button"
-            className="lz-toast__close"
+            className="vsl-toast__close"
             onClick={onClose}
             title={closeLabel}
             aria-label={closeLabel}
           >
-            <Icon className="lz-toast__close-icon" name="close" />
+            <Icon className="vsl-toast__close-icon" name="close" />
           </button>
         )}
       </div>
       {!hideProgress && (
-        <div className="lz-toast__track">
-          <div key={round} className="lz-toast__bar" data-auto={auto || undefined} style={bar} />
+        <div className="vsl-toast__track">
+          <div key={round} className="vsl-toast__bar" data-auto={auto || undefined} style={bar} />
         </div>
       )}
     </div>

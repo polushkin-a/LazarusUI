@@ -10,8 +10,8 @@ import {
   type Theme,
   UNDO_MS,
   UndoBar,
-} from '@lazarus-ui/native'
-import { EdgeCue, GridView, PageDots, usePager } from '@lazarus-ui/native/grid'
+} from '@vessel-ui/native'
+import { EdgeCue, GridView, PageDots, usePager } from '@vessel-ui/native/grid'
 import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'

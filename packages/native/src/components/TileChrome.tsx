@@ -1,10 +1,10 @@
 // The edit / interaction chrome that wraps any tile, React Native flavour. The DOM
-// flavour lives in @lazarus-ui/web; both place their parts with the same @lazarus-ui/core geometry
+// flavour lives in @vessel-ui/web; both place their parts with the same @vessel-ui/core geometry
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
 // OUTSIDE the tile, as canon draws them with box-shadow.
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { ARROW_ICON, type Edge } from '@lazarus-ui/core'
+import { ARROW_ICON, type Edge } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { FONT, type Theme } from '../theme'
 
@@ -43,11 +43,11 @@ export function ChromeRing({
   )
 }
 
-/** Selected: 3px --primary ring. */
+/** Selected: 3px --vsl-primary ring. */
 export const SelectedRing = ({ t }: { t: Theme }) => <ChromeRing color={t.primary} width={3} />
-/** Keyboard focus: 3px --tertiary ring, 3px off the tile. */
+/** Keyboard focus: 3px --vsl-tertiary ring, 3px off the tile. */
 export const FocusRing = ({ t }: { t: Theme }) => <ChromeRing color={t.tertiary} width={3} gap={3} />
-/** Edit mode, idle: a 1.5px --outline hairline 8px out (r 32). */
+/** Edit mode, idle: a 1.5px --vsl-outline hairline 8px out (r 32). */
 export function EditOutline({ t }: { t: Theme }) {
   return (
     <View
@@ -65,7 +65,7 @@ export function EditOutline({ t }: { t: Theme }) {
     />
   )
 }
-/** Pressed: a 6% --on wash over the tile (with the wrapper scaled to .95). */
+/** Pressed: a 6% --vsl-on wash over the tile (with the wrapper scaled to .95). */
 export function PressVeil({ t }: { t: Theme }) {
   return (
     <View
@@ -75,7 +75,7 @@ export function PressVeil({ t }: { t: Theme }) {
   )
 }
 
-/** A 2px page-coloured halo, so a badge reads as lifted off the tile (canon `0 0 0 2px var(--bg)`). */
+/** A 2px page-coloured halo, so a badge reads as lifted off the tile (canon `0 0 0 2px var(--vsl-bg)`). */
 function halo(t: Theme, size: number, ring = 2) {
   return {
     width: size + ring * 2,
@@ -86,7 +86,7 @@ function halo(t: Theme, size: number, ring = 2) {
   }
 }
 
-/** Remove ✕: 28px, top-left 8px outside the corner — --s3 at rest, --crit on hover (or when `hot`). */
+/** Remove ✕: 28px, top-left 8px outside the corner — --vsl-s3 at rest, --vsl-crit on hover (or when `hot`). */
 export function RemoveBadge({
   t,
   hot,
@@ -153,7 +153,7 @@ export function LockBadge({
 }
 
 /** Rotate ↻ (edit mode, selected tile): 28px, 10px outside the bottom-left corner — turns a rotatable tile a
- * quarter (4×3 → 3×4). --s3, --primary while pressed; dimmed and inert (`disabled`) when there's no room. */
+ * quarter (4×3 → 3×4). --vsl-s3, --vsl-primary while pressed; dimmed and inert (`disabled`) when there's no room. */
 export function RotateBadge({
   t,
   disabled,
@@ -192,7 +192,7 @@ export function RotateBadge({
   )
 }
 
-/** The footprint chip on a selected tile: top-right, --primary, mono 12/700 ("2×1"). */
+/** The footprint chip on a selected tile: top-right, --vsl-primary, mono 12/700 ("2×1"). */
 export function SizeChip({ t, label }: { t: Theme; label: string }) {
   return (
     <View style={{ ...ABS, right: -10, top: -10, zIndex: 5, padding: 2, borderRadius: 16, backgroundColor: t.bg }}>
@@ -211,7 +211,7 @@ export function SizeChip({ t, label }: { t: Theme; label: string }) {
   )
 }
 
-/** A resize pad on a selected tile's edge. `live` (--primary) when the edge has an allowed size, --s3 when not.
+/** A resize pad on a selected tile's edge. `live` (--vsl-primary) when the edge has an allowed size, --vsl-s3 when not.
  * Not positioned — place it at `padPos`. */
 export function ResizePad({ t, edge, live }: { t: Theme; edge: Edge; live: boolean }) {
   const vertical = edge === 'e' || edge === 'w'
@@ -249,7 +249,8 @@ export function ResizePad({ t, edge, live }: { t: Theme; edge: Edge; live: boole
   )
 }
 
-/** A resize arrow (shown when a pad is hovered / tapped): grow = --primary, shrink = --s3 with a --primary glyph. */
+/** A resize arrow (shown when a pad is hovered / tapped): grow = --vsl-primary, shrink = --vsl-s3 with a --vsl-primary
+ * glyph. */
 export function ResizeArrow({ t, edge, grow }: { t: Theme; edge: Edge; grow: boolean }) {
   return (
     <View style={halo(t, 24)}>
@@ -268,7 +269,8 @@ export function ResizeArrow({ t, edge, grow }: { t: Theme; edge: Edge; grow: boo
   )
 }
 
-/** The landing ghost while resizing / dragging: --ok-c + --ok ring with the new size, or --crit-c "No room". */
+/** The landing ghost while resizing / dragging: --vsl-ok-c + --vsl-ok ring with the new size, or --vsl-crit-c "No
+ * room". */
 export function DropGhost({
   t,
   width,
@@ -330,7 +332,7 @@ export function liftStyle(ok: boolean) {
   }
 }
 
-/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed (--s3, r24, 48 tall). */
+/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed (--vsl-s3, r24, 48 tall). */
 export function UndoBar({
   t,
   label,

@@ -159,9 +159,9 @@ function Demo() {
         text: '`usePager` holds the page and goes to `GridView`, `EdgeCue` (the glow while a tile waits at the edge) and `PageDots`, which you place yourself. `onCommit` gets one move or resize: resolve it with core `previewMove`, or ask your backend and return false to refuse. The demo app has it running.',
         code: `import { useState } from 'react'
 import { Text, View } from 'react-native'
-import { previewMove } from '@lazarus-ui/core'
-import { useT } from '@lazarus-ui/native'
-import { EdgeCue, GridView, PageDots, usePager } from '@lazarus-ui/native/grid'
+import { previewMove } from '@vessel-ui/core'
+import { useT } from '@vessel-ui/native'
+import { EdgeCue, GridView, PageDots, usePager } from '@vessel-ui/native/grid'
 
 export function Dashboard() {
   const t = useT()

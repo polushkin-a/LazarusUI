@@ -1,16 +1,16 @@
 /*
- * Lazarus UI base styles: the layer, the button / visually-hidden utilities and the reduced-motion rules. The
+ * VesselUI base styles: the layer, the button / visually-hidden utilities and the reduced-motion rules. The
  * shared custom properties (fonts, spring easings) and the keyframes live in motion.css, generated from
- * @lazarus-ui/core. Both are imported by every component through system.ts.
+ * @vessel-ui/core. Both are imported by every component through system.ts.
  *
- * Every rule of the library lives in the `lazarus` cascade layer, so any CSS of yours outside a layer wins over it
+ * Every rule of the library lives in the `vessel` cascade layer, so any CSS of yours outside a layer wins over it
  * regardless of specificity. To keep a reset of your own below the library, order the layers first:
- *   @layer reset, lazarus;
+ *   @layer reset, vessel;
  */
-@layer lazarus {
+@layer vessel {
   /* A <button> that carries a whole row or card (Toggle, Check, MultiSelect rows, a ListRow's action): the
      native element for focus, disabled and Enter / Space, without the UA's button look. */
-  .lz-unbutton {
+  .vsl-unbutton {
     appearance: none;
     margin: 0;
     padding: 0;
@@ -21,11 +21,11 @@
     letter-spacing: inherit;
     text-align: start;
   }
-  .lz-unbutton:disabled {
+  .vsl-unbutton:disabled {
     cursor: default;
   }
   /* Read by screen readers, not drawn (instructions, live announcements). */
-  .lz-visually-hidden {
+  .vsl-visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -39,9 +39,9 @@
 
   /* Prefer stillness: transitions become instant and decorative loops stop; loaders keep turning. */
   @media (prefers-reduced-motion: reduce) {
-    :where([class^="lz-"], [class*=" lz-"]):not(:where([data-motion="essential"], [data-motion="essential"] *)),
-    :where([class^="lz-"], [class*=" lz-"])::before,
-    :where([class^="lz-"], [class*=" lz-"])::after {
+    :where([class^="vsl-"], [class*=" vsl-"]):not(:where([data-motion="essential"], [data-motion="essential"] *)),
+    :where([class^="vsl-"], [class*=" vsl-"])::before,
+    :where([class^="vsl-"], [class*=" vsl-"])::after {
       /* biome-ignore lint/complexity/noImportantStyles: the user's motion preference must beat component rules */
       transition-duration: 0.01ms !important;
       /* biome-ignore lint/complexity/noImportantStyles: the user's motion preference must beat component rules */

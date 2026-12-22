@@ -1,7 +1,7 @@
 'use client'
 // shortcut recorder. Click or Enter to arm; keys show as keycaps; a conflict
-// draws a --warn ring + note. Re-record and clear live inside the pad.
-// Parts: .lz-shortcut-recorder[data-recording][data-conflict][data-disabled] · __pad · __dot · __keys · __key ·
+// draws a --vsl-warn ring + note. Re-record and clear live inside the pad.
+// Parts: .vsl-shortcut-recorder[data-recording][data-conflict][data-disabled] · __pad · __dot · __keys · __key ·
 // __keycap · __plus · __hint · __start · __record · __lead · __button · __button-icon · __conflict · __conflict-icon.
 import {
   type FocusEvent,
@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { keyName } from '@lazarus-ui/core'
+import { keyName } from '@vessel-ui/core'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './shortcut.css'
@@ -77,7 +77,7 @@ export function ShortcutRecorder({
   metaLabel,
   ...props
 }: ShortcutRecorderProps) {
-  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-shortcut-recorder', props)
+  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-shortcut-recorder', props)
   const L = {
     idle: 'Click, then press keys',
     record: 'Record',
@@ -134,22 +134,22 @@ export function ShortcutRecorder({
   }
   const caps = (ks: string[]) =>
     ks.map((k, i) => (
-      <span key={`${k}-${i}`} className="lz-shortcut-recorder__key">
-        {i > 0 && <span className="lz-shortcut-recorder__plus">+</span>}
-        <span className="lz-shortcut-recorder__keycap">{k}</span>
+      <span key={`${k}-${i}`} className="vsl-shortcut-recorder__key">
+        {i > 0 && <span className="vsl-shortcut-recorder__plus">+</span>}
+        <span className="vsl-shortcut-recorder__keycap">{k}</span>
       </span>
     ))
   const iconButton = (icon: string, label: string, onClick: () => void) => (
     <button
       type="button"
-      className="lz-shortcut-recorder__button"
+      className="vsl-shortcut-recorder__button"
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       title={label}
       aria-label={label}
       disabled={disabled}
     >
-      <Icon className="lz-shortcut-recorder__button-icon" name={icon} />
+      <Icon className="vsl-shortcut-recorder__button-icon" name={icon} />
     </button>
   )
   return (
@@ -157,14 +157,14 @@ export function ShortcutRecorder({
       data-recording={rec || undefined}
       data-conflict={conflict ? '' : undefined}
       data-disabled={disabled || undefined}
-      {...lzRest}
-      className={lzClass}
-      style={lzStyle}
+      {...vslRest}
+      className={vslClass}
+      style={vslStyle}
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the armed pad is focused and captures the combo; idle, its buttons are the controls */}
       <div
         ref={pad}
-        className="lz-shortcut-recorder__pad"
+        className="vsl-shortcut-recorder__pad"
         // Focusable only while armed (it takes the keys then); otherwise its buttons are the stops.
         tabIndex={rec ? 0 : undefined}
         aria-describedby={rec ? hintId : undefined}
@@ -175,10 +175,10 @@ export function ShortcutRecorder({
       >
         {rec ? (
           <>
-            <span className="lz-shortcut-recorder__dot" />
-            <span className="lz-shortcut-recorder__keys">
+            <span className="vsl-shortcut-recorder__dot" />
+            <span className="vsl-shortcut-recorder__keys">
               {caps(mods)}
-              <span className="lz-shortcut-recorder__hint" id={hintId} aria-live="polite">
+              <span className="vsl-shortcut-recorder__hint" id={hintId} aria-live="polite">
                 {mods.length ? L.pressKey : L.listening}
               </span>
             </span>
@@ -186,21 +186,21 @@ export function ShortcutRecorder({
           </>
         ) : combo.length ? (
           <>
-            <span className="lz-shortcut-recorder__keys">{caps(combo)}</span>
+            <span className="vsl-shortcut-recorder__keys">{caps(combo)}</span>
             {iconButton('refresh', L.rerecord, start)}
             {iconButton('close', L.clear, () => onChange([]))}
           </>
         ) : (
-          <button type="button" className="lz-shortcut-recorder__start" onClick={start} disabled={disabled}>
-            <Icon className="lz-shortcut-recorder__lead" name="keyboard" />
-            <span className="lz-shortcut-recorder__hint">{L.idle}</span>
-            {!disabled && <span className="lz-shortcut-recorder__record">{L.record}</span>}
+          <button type="button" className="vsl-shortcut-recorder__start" onClick={start} disabled={disabled}>
+            <Icon className="vsl-shortcut-recorder__lead" name="keyboard" />
+            <span className="vsl-shortcut-recorder__hint">{L.idle}</span>
+            {!disabled && <span className="vsl-shortcut-recorder__record">{L.record}</span>}
           </button>
         )}
       </div>
       {conflict && (
-        <div className="lz-shortcut-recorder__conflict">
-          <Icon className="lz-shortcut-recorder__conflict-icon" name="warning" />
+        <div className="vsl-shortcut-recorder__conflict">
+          <Icon className="vsl-shortcut-recorder__conflict-icon" name="warning" />
           {conflict}
         </div>
       )}

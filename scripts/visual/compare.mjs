@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // Compares two folders of fixture shots (shoot.mjs) pixel by pixel and writes a before | after | diff strip for each
-// shot that changed (`<shot>.diff.png`; only those are ever cleared from the diff dir). Exits 1 when any shot changed, is missing or changed size.
+// shot that changed (`<shot>.diff.png`; only those are ever cleared from the diff dir). Exits 1 when any shot changed,
+// is missing or changed size.
 //
 //   node scripts/visual/compare.mjs <before-dir> <after-dir> [diff-dir] [fixture-id-prefix]
 //
 // shoot.mjs holds every animation still, so what is left between two shoots of one build is rasterisation: gradients
 // and edges off by a level or two, and a stray pixel up to ~14. A pixel counts when a channel moves by more than 8, and
 // a shot changed when 8 or more pixels did: a changed digit, a glyph or a 1-px border all count. Without a diff dir it
-// makes a new one in the system temp folder (kept only if it holds strips); a given one must be empty or one this script made (it leaves a marker
-// file), never a folder of shots, and its old strips are cleared first, so every strip in it is from this run.
-// Comparing nothing is an error.
+// makes a new one in the system temp folder (kept only if it holds strips); a given one must be empty or one this
+// script made (it leaves a marker file), never a folder of shots, and its old strips are cleared first, so every strip
+// in it is from this run. Comparing nothing is an error.
 import {
   existsSync,
   mkdirSync,
@@ -66,8 +67,8 @@ if (!shots.length && !gone.length) {
 }
 // Without a diff dir, a new one of its own in the temp folder. A given one gets its strips cleared only if it is ours
 // (the marker) or empty: a mistyped argument must never wipe a folder of shots.
-const diffDir = given || mkdtempSync(join(tmpdir(), 'lazarus-visual-diffs-'))
-const MARK = '.lazarus-visual-diffs-2' // (-2: strips named *.diff.png; an older folder isn't reused)
+const diffDir = given || mkdtempSync(join(tmpdir(), 'vessel-visual-diffs-'))
+const MARK = '.vessel-visual-diffs-2' // (-2: strips named *.diff.png; an older folder isn't reused)
 const STRIP = '.diff.png'
 if (existsSync(diffDir) && !statSync(diffDir).isDirectory()) {
   console.error(`${diffDir} is a file, not a folder: give a diff dir`)
@@ -78,9 +79,7 @@ if (
   (existsSync(diffDir) && [before, after].some((d) => realpathSync(d) === realpathSync(diffDir))) ||
   (!ours && existsSync(diffDir) && readdirSync(diffDir).length)
 ) {
-  const older = existsSync(join(diffDir, '.lazarus-visual-diffs'))
-    ? ' (it is from an older compare.mjs: delete it)'
-    : ''
+  const older = existsSync(join(diffDir, '.vessel-visual-diffs')) ? ' (it is from an older compare.mjs: delete it)' : ''
   console.error(`${diffDir} is not an empty folder or one compare.mjs made${older}: give another diff dir`)
   process.exit(2)
 }

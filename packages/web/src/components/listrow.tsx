@@ -1,10 +1,10 @@
 'use client'
-// List row: an --s2 settings row with an icon chip, title / sub and a trailing
+// List row: an --vsl-s2 settings row with an icon chip, title / sub and a trailing
 // chevron / value / slot. With `onClick` the title is a <button> stretched over the whole row (so the row is one
 // press target), while a `right` slot (a Toggle) stays its own control above it — never a control inside a button.
-// Tokens: --lz-row-height 60 · --lz-row-radius 18 · --lz-row-bg · --lz-row-bg-hover ·
-// --lz-row-title-font-size 14 · --lz-row-chip-radius 12. Parts: .lz-list-row[data-disabled] · __chip · __icon · __meta ·
-// __action · __title · __sub · __value · __right · __chevron.
+// Tokens: --vsl-row-height 60 · --vsl-row-radius 18 · --vsl-row-bg · --vsl-row-bg-hover ·
+// --vsl-row-title-font-size 14 · --vsl-row-chip-radius 12. Parts: .vsl-list-row[data-disabled] · __chip · __icon ·
+// __meta · __action · __title · __sub · __value · __right · __chevron.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
@@ -40,11 +40,11 @@ export function ListRow({
   onClick,
   ...props
 }: ListRowProps) {
-  const { className, style, rest } = rootProps('lz-list-row', props)
+  const { className, style, rest } = rootProps('vsl-list-row', props)
   const meta = (
-    <span className="lz-list-row__meta">
-      <span className="lz-list-row__title">{title}</span>
-      {sub && <span className="lz-list-row__sub">{sub}</span>}
+    <span className="vsl-list-row__meta">
+      <span className="vsl-list-row__title">{title}</span>
+      {sub && <span className="vsl-list-row__sub">{sub}</span>}
     </span>
   )
   return (
@@ -57,14 +57,14 @@ export function ListRow({
     >
       {leading ??
         (icon && (
-          <span className="lz-list-row__chip">
-            <Icon className="lz-list-row__icon" name={icon} />
+          <span className="vsl-list-row__chip">
+            <Icon className="vsl-list-row__icon" name={icon} />
           </span>
         ))}
       {onClick ? (
         <button
           type="button"
-          className={cx('lz-list-row__action', 'lz-unbutton')}
+          className={cx('vsl-list-row__action', 'vsl-unbutton')}
           disabled={disabled}
           onClick={onClick}
         >
@@ -73,9 +73,9 @@ export function ListRow({
       ) : (
         meta
       )}
-      {value && <span className="lz-list-row__value">{value}</span>}
-      {right && <span className="lz-list-row__right">{right}</span>}
-      {chevron && <Icon className="lz-list-row__chevron" name="chevron_right" />}
+      {value && <span className="vsl-list-row__value">{value}</span>}
+      {right && <span className="vsl-list-row__right">{right}</span>}
+      {chevron && <Icon className="vsl-list-row__chevron" name="chevron_right" />}
     </div>
   )
 }

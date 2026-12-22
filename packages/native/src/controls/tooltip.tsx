@@ -1,7 +1,7 @@
 // RN twin of the web Tooltip.
 import { useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { mono, ui, useT } from './base'
 
 const HOLD_MS = 500 // a long press, as Pressable times it

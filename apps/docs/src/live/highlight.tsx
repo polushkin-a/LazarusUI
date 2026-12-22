@@ -4,17 +4,17 @@ import type { ReactNode } from 'react'
 
 const RULES: [RegExp, string][] = [
   // A shell comment is `#` and a space, `#!` or a bare `#`: `#e11d48` in CSS is a colour, not the rest of the line.
-  [/^\/\/[^\n]*|^\/\*[\s\S]*?\*\/|^#(?=[ \t\n!]|$)[^\n]*/, 'var(--on-var)'],
-  [/^#[0-9a-fA-F]{3,8}\b/, 'var(--warn)'],
-  [/^(['"`])(?:\\.|(?!\1)[^\\\n])*\1/, 'var(--ok)'],
-  [/^<\/?[A-Za-z][\w.]*|^\/?>/, 'var(--primary)'],
+  [/^\/\/[^\n]*|^\/\*[\s\S]*?\*\/|^#(?=[ \t\n!]|$)[^\n]*/, 'var(--vsl-on-var)'],
+  [/^#[0-9a-fA-F]{3,8}\b/, 'var(--vsl-warn)'],
+  [/^(['"`])(?:\\.|(?!\1)[^\\\n])*\1/, 'var(--vsl-ok)'],
+  [/^<\/?[A-Za-z][\w.]*|^\/?>/, 'var(--vsl-primary)'],
   [
     /^(?:import|from|export|const|let|function|return|if|else|type|interface|extends|default|new|true|false|null|undefined|await|async|npm|npx)\b/,
-    'var(--tertiary)',
+    'var(--vsl-tertiary)',
   ],
-  [/^-?\d+(?:\.\d+)?(?:px|rem|em|%)?/, 'var(--warn)'],
-  [/^--[\w-]+/, 'var(--warn)'],
-  [/^[A-Za-z_$][\w$]*(?==)/, 'var(--on-pc)'],
+  [/^-?\d+(?:\.\d+)?(?:px|rem|em|%)?/, 'var(--vsl-warn)'],
+  [/^--[\w-]+/, 'var(--vsl-warn)'],
+  [/^[A-Za-z_$][\w$]*(?==)/, 'var(--vsl-on-pc)'],
 ]
 
 export function highlight(code: string): ReactNode[] {

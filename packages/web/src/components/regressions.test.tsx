@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { getTheme } from '@lazarus-ui/core'
+import { getTheme } from '@vessel-ui/core'
 import { FormValue } from '../a11y'
 import { useThemeVars } from '../theme'
 import { Button } from './buttons'
@@ -47,7 +47,7 @@ describe('Tooltip', () => {
         <button type="button">Go</button>
       </Tooltip>,
     )
-    expect(ref.current?.classList.contains('lz-tooltip')).toBe(true)
+    expect(ref.current?.classList.contains('vsl-tooltip')).toBe(true)
   })
   it('stays up while the pointer crosses the gap onto the bubble', () => {
     vi.useFakeTimers()
@@ -99,7 +99,7 @@ describe('Slider and VolumeFader step grid', () => {
     )
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenLastCalledWith(15)
-    expect(container.querySelector('.lz-volume-fader__scale span')?.textContent).toBe('10')
+    expect(container.querySelector('.vsl-volume-fader__scale span')?.textContent).toBe('10')
     expect(container.querySelector('[data-detent]')).toBeNull()
   })
 })
@@ -129,7 +129,7 @@ describe('ShortcutRecorder keyboard', () => {
     render(<ShortcutRecorder combo={[]} onChange={onChange} metaLabel="Cmd" />)
     fireEvent.click(screen.getByRole('button', { name: /Record/ }))
     const pad = document.activeElement as HTMLElement
-    expect(pad.classList.contains('lz-shortcut-recorder__pad')).toBe(true)
+    expect(pad.classList.contains('vsl-shortcut-recorder__pad')).toBe(true)
     fireEvent.keyDown(pad, { key: 'Tab' })
     fireEvent.keyDown(pad, { key: 'Escape' })
     expect(onChange).not.toHaveBeenCalled()
@@ -284,11 +284,11 @@ describe('useThemeVars', () => {
     }
     const { unmount } = render(<Probe />)
     const root = document.documentElement
-    expect(root.style.getPropertyValue('--lz-scale')).toBe('1.25')
+    expect(root.style.getPropertyValue('--vsl-scale')).toBe('1.25')
     expect(root.dataset.theme).toBe('dark')
     unmount()
-    expect(root.style.getPropertyValue('--lz-scale')).toBe('')
-    expect(root.style.getPropertyValue('--primary')).toBe('')
+    expect(root.style.getPropertyValue('--vsl-scale')).toBe('')
+    expect(root.style.getPropertyValue('--vsl-primary')).toBe('')
     expect(root.dataset.theme).toBeUndefined()
   })
 })
@@ -349,9 +349,9 @@ describe('Skeleton in a flex row', () => {
         <Skeleton height={10} />
       </div>,
     )
-    const [circle, line] = [...container.querySelectorAll<HTMLElement>('.lz-skeleton')]
-    expect(circle.style.getPropertyValue('--lz-skeleton-shrink')).toBe('0')
-    expect(line.style.getPropertyValue('--lz-skeleton-shrink')).toBe('')
+    const [circle, line] = [...container.querySelectorAll<HTMLElement>('.vsl-skeleton')]
+    expect(circle.style.getPropertyValue('--vsl-skeleton-shrink')).toBe('0')
+    expect(line.style.getPropertyValue('--vsl-skeleton-shrink')).toBe('')
   })
 
   it('a relative width still shares the row (no overflow next to the circle); a px string keeps its size', () => {
@@ -361,9 +361,9 @@ describe('Skeleton in a flex row', () => {
         <Skeleton width="100%" height={10} />
       </div>,
     )
-    const [circle, line] = [...container.querySelectorAll<HTMLElement>('.lz-skeleton')]
-    expect(circle.style.getPropertyValue('--lz-skeleton-shrink')).toBe('0')
-    expect(line.style.getPropertyValue('--lz-skeleton-shrink')).toBe('')
+    const [circle, line] = [...container.querySelectorAll<HTMLElement>('.vsl-skeleton')]
+    expect(circle.style.getPropertyValue('--vsl-skeleton-shrink')).toBe('0')
+    expect(line.style.getPropertyValue('--vsl-skeleton-shrink')).toBe('')
   })
 })
 
@@ -380,7 +380,7 @@ describe('Loader', () => {
     expect(new Set(values).size).toBe(3)
     expect(anim.getAttribute('keyTimes')?.split(';')).toHaveLength(4)
     // a still circle for reduced motion (CSS swaps it in), the svg out of the a11y tree
-    expect(container.querySelector('.lz-loader__still')?.getAttribute('d')).toBe(values[0])
+    expect(container.querySelector('.vsl-loader__still')?.getAttribute('d')).toBe(values[0])
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
 
@@ -388,8 +388,8 @@ describe('Loader', () => {
     const { container } = render(<Loader container size={28} color="red" />)
     const root = container.firstElementChild as HTMLElement
     expect(root.hasAttribute('data-container')).toBe(true)
-    expect(root.querySelector('.lz-loader__shape')).toBeTruthy()
-    expect(root.style.getPropertyValue('--lz-loader-color')).toBe('red')
-    expect(root.style.getPropertyValue('--lz-loader-size')).not.toBe('')
+    expect(root.querySelector('.vsl-loader__shape')).toBeTruthy()
+    expect(root.style.getPropertyValue('--vsl-loader-color')).toBe('red')
+    expect(root.style.getPropertyValue('--vsl-loader-size')).not.toBe('')
   })
 })

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Generates src/api.json — every `export interface <Name>Props` in @lazarus-ui/web with its own members (name, type,
-// required, JSDoc) and the defaults from the component's parameter destructuring — and src/api-native.json, the same for
-// every component @lazarus-ui/native exports. The docs' API tables read them, so they can never drift from the code.
+// Generates src/api.json — every `export interface <Name>Props` in @vessel-ui/web with its own members (name, type,
+// required, JSDoc) and the defaults from the component's parameter destructuring — and src/api-native.json, the same
+// for every component @vessel-ui/native exports. The docs' API tables read them, so they can never drift from the code.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

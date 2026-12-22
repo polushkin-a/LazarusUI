@@ -2,7 +2,7 @@
 // keyboard: the recorder listens to the keyboard on react-native-web only.
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View } from 'react-native'
-import { keyName, type Theme } from '@lazarus-ui/core'
+import { keyName, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useLoop, useT } from './base'
 
@@ -67,7 +67,7 @@ export interface ShortcutRecorderLabels {
 }
 
 /** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
- * --warn ring + note. Re-record and clear live inside the pad. */
+ * --vsl-warn ring + note. Re-record and clear live inside the pad. */
 export function ShortcutRecorder({
   combo,
   conflict,

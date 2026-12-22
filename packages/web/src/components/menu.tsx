@@ -1,8 +1,8 @@
 'use client'
-// Menu: a floating --s1 card of items — icon + label + shortcut, danger rows,
-// dividers. Tokens: --lz-menu-min-width 240 · --lz-menu-radius 18 · --lz-menu-bg · --lz-menu-shadow ·
-// --lz-option-height 40 · --lz-option-radius 12. Parts: .lz-menu · __item[data-danger] · __icon · __label · __shortcut ·
-// __divider.
+// Menu: a floating --vsl-s1 card of items — icon + label + shortcut, danger rows,
+// dividers. Tokens: --vsl-menu-min-width 240 · --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow ·
+// --vsl-option-height 40 · --vsl-option-radius 12. Parts: .vsl-menu · __item[data-danger] · __icon · __label ·
+// __shortcut · __divider.
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useState } from 'react'
 import { useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
@@ -39,7 +39,7 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
   const first = items.findIndex((it) => !it.divider)
   const [active, setActive] = useState(first)
   const stop = items[active] && !items[active].divider ? active : first
-  const { className, style, rest } = rootProps('lz-menu', props)
+  const { className, style, rest } = rootProps('vsl-menu', props)
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
     if (e.key === 'Escape' && onClose && !e.defaultPrevented) {
@@ -52,14 +52,14 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
       {items.map((it, i) =>
         it.divider ? (
           // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
-          <div key={it.id ?? `d-${i}`} className="lz-menu__divider" role="separator" />
+          <div key={it.id ?? `d-${i}`} className="vsl-menu__divider" role="separator" />
         ) : (
           <button
             key={it.id ?? `${i}-${it.label}`}
             type="button"
             role="menuitem"
             tabIndex={i === stop ? 0 : -1}
-            className="lz-menu__item"
+            className="vsl-menu__item"
             aria-disabled={it.disabled || undefined}
             data-danger={it.danger || undefined}
             onFocus={() => setActive(i)}
@@ -69,9 +69,9 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
               onClose?.()
             }}
           >
-            {it.icon && <Icon className="lz-menu__icon" name={it.icon} />}
-            <span className="lz-menu__label">{it.label}</span>
-            {it.shortcut && <span className="lz-menu__shortcut">{it.shortcut}</span>}
+            {it.icon && <Icon className="vsl-menu__icon" name={it.icon} />}
+            <span className="vsl-menu__label">{it.label}</span>
+            {it.shortcut && <span className="vsl-menu__shortcut">{it.shortcut}</span>}
           </button>
         ),
       )}

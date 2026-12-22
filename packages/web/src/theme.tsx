@@ -1,19 +1,19 @@
 'use client'
 import { type ReactNode, type Ref, useEffect } from 'react'
 import { useIsoLayoutEffect } from './a11y'
-import { FONTS_URL, type Theme, themeCssVars } from '@lazarus-ui/core'
+import { FONTS_URL, type Theme, themeCssVars } from '@vessel-ui/core'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
 import './theme.css'
 
-/** `<LazarusGlobalStyle fonts />` loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render it once near
+/** `<VesselGlobalStyle fonts />` loads the two UI fonts (Onest, Geist Mono) from Google Fonts — render it once near
  * the root. Off by default: no request to a third party unless you ask for it. Without it the font stacks fall back
- * to system fonts; self-host the families or set `--font-ui` / `--font-mono` to your own. Every other global style
- * (easings, keyframes, reduced motion) ships with the components' CSS. */
-export function LazarusGlobalStyle({ fonts = false }: { fonts?: boolean }) {
+ * to system fonts; self-host the families or set `--vsl-font-ui` / `--vsl-font-mono` to your own. Every other global
+ * style (easings, keyframes, reduced motion) ships with the components' CSS. */
+export function VesselGlobalStyle({ fonts = false }: { fonts?: boolean }) {
   useEffect(() => {
-    if (!fonts || document.getElementById('lazarus-ui-fonts')) return
+    if (!fonts || document.getElementById('vessel-ui-fonts')) return
     const link = document.createElement('link')
-    link.id = 'lazarus-ui-fonts'
+    link.id = 'vessel-ui-fonts'
     link.rel = 'stylesheet'
     link.href = FONTS_URL
     document.head.appendChild(link)
@@ -38,16 +38,16 @@ export interface DesignKnobs {
 /** Knobs → the CSS custom properties components read. */
 export function knobVars(k: DesignKnobs): Record<string, string> {
   const v: Record<string, string> = {}
-  if (k.scale !== undefined) v['--lz-scale'] = String(k.scale)
-  if (k.fontScale !== undefined) v['--lz-font-scale'] = String(k.fontScale)
-  if (k.radiusScale !== undefined) v['--lz-radius-scale'] = String(k.radiusScale)
-  if (k.fontFamily) v['--font-ui'] = k.fontFamily
-  if (k.monoFamily) v['--font-mono'] = k.monoFamily
+  if (k.scale !== undefined) v['--vsl-scale'] = String(k.scale)
+  if (k.fontScale !== undefined) v['--vsl-font-scale'] = String(k.fontScale)
+  if (k.radiusScale !== undefined) v['--vsl-radius-scale'] = String(k.radiusScale)
+  if (k.fontFamily) v['--vsl-font-ui'] = k.fontFamily
+  if (k.monoFamily) v['--vsl-font-mono'] = k.monoFamily
   return v
 }
 
-/** Put a Theme's colours (and optional knobs) on <html> as CSS custom properties (`--bg`, `--primary`, …) — the DOM
- * components and the grid chrome all read them. Also sets `data-theme` for any scheme-keyed CSS of your own. */
+/** Put a Theme's colours (and optional knobs) on <html> as CSS custom properties (`--vsl-bg`, `--vsl-primary`, …) —
+ * the DOM components and the grid chrome all read them. Also sets `data-theme` for any scheme-keyed CSS of your own. */
 export function useThemeVars(theme: Theme, scheme?: 'dark' | 'light', knobs: DesignKnobs = {}) {
   const { scale, fontScale, radiusScale, fontFamily, monoFamily } = knobs
   // A layout effect: the vars are on <html> before the first paint (no unthemed flash) and before layout reads.
@@ -71,7 +71,7 @@ export function useThemeVars(theme: Theme, scheme?: 'dark' | 'light', knobs: Des
 export interface ThemeScopeProps extends StyleProps, DesignKnobs {
   theme: Theme
   children?: ReactNode
-  /** Paint the scope with `--bg` / `--on` (default true). `false` = only provide the variables. */
+  /** Paint the scope with `--vsl-bg` / `--vsl-on` (default true). `false` = only provide the variables. */
   paint?: boolean
   /** Render as another element (`section`, `main`, …). */
   as?: 'div' | 'section' | 'main' | 'article' | 'aside' | 'span'
@@ -96,7 +96,7 @@ export function ThemeScope({
     ...themeCssVars(theme),
     ...knobVars({ scale, fontScale, radiusScale, fontFamily, monoFamily }),
   }
-  const { className, style, rest } = rootProps('lz-theme-scope', props, vars)
+  const { className, style, rest } = rootProps('vsl-theme-scope', props, vars)
   const El = Tag as 'div'
   return (
     <El data-paint={paint || undefined} {...rest} className={className} style={style}>
@@ -105,17 +105,17 @@ export function ThemeScope({
   )
 }
 
-export interface LazarusProviderProps extends ThemeScopeProps {
+export interface VesselProviderProps extends ThemeScopeProps {
   /** Load Onest and Geist Mono from Google Fonts (default false: no third-party request unless asked). */
   fonts?: boolean
 }
 
 /** One wrapper for an app: global styles + a themed scope. Nest more `<ThemeScope>`s to re-theme parts of the tree. */
-export function LazarusProvider({ fonts = false, className, ...props }: LazarusProviderProps) {
+export function VesselProvider({ fonts = false, className, ...props }: VesselProviderProps) {
   return (
     <>
-      <LazarusGlobalStyle fonts={fonts} />
-      <ThemeScope {...props} className={cx('lz-provider', className)} />
+      <VesselGlobalStyle fonts={fonts} />
+      <ThemeScope {...props} className={cx('vsl-provider', className)} />
     </>
   )
 }

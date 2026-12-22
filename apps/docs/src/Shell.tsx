@@ -1,6 +1,6 @@
 // The site chrome: a sticky top bar (logo, sections, palette picker, scheme toggle, repository link) and, on the
 // docs pages, a sidebar with the guides and every component grouped like MUI's.
-import { Icon, IconButton, PALETTE_LIST, type Palette, Row, Text } from '@lazarus-ui/web'
+import { Icon, IconButton, PALETTE_LIST, type Palette, Row, Text } from '@vessel-ui/web'
 import { type ReactNode, useEffect, useState } from 'react'
 import { el } from './el'
 import { GROUPS, PAGES } from './content'
@@ -37,11 +37,11 @@ export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }
           <IconButton icon="apps" aria-label="Open navigation" onClick={onMenu} />
         </Menu>
       )}
-      <Logo href={href('/')} aria-label="Lazarus UI home">
+      <Logo href={href('/')} aria-label="VesselUI home">
         <i>
           <Icon name="apps" size={18} />
         </i>
-        <span>Lazarus UI</span>
+        <span>VesselUI</span>
       </Logo>
       <Nav aria-label="Site">
         <NavLink href={href('/docs/getting-started')} aria-current={route.startsWith('/docs') || undefined}>
@@ -133,16 +133,16 @@ export function Footer() {
   return (
     <footer style={{ padding: '40px 24px 56px', textAlign: 'center' }}>
       <Text variant="caption" tone="muted">
-        Lazarus UI · React 19 · DOM + Native ·{' '}
-        <a href={REPO_URL} style={{ color: 'var(--primary)' }}>
+        VesselUI · React 19 · DOM + Native ·{' '}
+        <a href={REPO_URL} style={{ color: 'var(--vsl-primary)' }}>
           GitHub
         </a>{' '}
         ·{' '}
-        <a href="demo/" style={{ color: 'var(--primary)' }}>
+        <a href="demo/" style={{ color: 'var(--vsl-primary)' }}>
           Demo app
         </a>{' '}
         · Released under the{' '}
-        <a href={`${REPO_URL}/blob/main/LICENSE`} style={{ color: 'var(--primary)' }}>
+        <a href={`${REPO_URL}/blob/main/LICENSE`} style={{ color: 'var(--vsl-primary)' }}>
           MIT License
         </a>
       </Text>

@@ -1,6 +1,6 @@
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { type CollisionRules, type DropRule, getTheme, maxSize } from '@lazarus-ui/core'
+import { type CollisionRules, type DropRule, getTheme, maxSize } from '@vessel-ui/core'
 import { describe, expect, it, vi } from 'vitest'
 import { ThemeScope } from '../theme'
 import { GridCanvas } from './GridCanvas'
@@ -276,8 +276,8 @@ describe('GridCanvas lifted tile', () => {
   const lift = () => {
     fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
     act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 30, clientY: 10 })))
-    const el = document.querySelector('.lz-grid-drag') as HTMLElement
-    const themed = !!el.closest('.lz-theme-scope')
+    const el = document.querySelector('.vsl-grid-drag') as HTMLElement
+    const themed = !!el.closest('.vsl-theme-scope')
     act(() => void window.dispatchEvent(new MouseEvent('pointercancel')))
     return themed
   }

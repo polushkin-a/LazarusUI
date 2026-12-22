@@ -1,41 +1,41 @@
 /* Tile chrome — the edit / interaction parts that wrap any tile: rings, badges, the size chip, resize pads and
-   arrows, the landing ghost and the undo bar. Sizes are px, matching the @lazarus-ui/core geometry that places them. */
-@layer lazarus {
-  .lz-tile-ring {
+   arrows, the landing ghost and the undo bar. Sizes are px, matching the @vessel-ui/core geometry that places them. */
+@layer vessel {
+  .vsl-tile-ring {
     position: absolute;
     inset: -3px;
     border-radius: 27px;
-    border: 3px solid var(--primary);
+    border: 3px solid var(--vsl-primary);
     pointer-events: none;
   }
-  .lz-tile-ring[data-kind="hover"] {
+  .vsl-tile-ring[data-kind="hover"] {
     inset: -2px;
     border-radius: 26px;
-    border: 2px solid var(--outline);
+    border: 2px solid var(--vsl-outline);
   }
-  .lz-tile-ring[data-kind="focus"] {
+  .vsl-tile-ring[data-kind="focus"] {
     inset: -6px;
     border-radius: 30px;
-    border-color: var(--tertiary);
+    border-color: var(--vsl-tertiary);
   }
-  .lz-tile-edit-outline {
+  .vsl-tile-edit-outline {
     position: absolute;
     inset: -8px;
     border-radius: 32px;
-    border: 1.5px solid var(--outline);
+    border: 1.5px solid var(--vsl-outline);
     pointer-events: none;
   }
-  .lz-tile-press-veil {
+  .vsl-tile-press-veil {
     position: absolute;
     inset: 0;
     border-radius: 24px;
-    background: var(--on);
+    background: var(--vsl-on);
     opacity: 0.06;
     pointer-events: none;
   }
 
   /* Corner badges: 28px, 8px outside the tile — ✕ / padlock top-left, ↻ bottom-left. */
-  .lz-tile-badge {
+  .vsl-tile-badge {
     position: absolute;
     left: -8px;
     top: -8px;
@@ -43,59 +43,59 @@
     width: 28px;
     height: 28px;
     border-radius: 14px;
-    box-shadow: 0 0 0 2px var(--bg);
+    box-shadow: 0 0 0 2px var(--vsl-bg);
     display: flex;
     align-items: center;
     justify-content: center;
     border: none;
     padding: 0;
     cursor: pointer;
-    background: var(--s3);
-    color: var(--on);
+    background: var(--vsl-s3);
+    color: var(--vsl-on);
     transition: background-color 0.12s;
   }
-  .lz-tile-badge[data-kind="lock"] {
-    color: var(--on-var);
+  .vsl-tile-badge[data-kind="lock"] {
+    color: var(--vsl-on-var);
     pointer-events: none;
     cursor: default;
   }
-  .lz-tile-badge[data-kind="rotate"] {
+  .vsl-tile-badge[data-kind="rotate"] {
     top: auto;
     bottom: -8px;
   }
-  .lz-tile-badge[data-kind="rotate"][aria-disabled="true"] {
+  .vsl-tile-badge[data-kind="rotate"][aria-disabled="true"] {
     cursor: default;
     opacity: 0.45;
   }
-  .lz-tile-badge:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-tile-badge:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-tile-badge[data-kind="remove"][data-hot] {
-    background: var(--crit);
-    color: var(--on-status);
+  .vsl-tile-badge[data-kind="remove"][data-hot] {
+    background: var(--vsl-crit);
+    color: var(--vsl-on-status);
   }
   @media (hover: hover) {
-    .lz-tile-badge[data-kind="remove"]:hover {
-      background: var(--crit);
-      color: var(--on-status);
+    .vsl-tile-badge[data-kind="remove"]:hover {
+      background: var(--vsl-crit);
+      color: var(--vsl-on-status);
     }
-    .lz-tile-badge[data-kind="rotate"]:not([aria-disabled="true"]):hover {
-      background: var(--primary);
-      color: var(--on-primary);
+    .vsl-tile-badge[data-kind="rotate"]:not([aria-disabled="true"]):hover {
+      background: var(--vsl-primary);
+      color: var(--vsl-on-primary);
     }
   }
-  .lz-tile-badge__icon {
+  .vsl-tile-badge__icon {
     width: 16px;
     height: 16px;
   }
-  .lz-tile-badge[data-kind="lock"] .lz-tile-badge__icon {
+  .vsl-tile-badge[data-kind="lock"] .vsl-tile-badge__icon {
     width: 14px;
     height: 14px;
   }
 
-  /* The footprint chip on a selected tile: top-right, --primary, mono 12/700 ("2×1"). */
-  .lz-size-chip {
+  /* The footprint chip on a selected tile: top-right, --vsl-primary, mono 12/700 ("2×1"). */
+  .vsl-size-chip {
     position: absolute;
     right: -8px;
     top: -8px;
@@ -103,83 +103,83 @@
     height: 28px;
     padding: 0 10px;
     border-radius: 14px;
-    background: var(--primary);
-    color: var(--on-primary);
-    box-shadow: 0 0 0 2px var(--bg);
-    font: 700 12px var(--font-mono);
+    background: var(--vsl-primary);
+    color: var(--vsl-on-primary);
+    box-shadow: 0 0 0 2px var(--vsl-bg);
+    font: 700 12px var(--vsl-font-mono);
     display: flex;
     align-items: center;
     pointer-events: none;
     white-space: nowrap;
   }
 
-  .lz-resize-pad {
+  .vsl-resize-pad {
     padding: 3px;
     border-radius: 10px;
-    background: var(--bg);
+    background: var(--vsl-bg);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   }
-  .lz-resize-pad__bar {
+  .vsl-resize-pad__bar {
     width: var(--_long);
     height: var(--_short);
     border-radius: calc(var(--_short) / 2);
-    background: var(--s3);
+    background: var(--vsl-s3);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 3px;
   }
-  .lz-resize-pad[data-vertical] .lz-resize-pad__bar {
+  .vsl-resize-pad[data-vertical] .vsl-resize-pad__bar {
     width: var(--_short);
     height: var(--_long);
     flex-direction: column;
   }
-  .lz-resize-pad[data-live] .lz-resize-pad__bar {
-    background: var(--primary);
+  .vsl-resize-pad[data-live] .vsl-resize-pad__bar {
+    background: var(--vsl-primary);
   }
-  .lz-resize-pad__dot {
+  .vsl-resize-pad__dot {
     width: 3px;
     height: 3px;
     border-radius: 2px;
-    background: var(--on-var);
+    background: var(--vsl-on-var);
   }
-  .lz-resize-pad[data-live] .lz-resize-pad__dot {
-    background: var(--on-primary);
+  .vsl-resize-pad[data-live] .vsl-resize-pad__dot {
+    background: var(--vsl-on-primary);
   }
 
-  .lz-resize-arrow {
+  .vsl-resize-arrow {
     width: 24px;
     height: 24px;
     border-radius: 12px;
-    box-shadow: 0 0 0 2px var(--bg);
+    box-shadow: 0 0 0 2px var(--vsl-bg);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--s3);
-    color: var(--primary);
+    background: var(--vsl-s3);
+    color: var(--vsl-primary);
   }
-  .lz-resize-arrow[data-grow] {
-    background: var(--primary);
-    color: var(--on-primary);
+  .vsl-resize-arrow[data-grow] {
+    background: var(--vsl-primary);
+    color: var(--vsl-on-primary);
   }
-  .lz-resize-arrow__icon {
+  .vsl-resize-arrow__icon {
     width: 15px;
     height: 15px;
   }
 
   /* One pill straddling the edge: the shrink half inside, the grow half outside, meeting on a straight seam. */
-  .lz-resize-arrows {
+  .vsl-resize-arrows {
     display: flex;
     padding: 2px;
     border-radius: 14px;
-    background: var(--bg);
+    background: var(--vsl-bg);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    animation: lzArrowIn 0.3s var(--sp-fast, ease) both;
+    animation: vslArrowIn 0.3s var(--vsl-sp-fast, ease) both;
   }
-  .lz-resize-arrows[data-vertical] {
+  .vsl-resize-arrows[data-vertical] {
     flex-direction: column;
   }
-  .lz-resize-arrows__half {
+  .vsl-resize-arrows__half {
     appearance: none;
     margin: 0;
     padding: 0;
@@ -187,53 +187,53 @@
     width: 24px;
     height: 24px;
     border-radius: 0 12px 12px 0;
-    background: var(--s3);
-    color: var(--primary);
+    background: var(--vsl-s3);
+    color: var(--vsl-primary);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: filter 120ms;
   }
-  .lz-resize-arrows__half:focus-visible {
-    outline: 2px solid var(--tertiary);
+  .vsl-resize-arrows__half:focus-visible {
+    outline: 2px solid var(--vsl-tertiary);
     outline-offset: 2px;
     z-index: 1;
   }
-  .lz-resize-arrows__half[data-lead] {
+  .vsl-resize-arrows__half[data-lead] {
     border-radius: 12px 0 0 12px;
   }
-  .lz-resize-arrows[data-vertical] .lz-resize-arrows__half {
+  .vsl-resize-arrows[data-vertical] .vsl-resize-arrows__half {
     border-radius: 0 0 12px 12px;
   }
-  .lz-resize-arrows[data-vertical] .lz-resize-arrows__half[data-lead] {
+  .vsl-resize-arrows[data-vertical] .vsl-resize-arrows__half[data-lead] {
     border-radius: 12px 12px 0 0;
   }
-  .lz-resize-arrows__half[data-grow] {
-    background: var(--primary);
-    color: var(--on-primary);
+  .vsl-resize-arrows__half[data-grow] {
+    background: var(--vsl-primary);
+    color: var(--vsl-on-primary);
   }
-  .lz-resize-arrows__half[data-off] {
+  .vsl-resize-arrows__half[data-off] {
     opacity: 0.35;
     cursor: default;
   }
   @media (hover: hover) {
-    .lz-resize-arrows__half:not([data-off]):hover {
+    .vsl-resize-arrows__half:not([data-off]):hover {
       filter: brightness(1.12);
     }
   }
-  .lz-resize-arrows__icon {
+  .vsl-resize-arrows__icon {
     width: 15px;
     height: 15px;
   }
 
-  /* The landing ghost: --ok-c + an --ok ring with the size chip bottom-right, or --crit-c "No room". */
-  .lz-drop-ghost {
+  /* The landing ghost: --vsl-ok-c + an --vsl-ok ring with the size chip bottom-right, or --vsl-crit-c "No room". */
+  .vsl-drop-ghost {
     width: var(--_w);
     height: var(--_h);
     border-radius: 24px;
-    background: var(--ok-c);
-    box-shadow: inset 0 0 0 2.5px var(--ok);
+    background: var(--vsl-ok-c);
+    box-shadow: inset 0 0 0 2.5px var(--vsl-ok);
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
@@ -241,64 +241,64 @@
     box-sizing: border-box;
     pointer-events: none;
   }
-  .lz-drop-ghost[data-invalid] {
-    background: var(--crit-c);
-    box-shadow: inset 0 0 0 2.5px var(--crit);
+  .vsl-drop-ghost[data-invalid] {
+    background: var(--vsl-crit-c);
+    box-shadow: inset 0 0 0 2.5px var(--vsl-crit);
   }
-  .lz-ghost-chip {
+  .vsl-ghost-chip {
     height: 24px;
     padding: 0 9px;
     border-radius: 12px;
-    background: var(--ok);
-    color: var(--on-status);
-    font: 700 12px var(--font-mono);
+    background: var(--vsl-ok);
+    color: var(--vsl-on-status);
+    font: 700 12px var(--vsl-font-mono);
     display: flex;
     align-items: center;
     white-space: nowrap;
   }
-  .lz-ghost-chip[data-invalid] {
-    background: var(--crit);
+  .vsl-ghost-chip[data-invalid] {
+    background: var(--vsl-crit);
   }
 
-  /* "<Tile> removed · Undo" — --s3, r24, 48 tall. */
-  .lz-undo-bar {
+  /* "<Tile> removed · Undo" — --vsl-s3, r24, 48 tall. */
+  .vsl-undo-bar {
     height: 48px;
     border-radius: 24px;
-    background: var(--s3);
+    background: var(--vsl-s3);
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding-inline: 14px 6px;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    font: 600 13px var(--font-ui);
-    color: var(--on);
+    font: 600 13px var(--vsl-font-ui);
+    color: var(--vsl-on);
     white-space: nowrap;
   }
-  .lz-undo-bar__icon {
+  .vsl-undo-bar__icon {
     width: 18px;
     height: 18px;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
   }
-  .lz-undo-bar__button {
+  .vsl-undo-bar__button {
     height: 36px;
     padding: 0 12px;
     border-radius: 18px;
     border: none;
     background: transparent;
     cursor: pointer;
-    font: 800 13.5px var(--font-ui);
-    color: var(--primary);
+    font: 800 13.5px var(--vsl-font-ui);
+    color: var(--vsl-primary);
   }
-  .lz-undo-bar__button:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-undo-bar__button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
   @media (forced-colors: active) {
-    .lz-tile-ring,
-    .lz-tile-edit-outline {
+    .vsl-tile-ring,
+    .vsl-tile-edit-outline {
       border-color: Highlight;
     }
-    .lz-drop-ghost {
+    .vsl-drop-ghost {
       border: 2px solid Highlight;
     }
   }

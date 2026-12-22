@@ -10,7 +10,7 @@ import {
   type Scheme,
   type Theme,
   ThemeProvider,
-} from '@lazarus-ui/native'
+} from '@vessel-ui/native'
 import { DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
 import { P, Pane, Panes, Section } from '../kit'
 import { ROWS } from '../parity/data'
@@ -25,44 +25,44 @@ const WEB_ONLY = 'React DOM renders in the web build of this demo (npm run demo)
 /** The DOM half of a section — or a note on native, where there is no DOM. */
 function DomPane({ t, note, children }: { t: Theme; note?: string; children: React.ReactNode }) {
   return (
-    <Pane t={t} label="React DOM" pkg="@lazarus-ui/web" note={DOM_AVAILABLE ? note : WEB_ONLY}>
+    <Pane t={t} label="React DOM" pkg="@vessel-ui/web" note={DOM_AVAILABLE ? note : WEB_ONLY}>
       {DOM_AVAILABLE ? <DomScope t={t}>{children}</DomScope> : null}
     </Pane>
   )
 }
 
 const CODE = `// React Native (or react-native-web)
-import { getTheme } from '@lazarus-ui/core'
-import { Tile, Button } from '@lazarus-ui/native'
-import { GridView, usePager } from '@lazarus-ui/native/grid'
+import { getTheme } from '@vessel-ui/core'
+import { Tile, Button } from '@vessel-ui/native'
+import { GridView, usePager } from '@vessel-ui/native/grid'
 const t = getTheme('palenight', 'dark')
 <Tile t={t} style={{ width: 164, height: 74 }}>{/* your content */}</Tile>
 
 // React DOM
-import { useThemeVars, LazarusGlobalStyle, Button, GridCanvas } from '@lazarus-ui/web'
+import { useThemeVars, VesselGlobalStyle, Button, GridCanvas } from '@vessel-ui/web'
 useThemeVars(t)          // the theme as CSS vars on <html>
-<LazarusGlobalStyle fonts />   // Google Fonts (opt-in)
+<VesselGlobalStyle fonts />   // Google Fonts (opt-in)
 <Button variant="filled">Save</Button>`
 
 export function Overview({ t }: { t: Theme }) {
   const pkgs: [string, string][] = [
     [
-      '@lazarus-ui/core',
+      '@vessel-ui/core',
       'Pure TS engine: 23 oklch palettes → Theme tokens, grid geometry, collisions + minimal-shift fit, paging, snap / one-cell resize math, chrome geometry, icon paths, web CSS. No React. 100% unit-covered.',
     ],
     [
-      '@lazarus-ui/native',
+      '@vessel-ui/native',
       'React Native (iOS / Android / react-native-web): the tile surface and chrome, the full control set (one-for-one twins of the DOM controls — same names and props), and GridView — the paged gesture grid (gesture-handler + reanimated) with pager, edge-dwell flip, wiggle edit mode.',
     ],
     [
-      '@lazarus-ui/web',
+      '@vessel-ui/web',
       'React DOM (static CSS): ~40 controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips. Controls compares every one against its RN twin.',
     ],
   ]
   return (
     <Section
       t={t}
-      title="Lazarus UI"
+      title="VesselUI"
       intro="Controls and a paged drag-and-drop grid — one design, two renderers. Every page of this demo shows a capability in React Native and in React DOM side by side, both driven by the same pure engine, so a drop, a resize or a page flip lands identically on touch and with a mouse."
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
@@ -134,7 +134,7 @@ export function ThemeSection({
         })}
       </View>
       <Panes>
-        <Pane t={t} label="React Native" pkg="@lazarus-ui/native" note="Tokens are plain strings on the Theme object.">
+        <Pane t={t} label="React Native" pkg="@vessel-ui/native" note="Tokens are plain strings on the Theme object.">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {tokens.map(([k, v]) => (
               <View
@@ -180,7 +180,7 @@ export function StatesSection({ t }: { t: Theme }) {
       intro="The edit and interaction chrome that wraps any tile — rest, hover, press, focus, alert, disabled, edit, selected, pads and arrows, resizing, dragging, the landing ghost, remove with Undo. Same geometry (core padPos / arrowPos), two implementations."
     >
       <Panes>
-        <Pane t={t} label="React Native" pkg="@lazarus-ui/native · TileChrome">
+        <Pane t={t} label="React Native" pkg="@vessel-ui/native · TileChrome">
           <StatesNative t={t} />
         </Pane>
         <DomPane t={t}>
@@ -194,7 +194,7 @@ export function StatesSection({ t }: { t: Theme }) {
 export function GridSection({ t }: { t: Theme }) {
   const [s, setS] = useState<GridSettings>(GRID_DEFAULTS)
   const panes = [
-    <Pane key="rn" t={t} label="React Native" pkg="@lazarus-ui/native · GridView + usePager">
+    <Pane key="rn" t={t} label="React Native" pkg="@vessel-ui/native · GridView + usePager">
       <GridNative t={t} s={s} />
     </Pane>,
     <DomPane key="dom" t={t}>
@@ -257,8 +257,8 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
       intro={`Every control in both renderers, row by row — React DOM and React Native, drawn with the same theme, so both follow the palette and scheme. Same names, same props, same initial state (src/parity). A difference is a bug. ${ROWS.length} rows.`}
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-        {head('React DOM', '@lazarus-ui/web')}
-        {head('React Native', '@lazarus-ui/native')}
+        {head('React DOM', '@vessel-ui/web')}
+        {head('React Native', '@vessel-ui/native')}
       </View>
       {ROWS.map((r) => {
         const Dom = DOM_SPECS[r.key]
@@ -303,7 +303,7 @@ export function IconsSection({ t }: { t: Theme }) {
       intro={`${names.length} icons — Material Design Icons + brand marks as inlined 24×24 paths (no icon font). Regenerate with npm run icons.`}
     >
       <Panes>
-        <Pane t={t} label="React Native" pkg="@lazarus-ui/native · Icon (react-native-svg)">
+        <Pane t={t} label="React Native" pkg="@vessel-ui/native · Icon (react-native-svg)">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {names.map((n) => (
               <View

@@ -18,7 +18,7 @@ import {
   TextField,
   ThemeScope,
   Toggle,
-} from '@lazarus-ui/web'
+} from '@vessel-ui/web'
 import { useMemo, useState } from 'react'
 import { Code } from '../live/Live'
 import { useSite } from '../site'
@@ -82,7 +82,7 @@ export function Playground() {
   const code = [
     `const theme = createTheme({ seed: { h: ${hue}, c: ${(chroma / 100).toFixed(2)} }, scheme: '${scheme}' })`,
     '',
-    '<LazarusProvider',
+    '<VesselProvider',
     '  theme={theme}',
     '  fonts',
     knobs.scale !== 1 && `  scale={${knobs.scale}}`,
@@ -91,7 +91,7 @@ export function Playground() {
     knobs.fontFamily && `  fontFamily='${knobs.fontFamily}'`,
     '>',
     '  <App />',
-    '</LazarusProvider>',
+    '</VesselProvider>',
   ]
     .filter((l) => l !== false && l !== undefined)
     .join('\n')
@@ -180,7 +180,7 @@ export function Playground() {
         <ThemeScope
           theme={theme}
           {...knobs}
-          style={{ borderRadius: 28, padding: 28, boxShadow: '0 0 0 1px var(--outline)' }}
+          style={{ borderRadius: 28, padding: 28, boxShadow: '0 0 0 1px var(--vsl-outline)' }}
         >
           <Preview />
         </ThemeScope>

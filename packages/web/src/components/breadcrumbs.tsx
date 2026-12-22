@@ -1,8 +1,8 @@
 'use client'
 // Breadcrumbs: a 32 back square (dim at the root), muted crumbs, the current one bold,
-// a collapsed middle "…", crumb hover → --primary underline, and an "open next ›" affordance.
+// a collapsed middle "…", crumb hover → --vsl-primary underline, and an "open next ›" affordance.
 // APG breadcrumb: a labelled <nav> around an ordered list; crumbs are buttons, the current one and the "…" are text.
-// Tokens: --lz-crumb-font-size 14 · --lz-helper-font-size 12. Parts: .lz-breadcrumbs · __back[aria-disabled] ·
+// Tokens: --vsl-crumb-font-size 14 · --vsl-helper-font-size 12. Parts: .vsl-breadcrumbs · __back[aria-disabled] ·
 // __back-icon · __list · __item · __separator · __crumb[aria-current][data-ellipsis] · __next.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
@@ -50,42 +50,42 @@ export function Breadcrumbs({
           { label: path[path.length - 1] as string, i: path.length - 1 },
         ]
       : path.map((label, i) => ({ label, i }))
-  const { className, style, rest } = rootProps('lz-breadcrumbs', props)
+  const { className, style, rest } = rootProps('vsl-breadcrumbs', props)
   const back = labels.back ?? 'Back'
   return (
     <nav aria-label={labels.nav ?? 'Breadcrumb'} {...(rest as object)} className={className} style={style}>
       {!hideBack && (
         <button
           type="button"
-          className="lz-breadcrumbs__back"
+          className="vsl-breadcrumbs__back"
           aria-disabled={canBack ? undefined : true}
           onClick={canBack ? onBack : undefined}
           title={back}
           aria-label={back}
         >
-          <Icon className="lz-breadcrumbs__back-icon" name="chevron_left" />
+          <Icon className="vsl-breadcrumbs__back-icon" name="chevron_left" />
         </button>
       )}
-      <ol className="lz-breadcrumbs__list">
+      <ol className="vsl-breadcrumbs__list">
         {parts.map((p, k) => {
           const cur = p.i === path.length - 1
           return (
-            <li key={`${p.label}-${k}`} className="lz-breadcrumbs__item">
+            <li key={`${p.label}-${k}`} className="vsl-breadcrumbs__item">
               {k > 0 && (
-                <span className="lz-breadcrumbs__separator" aria-hidden>
+                <span className="vsl-breadcrumbs__separator" aria-hidden>
                   {separator}
                 </span>
               )}
               {cur || p.ellipsis ? (
                 <span
-                  className="lz-breadcrumbs__crumb"
+                  className="vsl-breadcrumbs__crumb"
                   aria-current={cur ? 'page' : undefined}
                   data-ellipsis={p.ellipsis || undefined}
                 >
                   {p.label}
                 </span>
               ) : (
-                <button type="button" className="lz-breadcrumbs__crumb" onClick={() => onNavigate?.(p.i)}>
+                <button type="button" className="vsl-breadcrumbs__crumb" onClick={() => onNavigate?.(p.i)}>
                   {p.label}
                 </button>
               )}
@@ -94,7 +94,7 @@ export function Breadcrumbs({
         })}
       </ol>
       {onDeeper && (
-        <button type="button" className="lz-breadcrumbs__next" onClick={onDeeper}>
+        <button type="button" className="vsl-breadcrumbs__next" onClick={onDeeper}>
           {labels.deeper ?? 'open next ›'}
         </button>
       )}

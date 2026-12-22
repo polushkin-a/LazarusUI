@@ -1,9 +1,9 @@
-/* Icon — a 24×24 SVG glyph. Zero specificity: a component's own element class (.lz-button__icon) sizes it. */
-@layer lazarus {
-  :where(.lz-icon) {
+/* Icon — a 24×24 SVG glyph. Zero specificity: a component's own element class (.vsl-button__icon) sizes it. */
+@layer vessel {
+  :where(.vsl-icon) {
     display: block;
     flex-shrink: 0;
-    width: var(--lz-icon-size, 24px);
-    height: var(--lz-icon-size, 24px);
+    width: var(--vsl-icon-size, 24px);
+    height: var(--vsl-icon-size, 24px);
   }
 }

@@ -6,8 +6,8 @@
 // Keyboard (APG tree view): one tab stop; ↑/↓ move, → expands (or steps into a branch), ← collapses (or steps out to
 // the parent), Home / End, a letter jumps; Space ticks the focused row (a branch ticks all its items), Enter toggles
 // a branch open / ticks an item. A `disabled` section can't be ticked or opened.
-// Parts: .lz-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron ·
-// __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
+// Parts: .vsl-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron
+// · __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
 import { FormValue, isRtl, useRovingKeys } from '../a11y'
@@ -19,7 +19,7 @@ export interface TreeRow {
   path: string
   name: string
   value?: string
-  /** Value tone: --crit when over its limit. */
+  /** Value tone: --vsl-crit when over its limit. */
   crit?: boolean
   warn?: boolean
   /** Group (Reports / Notes / …) — rows with one nest under a group row. */
@@ -36,8 +36,8 @@ export interface TreeSection {
 
 function Box({ on, mixed, onClick }: { on: boolean; mixed?: boolean; onClick?: (e: MouseEvent) => void }) {
   return (
-    <span className="lz-tree-select__box" data-checked={on || mixed || undefined} aria-hidden onClick={onClick}>
-      {on || mixed ? <Icon className="lz-tree-select__box-icon" name={mixed ? 'remove' : 'check'} /> : null}
+    <span className="vsl-tree-select__box" data-checked={on || mixed || undefined} aria-hidden onClick={onClick}>
+      {on || mixed ? <Icon className="vsl-tree-select__box-icon" name={mixed ? 'remove' : 'check'} /> : null}
     </span>
   )
 }
@@ -72,7 +72,7 @@ export function TreeSelect({
   labels = {},
   ...props
 }: TreeSelectProps) {
-  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-tree-select', props)
+  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-tree-select', props)
   const base = useId()
   const [checked, setChecked] = useControlled(valueProp, defaultValue, onChange)
   const on = new Set(checked)
@@ -178,8 +178,8 @@ export function TreeSelect({
   })
 
   const chevron = (
-    <span className="lz-tree-select__chevron" aria-hidden>
-      <Icon className="lz-tree-select__chevron-icon" name="expand_more" />
+    <span className="vsl-tree-select__chevron" aria-hidden>
+      <Icon className="vsl-tree-select__chevron-icon" name="expand_more" />
     </span>
   )
   const leaf = (r: TreeRow, depth: 1 | 2, pos: number, size: number, disabled?: boolean) => {
@@ -195,7 +195,7 @@ export function TreeSelect({
         aria-checked={ron}
         aria-disabled={disabled || undefined}
         aria-describedby={domId(`${key}-d`)}
-        className="lz-tree-select__row"
+        className="vsl-tree-select__row"
         data-depth={depth}
         data-leaf=""
         data-checked={ron || undefined}
@@ -203,19 +203,19 @@ export function TreeSelect({
         onClick={disabled ? undefined : tick}
         onKeyDown={rowKeys({ disabled, tick })}
       >
-        <span className="lz-tree-select__spacer" />
+        <span className="vsl-tree-select__spacer" />
         <Box on={ron} />
-        <span className="lz-tree-select__meta">
-          <span className="lz-tree-select__name" id={domId(`${key}-n`)}>
+        <span className="vsl-tree-select__meta">
+          <span className="vsl-tree-select__name" id={domId(`${key}-n`)}>
             {r.name}
-            {r.warn && <Icon className="lz-tree-select__warn-icon" name="warning" />}
+            {r.warn && <Icon className="vsl-tree-select__warn-icon" name="warning" />}
           </span>
-          <span className="lz-tree-select__path" id={domId(`${key}-d`)}>
+          <span className="vsl-tree-select__path" id={domId(`${key}-d`)}>
             {r.warn ? (labels.warn ?? 'Needs attention') : r.path}
           </span>
         </span>
         {r.value && (
-          <span className="lz-tree-select__value" data-crit={r.crit || undefined}>
+          <span className="vsl-tree-select__value" data-crit={r.crit || undefined}>
             {r.value}
           </span>
         )}
@@ -226,11 +226,11 @@ export function TreeSelect({
     <div
       role="tree"
       aria-multiselectable
-      {...lzRest}
-      className={lzClass}
-      style={lzStyle}
+      {...vslRest}
+      className={vslClass}
+      style={vslStyle}
       onKeyDown={(e) => {
-        lzRest.onKeyDown?.(e)
+        vslRest.onKeyDown?.(e)
         onTreeKey(e)
       }}
     >
@@ -241,7 +241,7 @@ export function TreeSelect({
         const sOpen = !!open[s.id] && !s.disabled
         const kids = groups.length + loose.length
         return (
-          <div key={s.id} className="lz-tree-select__group" role="none">
+          <div key={s.id} className="vsl-tree-select__group" role="none">
             <div
               role="treeitem"
               tabIndex={sKey === stopKey ? 0 : -1}
@@ -249,7 +249,7 @@ export function TreeSelect({
               aria-expanded={sOpen}
               aria-checked={state(s.rows)}
               aria-disabled={s.disabled || undefined}
-              className="lz-tree-select__row"
+              className="vsl-tree-select__row"
               data-depth={0}
               data-open={sOpen || undefined}
               data-disabled={s.disabled || undefined}
@@ -270,13 +270,13 @@ export function TreeSelect({
                   if (!s.disabled) toggleAll(s.rows)
                 }}
               />
-              <Icon className="lz-tree-select__icon" name={s.icon} />
-              <span className="lz-tree-select__meta">
-                <span className="lz-tree-select__name" id={domId(`${sKey}-n`)}>
+              <Icon className="vsl-tree-select__icon" name={s.icon} />
+              <span className="vsl-tree-select__meta">
+                <span className="vsl-tree-select__name" id={domId(`${sKey}-n`)}>
                   {s.name}
                 </span>
               </span>
-              <span className="lz-tree-select__count">
+              <span className="vsl-tree-select__count">
                 {count(s.rows)}/{s.total}
               </span>
             </div>
@@ -287,14 +287,14 @@ export function TreeSelect({
                 const gKey = `g:${key}`
                 const gOpen = !!open[key]
                 return (
-                  <div key={key} className="lz-tree-select__group" role="none">
+                  <div key={key} className="vsl-tree-select__group" role="none">
                     <div
                       role="treeitem"
                       tabIndex={gKey === stopKey ? 0 : -1}
                       {...item(gKey, 2, gi + 1, kids)}
                       aria-expanded={gOpen}
                       aria-checked={state(rows)}
-                      className="lz-tree-select__row"
+                      className="vsl-tree-select__row"
                       data-depth={1}
                       data-open={gOpen || undefined}
                       onClick={() => setOpenKey(key, !gOpen)}
@@ -309,12 +309,12 @@ export function TreeSelect({
                           toggleAll(rows)
                         }}
                       />
-                      <span className="lz-tree-select__meta">
-                        <span className="lz-tree-select__name" id={domId(`${gKey}-n`)}>
+                      <span className="vsl-tree-select__meta">
+                        <span className="vsl-tree-select__name" id={domId(`${gKey}-n`)}>
                           {g}
                         </span>
                       </span>
-                      <span className="lz-tree-select__count">
+                      <span className="vsl-tree-select__count">
                         {count(rows)}/{rows.length}
                       </span>
                     </div>

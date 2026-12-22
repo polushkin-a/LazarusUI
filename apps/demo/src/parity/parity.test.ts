@@ -1,6 +1,6 @@
 // The parity table's two columns (dom/parity.web.tsx, sections/parityNative.tsx) are kept as two files on purpose:
-// each type-checks its specimens against its own package, which is how API drift between @lazarus-ui/web and
-// @lazarus-ui/native shows up. This test keeps them line-for-line equal, apart from the platform words below.
+// each type-checks its specimens against its own package, which is how API drift between @vessel-ui/web and
+// @vessel-ui/native shows up. This test keeps them line-for-line equal, apart from the platform words below.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'

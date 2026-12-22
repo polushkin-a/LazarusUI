@@ -1,14 +1,14 @@
 # Customization
 
-Every visual decision in Lazarus UI can be changed, at the level you need — from one knob for the whole app down to a
+Every visual decision in VesselUI can be changed, at the level you need — from one knob for the whole app down to a
 single instance. The four layers, from global to local (each one wins over the one above it):
 
-| Layer               | What it changes                             | How                                                                              |
-| ------------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1. Theme            | Colours                                     | `createTheme`, `ThemeScope`, `useThemeVars` → `--primary`, `--s2`, …             |
-| 2. Global knobs     | All sizes, all text, all corners, the fonts | `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono` |
-| 3. Component tokens | One dimension of one component type         | `--lz-button-height`, `--lz-field-radius`, …                                     |
-| 4. Props            | One instance                                | `size`, `color`, `width`, `flex`, `className`, `style`, …                        |
+| Layer               | What it changes                             | How                                                                                         |
+| ------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1. Theme            | Colours                                     | `createTheme`, `ThemeScope`, `useThemeVars` → `--vsl-primary`, `--vsl-s2`, …                |
+| 2. Global knobs     | All sizes, all text, all corners, the fonts | `--vsl-scale`, `--vsl-font-scale`, `--vsl-radius-scale`, `--vsl-font-ui`, `--vsl-font-mono` |
+| 3. Component tokens | One dimension of one component type         | `--vsl-button-height`, `--vsl-field-radius`, …                                              |
+| 4. Props            | One instance                                | `size`, `color`, `width`, `flex`, `className`, `style`, …                                   |
 
 ## Sizes and units
 
@@ -69,66 +69,66 @@ For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **
 
 Three numbers resize the whole library — or any part of it, because CSS variables cascade:
 
-| Variable            | Default    | Effect                                                                                      |
-| ------------------- | ---------- | ------------------------------------------------------------------------------------------- |
-| `--lz-scale`        | `1`        | Every size: heights, paddings, gaps, icons, text. `0.875` = compact, `1.125` = comfortable. |
-| `--lz-font-scale`   | `1`        | Text only.                                                                                  |
-| `--lz-radius-scale` | `1`        | Corners only. `0` = square, `0.5` = subtle.                                                 |
-| `--font-ui`         | Onest      | The UI face.                                                                                |
-| `--font-mono`       | Geist Mono | Numbers, codes, read-outs.                                                                  |
+| Variable             | Default    | Effect                                                                                      |
+| -------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `--vsl-scale`        | `1`        | Every size: heights, paddings, gaps, icons, text. `0.875` = compact, `1.125` = comfortable. |
+| `--vsl-font-scale`   | `1`        | Text only.                                                                                  |
+| `--vsl-radius-scale` | `1`        | Corners only. `0` = square, `0.5` = subtle.                                                 |
+| `--vsl-font-ui`      | Onest      | The UI face.                                                                                |
+| `--vsl-font-mono`    | Geist Mono | Numbers, codes, read-outs.                                                                  |
 
-As props on `LazarusProvider` / `ThemeScope`:
+As props on `VesselProvider` / `ThemeScope`:
 
 ```tsx
-<LazarusProvider theme={theme} scale={0.9} fontScale={1.05} radiusScale={0.5} fontFamily="Inter, sans-serif">
+<VesselProvider theme={theme} scale={0.9} fontScale={1.05} radiusScale={0.5} fontFamily="Inter, sans-serif">
 ```
 
 Or in plain CSS — for example, a compact sidebar:
 
 ```css
 .sidebar {
-  --lz-scale: 0.85;
+  --vsl-scale: 0.85;
 }
 ```
 
 ## Component tokens
 
-Each component reads a handful of `--lz-*` variables for the dimensions that matter (height, radius, padding, font
+Each component reads a handful of `--vsl-*` variables for the dimensions that matter (height, radius, padding, font
 size, its colours). Unset, they fall back to the canon value × the global knobs. Set them anywhere:
 
 ```tsx
 // One instance
-;<Button style={{ '--lz-button-height': '56px', '--lz-button-radius': '12px' }}>Tall</Button>
+;<Button style={{ '--vsl-button-height': '56px', '--vsl-button-radius': '12px' }}>Tall</Button>
 ```
 
 ```css
 /* Every button in the app */
 :root {
-  --lz-button-height: 44px;
-  --lz-button-font-weight: 600;
+  --vsl-button-height: 44px;
+  --vsl-button-font-weight: 600;
 }
 
 /* Every field inside a form */
 .checkout {
-  --lz-field-height: 52px;
-  --lz-field-bg: transparent;
-  --lz-field-ring: var(--tertiary);
+  --vsl-field-height: 52px;
+  --vsl-field-bg: transparent;
+  --vsl-field-ring: var(--vsl-tertiary);
 }
 ```
 
 Each component page lists its tokens. Families shared by several components:
 
-| Family                                                                    | Components                                                              |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `--lz-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText |
-| `--lz-label-font-size`, `--lz-helper-font-size`                           | every field's label and helper                                          |
-| `--lz-menu-*`, `--lz-option-*`                                            | Select's sheet, Menu                                                    |
-| `--lz-z-popover`, `--lz-z-tooltip`, `--lz-z-dialog`                       | stacking order                                                          |
+| Family                                                                     | Components                                                              |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText |
+| `--vsl-label-font-size`, `--vsl-helper-font-size`                          | every field's label and helper                                          |
+| `--vsl-menu-*`, `--vsl-option-*`                                           | Select's sheet, Menu                                                    |
+| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`                     | stacking order                                                          |
 
 ## Text and typography
 
-- Global: `--font-ui`, `--font-mono`, `--lz-font-scale`.
-- Per component: the `--lz-<component>-font-size` tokens, or a `fontSize` prop where it exists (`Button`).
+- Global: `--vsl-font-ui`, `--vsl-font-mono`, `--vsl-font-scale`.
+- Per component: the `--vsl-<component>-font-size` tokens, or a `fontSize` prop where it exists (`Button`).
 - In your layouts: `Text` with a `variant` (`display`, `value`, `metric`, `title`, `subtitle`, `body`, `label`,
   `caption`, `overline`, `code`) and overrides for `size`, `weight`, `tone`, `mono`, `align`, `tracking`,
   `lineHeight`, `truncate`:
@@ -146,17 +146,17 @@ Most components take colour props that accept a theme role or any CSS colour:
 <Button color="ok">Ok</Button>
 <Button variant="outlined" color="#e11d48">Hex</Button>
 <Badge bg="#1e293b" color="#7dd3fc">Custom</Badge>
-<Slider tone="var(--tertiary)" />
+<Slider tone="var(--vsl-tertiary)" />
 <Progress color="oklch(75% 0.15 150)" />
 ```
 
 ## Class names, style and ref
 
 - **`className`** and **`style`** are merged onto the root element.
-- Every part has a **stable BEM class** — `lz-button`, `lz-text-field__input`, `lz-select__sheet`, … — and states and
+- Every part has a **stable BEM class** — `vsl-button`, `vsl-text-field__input`, `vsl-select__sheet`, … — and states and
   variants are **data attributes**: `[data-variant='outlined']`, `[data-selected]`, `[data-level='crit']`,
   `[data-disabled]`. Each component's source lists its parts and tokens at the top.
-- The library's CSS sits in **`@layer lazarus`**, so any rule of yours outside a layer wins without `!important` or
+- The library's CSS sits in **`@layer vessel`**, so any rule of yours outside a layer wins without `!important` or
   extra specificity.
 - **`ref`** reaches the root DOM element (React 19: a plain prop, no `forwardRef`).
 - **Every native attribute** (`id`, `data-*`, `aria-*`, `onKeyDown`, `tabIndex`, …) goes to the root.
@@ -168,14 +168,14 @@ Most components take colour props that accept a theme role or any CSS colour:
 ```
 
 ```css
-.lz-button:focus-visible {
+.vsl-button:focus-visible {
   outline: 3px solid hotpink;
 }
-.lz-select__sheet {
+.vsl-select__sheet {
   backdrop-filter: blur(12px);
 }
-.lz-toast[data-level="crit"] {
-  border-inline-start: 4px solid var(--crit);
+.vsl-toast[data-level="crit"] {
+  border-inline-start: 4px solid var(--vsl-crit);
 }
 ```
 

@@ -59,19 +59,19 @@ describe('HueSlider', () => {
     expect(s.getAttribute('aria-valuetext')).toBe('120°')
     const root = container.firstElementChild as HTMLElement
     expect(root.hasAttribute('data-hue')).toBe(true)
-    expect(root.style.getPropertyValue('--lz-hue-track')).toMatch(/^linear-gradient\(to right, #/)
-    expect(root.style.getPropertyValue('--lz-slider-fill')).toMatch(/^#[0-9a-f]{6}$/)
+    expect(root.style.getPropertyValue('--vsl-hue-track')).toMatch(/^linear-gradient\(to right, #/)
+    expect(root.style.getPropertyValue('--vsl-slider-fill')).toMatch(/^#[0-9a-f]{6}$/)
   })
 
   it('moves by keys, controlled or not, and repaints with the new hue', () => {
     const onChange = vi.fn()
     const { container } = render(<HueSlider label="Hue" defaultValue={200} step={10} onChange={onChange} />)
     const s = screen.getByRole('slider')
-    const before = (container.firstElementChild as HTMLElement).style.getPropertyValue('--lz-slider-fill')
+    const before = (container.firstElementChild as HTMLElement).style.getPropertyValue('--vsl-slider-fill')
     fireEvent.keyDown(s, { key: 'ArrowRight' })
     expect(onChange).toHaveBeenLastCalledWith(210)
     expect(s.getAttribute('aria-valuenow')).toBe('210')
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--lz-slider-fill')).not.toBe(before)
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--vsl-slider-fill')).not.toBe(before)
     fireEvent.keyDown(s, { key: 'End' })
     expect(s.getAttribute('aria-valuenow')).toBe('360')
   })
@@ -82,7 +82,7 @@ describe('HueSlider', () => {
     )
     const root = container.firstElementChild as HTMLElement
     expect(root.style.marginTop).toBe('4px')
-    expect(root.style.getPropertyValue('--lz-hue-track')).not.toBe('')
+    expect(root.style.getPropertyValue('--vsl-hue-track')).not.toBe('')
     expect(screen.getByRole('slider', { name: 'Accent' }).getAttribute('aria-valuetext')).toBe('10 deg')
   })
 })

@@ -2,7 +2,7 @@
 // MultiSelect, Note, IconGrid.
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Image, Pressable, Text, TextInput, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
@@ -18,7 +18,7 @@ export function FieldLabel({ label, kind, t: tp }: { label: string; kind?: strin
   )
 }
 
-/** A 44px --s2 text pill (the DOM's styled <input>). RN takes `onChangeText` instead of an input event. */
+/** A 44px --vsl-s2 text pill (the DOM's styled <input>). RN takes `onChangeText` instead of an input event. */
 export function FieldText({
   value,
   placeholder,
@@ -125,7 +125,7 @@ export function Switch({
   )
 }
 
-/** Toggle row: title/sub on the left, the switch on the right; `card` wraps it in an --s2 panel. */
+/** Toggle row: title/sub on the left, the switch on the right; `card` wraps it in an --vsl-s2 panel. */
 export function Toggle({
   title,
   sub,
@@ -175,7 +175,8 @@ export function Toggle({
   )
 }
 
-/** Checkbox: 22×22·r6, an outline ring → --primary fill + check; `mixed` shows a bar; `required` rings --crit. */
+/** Checkbox: 22×22·r6, an outline ring → --vsl-primary fill + check; `mixed` shows a bar; `required` rings
+ * --vsl-crit. */
 export function Check({ on, mixed, required, t: tp }: { on: boolean; mixed?: boolean; required?: boolean; t?: Theme }) {
   const t = useT(tp)
   const fill = on || !!mixed
@@ -204,7 +205,7 @@ export interface MultiOption {
   current?: boolean
 }
 
-/** MultiSelect: an --s2 card with a "Select all" header row + checkbox item rows. */
+/** MultiSelect: an --vsl-s2 card with a "Select all" header row + checkbox item rows. */
 export function MultiSelect({
   options,
   selected,
@@ -329,7 +330,7 @@ export function Note({
   )
 }
 
-/** IconGrid: 6 square cells; rest r12 → selected r14 (--pc + 2px --primary ring); a dashed upload cell. */
+/** IconGrid: 6 square cells; rest r12 → selected r14 (--vsl-pc + 2px --vsl-primary ring); a dashed upload cell. */
 export function IconGrid({
   icons,
   value,

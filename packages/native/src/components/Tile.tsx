@@ -19,7 +19,7 @@ export interface TileProps {
 }
 
 /** Interaction state a wrapper (e.g. the web canvas) passes down to the tile body without every widget
- * knowing about it. `hover` lifts the surface to --s2. */
+ * knowing about it. `hover` lifts the surface to --vsl-s2. */
 export const TileStateContext = createContext<{
   hover?: boolean
   /** The alert ring of a tile over its limit: pulsing (default), steady, or none (the crit fill stays). */
@@ -49,14 +49,14 @@ const StyledTilePressable = styled.Pressable<{ bg: string }>`
 export function Tile({ t, style, children, onPress, tint, label, alert: alertOn = tint === t.critC }: TileProps) {
   const { hover, ring = 'pulse' } = useContext(TileStateContext)
   const bg = tint ?? (hover ? t.s2 : t.s1)
-  // Canon "Alert": a value over its limit sits on --crit-c AND carries a 3px --crit ring outside the tile that
+  // Canon "Alert": a value over its limit sits on --vsl-crit-c AND carries a 3px --vsl-crit ring outside the tile that
   // pulses (1.4s). A box-shadow, so the tile's own clipping doesn't cut it off; the pulse is the web
-  // `lzAlert` keyframe (native shows the steady ring).
+  // `vslAlert` keyframe (native shows the steady ring).
   const alert: ViewStyle | null =
     alertOn && ring !== 'none'
       ? ({
           boxShadow: `0 0 0 3px ${t.crit}`,
-          ...(Platform.OS === 'web' && ring === 'pulse' ? { animation: 'lzAlert 1.4s ease-in-out infinite' } : null),
+          ...(Platform.OS === 'web' && ring === 'pulse' ? { animation: 'vslAlert 1.4s ease-in-out infinite' } : null),
         } as ViewStyle)
       : null
 

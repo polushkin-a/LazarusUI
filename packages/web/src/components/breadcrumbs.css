@@ -1,97 +1,97 @@
 /* Breadcrumbs — a back square, muted crumbs, the current one bold, a collapsed "…", an "open next ›" link. */
-@layer lazarus {
-  .lz-breadcrumbs {
+@layer vessel {
+  .vsl-breadcrumbs {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: calc(6px * var(--lz-scale, 1));
-    font-family: var(--font-ui);
-    font-size: var(--lz-crumb-font-size, calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    gap: calc(6px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-crumb-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
   }
-  .lz-breadcrumbs__back {
-    width: calc(32px * var(--lz-scale, 1));
-    height: calc(32px * var(--lz-scale, 1));
+  .vsl-breadcrumbs__back {
+    width: calc(32px * var(--vsl-scale, 1));
+    height: calc(32px * var(--vsl-scale, 1));
     flex: none;
     border: none;
     border-radius: 50%;
-    background: var(--s2);
-    color: var(--on-var);
+    background: var(--vsl-s2);
+    color: var(--vsl-on-var);
     display: grid;
     place-items: center;
     cursor: pointer;
   }
-  .lz-breadcrumbs__back:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-breadcrumbs__back:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-breadcrumbs__back[aria-disabled="true"] {
+  .vsl-breadcrumbs__back[aria-disabled="true"] {
     cursor: default;
     opacity: 0.4;
   }
-  .lz-breadcrumbs__back-icon {
-    width: calc(20px * var(--lz-scale, 1));
-    height: calc(20px * var(--lz-scale, 1));
+  .vsl-breadcrumbs__back-icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
   }
-  .lz-breadcrumbs__list {
+  .vsl-breadcrumbs__list {
     display: contents;
   }
-  .lz-breadcrumbs__item {
+  .vsl-breadcrumbs__item {
     list-style: none;
     display: flex;
     align-items: center;
-    gap: calc(6px * var(--lz-scale, 1));
+    gap: calc(6px * var(--vsl-scale, 1));
   }
-  .lz-breadcrumbs__crumb {
+  .vsl-breadcrumbs__crumb {
     border: none;
     background: none;
     padding: 0;
     font: inherit;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    text-underline-offset: calc(3px * var(--lz-scale, 1));
+    text-underline-offset: calc(3px * var(--vsl-scale, 1));
   }
-  .lz-breadcrumbs__crumb:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-breadcrumbs__crumb:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
     border-radius: 4px;
   }
-  .lz-breadcrumbs__crumb[aria-current="page"],
-  .lz-breadcrumbs__crumb[data-ellipsis] {
+  .vsl-breadcrumbs__crumb[aria-current="page"],
+  .vsl-breadcrumbs__crumb[data-ellipsis] {
     cursor: default;
   }
-  .lz-breadcrumbs__crumb[aria-current="page"] {
-    color: var(--on);
+  .vsl-breadcrumbs__crumb[aria-current="page"] {
+    color: var(--vsl-on);
     font-weight: 700;
     cursor: default;
   }
-  .lz-breadcrumbs__separator {
-    color: var(--on-var);
+  .vsl-breadcrumbs__separator {
+    color: var(--vsl-on-var);
     opacity: 0.6;
   }
-  .lz-breadcrumbs__next {
+  .vsl-breadcrumbs__next {
     border: none;
     background: none;
     padding: 0;
     font-family: inherit;
-    margin-inline-start: calc(8px * var(--lz-scale, 1));
-    font-size: var(--lz-helper-font-size, calc(12px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    margin-inline-start: calc(8px * var(--vsl-scale, 1));
+    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
-    color: var(--primary);
+    color: var(--vsl-primary);
     cursor: pointer;
   }
-  .lz-breadcrumbs__next:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-breadcrumbs__next:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
     border-radius: 4px;
   }
   @media (hover: hover) {
-    .lz-breadcrumbs__back:not([aria-disabled="true"]):hover {
-      color: var(--on);
+    .vsl-breadcrumbs__back:not([aria-disabled="true"]):hover {
+      color: var(--vsl-on);
     }
-    button.lz-breadcrumbs__crumb:hover {
-      color: var(--primary);
+    button.vsl-breadcrumbs__crumb:hover {
+      color: var(--vsl-primary);
       text-decoration: underline;
     }
   }

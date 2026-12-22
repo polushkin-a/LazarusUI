@@ -25,7 +25,7 @@ jobs:
       - run: npx biome check --error-on-warnings .
       # The 400-line cap over every tracked file (the pre-commit hook only sees staged ones).
       - run: npm run check:size
-      # The suite, and 100% coverage on the pure engine (@lazarus-ui/core) — thresholds in vitest.config.ts.
+      # The suite, and 100% coverage on the pure engine (@vessel-ui/core) — thresholds in vitest.config.ts.
       - run: npm run test:coverage
       # The committed CSS sheet and icon set are what their generators write.
       - run: npm run css && npm run icons && git diff --exit-code

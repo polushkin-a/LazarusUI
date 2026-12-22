@@ -1,13 +1,14 @@
 'use client'
-// Slider. Track 32 two-tone (--primary before the handle, --pc after,
+// Slider. Track 32 two-tone (--vsl-primary before the handle, --vsl-pc after,
 // asymmetric 16/6 radii) with an end-stop dot; a 5×48 handle that thins to 3 while dragging and shows a
 // value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
 // `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
 // 4×32, no end dot) for settings rows — compact sliders that sit inside a settings row.
-// Parts: .lz-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
+// Parts: .vsl-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
-// Tokens: --lz-slider-fill (--primary) · --lz-slider-rest (--pc) · --lz-slider-width (100%) · --lz-label-font-size.
-import { hueStops, oklch } from '@lazarus-ui/core'
+// Tokens: --vsl-slider-fill (--vsl-primary) · --vsl-slider-rest (--vsl-pc) · --vsl-slider-width (100%) ·
+// --vsl-label-font-size.
+import { hueStops, oklch } from '@vessel-ui/core'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
@@ -42,9 +43,9 @@ export interface SliderProps
   label?: string
   /** Accessible name without a visible title (the slider itself gets it). Default: `label`, else `'Value'`. */
   'aria-label'?: string
-  /** Fill colour — any CSS colour or theme var (`--lz-slider-fill`). */
+  /** Fill colour — any CSS colour or theme var (`--vsl-slider-fill`). */
   tone?: string
-  /** Width (px or CSS, `--lz-slider-width`). Default 100%. */
+  /** Width (px or CSS, `--vsl-slider-width`). Default 100%. */
   w?: Size
   /** Show the value to the right of the track. */
   readout?: boolean
@@ -93,8 +94,8 @@ export function Slider({
     'aria-disabled': disabled || undefined,
     ...track,
   }
-  const vars: CSSVars = { '--_pct': `${pct}%`, '--lz-slider-fill': tone, '--lz-slider-width': toCss(w) }
-  const { className, style, rest } = rootProps('lz-slider', props, vars)
+  const vars: CSSVars = { '--_pct': `${pct}%`, '--vsl-slider-fill': tone, '--vsl-slider-width': toCss(w) }
+  const { className, style, rest } = rootProps('vsl-slider', props, vars)
   const root = {
     'data-variant': compact ? 'compact' : inline ? 'inline' : 'default',
     'data-dragging': drag || undefined,
@@ -103,18 +104,18 @@ export function Slider({
     className,
     style,
   }
-  const bubble = drag && <div className="lz-slider__bubble">{display}</div>
+  const bubble = drag && <div className="vsl-slider__bubble">{display}</div>
   if (compact || inline) {
     return (
       <div {...root}>
-        {compact && icon && <Icon className="lz-slider__icon" name={icon} />}
-        <div className="lz-slider__track" {...handlers}>
-          <div className="lz-slider__fill" />
-          <div className="lz-slider__rest" />
-          <div className="lz-slider__handle" />
+        {compact && icon && <Icon className="vsl-slider__icon" name={icon} />}
+        <div className="vsl-slider__track" {...handlers}>
+          <div className="vsl-slider__fill" />
+          <div className="vsl-slider__rest" />
+          <div className="vsl-slider__handle" />
           {bubble}
         </div>
-        {(compact || showReadout) && <span className="lz-slider__readout">{display}</span>}
+        {(compact || showReadout) && <span className="vsl-slider__readout">{display}</span>}
         <FormValue name={name} value={value} disabled={disabled} />
       </div>
     )
@@ -122,31 +123,31 @@ export function Slider({
   return (
     <div {...root}>
       {label && (
-        <div className="lz-slider__header">
-          <span className="lz-slider__label">{label}</span>
-          <span className="lz-slider__value">{display}</span>
+        <div className="vsl-slider__header">
+          <span className="vsl-slider__label">{label}</span>
+          <span className="vsl-slider__value">{display}</span>
         </div>
       )}
-      <div className="lz-slider__row">
-        <div className="lz-slider__track" {...handlers}>
+      <div className="vsl-slider__row">
+        <div className="vsl-slider__track" {...handlers}>
           {bubble}
-          <div className="lz-slider__fill" />
-          <div className="lz-slider__rest" />
-          <div className="lz-slider__end" />
+          <div className="vsl-slider__fill" />
+          <div className="vsl-slider__rest" />
+          <div className="vsl-slider__end" />
           {ticks?.map((t) => (
             <div
               key={t}
-              className="lz-slider__tick"
+              className="vsl-slider__tick"
               data-over={t * 100 < pct || undefined}
               style={{ '--_t': `${t * 100}%` } as CSSProperties}
             />
           ))}
-          <div className="lz-slider__handle" />
+          <div className="vsl-slider__handle" />
         </div>
-        {showReadout && <span className="lz-slider__readout">{display}</span>}
+        {showReadout && <span className="vsl-slider__readout">{display}</span>}
       </div>
       {scale && (
-        <div className="lz-slider__scale">
+        <div className="vsl-slider__scale">
           {scale.map((s, i) => (
             <span key={`${s}-${i}`}>{s}</span>
           ))}
@@ -167,8 +168,9 @@ export interface HueSliderProps
 
 /**
  * A hue picker, 0–360°: the Slider on a rainbow track (the hue circle at one oklch lightness and chroma) with a
- * handle painted the picked hue (the value text stays `--on`, readable on any surface). Same keys, forms submission and a11y as Slider.
- * Parts: Slider's, under .lz-slider[data-hue]. Token: --lz-hue-track (the track's background).
+ * handle painted the picked hue (the value text stays `--vsl-on`, readable on any surface). Same keys, forms
+ * submission and a11y as Slider. Parts: Slider's, under .vsl-slider[data-hue]. Token: --vsl-hue-track (the track's
+ * background).
  */
 export function HueSlider({
   chroma = 0.15,
@@ -190,7 +192,7 @@ export function HueSlider({
       onChange={setH}
       format={format}
       tone={swatch(h)}
-      style={{ '--lz-hue-track': track, ...style } as CSSProperties}
+      style={{ '--vsl-hue-track': track, ...style } as CSSProperties}
     />
   )
 }

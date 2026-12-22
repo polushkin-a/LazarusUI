@@ -1,6 +1,6 @@
 # Styling conventions
 
-How the DOM components (`@lazarus-ui/web`) are styled, and the rules every component follows. The conventions follow
+How the DOM components (`@vessel-ui/web`) are styled, and the rules every component follows. The conventions follow
 the headless and styled libraries that set the bar today — [Radix](https://www.radix-ui.com/primitives/docs/guides/styling),
 [React Aria](https://react-spectrum.adobe.com/react-aria/styling.html), [Base UI](https://base-ui.com/react/handbook/styling)
 and [Ark UI](https://ark-ui.com/docs/guides/styling) — and the CSS platform features they rely on.
@@ -17,38 +17,38 @@ and [Ark UI](https://ark-ui.com/docs/guides/styling) — and the CSS platform fe
 
 Every component module has a CSS file next to it and imports it (`button.tsx` → `import './button.css'`). The shared
 rules — the layer, the utilities, reduced motion — are in `src/styles/base.css`; the spring easings, font stacks and
-keyframes are in `src/styles/motion.css`, generated from `@lazarus-ui/core` (`src/css.ts`, the same source React
+keyframes are in `src/styles/motion.css`, generated from `@vessel-ui/core` (`src/css.ts`, the same source React
 Native Web injects) by `npm run css`. `system.ts` (imported by every component) brings both in. Any bundler that handles CSS imports (Vite, Next.js, webpack,
 Parcel, Rspack, esbuild) picks them up; importing a component brings exactly its own CSS.
 
 ## The cascade layer
 
-Every rule sits in `@layer lazarus`. Styles outside any layer beat layered ones whatever their specificity, so your
+Every rule sits in `@layer vessel`. Styles outside any layer beat layered ones whatever their specificity, so your
 `.my-button { background: … }` simply wins. If you use layers yourself, declare the order once, first:
 
 ```css
-@layer reset, lazarus, app;
+@layer reset, vessel, app;
 ```
 
 A global reset outside a layer (`button { all: unset }`) would also beat the library — put resets in a layer below
-`lazarus`.
+`vessel`.
 
 ## Class names: BEM
 
 Each component is a **block**, each of its parts an **element**:
 
-| Selector                | Meaning                                     |
-| ----------------------- | ------------------------------------------- |
-| `.lz-button`            | Block — the component's root.               |
-| `.lz-button__icon`      | Element — a part, always inside its block.  |
-| `.lz-text-field__input` | Element of a multi-word block (kebab case). |
+| Selector                 | Meaning                                     |
+| ------------------------ | ------------------------------------------- |
+| `.vsl-button`            | Block — the component's root.               |
+| `.vsl-button__icon`      | Element — a part, always inside its block.  |
+| `.vsl-text-field__input` | Element of a multi-word block (kebab case). |
 
 Rules:
 
-- Prefix `lz-`, then the component name in kebab case. Elements use `__`. Names never change between releases
+- Prefix `vsl-`, then the component name in kebab case. Elements use `__`. Names never change between releases
   without a major version.
 - Every element a user might reasonably restyle gets a class; there are no anonymous hashed classes.
-- Selectors are one class deep wherever possible (`.lz-button__icon`, not `.lz-button .lz-button__icon`), so
+- Selectors are one class deep wherever possible (`.vsl-button__icon`, not `.vsl-button .vsl-button__icon`), so
   overriding never needs more than one class.
 - A primitive that other components compose (`Icon`) is styled through `:where()` (zero specificity), so the
   composing component's element class wins.
@@ -78,18 +78,18 @@ property and used in the CSS — never as an inline declaration of the property 
 override the property:
 
 ```tsx
-const fill = <div className="lz-progress__fill" style={{ '--_pct': '42%' }} />
+const fill = <div className="vsl-progress__fill" style={{ '--_pct': '42%' }} />
 ```
 
 ```css
-.lz-progress__fill {
+.vsl-progress__fill {
   width: var(--_pct);
 }
 ```
 
 A component's internal variables start with `--_` (`--_bg`, `--_pct`) and are not API. They are declared on the element
 that reads them, or on the component's root when several of its own parts read the same value (Slider's `--_pct`),
-and never read outside the component. Public tokens (`--lz-button-height`, `--lz-chip-selected-bg`, …) are documented
+and never read outside the component. Public tokens (`--vsl-button-height`, `--vsl-chip-selected-bg`, …) are documented
 on each component page; a prop that has a token (`color`, `tone`, `width`, `radius`) sets that token inline.
 
 The one deliberate exception is the **style-shorthand props**, which exist to write an inline style for you: the layout
@@ -101,18 +101,18 @@ out when the prop is not given, so the CSS defaults (a `Stack` is a column with 
 ## Sizes
 
 Every length follows the global knobs. Write them out in full — CSS custom properties resolve where they are
-declared, so a shared helper variable would ignore a `--lz-scale` set lower in the tree:
+declared, so a shared helper variable would ignore a `--vsl-scale` set lower in the tree:
 
 ```css
-height: var(--lz-button-height, calc(48px * var(--lz-scale, 1)));              /* a dimension token */
-border-radius: var(--lz-button-radius, calc(24px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-font-size: var(--lz-button-font-size, calc(15px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-gap: calc(8px * var(--lz-scale, 1));                                            /* no token */
+height: var(--vsl-button-height, calc(48px * var(--vsl-scale, 1)));              /* a dimension token */
+border-radius: var(--vsl-button-radius, calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+font-size: var(--vsl-button-font-size, calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+gap: calc(8px * var(--vsl-scale, 1));                                            /* no token */
 ```
 
 ## Interaction and accessibility rules
 
-- **Focus**: `:focus-visible` with `outline: var(--lz-focus-ring, 2px solid var(--primary))` — one token re-colours
+- **Focus**: `:focus-visible` with `outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary))` — one token re-colours
   every focus ring (box-shadow rings disappear in forced-colours mode, so it is an outline).
 - **Hover** only under `@media (hover: hover)`, so a tap on a phone doesn't leave a sticky hover.
 - **Reduced motion**: `base.css` makes transitions instant and stops decorative loops under

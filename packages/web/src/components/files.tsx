@@ -1,10 +1,10 @@
 'use client'
 // path / drop controls. A path pill with a
 // Browse square that also accepts a dropped file or folder; a dashed drop zone that is also a file-picker button.
-// Parts: .lz-path-field · __row · __pill[data-over][data-invalid] · __glyph · __text[data-set] · __browse ·
-// __browse-icon · __error · __error-icon; .lz-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
+// Parts: .vsl-path-field · __row · __pill[data-over][data-invalid] · __glyph · __text[data-set] · __browse ·
+// __browse-icon · __error · __error-icon; .vsl-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
 // __browse · __bar · __fill.
-import { clamp } from '@lazarus-ui/core'
+import { clamp } from '@vessel-ui/core'
 import {
   type CSSProperties,
   type DragEvent,
@@ -75,7 +75,7 @@ export function PathField({
   labels = {},
   ...props
 }: PathFieldProps) {
-  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-path-field', props)
+  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-path-field', props)
   const { over: hover, handlers } = useDropTarget((files) => {
     const f = files[0] as File & { path?: string }
     onDropPath?.(f.path || f.name)
@@ -83,21 +83,21 @@ export function PathField({
   const over = dragOver ?? hover
   const browse = labels.browse ?? 'Browse'
   return (
-    <div {...lzRest} className={lzClass} style={lzStyle}>
-      <div className="lz-path-field__row" {...handlers}>
-        <div className="lz-path-field__pill" data-over={over || undefined} data-invalid={error ? '' : undefined}>
-          <Icon className="lz-path-field__glyph" name={glyph} />
-          <span className="lz-path-field__text" data-set={value ? '' : undefined}>
+    <div {...vslRest} className={vslClass} style={vslStyle}>
+      <div className="vsl-path-field__row" {...handlers}>
+        <div className="vsl-path-field__pill" data-over={over || undefined} data-invalid={error ? '' : undefined}>
+          <Icon className="vsl-path-field__glyph" name={glyph} />
+          <span className="vsl-path-field__text" data-set={value ? '' : undefined}>
             {over ? (labels.drop ?? 'Drop it here') : value || placeholder}
           </span>
         </div>
-        <button type="button" className="lz-path-field__browse" onClick={onBrowse} title={browse} aria-label={browse}>
-          <Icon className="lz-path-field__browse-icon" name="folder_open" />
+        <button type="button" className="vsl-path-field__browse" onClick={onBrowse} title={browse} aria-label={browse}>
+          <Icon className="vsl-path-field__browse-icon" name="folder_open" />
         </button>
       </div>
       {error && (
-        <span className="lz-path-field__error" role="alert">
-          <Icon className="lz-path-field__error-icon" name="error" />
+        <span className="vsl-path-field__error" role="alert">
+          <Icon className="vsl-path-field__error-icon" name="error" />
           {error}
         </span>
       )}
@@ -153,7 +153,7 @@ export function DropArea({
   labels = {},
   ...props
 }: DropAreaProps) {
-  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-drop-area', props)
+  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-drop-area', props)
   const input = useRef<HTMLInputElement>(null)
   // An outside `state` drives the look; drops are refused only while the zone can't take one (disabled, uploading) —
   // elsewhere a refused drop would let the browser open the file itself.
@@ -161,39 +161,40 @@ export function DropArea({
   const s: DropState = state === 'idle' || state === undefined ? (over ? 'over' : 'idle') : state
   const ic = DROP_ICON[s]
   const t = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
-  const sb = sub ?? (s === 'idle' ? <span className="lz-drop-area__browse">{labels.browse ?? 'or browse'}</span> : null)
+  const sb =
+    sub ?? (s === 'idle' ? <span className="vsl-drop-area__browse">{labels.browse ?? 'or browse'}</span> : null)
   const pct = Math.round(clamp(progress, 0, 1) * 100)
   return (
-    <div data-state={s} {...lzRest} className={lzClass} style={lzStyle} {...handlers}>
-      {ic && <Icon className="lz-drop-area__icon" name={ic} />}
+    <div data-state={s} {...vslRest} className={vslClass} style={vslStyle} {...handlers}>
+      {ic && <Icon className="vsl-drop-area__icon" name={ic} />}
       <button
         type="button"
-        className={cx('lz-drop-area__action', 'lz-unbutton')}
+        className={cx('vsl-drop-area__action', 'vsl-unbutton')}
         disabled={s === 'disabled' || s === 'uploading'}
         onClick={() => (onClick ? onClick() : input.current?.click())}
       >
-        <span className="lz-drop-area__title" aria-live="polite">
+        <span className="vsl-drop-area__title" aria-live="polite">
           {t}
         </span>
       </button>
       {s === 'uploading' ? (
         <>
           <div
-            className="lz-drop-area__bar"
+            className="vsl-drop-area__bar"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={pct}
             aria-label={typeof t === 'string' ? t : undefined}
           >
-            <div className="lz-drop-area__fill" style={{ '--_pct': `${pct}%` } as CSSProperties} />
+            <div className="vsl-drop-area__fill" style={{ '--_pct': `${pct}%` } as CSSProperties} />
           </div>
-          <div className="lz-drop-area__sub" data-mono="">
+          <div className="vsl-drop-area__sub" data-mono="">
             {pct}%
           </div>
         </>
       ) : (
-        sb && <div className="lz-drop-area__sub">{sb}</div>
+        sb && <div className="vsl-drop-area__sub">{sb}</div>
       )}
       {!onClick && (
         <input

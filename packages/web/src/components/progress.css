@@ -1,108 +1,108 @@
 /* Progress, Skeleton, WaveProgress, Loader — a determinate / indeterminate bar, a shimmer block, a flowing wave
    line and a morphing blob. */
-@layer lazarus {
-  .lz-progress {
-    width: var(--lz-progress-width, 240px);
+@layer vessel {
+  .vsl-progress {
+    width: var(--vsl-progress-width, 240px);
     max-width: 100%;
-    height: var(--lz-progress-height, calc(6px * var(--lz-scale, 1)));
+    height: var(--vsl-progress-height, calc(6px * var(--vsl-scale, 1)));
     border-radius: 999px;
-    background: var(--lz-progress-track, var(--track));
+    background: var(--vsl-progress-track, var(--vsl-track));
     overflow: hidden;
     position: relative;
   }
-  .lz-progress__fill {
+  .vsl-progress__fill {
     height: 100%;
     width: var(--_pct);
     border-radius: inherit;
-    background: var(--lz-progress-color, var(--primary));
-    transition: width 0.3s var(--fx, ease);
+    background: var(--vsl-progress-color, var(--vsl-primary));
+    transition: width 0.3s var(--vsl-fx, ease);
   }
-  .lz-progress__indeterminate {
+  .vsl-progress__indeterminate {
     position: absolute;
     top: 0;
     bottom: 0;
     width: 35%;
     border-radius: inherit;
-    background: var(--lz-progress-color, var(--primary));
-    animation: lzIndet 1.3s ease-in-out infinite;
+    background: var(--vsl-progress-color, var(--vsl-primary));
+    animation: vslIndet 1.3s ease-in-out infinite;
   }
   @media (forced-colors: active) {
-    .lz-progress {
+    .vsl-progress {
       border: 1px solid CanvasText;
     }
-    .lz-progress__fill,
-    .lz-progress__indeterminate {
+    .vsl-progress__fill,
+    .vsl-progress__indeterminate {
       background: Highlight;
     }
   }
 
-  .lz-skeleton {
-    width: var(--lz-skeleton-width, 100%);
+  .vsl-skeleton {
+    width: var(--vsl-skeleton-width, 100%);
     max-width: 100%;
-    flex-shrink: var(--lz-skeleton-shrink, 1);
-    height: var(--lz-skeleton-height, 16px);
-    border-radius: var(--lz-skeleton-radius, 8px);
-    background: linear-gradient(90deg, var(--s2) 25%, var(--s3) 50%, var(--s2) 75%);
+    flex-shrink: var(--vsl-skeleton-shrink, 1);
+    height: var(--vsl-skeleton-height, 16px);
+    border-radius: var(--vsl-skeleton-radius, 8px);
+    background: linear-gradient(90deg, var(--vsl-s2) 25%, var(--vsl-s3) 50%, var(--vsl-s2) 75%);
     background-size: 200% 100%;
-    animation: lzShimmer 1.3s linear infinite;
+    animation: vslShimmer 1.3s linear infinite;
   }
 
-  .lz-wave-progress {
-    width: var(--lz-wave-width, 150px);
+  .vsl-wave-progress {
+    width: var(--vsl-wave-width, 150px);
     max-width: 100%;
-    height: calc(10px * var(--lz-scale, 1));
+    height: calc(10px * var(--vsl-scale, 1));
     border-radius: 999px;
     overflow: hidden;
     position: relative;
     mask-image: linear-gradient(
       90deg,
       transparent 0,
-      #000 calc(3px * var(--lz-scale, 1)),
-      #000 calc(100% - calc(3px * var(--lz-scale, 1))),
+      #000 calc(3px * var(--vsl-scale, 1)),
+      #000 calc(100% - calc(3px * var(--vsl-scale, 1))),
       transparent
     );
   }
-  .lz-wave-progress__wave {
+  .vsl-wave-progress__wave {
     position: absolute;
     inset-inline-start: 0;
     top: 0;
     width: 476px;
     height: 10px;
-    animation: lzWave 1.4s linear infinite;
+    animation: vslWave 1.4s linear infinite;
   }
-  .lz-wave-progress__line {
+  .vsl-wave-progress__line {
     fill: none;
-    stroke: var(--lz-wave-color, var(--primary));
+    stroke: var(--vsl-wave-color, var(--vsl-primary));
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .lz-loader {
+  .vsl-loader {
     display: inline-grid;
     place-items: center;
     flex: none;
   }
-  .lz-loader__shape {
-    width: var(--lz-loader-size, calc(20px * var(--lz-scale, 1)));
-    height: var(--lz-loader-size, calc(20px * var(--lz-scale, 1)));
-    fill: var(--lz-loader-color, var(--primary));
-    animation: lzLoaderSpin 2.4s infinite;
+  .vsl-loader__shape {
+    width: var(--vsl-loader-size, calc(20px * var(--vsl-scale, 1)));
+    height: var(--vsl-loader-size, calc(20px * var(--vsl-scale, 1)));
+    fill: var(--vsl-loader-color, var(--vsl-primary));
+    animation: vslLoaderSpin 2.4s infinite;
   }
-  .lz-loader__still {
+  .vsl-loader__still {
     display: none;
   }
-  .lz-loader[data-container] {
-    width: calc(44px * var(--lz-scale, 1));
-    height: calc(44px * var(--lz-scale, 1));
-    border-radius: var(--lz-field-radius, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--pc);
+  .vsl-loader[data-container] {
+    width: calc(44px * var(--vsl-scale, 1));
+    height: calc(44px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-pc);
   }
-  .lz-loader[data-container] .lz-loader__shape {
-    fill: var(--lz-loader-color, var(--on-pc));
+  .vsl-loader[data-container] .vsl-loader__shape {
+    fill: var(--vsl-loader-color, var(--vsl-on-pc));
   }
   /* Each morph turns it a third more, easing with the shape: a spin that surges as it changes. */
-  @keyframes lzLoaderSpin {
+  @keyframes vslLoaderSpin {
     0% {
       transform: rotate(0deg);
       animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
@@ -120,13 +120,13 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lz-loader__shape {
+    .vsl-loader__shape {
       animation: none;
     }
-    .lz-loader__morph {
+    .vsl-loader__morph {
       display: none;
     }
-    .lz-loader__still {
+    .vsl-loader__still {
       display: inline;
     }
   }

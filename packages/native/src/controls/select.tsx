@@ -1,9 +1,9 @@
-// RN twin of web/components/select — Select. A 44px --s2 pill that opens an --s1
+// RN twin of web/components/select — Select. A 44px --vsl-s2 pill that opens an --vsl-s1
 // options sheet below it (in flow, like the DOM): primary text + check on the selected row, group headers,
 // icons, hints, disabled rows, an in-sheet search, an error / note line and an optional Browse square.
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'

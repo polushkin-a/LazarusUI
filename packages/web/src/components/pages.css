@@ -1,96 +1,96 @@
-/* PageStrip — a 64 --s1 pill of 34×52 page cards (current = --pc + a 2px --primary ring, a drop target while
-   dragging = --primary) and a dashed "add page" card. */
-@layer lazarus {
-  .lz-page-strip {
-    height: calc(64px * var(--lz-scale, 1));
+/* PageStrip — a 64 --vsl-s1 pill of 34×52 page cards (current = --vsl-pc + a 2px --vsl-primary ring, a drop target
+   while dragging = --vsl-primary) and a dashed "add page" card. */
+@layer vessel {
+  .vsl-page-strip {
+    height: calc(64px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    padding: calc(6px * var(--lz-scale, 1));
+    padding: calc(6px * var(--vsl-scale, 1));
     border-radius: 24px;
-    background: var(--s1);
+    background: var(--vsl-s1);
     display: inline-flex;
     align-items: center;
-    gap: calc(6px * var(--lz-scale, 1));
+    gap: calc(6px * var(--vsl-scale, 1));
   }
-  .lz-page-strip__page {
-    width: calc(34px * var(--lz-scale, 1));
-    height: calc(52px * var(--lz-scale, 1));
+  .vsl-page-strip__page {
+    width: calc(34px * var(--vsl-scale, 1));
+    height: calc(52px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    padding: calc(5px * var(--lz-scale, 1));
+    padding: calc(5px * var(--vsl-scale, 1));
     border: none;
     border-radius: 12px;
-    background: var(--s2);
-    color: var(--on-var);
+    background: var(--vsl-s2);
+    color: var(--vsl-on-var);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    font-family: var(--font-mono);
-    font-size: calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-family: var(--vsl-font-mono);
+    font-size: calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
     cursor: pointer;
     transition:
-      box-shadow 0.23s var(--fx),
-      background-color 0.23s var(--fx),
-      transform 0.36s var(--sp-fast);
+      box-shadow 0.23s var(--vsl-fx),
+      background-color 0.23s var(--vsl-fx),
+      transform 0.36s var(--vsl-sp-fast);
   }
-  .lz-page-strip__page:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-page-strip__page:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-page-strip__page[data-current] {
-    background: var(--pc);
-    box-shadow: 0 0 0 2px var(--primary);
-    color: var(--on-pc);
+  .vsl-page-strip__page[data-current] {
+    background: var(--vsl-pc);
+    box-shadow: 0 0 0 2px var(--vsl-primary);
+    color: var(--vsl-on-pc);
   }
-  .lz-page-strip__page[data-hot] {
-    background: var(--primary);
-    color: var(--on-primary);
+  .vsl-page-strip__page[data-hot] {
+    background: var(--vsl-primary);
+    color: var(--vsl-on-primary);
   }
-  .lz-page-strip__page[data-movable] {
+  .vsl-page-strip__page[data-movable] {
     cursor: grab;
   }
-  .lz-page-strip[data-dragging] .lz-page-strip__page[data-movable] {
+  .vsl-page-strip[data-dragging] .vsl-page-strip__page[data-movable] {
     cursor: grabbing;
   }
   @media (hover: hover) {
-    .lz-page-strip__page:hover {
+    .vsl-page-strip__page:hover {
       filter: brightness(1.12);
     }
   }
-  .lz-page-strip__page:active {
+  .vsl-page-strip__page:active {
     transform: scale(0.92);
   }
-  .lz-page-strip__add {
-    width: calc(34px * var(--lz-scale, 1));
-    height: calc(52px * var(--lz-scale, 1));
+  .vsl-page-strip__add {
+    width: calc(34px * var(--vsl-scale, 1));
+    height: calc(52px * var(--vsl-scale, 1));
     border: none;
     border-radius: 12px;
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--outline);
-    color: var(--on-var);
+    box-shadow: inset 0 0 0 1.5px var(--vsl-outline);
+    color: var(--vsl-on-var);
     display: grid;
     place-items: center;
     cursor: pointer;
   }
-  .lz-page-strip__add:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-page-strip__add:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .lz-page-strip__add:hover {
-      background: var(--s2);
-      color: var(--on);
+    .vsl-page-strip__add:hover {
+      background: var(--vsl-s2);
+      color: var(--vsl-on);
     }
   }
-  .lz-page-strip__add-icon {
+  .vsl-page-strip__add-icon {
     width: 20px;
     height: 20px;
   }
   @media (forced-colors: active) {
-    .lz-page-strip__page {
+    .vsl-page-strip__page {
       border: 1px solid ButtonText;
     }
-    .lz-page-strip__page[data-current] {
+    .vsl-page-strip__page[data-current] {
       background: Highlight;
       color: HighlightText;
     }

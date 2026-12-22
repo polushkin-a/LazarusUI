@@ -1,8 +1,8 @@
 'use client'
 // Radio: a 22 ring whose dot springs 0 → 1 on select. RadioGroup lays out a labelled
 // list, a row, or cards — one tab stop; arrows / Home / End move the choice (APG radio group); `name` submits it
-// with a form; `disabled` disables the group. Tokens: --lz-radio-size 22 · --lz-card-radius 16 · the field family.
-// Parts: .lz-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.
+// with a form; `disabled` disables the group. Tokens: --vsl-radio-size 22 · --vsl-card-radius 16 · the field family.
+// Parts: .vsl-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue, useRadioGroup } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
@@ -22,7 +22,7 @@ export interface RadioGroupProps
   value?: string
   defaultValue?: string
   onChange?: (v: string) => void
-  /** Each option as an --s2 card with a second line. */
+  /** Each option as an --vsl-s2 card with a second line. */
   cards?: boolean
   /** Lay options out in a row (wrapping) instead of a column. */
   row?: boolean
@@ -56,7 +56,7 @@ export function RadioGroup({
     disabled,
     onKeyDown,
   })
-  const { className, style, rest } = rootProps('lz-radio-group', props)
+  const { className, style, rest } = rootProps('vsl-radio-group', props)
   return (
     <div
       data-layout={cards ? 'cards' : row ? 'row' : 'column'}
@@ -66,17 +66,17 @@ export function RadioGroup({
       style={style}
     >
       {options.map((o, i) => (
-        <button key={o.value} className="lz-radio-group__option" {...radio(o, i)}>
-          <span className="lz-radio-group__ring" aria-hidden="true">
-            <span className="lz-radio-group__dot" />
+        <button key={o.value} className="vsl-radio-group__option" {...radio(o, i)}>
+          <span className="vsl-radio-group__ring" aria-hidden="true">
+            <span className="vsl-radio-group__dot" />
           </span>
           {cards ? (
-            <span className="lz-radio-group__meta">
-              <span className="lz-radio-group__name">{o.label}</span>
-              {o.sub && <span className="lz-radio-group__sub">{o.sub}</span>}
+            <span className="vsl-radio-group__meta">
+              <span className="vsl-radio-group__name">{o.label}</span>
+              {o.sub && <span className="vsl-radio-group__sub">{o.sub}</span>}
             </span>
           ) : (
-            <span className="lz-radio-group__label">{o.label}</span>
+            <span className="vsl-radio-group__label">{o.label}</span>
           )}
         </button>
       ))}

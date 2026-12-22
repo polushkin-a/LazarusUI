@@ -1,5 +1,5 @@
 'use client'
-// Select. A 44px --s2 pill that opens a --s1 popover (1px outline + drop shadow) —
+// Select. A 44px --vsl-s2 pill that opens a --vsl-s1 popover (1px outline + drop shadow) —
 // in the flow by default, or `floating` over the content below. The selected row is primary text + a right-aligned
 // check (no fill); only the hovered / focused row fills. Options carry optional icons, pictures, shortcut hints, group
 // headers and a disabled flag. Error ring + message, a note, an in-sheet filter (`searchable`) and a Browse square
@@ -8,12 +8,12 @@
 // `searchable` the filter box is a combobox: focus stays in it and ↑/↓ move the active option (aria-activedescendant).
 // `floating` sheets go to the browser's top layer and flip above the pill when there's no room below. `name` submits
 // the value with a form.
-// Parts: .lz-select[data-open][data-invalid][data-disabled] · __label · __row · __head · __value[data-set] · __chevron ·
-// __browse · __sheet[data-floating][data-side] · __search · __search-input · __list · __group-head ·
+// Parts: .vsl-select[data-open][data-invalid][data-disabled] · __label · __row · __head · __value[data-set] ·
+// __chevron · __browse · __sheet[data-floating][data-side] · __search · __search-input · __list · __group-head ·
 // __option[data-selected][data-disabled][data-active]
 // · __thumb · __name · __text · __sub · __hint · __check · __empty · __note[data-error]. Tokens: the field family
-// (./field) + --lz-menu-radius 18 · --lz-menu-bg · --lz-menu-shadow · --lz-option-height 40 · --lz-option-radius 12 ·
-// --lz-select-max-height 320 · --lz-thumb-radius 6 · --lz-z-popover 1000.
+// (./field) + --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow · --vsl-option-height 40 · --vsl-option-radius
+// 12 · --vsl-select-max-height 320 · --vsl-thumb-radius 6 · --vsl-z-popover 1000.
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -192,9 +192,9 @@ export function Select({
   }
   const lead = (o: SelectOption | undefined) =>
     o?.image ? (
-      <img className="lz-select__thumb" src={o.image} alt="" />
+      <img className="vsl-select__thumb" src={o.image} alt="" />
     ) : (
-      o?.icon && <Icon className="lz-select__lead" name={o.icon} />
+      o?.icon && <Icon className="vsl-select__lead" name={o.icon} />
     )
   const renderRow = (o: SelectOption) => {
     const i = ordered.indexOf(o)
@@ -203,7 +203,7 @@ export function Select({
       <div
         key={o.value}
         id={optId(i)}
-        className="lz-select__option"
+        className="vsl-select__option"
         role="option"
         tabIndex={searchable ? undefined : -1}
         aria-selected={sel}
@@ -223,22 +223,22 @@ export function Select({
       >
         {lead(o)}
         {o.sub ? (
-          <span className="lz-select__text">
-            <span className="lz-select__name">{o.label}</span>
-            <span className="lz-select__sub">{o.sub}</span>
+          <span className="vsl-select__text">
+            <span className="vsl-select__name">{o.label}</span>
+            <span className="vsl-select__sub">{o.sub}</span>
           </span>
         ) : (
-          <span className="lz-select__name">{o.label}</span>
+          <span className="vsl-select__name">{o.label}</span>
         )}
-        {o.hint && <span className="lz-select__hint">{o.hint}</span>}
-        {sel && <Icon className="lz-select__check" name="check" />}
+        {o.hint && <span className="vsl-select__hint">{o.hint}</span>}
+        {sel && <Icon className="vsl-select__check" name="check" />}
       </div>
     )
   }
   const labelId = `${id}-label`
   const valueId = `${id}-value`
   const noteId = `${id}-note`
-  const { className, style, rest } = rootProps('lz-select', props)
+  const { className, style, rest } = rootProps('vsl-select', props)
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: keys bubble up from the pill and the listbox (one handler for both)
     <div
@@ -256,16 +256,16 @@ export function Select({
       }}
     >
       {label != null && (
-        <label className="lz-field__label lz-select__label" id={labelId} htmlFor={`${id}-head`}>
+        <label className="vsl-field__label vsl-select__label" id={labelId} htmlFor={`${id}-head`}>
           {label}
         </label>
       )}
-      <div className="lz-select__row" ref={row}>
+      <div className="vsl-select__row" ref={row}>
         <button
           ref={head}
           id={`${id}-head`}
           type="button"
-          className="lz-select__head"
+          className="vsl-select__head"
           aria-haspopup="listbox"
           aria-expanded={shownOpen}
           aria-controls={shownOpen && shown.length ? `${id}-list` : undefined}
@@ -278,37 +278,37 @@ export function Select({
           onClick={() => !disabled && (open ? close(true) : openSheet())}
         >
           {lead(current)}
-          <span className="lz-select__value" id={valueId} data-set={current ? '' : undefined}>
+          <span className="vsl-select__value" id={valueId} data-set={current ? '' : undefined}>
             {current ? current.label : placeholder}
           </span>
-          <span className="lz-select__chevron">
-            <Icon className="lz-select__chevron-icon" name="expand_more" />
+          <span className="vsl-select__chevron">
+            <Icon className="vsl-select__chevron-icon" name="expand_more" />
           </span>
         </button>
         {onBrowse && (
           <button
             type="button"
-            className="lz-select__browse"
+            className="vsl-select__browse"
             onClick={onBrowse}
             title={labels.browse ?? 'Browse'}
             aria-label={labels.browse ?? 'Browse'}
           >
-            <Icon className="lz-select__browse-icon" name="folder_open" />
+            <Icon className="vsl-select__browse-icon" name="folder_open" />
           </button>
         )}
       </div>
       {shownOpen && (
         <div
           ref={sheet}
-          className="lz-select__sheet"
+          className="vsl-select__sheet"
           data-floating={floating || undefined}
           popover={floating ? 'manual' : undefined}
         >
           {searchable && (
-            <div className="lz-select__search">
-              <Icon className="lz-select__lead" name="search" />
+            <div className="vsl-select__search">
+              <Icon className="vsl-select__lead" name="search" />
               <input
-                className="lz-select__search-input"
+                className="vsl-select__search-input"
                 role="combobox"
                 aria-expanded
                 aria-controls={shown.length ? `${id}-list` : undefined}
@@ -327,7 +327,7 @@ export function Select({
             </div>
           )}
           {shown.length === 0 ? (
-            <div className="lz-select__empty" role="status">
+            <div className="vsl-select__empty" role="status">
               {labels.empty ?? 'No matches'}
             </div>
           ) : (
@@ -335,7 +335,7 @@ export function Select({
               ref={list}
               id={`${id}-list`}
               role="listbox"
-              className="lz-select__list"
+              className="vsl-select__list"
               aria-labelledby={label != null ? labelId : undefined}
               onKeyDown={searchable ? undefined : onListKey}
             >
@@ -343,7 +343,7 @@ export function Select({
               {groups.map((g) => (
                 // biome-ignore lint/a11y/useSemanticElements: an ARIA listbox groups options with role="group", not <fieldset>
                 <div key={g} role="group" aria-label={g}>
-                  <div className="lz-select__group-head" aria-hidden>
+                  <div className="vsl-select__group-head" aria-hidden>
                     {g}
                   </div>
                   {shown.filter((o) => o.group === g).map(renderRow)}
@@ -354,13 +354,13 @@ export function Select({
         </div>
       )}
       {error ? (
-        <div className="lz-select__note" id={noteId} data-error="" role="alert">
-          <Icon className="lz-select__note-icon" name="error" />
+        <div className="vsl-select__note" id={noteId} data-error="" role="alert">
+          <Icon className="vsl-select__note-icon" name="error" />
           {error}
         </div>
       ) : (
         note && (
-          <div className="lz-select__note" id={noteId}>
+          <div className="vsl-select__note" id={noteId}>
             {note}
           </div>
         )

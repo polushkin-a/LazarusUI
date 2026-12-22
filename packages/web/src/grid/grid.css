@@ -1,13 +1,13 @@
 /* GridCanvas — the tile grid: cell guides, placed tiles that glide to their cells on a spring, landing ghosts, and
    the dragged tile in the top layer. Positions and sizes are px numbers from the layout maths, passed per element as
    --_x / --_y / --_w / --_h; the drag ghost and the dragged tile are moved by writing their transform each frame. */
-@layer lazarus {
-  .lz-grid-canvas {
+@layer vessel {
+  .vsl-grid-canvas {
     position: relative;
     width: var(--_w);
     height: var(--_h);
   }
-  .lz-grid-canvas__guides {
+  .vsl-grid-canvas__guides {
     position: absolute;
     inset: 0;
     display: grid;
@@ -16,13 +16,13 @@
     gap: var(--_gap);
     pointer-events: none;
   }
-  /* A quiet inset --outline ring at the tile radius. */
-  .lz-grid-canvas__guide {
+  /* A quiet inset --vsl-outline ring at the tile radius. */
+  .vsl-grid-canvas__guide {
     border-radius: 24px;
-    box-shadow: inset 0 0 0 1.5px var(--outline);
+    box-shadow: inset 0 0 0 1.5px var(--vsl-outline);
   }
-  .lz-grid-canvas__placed,
-  .lz-grid-canvas__tile {
+  .vsl-grid-canvas__placed,
+  .vsl-grid-canvas__tile {
     position: absolute;
     left: 0;
     top: 0;
@@ -31,59 +31,59 @@
     height: var(--_h);
   }
   /* A drag-in's ghost: over the tiles, so its colour shows on a taken cell too. */
-  .lz-grid-canvas__placed[data-inert] {
+  .vsl-grid-canvas__placed[data-inert] {
     pointer-events: none;
     z-index: 12;
   }
-  .lz-grid-canvas__tile {
+  .vsl-grid-canvas__tile {
     cursor: grab;
     /* touch and pen drive the drag themselves: no panning or zooming starts on a tile */
     touch-action: none;
     border-radius: 24px;
     /* neighbours glide to their live-reflow (and post-drop / post-resize) cells on the spring */
-    transition: transform 0.36s var(--sp-fast, ease);
+    transition: transform 0.36s var(--vsl-sp-fast, ease);
   }
-  .lz-grid-canvas__tile:hover {
+  .vsl-grid-canvas__tile:hover {
     z-index: 9;
   }
-  .lz-grid-canvas__tile[data-selected] {
+  .vsl-grid-canvas__tile[data-selected] {
     z-index: 10;
   }
   /* Keyboard: the FocusRing shows focus; the browser's own outline would square it off. */
-  .lz-grid-canvas__tile:focus {
+  .vsl-grid-canvas__tile:focus {
     outline: none;
   }
-  .lz-grid-canvas__tile[data-held] {
+  .vsl-grid-canvas__tile[data-held] {
     z-index: 11;
     transform: translate(var(--_x), var(--_y)) scale(1.03);
   }
-  .lz-grid-canvas__tile[data-invalid] {
+  .vsl-grid-canvas__tile[data-invalid] {
     opacity: 0.6;
     filter: saturate(0.4);
   }
-  .lz-grid-canvas__content {
+  .vsl-grid-canvas__content {
     pointer-events: none;
     width: 100%;
     height: 100%;
   }
-  .lz-grid-canvas__arrows {
+  .vsl-grid-canvas__arrows {
     position: absolute;
     left: var(--_x);
     top: var(--_y);
     z-index: 6;
   }
-  .lz-grid-canvas__pad {
+  .vsl-grid-canvas__pad {
     position: absolute;
     left: var(--_x);
     top: var(--_y);
     z-index: 5;
-    transition: transform 0.36s var(--sp-fast, ease);
+    transition: transform 0.36s var(--vsl-sp-fast, ease);
   }
-  .lz-grid-canvas__pad:hover {
+  .vsl-grid-canvas__pad:hover {
     transform: scale(1.12);
   }
   /* The landing ghost under a dragged tile; its transform is written on each move. */
-  .lz-grid-canvas__ghost {
+  .vsl-grid-canvas__ghost {
     position: absolute;
     left: 0;
     top: 0;
@@ -94,7 +94,7 @@
   }
 
   /* The layer of the dragged tile (./DragLayer): a popover without the browser's own popover box. */
-  .lz-grid-drag {
+  .vsl-grid-drag {
     position: fixed;
     inset: 0 auto auto 0;
     z-index: 9999;
@@ -109,12 +109,12 @@
     pointer-events: none;
   }
   /* Its transform is written on each move. */
-  .lz-grid-drag__box {
+  .vsl-grid-drag__box {
     transform-origin: top left;
     width: var(--_w);
     height: var(--_h);
   }
-  .lz-grid-drag__tile {
+  .vsl-grid-drag__tile {
     width: 100%;
     height: 100%;
     border-radius: 24px;
@@ -124,7 +124,7 @@
       transform 0.15s,
       opacity 0.15s;
   }
-  .lz-grid-drag__tile[data-invalid] {
+  .vsl-grid-drag__tile[data-invalid] {
     transform: scale(1.04);
     opacity: 0.92;
   }

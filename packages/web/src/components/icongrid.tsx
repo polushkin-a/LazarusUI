@@ -1,8 +1,8 @@
 'use client'
-// IconGrid: square cells, rest r12 → selected r14 (--pc +
-// 2px --primary ring). Tokens: --lz-icon-grid-columns 6 · --lz-icon-grid-gap 8 · --lz-icon-grid-glyph 22 ·
-// --lz-icon-cell-radius 12 · --lz-icon-cell-radius-selected 14. Parts: .lz-icon-grid · __cell[data-selected] · __icon ·
-// __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.
+// IconGrid: square cells, rest r12 → selected r14 (--vsl-pc +
+// 2px --vsl-primary ring). Tokens: --vsl-icon-grid-columns 6 · --vsl-icon-grid-gap 8 · --vsl-icon-grid-glyph 22 ·
+// --vsl-icon-cell-radius 12 · --vsl-icon-cell-radius-selected 14. Parts: .vsl-icon-grid · __cell[data-selected] ·
+// __icon · __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.
 import type { HTMLAttributes, Ref } from 'react'
 import { FormValue, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
@@ -34,7 +34,7 @@ export interface IconGridProps
   image?: IconGridImage
   /** Cells per row (default 6). */
   columns?: number
-  /** Glyph size (px or CSS). Default 22 (scaled), or the `--lz-icon-grid-glyph` token. */
+  /** Glyph size (px or CSS). Default 22 (scaled), or the `--vsl-icon-grid-glyph` token. */
   glyph?: Size
   /** Accessible name / tooltip of the upload cell. */
   uploadLabel?: string
@@ -64,8 +64,8 @@ export function IconGrid({
   const stop = image?.selected
     ? 'image'
     : (icons.find((n) => n === value && !off(n)) ?? (image ? 'image' : icons.find((n) => !off(n))))
-  const vars: CSSVars = { '--lz-icon-grid-columns': columns, '--lz-icon-grid-glyph': toCss(glyph) }
-  const { className, style, rest } = rootProps('lz-icon-grid', props, vars)
+  const vars: CSSVars = { '--vsl-icon-grid-columns': columns, '--vsl-icon-grid-glyph': toCss(glyph) }
+  const { className, style, rest } = rootProps('vsl-icon-grid', props, vars)
   return (
     <div
       role="radiogroup"
@@ -83,7 +83,7 @@ export function IconGrid({
         <button
           type="button"
           role="radio"
-          className="lz-icon-grid__cell"
+          className="vsl-icon-grid__cell"
           aria-checked={image.selected}
           aria-label={image.title}
           tabIndex={stop === 'image' ? 0 : -1}
@@ -91,7 +91,7 @@ export function IconGrid({
           onClick={image.onSelect}
           title={image.title}
         >
-          <img className="lz-icon-grid__image" src={image.src} alt="" />
+          <img className="vsl-icon-grid__image" src={image.src} alt="" />
         </button>
       )}
       {icons.map((n) => {
@@ -102,7 +102,7 @@ export function IconGrid({
             key={n}
             type="button"
             role="radio"
-            className="lz-icon-grid__cell"
+            className="vsl-icon-grid__cell"
             aria-checked={sel}
             aria-label={n}
             tabIndex={stop === n ? 0 : -1}
@@ -111,19 +111,19 @@ export function IconGrid({
             onClick={() => setValue(n)}
             title={n}
           >
-            <Icon className="lz-icon-grid__icon" name={n} />
+            <Icon className="vsl-icon-grid__icon" name={n} />
           </button>
         )
       })}
       {onUpload && (
         <button
           type="button"
-          className="lz-icon-grid__upload"
+          className="vsl-icon-grid__upload"
           onClick={onUpload}
           title={uploadLabel}
           aria-label={uploadLabel}
         >
-          <Icon className="lz-icon-grid__icon" name="add_photo_alternate" />
+          <Icon className="vsl-icon-grid__icon" name="add_photo_alternate" />
         </button>
       )}
       <FormValue name={name} value={picked || undefined} />

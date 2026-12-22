@@ -1,78 +1,79 @@
-/* IconGrid — square cells; rest r12 → selected r14 (--pc + 2px --primary ring); an optional dashed upload cell. */
-@layer lazarus {
-  .lz-icon-grid {
+/* IconGrid — square cells; rest r12 → selected r14 (--vsl-pc + 2px --vsl-primary ring); an optional dashed upload
+   cell. */
+@layer vessel {
+  .vsl-icon-grid {
     display: grid;
-    grid-template-columns: repeat(var(--lz-icon-grid-columns, 6), minmax(0, 1fr));
-    gap: var(--lz-icon-grid-gap, calc(8px * var(--lz-scale, 1)));
+    grid-template-columns: repeat(var(--vsl-icon-grid-columns, 6), minmax(0, 1fr));
+    gap: var(--vsl-icon-grid-gap, calc(8px * var(--vsl-scale, 1)));
   }
-  .lz-icon-grid__cell {
+  .vsl-icon-grid__cell {
     aspect-ratio: 1;
     border: none;
-    border-radius: var(--lz-icon-cell-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--s2);
-    color: var(--on);
+    border-radius: var(--vsl-icon-cell-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-s2);
+    color: var(--vsl-on);
     display: grid;
     place-items: center;
     cursor: pointer;
     transition:
-      border-radius 0.23s var(--sp-fast, ease),
-      background-color 0.15s var(--fx, ease);
+      border-radius 0.23s var(--vsl-sp-fast, ease),
+      background-color 0.15s var(--vsl-fx, ease);
   }
-  .lz-icon-grid__cell:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-icon-grid__cell:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-icon-grid__cell:disabled {
+  .vsl-icon-grid__cell:disabled {
     opacity: 0.4;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
     cursor: default;
   }
-  .lz-icon-grid__cell[data-selected] {
-    border-radius: var(--lz-icon-cell-radius-selected, calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--pc);
-    box-shadow: inset 0 0 0 2px var(--primary);
-    color: var(--on-pc);
+  .vsl-icon-grid__cell[data-selected] {
+    border-radius: var(--vsl-icon-cell-radius-selected, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-pc);
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
+    color: var(--vsl-on-pc);
   }
   @media (hover: hover) {
-    .lz-icon-grid__cell:hover:not(:disabled) {
+    .vsl-icon-grid__cell:hover:not(:disabled) {
       filter: brightness(1.1);
     }
   }
-  .lz-icon-grid__icon {
-    width: var(--lz-icon-grid-glyph, calc(22px * var(--lz-scale, 1)));
-    height: var(--lz-icon-grid-glyph, calc(22px * var(--lz-scale, 1)));
+  .vsl-icon-grid__icon {
+    width: var(--vsl-icon-grid-glyph, calc(22px * var(--vsl-scale, 1)));
+    height: var(--vsl-icon-grid-glyph, calc(22px * var(--vsl-scale, 1)));
   }
-  .lz-icon-grid__image {
-    width: calc(26px * var(--lz-scale, 1));
-    height: calc(26px * var(--lz-scale, 1));
+  .vsl-icon-grid__image {
+    width: calc(26px * var(--vsl-scale, 1));
+    height: calc(26px * var(--vsl-scale, 1));
     object-fit: contain;
-    border-radius: calc(6px * var(--lz-scale, 1));
+    border-radius: calc(6px * var(--vsl-scale, 1));
   }
-  .lz-icon-grid__upload {
+  .vsl-icon-grid__upload {
     aspect-ratio: 1;
-    border: 1.5px dashed var(--outline);
-    border-radius: var(--lz-icon-cell-radius, calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    border: 1.5px dashed var(--vsl-outline);
+    border-radius: var(--vsl-icon-cell-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: transparent;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
     display: grid;
     place-items: center;
     cursor: pointer;
   }
-  .lz-icon-grid__upload:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-icon-grid__upload:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .lz-icon-grid__upload:hover {
-      border-color: var(--primary);
-      color: var(--on);
+    .vsl-icon-grid__upload:hover {
+      border-color: var(--vsl-primary);
+      color: var(--vsl-on);
     }
   }
   @media (forced-colors: active) {
-    .lz-icon-grid__cell {
+    .vsl-icon-grid__cell {
       border: 1px solid ButtonText;
     }
-    .lz-icon-grid__cell[data-selected] {
+    .vsl-icon-grid__cell[data-selected] {
       background: Highlight;
       color: HighlightText;
     }

@@ -1,9 +1,9 @@
 'use client'
 // connected button group: h52, 3px gaps, inner r8 / outer r26; the selected member
-// grows, turns --primary, rounds fully and shows a check. Tokens: --lz-group-height 52 · --lz-group-radius 26 ·
-// --lz-group-radius-inner 8 · --lz-group-radius-pressed 12 · --lz-group-font-size 14 ·
-// --lz-group-grow 1.45. A radio group: one tab stop, arrows / Home / End move the choice; `name` submits it.
-// Parts: .lz-connected-group[data-disabled] · __item[data-selected] · __check.
+// grows, turns --vsl-primary, rounds fully and shows a check. Tokens: --vsl-group-height 52 · --vsl-group-radius 26 ·
+// --vsl-group-radius-inner 8 · --vsl-group-radius-pressed 12 · --vsl-group-font-size 14 ·
+// --vsl-group-grow 1.45. A radio group: one tab stop, arrows / Home / End move the choice; `name` submits it.
+// Parts: .vsl-connected-group[data-disabled] · __item[data-selected] · __check.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue, useRadioGroup } from '../a11y'
 import { Icon } from '../Icon'
@@ -53,13 +53,13 @@ export function ConnectedGroup({
     disabled,
     onKeyDown,
   })
-  const vars: CSSVars | undefined = grow === 1.45 ? undefined : { '--lz-group-grow': grow }
-  const { className, style, rest } = rootProps('lz-connected-group', props, vars)
+  const vars: CSSVars | undefined = grow === 1.45 ? undefined : { '--vsl-group-grow': grow }
+  const { className, style, rest } = rootProps('vsl-connected-group', props, vars)
   return (
     <div data-disabled={disabled || undefined} {...rest} {...group} className={className} style={style}>
       {options.map((o, i) => (
-        <button key={o.value} className="lz-connected-group__item" {...radio(o, i)}>
-          {o.value === value && <Icon className="lz-connected-group__check" name="check" />}
+        <button key={o.value} className="vsl-connected-group__item" {...radio(o, i)}>
+          {o.value === value && <Icon className="vsl-connected-group__check" name="check" />}
           {o.label}
         </button>
       ))}

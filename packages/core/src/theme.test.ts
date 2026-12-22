@@ -25,8 +25,8 @@ describe('theme', () => {
 
   it('emits CSS custom properties for the DOM', () => {
     const v = themeCssVars(dark)
-    expect(v['--primary']).toBe(dark.primary)
-    expect(v['--shadow']).toMatch(/^0 \d+px \d+px rgba/)
+    expect(v['--vsl-primary']).toBe(dark.primary)
+    expect(v['--vsl-shadow']).toMatch(/^0 \d+px \d+px rgba/)
   })
 
   it('creates themes from a palette, a custom seed and token overrides', () => {

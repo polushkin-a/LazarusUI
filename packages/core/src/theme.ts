@@ -115,40 +115,40 @@ const paintable = (tokens: Partial<TokensV2> | undefined): Partial<TokensV2> =>
 export function themeCssVars(t: Theme): Record<string, string> {
   const sc = t.shadowCard
   return {
-    '--bg': t.bg,
-    '--s1': t.s1,
-    '--s2': t.s2,
-    '--s3': t.s3,
-    '--on': t.on,
-    '--on-var': t.onVar,
-    '--outline': t.outline,
-    '--track': t.track,
-    '--primary': t.primary,
-    '--on-primary': t.onPrimary,
-    '--pc': t.pc,
-    '--on-pc': t.onPc,
-    '--tertiary': t.tertiary,
-    '--on-tertiary': t.onTertiary,
-    '--tc': t.tc,
-    '--on-tc': t.onTc,
-    '--ok': t.ok,
-    '--ok-c': t.okC,
-    '--warn': t.warn,
-    '--warn-c': t.warnC,
-    '--crit': t.crit,
-    '--crit-c': t.critC,
-    '--on-status': t.onStatus,
-    '--scrim': t.scrim,
+    '--vsl-bg': t.bg,
+    '--vsl-s1': t.s1,
+    '--vsl-s2': t.s2,
+    '--vsl-s3': t.s3,
+    '--vsl-on': t.on,
+    '--vsl-on-var': t.onVar,
+    '--vsl-outline': t.outline,
+    '--vsl-track': t.track,
+    '--vsl-primary': t.primary,
+    '--vsl-on-primary': t.onPrimary,
+    '--vsl-pc': t.pc,
+    '--vsl-on-pc': t.onPc,
+    '--vsl-tertiary': t.tertiary,
+    '--vsl-on-tertiary': t.onTertiary,
+    '--vsl-tc': t.tc,
+    '--vsl-on-tc': t.onTc,
+    '--vsl-ok': t.ok,
+    '--vsl-ok-c': t.okC,
+    '--vsl-warn': t.warn,
+    '--vsl-warn-c': t.warnC,
+    '--vsl-crit': t.crit,
+    '--vsl-crit-c': t.critC,
+    '--vsl-on-status': t.onStatus,
+    '--vsl-scrim': t.scrim,
     // The fader handle: a light bar on dark, the slider's own colour on light (never black).
-    '--fader-hd': t.dark ? t.on : t.primary,
-    '--shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${withAlpha(sc.shadowColor, sc.shadowOpacity)}`,
+    '--vsl-fader-hd': t.dark ? t.on : t.primary,
+    '--vsl-shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${withAlpha(sc.shadowColor, sc.shadowOpacity)}`,
   }
 }
 
 /**
  * The colour behind `var(--hue-<h>-<part>)` (one item drawn in its own hue, e.g. a channel or a tag): the hue's
- * tone for this theme — `primary`, `on-primary`, `pc`, `on-pc`, or `hd` (the fader handle: light ink on dark, the colour
- * itself on light). Unknown parts → transparent.
+ * tone for this theme — `primary`, `on-primary`, `pc`, `on-pc`, or `hd` (the fader handle: light ink on dark, the
+ * colour itself on light). Unknown parts → transparent.
  */
 export function huePaint(t: Theme, h: number, part: string): string {
   const x = hueTones(h, t.dark)
@@ -244,7 +244,7 @@ export const SPACING = {
 } as const
 
 // fonts: Geist Mono for numbers/codes, Onest for UI prose/labels. On native load them with
-// @expo-google-fonts (`useFonts`); on the web `LAZARUS_CSS` (./css) aliases these names to the web fonts. A
+// @expo-google-fonts (`useFonts`); on the web `VESSEL_CSS` (./css) aliases these names to the web fonts. A
 // family name encodes its weight, so an Onest/Geist fontFamily makes fontWeight redundant — fontWeight stays
 // only as a fallback for surfaces that haven't loaded the font yet.
 export const FONT = {

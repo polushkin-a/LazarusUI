@@ -3,19 +3,19 @@
 A theme is a flat set of about 24 colour **tokens** — surfaces, ink, the accent roles and the status colours. On the DOM
 they become CSS variables, so every component (and your own CSS) reads the same source.
 
-| Token                          | CSS variable                            | Used for                                   |
-| ------------------------------ | --------------------------------------- | ------------------------------------------ |
-| `bg`                           | `--bg`                                  | Page background                            |
-| `s1` `s2` `s3`                 | `--s1` `--s2` `--s3`                    | Surfaces: cards, fields, hover             |
-| `on` `onVar`                   | `--on` `--on-var`                       | Text: primary and muted                    |
-| `outline` `track`              | `--outline` `--track`                   | Hairlines, slider and progress tracks      |
-| `primary` `onPrimary`          | `--primary` `--on-primary`              | The accent and the ink on it               |
-| `pc` `onPc`                    | `--pc` `--on-pc`                        | Primary container (tonal fills, selection) |
-| `tertiary` `onTertiary`        | `--tertiary` `--on-tertiary`            | The second accent and the ink on it        |
-| `tc` `onTc`                    | `--tc` `--on-tc`                        | Tertiary container (tonal fills, FAB)      |
-| `ok` `warn` `crit` (+ `okC` …) | `--ok` `--warn` `--crit` (+ `--ok-c` …) | Status colours and their containers        |
-| `onStatus`                     | `--on-status`                           | Ink on a solid status fill                 |
-| `scrim`                        | `--scrim`                               | Behind dialogs                             |
+| Token                          | CSS variable                                            | Used for                                   |
+| ------------------------------ | ------------------------------------------------------- | ------------------------------------------ |
+| `bg`                           | `--vsl-bg`                                              | Page background                            |
+| `s1` `s2` `s3`                 | `--vsl-s1` `--vsl-s2` `--vsl-s3`                        | Surfaces: cards, fields, hover             |
+| `on` `onVar`                   | `--vsl-on` `--vsl-on-var`                               | Text: primary and muted                    |
+| `outline` `track`              | `--vsl-outline` `--vsl-track`                           | Hairlines, slider and progress tracks      |
+| `primary` `onPrimary`          | `--vsl-primary` `--vsl-on-primary`                      | The accent and the ink on it               |
+| `pc` `onPc`                    | `--vsl-pc` `--vsl-on-pc`                                | Primary container (tonal fills, selection) |
+| `tertiary` `onTertiary`        | `--vsl-tertiary` `--vsl-on-tertiary`                    | The second accent and the ink on it        |
+| `tc` `onTc`                    | `--vsl-tc` `--vsl-on-tc`                                | Tertiary container (tonal fills, FAB)      |
+| `ok` `warn` `crit` (+ `okC` …) | `--vsl-ok` `--vsl-warn` `--vsl-crit` (+ `--vsl-ok-c` …) | Status colours and their containers        |
+| `onStatus`                     | `--vsl-on-status`                                       | Ink on a solid status fill                 |
+| `scrim`                        | `--vsl-scrim`                                           | Behind dialogs                             |
 
 ## Built-in palettes
 
@@ -24,7 +24,7 @@ chroma); the engine derives every token with fixed lightness steps and converts 
 understands neither `oklch()` nor CSS variables, gets the very same colours.
 
 ```tsx
-import { getTheme, PALETTE_LIST } from '@lazarus-ui/web'
+import { getTheme, PALETTE_LIST } from '@vessel-ui/web'
 
 const theme = getTheme('electropop', 'light')
 PALETTE_LIST.map((p) => p.label) // ['Palenight', 'Oceanic', 'Stormy morning', …]
@@ -35,7 +35,7 @@ PALETTE_LIST.map((p) => p.label) // ['Palenight', 'Oceanic', 'Stormy morning', �
 `createTheme` builds a theme from a built-in palette, from your own seed, or both — then lets you pin any token:
 
 ```tsx
-import { createTheme } from '@lazarus-ui/web'
+import { createTheme } from '@vessel-ui/web'
 
 // A brand hue: everything else (surfaces, containers, ink) is derived.
 const green = createTheme({ seed: { h: 150, c: 0.14 }, scheme: 'light' })
@@ -67,7 +67,7 @@ a status fill. A test holds all 23 palettes to it. A seed of your own or a pinne
 `contrastRatio`:
 
 ```tsx
-import { contrastRatio, createTheme } from '@lazarus-ui/web'
+import { contrastRatio, createTheme } from '@vessel-ui/web'
 
 const t = createTheme({ seed: { h: 95, c: 0.2 }, scheme: 'light' })
 contrastRatio(t.onPrimary, t.primary) // ≥ 4.5 for body text, ≥ 3 for large text and icons
@@ -86,16 +86,16 @@ palette:
 
 ## Reading the theme in your own CSS
 
-The variables are plain CSS, so styled-components, CSS modules, Tailwind (`bg-[var(--s2)]`) and inline styles can all
+The variables are plain CSS, so styled-components, CSS modules, Tailwind (`bg-[var(--vsl-s2)]`) and inline styles can all
 use them:
 
 ```css
 .my-card {
-  background: var(--s1);
-  color: var(--on);
-  border: 1px solid var(--outline);
+  background: var(--vsl-s1);
+  color: var(--vsl-on);
+  border: 1px solid var(--vsl-outline);
 }
 .my-card:hover {
-  background: var(--s2);
+  background: var(--vsl-s2);
 }
 ```

@@ -1,9 +1,9 @@
 'use client'
 // Fader. Thick and squared for a
-// thumb: 64 tall, outer r22 / inner r8, an 8px gap around a 6px --on handle that overhangs by 4. Ticks
-// every 12.5%, a long detent at 100%. Fill turns --warn above 150% and --crit at 0. Pointer capture keeps
+// thumb: 64 tall, outer r22 / inner r8, an 8px gap around a 6px --vsl-on handle that overhangs by 4. Ticks
+// every 12.5%, a long detent at 100%. Fill turns --vsl-warn above 150% and --vsl-crit at 0. Pointer capture keeps
 // the value when a finger drifts off; values land on the step grid from `min`.
-// Parts: .lz-volume-fader[data-level][data-readonly][data-dragging] · __header · __name · __readonly · __value ·
+// Parts: .vsl-volume-fader[data-level][data-readonly][data-dragging] · __header · __name · __readonly · __value ·
 // __percent · __track · __fill · __rest · __tick[data-over][data-detent] · __handle · __scale · __default.
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
@@ -25,7 +25,7 @@ export interface VolumeFaderProps
   step?: number
   /** Middle label of the scale row. */
   defaultLabel?: string
-  /** Above this the value turns --warn (default 150). */
+  /** Above this the value turns --vsl-warn (default 150). */
   warnAbove?: number
   /** The long tick (unity gain). Default 100; `null` for none. */
   detent?: number | null
@@ -54,15 +54,15 @@ export function VolumeFader({
   const [value, set] = useControlled(valueProp, defaultValue, onChangeProp)
   const { dragging: drag, handlers } = useRangeTrack({ value, min, max, step, onChange: set, inert: readOnly })
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
-  // fill/value tone: --crit at the floor, --warn above `warnAbove`, else --primary.
+  // fill/value tone: --vsl-crit at the floor, --vsl-warn above `warnAbove`, else --vsl-primary.
   const level = value <= min ? 'floor' : value > warnAbove ? 'warn' : undefined
   const showDetent = detent != null && detent > min && detent < max && value !== detent
   const detentPct = showDetent ? ((detent - min) / (max - min)) * 100 : 0
-  const { className, style, rest } = rootProps('lz-volume-fader', props, { '--_pct': `${pct}%` } as CSSProperties)
+  const { className, style, rest } = rootProps('vsl-volume-fader', props, { '--_pct': `${pct}%` } as CSSProperties)
   const tick = (t: number, detent?: boolean) => (
     <div
       key={detent ? 'detent' : t}
-      className="lz-volume-fader__tick"
+      className="vsl-volume-fader__tick"
       data-over={t < pct || undefined}
       data-detent={detent || undefined}
       style={{ '--_t': `${t}%` } as CSSProperties}
@@ -77,18 +77,18 @@ export function VolumeFader({
       className={className}
       style={style}
     >
-      <div className="lz-volume-fader__header">
-        <span className="lz-volume-fader__name">
+      <div className="vsl-volume-fader__header">
+        <span className="vsl-volume-fader__name">
           {title}
-          {readOnly && <span className="lz-volume-fader__readonly"> · {readOnlyLabel}</span>}
+          {readOnly && <span className="vsl-volume-fader__readonly"> · {readOnlyLabel}</span>}
         </span>
-        <span className="lz-volume-fader__value">
+        <span className="vsl-volume-fader__value">
           {value}
-          <span className="lz-volume-fader__percent">%</span>
+          <span className="vsl-volume-fader__percent">%</span>
         </span>
       </div>
       <div
-        className="lz-volume-fader__track"
+        className="vsl-volume-fader__track"
         role="slider"
         tabIndex={readOnly ? -1 : 0}
         aria-label={title}
@@ -99,15 +99,15 @@ export function VolumeFader({
         aria-valuetext={`${value}%`}
         {...handlers}
       >
-        <div className="lz-volume-fader__fill" />
-        <div className="lz-volume-fader__rest" />
+        <div className="vsl-volume-fader__fill" />
+        <div className="vsl-volume-fader__rest" />
         {TICKS.map((t) => tick(t))}
         {showDetent && tick(detentPct, true)}
-        <div className="lz-volume-fader__handle" />
+        <div className="vsl-volume-fader__handle" />
       </div>
-      <div className="lz-volume-fader__scale">
+      <div className="vsl-volume-fader__scale">
         <span>{min}</span>
-        <span className="lz-volume-fader__default">{defaultLabel}</span>
+        <span className="vsl-volume-fader__default">{defaultLabel}</span>
         <span>{max}</span>
       </div>
     </div>

@@ -73,7 +73,7 @@ export function snapResize(
  * One arrow-step of a resize (tap/hover a pad → its arrows → tap one): the box after
  * moving `edge` one cell out (`dir` 1, grow) or in (-1, shrink) — or null when that size isn't allowed for
  * the tile, leaves its page, or would overlap a neighbour (`others`). An edge with no non-null step shows
- * no arrows: its pad reads --s3 instead of --primary.
+ * no arrows: its pad reads --vsl-s3 instead of --vsl-primary.
  */
 export function resizeStep(
   cur: Box,

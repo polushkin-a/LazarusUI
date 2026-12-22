@@ -2,7 +2,7 @@
 //.
 import { useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, Squish, ui, useT } from './base'
 
@@ -12,7 +12,7 @@ export interface GroupOption {
   disabled?: boolean
 }
 
-/** Connected group: h52, 3px gaps, inner r8 / outer r26; the selected member grows (flex 1.45), turns --primary,
+/** Connected group: h52, 3px gaps, inner r8 / outer r26; the selected member grows (flex 1.45), turns --vsl-primary,
  * rounds fully and shows a check. */
 export function ConnectedGroup({
   options,

@@ -7,7 +7,7 @@
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
-import { clamp } from '@lazarus-ui/core'
+import { clamp } from '@vessel-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { useControlled } from './system'
 
@@ -295,28 +295,28 @@ export function useFloating(
  */
 export function lockScroll(): () => void {
   const root = document.documentElement
-  const locks = Number(root.dataset.lzScrollLocks ?? 0)
+  const locks = Number(root.dataset.vslScrollLocks ?? 0)
   if (!locks) {
     const bar = window.innerWidth - root.clientWidth
-    root.dataset.lzOverflow = root.style.overflow
-    root.dataset.lzPadding = root.style.paddingInlineEnd
+    root.dataset.vslOverflow = root.style.overflow
+    root.dataset.vslPadding = root.style.paddingInlineEnd
     root.style.overflow = 'hidden'
     if (bar > 0) root.style.paddingInlineEnd = `calc(${root.style.paddingInlineEnd || '0px'} + ${bar}px)`
   }
-  root.dataset.lzScrollLocks = String(locks + 1)
+  root.dataset.vslScrollLocks = String(locks + 1)
   let undone = false
   return () => {
     if (undone) return
     undone = true
-    const left = Number(root.dataset.lzScrollLocks ?? 1) - 1
+    const left = Number(root.dataset.vslScrollLocks ?? 1) - 1
     if (left > 0) {
-      root.dataset.lzScrollLocks = String(left)
+      root.dataset.vslScrollLocks = String(left)
       return
     }
-    root.style.overflow = root.dataset.lzOverflow ?? ''
-    root.style.paddingInlineEnd = root.dataset.lzPadding ?? ''
-    delete root.dataset.lzScrollLocks
-    delete root.dataset.lzOverflow
-    delete root.dataset.lzPadding
+    root.style.overflow = root.dataset.vslOverflow ?? ''
+    root.style.paddingInlineEnd = root.dataset.vslPadding ?? ''
+    delete root.dataset.vslScrollLocks
+    delete root.dataset.vslOverflow
+    delete root.dataset.vslPadding
   }
 }

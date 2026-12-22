@@ -1,10 +1,10 @@
 'use client'
 // numeric stepper. − value + on a pill; buttons dim at the limits,
 // tap the value to type a number.
-// Tokens: --lz-stepper-height 44 · --lz-stepper-radius 22 · --lz-stepper-button 36 · --lz-stepper-font-size 17 ·
-// --lz-stepper-value-width (64, 84 with a unit). Parts: .lz-stepper[data-unit][data-editing][data-disabled] · __button ·
-// __icon · __value · __unit · __input.
-import { clamp as clampTo, stepBy } from '@lazarus-ui/core'
+// Tokens: --vsl-stepper-height 44 · --vsl-stepper-radius 22 · --vsl-stepper-button 36 · --vsl-stepper-font-size 17 ·
+// --vsl-stepper-value-width (64, 84 with a unit). Parts: .vsl-stepper[data-unit][data-editing][data-disabled] ·
+// __button · __icon · __value · __unit · __input.
+import { clamp as clampTo, stepBy } from '@vessel-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
 import { composing, FormValue } from '../a11y'
 import { Icon } from '../Icon'
@@ -24,7 +24,8 @@ export interface StepperProps
   /** Unit after the number (`ms`, `%`). */
   suffix?: string
   disabled?: boolean
-  /** Width of the value slot (px or CSS). Default 84 with a unit, 64 without (the `--lz-stepper-value-width` token). */
+  /** Width of the value slot (px or CSS). Default 84 with a unit, 64 without (the `--vsl-stepper-value-width`
+   * token). */
   valueWidth?: Size
   /** Turn a typed string into a number (default `Number`). */
   parse?: (s: string) => number
@@ -87,8 +88,8 @@ export function Stepper({
     const v = clamp(f(value))
     if (v !== value) setValue(v)
   }
-  const vars: CSSVars = { '--lz-stepper-value-width': toCss(valueWidth) }
-  const { className, style, rest } = rootProps('lz-stepper', props, vars)
+  const vars: CSSVars = { '--vsl-stepper-value-width': toCss(valueWidth) }
+  const { className, style, rest } = rootProps('vsl-stepper', props, vars)
   return (
     // biome-ignore lint/a11y/useSemanticElements: an inline pill, not a form section — a <fieldset> brings UA borders
     <div
@@ -104,7 +105,7 @@ export function Stepper({
     >
       <button
         type="button"
-        className="lz-stepper__button"
+        className="vsl-stepper__button"
         // At a limit the button only reads as disabled (aria-disabled): a real `disabled` would drop the keyboard focus
         // that pressed it to <body>.
         disabled={disabled}
@@ -113,11 +114,11 @@ export function Stepper({
         title={dec}
         aria-label={dec}
       >
-        <Icon className="lz-stepper__icon" name="remove" />
+        <Icon className="vsl-stepper__icon" name="remove" />
       </button>
       {editing ? (
         <input
-          className="lz-stepper__input"
+          className="vsl-stepper__input"
           // biome-ignore lint/a11y/noAutofocus: the input only mounts when the user taps the value to type
           autoFocus
           aria-label={label}
@@ -142,7 +143,7 @@ export function Stepper({
         />
       ) : (
         <span
-          className="lz-stepper__value"
+          className="vsl-stepper__value"
           ref={valueEl}
           role="spinbutton"
           aria-label={label}
@@ -156,19 +157,19 @@ export function Stepper({
           onKeyDown={onValueKey}
         >
           {format(value)}
-          {suffix && <span className="lz-stepper__unit"> {suffix.trim()}</span>}
+          {suffix && <span className="vsl-stepper__unit"> {suffix.trim()}</span>}
         </span>
       )}
       <button
         type="button"
-        className="lz-stepper__button"
+        className="vsl-stepper__button"
         disabled={disabled}
         aria-disabled={(!disabled && value >= max) || undefined}
         onClick={() => value < max && setValue(stepBy(value, step, min, max))}
         title={inc}
         aria-label={inc}
       >
-        <Icon className="lz-stepper__icon" name="add" />
+        <Icon className="vsl-stepper__icon" name="add" />
       </button>
       <FormValue name={fieldName} value={value} disabled={disabled} />
     </div>

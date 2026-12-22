@@ -4,7 +4,7 @@
 // `defaultValue` / `onChange`), as on the web.
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useControlled, useT } from './base'
 
@@ -12,7 +12,7 @@ export interface TreeRow {
   path: string
   name: string
   value?: string
-  /** Value tone: --crit when over its limit. */
+  /** Value tone: --vsl-crit when over its limit. */
   crit?: boolean
   warn?: boolean
   /** Group (Reports / Notes / …) — rows with one nest under a group row. */

@@ -1,13 +1,13 @@
 // RN twin of the web Toast.
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
-import { clamp, type Theme } from '@lazarus-ui/core'
+import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
 
 export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
 
-/** Toast: an --s3 card bordered by level, icon chip, title + text, an action, close, and a progress bar. */
+/** Toast: an --vsl-s3 card bordered by level, icon chip, title + text, an action, close, and a progress bar. */
 export function Toast({
   level = 'info',
   title,

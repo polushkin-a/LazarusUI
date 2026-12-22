@@ -2,7 +2,7 @@ import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'reac
 import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, type CollisionRules, gapFor, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
+import { type Box, type CollisionRules, gapFor, previewMove, RADII, rotateStep, type Theme } from '@vessel-ui/core'
 import { DraggableTile } from './DraggableTile'
 import { tileA11y } from './tileA11y'
 import { Guides } from './editMode'
@@ -99,7 +99,7 @@ export interface GridViewProps<T extends GridItem> {
 
 /**
  * The paged, drag-and-drop tile grid for React Native (gesture-handler + reanimated). Tiles are absolutely
- * placed by cell; edit mode adds the canon tile chrome; move/resize decisions come from @lazarus-ui/core so they
+ * placed by cell; edit mode adds the canon tile chrome; move/resize decisions come from @vessel-ui/core so they
  * match the DOM `GridCanvas` exactly.
  */
 export function GridView<T extends GridItem>({

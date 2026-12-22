@@ -2,7 +2,7 @@
 // The pointer and keyboard plumbing of a horizontal range track (Slider, VolumeFader): press or drag to set the value
 // (pointer capture keeps a finger that drifts off), and the native range input's keys — arrows by a step (← / →
 // mirrored in RTL), Page keys by a tenth, Home / End to the ends. Values land on the step grid that starts at `min`.
-import { snapToStep } from '@lazarus-ui/core'
+import { snapToStep } from '@vessel-ui/core'
 import { type KeyboardEvent, type PointerEvent, useState } from 'react'
 import { isRtl } from './a11y'
 

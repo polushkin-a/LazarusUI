@@ -1,7 +1,7 @@
 'use client'
 // Tooltip: a hint bubble with an optional shortcut keycap, on hover and focus.
-// Parts: .lz-tooltip · __bubble · __shortcut. Tokens: --lz-tooltip-bg (--s3) · --lz-tooltip-radius 10 ·
-// --lz-tooltip-font-size 12.5 · --lz-tooltip-max-width · --lz-tooltip-white-space (nowrap) · --lz-z-tooltip 1100.
+// Parts: .vsl-tooltip · __bubble · __shortcut. Tokens: --vsl-tooltip-bg (--vsl-s3) · --vsl-tooltip-radius 10 ·
+// --vsl-tooltip-font-size 12.5 · --vsl-tooltip-max-width · --vsl-tooltip-white-space (nowrap) · --vsl-z-tooltip 1100.
 // APG tooltip: the trigger (the single child element) carries `aria-describedby`; the bubble shows on hover and on
 // keyboard focus, stays while the pointer is over it, and Esc hides it (WCAG 1.4.13). It's shown in the top layer
 // (`popover`), placed above the trigger — below when there's no room — so no `overflow: hidden` parent clips it.
@@ -86,7 +86,7 @@ export function Tooltip({ label, shortcut, children, open: openProp, delay = 300
             .join(' ') || undefined,
       })
     : children
-  const { className, style, rest } = rootProps('lz-tooltip', props)
+  const { className, style, rest } = rootProps('vsl-tooltip', props)
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover / focus on the wrapper only shows the bubble; the trigger is the child
     <span
@@ -119,14 +119,14 @@ export function Tooltip({ label, shortcut, children, open: openProp, delay = 300
       {trigger}
       <span
         ref={bubble}
-        className="lz-tooltip__bubble"
+        className="vsl-tooltip__bubble"
         id={id}
         role="tooltip"
         popover="manual"
         data-open={open || undefined}
       >
         {label}
-        {shortcut && <span className="lz-tooltip__shortcut">{shortcut}</span>}
+        {shortcut && <span className="vsl-tooltip__shortcut">{shortcut}</span>}
       </span>
     </span>
   )

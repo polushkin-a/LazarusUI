@@ -1,4 +1,4 @@
-# Lazarus UI documentation
+# VesselUI documentation
 
 | Guide                                 |                                                                                    |
 | ------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -12,4 +12,4 @@ The same guides, plus a live, editable page for every component and API tables g
 docs site: `npm run docs` (dev) / `npm run docs:build` (static build in `apps/docs/dist`), online at
 <https://polushkin-a.github.io/LazarusUI/>, with the demo app at <https://polushkin-a.github.io/LazarusUI/demo/>.
 
-Lazarus UI is released under the [MIT License](../LICENSE).
+VesselUI is released under the [MIT License](../LICENSE).

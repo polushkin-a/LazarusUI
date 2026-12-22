@@ -3,7 +3,7 @@
 //
 //   node scripts/visual/shoot.mjs <exported-demo-dir> <out-dir> [page-id-prefix]
 //
-// Export the demo first: npm run export:web --workspace @lazarus-ui/demo (→ apps/demo/dist). Needs Playwright with
+// Export the demo first: npm run export:web --workspace @vessel-ui/demo (→ apps/demo/dist). Needs Playwright with
 // Chromium, found through Node's require path: the cloud sessions set NODE_PATH to the global install; locally run
 // `npm i -g playwright && npx playwright install chromium` and then `NODE_PATH=$(npm root -g) node scripts/visual/…`.
 // Animations are frozen and motion reduced, so the same build shoots the same pixels.
@@ -85,7 +85,7 @@ try {
     for (const scheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await page.goto(`http://127.0.0.1:${server.address().port}/?page=${id}`)
-      await page.waitForSelector('text=Lazarus UI', { timeout: 60_000 })
+      await page.waitForSelector('text=VesselUI', { timeout: 60_000 })
       await page.evaluate(() => document.fonts.ready)
       await page.clock.runFor(2500)
       // Text a later render brings in (the DOM columns mount their font stylesheet) starts its own font loads: wait
