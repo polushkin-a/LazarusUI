@@ -77,14 +77,11 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   Stepper: (p) => <Stepper value={1} onChange={no} {...p} />,
   FieldLabel: (p) => <FieldLabel label="x" {...p} />,
   FieldText: (p) => <FieldText value="" {...p} />,
-  Switch: (p) => <Switch active {...p} />,
-  'Switch (interactive)': (p) => <Switch active onValueChange={no} {...p} />,
   Toggle: (p) => <Toggle title="x" on onChange={no} {...p} />,
   Check: (p) => <Check on {...p} />,
   MultiSelect: (p) => <MultiSelect options={opts} selected={[]} onChange={no} {...p} />,
   Note: (p) => <Note {...p}>x</Note>,
   IconGrid: (p) => <IconGrid icons={['mic']} value="mic" onChange={no} {...p} />,
-  Select: (p) => <Select value="a" placeholder="x" options={opts} onChange={no} {...p} />,
   Slider: (p) => <Slider {...slider} {...p} />,
   'Slider (compact)': (p) => <Slider {...slider} compact {...p} />,
   'Slider (inline)': (p) => <Slider {...slider} inline {...p} />,
@@ -97,7 +94,7 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   StatusDot: (p) => <StatusDot {...p} />,
   Progress: ({ width, ...p }) => <Progress width={width} {...p} />,
   Skeleton: (p) => <Skeleton {...p} />,
-  WaveProgress: ({ width, ...p }) => <WaveProgress width={width as number} {...p} />,
+  WaveProgress: ({ width, ...p }) => <WaveProgress width={width} {...p} />,
   Loader: (p) => <Loader {...p} />,
   'Loader (container)': (p) => <Loader container {...p} />,
   Toast: (p) => <Toast title="x" {...p} />,
@@ -120,11 +117,20 @@ describe('style and layout props', () => {
     const { style } = container.firstElementChild as HTMLElement
     expect([style.width, style.height, style.backgroundColor]).toEqual(['123px', '77px', 'rgba(1, 2, 3, 1.00)'])
     expect([style.marginTop, style.marginBottom]).toEqual(['9px', '5px'])
+    // a minimum of the control's own would hide the size
+    expect(style.minWidth === '' || Number.parseFloat(style.minWidth) === 0).toBe(true)
+    expect(style.minHeight === '' || Number.parseFloat(style.minHeight) === 0).toBe(true)
   })
 
   it('covers every control the package exports', async () => {
     const all = Object.keys(await import('./controls')).filter((k) => /^[A-Z][a-z]/.test(k))
-    const covered = new Set([...Object.keys(CONTROLS).map((k) => k.split(' ')[0]), 'Badge', 'Dialog'])
+    const covered = new Set([
+      ...Object.keys(CONTROLS).map((k) => k.split(' ')[0]),
+      'Badge',
+      'Dialog',
+      'Select',
+      'Switch',
+    ])
     expect(all.filter((k) => !covered.has(k))).toEqual([])
   })
 
@@ -150,6 +156,55 @@ describe('style and layout props', () => {
     ])
   })
 
+  it('Badge: grows with its row; a capped one cuts its label', () => {
+    const pill = (el: ReactElement) => {
+      const { container } = render(el)
+      return (container.querySelector('div > div > div') as HTMLElement).style
+    }
+    expect(pill(<Badge flex={1}>7</Badge>).flexGrow).toBe('1')
+    expect(pill(<Badge>7</Badge>).flexGrow).toBe('0')
+    expect(pill(<Badge maxWidth={60}>7</Badge>).flexShrink).toBe('1')
+  })
+
+  it.each([
+    ['static', undefined],
+    ['interactive', no],
+  ])('Switch (%s): placed on its root, painted on its track', (_, f) => {
+    const { container } = render(
+      <Switch active onValueChange={f} width={80} margin={5} style={{ backgroundColor: '#010203' }} />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    const track = root.firstElementChild as HTMLElement
+    expect([root.style.width, root.style.marginTop, root.style.backgroundColor]).toEqual(['80px', '5px', ''])
+    expect([track.style.width, track.style.backgroundColor]).toEqual(['52px', 'rgba(1, 2, 3, 1.00)'])
+  })
+
+  it('Select: a height sizes the field, so the open sheet still has room', () => {
+    const { container } = render(
+      <Select value="a" placeholder="x" options={opts} onChange={no} onBrowse={no} width={123} height={60} />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    const field = screen.getByRole('combobox')
+    expect([root.style.width, root.style.height, field.style.height]).toEqual(['123px', '', '60px'])
+    expect(screen.getByRole('button', { name: 'Browse' }).style.height).toBe('60px')
+  })
+
+  it('FloatingTabBar and IconGrid: a padding of the caller stays outside the box they measure', () => {
+    for (const el of [
+      <FloatingTabBar key="f" options={opts} value="a" onChange={no} style={{ padding: 20 }} />,
+      <IconGrid key="i" icons={['mic']} value="mic" onChange={no} style={{ padding: 20 }} />,
+    ]) {
+      const { container, unmount } = render(el)
+      const root = container.firstElementChild as HTMLElement
+      expect(root.children).toHaveLength(1)
+      expect([root.style.paddingTop, (root.firstElementChild as HTMLElement).style.paddingTop === '20px']).toEqual([
+        '20px',
+        false,
+      ])
+      unmount()
+    }
+  })
+
   it('Dialog: they go on the card, not the scrim', () => {
     render(<Dialog inline title="Remove?" width={400} style={{ backgroundColor: '#010203' }} />)
     const card = screen.getByRole('heading', { name: 'Remove?' }).parentElement as HTMLElement
@@ -162,11 +217,19 @@ describe('style and layout props', () => {
       flexShrink: 0,
       flexBasis: '50%',
     })
-    expect(layoutStyle({ width: undefined })).toEqual({})
+    expect(layoutStyle({ width: undefined, height: null, basis: null })).toEqual({})
   })
 })
 
 describe('a pressed control', () => {
+  it('takes a transform written as a string too', () => {
+    const { container } = render(
+      <Button style={{ transform: 'translate(4px, 50%) rotate(4deg) translateX(3px)' }}>x</Button>,
+    )
+    const { style } = container.firstElementChild as HTMLElement
+    expect(style.transform).toBe('translateX(4px) translateY(50%) rotate(4deg) translateX(3px) scale(1)')
+  })
+
   it('squares its corners while held, keeps the caller transform, and lets go', async () => {
     vi.useFakeTimers()
     const { container } = render(<Button style={{ transform: [{ rotate: '4deg' }] }}>x</Button>)

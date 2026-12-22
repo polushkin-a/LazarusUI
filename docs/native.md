@@ -58,6 +58,9 @@ Every control takes `style` on its root view, over its own look, and the layout 
 `height`, `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `flex`, `grow`, `shrink`, `basis`, `alignSelf` and `margin`.
 Numbers are points; `'100%'` and `'auto'` work where React Native takes them.
 
+`Switch` keeps its 52×32 track: sizes place it, and the rest of `style` paints the track. A numeric `height` on `Select`
+sizes the field, so its open list still has room below.
+
 ```tsx
 ;<View style={{ flexDirection: 'row', gap: 12 }}>
   <TextField flex={1} value={query} onChange={setQuery} />

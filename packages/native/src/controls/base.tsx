@@ -80,6 +80,16 @@ export function a11yProps({ role = 'button', label, state, accessible }: A11y = 
   }
 }
 
+/** A `transform` as the list Animated extends: React Native also takes it as a CSS-like string. */
+function transformList(t: ViewStyle['transform']): unknown[] {
+  if (typeof t !== 'string') return [...(t ?? [])]
+  return [...t.matchAll(/(\w+)\(([^)]*)\)/g)].flatMap(([, name = '', args = '']): object[] => {
+    const v = args.split(',').map((a) => (/^-?[\d.]+(px)?$/.test(a.trim()) ? Number.parseFloat(a) : a.trim()))
+    if (name === 'translate') return [{ translateX: v[0] }, { translateY: v[1] ?? 0 }]
+    return [{ [name]: name === 'matrix' ? v : v[0] }]
+  })
+}
+
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 /**
@@ -129,7 +139,7 @@ export function Squish({
       onPressOut={press(false)}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
-      style={{ ...look, transform: [...(Array.isArray(transform) ? transform : []), { scale: v }] }}
+      style={{ ...look, transform: [...transformList(transform), { scale: v }] as never }}
     >
       {typeof children === 'function' ? children(s) : children}
     </AnimatedPressable>

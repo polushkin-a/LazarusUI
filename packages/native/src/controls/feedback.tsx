@@ -1,6 +1,6 @@
 // RN twin of the web feedback components — Badge, StatusDot, Progress, Skeleton, WaveProgress,
 // Loader. The DOM's CSS keyframes become Animated loops.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Animated, type DimensionValue, Easing, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@vessel-ui/core'
@@ -42,14 +42,14 @@ export function Badge({
   // The row wrapper keeps the pill content-sized in a column parent and centred in a row (inline-flex on the DOM). It
   // takes what places the badge; the pill fills it and takes the rest.
   const { place, paint } = splitBox(box)
-  const wide = place.width ?? place.minWidth
-  const shrink = place.width == null && place.maxWidth == null ? 0 : 1
+  const wide = place.width || place.minWidth || place.flex || place.flexGrow || place.flexBasis
+  const shrink = wide || place.maxWidth || place.flexShrink ? 1 : 0
   return (
     <View style={[{ flexDirection: 'row' }, place]}>
       <View
         style={[
           {
-            flexGrow: wide == null ? 0 : 1,
+            flexGrow: wide ? 1 : 0,
             flexShrink: shrink,
             height: place.height == null && place.minHeight == null ? (compact ? 20 : 24) : 'auto',
             paddingHorizontal: compact ? 10 : 9,
@@ -212,8 +212,8 @@ export function WaveProgress({
   t: tp,
   ...box
 }: {
-  /** Points: the line is drawn to this width. Default 150. */
-  width?: number
+  /** Default 150. */
+  width?: DimensionValue
   color?: string
   /** Accessible name. */
   label?: string
@@ -221,12 +221,15 @@ export function WaveProgress({
 } & StyleProps) {
   const t = useT(tp)
   const v = useLoop(1400)
-  const wave = useMemo(() => waveFor(width), [width])
+  // the line is drawn to the bar's real width, which `flex` or a percentage decides
+  const [w, setW] = useState(typeof width === 'number' ? width : 0)
+  const wave = useMemo(() => waveFor(w), [w])
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       aria-busy
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
       style={[{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }, boxStyle(box)]}
     >
       <Animated.View

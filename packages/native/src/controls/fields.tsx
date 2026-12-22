@@ -1,12 +1,12 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
 // MultiSelect, Note, IconGrid.
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Image, Pressable, Text, TextInput, View } from 'react-native'
+import { Animated, Image, Pressable, Text, TextInput, View, type ViewStyle } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, splitBox, type StyleProps } from '../system'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
 export function FieldLabel({ label, kind, t: tp, ...box }: { label: string; kind?: string; t?: Theme } & StyleProps) {
@@ -71,12 +71,12 @@ function SwitchTrack({
   t,
   active,
   swell = 0,
-  box = {},
+  paint,
 }: {
   t: Theme
   active: boolean
   swell?: 0 | 1 | 2
-  box?: StyleProps
+  paint?: ViewStyle
 }) {
   const v = useRef(new Animated.Value(active ? 1 : 0)).current
   useEffect(() => {
@@ -98,7 +98,7 @@ function SwitchTrack({
           borderColor: active ? t.primary : t.outline,
           justifyContent: 'center',
         },
-        boxStyle(box),
+        paint,
       ]}
     >
       <Animated.View
@@ -117,7 +117,8 @@ function SwitchTrack({
 
 const swellOf = (s: PState): 0 | 1 | 2 => (s.pressed ? 2 : s.hovered ? 1 : 0)
 
-/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onValueChange`. */
+/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onValueChange`. The track is always
+ * 52×32: sizes and margins place it, the rest of `style` paints it. */
 export function Switch({
   active,
   onValueChange,
@@ -131,15 +132,21 @@ export function Switch({
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
-  if (!onValueChange) return <SwitchTrack t={t} active={active} box={box} />
+  const { place, paint } = splitBox(box)
+  if (!onValueChange)
+    return (
+      <View style={place}>
+        <SwitchTrack t={t} active={active} paint={paint} />
+      </View>
+    )
   return (
     <Pressable
       {...a11yProps({ role: 'switch', state: { checked: active } }, disabled)}
       disabled={disabled}
       onPress={() => onValueChange(!active)}
-      style={[{ opacity: disabled ? 0.38 : 1 }, boxStyle(box)]}
+      style={[{ opacity: disabled ? 0.38 : 1 }, place]}
     >
-      {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} />}
+      {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} paint={paint} />}
     </Pressable>
   )
 }
@@ -396,73 +403,79 @@ export function IconGrid({
   const [w, setW] = useState(0)
   const cell = w ? (w - 8 * 5) / 6 : 0
   return (
-    <View
-      accessibilityRole="radiogroup"
-      onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignSelf: 'stretch' }, boxStyle(box)]}
-    >
-      {cell > 0 && image ? (
-        <Pressable
-          {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
-          onPress={image.onSelect}
-          style={{
-            width: cell,
-            height: cell,
-            borderRadius: image.selected ? 14 : 12,
-            backgroundColor: image.selected ? t.pc : t.s2,
-            borderWidth: image.selected ? 2 : 0,
-            borderColor: t.primary,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Image source={{ uri: image.src }} resizeMode="contain" style={{ width: 26, height: 26, borderRadius: 6 }} />
-        </Pressable>
-      ) : null}
-      {cell > 0 &&
-        icons.map((n) => {
-          const sel = n === value
-          const dis = disabledIcons?.includes(n)
-          return (
-            <Pressable
-              key={n}
-              {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
-              disabled={dis}
-              onPress={() => onChange(n)}
-              style={{
-                width: cell,
-                height: cell,
-                borderRadius: sel ? 14 : 12,
-                backgroundColor: sel ? t.pc : t.s2,
-                borderWidth: sel ? 2 : 0,
-                borderColor: t.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: dis ? 0.4 : 1,
-              }}
-            >
-              <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
-            </Pressable>
-          )
-        })}
-      {cell > 0 && onUpload ? (
-        <Pressable
-          {...a11yProps({ label: uploadLabel })}
-          onPress={onUpload}
-          style={(s) => ({
-            width: cell,
-            height: cell,
-            borderRadius: 12,
-            borderWidth: 1.5,
-            borderStyle: 'dashed',
-            borderColor: pstate(s).hovered ? t.primary : t.outline,
-            alignItems: 'center',
-            justifyContent: 'center',
+    <View accessibilityRole="radiogroup" style={[{ alignSelf: 'stretch' }, boxStyle(box)]}>
+      {/* the cells fill this row, whatever padding or border the caller puts on the root */}
+      <View
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+      >
+        {cell > 0 && image ? (
+          <Pressable
+            {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
+            onPress={image.onSelect}
+            style={{
+              width: cell,
+              height: cell,
+              borderRadius: image.selected ? 14 : 12,
+              backgroundColor: image.selected ? t.pc : t.s2,
+              borderWidth: image.selected ? 2 : 0,
+              borderColor: t.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Image
+              source={{ uri: image.src }}
+              resizeMode="contain"
+              style={{ width: 26, height: 26, borderRadius: 6 }}
+            />
+          </Pressable>
+        ) : null}
+        {cell > 0 &&
+          icons.map((n) => {
+            const sel = n === value
+            const dis = disabledIcons?.includes(n)
+            return (
+              <Pressable
+                key={n}
+                {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
+                disabled={dis}
+                onPress={() => onChange(n)}
+                style={{
+                  width: cell,
+                  height: cell,
+                  borderRadius: sel ? 14 : 12,
+                  backgroundColor: sel ? t.pc : t.s2,
+                  borderWidth: sel ? 2 : 0,
+                  borderColor: t.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: dis ? 0.4 : 1,
+                }}
+              >
+                <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
+              </Pressable>
+            )
           })}
-        >
-          {(s) => <Icon name="add_photo_alternate" size={22} color={pstate(s).hovered ? t.on : t.onVar} />}
-        </Pressable>
-      ) : null}
+        {cell > 0 && onUpload ? (
+          <Pressable
+            {...a11yProps({ label: uploadLabel })}
+            onPress={onUpload}
+            style={(s) => ({
+              width: cell,
+              height: cell,
+              borderRadius: 12,
+              borderWidth: 1.5,
+              borderStyle: 'dashed',
+              borderColor: pstate(s).hovered ? t.primary : t.outline,
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}
+          >
+            {(s) => <Icon name="add_photo_alternate" size={22} color={pstate(s).hovered ? t.on : t.onVar} />}
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   )
 }

@@ -50,84 +50,79 @@ export function FloatingTabBar({
     <View
       accessibilityRole="tablist"
       style={[
-        {
-          height: 64,
-          padding: PAD,
-          borderRadius: 32,
-          backgroundColor: t.s2,
-          flexDirection: 'row',
-          gap: GAP,
-          alignSelf: 'flex-start',
-        },
+        { borderRadius: 32, backgroundColor: t.s2, flexDirection: 'row', alignSelf: 'flex-start' },
         boxStyle(box),
       ]}
     >
-      {/* off-screen label measures */}
-      {options.map((it) => (
-        <Text
-          key={`m-${it.value}`}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          onLayout={(e) => {
-            const w = e.nativeEvent.layout.width
-            setLabelW((m) => (m[it.value] === w ? m : { ...m, [it.value]: w }))
-          }}
-          style={{ position: 'absolute', opacity: 0, left: -9999, ...ui(700), fontSize: 14 }}
-        >
-          {it.label}
-        </Text>
-      ))}
-      {at >= 0 ? (
-        <Animated.View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            top: PAD,
-            height: 52,
-            borderRadius: 26,
-            backgroundColor: t.pc,
-            left: ind.left,
-            width: ind.width,
-          }}
-        />
-      ) : null}
-      {options.map((it, i) => {
-        const sel = it.value === value
-        return (
-          <Animated.View key={it.value} style={{ width: widthOf(it, i), height: 52 }}>
-            <Pressable
-              {...a11yProps({ role: 'tab', label: it.label, state: { selected: sel } }, it.disabled)}
-              disabled={it.disabled}
-              onPress={() => onChange(it.value)}
-              style={(s) => ({
-                flex: 1,
-                borderRadius: 26,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: sel ? 'flex-start' : 'center',
-                gap: 6,
-                paddingHorizontal: sel ? 18 : 16.5,
-                overflow: 'hidden',
-                backgroundColor: !sel && pstate(s).hovered ? t.s3 : 'transparent',
-                opacity: it.disabled ? 0.4 : 1,
-              })}
-            >
-              {(s) => {
-                const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
-                return (
-                  <>
-                    <Icon name={it.icon} size={23} color={fg} />
-                    {sel ? (
-                      // no shrink/wrap: the growing tab clips the label instead (like the DOM's nowrap)
-                      <Text style={{ ...ui(700), fontSize: 14, color: fg, flexShrink: 0 }}>{it.label}</Text>
-                    ) : null}
-                  </>
-                )
-              }}
-            </Pressable>
-          </Animated.View>
-        )
-      })}
+      {/* The indicator is placed by PAD and GAP, so the tabs keep both here, whatever the caller puts on the root. */}
+      <View style={{ height: 64, padding: PAD, flexDirection: 'row', gap: GAP }}>
+        {/* off-screen label measures */}
+        {options.map((it) => (
+          <Text
+            key={`m-${it.value}`}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            onLayout={(e) => {
+              const w = e.nativeEvent.layout.width
+              setLabelW((m) => (m[it.value] === w ? m : { ...m, [it.value]: w }))
+            }}
+            style={{ position: 'absolute', opacity: 0, left: -9999, ...ui(700), fontSize: 14 }}
+          >
+            {it.label}
+          </Text>
+        ))}
+        {at >= 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: PAD,
+              height: 52,
+              borderRadius: 26,
+              backgroundColor: t.pc,
+              left: ind.left,
+              width: ind.width,
+            }}
+          />
+        ) : null}
+        {options.map((it, i) => {
+          const sel = it.value === value
+          return (
+            <Animated.View key={it.value} style={{ width: widthOf(it, i), height: 52 }}>
+              <Pressable
+                {...a11yProps({ role: 'tab', label: it.label, state: { selected: sel } }, it.disabled)}
+                disabled={it.disabled}
+                onPress={() => onChange(it.value)}
+                style={(s) => ({
+                  flex: 1,
+                  borderRadius: 26,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: sel ? 'flex-start' : 'center',
+                  gap: 6,
+                  paddingHorizontal: sel ? 18 : 16.5,
+                  overflow: 'hidden',
+                  backgroundColor: !sel && pstate(s).hovered ? t.s3 : 'transparent',
+                  opacity: it.disabled ? 0.4 : 1,
+                })}
+              >
+                {(s) => {
+                  const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
+                  return (
+                    <>
+                      <Icon name={it.icon} size={23} color={fg} />
+                      {sel ? (
+                        // no shrink/wrap: the growing tab clips the label instead (like the DOM's nowrap)
+                        <Text style={{ ...ui(700), fontSize: 14, color: fg, flexShrink: 0 }}>{it.label}</Text>
+                      ) : null}
+                    </>
+                  )
+                }}
+              </Pressable>
+            </Animated.View>
+          )
+        })}
+      </View>
     </View>
   )
 }

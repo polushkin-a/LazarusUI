@@ -46,19 +46,29 @@ export function layoutStyle(p: LayoutProps): ViewStyle {
     alignSelf: p.alignSelf,
     margin: p.margin,
   }
-  for (const k of Object.keys(s) as (keyof ViewStyle)[]) if (s[k] === undefined) delete s[k]
+  for (const k of Object.keys(s) as (keyof ViewStyle)[]) if (s[k] == null) delete s[k]
   return s
 }
 
+const isSize = (v: DimensionValue | undefined) => v != null && v !== 'auto'
+
 /** What the caller asked of a control's root: the layout props, then `style` over them. Goes last in its style list. */
-export const boxStyle = ({ style, ...layout }: StyleProps): StyleProp<ViewStyle> => [layoutStyle(layout), style]
+export function boxStyle({ style, ...layout }: StyleProps): ViewStyle {
+  const s: ViewStyle = { ...layoutStyle(layout), ...StyleSheet.flatten(style) }
+  return {
+    // An exact size wins over the control's own minimum.
+    ...(isSize(s.width) ? { minWidth: 0 } : null),
+    ...(isSize(s.height) ? { minHeight: 0 } : null),
+    ...s,
+  }
+}
 
 const PLACE =
   /^(m(in|ax)(Width|Height)|width|height|aspectRatio|flex(Grow|Shrink|Basis)?|alignSelf|margin.*|position|top|right|bottom|left|start|end|inset.*|zIndex|display)$/
 
 /** `boxStyle` for a control drawn as a wrapper around its box: what places it in the parent, and what paints the box. */
 export function splitBox(p: StyleProps): { place: ViewStyle; paint: ViewStyle } {
-  const all = Object.entries(StyleSheet.flatten(boxStyle(p)) ?? {})
+  const all = Object.entries(boxStyle(p))
   return {
     place: Object.fromEntries(all.filter(([k]) => PLACE.test(k))),
     paint: Object.fromEntries(all.filter(([k]) => !PLACE.test(k))),
