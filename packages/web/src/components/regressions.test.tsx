@@ -1,6 +1,7 @@
 // Regression tests for bugs found in the December 2026 audit: each test fails on the old code.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { getTheme } from '@lazarus-ui/core'
 import { FormValue } from '../a11y'
@@ -245,6 +246,24 @@ describe('Toast', () => {
     act(() => vi.advanceTimersByTime(1100))
     expect(onClose).toHaveBeenCalledOnce()
     vi.useRealTimers()
+  })
+  it('a toast a queue reuses gives each message its full time', () => {
+    vi.useFakeTimers()
+    try {
+      const Queue = () => {
+        const [q, setQ] = useState(['One', 'Two'])
+        return q[0] ? <Toast title={q[0]} auto duration={2} onClose={() => setQ(q.slice(1))} /> : <p>none</p>
+      }
+      render(<Queue />)
+      act(() => void vi.advanceTimersByTime(2050))
+      expect(screen.getByText('Two')).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(1900))
+      expect(screen.getByText('Two')).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(200))
+      expect(screen.getByText('none')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

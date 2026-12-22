@@ -1,5 +1,5 @@
 /* GridCanvas — the tile grid: cell guides, placed tiles that glide to their cells on a spring, landing ghosts, and
-   the dragged tile in a portal. Positions and sizes are px numbers from the layout maths, passed per element as
+   the dragged tile in the top layer. Positions and sizes are px numbers from the layout maths, passed per element as
    --_x / --_y / --_w / --_h; the drag ghost and the dragged tile are moved by writing their transform each frame. */
 @layer lazarus {
   .lz-grid-canvas {
@@ -91,14 +91,24 @@
     transition: transform 0.12s ease-out;
   }
 
-  /* The dragged tile, portalled to <body>; its transform is written on each move. */
+  /* The layer of the dragged tile (./DragLayer): a popover without the browser's own popover box. */
   .lz-grid-drag {
     position: fixed;
-    top: 0;
-    left: 0;
-    transform-origin: top left;
+    inset: 0 auto auto 0;
     z-index: 9999;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    color: inherit;
     pointer-events: none;
+  }
+  /* Its transform is written on each move. */
+  .lz-grid-drag__box {
+    transform-origin: top left;
     width: var(--_w);
     height: var(--_h);
   }

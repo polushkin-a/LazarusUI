@@ -1,6 +1,6 @@
 // Pointer drag of the tile grid: press-and-hold (or move 5px) lifts a tile, a plain click selects it, Ctrl/⌘-click
-// activates it. The lifted tile follows the pointer in a <body> portal, painted straight to the DOM (no re-render per
-// move); the rest of the layout reflows live as the drop would leave it, and holding past the flip zone's edge turns
+// activates it. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
+// re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip zone's edge turns
 // the page. Every decision is @lazarus-ui/core, as for the keyboard (./useGridKeyboard).
 import {
   type CollisionRules,
@@ -121,7 +121,7 @@ export function useGridDrag<T extends GridItem>({
     if (!d) return
     const area = areaRef.current?.getBoundingClientRect()
     const s = screenScale()
-    // The lifted tile is portaled to <body> (position: fixed): paint it in SCREEN coords.
+    // The lifted tile is in the top layer (position: fixed): paint it in SCREEN coords.
     if (dragElRef.current) {
       dragElRef.current.style.transform = `translate(${(area?.left ?? 0) + d.px * s}px, ${(area?.top ?? 0) + d.py * s}px) scale(${s})`
     }

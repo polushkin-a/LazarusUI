@@ -6,6 +6,7 @@ import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'
 import type { GridChromeLabels, GridItem } from './types'
 import { usePager } from './usePager'
+import { useTileGestures } from './useTileGestures'
 
 // Reanimated's own mock (no Babel plugin here), with shared values that last across renders, as on a device, and
 // timings that land at once without their end callbacks (the edge cue would otherwise flip pages in a loop) —
@@ -35,7 +36,7 @@ vi.mock('react-native-reanimated', async () => {
   }
 })
 // A gesture builder that keeps its handlers, so a test can play a swipe through them.
-type Handlers = Record<string, (e?: unknown) => void>
+type Handlers = Record<string, (e?: unknown, success?: boolean) => void>
 const built: { kind: string; h: Handlers }[] = []
 vi.mock('react-native-gesture-handler', async () => {
   const { createElement } = await import('react')
@@ -126,13 +127,15 @@ describe('usePager', () => {
 
   it('a swipe past 30 % of the stride or a flick turns the page; a short slow one settles back', () => {
     const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride: 400 }))
-    const end = (translationX: number, velocityX = 0) =>
+    const end = (translationX: number, velocityX = 0, success = true) =>
       act(() => {
         const g = pan()
         g.h.onStart?.()
         g.h.onUpdate?.({ translationX, translationY: 0 })
-        g.h.onEnd?.({ translationX, translationY: 0, velocityX, velocityY: 0 })
+        g.h.onEnd?.({ translationX, translationY: 0, velocityX, velocityY: 0 }, success)
       })
+    end(-200, -900, false) // the system took the touch away: back where it was
+    expect(r.result.current.page).toBe(0)
     end(-200)
     expect(r.result.current.page).toBe(1)
     end(-20, -900)
@@ -153,7 +156,7 @@ describe('usePager', () => {
       const g = pan()
       g.h.onStart?.()
       g.h.onUpdate?.({ translationX: 0, translationY: -900 })
-      g.h.onEnd?.({ translationX: 0, translationY: -900, velocityX: 0, velocityY: 0 })
+      g.h.onEnd?.({ translationX: 0, translationY: -900, velocityX: 0, velocityY: 0 }, true)
     })
     act(() => r.result.current.setDraggingKey('c'))
     expect(r.result.current.pageItems.map((i) => i.key)).toContain('c')
@@ -284,5 +287,136 @@ describe('GridView', () => {
         .join(' ')
     expect(glow('rgb(120, 90, 255)')).toContain('rgba(120, 90, 255, 0)')
     expect(glow('#abc')).toContain('rgba(170, 187, 204, 0)')
+  })
+})
+
+describe('a drag in the hands of useTileGestures', () => {
+  const setup = () => {
+    const calls = { commit: vi.fn(), hover: vi.fn(), settle: () => {} }
+    const at = (top: number) => ({ left: 80, top, width: 74, height: 74 })
+    const r = renderHook(
+      (p: { top: number }) => {
+        const g = useTileGestures({
+          box: at(p.top),
+          landscape: false,
+          screenW: 400,
+          screenH: 800,
+          editing: true,
+          onSelect: () => {},
+          setDragging: () => {},
+          onEdge: () => {},
+          commitMove: calls.commit,
+          step: 80,
+          onHoverCell: calls.hover,
+        })
+        return g
+      },
+      { initialProps: { top: 160 } },
+    )
+    const h = pan().h
+    const pos = () => [r.result.current.px.value, r.result.current.py.value]
+    const lift = () =>
+      act(() => {
+        h.onBegin()
+        h.onStart()
+        h.onUpdate({ translationX: 100, translationY: 10, absoluteX: 200, absoluteY: 400 })
+      })
+    return { r, h, pos, lift, calls }
+  }
+
+  it('a page flip under a still finger leaves the tile in it, and reports the cell on the new page', () => {
+    const { r, h, pos, lift, calls } = setup()
+    lift()
+    expect(pos()).toEqual([180, 170])
+    calls.hover.mockClear()
+    r.rerender({ top: 160 - 640 }) // the next page: the tile's own box is a page above
+    expect(pos()).toEqual([180, 170])
+    expect(calls.hover).toHaveBeenCalledWith(180, 170)
+    act(() => {
+      h.onEnd({}, true)
+      h.onFinalize({}, true)
+    })
+    expect(calls.commit).toHaveBeenCalledWith(180, 170)
+    r.rerender({ top: 0 }) // the commit lands: the tile follows the model again
+    expect(pos()).toEqual([80, 0])
+  })
+
+  it('a drag the system cancels commits nothing', () => {
+    const { h, lift, calls } = setup()
+    lift()
+    act(() => {
+      h.onEnd({}, false)
+      h.onFinalize({}, false)
+    })
+    expect(calls.commit).not.toHaveBeenCalled()
+  })
+})
+
+describe('GridView gestures', () => {
+  const Host = ({ onCommit, cell = 74 }: { onCommit?: (key: string, box: object) => void; cell?: number }) => {
+    const pager = usePager({ items, rows: 4, landscape: false, editing: !!onCommit, stride: 400 })
+    return (
+      <GridView
+        t={t}
+        items={items}
+        pager={pager}
+        cols={4}
+        rows={4}
+        cell={cell}
+        gap={cell === 74 ? 6 : 20}
+        editing={!!onCommit}
+        selectedKey="b"
+        allowedSizes={() => [
+          [1, 1],
+          [2, 1],
+        ]}
+        onCommit={(k, b) => onCommit?.(k, b)}
+        renderTile={(i, size) => <span>{`${i.key}:${size.width}`}</span>}
+      />
+    )
+  }
+
+  it('an edge pad resizes on release, and not when the system cancels the touch', () => {
+    const onCommit = vi.fn()
+    built.length = 0
+    render(<Host onCommit={onCommit} />)
+    // The pads are the pans that never use onEnd; `e` is the second of n, e, s, w.
+    const drag = (success: boolean) =>
+      act(() => {
+        for (const g of built.filter((b) => b.kind === 'Pan' && !b.h.onEnd).slice(-4)) {
+          g.h.onBegin({ absoluteX: 0, absoluteY: 0 })
+          g.h.onUpdate({ absoluteX: 80, absoluteY: 0 })
+          g.h.onFinalize({}, success)
+        }
+      })
+    drag(false)
+    expect(onCommit).not.toHaveBeenCalled()
+    drag(true)
+    expect(onCommit).toHaveBeenCalledWith('b', { x: 2, y: 0, w: 2, h: 1 })
+  })
+
+  it('a neighbour page moves with the strip when the grid turns (same tiles, another gap)', () => {
+    const Turn = ({ landscape }: { landscape: boolean }) => {
+      const pager = usePager({ items, rows: 4, landscape, editing: false, stride: 400 })
+      return (
+        <GridView
+          t={t}
+          items={items}
+          pager={pager}
+          cols={4}
+          rows={4}
+          cell={74}
+          editing={false}
+          allowedSizes={() => [[1, 1]]}
+          onCommit={() => true}
+          renderTile={(i) => <span>{i.key}</span>}
+        />
+      )
+    }
+    const { rerender } = render(<Turn landscape={false} />)
+    const slot = () => screen.getByText('c').parentElement?.parentElement as HTMLElement
+    expect(slot().style.left).toBe('400px')
+    rerender(<Turn landscape />)
+    expect(slot().style.top).toBe('400px')
   })
 })

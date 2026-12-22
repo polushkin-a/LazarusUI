@@ -77,7 +77,14 @@ export function useTileGestures({
     py.value = withSpring(box.top, SPRING)
   }
   const lastGeometry = useRef(geometry)
+  // A drag owns px / py until it's let go: a page flip under a held tile moves its box, not the tile.
+  const held = useRef(false)
   useEffect(() => {
+    if (held.current) {
+      lastGeometry.current = geometry
+      cb.current.onHoverCell?.(px.value, py.value) // the same spot is another cell on the new page
+      return
+    }
     if (lastGeometry.current === geometry) return settle()
     lastGeometry.current = geometry
     px.value = box.left
@@ -117,14 +124,21 @@ export function useTileGestures({
   const pressed = useRef(false)
   const js = useMemo(
     () => ({
-      beginDrag: () => cb.current.setDragging(true),
+      beginDrag: () => {
+        held.current = true
+        cb.current.setDragging(true)
+      },
       endDrag: () => {
+        held.current = false
         cb.current.setDragging(false)
         cb.current.onEdge(0)
       },
       hover: (x: number, y: number) => cb.current.onHoverCell?.(x, y),
       edge: (dir: -1 | 0 | 1) => cb.current.onEdge(dir),
-      commit: (x: number, y: number) => cb.current.commitMove(x, y),
+      commit: (x: number, y: number) => {
+        held.current = false // let go: the tile follows the model again, the commit's new cell first
+        cb.current.commitMove(x, y)
+      },
       tap: () => {
         const c = cb.current
         if (c.editing) c.onSelect()
@@ -211,7 +225,8 @@ export function useTileGestures({
           runOnJS(js.edge)(dir as -1 | 0 | 1)
         }
       })
-      .onEnd(() => {
+      .onEnd((_e, success) => {
+        if (!success) return // the system took the touch (a call, another gesture): put the tile back, move nothing
         // px/py are the tile's live grid-origin position (survives a page flip); the ghost reads the same
         // values, so the drop lands exactly where it previewed.
         runOnJS(js.commit)(px.value, py.value)
@@ -235,7 +250,7 @@ export function useTileGestures({
         runOnJS(js.tap)()
       })
 
-    // View-mode long-press on an action tile → run its hold behaviour (close/force-close).
+    // View-mode long-press on an action tile → run its hold behaviour (`onActivate(true)`).
     const hold = Gesture.LongPress()
       .enabled(!editing && canActivate)
       .minDuration(450)

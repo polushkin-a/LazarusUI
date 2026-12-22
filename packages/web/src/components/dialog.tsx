@@ -70,9 +70,25 @@ export function Dialog({
       e.preventDefault() // the parent closes it by unmounting — the dialog never closes itself
       cancel.current?.()
     }
+    // A browser may close it anyway (Chrome does when a second close request follows a refused one with no press in
+    // between: Esc again, Android's back). Only the parent closes it, so it opens again where it was.
+    let focused: Element | null = null
+    const onFocus = () => {
+      focused = document.activeElement
+    }
+    const onClosed = () => {
+      if (d.open) return
+      d.showModal()
+      if (focused instanceof HTMLElement && d.contains(focused)) focused.focus()
+    }
     d.addEventListener('cancel', onCancelEvent)
+    d.addEventListener('focusin', onFocus)
+    d.addEventListener('close', onClosed)
+    onFocus()
     return () => {
       d.removeEventListener('cancel', onCancelEvent)
+      d.removeEventListener('focusin', onFocus)
+      d.removeEventListener('close', onClosed)
       if (d.open && typeof d.close === 'function') d.close()
       unlock()
       if (before?.isConnected) before.focus()

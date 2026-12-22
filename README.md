@@ -255,9 +255,9 @@ the last (an "add page" button), as a drag held at the edge does.
 ```
 
 Always editable: click to select (pads → hover shows arrows, click steps), hold 500 ms or move 5px to drag (the tile
-is portalled into `<body>`, so it is never clipped and survives a page change; the ghost is green / red "No room"),
-hold past the `flipZone` edge to flip the page, Ctrl/⌘-click to activate. The canvas can be scaled with CSS — pointer
-deltas are divided by the on-screen scale. For native tiles inside, wrap them in
+moves to the browser's top layer, so it is never clipped, keeps its theme and survives a page change; the ghost is
+green / red "No room"), hold past the `flipZone` edge to flip the page, Ctrl/⌘-click to activate. The canvas can be
+scaled with CSS — pointer deltas are divided by the on-screen scale. For native tiles inside, wrap them in
 `<TileStateContext.Provider value={{ hover: s.hover }}>`.
 
 ## Controls (`web` and `native`)

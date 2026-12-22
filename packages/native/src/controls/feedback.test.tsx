@@ -1,11 +1,21 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { AccessibilityInfo } from 'react-native'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { Button } from './buttons'
 import { FloatingTabBar } from './floatbar'
-import { Badge, Loader, Progress, Skeleton, StatusDot, Toast, Tooltip, WaveProgress } from './feedback'
+import { Badge, Loader, Progress, Skeleton, StatusDot, WaveProgress } from './feedback'
+import { Toast } from './toast'
+import { Tooltip } from './tooltip'
 import { useReducedMotion } from './base'
 import { PageStrip } from './pages'
 import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
+
+// A one-finger touch event as react-native-web's responder system reads it.
+const touch = (target: Element, pageX = 0) => {
+  const finger = { identifier: 1, pageX, pageY: 0, clientX: pageX, clientY: 0, force: 1, target }
+  return { touches: [finger], changedTouches: [finger] }
+}
 
 describe('Badge and StatusDot', () => {
   it('every tone shows its text', () => {
@@ -46,13 +56,63 @@ describe('Toast', () => {
     expect(onAction).toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
   })
-  it('every level renders, with progress or draining on its own', () => {
+  it('a warning is an alert too; the others are not', () => {
     for (const level of ['info', 'ok', 'warn'] as const) {
-      const { unmount } = render(
-        <Toast level={level} title={level} progress={0.5} auto={level === 'ok'} duration={1} closeLabel="Close" />,
-      )
+      const { unmount } = render(<Toast level={level} title={level} progress={0.5} />)
       expect(screen.getByText(level)).toBeTruthy()
+      expect(!!screen.queryByRole('alert')).toBe(level === 'warn')
       unmount()
+    }
+  })
+  it('✕ shows only when there is something to close', () => {
+    const { rerender } = render(<Toast title="Saved" closeLabel="Закрыть" />)
+    expect(screen.queryByRole('button')).toBeNull()
+    rerender(<Toast title="Saved" closeLabel="Закрыть" onClose={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Закрыть' })).toBeTruthy()
+  })
+  it('hideProgress drops the bar, icon replaces the level’s own', () => {
+    const { container, rerender } = render(<Toast title="Saved" />)
+    const [all, glyph] = [container.querySelectorAll('*').length, container.querySelector('path')?.getAttribute('d')]
+    rerender(<Toast title="Saved" hideProgress />)
+    expect(container.querySelectorAll('*').length).toBe(all - 2)
+    rerender(<Toast title="Saved" icon="bolt" />)
+    expect(container.querySelector('path')?.getAttribute('d')).not.toBe(glyph)
+  })
+  it('auto closes after its duration; a pointer or finger on it holds the countdown', () => {
+    vi.useFakeTimers()
+    try {
+      const onClose = vi.fn()
+      const { container } = render(<Toast title="Saved" auto duration={2} onClose={onClose} />)
+      const card = container.firstElementChild as HTMLElement
+      act(() => void vi.advanceTimersByTime(1500))
+      fireEvent.touchStart(card, touch(card))
+      act(() => void vi.advanceTimersByTime(5000))
+      expect(onClose).not.toHaveBeenCalled()
+      fireEvent.touchEnd(card, touch(card))
+      act(() => void vi.advanceTimersByTime(450))
+      expect(onClose).not.toHaveBeenCalled()
+      act(() => void vi.advanceTimersByTime(100))
+      expect(onClose).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('a toast a queue reuses gives each message its full time', () => {
+    vi.useFakeTimers()
+    try {
+      const Queue = () => {
+        const [q, setQ] = useState(['One', 'Two'])
+        return q[0] ? <Toast title={q[0]} auto duration={2} onClose={() => setQ(q.slice(1))} /> : <p>none</p>
+      }
+      render(<Queue />)
+      act(() => void vi.advanceTimersByTime(2050))
+      expect(screen.getByText('Two')).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(1900))
+      expect(screen.getByText('Two')).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(200))
+      expect(screen.getByText('none')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
     }
   })
 })
@@ -73,6 +133,34 @@ describe('Tooltip', () => {
     fireEvent.mouseLeave(wrap)
     fireEvent.pointerLeave(wrap)
     expect(shown === null || shown.textContent === 'Settings').toBe(true)
+  })
+
+  it('a long press shows it over a button too; it lingers after the finger lifts, and a scroll cancels it', () => {
+    vi.useFakeTimers()
+    try {
+      render(
+        <Tooltip label="Settings">
+          <Button>Gear</Button>
+        </Tooltip>,
+      )
+      const button = screen.getByRole('button', { name: 'Gear' })
+      const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+      fireEvent.touchStart(button, touch(button))
+      fireEvent.touchMove(button, touch(button, 40))
+      wait(600)
+      expect(screen.queryByText('Settings')).toBeNull()
+      fireEvent.touchEnd(button, touch(button, 40))
+      fireEvent.touchStart(button, touch(button))
+      wait(600)
+      expect(screen.getByText('Settings')).toBeTruthy()
+      fireEvent.touchEnd(button, touch(button))
+      wait(1000)
+      expect(screen.getByText('Settings')).toBeTruthy()
+      wait(600)
+      expect(screen.queryByText('Settings')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

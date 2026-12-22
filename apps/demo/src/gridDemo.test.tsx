@@ -32,7 +32,10 @@ describe('grid demo settings', () => {
     const items = [tile('a', 0, 0), tile('b', 1, 0)]
     const rules = demoRules(GRID_DEFAULTS)
     // its old spot is free: back there
-    expect(place(tile('c', 2, 0), items, 0, 2, 2, rules, true)?.find((w) => w.key === 'c')).toMatchObject({ x: 2 })
+    expect(place(tile('c', 1, 1), items, 0, 2, 2, rules, true)?.find((w) => w.key === 'c')).toMatchObject({
+      x: 1,
+      y: 1,
+    })
     // a new tile: the first free cell of the page asked for
     expect(place(tile('c', 0, 0), items, 0, 2, 2, rules)?.find((w) => w.key === 'c')).toMatchObject({ x: 0, y: 1 })
     // at most 2 a page: onto the next page

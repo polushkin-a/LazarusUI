@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { type CollisionRules, maxSize } from '@lazarus-ui/core'
+import { type CollisionRules, getTheme, maxSize } from '@lazarus-ui/core'
 import { describe, expect, it, vi } from 'vitest'
+import { ThemeScope } from '../theme'
 import { GridCanvas } from './GridCanvas'
 import type { GridItem } from './types'
 
@@ -268,5 +269,43 @@ describe('GridCanvas texts', () => {
     expect(screen.queryByText('No room')).toBeNull()
     act(() => void window.dispatchEvent(new MouseEvent('pointerup', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
     expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe('GridCanvas lifted tile', () => {
+  const lift = () => {
+    fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
+    act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 30, clientY: 10 })))
+    const el = document.querySelector('.lz-grid-drag') as HTMLElement
+    const themed = !!el.closest('.lz-theme-scope')
+    act(() => void window.dispatchEvent(new MouseEvent('pointercancel')))
+    return themed
+  }
+  const scoped = () =>
+    render(
+      <ThemeScope theme={getTheme('peach', 'light')}>
+        <Grid />
+      </ThemeScope>,
+    )
+
+  it('rises to the top layer from inside its theme scope', () => {
+    const show = vi.fn()
+    const hide = vi.fn()
+    Object.assign(HTMLElement.prototype, { showPopover: show, hidePopover: hide })
+    try {
+      scoped()
+      expect(lift()).toBe(true)
+      expect(show).toHaveBeenCalledOnce()
+      expect(hide).toHaveBeenCalledOnce()
+    } finally {
+      const proto = HTMLElement.prototype as { showPopover?: unknown; hidePopover?: unknown }
+      delete proto.showPopover
+      delete proto.hidePopover
+    }
+  })
+
+  it('goes to <body> in a browser without popovers', () => {
+    scoped()
+    expect(lift()).toBe(false)
   })
 })

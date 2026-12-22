@@ -188,7 +188,7 @@ export function GridView<T extends GridItem>({
           <SidePage
             key={side.page}
             style={[FILL, slot(side.page)]}
-            shape={`${side.page}|${cell}|${side.items.map((p) => `${p.key}:${p.x},${p.y},${p.w},${p.h}`).join(' ')}`}
+            shape={`${side.page}|${cell}|${gap}|${pager.stride}|${pager.landscape}|${side.items.map((p) => `${p.key}:${p.x},${p.y},${p.w},${p.h}`).join(' ')}`}
             version={pager.peek}
             render={() =>
               side.items.map((p) => (

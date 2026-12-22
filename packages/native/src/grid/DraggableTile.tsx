@@ -156,8 +156,8 @@ export function DraggableTile({
     onDouble,
     onPressHold,
     onFeedback,
-    // onEnd (commitMove) runs before onFinalize (this, false): a drop that committed nothing — same cell, or
-    // refused by the owner — would otherwise leave the tile wherever the finger let go, off the grid.
+    // onEnd (commitMove) runs before onFinalize (this, false): a drop that committed nothing — same cell, refused
+    // by the owner, or a cancelled drag — would otherwise leave the tile wherever the finger let go, off the grid.
     setDragging: (active) => {
       if (active) committed.current = false
       else if (!committed.current) settle()
@@ -207,10 +207,10 @@ export function DraggableTile({
       const c = candFor(edge, k)
       return !!c && c.allowed && c.free
     })
-  const endResize = () => {
+  const endResize = (done: boolean) => {
     const c = resizeRef.current?.cand
     setResize(null)
-    if (c?.allowed && c.free) onCommit(c.box)
+    if (done && c?.allowed && c.free) onCommit(c.box)
   }
   const cand = resize?.cand
 
@@ -251,8 +251,8 @@ export function DraggableTile({
       >
         <GestureDetector gesture={tileGesture}>
           <Wiggle index={index} enabled={editing && !lifted} style={FILL}>
-            {/* Editing: the tile's own buttons / faders / launchers are inert — a tap selects, never plays a game
-                (the web grid's pointer-events: none). The tile gesture above still gets every touch. */}
+            {/* Editing: the tile's own controls are inert — a tap selects the tile, never fires what's in it (the web
+                grid's pointer-events: none). The tile gesture above still gets every touch. */}
             <View pointerEvents={editing && !live ? 'none' : 'auto'} style={FILL}>
               {renderContent(p.w, p.h)}
             </View>
@@ -317,7 +317,8 @@ function EdgeHandle({
   step: number
   live: boolean
   onMove: (k: number) => void
-  onEnd: () => void
+  /** Let go (true), or the system took the touch away (false). */
+  onEnd: (done: boolean) => void
 }) {
   const k = useSharedValue(0)
   // Travel is measured from the press point (absolute coords) rather than `translation*`, which RNGH's web
@@ -342,8 +343,8 @@ function EdgeHandle({
         runOnJS(onMove)(n)
       }
     })
-    .onFinalize(() => {
-      runOnJS(onEnd)()
+    .onFinalize((_e, success) => {
+      runOnJS(onEnd)(success)
     })
   return (
     <GestureDetector gesture={pan}>

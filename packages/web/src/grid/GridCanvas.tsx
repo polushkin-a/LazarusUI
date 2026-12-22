@@ -1,6 +1,5 @@
 'use client'
 import { type ReactNode, useId, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import {
   type Box,
   type CollisionRules,
@@ -14,6 +13,7 @@ import {
   sizeLabel,
 } from '@lazarus-ui/core'
 import { DropGhost } from '../chrome'
+import { DragLayer } from './DragLayer'
 import { GridLayer } from './GridLayer'
 import { boxVars, GridTile, type ResizeEdge } from './GridTile'
 import './grid.css'
@@ -79,7 +79,7 @@ export interface GridCanvasProps<T extends GridItem> {
 
 /**
  * The paged, drag-and-drop tile grid for React DOM (mouse, touch and pen — pointer events). Press-and-hold or drag a tile to move it — it lifts
- * into a <body> portal (never clipped, survives a page flip) over a ghost that turns red where it won't land;
+ * into the browser's top layer (never clipped, survives a page flip) over a ghost that turns red where it won't land;
  * select a tile to resize it one cell at a time from its edge pads. Every decision (snap, collisions, paging,
  * resize steps) is @lazarus-ui/core, so it lands exactly like the React Native `GridView`. The canvas may be
  * CSS-scaled: cursor deltas are divided by the on-screen scale.
@@ -331,19 +331,16 @@ export function GridCanvas<T extends GridItem>({
           >
             <DropGhost ok={ds?.valid ?? true} width={span(dragged.w)} height={span(dragged.h)} label={ds?.label} />
           </div>
-          {createPortal(
-            <div ref={drag.dragElRef} className="lz-grid-drag" style={boxVars(0, 0, span(dragged.w), span(dragged.h))}>
-              <div className="lz-grid-drag__tile" data-invalid={ds && !ds.valid ? '' : undefined}>
-                {renderTile(dragged, {
-                  hover: false,
-                  selected: false,
-                  width: span(dragged.w),
-                  height: span(dragged.h),
-                })}
-              </div>
-            </div>,
-            document.body,
-          )}
+          <DragLayer ref={drag.dragElRef} style={boxVars(0, 0, span(dragged.w), span(dragged.h))}>
+            <div className="lz-grid-drag__tile" data-invalid={ds && !ds.valid ? '' : undefined}>
+              {renderTile(dragged, {
+                hover: false,
+                selected: false,
+                width: span(dragged.w),
+                height: span(dragged.h),
+              })}
+            </div>
+          </DragLayer>
         </>
       ) : null}
     </div>
