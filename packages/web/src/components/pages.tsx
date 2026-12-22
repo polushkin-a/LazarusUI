@@ -1,9 +1,9 @@
 'use client'
-// page strip. The big page selector: a 64 --s1 pill of 34×52 page cards
-// (current = --pc + 2px --primary ring, a drop target while dragging = --primary) and a dashed "add page" card.
-// The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
+// page strip. The big page selector: a 64 --vsl-s1 pill of 34×52 page cards
+// (current = --vsl-pc + 2px --vsl-primary ring, a drop target while dragging = --vsl-primary) and a dashed "add page"
+// card. The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
 // drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
-// Parts: .lz-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
+// Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -28,7 +28,7 @@ export interface PageStripProps
   page: number
   onPage: (i: number) => void
   onAdd?: () => void
-  /** The page a dragged tile would land on (lights --primary). */
+  /** The page a dragged tile would land on (lights --vsl-primary). */
   hot?: number | null
   label?: (i: number) => string
   /** A card's tooltip and accessible name. */
@@ -56,7 +56,7 @@ export function PageStrip({
   ref,
   ...props
 }: PageStripProps) {
-  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-page-strip', props)
+  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-page-strip', props)
   const strip = useRef<HTMLDivElement>(null)
   const stripRef = useMergedRef(strip, ref)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
@@ -64,7 +64,7 @@ export function PageStrip({
   const refocus = useRef<number | null>(null) // after a keyboard move, the card to focus at its new place
   useEffect(() => {
     if (refocus.current == null) return
-    strip.current?.querySelectorAll<HTMLElement>('.lz-page-strip__page')[refocus.current]?.focus()
+    strip.current?.querySelectorAll<HTMLElement>('.vsl-page-strip__page')[refocus.current]?.focus()
     refocus.current = null
   })
   const canMove = !!onMove && movable > 1
@@ -73,8 +73,8 @@ export function PageStrip({
     if (!onMove || !canMove || e.button !== 0 || from >= movable) return
     const x0 = e.clientX
     const rtl = isRtl(strip.current)
-    // The slots as drawn (the cards scale with --lz-scale): slot i starts halfway across the gap before it.
-    const cards = [...(strip.current?.querySelectorAll<HTMLElement>('.lz-page-strip__page') ?? [])]
+    // The slots as drawn (the cards scale with --vsl-scale): slot i starts halfway across the gap before it.
+    const cards = [...(strip.current?.querySelectorAll<HTMLElement>('.vsl-page-strip__page') ?? [])]
       .slice(0, movable)
       .map((c) => c.getBoundingClientRect())
     const starts = cards.slice(1).map((r, i) => {
@@ -116,12 +116,12 @@ export function PageStrip({
   const order = Array.from({ length: pages }, (_, i) => i)
   if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
   return (
-    <div data-dragging={drag ? '' : undefined} {...lzRest} className={lzClass} style={lzStyle} ref={stripRef}>
+    <div data-dragging={drag ? '' : undefined} {...vslRest} className={vslClass} style={vslStyle} ref={stripRef}>
       {order.map((i) => (
         <button
           key={i}
           type="button"
-          className="lz-page-strip__page"
+          className="vsl-page-strip__page"
           aria-current={i === page ? 'page' : undefined}
           aria-label={title(i)}
           aria-keyshortcuts={canMove && i < movable ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined}
@@ -140,8 +140,8 @@ export function PageStrip({
         </button>
       ))}
       {onAdd && (
-        <button type="button" className="lz-page-strip__add" title={addLabel} aria-label={addLabel} onClick={onAdd}>
-          <Icon className="lz-page-strip__add-icon" name="add" />
+        <button type="button" className="vsl-page-strip__add" title={addLabel} aria-label={addLabel} onClick={onAdd}>
+          <Icon className="vsl-page-strip__add-icon" name="add" />
         </button>
       )}
     </div>

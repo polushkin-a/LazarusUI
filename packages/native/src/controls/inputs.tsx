@@ -1,8 +1,8 @@
 // RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
-//. h44·r14·--s2 base; hover lifts to --s3; focus/error draw a 2px inner ring.
+//. h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
-import { clamp, maskSecret, stepBy, type Theme } from '@lazarus-ui/core'
+import { clamp, maskSecret, stepBy, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
 
@@ -187,8 +187,8 @@ function InlineText({ t, crit, label, onPress }: { t: Theme; crit?: boolean; lab
   )
 }
 
-/** Secret field: when set shows the first 4 chars (of a long one) + dots with inline Edit / Remove; editing is a masked input
- * with a reveal toggle. */
+/** Secret field: when set shows the first 4 chars (of a long one) + dots with inline Edit / Remove; editing is a
+ * masked input with a reveal toggle. */
 export function SecretField({
   label,
   value,

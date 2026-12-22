@@ -1,7 +1,7 @@
-// RN twin of web/components/pages — PageStrip: a 64 --s1 pill of 34×52 page
-// cards (current = --pc + 2px --primary ring, drop target = --primary) and an "add page" card.
+// RN twin of web/components/pages — PageStrip: a 64 --vsl-s1 pill of 34×52 page
+// cards (current = --vsl-pc + 2px --vsl-primary ring, drop target = --vsl-primary) and an "add page" card.
 import { Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, useT } from './base'
 
@@ -20,7 +20,7 @@ export function PageStrip({
   page: number
   onPage: (i: number) => void
   onAdd?: () => void
-  /** The page a dragged tile would land on (lights --primary). */
+  /** The page a dragged tile would land on (lights --vsl-primary). */
   hot?: number | null
   label?: (i: number) => string
   /** A card's accessible name (the tooltip on the DOM). */

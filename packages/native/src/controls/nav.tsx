@@ -1,7 +1,7 @@
 // RN twin of web/components/nav — Segmented, Tabs, Chip, RadioGroup.
 import { useEffect, useRef } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
 
@@ -14,7 +14,7 @@ export interface SegOption {
   disabled?: boolean
 }
 
-/** Segmented control: a --s2 track; the selected option lifts to --s1. */
+/** Segmented control: a --vsl-s2 track; the selected option lifts to --vsl-s1. */
 export function Segmented({
   options,
   value,
@@ -97,7 +97,7 @@ export interface TabOption {
   disabled?: boolean
 }
 
-/** Tabs: a pill track; the selected tab lifts to --s1, optional count badge. */
+/** Tabs: a pill track; the selected tab lifts to --vsl-s1, optional count badge. */
 export function Tabs({
   options,
   value,
@@ -172,7 +172,7 @@ export function Tabs({
   )
 }
 
-/** Chip: an outlined filter pill; fills --pc and squares a touch when selected. */
+/** Chip: an outlined filter pill; fills --vsl-pc and squares a touch when selected. */
 export function Chip({
   label,
   icon,

@@ -1,9 +1,9 @@
 'use client'
-// floating tab bar (canon §03 "Floating tab bar"; colours as ScrollableTabs). A 64·r32 --s2 pill; the selected
-// tab grows to fit its label and a --pc indicator slides under it on a spring (canon "live · indicator slides on a
-// spring": left/width 430ms --sp-def, colour 230ms --fx); others are 56 icon-only and lift to --s3 on hover.
-// A tablist (APG): one tab stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.
-// Parts: .lz-floating-tab-bar · __indicator · __tab[data-selected] · __glyph · __icon · __measure.
+// floating tab bar (canon §03 "Floating tab bar"; colours as ScrollableTabs). A 64·r32 --vsl-s2 pill; the selected
+// tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (canon "live · indicator slides on a
+// spring": left/width 430ms --vsl-sp-def, colour 230ms --vsl-fx); others are 56 icon-only and lift to --vsl-s3 on
+// hover. A tablist (APG): one tab stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.
+// Parts: .vsl-floating-tab-bar · __indicator · __tab[data-selected] · __glyph · __icon · __measure.
 import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react'
 import { useTabList } from '../a11y'
 import { Icon } from '../Icon'
@@ -25,7 +25,7 @@ export interface FloatingTabBarProps
 }
 
 export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }: FloatingTabBarProps) {
-  const { className: lzClass, style: lzStyle, rest: lzRest } = rootProps('lz-floating-tab-bar', props)
+  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-floating-tab-bar', props)
   const { group, item } = useTabList({ options, value, onChange, onKeyDown })
   // label widths, measured off-screen (and again once the web font lands) so the widths can animate in px
   const ref = useRef<HTMLDivElement>(null)
@@ -40,15 +40,15 @@ export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }
   const at = options.findIndex((it) => it.value === value)
   const left = PAD + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + GAP, 0)
   return (
-    <div {...lzRest} {...group} className={lzClass} style={lzStyle} ref={ref}>
+    <div {...vslRest} {...group} className={vslClass} style={vslStyle} ref={ref}>
       {options.map((it) => (
-        <span key={it.value} className="lz-floating-tab-bar__measure" data-m aria-hidden="true">
+        <span key={it.value} className="vsl-floating-tab-bar__measure" data-m aria-hidden="true">
           {it.label}
         </span>
       ))}
       {at >= 0 && (
         <div
-          className="lz-floating-tab-bar__indicator"
+          className="vsl-floating-tab-bar__indicator"
           style={{ '--_x': `${left}px`, '--_w': `${widths[at]}px` } as CSSVars}
         />
       )}
@@ -57,14 +57,14 @@ export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }
         return (
           <button
             key={it.value}
-            className="lz-floating-tab-bar__tab"
+            className="vsl-floating-tab-bar__tab"
             aria-label={sel ? undefined : it.label}
             style={{ '--_w': `${widths[i]}px` } as CSSVars}
             title={it.label}
             {...item(it, i)}
           >
-            <span className="lz-floating-tab-bar__glyph" aria-hidden="true">
-              <Icon className="lz-floating-tab-bar__icon" name={it.icon} />
+            <span className="vsl-floating-tab-bar__glyph" aria-hidden="true">
+              <Icon className="vsl-floating-tab-bar__icon" name={it.icon} />
             </span>
             {sel && it.label}
           </button>

@@ -25,10 +25,10 @@ export const NAVIGATION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-tabs-height', '36'],
-      ['--lz-tabs-font-size', '13'],
-      ['--lz-tabs-bg / -selected', 'var(--s2) / var(--s1)'],
-      ['--lz-scroll-tab-height', '32'],
+      ['--vsl-tabs-height', '36'],
+      ['--vsl-tabs-font-size', '13'],
+      ['--vsl-tabs-bg / -selected', 'var(--vsl-s2) / var(--vsl-s1)'],
+      ['--vsl-scroll-tab-height', '32'],
     ],
     a11y: [
       '`tablist` of `tab`s with `aria-selected` and one tab stop; ← → (mirrored in RTL) Home End move and select.',
@@ -53,7 +53,7 @@ export const NAVIGATION: DocPage[] = [
 </Stack>`,
       },
     ],
-    tokens: [['--lz-crumb-font-size', '14']],
+    tokens: [['--vsl-crumb-font-size', '14']],
     a11y: ['A `nav` landmark; the current crumb has `aria-current="page"`.'],
   },
 ]
@@ -87,9 +87,9 @@ export const FEEDBACK: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-badge-height', '24 (20 compact)'],
-      ['--lz-badge-font-size', '12'],
-      ['--lz-dot-size', '8'],
+      ['--vsl-badge-height', '24 (20 compact)'],
+      ['--vsl-badge-font-size', '12'],
+      ['--vsl-dot-size', '8'],
     ],
   },
   {
@@ -112,10 +112,10 @@ export const FEEDBACK: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-toast-width', '340'],
-      ['--lz-toast-radius', '20'],
-      ['--lz-toast-bg', 'var(--s3)'],
-      ['--lz-toast-shadow', '0 12px 32px rgba(0,0,0,.22)'],
+      ['--vsl-toast-width', '340'],
+      ['--vsl-toast-radius', '20'],
+      ['--vsl-toast-bg', 'var(--vsl-s3)'],
+      ['--vsl-toast-shadow', '0 12px 32px rgba(0,0,0,.22)'],
     ],
     a11y: ['`status` for info / ok, `alert` for warn / crit — screen readers announce them on render.'],
   },
@@ -133,7 +133,7 @@ export const FEEDBACK: DocPage[] = [
         center: true,
         code: `<Row gap={16} padding="40px 0 0">
   <Tooltip label="Search" shortcut="Ctrl+K"><IconButton icon="search" title="Search" tonal /></Tooltip>
-  <Tooltip label="A longer hint that wraps" style={{ '--lz-tooltip-max-width': '160px', '--lz-tooltip-white-space': 'normal' }}>
+  <Tooltip label="A longer hint that wraps" style={{ '--vsl-tooltip-max-width': '160px', '--vsl-tooltip-white-space': 'normal' }}>
     <Button variant="outlined">Hover or focus me</Button>
   </Tooltip>
 </Row>`,
@@ -145,10 +145,10 @@ export const FEEDBACK: DocPage[] = [
       'The bubble opens in the top layer (`popover`), so no `overflow` clips it.',
     ],
     tokens: [
-      ['--lz-tooltip-bg', 'var(--s3)'],
-      ['--lz-tooltip-max-width', 'none'],
-      ['--lz-tooltip-white-space', 'nowrap'],
-      ['--lz-z-tooltip', '1100'],
+      ['--vsl-tooltip-bg', 'var(--vsl-s3)'],
+      ['--vsl-tooltip-max-width', 'none'],
+      ['--vsl-tooltip-white-space', 'nowrap'],
+      ['--vsl-z-tooltip', '1100'],
     ],
   },
   {
@@ -165,7 +165,7 @@ export const FEEDBACK: DocPage[] = [
         code: `<Stack gap={16} width={360}>
   <Progress value={0.62} width="100%" />
   <Progress width="100%" />
-  <Progress value={0.3} width="100%" thickness={12} color="var(--tertiary)" />
+  <Progress value={0.3} width="100%" thickness={12} color="var(--vsl-tertiary)" />
   <WaveProgress width="100%" />
 </Stack>`,
       },
@@ -173,7 +173,7 @@ export const FEEDBACK: DocPage[] = [
         title: 'Loader and skeleton',
         code: `<Row gap={24} align="center">
   <Loader />
-  <Loader size={36} color="var(--tertiary)" />
+  <Loader size={36} color="var(--vsl-tertiary)" />
   <Loader container />
   <Stack gap={8} width={220}>
     <Row gap={10}><Skeleton width={40} height={40} radius="50%" /><Skeleton height={14} /></Row>
@@ -184,9 +184,9 @@ export const FEEDBACK: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-progress-height', '6'],
-      ['--lz-progress-color', 'var(--primary)'],
-      ['--lz-progress-track', 'var(--track)'],
+      ['--vsl-progress-height', '6'],
+      ['--vsl-progress-color', 'var(--vsl-primary)'],
+      ['--vsl-progress-track', 'var(--vsl-track)'],
     ],
     a11y: ['Bars are `progressbar`s with `aria-valuenow`; Loader is a `status` named “Loading” (rename with `label`).'],
   },
@@ -210,8 +210,8 @@ export const FEEDBACK: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-note-radius', '14'],
-      ['--lz-note-font-size', '12.5'],
+      ['--vsl-note-radius', '14'],
+      ['--vsl-note-font-size', '12.5'],
     ],
   },
 ]

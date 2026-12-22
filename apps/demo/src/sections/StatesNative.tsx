@@ -18,7 +18,7 @@ import {
   type Theme,
   TileStateContext,
   UndoBar,
-} from '@lazarus-ui/native'
+} from '@vessel-ui/native'
 import { SampleTile } from '../DemoTile'
 import { box, px } from '../kit'
 import { STATES, type StateSpec, WRAP } from '../states'

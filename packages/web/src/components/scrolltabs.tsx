@@ -1,10 +1,10 @@
 'use client'
 // scrollable category tabs: a pill track that scrolls sideways (wheel + arrows), fade
-// arrows at the ends, the selected tab is --pc, an `off` tab shows a power icon. A tablist: one tab stop, ←/→
+// arrows at the ends, the selected tab is --vsl-pc, an `off` tab shows a power icon. A tablist: one tab stop, ←/→
 // (mirrored in RTL) / Home / End move focus and selection and scroll the tab into view; give it an `id` and render a
 // `TabPanel` for the current value to link the panel, as with Tabs.
-// Tokens: --lz-scroll-tab-height 32 · --lz-tabs-radius · --lz-tabs-font-size · --lz-tabs-bg.
-// Parts: .lz-scrollable-tabs · __strip · __tab[data-selected] · __off · __arrow[data-side=start|end] · __arrow-icon.
+// Tokens: --vsl-scroll-tab-height 32 · --vsl-tabs-radius · --vsl-tabs-font-size · --vsl-tabs-bg.
+// Parts: .vsl-scrollable-tabs · __strip · __tab[data-selected] · __off · __arrow[data-side=start|end] · __arrow-icon.
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isRtl, useTabList } from '../a11y'
 import { Icon } from '../Icon'
@@ -81,44 +81,44 @@ export function ScrollableTabs({
     if (el) el.scrollBy({ left: (towardEnd !== isRtl(el) ? 1 : -1) * step, behavior: 'smooth' })
   }
   const rtl = isRtl(ref.current)
-  const { className, style, rest } = rootProps('lz-scrollable-tabs', props)
+  const { className, style, rest } = rootProps('vsl-scrollable-tabs', props)
   return (
     <div {...rest} className={className} style={style}>
       {ends.start && (
         <button
           type="button"
-          className="lz-scrollable-tabs__arrow"
+          className="vsl-scrollable-tabs__arrow"
           data-side="start"
           aria-label={labels.scrollBack ?? 'Scroll back'}
           tabIndex={-1}
           onClick={() => nudge(false)}
         >
-          <Icon className="lz-scrollable-tabs__arrow-icon" name={rtl ? 'chevron_right' : 'chevron_left'} />
+          <Icon className="vsl-scrollable-tabs__arrow-icon" name={rtl ? 'chevron_right' : 'chevron_left'} />
         </button>
       )}
-      <div className="lz-scrollable-tabs__strip" {...group} ref={ref} onScroll={sync}>
+      <div className="vsl-scrollable-tabs__strip" {...group} ref={ref} onScroll={sync}>
         {options.map((o, i) => (
           <button
             key={o.value}
-            className="lz-scrollable-tabs__tab"
+            className="vsl-scrollable-tabs__tab"
             {...item(o, i)}
             onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
           >
             {o.label}
-            {o.off && <Icon className="lz-scrollable-tabs__off" name="power_settings_new" />}
+            {o.off && <Icon className="vsl-scrollable-tabs__off" name="power_settings_new" />}
           </button>
         ))}
       </div>
       {ends.end && (
         <button
           type="button"
-          className="lz-scrollable-tabs__arrow"
+          className="vsl-scrollable-tabs__arrow"
           data-side="end"
           aria-label={labels.scrollForward ?? 'Scroll forward'}
           tabIndex={-1}
           onClick={() => nudge(true)}
         >
-          <Icon className="lz-scrollable-tabs__arrow-icon" name={rtl ? 'chevron_left' : 'chevron_right'} />
+          <Icon className="vsl-scrollable-tabs__arrow-icon" name={rtl ? 'chevron_left' : 'chevron_right'} />
         </button>
       )}
     </div>

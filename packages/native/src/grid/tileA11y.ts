@@ -4,7 +4,7 @@
 // - in view mode a tile that takes taps is a button too: activate taps it, and the long press and double tap are
 //   actions.
 // Keys: Enter activates; editing, arrows move, Page Up / Page Down change page, Shift + arrows resize, R turns,
-// Delete removes. Geometry is @lazarus-ui/core, as for the gestures.
+// Delete removes. Geometry is @vessel-ui/core, as for the gestures.
 import { type AccessibilityActionEvent, AccessibilityInfo, type ViewProps } from 'react-native'
 import {
   type Box,
@@ -16,7 +16,7 @@ import {
   resizeStep,
   rotateStep,
   sizeLabel,
-} from '@lazarus-ui/core'
+} from '@vessel-ui/core'
 import { a11yProps } from '../controls/base'
 import type { GridChromeLabels, GridItem } from './types'
 

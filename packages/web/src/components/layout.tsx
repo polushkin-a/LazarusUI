@@ -1,26 +1,27 @@
 'use client'
-// Layout and typography primitives: View (any element with layout props, the DOM twin of RN's View), Stack (a flex container), Grid (a CSS grid)
-// and Text (the type scale). Spacing numbers are pixels scaled by `--lz-scale`; strings are any CSS value.
-// View / Stack / Grid props are style shorthands (inline, like `style`); their defaults and Text's scale live in
-// layout.css. Parts: .lz-view · .lz-stack[data-inline] · .lz-grid · .lz-text[data-variant][data-tone][data-mono]
-// [data-truncate][data-clamp] · .lz-divider[data-vertical]. Tokens: --lz-divider (--outline).
+// Layout and typography primitives: View (any element with layout props, the DOM twin of RN's View), Stack (a flex
+// container), Grid (a CSS grid) and Text (the type scale). Spacing numbers are pixels scaled by `--vsl-scale`; strings
+// are any CSS value. View / Stack / Grid props are style shorthands (inline, like `style`); their defaults and Text's
+// scale live in layout.css. Parts: .vsl-view · .vsl-stack[data-inline] · .vsl-grid ·
+// .vsl-text[data-variant][data-tone][data-mono] [data-truncate][data-clamp] · .vsl-divider[data-vertical]. Tokens:
+// --vsl-divider (--vsl-outline).
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
 import { fs, type NativeProps, rootProps, sc, type Size, type StyleProps, toCss } from '../system'
 import './layout.css'
 
 type Tag = keyof HTMLElementTagNameMap
-/** A spacing value: a number is pixels × `--lz-scale`, a string is any CSS length. */
+/** A spacing value: a number is pixels × `--vsl-scale`, a string is any CSS length. */
 const space = (v: Size | undefined) => (v == null ? undefined : typeof v === 'number' ? sc(v) : v)
 
 /** Surface roles from the theme (or any CSS colour). */
 export type Surface = 'bg' | 's1' | 's2' | 's3' | 'pc' | 'tc' | (string & {})
 const SURF: Record<string, string> = {
-  bg: 'var(--bg)',
-  s1: 'var(--s1)',
-  s2: 'var(--s2)',
-  s3: 'var(--s3)',
-  pc: 'var(--pc)',
-  tc: 'var(--tc)',
+  bg: 'var(--vsl-bg)',
+  s1: 'var(--vsl-s1)',
+  s2: 'var(--vsl-s2)',
+  s3: 'var(--vsl-s3)',
+  pc: 'var(--vsl-pc)',
+  tc: 'var(--vsl-tc)',
 }
 
 export interface ViewProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>> {
@@ -52,14 +53,14 @@ function boxStyle({
   if (bg) s.background = SURF[bg] ?? bg
   if (color) s.color = color
   if (radius != null)
-    s.borderRadius = typeof radius === 'number' ? `calc(${sc(radius)} * var(--lz-radius-scale, 1))` : radius
+    s.borderRadius = typeof radius === 'number' ? `calc(${sc(radius)} * var(--vsl-radius-scale, 1))` : radius
   if (display) s.display = display
   return s
 }
 
 /** Any element with layout, spacing and surface props — the DOM twin of React Native's View. */
 export function View({ as = 'div', padding, bg, color, radius, display, children, ...props }: ViewProps) {
-  const { className, style, rest } = rootProps('lz-view', props, boxStyle({ padding, bg, color, radius, display }))
+  const { className, style, rest } = rootProps('vsl-view', props, boxStyle({ padding, bg, color, radius, display }))
   const El = as as ElementType
   return (
     <El {...rest} className={className} style={style}>
@@ -100,7 +101,7 @@ export function Stack({
   children,
   ...props
 }: StackProps) {
-  const { className, style, rest } = rootProps('lz-stack', props, {
+  const { className, style, rest } = rootProps('vsl-stack', props, {
     display,
     flexDirection: direction,
     gap: space(gap),
@@ -158,7 +159,7 @@ export function Grid({
       : typeof columns === 'number'
         ? `repeat(${columns}, minmax(0, 1fr))`
         : columns
-  const { className, style, rest } = rootProps('lz-grid', props, {
+  const { className, style, rest } = rootProps('vsl-grid', props, {
     gridTemplateColumns: cols,
     gap: space(gap),
     rowGap: space(rowGap),
@@ -251,7 +252,7 @@ export function Text({
     textAlign: align,
     WebkitLineClamp: clamp ? (truncate as number) : undefined,
   }
-  const { className, style, rest } = rootProps('lz-text', props, over)
+  const { className, style, rest } = rootProps('vsl-text', props, over)
   const El = (as ?? TEXT_TAG[variant]) as ElementType
   return (
     <El
@@ -274,7 +275,7 @@ export function Divider({
   vertical,
   ...props
 }: StyleProps & NativeProps<HTMLAttributes<HTMLHRElement>> & { vertical?: boolean }) {
-  const { className, style, rest } = rootProps('lz-divider', props)
+  const { className, style, rest } = rootProps('vsl-divider', props)
   return (
     <hr
       aria-orientation={vertical ? 'vertical' : undefined}

@@ -1,18 +1,18 @@
 # React Native
 
-`@lazarus-ui/native` draws the same design with React Native views: iOS, Android and, through react-native-web, the
-browser. Colours, geometry and every grid decision come from `@lazarus-ui/core`, as for the DOM package.
+`@vessel-ui/native` draws the same design with React Native views: iOS, Android and, through react-native-web, the
+browser. Colours, geometry and every grid decision come from `@vessel-ui/core`, as for the DOM package.
 
 ## Set up
 
 Add the packages as in [Getting started](#/docs/getting-started): Metro compiles the TypeScript sources. Then install
 the peers with `npx expo install` (or your package manager in a bare app):
 
-| Package                                                   | Needed for                               |
-| --------------------------------------------------------- | ---------------------------------------- |
-| `react-native-svg`, `expo-linear-gradient`                | icons, progress and the hue slider       |
-| `react-native-gesture-handler`, `react-native-reanimated` | only the grid, `@lazarus-ui/native/grid` |
-| `react-native-web`                                        | only the web build                       |
+| Package                                                   | Needed for                              |
+| --------------------------------------------------------- | --------------------------------------- |
+| `react-native-svg`, `expo-linear-gradient`                | icons, progress and the hue slider      |
+| `react-native-gesture-handler`, `react-native-reanimated` | only the grid, `@vessel-ui/native/grid` |
+| `react-native-web`                                        | only the web build                      |
 
 The controls draw text in **Onest** and **Geist Mono**. Load them under the family names in core's `FONT`, for example
 with `expo-font`; a family that is not loaded falls back to the system font.
@@ -22,7 +22,7 @@ with `expo-font`; a family that is not loaded falls back to the system font.
 Wrap the app in `ThemeProvider`. Every control reads the nearest one; a single control takes another theme through `t`.
 
 ```tsx
-import { Button, ThemeProvider } from '@lazarus-ui/native'
+import { Button, ThemeProvider } from '@vessel-ui/native'
 
 export function App() {
   return (

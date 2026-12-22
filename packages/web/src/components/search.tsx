@@ -1,7 +1,7 @@
 'use client'
 // search bar: h42 pill, live match count + clear while typing.
-// Tokens: --lz-search-height 42 · --lz-search-radius 21 · the field family (./field).
-// Parts: .lz-search-bar · __icon · __input · __count · __clear · __clear-icon.
+// Tokens: --vsl-search-height 42 · --vsl-search-radius 21 · the field family (./field).
+// Parts: .vsl-search-bar · __icon · __input · __count · __clear · __clear-icon.
 import { type HTMLAttributes, type InputHTMLAttributes, type Ref, useRef } from 'react'
 import { composing } from '../a11y'
 import { Icon } from '../Icon'
@@ -43,15 +43,15 @@ export function SearchBar({
   ...props
 }: SearchBarProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  const { className, style, rest } = rootProps('lz-search-bar', props)
+  const { className, style, rest } = rootProps('vsl-search-bar', props)
   const own = useRef<HTMLInputElement>(null)
   const ref = useMergedRef(own, inputRef)
   return (
     // biome-ignore lint/a11y/useSemanticElements: <search> needs Safari 17+; role="search" reaches every browser
     <div role="search" {...rest} className={className} style={style}>
-      {icon && <Icon className="lz-search-bar__icon" name={icon} />}
+      {icon && <Icon className="vsl-search-bar__icon" name={icon} />}
       <input
-        className="lz-search-bar__input"
+        className="vsl-search-bar__input"
         type="search"
         value={value}
         placeholder={placeholder}
@@ -67,11 +67,11 @@ export function SearchBar({
           if (e.key === 'Enter' && !composing(e)) onSubmit?.(value)
         }}
       />
-      {value && matches != null && <span className="lz-search-bar__count">{matches}</span>}
+      {value && matches != null && <span className="vsl-search-bar__count">{matches}</span>}
       {value && (
         <button
           type="button"
-          className="lz-search-bar__clear"
+          className="vsl-search-bar__clear"
           onClick={() => {
             setValue('')
             // The button unmounts once the query is empty; hand focus back to the field so it isn't lost.
@@ -80,7 +80,7 @@ export function SearchBar({
           title={clearLabel}
           aria-label={clearLabel}
         >
-          <Icon className="lz-search-bar__clear-icon" name="cancel" />
+          <Icon className="vsl-search-bar__clear-icon" name="cancel" />
         </button>
       )}
     </div>

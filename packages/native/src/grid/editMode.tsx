@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect, useRef } from 'react'
 import { View, Animated, Easing, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
-import { GRID, gapFor, RADII, type Theme } from '@lazarus-ui/core'
+import { GRID, gapFor, RADII, type Theme } from '@vessel-ui/core'
 import { useReducedMotion } from '../controls/base'
 
 /**
@@ -10,7 +10,7 @@ import { useReducedMotion } from '../controls/base'
  * by DraggableTile.
  */
 
-/** Cell guides under the tiles(a quiet 1.5px --outline ring at the tile radius) — shows the cells the
+/** Cell guides under the tiles(a quiet 1.5px --vsl-outline ring at the tile radius) — shows the cells the
  * tiles snap to. */
 export function Guides({
   t,

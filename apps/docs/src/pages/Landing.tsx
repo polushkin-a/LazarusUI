@@ -15,7 +15,7 @@ import {
   Text,
   Toggle,
   View,
-} from '@lazarus-ui/web'
+} from '@vessel-ui/web'
 import type { CSSProperties } from 'react'
 import { el } from '../el'
 import { GROUPS, PAGES } from '../content'
@@ -141,7 +141,7 @@ export function Landing() {
               <em>Two renderers.</em>
             </Headline>
             <Lead>
-              Lazarus UI is a themeable React component library — 45+ controls, layout primitives and a paged
+              VesselUI is a themeable React component library — 45+ controls, layout primitives and a paged
               drag-and-drop grid — that renders the same on the web and in React Native. Every colour, size, unit and
               font is yours to change.
             </Lead>
@@ -157,7 +157,7 @@ export function Landing() {
               </Button>
             </Row>
             <View margin="28px 0 0" maxWidth={520}>
-              <Code lang="tsx">{`import { Button } from '@lazarus-ui/web/buttons'\n\n<Button icon="bolt" width="100%" color="tertiary">Boost</Button>`}</Code>
+              <Code lang="tsx">{`import { Button } from '@vessel-ui/web/buttons'\n\n<Button icon="bolt" width="100%" color="tertiary">Boost</Button>`}</Code>
             </View>
           </div>
           <Showcase />
@@ -200,7 +200,7 @@ export function Landing() {
                 height={44}
                 radius={14}
                 bg="pc"
-                color="var(--on-pc)"
+                color="var(--vsl-on-pc)"
                 style={{ placeItems: 'center' }}
               >
                 <Icon name={icon} size={22} />

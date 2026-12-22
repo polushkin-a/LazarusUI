@@ -2,9 +2,9 @@
  * The icon registry. Components draw icons by name (`<Button icon="bolt">`); the name is looked up here, not in the
  * whole set, so a bundle carries only the icons an app registers:
  *
- * - `import … from '@lazarus-ui/web'` (the root entry) registers the whole set — nothing to do.
- * - Per-component imports (`@lazarus-ui/web/buttons`) register what they draw: `registerIcons({ bolt: iconBolt })`,
- *   or `import '@lazarus-ui/web/all-icons'` for the whole set.
+ * - `import … from '@vessel-ui/web'` (the root entry) registers the whole set — nothing to do.
+ * - Per-component imports (`@vessel-ui/web/buttons`) register what they draw: `registerIcons({ bolt: iconBolt })`,
+ *   or `import '@vessel-ui/web/all-icons'` for the whole set.
  * - Your own glyphs work the same way: `registerIcons({ logo: 'M12 2 …' })` — any 24×24 SVG path.
  *
  * The glyphs the components draw by themselves (close, chevrons, check, status icons …) are always available.
@@ -110,8 +110,8 @@ export function resolveIcon(name: string): string {
   if (!warned.has(name)) {
     warned.add(name)
     console.warn(
-      `[lazarus-ui] Icon "${name}" is not registered. Import from '@lazarus-ui/web' (registers every icon), ` +
-        `import '@lazarus-ui/web/all-icons', or call registerIcons({ ${normalizeIconName(name)}: … }).`,
+      `[vessel-ui] Icon "${name}" is not registered. Import from '@vessel-ui/web' (registers every icon), ` +
+        `import '@vessel-ui/web/all-icons', or call registerIcons({ ${normalizeIconName(name)}: … }).`,
     )
   }
   return UI_ICONS.extension as string

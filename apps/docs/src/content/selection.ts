@@ -49,12 +49,12 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-field-height / -radius / -bg', 'the field family'],
-      ['--lz-menu-radius', '18'],
-      ['--lz-menu-bg', 'var(--s1)'],
-      ['--lz-option-height', '40'],
-      ['--lz-select-max-height', '320'],
-      ['--lz-z-popover', '1000'],
+      ['--vsl-field-height / -radius / -bg', 'the field family'],
+      ['--vsl-menu-radius', '18'],
+      ['--vsl-menu-bg', 'var(--vsl-s1)'],
+      ['--vsl-option-height', '40'],
+      ['--vsl-select-max-height', '320'],
+      ['--vsl-z-popover', '1000'],
     ],
     a11y: [
       'The pill is a `<button>` with `aria-haspopup="listbox"` / `aria-expanded`, named by the label and the current value; the sheet is a `listbox` of `option`s.',
@@ -77,7 +77,7 @@ export const SELECTION: DocPage[] = [
         title: 'Toggle',
         code: `<Stack gap={8} width={360}>
   <Toggle title="Launch at startup" sub="Start with Windows" defaultOn />
-  <Toggle title="Card form" sub="An --s2 panel around the row" card />
+  <Toggle title="Card form" sub="An --vsl-s2 panel around the row" card />
   <Toggle title="Disabled" disabled />
   <Row gap={12}><Toggle aria-label="Bare switch" /><Text variant="label">A bare switch</Text></Row>
 </Stack>`,
@@ -99,11 +99,11 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-toggle-on / -off', 'var(--primary) / var(--s3)'],
-      ['--lz-toggle-font-size', '14'],
-      ['--lz-check-size', '22'],
-      ['--lz-check-radius', '6'],
-      ['--lz-check-on', 'var(--primary)'],
+      ['--vsl-toggle-on / -off', 'var(--vsl-primary) / var(--vsl-s3)'],
+      ['--vsl-toggle-font-size', '14'],
+      ['--vsl-check-size', '22'],
+      ['--vsl-check-radius', '6'],
+      ['--vsl-check-on', 'var(--vsl-primary)'],
     ],
     a11y: [
       'Toggle is a `switch`, Check a `checkbox` (`aria-checked="mixed"` too); both take focus and flip with Space.',
@@ -136,8 +136,8 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-radio-size', '22'],
-      ['--lz-card-radius', '16'],
+      ['--vsl-radio-size', '22'],
+      ['--vsl-card-radius', '16'],
     ],
   },
   {
@@ -165,10 +165,10 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-segmented-bg / -selected', 'var(--s2) / var(--s1)'],
-      ['--lz-segmented-font-size', '13.5'],
-      ['--lz-group-height', '52'],
-      ['--lz-group-radius / -inner', '26 / 8'],
+      ['--vsl-segmented-bg / -selected', 'var(--vsl-s2) / var(--vsl-s1)'],
+      ['--vsl-segmented-font-size', '13.5'],
+      ['--vsl-group-height', '52'],
+      ['--vsl-group-radius / -inner', '26 / 8'],
     ],
     a11y: [
       'Both are `radiogroup`s with one tab stop: the arrows move the choice (mirrored in RTL), Home / End go to the ends.',
@@ -201,9 +201,9 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-chip-height', '36'],
-      ['--lz-chip-radius / -selected', '18 / 10'],
-      ['--lz-chip-selected-bg / -fg', 'var(--pc) / var(--on-pc)'],
+      ['--vsl-chip-height', '36'],
+      ['--vsl-chip-radius / -selected', '18 / 10'],
+      ['--vsl-chip-selected-bg / -fg', 'var(--vsl-pc) / var(--vsl-on-pc)'],
     ],
   },
   {
@@ -223,8 +223,8 @@ export const SELECTION: DocPage[] = [
   <Slider defaultValue={40} ticks={[0.25, 0.5, 0.75]} scale={['0', '25', '50', '75', '100']} />
   <Slider compact icon="grid_view" min={48} max={96} defaultValue={64} format={(v) => v + ' px'} />
   <Slider inline min={100} max={2000} step={50} defaultValue={500} format={(v) => v + ' ms'} />
-  <Slider label="Custom colour" tone="var(--tertiary)" defaultValue={30}
-    style={{ '--lz-slider-rest': 'color-mix(in srgb, var(--tertiary) 25%, transparent)' }} />
+  <Slider label="Custom colour" tone="var(--vsl-tertiary)" defaultValue={30}
+    style={{ '--vsl-slider-rest': 'color-mix(in srgb, var(--vsl-tertiary) 25%, transparent)' }} />
 </Stack>`,
       },
       {
@@ -245,8 +245,8 @@ export const SELECTION: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-slider-rest', 'var(--pc)'],
-      ['--lz-hue-track', 'the hue circle (HueSlider)'],
+      ['--vsl-slider-rest', 'var(--vsl-pc)'],
+      ['--vsl-hue-track', 'the hue circle (HueSlider)'],
     ],
     a11y: [
       'Both are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.',
@@ -290,9 +290,9 @@ export const SELECTION: DocPage[] = [
       'IconGrid is a `radiogroup` with one tab stop: the arrows move in two dimensions and pick the icon.',
     ],
     tokens: [
-      ['--lz-icon-grid-columns', '6'],
-      ['--lz-icon-grid-gap', '8'],
-      ['--lz-icon-cell-radius', '12'],
+      ['--vsl-icon-grid-columns', '6'],
+      ['--vsl-icon-grid-gap', '8'],
+      ['--vsl-icon-cell-radius', '12'],
     ],
   },
 ]

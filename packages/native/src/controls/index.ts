@@ -1,4 +1,4 @@
-// The React Native controls — one-for-one twins of @lazarus-ui/web's controls (same names, same props; an
+// The React Native controls — one-for-one twins of @vessel-ui/web's controls (same names, same props; an
 // optional `t` theme on each, else the nearest ThemeProvider).
 export * from './buttons'
 export * from './nav'

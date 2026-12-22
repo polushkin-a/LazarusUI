@@ -1,9 +1,9 @@
 'use client'
-// Tabs: a pill track; the selected tab lifts to --s1, with an optional count badge.
+// Tabs: a pill track; the selected tab lifts to --vsl-s1, with an optional count badge.
 // A tablist to assistive tech: one tab stop, ←/→ (mirrored in RTL) / Home / End move focus and selection; give the
-// Tabs an `id` and render a `TabPanel` for the current value to link the panel. Tokens: --lz-tabs-height 36 · --lz-tabs-font-size 13 ·
-// --lz-tabs-bg (--s2) · --lz-tabs-selected (--s1) · --lz-tabs-radius 18 · --lz-badge-font-size 11.
-// Parts: .lz-tabs[data-full-width] · __tab[data-selected] · __badge; .lz-tab-panel.
+// Tabs an `id` and render a `TabPanel` for the current value to link the panel. Tokens: --vsl-tabs-height 36 ·
+// --vsl-tabs-font-size 13 · --vsl-tabs-bg (--vsl-s2) · --vsl-tabs-selected (--vsl-s1) · --vsl-tabs-radius 18 ·
+// --vsl-badge-font-size 11. Parts: .vsl-tabs[data-full-width] · __tab[data-selected] · __badge; .vsl-tab-panel.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { panelId, tabId, useTabList } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
@@ -31,13 +31,13 @@ export interface TabsProps
 
 export function Tabs({ options, value, defaultValue, onChange, fullWidth, onKeyDown, ...props }: TabsProps) {
   const { group, item } = useTabList({ options, value, defaultValue, onChange, onKeyDown }, props.id)
-  const { className, style, rest } = rootProps('lz-tabs', props)
+  const { className, style, rest } = rootProps('vsl-tabs', props)
   return (
     <div data-full-width={fullWidth || undefined} {...rest} {...group} className={className} style={style}>
       {options.map((o, i) => (
-        <button key={o.value} className="lz-tabs__tab" {...item(o, i)}>
+        <button key={o.value} className="vsl-tabs__tab" {...item(o, i)}>
           {o.label}
-          {o.badge ? <span className="lz-tabs__badge">{o.badge}</span> : null}
+          {o.badge ? <span className="vsl-tabs__badge">{o.badge}</span> : null}
         </button>
       ))}
     </div>
@@ -56,7 +56,7 @@ export interface TabPanelProps extends StyleProps, NativeProps<HTMLAttributes<HT
 /** The content of the selected tab, linked to its tab (`role="tabpanel"`, `aria-labelledby`). Focusable, so a
  * keyboard user can Tab from the tab list straight into it. */
 export function TabPanel({ tabs, value, children, ...props }: TabPanelProps) {
-  const { className, style, rest } = rootProps('lz-tab-panel', props)
+  const { className, style, rest } = rootProps('vsl-tab-panel', props)
   return (
     <div
       role="tabpanel"

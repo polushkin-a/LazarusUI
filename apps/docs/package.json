@@ -1,9 +1,9 @@
 {
-  "name": "@lazarus-ui/docs",
+  "name": "@vessel-ui/docs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Lazarus UI documentation site and landing page: live, editable examples of every DOM component, API tables generated from the TypeScript sources, and a theme / token playground.",
+  "description": "VesselUI documentation site and landing page: live, editable examples of every DOM component, API tables generated from the TypeScript sources, and a theme / token playground.",
   "license": "MIT",
   "scripts": {
     "api": "node scripts/gen-api.mjs",
@@ -13,7 +13,7 @@
     "typecheck": "npm run api && tsc --noEmit -p ."
   },
   "dependencies": {
-    "@lazarus-ui/web": "0.1.0",
+    "@vessel-ui/web": "0.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "sucrase": "^3.35.1",

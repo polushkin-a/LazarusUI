@@ -116,8 +116,8 @@ describe('tile accent hues and the fader handle', () => {
   it('the handle is the light ink on dark and the slider colour on light', () => {
     const dark = getTheme('palenight', 'dark')
     const light = getTheme('palenight', 'light')
-    expect(themeCssVars(dark)['--fader-hd']).toBe(dark.on)
-    expect(themeCssVars(light)['--fader-hd']).toBe(light.primary)
+    expect(themeCssVars(dark)['--vsl-fader-hd']).toBe(dark.on)
+    expect(themeCssVars(light)['--vsl-fader-hd']).toBe(light.primary)
   })
   it("an item's own hue resolves per theme; its handle follows the same rule", () => {
     const dark = getTheme('palenight', 'dark')

@@ -1,7 +1,7 @@
 {
-  "name": "lazarus-ui",
+  "name": "vessel-ui",
   "private": true,
-  "description": "Lazarus UI — controls and a paged drag-and-drop grid for React (DOM) and React Native.",
+  "description": "VesselUI — controls and a paged drag-and-drop grid for React (DOM) and React Native.",
   "license": "MIT",
   "packageManager": "npm@11.6.2",
   "engines": {
@@ -12,10 +12,10 @@
     "apps/*"
   ],
   "scripts": {
-    "demo": "npm run web --workspace @lazarus-ui/demo",
-    "demo:native": "npm run start --workspace @lazarus-ui/demo",
-    "docs": "npm run dev --workspace @lazarus-ui/docs",
-    "docs:build": "npm run build --workspace @lazarus-ui/docs",
+    "demo": "npm run web --workspace @vessel-ui/demo",
+    "demo:native": "npm run start --workspace @vessel-ui/demo",
+    "docs": "npm run dev --workspace @vessel-ui/docs",
+    "docs:build": "npm run build --workspace @vessel-ui/docs",
     "pages:build": "node scripts/build-pages.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

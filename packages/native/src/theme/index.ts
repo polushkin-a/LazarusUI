@@ -1,3 +1,3 @@
-// The theme lives in @lazarus-ui/core (pure tokens); the native package adds a React context for it.
-export * from '@lazarus-ui/core'
+// The theme lives in @vessel-ui/core (pure tokens); the native package adds a React context for it.
+export * from '@vessel-ui/core'
 export * from './ThemeProvider'

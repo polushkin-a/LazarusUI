@@ -1,7 +1,7 @@
 // Live, editable examples: the snippet is compiled in the browser (sucrase: TSX → JS) and run with every
-// @lazarus-ui/web export and the React hooks in scope. A snippet is either one JSX expression, or code that defines
+// @vessel-ui/web export and the React hooks in scope. A snippet is either one JSX expression, or code that defines
 // `function Demo()`.
-import * as Lz from '@lazarus-ui/web'
+import * as Lz from '@vessel-ui/web'
 import { Component, type ComponentProps, type CSSProperties, type ReactNode, useMemo, useState } from 'react'
 import * as React from 'react'
 import { el } from '../el'
@@ -139,10 +139,10 @@ export function Code({ children, lang }: { children: string; lang?: string }) {
           gap: 4,
           paddingLeft: lang ? 10 : 0,
           borderRadius: 12,
-          background: 'color-mix(in srgb, var(--bg) 60%, var(--s1))',
+          background: 'color-mix(in srgb, var(--vsl-bg) 60%, var(--vsl-s1))',
         }}
       >
-        {lang && <span style={{ font: '600 11px var(--font-mono)', color: 'var(--on-var)' }}>{lang}</span>}
+        {lang && <span style={{ font: '600 11px var(--vsl-font-mono)', color: 'var(--vsl-on-var)' }}>{lang}</span>}
         <Lz.IconButton
           icon={copied ? 'check' : 'content_copy'}
           size={32}

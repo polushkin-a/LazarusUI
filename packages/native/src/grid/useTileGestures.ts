@@ -3,7 +3,7 @@ import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-re
 import { Gesture } from 'react-native-gesture-handler'
 import type { GridFeedback } from './types'
 
-// ≈ canon --sp-fast (360ms, a light overshoot) for tiles settling into new cells
+// ≈ canon --vsl-sp-fast (360ms, a light overshoot) for tiles settling into new cells
 const SPRING = { damping: 18, stiffness: 260, mass: 1 }
 
 export interface TileGesturesConfig {
@@ -177,7 +177,7 @@ export function useTileGestures({
     [],
   )
 
-  // Canon "Pressed": scale .95 under a 6% --on veil, springing back on release.
+  // Canon "Pressed": scale .95 under a 6% --vsl-on veil, springing back on release.
   const tapScale = useSharedValue(1)
   const tapOpacity = useSharedValue(0)
   const canActivate = !!onActivate

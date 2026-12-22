@@ -1,6 +1,6 @@
 // Entry: routes `#/`, `#/docs/<guide>` and `#/components/<slug>`. The guides are the repository's docs/*.md,
 // imported raw — one source for GitHub readers and the site.
-import { LazarusGlobalStyle } from '@lazarus-ui/web'
+import { VesselGlobalStyle } from '@vessel-ui/web'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import customization from '../../../docs/customization.md?raw'
@@ -27,7 +27,7 @@ function NotFound() {
   return (
     <div style={{ padding: 48 }}>
       <h1>Not found</h1>
-      <a href="#/" style={{ color: 'var(--primary)' }}>
+      <a href="#/" style={{ color: 'var(--vsl-primary)' }}>
         Back home
       </a>
     </div>
@@ -42,7 +42,7 @@ function App() {
     const title = path.startsWith('/components/')
       ? pageBySlug(path.slice(12))?.title
       : GUIDES.find((g) => `/docs/${g.slug}` === path)?.title
-    document.title = title ? `${title} · Lazarus UI` : 'Lazarus UI — one design, two renderers'
+    document.title = title ? `${title} · VesselUI` : 'VesselUI — one design, two renderers'
   }, [path])
 
   if (path === '/' || path === '') {
@@ -73,7 +73,7 @@ function App() {
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <LazarusGlobalStyle fonts />
+    <VesselGlobalStyle fonts />
     <SiteProvider>
       <App />
     </SiteProvider>

@@ -1,8 +1,8 @@
 'use client'
 // badges: a count / label pill and a status dot.
-// Parts: .lz-badge[data-tone][data-compact][data-mono] · __icon; .lz-status-dot[data-tone][data-pulse] · __dot.
-// Tokens: --lz-badge-height 24 (compact 20) · --lz-badge-radius · --lz-badge-font-size 12 · --lz-badge-bg ·
-// --lz-badge-fg · --lz-dot-size 8 · --lz-dot-color · --lz-dot-ring · --lz-dot-font-size 13.
+// Parts: .vsl-badge[data-tone][data-compact][data-mono] · __icon; .vsl-status-dot[data-tone][data-pulse] · __dot.
+// Tokens: --vsl-badge-height 24 (compact 20) · --vsl-badge-radius · --vsl-badge-font-size 12 · --vsl-badge-bg ·
+// --vsl-badge-fg · --vsl-dot-size 8 · --vsl-dot-color · --vsl-dot-ring · --vsl-dot-font-size 13.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
@@ -18,14 +18,14 @@ export interface BadgeProps extends StyleProps, NativeProps<HTMLAttributes<HTMLS
   compact?: boolean
   /** Mono digits. */
   mono?: boolean
-  /** Background / text colour overrides (any CSS colour) — same as `--lz-badge-bg` / `--lz-badge-fg`. */
+  /** Background / text colour overrides (any CSS colour) — same as `--vsl-badge-bg` / `--vsl-badge-fg`. */
   bg?: string
   color?: string
   ref?: Ref<HTMLSpanElement>
 }
 export function Badge({ children, tone = 'neutral', icon, compact, mono, bg, color, ...props }: BadgeProps) {
-  const vars: CSSVars = { '--lz-badge-bg': bg, '--lz-badge-fg': color }
-  const { className, style, rest } = rootProps('lz-badge', props, vars)
+  const vars: CSSVars = { '--vsl-badge-bg': bg, '--vsl-badge-fg': color }
+  const { className, style, rest } = rootProps('vsl-badge', props, vars)
   return (
     <span
       data-tone={tone}
@@ -35,7 +35,7 @@ export function Badge({ children, tone = 'neutral', icon, compact, mono, bg, col
       className={className}
       style={style}
     >
-      {icon && <Icon className="lz-badge__icon" name={icon} />}
+      {icon && <Icon className="vsl-badge__icon" name={icon} />}
       {children}
     </span>
   )
@@ -43,7 +43,8 @@ export function Badge({ children, tone = 'neutral', icon, compact, mono, bg, col
 
 export interface StatusDotProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
   tone?: 'ok' | 'warn' | 'crit'
-  /** Dot colour override (any CSS colour) — wins over `tone`; sets `--lz-dot-color` and a matching `--lz-dot-ring`. */
+  /** Dot colour override (any CSS colour) — wins over `tone`; sets `--vsl-dot-color` and a matching
+   * `--vsl-dot-ring`. */
   color?: string
   /** Breathe (a live / connecting state). */
   pulse?: boolean
@@ -54,12 +55,12 @@ export interface StatusDotProps extends StyleProps, NativeProps<HTMLAttributes<H
  * so screen readers announce the change. */
 export function StatusDot({ tone = 'ok', color, pulse, children, ...props }: StatusDotProps) {
   const vars: CSSVars | undefined = color
-    ? { '--lz-dot-color': color, '--lz-dot-ring': `color-mix(in srgb, ${color} 25%, transparent)` }
+    ? { '--vsl-dot-color': color, '--vsl-dot-ring': `color-mix(in srgb, ${color} 25%, transparent)` }
     : undefined
-  const { className, style, rest } = rootProps('lz-status-dot', props, vars)
+  const { className, style, rest } = rootProps('vsl-status-dot', props, vars)
   return (
     <span data-tone={tone} data-pulse={pulse || undefined} {...rest} className={className} style={style}>
-      <span className="lz-status-dot__dot" aria-hidden="true" />
+      <span className="vsl-status-dot__dot" aria-hidden="true" />
       {children}
     </span>
   )

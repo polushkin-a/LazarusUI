@@ -1,10 +1,11 @@
 'use client'
-// Checkbox: 22×22·r6, outline ring → --primary fill + check on; `mixed` shows a dash;
-// `required` draws a --crit ring. Presentational by default (a row around it handles the click); pass `onChange` and
-// it becomes a <button role="checkbox"> of its own, with an optional `label` — controlled (`on`) or not
+// Checkbox: 22×22·r6, outline ring → --vsl-primary fill + check on; `mixed` shows a dash;
+// `required` draws a --vsl-crit ring. Presentational by default (a row around it handles the click); pass `onChange`
+// and it becomes a <button role="checkbox"> of its own, with an optional `label` — controlled (`on`) or not
 // (`defaultOn`), and `name` submits it with a form.
-// Parts: .lz-check[data-checked][data-labelled][data-disabled] · __box[data-checked][data-required] · __icon ·
-// __label. Tokens: --lz-check-size 22 · --lz-check-radius 6 · --lz-check-on (--primary) · --lz-check-font-size 14.
+// Parts: .vsl-check[data-checked][data-labelled][data-disabled] · __box[data-checked][data-required] · __icon ·
+// __label. Tokens: --vsl-check-size 22 · --vsl-check-radius 6 · --vsl-check-on (--vsl-primary) · --vsl-check-font-size
+// 14.
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
@@ -17,7 +18,7 @@ export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLE
   defaultOn?: boolean
   /** Some-but-not-all: a dash instead of the check. */
   mixed?: boolean
-  /** Ring in --crit while off. */
+  /** Ring in --vsl-crit while off. */
   required?: boolean
   /** Makes it interactive: fires with the new state on click / Space. */
   onChange?: (on: boolean) => void
@@ -47,7 +48,7 @@ export function Check({
 }: CheckProps) {
   const [on, setOn] = useControlled(onProp, defaultOn, onChange)
   const state = mixed ? 'mixed' : on ? '' : undefined
-  const glyph = mixed || on ? <Icon className="lz-check__icon" name={mixed ? 'remove' : 'check'} /> : null
+  const glyph = mixed || on ? <Icon className="vsl-check__icon" name={mixed ? 'remove' : 'check'} /> : null
   const a11y = {
     role: 'checkbox',
     'aria-checked': mixed ? ('mixed' as const) : on,
@@ -56,7 +57,7 @@ export function Check({
   }
   // Presentational: no handler, no label, not uncontrolled — a row around it owns the state.
   if (!onChange && label == null && onProp !== undefined) {
-    const { className, style, rest } = rootProps('lz-check', props)
+    const { className, style, rest } = rootProps('vsl-check', props)
     return (
       // A span: it sits inside the row's <button> (MultiSelect, a tree row), where a div isn't allowed.
       <span
@@ -64,14 +65,14 @@ export function Check({
         {...a11y}
         data-required={required || undefined}
         {...rest}
-        className={cx(className, 'lz-check__box')}
+        className={cx(className, 'vsl-check__box')}
         style={style}
       >
         {glyph}
       </span>
     )
   }
-  const { className, style, rest } = rootProps('lz-check', props)
+  const { className, style, rest } = rootProps('vsl-check', props)
   return (
     <button
       type="button"
@@ -81,7 +82,7 @@ export function Check({
       disabled={disabled}
       {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
       ref={ref as Ref<HTMLButtonElement>}
-      className={cx(className, 'lz-unbutton')}
+      className={cx(className, 'vsl-unbutton')}
       style={style}
       // The caller's click runs too (it can stop the tick with preventDefault).
       onClick={(e) => {
@@ -89,10 +90,10 @@ export function Check({
         if (!e.defaultPrevented) setOn(!on)
       }}
     >
-      <span className="lz-check__box" data-checked={state} data-required={required || undefined}>
+      <span className="vsl-check__box" data-checked={state} data-required={required || undefined}>
         {glyph}
       </span>
-      {label != null && <span className="lz-check__label">{label}</span>}
+      {label != null && <span className="vsl-check__label">{label}</span>}
       <FormValue name={name} value={on ? value : undefined} disabled={disabled} />
     </button>
   )

@@ -1,10 +1,10 @@
 'use client'
 // The frame every text-like field shares: a label above, the control, then an error / counter / helper below.
 // Field tokens (one family for TextField, TextArea, SecretField, SearchBar, Select, Stepper, PathField):
-//   --lz-field-height 44 · --lz-field-radius 14 · --lz-field-padding-x 14 · --lz-field-font-size 14
-//   --lz-field-bg (--s2) · --lz-field-bg-hover (--s3) · --lz-field-ring (--primary)
-//   --lz-label-font-size 13.5 · --lz-label-color · --lz-helper-font-size 12 · --lz-field-gap 7
-// Parts: .lz-field · __label · __required · __error · __error-icon · __meta · __helper.
+//   --vsl-field-height 44 · --vsl-field-radius 14 · --vsl-field-padding-x 14 · --vsl-field-font-size 14
+//   --vsl-field-bg (--vsl-s2) · --vsl-field-bg-hover (--vsl-s3) · --vsl-field-ring (--vsl-primary)
+//   --vsl-label-font-size 13.5 · --vsl-label-color · --vsl-helper-font-size 12 · --vsl-field-gap 7
+// Parts: .vsl-field · __label · __required · __error · __error-icon · __meta · __helper.
 import { createContext, type HTMLAttributes, type ReactNode, type Ref, useContext, useId } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, sc, type StyleProps } from '../system'
@@ -13,9 +13,9 @@ import './field.css'
 /** Size presets shared by the fields: default h44 · medium h40 · small h36. */
 export type FieldSize = 'default' | 'medium' | 'small'
 const FIELD_H: Record<FieldSize, number> = { default: 44, medium: 40, small: 36 }
-/** A local `--lz-field-height` for a size preset (nothing for the default, so a global token still wins). */
+/** A local `--vsl-field-height` for a size preset (nothing for the default, so a global token still wins). */
 export const fieldSizeVars = (size: FieldSize | undefined) =>
-  size && size !== 'default' ? { '--lz-field-height': sc(FIELD_H[size]) } : undefined
+  size && size !== 'default' ? { '--vsl-field-height': sc(FIELD_H[size]) } : undefined
 
 export interface FieldFrameProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'children'> {
   /** Text above the control. */
@@ -67,14 +67,14 @@ export function FieldFrame({
   const descId = descriptionId ?? `${auto}-desc`
   const hasMeta = meta != null && meta !== false
   const described = error || hasMeta || helper ? descId : undefined
-  const { className, style, rest } = rootProps('lz-field', props)
+  const { className, style, rest } = rootProps('vsl-field', props)
   return (
     <div {...(rest as object)} className={className} style={style}>
       {label != null && (
-        <label className="lz-field__label" htmlFor={id}>
+        <label className="vsl-field__label" htmlFor={id}>
           {label}
           {required && (
-            <span className="lz-field__required" aria-hidden>
+            <span className="vsl-field__required" aria-hidden>
               {' '}
               *
             </span>
@@ -85,16 +85,16 @@ export function FieldFrame({
         {children}
       </FieldContext.Provider>
       {error ? (
-        <span className="lz-field__error" id={descId} role="alert">
-          <Icon className="lz-field__error-icon" name="error" />
+        <span className="vsl-field__error" id={descId} role="alert">
+          <Icon className="vsl-field__error-icon" name="error" />
           {error}
         </span>
       ) : hasMeta ? (
-        <span className="lz-field__meta" id={descId}>
+        <span className="vsl-field__meta" id={descId}>
           {meta}
         </span>
       ) : helper ? (
-        <span className="lz-field__helper" id={descId}>
+        <span className="vsl-field__helper" id={descId}>
           {helper}
         </span>
       ) : null}

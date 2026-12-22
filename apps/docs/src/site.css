@@ -1,20 +1,20 @@
 /* The documentation site's own styles (the library's come with its components). Plain CSS, nested rules. */
 html {
-  background: var(--bg);
-  color: var(--on);
+  background: var(--vsl-bg);
+  color: var(--vsl-on);
   color-scheme: dark light;
   scroll-behavior: smooth;
 }
 body {
   margin: 0;
-  font-family: var(--font-ui);
+  font-family: var(--vsl-font-ui);
   -webkit-font-smoothing: antialiased;
 }
 * {
   box-sizing: border-box;
 }
 ::selection {
-  background: color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--vsl-primary) 35%, transparent);
 }
 @keyframes site-rise {
   from {
@@ -37,13 +37,13 @@ body {
   align-items: center;
   gap: 16px;
   padding: 0 20px;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  background: color-mix(in srgb, var(--vsl-bg) 78%, transparent);
   @media (max-width: 720px) {
     gap: 8px;
     padding: 0 12px;
   }
   backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--outline) 60%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--vsl-outline) 60%, transparent);
 }
 
 /* Shell.tsx — Logo */
@@ -52,8 +52,8 @@ body {
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: var(--on);
-  font: 800 17px var(--font-ui);
+  color: var(--vsl-on);
+  font: 800 17px var(--vsl-font-ui);
   letter-spacing: -0.02em;
   & i {
     width: 30px;
@@ -61,8 +61,8 @@ body {
     border-radius: 10px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, var(--primary), var(--tertiary));
-    color: var(--on-primary);
+    background: linear-gradient(135deg, var(--vsl-primary), var(--vsl-tertiary));
+    color: var(--vsl-on-primary);
     font-style: normal;
   }
   @media (max-width: 420px) {
@@ -87,14 +87,14 @@ body {
   padding: 8px 12px;
   border-radius: 999px;
   text-decoration: none;
-  font: 600 14px var(--font-ui);
-  color: var(--on-var);
+  font: 600 14px var(--vsl-font-ui);
+  color: var(--vsl-on-var);
   &[aria-current] {
-    color: var(--on);
-    background: var(--s2);
+    color: var(--vsl-on);
+    background: var(--vsl-s2);
   }
   &:hover {
-    color: var(--on);
+    color: var(--vsl-on);
   }
 }
 
@@ -104,9 +104,9 @@ body {
   padding: 0 10px;
   border-radius: 12px;
   border: none;
-  background: var(--s2);
-  color: var(--on);
-  font: 600 13px var(--font-ui);
+  background: var(--vsl-s2);
+  color: var(--vsl-on);
+  font: 600 13px var(--vsl-font-ui);
   cursor: pointer;
   min-width: 0;
   max-width: 160px;
@@ -138,7 +138,7 @@ body {
     position: fixed;
     inset: 64px 0 0;
     z-index: 40;
-    background: var(--bg);
+    background: var(--vsl-bg);
     &[data-open] {
       display: block;
     }
@@ -147,10 +147,10 @@ body {
 
 /* Shell.tsx — SideHead */
 .site-side-head {
-  font: 700 10.5px var(--font-ui);
+  font: 700 10.5px var(--vsl-font-ui);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--on-var);
+  color: var(--vsl-on-var);
   margin: 22px 12px 8px;
 }
 
@@ -160,16 +160,16 @@ body {
   padding: 7px 12px;
   border-radius: 10px;
   text-decoration: none;
-  font: 500 14px var(--font-ui);
-  color: var(--on-var);
+  font: 500 14px var(--vsl-font-ui);
+  color: var(--vsl-on-var);
   &:hover {
-    color: var(--on);
-    background: var(--s1);
+    color: var(--vsl-on);
+    background: var(--vsl-s1);
   }
   &[aria-current="page"] {
     font-weight: 700;
-    color: var(--primary);
-    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--vsl-primary);
+    background: color-mix(in srgb, var(--vsl-primary) 12%, transparent);
   }
 }
 
@@ -190,8 +190,8 @@ body {
 /* live/Live.tsx — Frame */
 .site-frame {
   border-radius: 20px;
-  background: var(--s1);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 70%, transparent);
+  background: var(--vsl-s1);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vsl-outline) 70%, transparent);
   overflow: hidden;
   margin: 16px 0 28px;
 }
@@ -206,8 +206,9 @@ body {
   justify-content: flex-start;
   min-height: 96px;
   background:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--on) 7%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
-    var(--bg);
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--vsl-on) 7%, transparent) 1px, transparent 0) 0 0 / 18px
+    18px,
+    var(--vsl-bg);
   & > * {
     max-width: 100%;
   }
@@ -222,9 +223,9 @@ body {
   align-items: center;
   gap: 4px;
   padding: 6px 8px 6px 16px;
-  border-top: 1px solid color-mix(in srgb, var(--outline) 60%, transparent);
-  font: 600 12px var(--font-ui);
-  color: var(--on-var);
+  border-top: 1px solid color-mix(in srgb, var(--vsl-outline) 60%, transparent);
+  font: 600 12px var(--vsl-font-ui);
+  color: var(--vsl-on-var);
 }
 
 /* live/Live.tsx — Editor */
@@ -238,12 +239,12 @@ body {
   border: none;
   outline: none;
   resize: vertical;
-  font: 500 13px / 1.6 var(--font-mono);
-  color: var(--on);
-  background: color-mix(in srgb, var(--bg) 60%, var(--s1));
+  font: 500 13px / 1.6 var(--vsl-font-mono);
+  color: var(--vsl-on);
+  background: color-mix(in srgb, var(--vsl-bg) 60%, var(--vsl-s1));
   tab-size: 2;
   &:focus {
-    box-shadow: inset 0 0 0 2px var(--primary);
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
   }
 }
 
@@ -265,7 +266,7 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
   & > * {
-    animation: site-rise 0.7s var(--sp-def, ease) both;
+    animation: site-rise 0.7s var(--vsl-sp-def, ease) both;
   }
   & > *:nth-child(2) {
     animation-delay: 0.12s;
@@ -279,8 +280,8 @@ body {
   height: 620px;
   pointer-events: none;
   background:
-    radial-gradient(40% 50% at 20% 30%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
-    radial-gradient(35% 45% at 80% 20%, color-mix(in srgb, var(--tertiary) 18%, transparent), transparent 70%);
+    radial-gradient(40% 50% at 20% 30%, color-mix(in srgb, var(--vsl-primary) 22%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 80% 20%, color-mix(in srgb, var(--vsl-tertiary) 18%, transparent), transparent 70%);
   filter: blur(10px);
   z-index: 0;
 }
@@ -288,12 +289,12 @@ body {
 /* pages/Landing.tsx — Headline */
 .site-headline {
   margin: 18px 0 18px;
-  font: 800 clamp(2.6rem, 6vw, 4.6rem) / 1.02 var(--font-ui);
+  font: 800 clamp(2.6rem, 6vw, 4.6rem) / 1.02 var(--vsl-font-ui);
   letter-spacing: -0.045em;
-  color: var(--on);
+  color: var(--vsl-on);
   & em {
     font-style: normal;
-    background: linear-gradient(100deg, var(--primary), var(--tertiary));
+    background: linear-gradient(100deg, var(--vsl-primary), var(--vsl-tertiary));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -303,18 +304,18 @@ body {
 /* pages/Landing.tsx — Lead */
 .site-lead {
   margin: 0 0 28px;
-  font: 400 clamp(1rem, 1.6vw, 1.2rem) / 1.6 var(--font-ui);
-  color: var(--on-var);
+  font: 400 clamp(1rem, 1.6vw, 1.2rem) / 1.6 var(--vsl-font-ui);
+  color: var(--vsl-on-var);
   max-width: 56ch;
 }
 
 /* pages/Landing.tsx — Card */
 .site-card {
   border-radius: 28px;
-  background: var(--s1);
+  background: var(--vsl-s1);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--outline) 70%, transparent),
-    0 30px 80px -30px color-mix(in srgb, var(--primary) 35%, rgba(0, 0, 0, 0.6));
+    0 0 0 1px color-mix(in srgb, var(--vsl-outline) 70%, transparent),
+    0 30px 80px -30px color-mix(in srgb, var(--vsl-primary) 35%, rgba(0, 0, 0, 0.6));
   padding: 22px;
 }
 
@@ -330,15 +331,15 @@ body {
   box-shadow:
     inset 0 0 0 5px var(--site-b),
     0 0 0 0 transparent;
-  transition: transform 0.3s var(--sp-fast);
+  transition: transform 0.3s var(--vsl-sp-fast);
   &:hover {
     transform: scale(1.12);
   }
   &[aria-pressed="true"] {
     box-shadow:
       inset 0 0 0 5px var(--site-b),
-      0 0 0 3px var(--bg),
-      0 0 0 5px var(--on);
+      0 0 0 3px var(--vsl-bg),
+      0 0 0 5px var(--vsl-on);
   }
 }
 
@@ -346,8 +347,8 @@ body {
 .site-feature {
   padding: 24px;
   border-radius: 24px;
-  background: var(--s1);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 60%, transparent);
+  background: var(--vsl-s1);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vsl-outline) 60%, transparent);
 }
 
 /* pages/Landing.tsx — Tile */
@@ -357,87 +358,87 @@ body {
   gap: 6px;
   padding: 18px;
   border-radius: 20px;
-  background: var(--s1);
+  background: var(--vsl-s1);
   text-decoration: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vsl-outline) 60%, transparent);
   transition:
-    transform 0.36s var(--sp-fast),
+    transform 0.36s var(--vsl-sp-fast),
     background-color 0.2s;
   &:hover {
     transform: translateY(-3px);
-    background: var(--s2);
+    background: var(--vsl-s2);
   }
 }
 
 /* pages/ComponentPage.tsx — H2 */
 .site-h2 {
   margin: 48px 0 4px;
-  font: 800 24px / 1.2 var(--font-ui);
+  font: 800 24px / 1.2 var(--vsl-font-ui);
   letter-spacing: -0.02em;
-  color: var(--on);
+  color: var(--vsl-on);
   scroll-margin-top: 88px;
 }
 
 /* pages/ComponentPage.tsx — H3 */
 .site-h3 {
   margin: 32px 0 4px;
-  font: 700 18px / 1.3 var(--font-ui);
-  color: var(--on);
+  font: 700 18px / 1.3 var(--vsl-font-ui);
+  color: var(--vsl-on);
   scroll-margin-top: 88px;
 }
 
 /* pages/ComponentPage.tsx — P */
 .site-p {
   margin: 8px 0;
-  font: 400 15px / 1.65 var(--font-ui);
-  color: var(--on-var);
+  font: 400 15px / 1.65 var(--vsl-font-ui);
+  color: var(--vsl-on-var);
   max-width: 72ch;
   & code {
-    font: 500 0.9em var(--font-mono);
-    color: var(--on);
-    background: var(--s2);
+    font: 500 0.9em var(--vsl-font-mono);
+    color: var(--vsl-on);
+    background: var(--vsl-s2);
     padding: 1px 6px;
     border-radius: 6px;
   }
   & a {
-    color: var(--primary);
+    color: var(--vsl-primary);
     text-underline-offset: 3px;
   }
 }
 
 /* pages/GuidePage.tsx — Prose */
 .site-prose {
-  font: 400 15.5px / 1.7 var(--font-ui);
-  color: var(--on-var);
+  font: 400 15.5px / 1.7 var(--vsl-font-ui);
+  color: var(--vsl-on-var);
   max-width: 80ch;
   & h1 {
-    font: 800 clamp(2rem, 4vw, 2.75rem) / 1.15 var(--font-ui);
+    font: 800 clamp(2rem, 4vw, 2.75rem) / 1.15 var(--vsl-font-ui);
     letter-spacing: -0.02em;
-    color: var(--on);
+    color: var(--vsl-on);
     margin: 0 0 16px;
   }
   & h2 {
-    font: 800 24px / 1.25 var(--font-ui);
+    font: 800 24px / 1.25 var(--vsl-font-ui);
     letter-spacing: -0.02em;
-    color: var(--on);
+    color: var(--vsl-on);
     margin: 48px 0 8px;
   }
   & h3 {
-    font: 700 18px / 1.3 var(--font-ui);
-    color: var(--on);
+    font: 700 18px / 1.3 var(--vsl-font-ui);
+    color: var(--vsl-on);
     margin: 32px 0 8px;
   }
   & strong {
-    color: var(--on);
+    color: var(--vsl-on);
   }
   & a {
-    color: var(--primary);
+    color: var(--vsl-primary);
     text-underline-offset: 3px;
   }
   & :not(pre) > code {
-    font: 500 0.88em var(--font-mono);
-    color: var(--on);
-    background: var(--s2);
+    font: 500 0.88em var(--vsl-font-mono);
+    color: var(--vsl-on);
+    background: var(--vsl-s2);
     padding: 1px 6px;
     border-radius: 6px;
   }
@@ -445,8 +446,8 @@ body {
     margin: 16px 0;
     padding: 12px 16px;
     border-radius: 14px;
-    background: var(--s2);
-    color: var(--on);
+    background: var(--vsl-s2);
+    color: var(--vsl-on);
   }
   & blockquote p {
     margin: 0;
@@ -464,14 +465,14 @@ body {
     font-size: 12px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
     padding: 8px 12px;
-    border-bottom: 1px solid var(--outline);
+    border-bottom: 1px solid var(--vsl-outline);
   }
   & td {
     padding: 8px 12px;
-    border-bottom: 1px solid color-mix(in srgb, var(--outline) 55%, transparent);
-    color: var(--on);
+    border-bottom: 1px solid color-mix(in srgb, var(--vsl-outline) 55%, transparent);
+    color: var(--vsl-on);
     vertical-align: top;
   }
   & ul {
@@ -483,7 +484,7 @@ body {
 .site-table-wrap {
   overflow-x: auto;
   border-radius: 16px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--outline) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--vsl-outline) 70%, transparent);
   margin: 12px 0 8px;
 }
 
@@ -491,25 +492,25 @@ body {
 .site-table {
   width: 100%;
   border-collapse: collapse;
-  font: 400 13.5px / 1.5 var(--font-ui);
-  color: var(--on);
+  font: 400 13.5px / 1.5 var(--vsl-font-ui);
+  color: var(--vsl-on);
   & th {
     text-align: left;
     font-weight: 700;
     font-size: 12px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--on-var);
-    background: var(--s1);
+    color: var(--vsl-on-var);
+    background: var(--vsl-s1);
     padding: 10px 14px;
   }
   & td {
     padding: 10px 14px;
-    border-top: 1px solid color-mix(in srgb, var(--outline) 55%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--vsl-outline) 55%, transparent);
     vertical-align: top;
   }
   & td code {
-    font: 500 12.5px / 1.5 var(--font-mono);
+    font: 500 12.5px / 1.5 var(--vsl-font-mono);
     word-break: break-word;
   }
   & td:first-child code {
@@ -523,9 +524,9 @@ body {
   margin: 0;
   padding: 16px 20px;
   overflow: auto;
-  font: 500 13px / 1.6 var(--font-mono);
-  color: var(--on);
-  background: color-mix(in srgb, var(--bg) 60%, var(--s1));
+  font: 500 13px / 1.6 var(--vsl-font-mono);
+  color: var(--vsl-on);
+  background: color-mix(in srgb, var(--vsl-bg) 60%, var(--vsl-s1));
   tab-size: 2;
 }
 
@@ -534,8 +535,8 @@ body {
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--crit-c);
-  color: var(--crit);
-  font: 500 12px / 1.5 var(--font-mono);
+  background: var(--vsl-crit-c);
+  color: var(--vsl-crit);
+  font: 500 12px / 1.5 var(--vsl-font-mono);
   white-space: pre-wrap;
 }

@@ -1,11 +1,11 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { getTheme, registerIcons } from '@lazarus-ui/core'
+import { getTheme, registerIcons } from '@vessel-ui/core'
 import { Guides, Scrim, Wiggle } from '../grid/editMode'
 import { PageDots } from '../grid/PageDots'
 import { Icon } from '../icons/Icon'
-import { ThemeProvider, useLazarusTheme, useOptionalTheme } from '../theme'
+import { ThemeProvider, useVesselTheme, useOptionalTheme } from '../theme'
 import { injectWebStyles } from '../webStyles'
 import { Tile, TileStateContext, useTileSurface } from './Tile'
 import {
@@ -148,7 +148,7 @@ describe('grid pieces', () => {
 describe('theme, icons, web styles', () => {
   it('ThemeProvider gives a palette or a ready theme; outside one the strict hook throws', () => {
     const light = getTheme('palenight', 'light')
-    const byPalette = renderHook(() => useLazarusTheme(), {
+    const byPalette = renderHook(() => useVesselTheme(), {
       wrapper: ({ children }) => (
         <ThemeProvider palette="palenight" scheme="light">
           {children}
@@ -161,7 +161,7 @@ describe('theme, icons, web styles', () => {
     })
     expect(given.result.current).toBe(t)
     expect(renderHook(() => useOptionalTheme()).result.current).toBeUndefined()
-    expect(() => renderHook(() => useLazarusTheme())).toThrow(/ThemeProvider/)
+    expect(() => renderHook(() => useVesselTheme())).toThrow(/ThemeProvider/)
   })
 
   it('Icon draws a known glyph, a hyphenated name, a registered one, and falls back for an unknown one', () => {
@@ -184,7 +184,7 @@ describe('theme, icons, web styles', () => {
     // (the fonts link is left out: happy-dom would try to fetch it)
     injectWebStyles(undefined, { fonts: false })
     injectWebStyles(t)
-    expect(document.querySelectorAll('#lazarus-ui-css')).toHaveLength(1)
+    expect(document.querySelectorAll('#vessel-ui-css')).toHaveLength(1)
     expect(document.documentElement.style.length).toBeGreaterThan(0)
   })
 })

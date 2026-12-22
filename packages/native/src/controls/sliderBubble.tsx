@@ -1,5 +1,5 @@
-// The value bubble above a dragged slider handle (Slider, HueSlider): --on pill, --bg mono text.
-import type { Theme } from '@lazarus-ui/core'
+// The value bubble above a dragged slider handle (Slider, HueSlider): --vsl-on pill, --vsl-bg mono text.
+import type { Theme } from '@vessel-ui/core'
 import { Text, View } from 'react-native'
 import { mono } from './base'
 

@@ -355,7 +355,7 @@ describe('fields', () => {
 
   it('a press on the pill padding focuses the input', () => {
     const { container } = render(<TextField label="Name" />)
-    const pill = container.querySelector('.lz-text-field__pill') as HTMLElement
+    const pill = container.querySelector('.vsl-text-field__pill') as HTMLElement
     fireEvent.pointerDown(pill)
     expect(active()).toBe(screen.getByRole('textbox'))
   })

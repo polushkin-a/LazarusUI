@@ -67,20 +67,20 @@ export const INPUTS: DocPage[] = [
   </Row>
   <Row gap={12} wrap>
     <Button height="3.5rem" radius={10} fontSize="1.1rem">3.5rem · r10</Button>
-    <Button style={{ '--lz-button-height': '64px', '--lz-button-radius': '32px' }}>Tokens</Button>
+    <Button style={{ '--vsl-button-height': '64px', '--vsl-button-radius': '32px' }}>Tokens</Button>
     <Button width="fit-content" minWidth={200}>minWidth 200</Button>
   </Row>
 </Stack>`,
       },
     ],
     tokens: [
-      ['--lz-button-height', '48 / 40 / 32'],
-      ['--lz-button-padding-x', '22 / 18 / 14'],
-      ['--lz-button-radius', '24 / 20 / 16'],
-      ['--lz-button-radius-pressed', '14 / 12 / 10'],
-      ['--lz-button-font-size', '15 / 14 / 13'],
-      ['--lz-button-font-family', 'var(--font-ui)'],
-      ['--lz-button-font-weight', '700'],
+      ['--vsl-button-height', '48 / 40 / 32'],
+      ['--vsl-button-padding-x', '22 / 18 / 14'],
+      ['--vsl-button-radius', '24 / 20 / 16'],
+      ['--vsl-button-radius-pressed', '14 / 12 / 10'],
+      ['--vsl-button-font-size', '15 / 14 / 13'],
+      ['--vsl-button-font-family', 'var(--vsl-font-ui)'],
+      ['--vsl-button-font-weight', '700'],
     ],
     a11y: [
       'A native `<button>` (`type="button"` unless you pass `submit`), so Enter / Space and form semantics just work.',
@@ -106,7 +106,7 @@ export const INPUTS: DocPage[] = [
       <IconButton icon="settings" title="Settings" />
       <IconButton icon="search" title="Search" tonal />
       <IconButton icon="favorite" title="Like" selected={on} onClick={() => setOn(!on)} />
-      <IconButton icon="delete" title="Delete" color="var(--crit)" size={40} glyph={20} />
+      <IconButton icon="delete" title="Delete" color="var(--vsl-crit)" size={40} glyph={20} />
     </Row>
   )
 }`,
@@ -116,16 +116,16 @@ export const INPUTS: DocPage[] = [
         code: `<Row gap={16}>
   <Fab title="Add" />
   <Fab icon="edit" label="Compose" />
-  <Fab icon="bolt" style={{ '--lz-fab-size': '72px', '--lz-fab-radius': '24px' }} title="Big" />
+  <Fab icon="bolt" style={{ '--vsl-fab-size': '72px', '--vsl-fab-radius': '24px' }} title="Big" />
 </Row>`,
       },
     ],
     tokens: [
-      ['--lz-icon-button-size', '48'],
-      ['--lz-icon-button-radius', 'size / 2'],
-      ['--lz-fab-size', '56'],
-      ['--lz-fab-radius', '18'],
-      ['--lz-fab-shadow', '0 10px 26px rgba(0,0,0,.26)'],
+      ['--vsl-icon-button-size', '48'],
+      ['--vsl-icon-button-radius', 'size / 2'],
+      ['--vsl-fab-size', '56'],
+      ['--vsl-fab-radius', '18'],
+      ['--vsl-fab-shadow', '0 10px 26px rgba(0,0,0,.26)'],
     ],
     a11y: ['`selected` is announced through `aria-pressed`.', '`title` doubles as `aria-label` unless you pass one.'],
   },
@@ -172,14 +172,14 @@ export const INPUTS: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-field-height', '44 (40 medium, 36 small)'],
-      ['--lz-field-radius', '14'],
-      ['--lz-field-padding-x', '14'],
-      ['--lz-field-font-size', '14'],
-      ['--lz-field-bg / -bg-hover', 'var(--s2) / var(--s3)'],
-      ['--lz-field-ring', 'var(--primary)'],
-      ['--lz-label-font-size', '13.5'],
-      ['--lz-helper-font-size', '12'],
+      ['--vsl-field-height', '44 (40 medium, 36 small)'],
+      ['--vsl-field-radius', '14'],
+      ['--vsl-field-padding-x', '14'],
+      ['--vsl-field-font-size', '14'],
+      ['--vsl-field-bg / -bg-hover', 'var(--vsl-s2) / var(--vsl-s3)'],
+      ['--vsl-field-ring', 'var(--vsl-primary)'],
+      ['--vsl-label-font-size', '13.5'],
+      ['--vsl-helper-font-size', '12'],
     ],
     a11y: [
       'The caption is a `<label for>` bound to the input, and a click anywhere on the pill focuses it.',
@@ -219,8 +219,8 @@ export const INPUTS: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-search-height', '42'],
-      ['--lz-search-radius', '21'],
+      ['--vsl-search-height', '42'],
+      ['--vsl-search-radius', '21'],
     ],
   },
   {
@@ -242,10 +242,10 @@ export const INPUTS: DocPage[] = [
       },
     ],
     tokens: [
-      ['--lz-stepper-height', '44'],
-      ['--lz-stepper-radius', '22'],
-      ['--lz-stepper-button', '36'],
-      ['--lz-stepper-font-size', '17'],
+      ['--vsl-stepper-height', '44'],
+      ['--vsl-stepper-radius', '22'],
+      ['--vsl-stepper-button', '36'],
+      ['--vsl-stepper-font-size', '17'],
     ],
     a11y: ['The value is a `spinbutton`: ↑ / ↓ step it, Enter opens typing.'],
   },

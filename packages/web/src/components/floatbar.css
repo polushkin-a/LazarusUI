@@ -1,32 +1,32 @@
-/* FloatingTabBar — a 64·r32 --s2 pill; the selected tab grows to fit its label and a --pc indicator slides under
-   it on a spring. Tab widths are measured in px and set per element as --_w / --_x. */
-@layer lazarus {
-  .lz-floating-tab-bar {
+/* FloatingTabBar — a 64·r32 --vsl-s2 pill; the selected tab grows to fit its label and a --vsl-pc indicator slides
+   under it on a spring. Tab widths are measured in px and set per element as --_w / --_x. */
+@layer vessel {
+  .vsl-floating-tab-bar {
     position: relative;
-    height: calc(64px * var(--lz-scale, 1));
+    height: calc(64px * var(--vsl-scale, 1));
     box-sizing: border-box;
     padding: 6px;
     border-radius: 32px;
-    background: var(--s2);
+    background: var(--vsl-s2);
     display: inline-flex;
     gap: 4px;
   }
-  .lz-floating-tab-bar__indicator {
+  .vsl-floating-tab-bar__indicator {
     position: absolute;
     top: 6px;
     left: var(--_x);
     width: var(--_w);
-    height: calc(52px * var(--lz-scale, 1));
+    height: calc(52px * var(--vsl-scale, 1));
     border-radius: 26px;
-    background: var(--pc);
+    background: var(--vsl-pc);
     transition:
-      left 0.43s var(--sp-def),
-      width 0.43s var(--sp-def);
+      left 0.43s var(--vsl-sp-def),
+      width 0.43s var(--vsl-sp-def);
   }
-  .lz-floating-tab-bar__tab {
+  .vsl-floating-tab-bar__tab {
     position: relative;
     width: var(--_w);
-    height: calc(52px * var(--lz-scale, 1));
+    height: calc(52px * var(--vsl-scale, 1));
     flex: none;
     box-sizing: border-box;
     border: none;
@@ -38,58 +38,58 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: calc(6px * var(--lz-scale, 1));
+    gap: calc(6px * var(--vsl-scale, 1));
     cursor: pointer;
     background: transparent;
-    color: var(--on-var);
-    font-family: var(--font-ui);
-    font-size: calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    color: var(--vsl-on-var);
+    font-family: var(--vsl-font-ui);
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
     transition:
-      width 0.43s var(--sp-def),
-      color 0.23s var(--fx),
-      background-color 0.15s var(--fx);
+      width 0.43s var(--vsl-sp-def),
+      color 0.23s var(--vsl-fx),
+      background-color 0.15s var(--vsl-fx);
   }
-  .lz-floating-tab-bar__tab:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-floating-tab-bar__tab:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: -2px;
   }
-  .lz-floating-tab-bar__tab:disabled {
+  .vsl-floating-tab-bar__tab:disabled {
     opacity: 0.4;
     cursor: default;
   }
-  .lz-floating-tab-bar__tab[data-selected] {
+  .vsl-floating-tab-bar__tab[data-selected] {
     padding: 0 18px;
     justify-content: flex-start;
-    color: var(--on-pc);
+    color: var(--vsl-on-pc);
   }
   @media (hover: hover) {
-    .lz-floating-tab-bar__tab:not([data-selected], :disabled):hover {
-      background: var(--s3);
-      color: var(--on);
+    .vsl-floating-tab-bar__tab:not([data-selected], :disabled):hover {
+      background: var(--vsl-s3);
+      color: var(--vsl-on);
     }
   }
-  .lz-floating-tab-bar__glyph {
+  .vsl-floating-tab-bar__glyph {
     display: grid;
     flex: none;
   }
-  .lz-floating-tab-bar__icon {
+  .vsl-floating-tab-bar__icon {
     width: 23px;
     height: 23px;
   }
-  .lz-floating-tab-bar__measure {
+  .vsl-floating-tab-bar__measure {
     position: absolute;
     visibility: hidden;
     white-space: nowrap;
-    font-family: var(--font-ui);
-    font-size: calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
   }
   @media (forced-colors: active) {
-    .lz-floating-tab-bar__indicator {
+    .vsl-floating-tab-bar__indicator {
       background: Highlight;
     }
-    .lz-floating-tab-bar__tab[data-selected] {
+    .vsl-floating-tab-bar__tab[data-selected] {
       color: HighlightText;
     }
   }

@@ -1,6 +1,6 @@
 // RN twin of web/components/buttons — Button, IconButton, Fab.
 import { Animated, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { Squish, ui, useLoop, useT } from './base'
 
@@ -28,7 +28,7 @@ function colors(t: Theme, v: BtnVariant, hov: boolean): { bg: string; fg: string
   }
 }
 
-/** The loading glyph: a square that liquid-morphs its corners (lzMorphBtn). */
+/** The loading glyph: a square that liquid-morphs its corners (vslMorphBtn). */
 function Spinner({ color }: { color: string }) {
   const v = useLoop(1600)
   const r = v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [3, 6.5, 3] })
@@ -106,7 +106,7 @@ export function Button({
   )
 }
 
-/** Icon button: 48 square, round at rest → r⅓ pressed; `selected` fills --pc, `tonal` sits on --s2. */
+/** Icon button: 48 square, round at rest → r⅓ pressed; `selected` fills --vsl-pc, `tonal` sits on --vsl-s2. */
 export function IconButton({
   icon,
   size = 48,
@@ -151,7 +151,7 @@ export function IconButton({
   )
 }
 
-/** FAB: 56·r18 on --tc, rounds to r28 and squishes on press. */
+/** FAB: 56·r18 on --vsl-tc, rounds to r28 and squishes on press. */
 export function Fab({
   icon = 'add',
   title,

@@ -94,7 +94,7 @@ describe('HueSlider (native)', () => {
     const s = screen.getByRole('slider', { name: 'Hue' })
     expect(s.getAttribute('aria-valuemax')).toBe('360')
     expect(s.getAttribute('aria-valuetext')).toBe('120°')
-    // the value text stays --on: the swatch is too faint for text on a light surface
+    // the value text stays --vsl-on: the swatch is too faint for text on a light surface
     expect(getComputedStyle(screen.getByText('120°')).color).toBe(getComputedStyle(screen.getByText('Hue')).color)
     fiberAction(s)({ nativeEvent: { actionName: 'increment' } })
     expect(onChange).toHaveBeenLastCalledWith(130)

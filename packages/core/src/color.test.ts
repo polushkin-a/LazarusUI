@@ -45,7 +45,7 @@ describe('createTheme with non-hex tokens', () => {
     })
     const css = Object.values(themeCssVars(t)).join(' ')
     expect(css).not.toMatch(/NaN/)
-    expect(themeCssVars(t)['--shadow']).toMatch(/rgba\(51, 51, 51, /)
+    expect(themeCssVars(t)['--vsl-shadow']).toMatch(/rgba\(51, 51, 51, /)
   })
 })
 

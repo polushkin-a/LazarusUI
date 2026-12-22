@@ -1,9 +1,9 @@
-// RN twin of web/components/floatbar — FloatingTabBar (canon §03; colours as ScrollableTabs). A 64·r32 --s2 pill;
-// the selected tab grows to fit its label and a --pc indicator slides under it on a spring (the canon's 430ms
-// --sp-def); others are 56 icon-only and lift to --s3 on hover.
+// RN twin of web/components/floatbar — FloatingTabBar (canon §03; colours as ScrollableTabs). A 64·r32 --vsl-s2 pill;
+// the selected tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (the canon's 430ms
+// --vsl-sp-def); others are 56 icon-only and lift to --vsl-s3 on hover.
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
 
@@ -11,7 +11,7 @@ const PAD = 6
 const GAP = 4
 const REST = 56
 const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
-// ≈ --sp-def: settles in ~430ms with a ~1.5% overshoot
+// ≈ --vsl-sp-def: settles in ~430ms with a ~1.5% overshoot
 const SPRING = { stiffness: 260, damping: 24, mass: 1, useNativeDriver: false } as const
 
 export function FloatingTabBar({

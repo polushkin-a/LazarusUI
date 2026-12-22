@@ -1,6 +1,6 @@
 // Shared specimen data for the React DOM ↔ React Native parity table: both columns render the same component
 // with these exact props, so any visual difference is the renderer's, not the demo's.
-import type { MenuEntry, MultiOption, SelectOption, TreeSection } from '@lazarus-ui/native'
+import type { MenuEntry, MultiOption, SelectOption, TreeSection } from '@vessel-ui/native'
 
 /** Table rows: key → component name + what the specimens show. Both spec files implement every key. */
 export const ROWS: { key: string; name: string; cap: string }[] = [

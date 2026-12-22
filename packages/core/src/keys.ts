@@ -1,6 +1,6 @@
 /**
- * Naming a key for a shortcut recorder — shared by the DOM recorder (`@lazarus-ui/web`) and its react-native-web
- * twin (`@lazarus-ui/native`), so both write the same combo for the same keys.
+ * Naming a key for a shortcut recorder — shared by the DOM recorder (`@vessel-ui/web`) and its react-native-web
+ * twin (`@vessel-ui/native`), so both write the same combo for the same keys.
  */
 
 /** The part of a keyboard event a key's name is read from (a DOM `KeyboardEvent` fits). */

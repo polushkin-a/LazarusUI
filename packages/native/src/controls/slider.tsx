@@ -1,9 +1,10 @@
 // RN twin of web/components/slider + fader — Slider (canon §14: two-tone 32 track, 5×48 handle, bubble while
-// dragging, 3px tick dots, scale, labelled, `compact` and `inline` (track 16, handle 4×32) forms) and VolumeFader (canon §14 fader: 64 tall, ticks
-// every 12.5%, a 3×24 detent at 100%, --warn above 150%, --crit at 0, an --on handle).
+// dragging, 3px tick dots, scale, labelled, `compact` and `inline` (track 16, handle 4×32) forms) and VolumeFader
+// (canon §14 fader: 64 tall, ticks every 12.5%, a 3×24 detent at 100%, --vsl-warn above 150%, --vsl-crit at 0, an
+// --vsl-on handle).
 import { useState } from 'react'
 import { Text, View } from 'react-native'
-import type { Theme } from '@lazarus-ui/core'
+import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, ui, useT, useTrack } from './base'
 import { Bubble } from './sliderBubble'
@@ -92,7 +93,7 @@ export function Slider({
   ticks?: number[]
   scale?: string[]
   label?: string
-  /** Fill colour (a Theme colour on RN; a CSS colour on the web). Default --primary. */
+  /** Fill colour (a Theme colour on RN; a CSS colour on the web). Default --vsl-primary. */
   tone?: string
   w?: number
   readout?: boolean
@@ -194,7 +195,7 @@ export function Slider({
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View {...track} {...a11y} style={{ flex: 1, height: 48, justifyContent: 'center' }}>
-          {/* fill (--tone) and rest (--pc) each stop 7px short of the handle, asymmetric 16/6 radii */}
+          {/* fill (--tone) and rest (--vsl-pc) each stop 7px short of the handle, asymmetric 16/6 radii */}
           <Halves pct={pct} gap={7} h={32} top={8} rOut={16} rIn={6} fill={c} rest={t.pc} />
           <View
             pointerEvents="none"
@@ -207,7 +208,7 @@ export function Slider({
               backgroundColor: t.primary,
             }}
           />
-          {/* 3px tick dots: --on-primary over the fill, --on-var past the handle */}
+          {/* 3px tick dots: --vsl-on-primary over the fill, --vsl-on-var past the handle */}
           {ticks?.map((k) => (
             <View
               key={k}

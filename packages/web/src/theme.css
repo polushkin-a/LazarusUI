@@ -1,6 +1,6 @@
-@layer lazarus {
-  .lz-theme-scope[data-paint] {
-    background: var(--bg);
-    color: var(--on);
+@layer vessel {
+  .vsl-theme-scope[data-paint] {
+    background: var(--vsl-bg);
+    color: var(--vsl-on);
   }
 }

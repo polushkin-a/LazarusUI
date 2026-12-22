@@ -1,140 +1,140 @@
 /* Button, IconButton, Fab. Press squishes on a spring: corners square off and the button scales down. */
-@layer lazarus {
-  .lz-button {
-    --_h: calc(48px * var(--lz-scale, 1));
-    --_r: calc(24px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
-    --_pr: calc(14px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
-    --_fs: calc(15px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
-    --_pad: calc(22px * var(--lz-scale, 1));
-    --_icon: calc(18px * var(--lz-scale, 1));
-    --_bg: var(--primary);
-    --_fg: var(--on-primary);
+@layer vessel {
+  .vsl-button {
+    --_h: calc(48px * var(--vsl-scale, 1));
+    --_r: calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_pr: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_fs: calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    --_pad: calc(22px * var(--vsl-scale, 1));
+    --_icon: calc(18px * var(--vsl-scale, 1));
+    --_bg: var(--vsl-primary);
+    --_fg: var(--vsl-on-primary);
     --_edge: 0 0 transparent;
-    height: var(--lz-button-height, var(--_h));
-    padding: 0 var(--lz-button-padding-x, var(--_pad));
-    border-radius: var(--lz-button-radius, var(--_r));
-    font-size: var(--lz-button-font-size, var(--_fs));
+    height: var(--vsl-button-height, var(--_h));
+    padding: 0 var(--vsl-button-padding-x, var(--_pad));
+    border-radius: var(--vsl-button-radius, var(--_r));
+    font-size: var(--vsl-button-font-size, var(--_fs));
     box-sizing: border-box;
     border: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: calc(8px * var(--lz-scale, 1));
-    font-family: var(--lz-button-font-family, var(--font-ui));
-    font-weight: var(--lz-button-font-weight, 700);
+    gap: calc(8px * var(--vsl-scale, 1));
+    font-family: var(--vsl-button-font-family, var(--vsl-font-ui));
+    font-weight: var(--vsl-button-font-weight, 700);
     letter-spacing: -0.01em;
     white-space: nowrap;
     cursor: pointer;
-    background: var(--lz-button-bg, var(--_bg));
-    color: var(--lz-button-fg, var(--_fg));
+    background: var(--vsl-button-bg, var(--_bg));
+    color: var(--vsl-button-fg, var(--_fg));
     box-shadow: var(--_edge);
     transition:
-      border-radius 0.36s var(--sp-fast),
-      transform 0.36s var(--sp-fast),
-      background-color 0.15s var(--fx),
-      filter 0.15s var(--fx);
+      border-radius 0.36s var(--vsl-sp-fast),
+      transform 0.36s var(--vsl-sp-fast),
+      background-color 0.15s var(--vsl-fx),
+      filter 0.15s var(--vsl-fx);
   }
-  .lz-button[data-size="medium"] {
-    --_h: calc(40px * var(--lz-scale, 1));
-    --_r: calc(20px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
-    --_pr: calc(12px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
-    --_fs: calc(14px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
-    --_pad: calc(18px * var(--lz-scale, 1));
+  .vsl-button[data-size="medium"] {
+    --_h: calc(40px * var(--vsl-scale, 1));
+    --_r: calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_pr: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_fs: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    --_pad: calc(18px * var(--vsl-scale, 1));
   }
-  .lz-button[data-size="small"] {
-    --_h: calc(32px * var(--lz-scale, 1));
-    --_r: calc(16px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
-    --_pr: calc(10px * var(--lz-scale, 1) * var(--lz-radius-scale, 1));
-    --_fs: calc(13px * var(--lz-scale, 1) * var(--lz-font-scale, 1));
-    --_pad: calc(14px * var(--lz-scale, 1));
-    --_icon: calc(17px * var(--lz-scale, 1));
+  .vsl-button[data-size="small"] {
+    --_h: calc(32px * var(--vsl-scale, 1));
+    --_r: calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_pr: calc(10px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_fs: calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    --_pad: calc(14px * var(--vsl-scale, 1));
+    --_icon: calc(17px * var(--vsl-scale, 1));
   }
-  .lz-button[data-variant="tonal"] {
-    --_bg: var(--pc);
-    --_fg: var(--on-pc);
+  .vsl-button[data-variant="tonal"] {
+    --_bg: var(--vsl-pc);
+    --_fg: var(--vsl-on-pc);
   }
-  .lz-button[data-variant="outlined"] {
+  .vsl-button[data-variant="outlined"] {
     --_bg: transparent;
-    --_fg: var(--on);
-    --_edge: inset 0 0 0 1.5px var(--outline);
+    --_fg: var(--vsl-on);
+    --_edge: inset 0 0 0 1.5px var(--vsl-outline);
   }
-  .lz-button[data-variant="text"] {
+  .vsl-button[data-variant="text"] {
     --_bg: transparent;
-    --_fg: var(--primary);
+    --_fg: var(--vsl-primary);
   }
-  .lz-button[data-variant="danger"] {
-    --_bg: var(--crit);
-    --_fg: var(--on-status);
+  .vsl-button[data-variant="danger"] {
+    --_bg: var(--vsl-crit);
+    --_fg: var(--vsl-on-status);
   }
-  .lz-button[data-block] {
+  .vsl-button[data-block] {
     width: 100%;
   }
-  .lz-button:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-button:disabled {
+  .vsl-button:disabled {
     cursor: default;
     opacity: 0.55;
-    background: var(--s2);
-    color: var(--on-var);
+    background: var(--vsl-s2);
+    color: var(--vsl-on-var);
     box-shadow: none;
   }
-  .lz-button[data-variant="text"]:disabled {
+  .vsl-button[data-variant="text"]:disabled {
     background: transparent;
   }
   /* Loading keeps the variant's colours — it only stops taking clicks. */
-  .lz-button[aria-busy="true"] {
+  .vsl-button[aria-busy="true"] {
     pointer-events: none;
   }
-  .lz-button:active:not(:disabled) {
+  .vsl-button:active:not(:disabled) {
     transform: scale(0.94);
-    border-radius: var(--lz-button-radius-pressed, var(--_pr));
+    border-radius: var(--vsl-button-radius-pressed, var(--_pr));
   }
   @media (hover: hover) {
-    .lz-button:hover:not(:disabled) {
+    .vsl-button:hover:not(:disabled) {
       filter: brightness(1.08);
     }
-    .lz-button[data-variant="tonal"]:hover:not(:disabled) {
+    .vsl-button[data-variant="tonal"]:hover:not(:disabled) {
       filter: brightness(1.1);
     }
-    .lz-button[data-variant="outlined"]:hover:not(:disabled),
-    .lz-button[data-variant="text"]:hover:not(:disabled) {
+    .vsl-button[data-variant="outlined"]:hover:not(:disabled),
+    .vsl-button[data-variant="text"]:hover:not(:disabled) {
       filter: none;
-      background: var(--s2);
+      background: var(--vsl-s2);
     }
   }
-  .lz-button__icon {
-    width: var(--lz-button-icon-size, var(--_icon));
-    height: var(--lz-button-icon-size, var(--_icon));
+  .vsl-button__icon {
+    width: var(--vsl-button-icon-size, var(--_icon));
+    height: var(--vsl-button-icon-size, var(--_icon));
   }
-  .lz-button__spinner {
-    width: calc(18px * var(--lz-scale, 1));
-    height: calc(18px * var(--lz-scale, 1));
+  .vsl-button__spinner {
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
     display: inline-grid;
     place-items: center;
     flex: none;
   }
-  .lz-button__spinner-shape {
-    width: calc(13px * var(--lz-scale, 1));
-    height: calc(13px * var(--lz-scale, 1));
+  .vsl-button__spinner-shape {
+    width: calc(13px * var(--vsl-scale, 1));
+    height: calc(13px * var(--vsl-scale, 1));
     background: currentColor;
-    animation: lzMorphBtn 1.6s var(--sp-def) infinite;
+    animation: vslMorphBtn 1.6s var(--vsl-sp-def) infinite;
   }
   @media (forced-colors: active) {
-    .lz-button {
+    .vsl-button {
       border: 1px solid ButtonText;
     }
-    .lz-button:disabled {
+    .vsl-button:disabled {
       border-color: GrayText;
       color: GrayText;
     }
   }
 
-  .lz-icon-button {
-    --_size: var(--lz-icon-button-size, calc(48px * var(--lz-scale, 1)));
+  .vsl-icon-button {
+    --_size: var(--vsl-icon-button-size, calc(48px * var(--vsl-scale, 1)));
     --_bg: transparent;
-    --_fg: var(--on-var);
+    --_fg: var(--vsl-on-var);
     width: var(--_size);
     height: var(--_size);
     flex: none;
@@ -142,92 +142,92 @@
     display: grid;
     place-items: center;
     cursor: pointer;
-    border-radius: var(--lz-icon-button-radius, calc(var(--_size) / 2 * var(--lz-radius-scale, 1)));
+    border-radius: var(--vsl-icon-button-radius, calc(var(--_size) / 2 * var(--vsl-radius-scale, 1)));
     background: var(--_bg);
-    color: var(--lz-icon-button-fg, var(--_fg));
+    color: var(--vsl-icon-button-fg, var(--_fg));
     transition:
-      border-radius 0.36s var(--sp-fast),
-      transform 0.36s var(--sp-fast),
-      background-color 0.15s var(--fx);
+      border-radius 0.36s var(--vsl-sp-fast),
+      transform 0.36s var(--vsl-sp-fast),
+      background-color 0.15s var(--vsl-fx);
   }
-  .lz-icon-button[data-tonal] {
-    --_bg: var(--s2);
+  .vsl-icon-button[data-tonal] {
+    --_bg: var(--vsl-s2);
   }
-  .lz-icon-button[data-selected] {
-    --_bg: var(--pc);
-    --_fg: var(--on-pc);
-    border-radius: var(--lz-icon-button-radius-selected, calc(var(--_size) / 3 * var(--lz-radius-scale, 1)));
+  .vsl-icon-button[data-selected] {
+    --_bg: var(--vsl-pc);
+    --_fg: var(--vsl-on-pc);
+    border-radius: var(--vsl-icon-button-radius-selected, calc(var(--_size) / 3 * var(--vsl-radius-scale, 1)));
   }
-  .lz-icon-button:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-icon-button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-icon-button:disabled {
+  .vsl-icon-button:disabled {
     cursor: default;
     opacity: 0.4;
   }
   @media (hover: hover) {
-    .lz-icon-button:hover:not([data-selected]) {
-      --_bg: var(--s2);
-      --_fg: var(--on);
+    .vsl-icon-button:hover:not([data-selected]) {
+      --_bg: var(--vsl-s2);
+      --_fg: var(--vsl-on);
     }
   }
-  .lz-icon-button:active:not(:disabled) {
+  .vsl-icon-button:active:not(:disabled) {
     transform: scale(0.92);
-    border-radius: var(--lz-icon-button-radius-pressed, calc(var(--_size) * 0.29 * var(--lz-radius-scale, 1)));
-    --_bg: var(--s3);
+    border-radius: var(--vsl-icon-button-radius-pressed, calc(var(--_size) * 0.29 * var(--vsl-radius-scale, 1)));
+    --_bg: var(--vsl-s3);
   }
-  .lz-icon-button__icon {
-    width: var(--lz-icon-button-glyph, calc(18px * var(--lz-scale, 1)));
-    height: var(--lz-icon-button-glyph, calc(18px * var(--lz-scale, 1)));
+  .vsl-icon-button__icon {
+    width: var(--vsl-icon-button-glyph, calc(18px * var(--vsl-scale, 1)));
+    height: var(--vsl-icon-button-glyph, calc(18px * var(--vsl-scale, 1)));
   }
   @media (forced-colors: active) {
-    .lz-icon-button[data-selected] {
+    .vsl-icon-button[data-selected] {
       background: Highlight;
       color: HighlightText;
     }
   }
 
-  .lz-fab {
-    width: var(--lz-fab-size, calc(56px * var(--lz-scale, 1)));
-    height: var(--lz-fab-size, calc(56px * var(--lz-scale, 1)));
+  .vsl-fab {
+    width: var(--vsl-fab-size, calc(56px * var(--vsl-scale, 1)));
+    height: var(--vsl-fab-size, calc(56px * var(--vsl-scale, 1)));
     flex: none;
     border: none;
-    border-radius: var(--lz-fab-radius, calc(18px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--tc);
-    color: var(--on-tc);
+    border-radius: var(--vsl-fab-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-tc);
+    color: var(--vsl-on-tc);
     display: grid;
     place-items: center;
     cursor: pointer;
-    font-family: var(--font-ui);
-    font-size: var(--lz-fab-font-size, calc(15px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    box-shadow: var(--lz-fab-shadow, 0 10px 26px rgba(0, 0, 0, 0.26));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-fab-font-size, calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    box-shadow: var(--vsl-fab-shadow, 0 10px 26px rgba(0, 0, 0, 0.26));
     transition:
-      border-radius 0.36s var(--sp-fast),
-      transform 0.36s var(--sp-fast);
+      border-radius 0.36s var(--vsl-sp-fast),
+      transform 0.36s var(--vsl-sp-fast);
   }
-  .lz-fab[data-extended] {
+  .vsl-fab[data-extended] {
     width: auto;
-    padding: 0 calc(20px * var(--lz-scale, 1));
-    gap: calc(10px * var(--lz-scale, 1));
+    padding: 0 calc(20px * var(--vsl-scale, 1));
+    gap: calc(10px * var(--vsl-scale, 1));
     display: flex;
     align-items: center;
     font-weight: 700;
   }
-  .lz-fab:active {
+  .vsl-fab:active {
     transform: scale(0.94);
-    border-radius: var(--lz-fab-radius-pressed, calc(28px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    border-radius: var(--vsl-fab-radius-pressed, calc(28px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
   }
-  .lz-fab:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-fab:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-fab__icon {
-    width: var(--lz-fab-glyph, calc(24px * var(--lz-scale, 1)));
-    height: var(--lz-fab-glyph, calc(24px * var(--lz-scale, 1)));
+  .vsl-fab__icon {
+    width: var(--vsl-fab-glyph, calc(24px * var(--vsl-scale, 1)));
+    height: var(--vsl-fab-glyph, calc(24px * var(--vsl-scale, 1)));
   }
   @media (forced-colors: active) {
-    .lz-fab {
+    .vsl-fab {
       border: 1px solid ButtonText;
     }
   }

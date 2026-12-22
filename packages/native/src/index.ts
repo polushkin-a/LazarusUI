@@ -1,5 +1,5 @@
-// @lazarus-ui/native — React Native (and react-native-web) renderer: the theme provider, icons, the tile surface and
-// chrome, and the controls (twins of @lazarus-ui/web).
+// @vessel-ui/native — React Native (and react-native-web) renderer: the theme provider, icons, the tile surface and
+// chrome, and the controls (twins of @vessel-ui/web).
 export * from './theme'
 export * from './icons/Icon'
 export * from './webStyles'
@@ -8,7 +8,7 @@ export * from './webStyles'
 export * from './components/Tile'
 export * from './components/TileChrome'
 
-// controls (twins of @lazarus-ui/web)
+// controls (twins of @vessel-ui/web)
 export * from './controls'
 
-// The gesture grid (GridView, usePager, …) is a separate entry: `@lazarus-ui/native/grid`.
+// The gesture grid (GridView, usePager, …) is a separate entry: `@vessel-ui/native/grid`.

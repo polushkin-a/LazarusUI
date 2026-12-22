@@ -1,4 +1,4 @@
-// Shared plumbing for the React Native controls — the RN twins of @lazarus-ui/web's controls. Same names, same
+// Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
 // props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -16,7 +16,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import { clamp, FONT, getTheme, snapToStep, type Theme } from '@lazarus-ui/core'
+import { clamp, FONT, getTheme, snapToStep, type Theme } from '@vessel-ui/core'
 import { useOptionalTheme } from '../theme/ThemeProvider'
 
 const FALLBACK = getTheme('palenight', 'dark')
@@ -143,8 +143,8 @@ export function useReducedMotion(): boolean {
 }
 
 /**
- * A looping 0→1 Animated value (keyframe stand-in for the DOM's lzPulse / lzIndet / lzWave). With "reduce motion" on it
- * doesn't loop: it holds `rest`, the frame that reads best standing still.
+ * A looping 0→1 Animated value (keyframe stand-in for the DOM's vslPulse / vslIndet / vslWave). With "reduce motion"
+ * on it doesn't loop: it holds `rest`, the frame that reads best standing still.
  */
 export function useLoop(ms: number, run = true, yoyo = false, rest = 0): Animated.Value {
   const v = useRef(new Animated.Value(0)).current
@@ -173,7 +173,8 @@ export function useLoop(ms: number, run = true, yoyo = false, rest = 0): Animate
   return v
 }
 
-/** State that the parent owns when it passes `value`, and the component keeps itself (from `initial`) when it doesn't. */
+/** State that the parent owns when it passes `value`, and the component keeps itself (from `initial`) when it
+ * doesn't. */
 export function useControlled<T>(value: T | undefined, initial: T, onChange?: (v: T) => void): [T, (v: T) => void] {
   const [own, setOwn] = useState(initial)
   const set = (v: T) => {

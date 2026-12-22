@@ -1,27 +1,28 @@
 'use client'
 // The edit / interaction chrome that wraps any tile, DOM flavour. The React Native
-// flavour lives in @lazarus-ui/native; both place their parts with the same @lazarus-ui/core geometry. Colours
+// flavour lives in @vessel-ui/native; both place their parts with the same @vessel-ui/core geometry. Colours
 // come from the theme's CSS vars (`themeCssVars` / `<ThemeVars>`), so these work in any DOM app.
-// Parts: .lz-tile-ring[data-kind] · .lz-tile-edit-outline · .lz-tile-press-veil · .lz-tile-badge[data-kind][data-hot]
-// · __icon · .lz-size-chip · .lz-resize-pad[data-live][data-vertical] · __bar · __dot · .lz-resize-arrow[data-grow] ·
-// __icon · .lz-resize-arrows[data-vertical] · __half[data-grow][data-lead][data-off] · __icon ·
-// .lz-drop-ghost[data-invalid] · .lz-ghost-chip[data-invalid] · .lz-undo-bar · __icon · __button.
+// Parts: .vsl-tile-ring[data-kind] · .vsl-tile-edit-outline · .vsl-tile-press-veil ·
+// .vsl-tile-badge[data-kind][data-hot] · __icon · .vsl-size-chip · .vsl-resize-pad[data-live][data-vertical] · __bar ·
+// __dot · .vsl-resize-arrow[data-grow] · __icon · .vsl-resize-arrows[data-vertical] ·
+// __half[data-grow][data-lead][data-off] · __icon · .vsl-drop-ghost[data-invalid] · .vsl-ghost-chip[data-invalid] ·
+// .vsl-undo-bar · __icon · __button.
 import type { CSSProperties, ReactNode } from 'react'
-import { ARROW_ICON, type Edge, padSize } from '@lazarus-ui/core'
+import { ARROW_ICON, type Edge, padSize } from '@vessel-ui/core'
 import { Icon } from './Icon'
 import { type CSSVars, cx } from './system'
 import './chrome.css'
 
-/** Selected: 3px --primary ring outside the tile. */
-export const SelectedRing = () => <div className="lz-tile-ring" data-kind="selected" />
-/** Hovered (mouse): 2px --outline ring outside the tile. */
-export const HoverRing = () => <div className="lz-tile-ring" data-kind="hover" />
-/** Keyboard focus: 3px --tertiary ring, 3px off the tile. */
-export const FocusRing = () => <div className="lz-tile-ring" data-kind="focus" />
-/** Edit mode, idle: a 1.5px --outline hairline 8px out (r 32). */
-export const EditOutline = () => <div className="lz-tile-edit-outline" />
-/** Pressed: a 6% --on wash over the tile (with the wrapper scaled to .95). */
-export const PressVeil = () => <div className="lz-tile-press-veil" />
+/** Selected: 3px --vsl-primary ring outside the tile. */
+export const SelectedRing = () => <div className="vsl-tile-ring" data-kind="selected" />
+/** Hovered (mouse): 2px --vsl-outline ring outside the tile. */
+export const HoverRing = () => <div className="vsl-tile-ring" data-kind="hover" />
+/** Keyboard focus: 3px --vsl-tertiary ring, 3px off the tile. */
+export const FocusRing = () => <div className="vsl-tile-ring" data-kind="focus" />
+/** Edit mode, idle: a 1.5px --vsl-outline hairline 8px out (r 32). */
+export const EditOutline = () => <div className="vsl-tile-edit-outline" />
+/** Pressed: a 6% --vsl-on wash over the tile (with the wrapper scaled to .95). */
+export const PressVeil = () => <div className="vsl-tile-press-veil" />
 
 /** The 28px round button the corner badges share. It keeps its press from starting a tile drag; hovering or focusing
  * it reports (`onHover`) so the landing ghost can preview the result. */
@@ -46,7 +47,7 @@ function TileBadge({
   return (
     <button
       type="button"
-      className="lz-tile-badge"
+      className="vsl-tile-badge"
       data-kind={kind}
       data-hot={hot || undefined}
       // aria-disabled, not disabled: the badge keeps its tooltip and stays reachable to explain why it's off.
@@ -63,12 +64,12 @@ function TileBadge({
       onFocus={hover(true)}
       onBlur={hover(false)}
     >
-      <Icon className="lz-tile-badge__icon" name={icon} />
+      <Icon className="vsl-tile-badge__icon" name={icon} />
     </button>
   )
 }
 
-/** Remove ✕: 28px, 8px outside the top-left corner — --s3 at rest, --crit on hover (or when `hot`). */
+/** Remove ✕: 28px, 8px outside the top-left corner — --vsl-s3 at rest, --vsl-crit on hover (or when `hot`). */
 export function RemoveBadge({
   hot,
   onPress,
@@ -84,14 +85,14 @@ export function RemoveBadge({
 /** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
 export function LockBadge({ title = 'Locked' }: { title?: string }) {
   return (
-    <div className="lz-tile-badge" data-kind="lock" title={title} role="img" aria-label={title}>
-      <Icon className="lz-tile-badge__icon" name="lock" />
+    <div className="vsl-tile-badge" data-kind="lock" title={title} role="img" aria-label={title}>
+      <Icon className="vsl-tile-badge__icon" name="lock" />
     </div>
   )
 }
 
-/** Rotate ↻: 28px, 8px outside the bottom-left corner — turns a rotatable tile a quarter (4×3 → 3×4). --s3 at
- * rest, --primary on hover; dimmed and inert (`disabled`) when the turned tile has no room. Hovering or focusing
+/** Rotate ↻: 28px, 8px outside the bottom-left corner — turns a rotatable tile a quarter (4×3 → 3×4). --vsl-s3 at
+ * rest, --vsl-primary on hover; dimmed and inert (`disabled`) when the turned tile has no room. Hovering or focusing
  * reports (`onHover`) so the landing ghost can show where it ends up. */
 export function RotateBadge({
   disabled,
@@ -118,44 +119,44 @@ export function RotateBadge({
   )
 }
 
-/** The footprint chip on a selected tile: top-right, --primary, mono 12/700 ("2×1"). */
+/** The footprint chip on a selected tile: top-right, --vsl-primary, mono 12/700 ("2×1"). */
 export function SizeChip({ label }: { label: string }) {
-  return <div className="lz-size-chip">{label}</div>
+  return <div className="vsl-size-chip">{label}</div>
 }
 
-/** A resize pad: --primary when the edge has an allowed size (`live`), --s3 when not. Place it at `padPos`. */
+/** A resize pad: --vsl-primary when the edge has an allowed size (`live`), --vsl-s3 when not. Place it at `padPos`. */
 export function ResizePad({ edge, live, scale = 1 }: { edge: Edge; live: boolean; scale?: number }) {
   const { short, long } = padSize(scale)
   const vars: CSSVars = { '--_short': `${short}px`, '--_long': `${long}px` }
   return (
     <div
-      className="lz-resize-pad"
+      className="vsl-resize-pad"
       data-live={live || undefined}
       data-vertical={edge === 'e' || edge === 'w' || undefined}
       style={vars}
     >
-      <div className="lz-resize-pad__bar">
-        <span className="lz-resize-pad__dot" />
-        <span className="lz-resize-pad__dot" />
-        <span className="lz-resize-pad__dot" />
+      <div className="vsl-resize-pad__bar">
+        <span className="vsl-resize-pad__dot" />
+        <span className="vsl-resize-pad__dot" />
+        <span className="vsl-resize-pad__dot" />
       </div>
     </div>
   )
 }
 
-/** A resize arrow: grow = --primary, shrink = --s3 with a --primary glyph. Place it at `arrowPos`. */
+/** A resize arrow: grow = --vsl-primary, shrink = --vsl-s3 with a --vsl-primary glyph. Place it at `arrowPos`. */
 export function ResizeArrow({ edge, grow }: { edge: Edge; grow: boolean }) {
   return (
-    <div className="lz-resize-arrow" data-grow={grow || undefined}>
-      <Icon className="lz-resize-arrow__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
+    <div className="vsl-resize-arrow" data-grow={grow || undefined}>
+      <Icon className="vsl-resize-arrow__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
     </div>
   )
 }
 
 /**
  * The mouse arrows for one edge as ONE pill straddling it (place at core `arrowPairPos`): the shrink half inside
- * the tile (--s3, --primary glyph), the grow half outside (--primary), touching — so the pointer crosses from one
- * to the other without ever leaving the tile. A half that can't step stays, dimmed and inert, keeping the pill
+ * the tile (--vsl-s3, --vsl-primary glyph), the grow half outside (--vsl-primary), touching — so the pointer crosses
+ * from one to the other without ever leaving the tile. A half that can't step stays, dimmed and inert, keeping the pill
  * whole. Each half is a button that reports hover / focus (the landing ghost) and press.
  */
 export function ResizeArrowPair({
@@ -185,7 +186,7 @@ export function ResizeArrowPair({
       <button
         type="button"
         key={String(grow)}
-        className="lz-resize-arrows__half"
+        className="vsl-resize-arrows__half"
         data-grow={grow || undefined}
         // The pill's two ends are round; the halves meet on a straight seam.
         data-lead={grow === outsideFirst || undefined}
@@ -203,18 +204,18 @@ export function ResizeArrowPair({
           onPick(grow)
         }}
       >
-        <Icon className="lz-resize-arrows__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
+        <Icon className="vsl-resize-arrows__icon" name={ARROW_ICON[edge][grow ? 'grow' : 'shrink']} />
       </button>
     )
   }
   return (
-    <div className="lz-resize-arrows" data-vertical={vertical || undefined}>
+    <div className="vsl-resize-arrows" data-vertical={vertical || undefined}>
       {outsideFirst ? [half(true), half(false)] : [half(false), half(true)]}
     </div>
   )
 }
 
-/** The landing ghost: --ok-c + --ok ring with the size chip bottom-right, or --crit-c "No room". */
+/** The landing ghost: --vsl-ok-c + --vsl-ok ring with the size chip bottom-right, or --vsl-crit-c "No room". */
 export function DropGhost({
   width,
   height,
@@ -236,7 +237,7 @@ export function DropGhost({
     ...style,
   }
   return (
-    <div className={cx('lz-drop-ghost', className)} data-invalid={ok ? undefined : ''} style={vars}>
+    <div className={cx('vsl-drop-ghost', className)} data-invalid={ok ? undefined : ''} style={vars}>
       {label ? <GhostChip ok={ok} label={label} /> : null}
     </div>
   )
@@ -244,13 +245,13 @@ export function DropGhost({
 
 export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className="lz-ghost-chip" data-invalid={ok ? undefined : ''}>
+    <span className="vsl-ghost-chip" data-invalid={ok ? undefined : ''}>
       {label}
     </span>
   )
 }
 
-/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed(--s3, r24, 48 tall).
+/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed(--vsl-s3, r24, 48 tall).
  * A status region, so a screen reader hears what was removed and that it can be undone. */
 export function UndoBar({
   label,
@@ -262,10 +263,10 @@ export function UndoBar({
   undoLabel?: string
 }) {
   return (
-    <div className="lz-undo-bar" role="status">
-      <Icon className="lz-undo-bar__icon" name="delete" />
+    <div className="vsl-undo-bar" role="status">
+      <Icon className="vsl-undo-bar__icon" name="delete" />
       {label}
-      <button type="button" className="lz-undo-bar__button" onClick={onUndo}>
+      <button type="button" className="vsl-undo-bar__button" onClick={onUndo}>
         {undoLabel}
       </button>
     </div>

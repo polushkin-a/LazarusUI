@@ -1,6 +1,6 @@
 'use client'
 import { type HTMLAttributes, type ReactNode, useEffect, useState } from 'react'
-import { arrowPairPos, type Box, type Edge, padPos } from '@lazarus-ui/core'
+import { arrowPairPos, type Box, type Edge, padPos } from '@vessel-ui/core'
 import {
   FocusRing,
   HoverRing,
@@ -67,9 +67,9 @@ interface GridTileProps<T extends GridItem> {
 
 // The DOM grid is always editable: hover (or keyboard focus, or selection — a touch screen's
 // tap) shows the editing affordances — the ✕ plus a pad on every edge (touching a live pad turns it into its arrow
-// pill, pressing a half steps one cell) and a 2px --outline ring — and tells the tile it's hovered, so it can lift
+// pill, pressing a half steps one cell) and a 2px --vsl-outline ring — and tells the tile it's hovered, so it can lift
 // its surface. A selected tile (its settings
-// are open) gets the 3px --primary ring instead; its size shows in the settings header, not on the tile.
+// are open) gets the 3px --vsl-primary ring instead; its size shows in the settings header, not on the tile.
 // Hover itself comes from the canvas (one pointer, one hovered tile), not from this tile's enter / leave events,
 // which a resize under a still pointer or a drag could skip — leaving a tile stuck "hovered".
 export function GridTile<T extends GridItem>({
@@ -107,7 +107,7 @@ export function GridTile<T extends GridItem>({
 
   return (
     <div
-      className="lz-grid-canvas__tile"
+      className="vsl-grid-canvas__tile"
       data-selected={selected || undefined}
       data-key={item.key}
       data-held={held || undefined}
@@ -119,7 +119,7 @@ export function GridTile<T extends GridItem>({
       {live ? (
         renderTile(item, { hover, selected, width: W, height: H })
       ) : (
-        <div className="lz-grid-canvas__content">{renderTile(item, { hover, selected, width: W, height: H })}</div>
+        <div className="vsl-grid-canvas__content">{renderTile(item, { hover, selected, width: W, height: H })}</div>
       )}
       {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {active && item.locked ? <LockBadge title={labels.locked} /> : null}
@@ -144,7 +144,7 @@ export function GridTile<T extends GridItem>({
             if (hoverEdge === edge && live) {
               const pos = arrowPairPos(edge, W, H)
               return (
-                <div key={edge} className="lz-grid-canvas__arrows" style={boxVars(pos.left, pos.top)}>
+                <div key={edge} className="vsl-grid-canvas__arrows" style={boxVars(pos.left, pos.top)}>
                   <ResizeArrowPair
                     edge={edge}
                     vertical={pos.vertical}
@@ -165,7 +165,7 @@ export function GridTile<T extends GridItem>({
             return (
               <div
                 key={edge}
-                className="lz-grid-canvas__pad"
+                className="vsl-grid-canvas__pad"
                 style={(({ left, top }) => boxVars(left, top))(padPos(edge, W, H, PAD_SCALE))}
                 onPointerDown={stop}
                 onPointerEnter={() => live && setHoverEdge(edge)}

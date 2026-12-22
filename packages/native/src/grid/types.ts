@@ -1,4 +1,4 @@
-import type { Box } from '@lazarus-ui/core'
+import type { Box } from '@vessel-ui/core'
 
 /** Anything placed on a grid: a stable key plus its footprint in ABSOLUTE cells (page = floor(y / rows)). */
 export interface GridItem extends Box {

@@ -25,8 +25,8 @@ export function DragLayer({
     return () => el.hidePopover()
   }, [topLayer])
   const tile = (
-    <div ref={layer} className="lz-grid-drag" popover={topLayer ? 'manual' : undefined}>
-      <div ref={ref} className="lz-grid-drag__box" style={style}>
+    <div ref={layer} className="vsl-grid-drag" popover={topLayer ? 'manual' : undefined}>
+      <div ref={ref} className="vsl-grid-drag__box" style={style}>
         {children}
       </div>
     </div>

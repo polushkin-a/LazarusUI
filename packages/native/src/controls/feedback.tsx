@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { Animated, Easing, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@lazarus-ui/core'
+import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { ariaValue, mono, ui, useLoop, useT } from './base'
 
@@ -142,7 +142,7 @@ export function Progress({
   )
 }
 
-/** Skeleton: a placeholder block that shimmers --s2 ↔ --s3. */
+/** Skeleton: a placeholder block that shimmers --vsl-s2 ↔ --vsl-s3. */
 export function Skeleton({
   width = '100%',
   height = 16,
@@ -177,7 +177,7 @@ const waveFor = (width: number) => {
   return { len, d: len === WAVELEN ? WAVE : wavePath(len) }
 }
 
-/** A flowing wave line (28px period) — used while streaming. `color` is a Theme colour (default --primary). */
+/** A flowing wave line (28px period) — used while streaming. `color` is a Theme colour (default --vsl-primary). */
 export function WaveProgress({
   width = 150,
   color,
@@ -230,7 +230,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path)
 // the web's cubic-bezier(.65, 0, .35, 1) on each third of the loop
 const EASE = Easing.bezier(0.65, 0, 0.35, 1)
 
-/** Loader — a shape that spins and morphs circle → diamond → star → circle; `container` sits it on a --pc tile. */
+/** Loader — a shape that spins and morphs circle → diamond → star → circle; `container` sits it on a --vsl-pc tile. */
 export function Loader({
   size = 20,
   container,

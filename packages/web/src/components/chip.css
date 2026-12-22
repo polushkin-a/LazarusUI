@@ -1,109 +1,109 @@
-/* Chip — an outlined filter pill that fills --pc and squares a touch when selected; an input chip adds a ✕. */
-@layer lazarus {
-  .lz-chip {
+/* Chip — an outlined filter pill that fills --vsl-pc and squares a touch when selected; an input chip adds a ✕. */
+@layer vessel {
+  .vsl-chip {
     --_bg: transparent;
-    --_fg: var(--on-var);
-    height: var(--lz-chip-height, calc(36px * var(--lz-scale, 1)));
+    --_fg: var(--vsl-on-var);
+    height: var(--vsl-chip-height, calc(36px * var(--vsl-scale, 1)));
     box-sizing: border-box;
-    padding: 0 var(--lz-chip-padding-x, calc(14px * var(--lz-scale, 1)));
+    padding: 0 var(--vsl-chip-padding-x, calc(14px * var(--vsl-scale, 1)));
     border: none;
     display: inline-flex;
     align-items: center;
-    gap: calc(6px * var(--lz-scale, 1));
-    font-family: var(--font-ui);
-    font-size: var(--lz-chip-font-size, calc(13.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    gap: calc(6px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-chip-font-size, calc(13.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    border-radius: var(--lz-chip-radius, calc(18px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    border-radius: var(--vsl-chip-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--_bg);
     color: var(--_fg);
-    box-shadow: inset 0 0 0 1.5px var(--outline);
+    box-shadow: inset 0 0 0 1.5px var(--vsl-outline);
     transition:
-      border-radius 0.3s var(--sp-fast),
-      background-color 0.18s var(--fx),
-      color 0.15s var(--fx);
+      border-radius 0.3s var(--vsl-sp-fast),
+      background-color 0.18s var(--vsl-fx),
+      color 0.15s var(--vsl-fx);
   }
-  .lz-chip[data-selected] {
-    --_bg: var(--lz-chip-selected-bg, var(--pc));
-    --_fg: var(--lz-chip-selected-fg, var(--on-pc));
+  .vsl-chip[data-selected] {
+    --_bg: var(--vsl-chip-selected-bg, var(--vsl-pc));
+    --_fg: var(--vsl-chip-selected-fg, var(--vsl-on-pc));
     font-weight: 700;
-    border-radius: var(--lz-chip-radius-selected, calc(10px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
+    border-radius: var(--vsl-chip-radius-selected, calc(10px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     box-shadow: none;
   }
   @media (hover: hover) {
-    .lz-chip:not([data-selected]):hover {
-      --_bg: var(--s2);
-      --_fg: var(--on);
+    .vsl-chip:not([data-selected]):hover {
+      --_bg: var(--vsl-s2);
+      --_fg: var(--vsl-on);
     }
   }
-  .lz-chip:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-chip:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-chip:disabled,
-  .lz-chip[data-disabled] {
+  .vsl-chip:disabled,
+  .vsl-chip[data-disabled] {
     opacity: 0.4;
     cursor: default;
   }
   /* An input chip (onRemove) is a group of two buttons, not one. */
-  .lz-chip[data-removable] {
+  .vsl-chip[data-removable] {
     cursor: default;
-    padding-inline-end: calc(8px * var(--lz-scale, 1));
+    padding-inline-end: calc(8px * var(--vsl-scale, 1));
   }
-  .lz-chip__icon {
-    width: calc(17px * var(--lz-scale, 1));
-    height: calc(17px * var(--lz-scale, 1));
+  .vsl-chip__icon {
+    width: calc(17px * var(--vsl-scale, 1));
+    height: calc(17px * var(--vsl-scale, 1));
   }
-  .lz-chip__main {
+  .vsl-chip__main {
     all: unset;
     display: inline-flex;
     align-items: center;
-    gap: calc(6px * var(--lz-scale, 1));
+    gap: calc(6px * var(--vsl-scale, 1));
     cursor: pointer;
   }
-  .lz-chip__main:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-chip__main:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 4px;
     border-radius: 4px;
   }
-  .lz-chip__count {
-    font-family: var(--font-mono);
-    font-size: var(--lz-hint-font-size, calc(11.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    color: var(--on-var);
+  .vsl-chip__count {
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-hint-font-size, calc(11.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
   }
-  .lz-chip[data-selected] .lz-chip__count {
-    color: var(--lz-chip-selected-fg, var(--on-pc));
+  .vsl-chip[data-selected] .vsl-chip__count {
+    color: var(--vsl-chip-selected-fg, var(--vsl-on-pc));
   }
-  .lz-chip__remove {
+  .vsl-chip__remove {
     all: unset;
     display: grid;
     place-items: center;
-    width: calc(22px * var(--lz-scale, 1));
-    height: calc(22px * var(--lz-scale, 1));
+    width: calc(22px * var(--vsl-scale, 1));
+    height: calc(22px * var(--vsl-scale, 1));
     border-radius: 50%;
     cursor: pointer;
   }
-  .lz-chip__remove:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-chip__remove:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
   }
-  .lz-chip__remove:disabled {
+  .vsl-chip__remove:disabled {
     cursor: default;
   }
   @media (hover: hover) {
-    .lz-chip__remove:not(:disabled):hover {
-      background: var(--s3);
+    .vsl-chip__remove:not(:disabled):hover {
+      background: var(--vsl-s3);
     }
   }
-  .lz-chip__remove-icon {
-    width: calc(16px * var(--lz-scale, 1));
-    height: calc(16px * var(--lz-scale, 1));
+  .vsl-chip__remove-icon {
+    width: calc(16px * var(--vsl-scale, 1));
+    height: calc(16px * var(--vsl-scale, 1));
   }
   @media (forced-colors: active) {
-    .lz-chip {
+    .vsl-chip {
       border: 1px solid ButtonText;
     }
-    .lz-chip[data-selected] {
+    .vsl-chip[data-selected] {
       background: Highlight;
       color: HighlightText;
     }

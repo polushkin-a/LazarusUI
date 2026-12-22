@@ -2,7 +2,7 @@
 // drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
 // picker.
 import { Pressable, Text, View } from 'react-native'
-import { clamp, type Theme } from '@lazarus-ui/core'
+import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 

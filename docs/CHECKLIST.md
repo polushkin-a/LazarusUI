@@ -13,7 +13,7 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 | 400-line cap on every tracked file         | `npm run check:size`                                                                        |
 | Tests and coverage thresholds              | `npm run test:coverage`                                                                     |
 | Docs site builds                           | `npm run docs:build`                                                                        |
-| Demo exports for the web                   | `npm run export:web --workspace @lazarus-ui/demo`                                           |
+| Demo exports for the web                   | `npm run export:web --workspace @vessel-ui/demo`                                            |
 | Pages site (docs + demo under `demo/`)     | `npm run pages:build`                                                                       |
 | Generated files are up to date             | `npm run css && npm run icons && npm run api --workspace apps/docs && git diff --exit-code` |
 
@@ -76,7 +76,7 @@ Check each changed component in every state it can reach, not only the resting o
 
   ```sh
   # Playwright + Chromium on Node's require path (cloud sessions have it; locally see the header of shoot.mjs)
-  npm run export:web --workspace @lazarus-ui/demo   # → apps/demo/dist; copy it aside, once per side
+  npm run export:web --workspace @vessel-ui/demo   # → apps/demo/dist; copy it aside, once per side
   node scripts/visual/shoot.mjs <before-dist> <before-shots>
   node scripts/visual/shoot.mjs <after-dist> <after-shots>
   node scripts/visual/compare.mjs <before-shots> <after-shots> <diff-dir>

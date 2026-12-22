@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ARROW_ICON, iconBolt, registerIcons, UI_ICONS } from '@lazarus-ui/core'
+import { ARROW_ICON, iconBolt, registerIcons, UI_ICONS } from '@vessel-ui/core'
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Icon } from './Icon'

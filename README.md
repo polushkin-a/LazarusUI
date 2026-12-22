@@ -1,20 +1,20 @@
-# [WIP] Lazarus UI
+# [WIP] VesselUI
 
 Controls and a paged drag-and-drop grid — **one design, two renderers**: React Native
 (iOS / Android / react-native-web) and React DOM. Both sides make their decisions with one pure engine, so a drag,
 a resize or a page flip lands the same way on touch and with a mouse.
 
-Lazarus UI is a standalone library: themeable controls, layout primitives and a drag-and-drop grid engine, with no
+VesselUI is a standalone library: themeable controls, layout primitives and a drag-and-drop grid engine, with no
 app logic and no data sources of its own — your app passes data and callbacks in as props.
 
 ```
 packages/
-  core/     @lazarus-ui/core     pure TS: palettes → theme, grid, collisions, pages, snap/resize, chrome geometry, icons, web CSS
-  native/   @lazarus-ui/native   React Native: tile surface + chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
-  web/      @lazarus-ui/web      React DOM: the same ~40 controls, DOM chrome, GridCanvas (mouse)
+  core/     @vessel-ui/core     pure TS: palettes → theme, grid, collisions, pages, snap/resize, chrome geometry, icons, web CSS
+  native/   @vessel-ui/native   React Native: tile surface + chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
+  web/      @vessel-ui/web      React DOM: the same ~40 controls, DOM chrome, GridCanvas (mouse)
 apps/
-  demo/     @lazarus-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (device)
-  docs/     @lazarus-ui/docs     documentation site and landing page (Vite): live examples, API tables, theme playground
+  demo/     @vessel-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (device)
+  docs/     @vessel-ui/docs     documentation site and landing page (Vite): live examples, API tables, theme playground
 docs/                            guides: getting started, customization, theming, repository review (REVIEW.md)
 ```
 
@@ -51,9 +51,9 @@ difference is a bug) · **Icons**.
 ### React Native
 
 ```tsx
-import { getTheme, previewMove } from '@lazarus-ui/core'
-import { Button, Tile } from '@lazarus-ui/native'
-import { GridView, usePager, PageDots, EdgeCue } from '@lazarus-ui/native/grid'   // the gesture grid is a separate entry
+import { getTheme, previewMove } from '@vessel-ui/core'
+import { Button, Tile } from '@vessel-ui/native'
+import { GridView, usePager, PageDots, EdgeCue } from '@vessel-ui/native/grid'   // the gesture grid is a separate entry
 
 const t = getTheme('palenight', 'dark')
 
@@ -62,7 +62,7 @@ const t = getTheme('palenight', 'dark')
 ```
 
 Peer dependencies: `react`, `react-native`, `react-native-svg`, `expo-linear-gradient`. The grid
-(`@lazarus-ui/native/grid`) also needs `react-native-gesture-handler` and `react-native-reanimated`
+(`@vessel-ui/native/grid`) also needs `react-native-gesture-handler` and `react-native-reanimated`
 (+ `react-native-worklets`, its babel plugin last); an app that only draws controls does not pull them in.
 Load the Onest / Geist Mono fonts with `@expo-google-fonts/*` (`useFonts`) — components refer to names like
 `GeistMono_700Bold`, `Onest_600SemiBold`.
@@ -78,18 +78,18 @@ codegen): add `react-native-web` and alias those modules to the stubs in your `v
 ### React DOM
 
 ```tsx
-import { createTheme, LazarusProvider } from '@lazarus-ui/web'
-import { Button } from '@lazarus-ui/web/buttons' // any component, as its own module
+import { createTheme, VesselProvider } from '@vessel-ui/web'
+import { Button } from '@vessel-ui/web/buttons' // any component, as its own module
 
 const theme = createTheme({ palette: 'palenight', scheme: 'dark' }) // or { seed: { h: 150, c: 0.14 } }
 
 export function App() {
   return (
-    <LazarusProvider theme={theme} fonts scale={1} fontScale={1} radiusScale={1}>
+    <VesselProvider theme={theme} fonts scale={1} fontScale={1} radiusScale={1}>
       <Button icon="check" width="100%" color="tertiary">
         Save
       </Button>
-    </LazarusProvider>
+    </VesselProvider>
   )
 }
 ```
@@ -98,20 +98,20 @@ Everything is customizable at four levels — details in [docs/customization.md]
 
 - **Theme** — `createTheme` (a built-in palette, your own oklch seed, exact token overrides), `ThemeScope` for a
   subtree.
-- **Global knobs** — `--lz-scale`, `--lz-font-scale`, `--lz-radius-scale`, `--font-ui`, `--font-mono`, and
-  `--lz-focus-ring` (the keyboard focus outline, default `2px solid var(--primary)`).
-- **Component tokens** — `--lz-button-height`, `--lz-field-radius`, … (listed on each component page).
+- **Global knobs** — `--vsl-scale`, `--vsl-font-scale`, `--vsl-radius-scale`, `--vsl-font-ui`, `--vsl-font-mono`, and
+  `--vsl-focus-ring` (the keyboard focus outline, default `2px solid var(--vsl-primary)`).
+- **Component tokens** — `--vsl-button-height`, `--vsl-field-radius`, … (listed on each component page).
 - **Props** — every DOM component takes `className`, `style`, `ref`, native attributes, layout props (`width`,
   `height`, `min/max*`, `flex`, `grow`, `shrink`, `basis`, `alignSelf`, `margin`; a number is px, a string is any CSS
   value), colour props (a theme role or any CSS colour), texts / i18n through `labels`, controlled and uncontrolled
   modes.
 - **Layout** — `View`, `Stack`, `Row`, `Grid`, `Text`, `Divider` instead of hand-written CSS.
 
-Subpaths: `@lazarus-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
-`/all-icons`, `/chrome`, `/grid`; `@lazarus-ui/core/<module>`, `@lazarus-ui/core/icons`. Everything is tree-shakable;
+Subpaths: `@vessel-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
+`/all-icons`, `/chrome`, `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Everything is tree-shakable;
 the root entry also registers the whole icon set (see [Icons](#icons)).
 Peer dependencies: `react`, `react-dom`. Styles are plain CSS files that each component imports (inside
-`@layer lazarus`, so your own unlayered CSS always wins) — any bundler that handles CSS imports works (Vite, Next.js,
+`@layer vessel`, so your own unlayered CSS always wins) — any bundler that handles CSS imports works (Vite, Next.js,
 webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
 
 ---
@@ -125,14 +125,14 @@ webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
   Legacy aliases (`card`, `sheet`, `blue`, `cyan`, `orange`, …) are kept for compatibility and marked `@deprecated`.
 - `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — a theme of your own: a built-in palette, your
   own oklch seed (`{ h, c, h2?, c2? }`) and/or exact token overrides.
-- `themeCssVars(t)` — the theme as `--bg`, `--primary`, … for the DOM. `OLED_THEME` — a pure black theme.
+- `themeCssVars(t)` — the theme as `--vsl-bg`, `--vsl-primary`, … for the DOM. `OLED_THEME` — a pure black theme.
 - `level(v, warn, crit)` → 0/1/2; descending thresholds (`warn > crit`) mean an inverted scale (lower is worse, e.g.
   a battery's remaining charge). `zone` / `zoneFill` — the status / fill colour.
 - `FONT`, `TYPE`, `RADII`, `SPACING`, `GRID`, `cellSize(w, h, cols, rows)`.
 
 ## Tile surface (`native`)
 
-`Tile` (`tint`, `onPress`; an alert pulse when `tint === t.critC`), `TileStateContext` (`hover` → `--s2`) and
+`Tile` (`tint`, `onPress`; an alert pulse when `tint === t.critC`), `TileStateContext` (`hover` → `--vsl-s2`) and
 `useTileSurface` — the rounded surface a grid item sits on; put your own content inside.
 
 ## Tile chrome — states
@@ -183,7 +183,7 @@ the one the built-in rules leave (`before`, `after`), and `cols`, `rows`. Ready-
 not leave a page fuller than `n`), `keepClear(area)` (a reserved page-local zone), `maxSize(w, h)`.
 
 ```ts
-import { type CollisionRules, keepClear, maxPerPage } from '@lazarus-ui/core'
+import { type CollisionRules, keepClear, maxPerPage } from '@vessel-ui/core'
 
 const rules: CollisionRules<Item> = {
   push: false, // only swaps — never shove other tiles around
@@ -200,7 +200,7 @@ step a rule refuses is not offered), the ↻ turn, and the keyboard ("No room he
 previewed layout itself; with `GridView` commit `previewMove(items, key, box, cols, rows, rules).layout` (return
 false when `valid` is false and the tile glides back).
 
-### `GridView` (React Native) — `@lazarus-ui/native/grid`
+### `GridView` (React Native) — `@vessel-ui/native/grid`
 
 ```tsx
 const pager = usePager({ items, rows, landscape, editing })   // stride?: the page-strip step (default: the screen)
@@ -288,10 +288,10 @@ side by side, is on the demo's Controls page.
 named export (`iconBolt`) and `ICON_PATHS` maps every name to its path. `Icon` exists in both renderers and draws by
 name from a registry:
 
-- the root entry `@lazarus-ui/web` registers the whole set, so any name works;
+- the root entry `@vessel-ui/web` registers the whole set, so any name works;
 - per-component imports carry only the glyphs the components draw themselves; register the rest with
   `registerIcons({ bolt: iconBolt })` (or your own 24×24 paths), draw one directly with `<Icon path={iconBolt} />`,
-  or `import '@lazarus-ui/web/all-icons'`;
+  or `import '@vessel-ui/web/all-icons'`;
 - an unregistered name draws a generic glyph and warns once.
 
 To add an icon to the set, extend the mapping in `packages/core/src/icons/generate.mjs` and run `npm run icons`.
@@ -321,9 +321,9 @@ npm run docs            # the documentation site (Vite, http://localhost:8791)
 
 ### Using it in an app
 
-The packages are not on npm yet. Add the repository as a git submodule and list `lazarus-ui/packages/*` in your npm
+The packages are not on npm yet. Add the repository as a git submodule and list `vessel-ui/packages/*` in your npm
 workspaces — the packages resolve as workspaces, with one copy of React. To update:
-`git submodule update --remote lazarus-ui`. Step by step: [docs/getting-started.md](docs/getting-started.md).
+`git submodule update --remote vessel-ui`. Step by step: [docs/getting-started.md](docs/getting-started.md).
 
 ## License
 

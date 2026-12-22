@@ -1,9 +1,9 @@
 'use client'
-// Segmented: a --s2 track; the selected option lifts to --s1. Single choice, a
+// Segmented: a --vsl-s2 track; the selected option lifts to --vsl-s1. Single choice, a
 // radiogroup to assistive tech: one tab stop, arrows (mirrored in RTL) / Home / End move the choice; `name` submits it
 // with a form. `fullWidth` stretches the options to fill the row.
-// Tokens: --lz-segmented-height 40 · --lz-segmented-bg (--s2) · --lz-segmented-selected (--s1) ·
-// --lz-segmented-font-size 13.5. Parts: .lz-segmented[data-full-width][data-disabled] ·
+// Tokens: --vsl-segmented-height 40 · --vsl-segmented-bg (--vsl-s2) · --vsl-segmented-selected (--vsl-s1) ·
+// --vsl-segmented-font-size 13.5. Parts: .vsl-segmented[data-full-width][data-disabled] ·
 // __option[data-selected][data-icon-only] · __icon.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue, useRadioGroup } from '../a11y'
@@ -28,7 +28,7 @@ export interface SegmentedProps
   value?: string
   defaultValue?: string
   onChange?: (v: string) => void
-  /** Track height in px (default 40, or the `--lz-segmented-height` token). */
+  /** Track height in px (default 40, or the `--vsl-segmented-height` token). */
   size?: number
   disabled?: boolean
   /** Stretch: options share the row equally. */
@@ -62,8 +62,8 @@ export function Segmented({
     disabled,
     onKeyDown,
   })
-  const vars: CSSVars | undefined = size === undefined ? undefined : { '--lz-segmented-height': sc(size) }
-  const { className, style, rest } = rootProps('lz-segmented', props, vars)
+  const vars: CSSVars | undefined = size === undefined ? undefined : { '--vsl-segmented-height': sc(size) }
+  const { className, style, rest } = rootProps('vsl-segmented', props, vars)
   return (
     <div
       data-disabled={disabled || undefined}
@@ -76,14 +76,14 @@ export function Segmented({
       {options.map((o, i) => (
         <button
           key={o.value}
-          className="lz-segmented__option"
+          className="vsl-segmented__option"
           // The tooltip names an icon-only segment; a visible label stays the accessible name.
           aria-label={o.label ? undefined : o.title}
           title={o.title}
           data-icon-only={o.label ? undefined : ''}
           {...radio(o, i)}
         >
-          {o.icon && <Icon className="lz-segmented__icon" name={o.icon} />}
+          {o.icon && <Icon className="vsl-segmented__icon" name={o.icon} />}
           {o.label}
         </button>
       ))}

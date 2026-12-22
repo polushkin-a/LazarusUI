@@ -1,11 +1,11 @@
 /* Tooltip — a hint bubble with an optional shortcut keycap, on hover and on keyboard focus. */
-@layer lazarus {
-  .lz-tooltip {
+@layer vessel {
+  .vsl-tooltip {
     position: relative;
     display: inline-flex;
   }
   /* Shown in the top layer (popover) and placed by JS through --_fx / --_fy; hidden until [data-open]. */
-  .lz-tooltip__bubble {
+  .vsl-tooltip__bubble {
     position: fixed;
     inset: auto;
     top: var(--_fy, 0);
@@ -15,45 +15,45 @@
     overflow: visible;
     opacity: 0;
     visibility: hidden;
-    min-height: calc(30px * var(--lz-scale, 1));
+    min-height: calc(30px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    padding: calc(6px * var(--lz-scale, 1)) calc(10px * var(--lz-scale, 1));
-    border-radius: var(--lz-tooltip-radius, calc(10px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--lz-tooltip-bg, var(--s3));
+    padding: calc(6px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-tooltip-radius, calc(10px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-tooltip-bg, var(--vsl-s3));
     box-shadow:
-      0 0 0 1px var(--outline),
+      0 0 0 1px var(--vsl-outline),
       0 8px 20px rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
-    font-family: var(--font-ui);
-    font-size: var(--lz-tooltip-font-size, calc(12.5px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-tooltip-font-size, calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 600;
-    white-space: var(--lz-tooltip-white-space, nowrap);
-    max-width: var(--lz-tooltip-max-width, none);
-    color: var(--on);
-    transition: opacity 0.12s var(--fx);
-    z-index: var(--lz-z-tooltip, 1100);
+    white-space: var(--vsl-tooltip-white-space, nowrap);
+    max-width: var(--vsl-tooltip-max-width, none);
+    color: var(--vsl-on);
+    transition: opacity 0.12s var(--vsl-fx);
+    z-index: var(--vsl-z-tooltip, 1100);
   }
-  .lz-tooltip__bubble[popover]:not([data-open]) {
+  .vsl-tooltip__bubble[popover]:not([data-open]) {
     display: none;
   }
-  .lz-tooltip__bubble[data-open] {
+  .vsl-tooltip__bubble[data-open] {
     opacity: 1;
     visibility: visible;
   }
   @starting-style {
-    .lz-tooltip__bubble[data-open] {
+    .vsl-tooltip__bubble[data-open] {
       opacity: 0;
     }
   }
-  .lz-tooltip__shortcut {
-    font-family: var(--font-mono);
-    font-size: var(--lz-hint-font-size, calc(11px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
-    color: var(--on-var);
-    margin-inline-start: calc(8px * var(--lz-scale, 1));
+  .vsl-tooltip__shortcut {
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-hint-font-size, calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
+    margin-inline-start: calc(8px * var(--vsl-scale, 1));
   }
   @media (forced-colors: active) {
-    .lz-tooltip__bubble {
+    .vsl-tooltip__bubble {
       border: 1px solid CanvasText;
     }
   }

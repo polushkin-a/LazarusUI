@@ -1,94 +1,94 @@
 /* Stepper — − value + on a pill; the buttons dim at the limits; tap the value to type a number. */
-@layer lazarus {
-  .lz-stepper {
-    --_vw: var(--lz-stepper-value-width, calc(64px * var(--lz-scale, 1)));
-    height: var(--lz-stepper-height, calc(44px * var(--lz-scale, 1)));
+@layer vessel {
+  .vsl-stepper {
+    --_vw: var(--vsl-stepper-value-width, calc(64px * var(--vsl-scale, 1)));
+    height: var(--vsl-stepper-height, calc(44px * var(--vsl-scale, 1)));
     box-sizing: border-box;
-    border-radius: var(--lz-stepper-radius, calc(22px * var(--lz-scale, 1) * var(--lz-radius-scale, 1)));
-    background: var(--lz-field-bg, var(--s2));
+    border-radius: var(--vsl-stepper-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-field-bg, var(--vsl-s2));
     display: inline-flex;
     align-items: center;
-    gap: calc(4px * var(--lz-scale, 1));
-    padding: 0 calc(4px * var(--lz-scale, 1));
+    gap: calc(4px * var(--vsl-scale, 1));
+    padding: 0 calc(4px * var(--vsl-scale, 1));
   }
-  .lz-stepper[data-unit] {
-    --_vw: var(--lz-stepper-value-width, calc(84px * var(--lz-scale, 1)));
+  .vsl-stepper[data-unit] {
+    --_vw: var(--vsl-stepper-value-width, calc(84px * var(--vsl-scale, 1)));
   }
-  .lz-stepper[data-editing] {
-    box-shadow: inset 0 0 0 2px var(--primary);
+  .vsl-stepper[data-editing] {
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
   }
-  .lz-stepper[data-disabled] {
+  .vsl-stepper[data-disabled] {
     opacity: 0.45;
     pointer-events: none;
   }
-  .lz-stepper__button {
-    width: var(--lz-stepper-button, calc(36px * var(--lz-scale, 1)));
-    height: var(--lz-stepper-button, calc(36px * var(--lz-scale, 1)));
+  .vsl-stepper__button {
+    width: var(--vsl-stepper-button, calc(36px * var(--vsl-scale, 1)));
+    height: var(--vsl-stepper-button, calc(36px * var(--vsl-scale, 1)));
     flex: none;
     border: none;
     border-radius: 50%;
-    background: var(--s3);
-    color: var(--on);
+    background: var(--vsl-s3);
+    color: var(--vsl-on);
     display: grid;
     place-items: center;
     cursor: pointer;
     transition:
-      transform 0.23s var(--sp-fast),
-      filter 0.15s var(--fx);
+      transform 0.23s var(--vsl-sp-fast),
+      filter 0.15s var(--vsl-fx);
   }
-  .lz-stepper__button:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-stepper__button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .lz-stepper__button:disabled,
-  .lz-stepper__button[aria-disabled="true"] {
+  .vsl-stepper__button:disabled,
+  .vsl-stepper__button[aria-disabled="true"] {
     opacity: 0.35;
     cursor: default;
   }
   @media (hover: hover) {
-    .lz-stepper__button:hover:not(:disabled, [aria-disabled="true"]) {
+    .vsl-stepper__button:hover:not(:disabled, [aria-disabled="true"]) {
       filter: brightness(1.12);
     }
   }
-  .lz-stepper__button:active:not(:disabled, [aria-disabled="true"]) {
+  .vsl-stepper__button:active:not(:disabled, [aria-disabled="true"]) {
     transform: scale(0.88);
   }
-  .lz-stepper__icon {
-    width: calc(20px * var(--lz-scale, 1));
-    height: calc(20px * var(--lz-scale, 1));
+  .vsl-stepper__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
   }
-  .lz-stepper__value,
-  .lz-stepper__input {
+  .vsl-stepper__value,
+  .vsl-stepper__input {
     flex: 1;
     text-align: center;
-    font-family: var(--font-mono);
-    font-size: var(--lz-stepper-font-size, calc(17px * var(--lz-scale, 1) * var(--lz-font-scale, 1)));
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-stepper-font-size, calc(17px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
     letter-spacing: -0.04em;
-    color: var(--on);
+    color: var(--vsl-on);
   }
-  .lz-stepper__value {
+  .vsl-stepper__value {
     min-width: var(--_vw);
     cursor: text;
   }
-  .lz-stepper__value:focus-visible {
-    outline: var(--lz-focus-ring, 2px solid var(--primary));
+  .vsl-stepper__value:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
     border-radius: 6px;
   }
-  .lz-stepper__input {
+  .vsl-stepper__input {
     width: var(--_vw);
     padding: 0;
     border: none;
     outline: none;
     background: transparent;
   }
-  .lz-stepper__unit {
+  .vsl-stepper__unit {
     font-size: 0.7em;
-    color: var(--on-var);
+    color: var(--vsl-on-var);
   }
   @media (forced-colors: active) {
-    .lz-stepper {
+    .vsl-stepper {
       border: 1px solid CanvasText;
     }
   }

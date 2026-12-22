@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { FONT, Segmented, Slider, Stepper, type Theme, Toggle } from '@lazarus-ui/native'
+import { FONT, Segmented, Slider, Stepper, type Theme, Toggle } from '@vessel-ui/native'
 import { P } from '../kit'
 import { CELL_RANGE, demoDims, type GridSettings } from '../gridDemo'
 

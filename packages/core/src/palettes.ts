@@ -129,7 +129,7 @@ export function oklch(L: number, C: number, H: number): string {
   return `#${hex2(enc(r))}${hex2(enc(g))}${hex2(enc(b))}`
 }
 
-/** Same, with an alpha channel → `rgba(r, g, b, a)` (for --scrim). */
+/** Same, with an alpha channel → `rgba(r, g, b, a)` (for --vsl-scrim). */
 export function oklcha(L: number, C: number, H: number, a: number): string {
   const [r, g, b] = oklchToLinear(L, fitChroma(L, C, H), H)
   const ch = (x: number) => Math.round(enc(x) * 255)

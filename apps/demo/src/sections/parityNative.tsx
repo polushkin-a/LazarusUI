@@ -1,4 +1,4 @@
-// The React Native column of the parity table — every @lazarus-ui/native control, one specimen per ROWS key.
+// The React Native column of the parity table — every @vessel-ui/native control, one specimen per ROWS key.
 // Mirrors dom/parity.web.tsx line for line (same specimens, props, initial state) — keep the two in step.
 import { type ReactNode, useState } from 'react'
 import { View } from 'react-native'
@@ -46,7 +46,7 @@ import {
   TreeSelect,
   VolumeFader,
   WaveProgress,
-} from '@lazarus-ui/native'
+} from '@vessel-ui/native'
 import * as D from '../parity/data'
 
 const Row = ({ children, col }: { children: ReactNode; col?: boolean }) => (

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { getTheme } from '@lazarus-ui/core'
+import { getTheme } from '@vessel-ui/core'
 import { ThemeProvider } from '../theme'
 import { Button, Fab, IconButton } from './buttons'
 

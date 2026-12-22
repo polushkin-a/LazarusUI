@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
-import { FONT, type Theme, sizeLabel, spanPx } from '@lazarus-ui/native'
+import { FONT, type Theme, sizeLabel, spanPx } from '@vessel-ui/native'
 
 /** The demo's cell: 74px (the canon reference size), 16px gap. */
 const CELL = 74
@@ -52,7 +52,7 @@ export function Section({
   )
 }
 
-/** One renderer's half of a section: a card with a "React Native · @lazarus-ui/native" style header. */
+/** One renderer's half of a section: a card with a "React Native · @vessel-ui/native" style header. */
 export function Pane({
   t,
   label,

@@ -1,7 +1,7 @@
 'use client'
-// MultiSelect: an --s2 card with a "Select all" header row + checkbox item rows.
-// Keyboard: Tab between rows, Space / Enter flips. Parts: .lz-multi-select · __row[data-all] · __all · __count ·
-// __icon · __meta · __name · __sub · __in-use. Tokens: --lz-card-radius 16 · --lz-field-bg · --lz-chip-radius 8.
+// MultiSelect: an --vsl-s2 card with a "Select all" header row + checkbox item rows.
+// Keyboard: Tab between rows, Space / Enter flips. Parts: .vsl-multi-select · __row[data-all] · __all · __count ·
+// __icon · __meta · __name · __sub · __in-use. Tokens: --vsl-card-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue } from '../a11y'
 import { Icon } from '../Icon'
@@ -50,22 +50,22 @@ export function MultiSelect({
   const some = options.some((i) => selected.includes(i.value))
   const all_ = () => setSelected(all ? [] : options.map((i) => i.value))
   const flip = (v: string) => setSelected(selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v])
-  const { className, style, rest } = rootProps('lz-multi-select', props)
+  const { className, style, rest } = rootProps('vsl-multi-select', props)
   return (
     // biome-ignore lint/a11y/useSemanticElements: a <fieldset> brings UA borders and min-width quirks; role=group is equivalent
     <div role="group" {...rest} className={className} style={style}>
       {/* biome-ignore lint/a11y/useSemanticElements: a whole row is the checkbox (box + text + count), per the ARIA pattern */}
       <button
         type="button"
-        className="lz-multi-select__row lz-unbutton"
+        className="vsl-multi-select__row vsl-unbutton"
         data-all=""
         role="checkbox"
         aria-checked={all ? true : some ? 'mixed' : false}
         onClick={all_}
       >
         <Check on={all} mixed={some && !all} aria-hidden />
-        <span className="lz-multi-select__all">{labels.all ?? 'Select all'}</span>
-        <span className="lz-multi-select__count">
+        <span className="vsl-multi-select__all">{labels.all ?? 'Select all'}</span>
+        <span className="vsl-multi-select__count">
           {countLabel ?? `${options.filter((i) => selected.includes(i.value)).length} / ${options.length}`}
         </span>
       </button>
@@ -74,18 +74,18 @@ export function MultiSelect({
         <button
           type="button"
           key={i.value}
-          className="lz-multi-select__row lz-unbutton"
+          className="vsl-multi-select__row vsl-unbutton"
           role="checkbox"
           aria-checked={selected.includes(i.value)}
           onClick={() => flip(i.value)}
         >
           <Check on={selected.includes(i.value)} aria-hidden />
-          {i.icon && <Icon className="lz-multi-select__icon" name={i.icon} />}
-          <span className="lz-multi-select__meta">
-            <span className="lz-multi-select__name">{i.label}</span>
-            {i.sub && <span className="lz-multi-select__sub">{i.sub}</span>}
+          {i.icon && <Icon className="vsl-multi-select__icon" name={i.icon} />}
+          <span className="vsl-multi-select__meta">
+            <span className="vsl-multi-select__name">{i.label}</span>
+            {i.sub && <span className="vsl-multi-select__sub">{i.sub}</span>}
           </span>
-          {i.current && <span className="lz-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}
+          {i.current && <span className="vsl-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}
         </button>
       ))}
       <FormValue name={name} value={selected} />

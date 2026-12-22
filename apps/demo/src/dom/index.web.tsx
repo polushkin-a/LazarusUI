@@ -1,8 +1,8 @@
-// Web build: the real React DOM renderers (@lazarus-ui/web). The native build resolves ./index.tsx instead,
+// Web build: the real React DOM renderers (@vessel-ui/web). The native build resolves ./index.tsx instead,
 // which stubs every export — a phone has no DOM.
 import type { ReactNode } from 'react'
-import type { Theme } from '@lazarus-ui/native'
-import { ICON_PATHS, Icon, LazarusGlobalStyle, ThemeScope, themeCssVars } from '@lazarus-ui/web'
+import type { Theme } from '@vessel-ui/native'
+import { ICON_PATHS, Icon, VesselGlobalStyle, ThemeScope, themeCssVars } from '@vessel-ui/web'
 
 export { StatesDom } from './StatesDom.web'
 export { GridDom } from './GridDom.web'
@@ -13,8 +13,8 @@ export const DOM_AVAILABLE = true
 /** A DOM subtree scoped to `theme` (its CSS vars), with the library's global CSS mounted once. */
 export function DomScope({ t, children }: { t: Theme; children: ReactNode }) {
   return (
-    <ThemeScope theme={t} style={{ background: 'transparent', fontFamily: 'var(--font-ui)' }}>
-      <LazarusGlobalStyle fonts />
+    <ThemeScope theme={t} style={{ background: 'transparent', fontFamily: 'var(--vsl-font-ui)' }}>
+      <VesselGlobalStyle fonts />
       {children}
     </ThemeScope>
   )
@@ -32,7 +32,7 @@ export function IconsDom() {
             width: 96,
             height: 72,
             borderRadius: 14,
-            background: 'var(--s1)',
+            background: 'var(--vsl-s1)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -40,11 +40,11 @@ export function IconsDom() {
             gap: 6,
           }}
         >
-          <Icon name={n} size={24} color="var(--on)" />
+          <Icon name={n} size={24} color="var(--vsl-on)" />
           <span
             style={{
-              font: '400 9.5px var(--font-mono)',
-              color: 'var(--on-var)',
+              font: '400 9.5px var(--vsl-font-mono)',
+              color: 'var(--vsl-on-var)',
               maxWidth: 88,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -73,7 +73,7 @@ export function TokensDom({ t }: { t: Theme }) {
             gap: 10,
             padding: 8,
             borderRadius: 12,
-            background: 'var(--s1)',
+            background: 'var(--vsl-s1)',
           }}
         >
           <span
@@ -82,10 +82,10 @@ export function TokensDom({ t }: { t: Theme }) {
               height: 28,
               borderRadius: 8,
               background: `var(${k})`,
-              boxShadow: 'inset 0 0 0 1px var(--outline)',
+              boxShadow: 'inset 0 0 0 1px var(--vsl-outline)',
             }}
           />
-          <span style={{ font: '500 12px var(--font-mono)', color: 'var(--on)' }}>{k}</span>
+          <span style={{ font: '500 12px var(--vsl-font-mono)', color: 'var(--vsl-on)' }}>{k}</span>
         </div>
       ))}
     </div>

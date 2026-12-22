@@ -24,10 +24,10 @@ was the **public API of the DOM components**: it was built for a single consumer
 | 9   | Colours were fixed `tone`s only; no arbitrary colour for one instance                                                                                                                                                                                                                                           | medium   | fixed — `color`, `bg`, `textColor`                                           |
 | 10  | No layout or typography primitives — users had to write CSS                                                                                                                                                                                                                                                     | medium   | fixed — `View/Stack/Row/Grid/Text/Divider`                                   |
 | 11  | No user documentation and no demo site                                                                                                                                                                                                                                                                          | medium   | fixed — `docs/`, `apps/docs`                                                 |
-| 12  | Unprefixed global CSS variables (`--bg`, `--on`, `--track`, `--primary`) can clash with the host app's CSS                                                                                                                                                                                                      | medium   | roadmap (breaking change)                                                    |
+| 12  | Unprefixed global CSS variables (`--bg`, `--on`, `--track`, `--primary`) can clash with the host app's CSS                                                                                                                                                                                                      | medium   | fixed: one `--vsl-` prefix                                                   |
 | 13  | Packages ship as TS sources only: no `dist`, `.d.ts` or ESM/CJS build; not published to npm                                                                                                                                                                                                                     | high     | roadmap                                                                      |
 | 14  | `UNLICENSED` and no `LICENSE` file — a portfolio project others may use needs a licence                                                                                                                                                                                                                         | high     | fixed — MIT                                                                  |
-| 15  | `@lazarus-ui/native`: its controls also lack `style` / layout props and tokens                                                                                                                                                                                                                                  | medium   | next phase                                                                   |
+| 15  | `@vessel-ui/native`: its controls also lack `style` / layout props and tokens                                                                                                                                                                                                                                   | medium   | next phase                                                                   |
 | 16  | `THEMES` (23 × 2 themes) is computed at module load — hurts tree-shaking of `core`                                                                                                                                                                                                                              | low      | roadmap                                                                      |
 | 17  | Fonts are loaded from Google Fonts at runtime                                                                                                                                                                                                                                                                   | low      | opt-in with `fonts` (default off)                                            |
 | 18  | `npm audit` failed: `cross-spawn` 7.0.6 (critical) via the Expo CLI, plus moderate/low advisories in `minimatch`, `css-what`, `node-forge` and `terser` (all transitive; present before the review)                                                                                                             | high     | fixed — 0 vulnerabilities                                                    |
@@ -45,7 +45,7 @@ was the **public API of the DOM components**: it was built for a single consumer
 | 30  | `Stepper` ± disabled itself at a limit and dropped the keyboard focus to `<body>`                                                                                                                                                                                                                               | medium   | fixed — `aria-disabled`                                                      |
 | 31  | A `GridCanvas` unmounted mid-press still lifted the tile 500 ms later and leaked window listeners                                                                                                                                                                                                               | medium   | fixed                                                                        |
 | 32  | `DropArea` with any `state` refused drops, so the browser opened the dropped file                                                                                                                                                                                                                               | high     | fixed — only `disabled` / `uploading` refuse                                 |
-| 33  | `PageStrip` drag used a fixed 40 px slot, wrong at any `--lz-scale` but 1                                                                                                                                                                                                                                       | medium   | fixed — measures the cards                                                   |
+| 33  | `PageStrip` drag used a fixed 40 px slot, wrong at any `--vsl-scale` but 1                                                                                                                                                                                                                                      | medium   | fixed — measures the cards                                                   |
 | 34  | Enter during IME composition submitted `SearchBar`, picked a `Select` option, committed `Stepper`                                                                                                                                                                                                               | medium   | fixed                                                                        |
 
 ---
@@ -56,14 +56,14 @@ was the **public API of the DOM components**: it was built for a single consumer
 
 - `Size = number | string` — a number is px, a string is any CSS value (`'100%'`, `'12rem'`, `'auto'`,
   `'min(100%, 320px)'`).
-- Every size in the styles goes through `calc(Npx * var(--lz-scale, 1))`; text also through `--lz-font-scale`, radii
-  through `--lz-radius-scale`. One number scales the whole library or any part of it (the variables cascade).
-- Component tokens: `var(--lz-button-height, <canon × scale>)` — every dimension can be set in CSS, on a parent or on
+- Every size in the styles goes through `calc(Npx * var(--vsl-scale, 1))`; text also through `--vsl-font-scale`, radii
+  through `--vsl-radius-scale`. One number scales the whole library or any part of it (the variables cascade).
+- Component tokens: `var(--vsl-button-height, <canon × scale>)` — every dimension can be set in CSS, on a parent or on
   the instance itself through `style`.
 - `LayoutProps` on every root: `width`, `height`, `min/maxWidth`, `min/maxHeight`, `flex`, `grow`, `shrink`, `basis`,
   `alignSelf`, `justifySelf`, `order`, `margin`.
 - `rootProps()` — one merge path: base style → layout props → the user's `style` (the last one wins); a stable
-  BEM class (`lz-button`, `lz-select__sheet`) with states and variants as data attributes; everything else goes to
+  BEM class (`vsl-button`, `vsl-select__sheet`) with states and variants as data attributes; everything else goes to
   the root as native attributes.
   `ref` is a plain prop (React 19).
 - `useControlled` — controlled / uncontrolled for every input.
@@ -71,18 +71,18 @@ was the **public API of the DOM components**: it was built for a single consumer
 ### Separate imports
 
 - One module per component; the old group files stay as re-exports (existing imports keep working).
-- `exports` in `package.json`: `@lazarus-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/all-icons`, `/chrome`,
-  `/grid`; `@lazarus-ui/core/<module>`, `@lazarus-ui/core/icons`. Test files are neither exported nor packed.
+- `exports` in `package.json`: `@vessel-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/all-icons`, `/chrome`,
+  `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Test files are neither exported nor packed.
 - Icons: every icon is a named export (`iconBolt`); `Icon` draws by name from a registry. The root entry registers the
   whole set (its only side effect); per-component imports carry just the ~35 glyphs components draw themselves and
-  register the rest with `registerIcons`. `@lazarus-ui/web/buttons` alone went from 74 KB to 13 KB minified.
+  register the rest with `registerIcons`. `@vessel-ui/web/buttons` alone went from 74 KB to 13 KB minified.
 
 ### Styling: static CSS instead of styled-components
 
-- `@lazarus-ui/web` no longer depends on styled-components. Each component imports one plain CSS file; the rules live
-  in `@layer lazarus`, so the app's own CSS wins without specificity fights. No runtime style injection, no
+- `@vessel-ui/web` no longer depends on styled-components. Each component imports one plain CSS file; the rules live
+  in `@layer vessel`, so the app's own CSS wins without specificity fights. No runtime style injection, no
   hydration cost, works in React Server Component trees (`'use client'` on component modules).
-- BEM class names for every part (`lz-select__option`) and data attributes for states and variants
+- BEM class names for every part (`vsl-select__option`) and data attributes for states and variants
   (`[data-selected]`, `[data-variant]`) — the convention of Radix, React Aria, Base UI and Ark UI.
 - Dynamic values go through custom properties; hover rules sit inside `@media (hover: hover)`; focus is a
   `:focus-visible` outline; `prefers-reduced-motion` and `forced-colors` are handled; logical properties for RTL.
@@ -92,9 +92,9 @@ was the **public API of the DOM components**: it was built for a single consumer
 ### Theme
 
 - `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — a built-in palette, your own oklch seed and/or
-  exact tokens. `LazarusProvider` = global styles + a `ThemeScope` with the knobs `scale`, `fontScale`,
+  exact tokens. `VesselProvider` = global styles + a `ThemeScope` with the knobs `scale`, `fontScale`,
   `radiusScale`, `fontFamily`, `monoFamily`.
-- `onTertiary` (`--on-tertiary`) — the ink on a solid tertiary fill, separate from `onTc` (on the tertiary container).
+- `onTertiary` (`--vsl-on-tertiary`) — the ink on a solid tertiary fill, separate from `onTc` (on the tertiary container).
 - Contrast: every palette keeps its text pairs at WCAG AA in both schemes (`contrast.test.ts`); `contrastRatio` is
   exported for checking your own themes.
 
@@ -161,7 +161,7 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 - `Select`: the head is a `<button>`; the sheet floating over the content is opt-in (`floating`), the default is as
   before.
 - The layout component is called `View` (the name `Box` is taken by a type in `core`).
-- Light scheme: `ok`, `warn` and `crit` are darker (AA contrast). `Button color="tertiary"` ink is `--on-tertiary`.
+- Light scheme: `ok`, `warn` and `crit` are darker (AA contrast). `Button color="tertiary"` ink is `--vsl-on-tertiary`.
 - Per-component imports draw only registered icons (plus the components' own glyphs); the root entry is unchanged.
 - An input `Chip` (`onRemove`) renders a `<span role="group">` with two buttons instead of one `<button>`.
 - `Dialog` renders a `<dialog>` (modal unless `inline`); `tone="crit"` has `role="alertdialog"` and focuses Cancel.
@@ -177,7 +177,12 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 - New: `HueSlider` (web and native) — a 0–360° hue picker on a rainbow track; `hueStops()` in `core`. The docs
   playground's seed hue uses it.
 - `Loader` spins and morphs circle → diamond → star (web: SMIL on one path; native: an animated `d`); under
-  Reduce Motion it holds a still circle. `morphPath()` in `core`; `useReducedMotion()` in `@lazarus-ui/native`.
+  Reduce Motion it holds a still circle. `morphPath()` in `core`; `useReducedMotion()` in `@vessel-ui/native`.
+- **Breaking — renamed to VesselUI:** packages `@lazarus-ui/*` → `@vessel-ui/*`; `LazarusProvider`,
+  `LazarusGlobalStyle`, `useLazarusTheme`, `LAZARUS_CSS` → `VesselProvider`, `VesselGlobalStyle`, `useVesselTheme`,
+  `VESSEL_CSS`; classes `lz-*`, keyframes `lz*` and `@layer lazarus` → `vsl-*`, `vsl*`, `@layer vessel`. Every CSS
+  variable has one prefix: `--lz-button-height` → `--vsl-button-height`, and the theme's bare `--bg`, `--primary`,
+  `--font-ui`, … → `--vsl-bg`, `--vsl-primary`, `--vsl-font-ui`. The old names are gone, with no aliases.
 - **Breaking — app-specific code removed:** the `@lazarus-ui/tiles` package (ready-made dashboard tiles and their
   sizing engine), `CsvRecorder` (web and native), the brand icons `discord`, `spotify`, `steam`, `obs` (and the
   `simple-icons` dependency), the unused `lzEq` / `lzMarq` / `lzMorph` keyframes and the Figtree font face. The demo's
@@ -189,7 +194,7 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
   `GridCanvas`, `previewMove` and `dropNew`, with ready-made `maxPerPage`, `keepClear`, `maxSize`; the rules gate the
   drop preview, the resize arrows and pads, the ↻ turn and the keyboard. `resolveAndFit` takes `{ swap, compact }`.
   **Breaking (subpath imports only):** `previewMove`, `dropNew` and `shiftsLocked` moved from
-  `@lazarus-ui/core/collision` to `@lazarus-ui/core/drop` (the root entry exports both). With no `rules`, every grid
+  `@vessel-ui/core/collision` to `@vessel-ui/core/drop` (the root entry exports both). With no `rules`, every grid
   behaves as before. `GridCanvas`'s keyboard / arrow resize and `GridView`'s pads go through `previewMove` too.
 - `GridCanvas`: a pointer drop under the red "No room" ghost changes nothing (it used to commit the layout with the
   tile pushed onto the next page), as the keyboard drop already did.
@@ -201,9 +206,8 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 ## 3. Roadmap
 
 1. **Build and publish**: `tsup`/`tsc` → `dist` (ESM + `.d.ts`), `files`, `publishConfig`, changesets; then
-   `npm i @lazarus-ui/web` in the README and on the site.
-2. **Prefixed CSS variables**: `--lz-bg`, `--lz-primary`, … with aliases for the old names during a
-   deprecation window.
+   `npm i @vessel-ui/web` in the README and on the site.
+2. ~~**Prefixed CSS variables**~~: done, `--vsl-bg`, `--vsl-primary`, …, without aliases (nothing was published yet).
 3. **`native`**: the same contract — `style`, layout props, tokens through the theme
    (`theme.components.Button.height`), `labels`.
 4. **Lazy theme**: compute a palette on demand instead of `THEMES` at load.
@@ -222,7 +226,7 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 
 Compared with Radix UI, React Aria, MUI, Chakra / Mantine (web) and React Native Paper / Tamagui (native).
 
-| Practice                                                                  | Reference                                            | Lazarus UI                                                        | Status                                        |
+| Practice                                                                  | Reference                                            | VesselUI                                                          | Status                                        |
 | ------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
 | Controlled + uncontrolled (`value` / `defaultValue` / `onChange`)         | all                                                  | every input (`useControlled`)                                     | done                                          |
 | `ref` on every component, merged with internal refs, React 19 ref cleanup | Radix, MUI                                           | `ref` prop + `useMergedRef`                                       | done (#28)                                    |
@@ -233,12 +237,12 @@ Compared with Radix UI, React Aria, MUI, Chakra / Mantine (web) and React Native
 | RTL (logical properties, mirrored keys)                                   | React Aria, MUI                                      | logical CSS, `isRtl`                                              | done                                          |
 | IME-safe Enter handling                                                   | React Aria, Mantine                                  | `composing()` (#34)                                               | done                                          |
 | Every built-in string overridable (i18n)                                  | React Aria (locale packs), MUI                       | `labels` props (#26, #27)                                         | done; a single locale provider is not offered |
-| Styles overridable without specificity wars                               | Mantine (`@layer`), Radix Themes                     | `@layer lazarus` + BEM + `--lz-*` tokens                          | done                                          |
+| Styles overridable without specificity wars                               | Mantine (`@layer`), Radix Themes                     | `@layer vessel` + BEM + `--vsl-*` tokens                          | done                                          |
 | SSR / RSC safe (`'use client'`, no DOM at import)                         | all                                                  | `'use client'`, guarded globals, `ThemeScope` renders vars inline | done                                          |
 | No flash of unthemed content                                              | MUI, Chakra                                          | layout effect (#29); `ThemeScope` for SSR                         | done                                          |
 | Per-component entries, tree-shakable, icons on demand                     | MUI, Mantine                                         | `exports` map, `sideEffects` (web/core), icon registry            | done (web, core)                              |
 | Built `dist` (ESM + `.d.ts`), semver, changelog                           | all                                                  | sources only, no changesets                                       | roadmap 1                                     |
-| Prefixed global CSS variables                                             | Radix Themes (`--accent-*`), Mantine (`--mantine-*`) | `--bg`, `--primary`, …                                            | roadmap 2                                     |
+| Prefixed global CSS variables                                             | Radix Themes (`--accent-*`), Mantine (`--mantine-*`) | `--vsl-bg`, `--vsl-primary`, …                                    | done                                          |
 | Same contract on native                                                   | Tamagui, Paper                                       | controlled-only, no `style` props                                 | roadmap 3                                     |
 | Toasts announced from a persistent live region                            | Radix Toast viewport, React Aria `ToastRegion`       | each `Toast` is its own `role="status"` / `alert`                 | roadmap 7                                     |
 | Windows High Contrast (`forced-colors`) for state shown by fill only      | React Aria, Fluent                                   | handled in `Segmented`, `ConnectedGroup`, `Search` only           | roadmap 8                                     |

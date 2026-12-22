@@ -1,4 +1,4 @@
-import type { Box } from '@lazarus-ui/core'
+import type { Box } from '@vessel-ui/core'
 
 /** Anything placed on a grid: a stable key plus its footprint in ABSOLUTE cells (page = floor(y / rows)). */
 export interface GridItem extends Box {
@@ -9,7 +9,7 @@ export interface GridItem extends Box {
 }
 
 /** What a tile is drawn with: its live state and its size in px. React Native tiles rendered through
- * react-native-web can forward `hover` to `TileStateContext` so their surface lifts to --s2. */
+ * react-native-web can forward `hover` to `TileStateContext` so their surface lifts to --vsl-s2. */
 export interface TileRenderState {
   hover: boolean
   selected: boolean

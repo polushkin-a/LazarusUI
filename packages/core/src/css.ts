@@ -1,24 +1,25 @@
 // The one source of the CSS the components share on the web: font stacks, the canon spring easings and every
-// keyframe the tiles / controls animate with. React Native ignores it; on the web `@lazarus-ui/native` injects
-// LAZARUS_CSS once (`injectWebStyles`), and `@lazarus-ui/web` ships MOTION_CSS as the static file
+// keyframe the tiles / controls animate with. React Native ignores it; on the web `@vessel-ui/native` injects
+// VESSEL_CSS once (`injectWebStyles`), and `@vessel-ui/web` ships MOTION_CSS as the static file
 // styles/motion.css (`npm run css` writes it; a test fails when it is stale).
 // Colours are NOT here — they come from the Theme (`themeCssVars`).
 
 const spring = (pts: number[]) => `linear(${pts.join(', ')})`
 
-/** Canon v2 spring curves — overshoot for pop/resize chrome (`--sp-fast`, `--sp-def`) and a settle (`--fx`). */
+/** Canon v2 spring curves — overshoot for pop/resize chrome (`--vsl-sp-fast`, `--vsl-sp-def`) and a settle
+ * (`--vsl-fx`). */
 export const EASINGS = {
-  '--sp-fast': spring([
+  '--vsl-sp-fast': spring([
     0, 0.035, 0.125, 0.248, 0.386, 0.525, 0.657, 0.773, 0.872, 0.95, 1.01, 1.051, 1.078, 1.091, 1.095, 1.091, 1.082,
     1.07, 1.057, 1.044, 1.032, 1.021, 1.012, 1.004, 0.999, 0.995, 0.992, 0.991, 0.991, 0.991, 0.992, 0.993, 0.995,
     0.996, 0.997, 0.998, 1,
   ]),
-  '--sp-def': spring([
+  '--vsl-sp-def': spring([
     0, 0.024, 0.086, 0.17, 0.266, 0.365, 0.462, 0.554, 0.637, 0.711, 0.775, 0.829, 0.874, 0.911, 0.94, 0.963, 0.98,
     0.993, 1.002, 1.008, 1.012, 1.014, 1.015, 1.015, 1.014, 1.013, 1.012, 1.01, 1.009, 1.007, 1.006, 1.005, 1.004,
     1.003, 1.002, 1.001, 1,
   ]),
-  '--fx': spring([
+  '--vsl-fx': spring([
     0, 0.028, 0.093, 0.179, 0.272, 0.365, 0.452, 0.533, 0.605, 0.668, 0.723, 0.77, 0.81, 0.843, 0.872, 0.895, 0.914,
     0.93, 0.943, 0.954, 0.963, 0.97, 0.976, 0.981, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998,
     0.998, 0.999, 1,
@@ -26,8 +27,8 @@ export const EASINGS = {
 } as const
 
 export const FONT_STACKS = {
-  '--font-ui': 'Onest, system-ui, -apple-system, "Segoe UI", sans-serif',
-  '--font-mono': '"Geist Mono", ui-monospace, monospace',
+  '--vsl-font-ui': 'Onest, system-ui, -apple-system, "Segoe UI", sans-serif',
+  '--vsl-font-mono': '"Geist Mono", ui-monospace, monospace',
 } as const
 
 /** Google Fonts stylesheet for the two families (web only; native loads them with expo-font). */
@@ -35,15 +36,15 @@ export const FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Geist+Mono:wght@400..800&display=swap'
 
 // Every keyframe the components name. Under Reduce Motion the alert ring stays (it is the alert) but holds still.
-const KEYFRAMES = `@keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--crit) 30%, transparent); } }
-@keyframes lzWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
-@keyframes lzPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-@keyframes lzIndet { 0% { left: -35%; } 100% { left: 100%; } }
-@keyframes lzShimmer { to { background-position: 200% 0; } }
-@keyframes lzToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@keyframes lzArrowIn { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lzMorphBtn { 0%, 100% { border-radius: 2px; transform: rotate(0deg); } 50% { border-radius: 50%; transform: rotate(180deg); } }
-@media (prefers-reduced-motion: reduce) { @keyframes lzAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--crit); } } }
+const KEYFRAMES = `@keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--vsl-crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--vsl-crit) 30%, transparent); } }
+@keyframes vslWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
+@keyframes vslPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes vslIndet { 0% { left: -35%; } 100% { left: 100%; } }
+@keyframes vslShimmer { to { background-position: 200% 0; } }
+@keyframes vslToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes vslArrowIn { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes vslMorphBtn { 0%, 100% { border-radius: 2px; transform: rotate(0deg); } 50% { border-radius: 50%; transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { @keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--vsl-crit); } } }
 `
 
 // Native components key `fontFamily` on the expo-google-fonts names (`GeistMono_700Bold`, `Onest_600SemiBold`, …) so
@@ -94,6 +95,6 @@ export const MOTION_CSS = `:root { ${Object.entries({ ...FONT_STACKS, ...EASINGS
 ${KEYFRAMES}`
 
 /** MOTION_CSS + the font-name aliases React Native Web needs for the expo font names. */
-export const LAZARUS_CSS = `${MOTION_CSS}
+export const VESSEL_CSS = `${MOTION_CSS}
 ${FONT_FACES}
 `

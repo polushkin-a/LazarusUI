@@ -14,7 +14,7 @@ import {
   sizeLabel,
   snapMove,
   type Theme,
-} from '@lazarus-ui/core'
+} from '@vessel-ui/core'
 import {
   DropGhost,
   LockBadge,
@@ -84,7 +84,7 @@ const FILL = { flex: 1 } as const
 const ABS = { position: 'absolute' } as const
 
 // One tile in its chrome. Edit mode: wiggle + ✕ (no hairline — the touch edit mode has none, and
-// the web grid never draws one). Selected: 3px --primary ring, size chip and a pad on every edge; DRAG a pad to
+// the web grid never draws one). Selected: 3px --vsl-primary ring, size chip and a pad on every edge; DRAG a pad to
 // resize (core `resizeBy`, whole cells, a green/red ghost previews it). Long-press drags: the tile lifts and a
 // ghost marks where it lands; a drop that doesn't commit glides the tile back into its cell.
 export function DraggableTile({
@@ -138,7 +138,7 @@ export function DraggableTile({
   const [lifted, setLifted] = useState(false)
   const committed = useRef(false)
 
-  // Snap math lives in @lazarus-ui/core so a drop commits the exact same way as on the DOM grid — in
+  // Snap math lives in @vessel-ui/core so a drop commits the exact same way as on the DOM grid — in
   // ABSOLUTE cells. Commit from the tile's LIVE grid-origin position (px/py, which survives a page flip
   // mid-drag), not `box + translation` — so the drop matches the ghost, on this page or a new one.
   const cur = { x: p.x, y: p.y, w: p.w, h: p.h }
@@ -174,7 +174,7 @@ export function DraggableTile({
     geometry: `${cols}x${rows}@${step}`,
   })
 
-  // Pressed: scale .95 + a 6% --on veil. Dragging: lift — scale 1.04, tilted 1°, deep shadow.
+  // Pressed: scale .95 + a 6% --vsl-on veil. Dragging: lift — scale 1.04, tilted 1°, deep shadow.
   const aStyle = useAnimatedStyle(() => {
     // A lifted tile stays under the finger while the page strip slides through an edge flip.
     const d = drift && dragSV.value > 0 ? drift.value : 0

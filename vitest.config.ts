@@ -2,10 +2,10 @@ import path from 'node:path'
 import { defineConfig } from 'vitest/config'
 
 // Three suites:
-// - `core` — the pure engine, held to 100%: @lazarus-ui/core (both renderers trust it for every drop, resize and
+// - `core` — the pure engine, held to 100%: @vessel-ui/core (both renderers trust it for every drop, resize and
 //   page decision).
-// - `web` — the DOM controls (@lazarus-ui/web) in happy-dom with Testing Library.
-// - `native` — the React Native controls and grid (@lazarus-ui/native, the demo) through react-native-web in happy-dom,
+// - `web` — the DOM controls (@vessel-ui/web) in happy-dom with Testing Library.
+// - `native` — the React Native controls and grid (@vessel-ui/native, the demo) through react-native-web in happy-dom,
 //   with the same stand-ins the web build renders them with (packages/native/vite/*).
 //   Gestures (gesture-handler / reanimated) stay with the demo app and the device.
 const mock = (f: string) => path.resolve(__dirname, 'packages/native/vite', f)

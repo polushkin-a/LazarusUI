@@ -10,7 +10,7 @@ import { Toggle } from './components/toggle'
 import { Icon } from './Icon'
 import { cx, layoutStyle, rootProps, toCss } from './system'
 import { knobVars, ThemeScope, useThemeVars } from './theme'
-import { createTheme } from '@lazarus-ui/core'
+import { createTheme } from '@vessel-ui/core'
 
 describe('system helpers', () => {
   it('numbers are px, strings pass through', () => {
@@ -37,14 +37,14 @@ describe('system helpers', () => {
 
   it('rootProps adds the stable class and lets the caller style win over the base', () => {
     const r = rootProps(
-      'lz-X',
+      'vsl-X',
       { className: 'mine', style: { color: 'red' }, width: 10, id: 'a' },
       { color: 'blue', top: 0 },
     )
-    expect(r.className).toBe('lz-X mine')
+    expect(r.className).toBe('vsl-X mine')
     expect(r.style).toEqual({ color: 'red', top: 0, width: '10px' })
     expect(r.rest).toEqual({ id: 'a' })
-    expect(rootProps('lz-Y', {}).style).toBeUndefined()
+    expect(rootProps('vsl-Y', {}).style).toBeUndefined()
     expect(cx('a', false, null, 'b')).toBe('a b')
   })
 
@@ -52,11 +52,11 @@ describe('system helpers', () => {
     expect(
       knobVars({ scale: 0.9, fontScale: 1.1, radiusScale: 0, fontFamily: 'Inter', monoFamily: 'JetBrains Mono' }),
     ).toEqual({
-      '--lz-scale': '0.9',
-      '--lz-font-scale': '1.1',
-      '--lz-radius-scale': '0',
-      '--font-ui': 'Inter',
-      '--font-mono': 'JetBrains Mono',
+      '--vsl-scale': '0.9',
+      '--vsl-font-scale': '1.1',
+      '--vsl-radius-scale': '0',
+      '--vsl-font-ui': 'Inter',
+      '--vsl-font-mono': 'JetBrains Mono',
     })
   })
 })
@@ -80,7 +80,7 @@ describe('every component is open for customization', () => {
     )
     const b = screen.getByTestId('b')
     expect(ref.current).toBe(b)
-    expect(b.className).toContain('lz-button')
+    expect(b.className).toContain('vsl-button')
     expect(b.className).toContain('cta')
     expect(b.style.width).toBe('200px')
     expect(b.getAttribute('aria-label')).toBe('Go')
@@ -103,10 +103,10 @@ describe('every component is open for customization', () => {
       </>,
     )
     const ok = screen.getByTestId('ok')
-    expect(ok.style.getPropertyValue('--lz-button-bg')).toBe('var(--ok)')
-    expect(ok.style.getPropertyValue('--lz-button-radius')).toBe('4px')
-    expect(ok.style.getPropertyValue('--lz-button-font-size')).toBe('1rem')
-    expect(screen.getByTestId('hex').style.getPropertyValue('--lz-button-fg')).toBe('#ff0000')
+    expect(ok.style.getPropertyValue('--vsl-button-bg')).toBe('var(--vsl-ok)')
+    expect(ok.style.getPropertyValue('--vsl-button-radius')).toBe('4px')
+    expect(ok.style.getPropertyValue('--vsl-button-font-size')).toBe('1rem')
+    expect(screen.getByTestId('hex').style.getPropertyValue('--vsl-button-fg')).toBe('#ff0000')
     expect(screen.getByTestId('busy').getAttribute('aria-busy')).toBe('true')
   })
 
@@ -211,7 +211,7 @@ describe('layout & typography primitives', () => {
     )
     const v = screen.getByTestId('v')
     expect(v.tagName).toBe('SECTION')
-    expect(v.style.background).toBe('var(--s2)')
+    expect(v.style.background).toBe('var(--vsl-s2)')
     expect(v.style.borderRadius).toBe('4px')
     const s = screen.getByTestId('s')
     expect(s.hasAttribute('data-inline')).toBe(true)
@@ -253,8 +253,8 @@ describe('layout & typography primitives', () => {
       </ThemeScope>,
     )
     const el = screen.getByTestId('scope')
-    expect(el.style.getPropertyValue('--primary')).toBe(t.primary)
-    expect(el.style.getPropertyValue('--lz-scale')).toBe('0.8')
+    expect(el.style.getPropertyValue('--vsl-primary')).toBe(t.primary)
+    expect(el.style.getPropertyValue('--vsl-scale')).toBe('0.8')
     expect(el.hasAttribute('data-paint')).toBe(true)
   })
 })
@@ -296,7 +296,7 @@ describe('refs and theme timing', () => {
     }
     function Reader() {
       useLayoutEffect(() => {
-        read = document.documentElement.style.getPropertyValue('--primary')
+        read = document.documentElement.style.getPropertyValue('--vsl-primary')
       }, [])
       return null
     }
@@ -308,6 +308,6 @@ describe('refs and theme timing', () => {
     )
     expect(read).toBe(t.primary)
     unmount()
-    expect(document.documentElement.style.getPropertyValue('--primary')).toBe('')
+    expect(document.documentElement.style.getPropertyValue('--vsl-primary')).toBe('')
   })
 })

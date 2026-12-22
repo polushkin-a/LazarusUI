@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { type Theme, TileStateContext } from '@lazarus-ui/native'
-import { Button, contentPages, GridCanvas, IconButton, PageStrip, UNDO_MS, UndoBar } from '@lazarus-ui/web'
+import { type Theme, TileStateContext } from '@vessel-ui/native'
+import { Button, contentPages, GridCanvas, IconButton, PageStrip, UNDO_MS, UndoBar } from '@vessel-ui/web'
 import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'
 
-const mono = { font: '400 12px var(--font-mono)', color: 'var(--on-var)' }
+const mono = { font: '400 12px var(--vsl-font-mono)', color: 'var(--vsl-on-var)' }
 
 /** The same dashboard on the DOM grid: always editable. Click selects (pads → arrows resize one cell), press-and-
  * hold or drag moves, holding a dragged tile past the frame's side flips the page, Ctrl/⌘-click activates. The
@@ -63,8 +63,8 @@ export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
           style={{
             padding: 16,
             borderRadius: 36,
-            background: 'var(--bg)',
-            border: '8px solid var(--s3)',
+            background: 'var(--vsl-bg)',
+            border: '8px solid var(--vsl-s3)',
             width,
             height,
             boxSizing: 'content-box',
@@ -112,7 +112,7 @@ export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
           disabled={page === 0}
           onClick={() => setPage(page - 1)}
         />
-        <span style={{ ...mono, color: 'var(--on)', minWidth: 92, textAlign: 'center' }}>
+        <span style={{ ...mono, color: 'var(--vsl-on)', minWidth: 92, textAlign: 'center' }}>
           {`Page ${page + 1} of ${total}`}
         </span>
         <IconButton
@@ -162,7 +162,7 @@ function PageDots({
         padding: landscape ? '12px 0' : '0 12px',
         [landscape ? 'width' : 'height']: 28,
         borderRadius: 14,
-        background: 'var(--s1)',
+        background: 'var(--vsl-s1)',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -181,7 +181,7 @@ function PageDots({
             border: 'none',
             padding: 0,
             cursor: 'pointer',
-            background: i === page ? 'var(--on)' : 'var(--on-var)',
+            background: i === page ? 'var(--vsl-on)' : 'var(--vsl-on-var)',
             opacity: i === page ? 1 : 0.5,
           }}
         />

@@ -1,9 +1,9 @@
 import type { StyleProp, ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { ICON_FALLBACK, ICON_PATHS, normalizeIconName, iconPath } from '@lazarus-ui/core'
+import { ICON_FALLBACK, ICON_PATHS, normalizeIconName, iconPath } from '@vessel-ui/core'
 
 export interface IconProps {
-  /** Icon name from the Lazarus UI set (see `ICON_PATHS`) or one added with `registerIcons`; unknown names fall back
+  /** Icon name from the VesselUI set (see `ICON_PATHS`) or one added with `registerIcons`; unknown names fall back
    * to a generic glyph. */
   name: string
   size?: number
@@ -11,7 +11,7 @@ export interface IconProps {
   style?: StyleProp<ViewStyle>
 }
 
-/** Lazarus UI's own icon — draws a 24×24 path from the shared set. One component for react-native-web
+/** VesselUI's own icon — draws a 24×24 path from the shared set. One component for react-native-web
  * and native, so a glyph looks identical everywhere and there's no vendor icon-font dependency. */
 export function Icon({ name, size = 24, color = 'currentColor', style }: IconProps) {
   // Accept mobile-style hyphen names (arrow-back) as well as underscore names (arrow_back).

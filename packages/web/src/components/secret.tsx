@@ -1,9 +1,9 @@
 'use client'
-// secret field: one --s2 pill. When set it shows the first chars + dots with inline
+// secret field: one --vsl-s2 pill. When set it shows the first chars + dots with inline
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
-// --lz-field-radius-inner 10 · --lz-field-action-font-size 13. Parts: .lz-field.lz-secret-field ·
+// --vsl-field-radius-inner 10 · --vsl-field-action-font-size 13. Parts: .vsl-field.vsl-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
-import { maskSecret } from '@lazarus-ui/core'
+import { maskSecret } from '@vessel-ui/core'
 import { type InputHTMLAttributes, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
@@ -70,12 +70,12 @@ export function SecretField({
       error={error}
       helper={helper}
       required={required}
-      className={cx('lz-secret-field', className)}
+      className={cx('vsl-secret-field', className)}
     >
       {editing ? (
         // biome-ignore lint/a11y/noStaticElementInteractions: focus / blur bubble from the input and the eye button inside
         <div
-          className="lz-secret-field__pill"
+          className="vsl-secret-field__pill"
           data-focused={focus || undefined}
           onFocus={() => setFocus(true)}
           // Leaving the pill (not moving from the input to the eye button) masks a set secret again.
@@ -87,7 +87,7 @@ export function SecretField({
           }}
         >
           <input
-            className="lz-secret-field__input"
+            className="vsl-secret-field__input"
             type={reveal ? 'text' : 'password'}
             value={value}
             placeholder={placeholder}
@@ -104,30 +104,30 @@ export function SecretField({
           {value && (
             <button
               type="button"
-              className="lz-secret-field__eye"
+              className="vsl-secret-field__eye"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setReveal((r) => !r)}
               title={reveal ? L.hide : L.show}
               aria-label={reveal ? L.hide : L.show}
             >
-              <Icon className="lz-secret-field__eye-icon" name={reveal ? 'visibility_off' : 'visibility'} />
+              <Icon className="vsl-secret-field__eye-icon" name={reveal ? 'visibility_off' : 'visibility'} />
             </button>
           )}
         </div>
       ) : (
         // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring UA borders; this just names the pill
         <div
-          className="lz-secret-field__pill"
+          className="vsl-secret-field__pill"
           role="group"
           aria-label={typeof frame.label === 'string' ? frame.label : undefined}
         >
-          <span className="lz-secret-field__masked">{masked}</span>
-          <button type="button" className="lz-secret-field__action" onClick={open}>
+          <span className="vsl-secret-field__masked">{masked}</span>
+          <button type="button" className="vsl-secret-field__action" onClick={open}>
             {L.edit}
           </button>
           <button
             type="button"
-            className="lz-secret-field__action"
+            className="vsl-secret-field__action"
             data-tone="crit"
             onClick={() => {
               focusInput.current = true

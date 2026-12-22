@@ -1,5 +1,5 @@
 import { Platform } from 'react-native'
-import { FONTS_URL, LAZARUS_CSS, type Theme, themeCssVars } from '@lazarus-ui/core'
+import { FONTS_URL, VESSEL_CSS, type Theme, themeCssVars } from '@vessel-ui/core'
 
 /**
  * On the web (react-native-web), the components animate a few things with CSS (wave progress, shimmer, the alert
@@ -8,10 +8,10 @@ import { FONTS_URL, LAZARUS_CSS, type Theme, themeCssVars } from '@lazarus-ui/co
  */
 export function injectWebStyles(theme?: Theme, opts: { fonts?: boolean } = {}): void {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return
-  if (!document.getElementById('lazarus-ui-css')) {
+  if (!document.getElementById('vessel-ui-css')) {
     const style = document.createElement('style')
-    style.id = 'lazarus-ui-css'
-    style.textContent = LAZARUS_CSS
+    style.id = 'vessel-ui-css'
+    style.textContent = VESSEL_CSS
     document.head.appendChild(style)
     if (opts.fonts !== false) {
       const link = document.createElement('link')

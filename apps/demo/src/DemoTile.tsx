@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { FONT, Icon, type Theme, Tile } from '@lazarus-ui/native'
+import { FONT, Icon, type Theme, Tile } from '@vessel-ui/native'
 import type { DemoItem } from './data'
 
 /** Monospace digits are ~0.62em wide: the largest size at which `chars` fit into `room` px, capped at `max`. */

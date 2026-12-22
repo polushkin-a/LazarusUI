@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { type Theme, TileStateContext } from '@lazarus-ui/native'
+import { type Theme, TileStateContext } from '@vessel-ui/native'
 import {
   arrowPos,
   DropGhost,
@@ -15,7 +15,7 @@ import {
   SelectedRing,
   SizeChip,
   UndoBar,
-} from '@lazarus-ui/web'
+} from '@vessel-ui/web'
 import { SampleTile } from '../DemoTile'
 import { box, px } from '../kit'
 import { STATES, type StateSpec, WRAP } from '../states'
@@ -36,7 +36,7 @@ const Cursor = ({ icon, left, top }: { icon: string; left: number; top: number }
       filter: 'drop-shadow(0 1px 3px rgba(0,0,0,.5))',
     }}
   >
-    <Icon name={icon} size={26} color="var(--on)" />
+    <Icon name={icon} size={26} color="var(--vsl-on)" />
   </div>
 )
 const Pads = ({ skip }: { skip?: string }) => (
@@ -173,9 +173,9 @@ export function StatesDom({ t }: { t: Theme }) {
         <div key={s.id} style={{ width: s.wide ? 290 : 200, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Stage t={t} s={s} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: s.below ?? 0 }}>
-            <span style={{ font: '700 13px var(--font-ui)', color: 'var(--on)' }}>{s.name}</span>
-            <span style={{ font: '400 12px/1.4 var(--font-ui)', color: 'var(--on-var)' }}>{s.desc}</span>
-            <span style={{ font: '400 11px/1.45 var(--font-mono)', color: 'var(--on-var)', marginTop: 2 }}>
+            <span style={{ font: '700 13px var(--vsl-font-ui)', color: 'var(--vsl-on)' }}>{s.name}</span>
+            <span style={{ font: '400 12px/1.4 var(--vsl-font-ui)', color: 'var(--vsl-on-var)' }}>{s.desc}</span>
+            <span style={{ font: '400 11px/1.45 var(--vsl-font-mono)', color: 'var(--vsl-on-var)', marginTop: 2 }}>
               {s.spec}
             </span>
           </div>

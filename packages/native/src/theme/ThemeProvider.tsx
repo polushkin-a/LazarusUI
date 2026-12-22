@@ -1,13 +1,13 @@
 import type React from 'react'
 import { createContext, useContext, useMemo } from 'react'
 import { ThemeProvider as StyledThemeProvider } from 'styled-components/native'
-import { getTheme, type Palette, type Scheme, type Theme } from '@lazarus-ui/core'
+import { getTheme, type Palette, type Scheme, type Theme } from '@vessel-ui/core'
 
 const ThemeContext = createContext<Theme | undefined>(undefined)
 
 export type ThemeProviderProps = { children: React.ReactNode } & (
   | {
-      /** A ready Theme — `getTheme(...)` or `createTheme(...)` from @lazarus-ui/core, as the DOM `ThemeScope` takes. */
+      /** A ready Theme — `getTheme(...)` or `createTheme(...)` from @vessel-ui/core, as the DOM `ThemeScope` takes. */
       theme: Theme
       palette?: never
       scheme?: never
@@ -31,8 +31,8 @@ export function useOptionalTheme(): Theme | undefined {
 }
 
 /** The Theme of the nearest ThemeProvider; throws outside one. */
-export function useLazarusTheme(): Theme {
+export function useVesselTheme(): Theme {
   const theme = useContext(ThemeContext)
-  if (!theme) throw new Error('useLazarusTheme must be used within a ThemeProvider')
+  if (!theme) throw new Error('useVesselTheme must be used within a ThemeProvider')
   return theme
 }

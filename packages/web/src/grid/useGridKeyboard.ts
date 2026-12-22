@@ -5,7 +5,7 @@
 // - Space picks it up: arrows move it a cell, Page Up / Page Down a page, Space or Enter drops it where the preview
 //   shows (the rest of the layout reflows live, as for a drag), Esc puts it back;
 // - Shift + arrows resize it one cell (→ / ↓ grow, ← / ↑ shrink), R turns it a quarter, Delete removes it.
-// Every step is announced through a polite live region. Geometry is @lazarus-ui/core, as for the pointer.
+// Every step is announced through a polite live region. Geometry is @vessel-ui/core, as for the pointer.
 import {
   type Box,
   type CollisionRules,
@@ -15,7 +15,7 @@ import {
   resizeStep,
   rotateStep,
   sizeLabel,
-} from '@lazarus-ui/core'
+} from '@vessel-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useState } from 'react'
 import type { GridItem } from './types'
 

@@ -1,8 +1,9 @@
 'use client'
-// Chip: an outlined filter pill that fills --pc and squares a touch when selected.
-// Tokens: --lz-chip-height 36 · --lz-chip-radius 18 · --lz-chip-radius-selected 10 · --lz-chip-font-size 13.5 ·
-// --lz-chip-selected-bg (--pc) · --lz-chip-selected-fg (--on-pc) · --lz-chip-padding-x 14.
-// Parts: .lz-chip[data-selected][data-removable][data-disabled] · __icon · __main · __count · __remove · __remove-icon.
+// Chip: an outlined filter pill that fills --vsl-pc and squares a touch when selected.
+// Tokens: --vsl-chip-height 36 · --vsl-chip-radius 18 · --vsl-chip-radius-selected 10 · --vsl-chip-font-size 13.5 ·
+// --vsl-chip-selected-bg (--vsl-pc) · --vsl-chip-selected-fg (--vsl-on-pc) · --vsl-chip-padding-x 14.
+// Parts: .vsl-chip[data-selected][data-removable][data-disabled] · __icon · __main · __count · __remove ·
+// __remove-icon.
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
@@ -15,7 +16,8 @@ export interface ChipProps
   icon?: string
   /** A count after the label. */
   count?: number
-  /** On: filled, toggled (`aria-pressed`). Controlled; leave out (with `defaultSelected`) for a chip that toggles itself. */
+  /** On: filled, toggled (`aria-pressed`). Controlled; leave out (with `defaultSelected`) for a chip that toggles
+   * itself. */
   selected?: boolean
   defaultSelected?: boolean
   /** Fires with the new state when a toggle chip is pressed. */
@@ -43,7 +45,7 @@ export function Chip({
   removeLabel,
   ...props
 }: ChipProps) {
-  const { className, style, rest } = rootProps('lz-chip', props)
+  const { className, style, rest } = rootProps('vsl-chip', props)
   // A toggle chip when either `selected` or `defaultSelected` is given; otherwise a plain action chip.
   const toggles = selectedProp !== undefined || defaultSelected !== undefined
   const [selected, setSelected] = useControlled(selectedProp, !!defaultSelected, onSelectedChange)
@@ -57,9 +59,9 @@ export function Chip({
       : undefined
   const content = (
     <>
-      {icon && <Icon className="lz-chip__icon" name={icon} />}
+      {icon && <Icon className="vsl-chip__icon" name={icon} />}
       {label}
-      {count != null && <span className="lz-chip__count">{count}</span>}
+      {count != null && <span className="vsl-chip__count">{count}</span>}
     </>
   )
   if (!onRemove) {
@@ -94,21 +96,21 @@ export function Chip({
       style={style}
     >
       {onClick ? (
-        <button className="lz-chip__main" type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+        <button className="vsl-chip__main" type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
           {content}
         </button>
       ) : (
         content
       )}
       <button
-        className="lz-chip__remove"
+        className="vsl-chip__remove"
         type="button"
         aria-label={removeName}
         title={removeName}
         disabled={disabled}
         onClick={onRemove}
       >
-        <Icon className="lz-chip__remove-icon" name="close" />
+        <Icon className="vsl-chip__remove-icon" name="close" />
       </button>
     </span>
   )

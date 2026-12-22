@@ -1,10 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated from 'react-native-reanimated'
-import { type Theme, withAlpha } from '@lazarus-ui/core'
+import { type Theme, withAlpha } from '@vessel-ui/core'
 import type { Pager } from './usePager'
 
 /**
- * The cross-page cue: while a dragged tile is held at a screen edge, a --primary glow fills in from that edge
+ * The cross-page cue: while a dragged tile is held at a screen edge, a --vsl-primary glow fills in from that edge
  * over EDGE_DWELL_MS, then the page flips. Place it absolutely over the area that holds your `GridView`.
  */
 export function EdgeCue({ t, pager }: { t: Theme; pager: Pager }) {
