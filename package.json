@@ -36,7 +36,7 @@
   },
   "comments": {
     "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks.",
-    "overrides": "Security patches for transitive dependencies until upstream catches up: minimatch <11.0.8 (ReDoS, GHSA-g3hv-75wg-m249) in @expo/fingerprint, css-what <8.1.0 (GHSA-4x64-245j-54h4) in react-native-svg's optional css entry, plist <5.0.1 (GHSA-rwwr-mcmf-whxp) in Expo's config tools.",
+    "overrides": "Security patches for transitive dependencies until upstream catches up: minimatch <11.0.8 (ReDoS, GHSA-g3hv-75wg-m249) in @expo/fingerprint, css-select 5 in react-native-svg's optional css entry (its css-what <8.1.0, GHSA-4x64-245j-54h4, and domutils <=4.0.2, GHSA-42h4-gpjh-8xhf and four more), plist <5.0.1 (GHSA-rwwr-mcmf-whxp) in Expo's config tools.",
     "yaml": "Named here so Dependabot keeps it in the lock file: it is only an optional dependency of lint-staged and an optional peer of vite, and its lock updates dropped it, which failed `npm ci`."
   },
   "dependencies": {
@@ -63,8 +63,8 @@
     "@expo/fingerprint": {
       "minimatch": "^11.0.12"
     },
-    "css-select": {
-      "css-what": "^8.1.0"
+    "react-native-svg": {
+      "css-select": "^7.0.0"
     },
     "simple-plist": {
       "plist": "^5.0.1"
