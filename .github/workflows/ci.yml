@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -24,5 +27,16 @@ jobs:
       - run: npm run check:size
       # The suite, and 100% coverage on the pure engine (@lazarus-ui/core) — thresholds in vitest.config.ts.
       - run: npm run test:coverage
-      # The docs site builds on every PR, so a broken example or page shows up before main (docs.yml only deploys).
-      - run: npm run docs:build
+      # The committed CSS sheet and icon set are what their generators write.
+      - run: npm run css && npm run icons && git diff --exit-code
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The docs site and the demo app build on every PR, so a broken page shows up before main (docs.yml only deploys).
+      - run: npm run pages:build

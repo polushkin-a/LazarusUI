@@ -1,9 +1,11 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
-import { type CollisionRules, gapFor, getTheme } from '@lazarus-ui/core'
+import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme } from '@lazarus-ui/core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'
+import { Wiggle } from './editMode'
 import type { GridChromeLabels, GridItem } from './types'
 import { usePager } from './usePager'
 import { useTileGestures } from './useTileGestures'
@@ -11,7 +13,7 @@ import { useTileGestures } from './useTileGestures'
 // Reanimated's own mock (no Babel plugin here), with shared values that last across renders, as on a device, and
 // timings that land at once without their end callbacks (the edge cue would otherwise flip pages in a loop) —
 // unless a test asks for the next `timing.finish` of them to finish.
-const timing = vi.hoisted(() => ({ finish: 0 }))
+const timing = vi.hoisted(() => ({ finish: 0, last: [] as unknown[] }))
 vi.mock('react-native-reanimated', async () => {
   const { useRef } = await import('react')
   // @ts-expect-error reanimated ships its mock without types
@@ -25,7 +27,8 @@ vi.mock('react-native-reanimated', async () => {
       if (!r.current) r.current = { value: init }
       return r.current
     },
-    withTiming: <V,>(to: V, _cfg?: unknown, done?: (finished: boolean) => void) => {
+    withTiming: <V,>(to: V, cfg?: unknown, done?: (finished: boolean) => void) => {
+      timing.last.push(cfg)
       if (timing.finish > 0 && done) {
         timing.finish--
         done(true)
@@ -418,5 +421,26 @@ describe('GridView gestures', () => {
     expect(slot().style.left).toBe('400px')
     rerender(<Turn landscape />)
     expect(slot().style.top).toBe('400px')
+  })
+})
+
+describe('reduced motion', () => {
+  it('the edge dwell still takes its time: reanimated would end it at once and flip page after page', () => {
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: true, stride: 400 }))
+    timing.last.length = 0
+    act(() => r.result.current.onEdge(1))
+    expect(timing.last[0]).toMatchObject({ duration: EDGE_DWELL_MS, reduceMotion: 'never' })
+  })
+
+  it('tiles do not wiggle', async () => {
+    const spy = vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const { container } = render(
+      <Wiggle index={1}>
+        <span>x</span>
+      </Wiggle>,
+    )
+    expect(container.innerHTML).toContain('rotate') // until the setting is known
+    await waitFor(() => expect(container.innerHTML).not.toContain('rotate'))
+    spy.mockRestore()
   })
 })

@@ -7,7 +7,7 @@ import { FloatingTabBar } from './floatbar'
 import { Badge, Loader, Progress, Skeleton, StatusDot, WaveProgress } from './feedback'
 import { Toast } from './toast'
 import { Tooltip } from './tooltip'
-import { useReducedMotion } from './base'
+import { useLoop, useReducedMotion } from './base'
 import { PageStrip } from './pages'
 import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
 
@@ -44,8 +44,8 @@ describe('Toast', () => {
     render(
       <Toast
         level="crit"
-        title="Lost"
-        text="Plugin crashed"
+        title="Offline"
+        text="The printer is offline"
         action={{ label: 'Restart', onClick: onAction }}
         onClose={onClose}
       />,
@@ -203,6 +203,21 @@ describe('Loader (native)', () => {
   })
 })
 
+describe('reduced motion', () => {
+  it('a loop holds its rest frame: the indeterminate bar stands at the start of its track', async () => {
+    const spy = vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const { result } = renderHook(() => useLoop(20, true, false, 0.25))
+    const now = () => (result.current as unknown as { __getValue(): number }).__getValue()
+    await waitFor(() => expect(now()).toBe(0.25))
+    await new Promise((r) => setTimeout(r, 60))
+    expect(now()).toBe(0.25)
+    const { container } = render(<Progress />)
+    const bar = () => container.querySelector<HTMLElement>('[role="progressbar"] > div')
+    await waitFor(() => expect(Number.parseFloat(bar()?.style.left ?? '')).toBeCloseTo(0))
+    spy.mockRestore()
+  })
+})
+
 describe('WaveProgress length', () => {
   it('draws a line a period longer than a wide bar, so it never runs out while it slides', () => {
     const { container } = render(<WaveProgress width={800} />)
@@ -290,6 +305,13 @@ describe('ListRow, Menu, Dialog, EmptyState', () => {
 })
 
 describe('PageStrip and FloatingTabBar', () => {
+  it('the tabs have their width from the first render', () => {
+    const tab = (value: string) => ({ value, label: value, icon: 'home' })
+    render(<FloatingTabBar options={[tab('One'), tab('Two')]} value="One" onChange={() => {}} />)
+    const widths = screen.getAllByRole('tab').map((el) => Number.parseFloat(el.parentElement?.style.width ?? ''))
+    expect(widths.every((w) => w > 0)).toBe(true)
+    expect(widths[0]).toBeGreaterThan(widths[1] as number)
+  })
   it('a card per page, the current one selected; add calls back', () => {
     const onPage = vi.fn()
     const onAdd = vi.fn()

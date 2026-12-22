@@ -26,10 +26,11 @@
     "src",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
+    "!src/test-setup.ts",
     "LICENSE"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.strict.json"
   },
   "dependencies": {
     "@lazarus-ui/core": "0.1.0"

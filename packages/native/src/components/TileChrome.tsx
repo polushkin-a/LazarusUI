@@ -127,9 +127,22 @@ export function RemoveBadge({
 }
 
 /** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
-export function LockBadge({ t }: { t: Theme }) {
+export function LockBadge({
+  t,
+  label = 'Locked',
+}: {
+  t: Theme
+  /** Its accessible name (i18n). */
+  label?: string
+}) {
   return (
-    <View pointerEvents="none" style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+      pointerEvents="none"
+      style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}
+    >
       <View
         style={{ flex: 1, borderRadius: 14, backgroundColor: t.s3, alignItems: 'center', justifyContent: 'center' }}
       >
@@ -317,8 +330,19 @@ export function liftStyle(ok: boolean) {
   }
 }
 
-/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed(--s3, r24, 48 tall). */
-export function UndoBar({ t, label, onUndo }: { t: Theme; label: string; onUndo: () => void }) {
+/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed (--s3, r24, 48 tall). */
+export function UndoBar({
+  t,
+  label,
+  onUndo,
+  undoLabel = 'Undo',
+}: {
+  t: Theme
+  label: string
+  onUndo: () => void
+  /** The button's text (i18n). */
+  undoLabel?: string
+}) {
   return (
     <View
       style={{
@@ -344,9 +368,13 @@ export function UndoBar({ t, label, onUndo }: { t: Theme; label: string; onUndo:
       </Text>
       <Pressable
         onPress={onUndo}
+        accessibilityRole="button"
+        hitSlop={6}
         style={{ height: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center' }}
       >
-        <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '800', color: t.primary }}>Undo</Text>
+        <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '800', color: t.primary }}>
+          {undoLabel}
+        </Text>
       </Pressable>
     </View>
   )

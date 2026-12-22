@@ -4,6 +4,7 @@ import {
   type Box,
   type CollisionRules,
   clamp,
+  dropNew,
   EDGES,
   type Edge,
   gapFor,
@@ -51,9 +52,10 @@ export interface GridCanvasProps<T extends GridItem> {
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
   onDragActiveChange?: (active: boolean, key?: string) => void
-  /** An item being dragged in from outside (HTML5 drag) — drives the landing ghost. */
-  pendingItem?: { w: number; h: number } | null
-  /** It was dropped at page-local cell (x, y). */
+  /** An item being dragged in from outside (HTML5 drag) — drives the landing ghost, red where `rules` refuse the drop
+   * (core `dropNew`). Rules of your own judge a whole item only: with just a size they are left out. */
+  pendingItem?: { w: number; h: number } | Omit<T, 'x' | 'y'> | null
+  /** It was dropped at page-local cell (x, y) — under a red ghost too, so the app may put it somewhere free. */
   onDropExternal?: (x: number, y: number) => void
   selectedKey?: string | null
   onSelect?: (key: string | null) => void
@@ -218,6 +220,13 @@ export function GridCanvas<T extends GridItem>({
   }
 
   const ds = drag.dropState
+  // Would the item from outside land on the hovered cell? The same check the app's `dropNew` makes.
+  const dropOk = () => {
+    if (!dropCell || !pendingItem) return true
+    const whole = 'key' in pendingItem
+    const item = { key: '', ...pendingItem, x: dropCell.x, y: dropCell.y + pageBase } as unknown as T
+    return dropNew(item, items, cols, rows, whole ? rules : { ...rules, custom: [] }) !== null
+  }
   return (
     // biome-ignore lint/a11y/useSemanticElements: a <fieldset> is for form controls; this is a group of tiles
     <div
@@ -286,7 +295,13 @@ export function GridCanvas<T extends GridItem>({
       </span>
 
       {dropCell && pendingItem ? (
-        <PlacedGhost box={{ ...dropCell, ...pendingItem }} step={step} span={span} inert />
+        <PlacedGhost
+          box={{ ...dropCell, w: pendingItem.w, h: pendingItem.h }}
+          step={step}
+          span={span}
+          inert
+          refused={dropOk() ? undefined : (labels?.noRoom ?? 'No room')}
+        />
       ) : null}
       {/* Behind the tiles: the tile keeps covering its own cells and only the grown-into area shows green. */}
       {resizePreview ? (
@@ -312,7 +327,7 @@ export function GridCanvas<T extends GridItem>({
             renderTile={renderTile}
             onPointerDown={drag.onPointerDown}
             onRemove={onRemove}
-            resizeEdges={resizeEdges(w)}
+            resizeEdges={active ? resizeEdges(w) : NO_EDGES}
             rotate={active ? rotateOf(w) : undefined}
             live={liveTile?.(w)}
             onResizeHover={setResizePreview}
@@ -346,17 +361,23 @@ export function GridCanvas<T extends GridItem>({
     </div>
   )
 }
-/** A green landing ghost at a page-local box: an external drag-in's cell, or a hovered resize arrow's result. */
+// Only a tile that shows its pads needs them worked out: each edge asks the rules twice.
+const NO_EDGES: ResizeEdge[] = []
+
+/** A landing ghost at a page-local box: an external drag-in's cell, or a hovered resize arrow's result. */
 function PlacedGhost({
   box,
   step,
   span,
   inert,
+  refused,
 }: {
   box: Box
   step: number
   span: (n: number) => number
   inert?: boolean
+  /** Why it won't land: the ghost is red with this text. */
+  refused?: string
 }) {
   const w = span(box.w)
   const h = span(box.h)
@@ -366,7 +387,7 @@ function PlacedGhost({
       data-inert={inert ? '' : undefined}
       style={boxVars(box.x * step, box.y * step, w, h)}
     >
-      <DropGhost ok width={w} height={h} label={sizeLabel(box.w, box.h)} />
+      <DropGhost ok={!refused} width={w} height={h} label={refused ?? sizeLabel(box.w, box.h)} />
     </div>
   )
 }

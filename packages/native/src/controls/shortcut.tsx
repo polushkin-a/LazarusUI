@@ -55,8 +55,6 @@ function PadBtn({ t, icon, label, onPress }: { t: Theme; icon: string; label: st
   )
 }
 
-/** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
- * --warn ring + note. Re-record and clear live inside the pad. */
 /** Texts (i18n) — the same keys as the DOM recorder's `labels`. */
 export interface ShortcutRecorderLabels {
   idle?: string
@@ -68,6 +66,8 @@ export interface ShortcutRecorderLabels {
   clear?: string
 }
 
+/** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
+ * --warn ring + note. Re-record and clear live inside the pad. */
 export function ShortcutRecorder({
   combo,
   conflict,

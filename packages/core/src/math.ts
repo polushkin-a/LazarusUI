@@ -6,7 +6,7 @@ export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo,
 
 /** How many decimals a number is written with (`0.25` → 2), to strip float noise from stepped values. */
 const decimals = (n: number): number => {
-  const [m, e] = String(n).split('e')
+  const [m, e] = String(n).split('e') as [string, string?]
   const dot = m.indexOf('.')
   const own = dot < 0 ? 0 : m.length - dot - 1
   // `1.5e-7`: the mantissa's own decimals, moved by the exponent (an `e+21` needs none).
@@ -33,11 +33,11 @@ export function stepBy(v: number, d: number, min: number, max: number): number {
   return clamp(Number((v + d).toFixed(Math.max(decimals(v), decimals(d)))), min, max)
 }
 
-/** The SVG path of the flowing line the wave progress draws: a sine with a 28px period and a
- * ±1.9 swing around y 5 (a 10px-tall box), `len` px long in 1px steps. */
 /** The progress wave's height at `x` px along it, in a 10-px-tall band (period 28, amplitude 1.9 around 5). */
 export const waveY = (x: number) => 5 + Math.sin((x / 28) * Math.PI * 2) * 1.9
 
+/** The SVG path of the flowing line the wave progress draws: a sine with a 28px period and a
+ * ±1.9 swing around y 5 (a 10px-tall box), `len` px long in 1px steps. */
 export function wavePath(len: number): string {
   let d = 'M 0 5'
   for (let x = 0; x <= len; x += 1) d += ` L ${x} ${waveY(x).toFixed(2)}`

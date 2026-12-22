@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates src/api.json — every `export interface <Name>Props` in @lazarus-ui/web with its own members (name, type,
-// required, JSDoc) and the defaults from the component's parameter destructuring. The docs' API tables read it, so
-// they can never drift from the code.
+// required, JSDoc) and the defaults from the component's parameter destructuring — and src/api-native.json, the same for
+// every component @lazarus-ui/native exports. The docs' API tables read them, so they can never drift from the code.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,65 +15,85 @@ const files = [
     .map((f) => join(web, 'components', f)),
   join(web, 'Icon.tsx'),
   join(web, 'theme.tsx'),
+  join(web, 'grid/GridCanvas.tsx'),
 ]
 
-const out = {}
-const aliases = {}
-for (const file of files) {
-  const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const defaults = {}
-  const ifaces = {}
-  const visit = (node) => {
-    if (ts.isInterfaceDeclaration(node) && node.name.text.endsWith('Props')) {
-      const props = []
-      for (const m of node.members) {
-        if (!ts.isPropertySignature(m) || !m.name) continue
-        const name = m.name.getText(src)
-        if (name === 'ref') continue
-        const doc = ts
-          .getJSDocCommentsAndTags(m)
-          .map((d) => (typeof d.comment === 'string' ? d.comment : ''))
-          .join(' ')
-          .trim()
-        props.push({
-          name,
-          type: m.type ? m.type.getText(src).replace(/\s+/g, ' ') : 'unknown',
-          required: !m.questionToken,
-          description: doc,
-        })
+const native = join(here, '../../../packages/native/src')
+const index = readFileSync(join(native, 'controls/index.ts'), 'utf8')
+const nativeFiles = [
+  // what the package exports, not the parts its controls share
+  ...[...index.matchAll(/^export \* from '\.\/(\w+)'/gm)].map((m) => join(native, 'controls', `${m[1]}.tsx`)),
+  ...['Tile', 'TileChrome'].map((f) => join(native, 'components', `${f}.tsx`)),
+  ...['GridView', 'EdgeCue', 'PageDots'].map((f) => join(native, 'grid', `${f}.tsx`)),
+]
+
+/** The props a type literal or an interface declares: name, type, required and the JSDoc of each. */
+const propsOf = (members, src) =>
+  [...members]
+    .filter((m) => ts.isPropertySignature(m) && m.name && m.name.getText(src) !== 'ref')
+    .map((m) => ({
+      name: m.name.getText(src),
+      type: m.type ? m.type.getText(src).replace(/\s+/g, ' ') : 'unknown',
+      required: !m.questionToken,
+      description: ts
+        .getJSDocCommentsAndTags(m)
+        .map((d) => (typeof d.comment === 'string' ? d.comment : ''))
+        .join(' ')
+        .trim(),
+    }))
+
+/** Every component of `files` (paths under `root`) that declares its props: in `<Name>Props`, or inline (native). */
+function read(files, root) {
+  const out = {}
+  const aliases = {}
+  for (const file of files) {
+    const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const defaults = {}
+    const ifaces = {}
+    const visit = (node) => {
+      if (ts.isInterfaceDeclaration(node) && node.name.text.endsWith('Props')) {
+        const ext = (node.heritageClauses ?? []).flatMap((h) => h.types.map((t) => t.expression.getText(src)))
+        ifaces[node.name.text.replace(/Props$/, '')] = { props: propsOf(node.members, src), extends: ext }
       }
-      const ext = (node.heritageClauses ?? []).flatMap((h) => h.types.map((t) => t.expression.getText(src)))
-      ifaces[node.name.text] = { props, extends: ext }
-    }
-    if (ts.isTypeAliasDeclaration(node) && ts.isUnionTypeNode(node.type)) {
-      aliases[node.name.text] = node.type.getText(src).replace(/\s+/g, ' ').replace(/^\| /, '')
-    }
-    if (ts.isFunctionDeclaration(node) && node.name && node.parameters[0]) {
-      const p = node.parameters[0]
-      const d = {}
-      if (ts.isObjectBindingPattern(p.name)) {
-        for (const el of p.name.elements) {
-          if (el.initializer && el.name && ts.isIdentifier(el.name)) {
-            const key = el.propertyName ? el.propertyName.getText(src) : el.name.text
-            d[key] = el.initializer.getText(src)
+      if (ts.isTypeAliasDeclaration(node) && ts.isUnionTypeNode(node.type)) {
+        aliases[node.name.text] = node.type.getText(src).replace(/\s+/g, ' ').replace(/^\| /, '')
+      }
+      if (ts.isFunctionDeclaration(node) && node.name && node.parameters[0]) {
+        const p = node.parameters[0]
+        const name = node.name.text
+        if (ts.isObjectBindingPattern(p.name)) {
+          const d = {}
+          for (const el of p.name.elements) {
+            if (el.initializer && el.name && ts.isIdentifier(el.name)) {
+              d[el.propertyName ? el.propertyName.getText(src) : el.name.text] = el.initializer.getText(src)
+            }
           }
+          defaults[name] = d
+          const exported = node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+          if (exported && /^[A-Z]/.test(name) && p.type && ts.isTypeLiteralNode(p.type))
+            ifaces[name] = { props: propsOf(p.type.members, src), extends: [] }
         }
       }
-      defaults[`${node.name.text}Props`] = d
+      ts.forEachChild(node, visit)
     }
-    ts.forEachChild(node, visit)
-  }
-  visit(src)
-  for (const [name, i] of Object.entries(ifaces)) {
-    const d = defaults[name] ?? {}
-    out[name.replace(/Props$/, '')] = {
-      file: file.slice(web.length + 1),
-      extends: i.extends,
-      props: i.props.map((p) => ({ ...p, default: d[p.name] })),
+    visit(src)
+    for (const [name, i] of Object.entries(ifaces)) {
+      const d = defaults[name] ?? {}
+      out[name] = {
+        file: file.slice(root.length + 1),
+        extends: i.extends,
+        props: i.props.map((p) => ({ ...p, default: d[p.name] })),
+      }
     }
   }
+  // Spell out the library's own union aliases (`BtnVariant` → `'filled' | 'tonal' | …`) where a prop uses them.
+  for (const c of Object.values(out)) for (const p of c.props) if (aliases[p.type]) p.type = aliases[p.type]
+  return out
 }
-// Spell out the library's own union aliases (`BtnVariant` → `'filled' | 'tonal' | …`) where a prop uses them.
-for (const c of Object.values(out)) for (const p of c.props) if (aliases[p.type]) p.type = aliases[p.type]
-writeFileSync(join(here, '../src/api.json'), `${JSON.stringify(out, null, 2)}\n`)
-console.log(`api.json: ${Object.keys(out).length} components`)
+
+const write = (name, api) => {
+  writeFileSync(join(here, '../src', name), `${JSON.stringify(api, null, 2)}\n`)
+  console.log(`${name}: ${Object.keys(api).length} components`)
+}
+write('api.json', read(files, web))
+write('api-native.json', read(nativeFiles, native))

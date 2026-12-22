@@ -136,8 +136,8 @@ export function TreeSelect({
     } else if (!forward && row.getAttribute('aria-expanded') !== 'true') {
       e.preventDefault()
       for (let i = at - 1; i >= 0; i--) {
-        if (Number(items[i].getAttribute('aria-level')) < level) {
-          items[i].focus()
+        if (Number(items[i]?.getAttribute('aria-level')) < level) {
+          items[i]?.focus()
           break
         }
       }

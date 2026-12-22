@@ -114,5 +114,5 @@ export function resolveIcon(name: string): string {
         `import '@lazarus-ui/web/all-icons', or call registerIcons({ ${normalizeIconName(name)}: … }).`,
     )
   }
-  return UI_ICONS.extension
+  return UI_ICONS.extension as string
 }

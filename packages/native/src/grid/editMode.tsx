@@ -1,7 +1,8 @@
 import type React from 'react'
 import { useEffect, useRef } from 'react'
-import { View, Animated, Easing, type StyleProp, type ViewStyle } from 'react-native'
+import { View, Animated, Easing, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
 import { GRID, gapFor, RADII, type Theme } from '@lazarus-ui/core'
+import { useReducedMotion } from '../controls/base'
 
 /**
  * Edit-mode pieces around the grid. Edit mode is a separate state, not an always-editable grid: a stray swipe
@@ -53,19 +54,21 @@ export function Guides({
  * The iOS jiggle (canon "Edit · idle": ±.6°, .32s). Reads as "editable" without a word of explanation.
  *
  * Each tile gets its own duration and a negative delay so the phases scatter — synchronised
- * wobbling looks like one rigid sheet rather than loose tiles.
+ * wobbling looks like one rigid sheet rather than loose tiles. With the system's "reduce motion" on they stay still.
  */
 export function Wiggle({
   index,
-  enabled = true,
+  enabled: on = true,
   children,
   style,
-}: {
+  ...rest
+}: Omit<ViewProps, 'style'> & {
   index: number
   enabled?: boolean
   children: React.ReactNode
   style?: StyleProp<ViewStyle>
 }) {
+  const enabled = !useReducedMotion() && on
   const spin = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
@@ -90,7 +93,11 @@ export function Wiggle({
   // Only tilt while editing. At rest spin=0, which maps to -0.6deg — so applying the transform in view
   // mode left EVERY tile permanently tilted. Drop the transform entirely when disabled (upright).
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['-0.6deg', '0.6deg'] })
-  return <Animated.View style={[style, enabled ? { transform: [{ rotate }] } : null]}>{children}</Animated.View>
+  return (
+    <Animated.View {...rest} style={[style, enabled ? { transform: [{ rotate }] } : null]}>
+      {children}
+    </Animated.View>
+  )
 }
 
 /** Dims what's behind the grid so edit mode reads as a mode, not a glitch. Doesn't take touches. */

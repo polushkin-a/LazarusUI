@@ -58,8 +58,8 @@ export function FieldText({
 }
 
 // Knob per swell (rest / hover / pressed), canon §13: off 16 → 20 → 24, on 24 → 24 → 28; x is the visual left.
-const KNOB = { off: [16, 20, 24], on: [24, 24, 28] }
-const KNOB_X = { off: [8, 6, 4], on: [24, 24, 22] }
+const KNOB = { off: [16, 20, 24], on: [24, 24, 28] } as const
+const KNOB_X = { off: [8, 6, 4], on: [24, 24, 22] } as const
 
 /** The 52×32 switch track: knob 16 off → 24 on, sliding on a spring and swelling on hover / press. */
 function SwitchTrack({ t, active, swell = 0 }: { t: Theme; active: boolean; swell?: 0 | 1 | 2 }) {

@@ -12,7 +12,7 @@ export interface TileProps {
   /** Background override — e.g. the crit-c alert fill. Defaults to the s1 surface. */
   tint?: string
   /** Draw the pulsing alert ring. Defaults to on for a crit-c tint (a metric over its limit); a button that
-   * merely uses the crit-c colour (Leave, a liked heart) passes false. */
+   * merely uses the crit-c colour (a destructive action) passes false. */
   alert?: boolean
   /** What a screen reader calls a pressable tile (default: its text). */
   label?: string

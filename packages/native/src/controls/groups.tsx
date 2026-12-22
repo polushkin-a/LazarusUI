@@ -227,9 +227,9 @@ export function Breadcrumbs({
   const parts: { label: string; i: number; ellipsis?: boolean }[] =
     collapse && path.length > 3
       ? [
-          { label: path[0], i: 0 },
+          { label: path[0] as string, i: 0 },
           { label: '…', i: -1, ellipsis: true },
-          { label: path[path.length - 1], i: path.length - 1 },
+          { label: path[path.length - 1] as string, i: path.length - 1 },
         ]
       : path.map((label, i) => ({ label, i }))
   return (

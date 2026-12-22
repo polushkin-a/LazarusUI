@@ -1,7 +1,7 @@
 // Pointer drag of the tile grid: press-and-hold (or move 5px) lifts a tile, a plain click selects it, Ctrl/⌘-click
 // activates it. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
-// re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip zone's edge turns
-// the page. Every decision is @lazarus-ui/core, as for the keyboard (./useGridKeyboard).
+// re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip
+// zone's edge turns the page. Every decision is @lazarus-ui/core, as for the keyboard (./useGridKeyboard).
 import {
   type CollisionRules,
   clamp,

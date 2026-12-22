@@ -34,9 +34,9 @@ export interface SelectOption {
   value: string
   label: string
   icon?: string
-  /** A picture before the label (a game's art, a friend's avatar): a URL or data URI, drawn 28 px tall. */
+  /** A picture before the label (a cover, an avatar): a URL or data URI, drawn 28 px tall. */
   image?: string
-  /** A second, quieter line under the label (hours played, status). */
+  /** A second, quieter line under the label (a date, a status). */
   sub?: string
   hint?: string
   group?: string
@@ -170,7 +170,7 @@ export function Select({
     }
   }
   const enabledAt = (from: number, dir: 1 | -1) => {
-    for (let i = from; i >= 0 && i < ordered.length; i += dir) if (!ordered[i].disabled) return i
+    for (let i = from; i >= 0 && i < ordered.length; i += dir) if (!ordered[i]?.disabled) return i
     return -1
   }
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {

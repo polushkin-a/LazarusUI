@@ -34,11 +34,11 @@ export function FloatingTabBar({
   // one animated width per tab + the indicator's left/width, all springing to the targets above
   const anim = useRef<Record<string, Animated.Value>>({}).current
   const ind = useRef({ left: new Animated.Value(left), width: new Animated.Value(widths[at] ?? REST) }).current
-  for (const [i, it] of options.entries()) anim[it.value] ??= new Animated.Value(widths[i])
+  const widthOf = (it: { value: string }, i: number) => (anim[it.value] ??= new Animated.Value(widths[i] ?? REST))
   const key = widths.join(',')
   useEffect(() => {
     Animated.parallel([
-      ...options.map((it, i) => Animated.spring(anim[it.value], { ...SPRING, toValue: widths[i] })),
+      ...options.map((it, i) => Animated.spring(widthOf(it, i), { ...SPRING, toValue: widths[i] ?? REST })),
       Animated.spring(ind.left, { ...SPRING, toValue: left }),
       Animated.spring(ind.width, { ...SPRING, toValue: widths[at] ?? REST }),
     ]).start()
@@ -86,10 +86,10 @@ export function FloatingTabBar({
           }}
         />
       ) : null}
-      {options.map((it) => {
+      {options.map((it, i) => {
         const sel = it.value === value
         return (
-          <Animated.View key={it.value} style={{ width: anim[it.value], height: 52 }}>
+          <Animated.View key={it.value} style={{ width: widthOf(it, i), height: 52 }}>
             <Pressable
               {...a11yProps({ role: 'tab', label: it.label, state: { selected: sel } }, it.disabled)}
               disabled={it.disabled}

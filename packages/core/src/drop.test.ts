@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { resolveAndFit } from './collision'
-import { type DropContext, type DropItem, dropNew, keepClear, maxPerPage, maxSize, previewMove } from './drop'
+import {
+  type DropContext,
+  type DropItem,
+  dropNew,
+  keepClear,
+  maxPerPage,
+  maxSize,
+  movePage,
+  moveStep,
+  previewMove,
+} from './drop'
 
 const t = (key: string, x: number, y: number, w = 1, h = 1, locked?: boolean): DropItem => ({
   key,
@@ -138,5 +148,34 @@ describe('a locked tile and the re-pack', () => {
   it('packs it like any other when locked tiles are not respected', () => {
     const r = previewMove(items, 'a', { x: 3, y: 3 }, 4, 4, { compact: 'always', respectLocked: false })
     expect(at(r.layout, 'l')).toEqual([1, 0, 1, 1])
+  })
+})
+
+describe('moves without a pointer', () => {
+  // a 4×4 page: a, then a locked tile in its way, and a full second page
+  const items = [t('a', 0, 0), t('l', 1, 0, 1, 1, true), t('big', 0, 4, 4, 4, true)]
+  it('moveStep takes the nearest cell that way with room, past a locked tile', () => {
+    expect(moveStep(items, 'a', 'right', 4, 4)).toEqual({ x: 2, y: 0, w: 1, h: 1 })
+    expect(moveStep(items, 'a', 'down', 4, 4)).toEqual({ x: 0, y: 1, w: 1, h: 1 })
+  })
+  it('…and nothing at the page’s edge, for a locked tile or an unknown one', () => {
+    expect(moveStep(items, 'a', 'left', 4, 4)).toBeNull()
+    expect(moveStep(items, 'a', 'up', 4, 4)).toBeNull()
+    expect(moveStep([t('a', 0, 3)], 'a', 'down', 4, 4)).toBeNull() // the next page is movePage's
+    expect(moveStep(items, 'l', 'right', 4, 4)).toBeNull()
+    expect(moveStep(items, 'nope', 'right', 4, 4)).toBeNull()
+  })
+  it('movePage keeps the place, else takes the nearest with room, up to one fresh page', () => {
+    const two = [t('a', 1, 1), t('l', 1, 5, 1, 1, true)]
+    expect(movePage(two, 'a', 1, 4, 4)).toEqual({ x: 1, y: 4, w: 1, h: 1 })
+    expect(movePage([t('a', 1, 1)], 'a', 1, 4, 4)).toEqual({ x: 1, y: 5, w: 1, h: 1 })
+    expect(movePage([t('a', 1, 5)], 'a', -1, 4, 4)).toEqual({ x: 1, y: 1, w: 1, h: 1 })
+  })
+  it('…and nothing where there is no page or no room', () => {
+    expect(movePage(items, 'a', -1, 4, 4)).toBeNull()
+    expect(movePage(items, 'a', 1, 4, 4)).toBeNull() // full
+    expect(movePage([t('a', 0, 4)], 'a', 1, 4, 4)).toEqual({ x: 0, y: 8, w: 1, h: 1 })
+    expect(movePage([t('a', 0, 8), t('b', 0, 0)], 'b', 1, 4, 4)).toEqual({ x: 0, y: 4, w: 1, h: 1 })
+    expect(movePage(items, 'nope', 1, 4, 4)).toBeNull()
   })
 })

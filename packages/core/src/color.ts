@@ -11,22 +11,24 @@ const num = (s: string, full: number): number => (s.endsWith('%') ? (Number.pars
 /** A colour's sRGB channels, or `null` for anything else (named colours, `hsl()`, `var(--…)`, `color-mix()`). */
 export function parseColor(colour: string): RGBA | null {
   const c = colour.trim().toLowerCase()
-  const hex = c.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)
-  if (hex) {
-    const h = hex[1].length <= 4 ? [...hex[1]].map((x) => x + x).join('') : hex[1]
+  if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(c)) {
+    const h = c.length <= 5 ? [...c.slice(1)].map((x) => x + x).join('') : c.slice(1)
     const n = (i: number) => Number.parseInt(h.slice(i, i + 2), 16)
     return [n(0), n(2), n(4), h.length === 8 ? n(6) / 255 : 1]
   }
-  const fn = c.match(/^(rgba?|oklch)\(\s*([^)]*)\)$/)
-  if (!fn) return null
-  const parts = fn[2].split(/[\s,/]+/).filter(Boolean)
+  if (!/^(rgba?|oklch)\([^)]*\)$/.test(c)) return null
+  const parts = c
+    .slice(c.indexOf('(') + 1, -1)
+    .split(/[\s,/]+/)
+    .filter(Boolean)
   if (parts.length < 3 || parts.length > 4) return null
-  const a = parts[3] === undefined ? 1 : num(parts[3], 1)
-  if (fn[1] === 'oklch') {
-    const rgb = parseColor(oklch(num(parts[0], 1), num(parts[1], 0.4), Number.parseFloat(parts[2])))
+  const [p0, p1, p2, alpha] = parts as [string, string, string, string?]
+  const a = alpha === undefined ? 1 : num(alpha, 1)
+  if (c.startsWith('oklch')) {
+    const rgb = parseColor(oklch(num(p0, 1), num(p1, 0.4), Number.parseFloat(p2)))
     return rgb && [rgb[0], rgb[1], rgb[2], a]
   }
-  const [r, g, b] = parts.slice(0, 3).map((p) => num(p, 255))
+  const [r, g, b] = [num(p0, 255), num(p1, 255), num(p2, 255)]
   return [r, g, b, a].some(Number.isNaN) ? null : [r, g, b, a]
 }
 

@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { type Box, type CollisionRules, gapFor, previewMove, RADII, rotateStep, type Theme } from '@lazarus-ui/core'
 import { DraggableTile } from './DraggableTile'
+import { tileA11y } from './tileA11y'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
 import type { GridChromeLabels, GridFeedback, GridItem } from './types'
@@ -71,7 +72,7 @@ export interface GridViewProps<T extends GridItem> {
   /** View mode: the tile was tapped (`hold` false), long-pressed (`hold` true) or double-tapped (`double` true). */
   onActivate?: (item: T, hold: boolean, double?: boolean) => void
   /** Which tiles fire `onActivate` (and get the press feedback) in view mode — e.g. buttons but not read-outs.
-   * Default: all. */
+   * Such a tile is one button to a screen reader, so return false for one with controls of its own. Default: all. */
   canActivate?: (item: T) => boolean
   /** Which of those also take a double tap (their single tap then waits a beat for a second one). Default: none. */
   canDouble?: (item: T) => boolean
@@ -203,6 +204,16 @@ export function GridView<T extends GridItem>({
           {pager.pageItems.map((p, i) => {
             if (busy && p.key === busy.key) return null
             const dragging = hover?.key === p.key
+            const allowed = allowedSizes(p)
+            const taps = !!onActivate && (canActivate?.(p) ?? true)
+            const double = taps && !!canDouble?.(p)
+            const held = !!onPressHold && !!canPressHold?.(p)
+            const remove = onRemove ? () => onRemove(p.key) : undefined
+            const commit = (b: Box) => {
+              const ok = onCommit(p.key, b)
+              committed.current = ok !== false
+              return ok
+            }
             return (
               <DraggableTile
                 key={p.key}
@@ -214,7 +225,7 @@ export function GridView<T extends GridItem>({
                 pageBase={pager.pageBase}
                 box={at(dragging ? p : (shown.get(p.key) ?? p))}
                 selected={selectedKey === p.key}
-                allowed={allowedSizes(p)}
+                allowed={allowed}
                 others={items.filter((o) => o.key !== p.key)}
                 screenW={screenW}
                 screenH={screenH}
@@ -224,21 +235,46 @@ export function GridView<T extends GridItem>({
                 index={i}
                 onFeedback={onFeedback ? (kind) => onFeedback(kind, p) : undefined}
                 onSelect={() => onSelect?.(p.key)}
-                onActivate={onActivate && (canActivate?.(p) ?? true) ? (hold) => onActivate(p, hold) : undefined}
-                onDouble={
-                  onActivate && (canActivate?.(p) ?? true) && canDouble?.(p)
-                    ? () => onActivate(p, false, true)
-                    : undefined
-                }
-                onPressHold={onPressHold && canPressHold?.(p) ? (down) => onPressHold(p, down) : undefined}
-                onRemove={onRemove ? () => onRemove(p.key) : undefined}
+                onActivate={taps ? (hold) => onActivate(p, hold) : undefined}
+                onDouble={double ? () => onActivate?.(p, false, true) : undefined}
+                onPressHold={held ? (down) => onPressHold(p, down) : undefined}
+                onRemove={remove}
+                a11y={tileA11y({
+                  item: p,
+                  items,
+                  cols,
+                  rows,
+                  rules,
+                  editing,
+                  busy: !!busy,
+                  selected: selectedKey === p.key,
+                  allowed,
+                  canRotate: !!canRotate?.(p),
+                  ruled: (b) => ruled(p, b),
+                  onSelect: () => onSelect?.(p.key),
+                  // a held key goes down and up again
+                  onTap: held
+                    ? () => {
+                        onPressHold(p, true)
+                        onPressHold(p, false)
+                      }
+                    : taps
+                      ? () => onActivate(p, false)
+                      : undefined,
+                  onLongPress: taps && !held ? () => onActivate(p, true) : undefined,
+                  onDoubleTap: double && !held ? () => onActivate(p, false, true) : undefined,
+                  onCommit: commit,
+                  onRemove: remove,
+                  goToPage: pager.goToPage,
+                  labels,
+                })}
                 rotate={
                   editing && selectedKey === p.key && canRotate?.(p)
                     ? ruled(
                         p,
                         rotateStep(
                           p,
-                          allowedSizes(p),
+                          allowed,
                           items.filter((o) => o.key !== p.key),
                           cols,
                           rows,
@@ -246,11 +282,7 @@ export function GridView<T extends GridItem>({
                       )
                     : undefined
                 }
-                onCommit={(b) => {
-                  const ok = onCommit(p.key, b)
-                  committed.current = ok !== false
-                  return ok
-                }}
+                onCommit={commit}
                 onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
                 dropOk={dragging ? (preview?.valid ?? true) : true}
                 fits={rules ? (b) => fitsRules(p, b) : undefined}
