@@ -4,6 +4,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 import { Button } from './buttons'
+import { boxStyle, type StyleProps } from '../system'
 
 /** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
 export function ListRow({
@@ -16,6 +17,7 @@ export function ListRow({
   disabled,
   onClick,
   t: tp,
+  ...box
 }: {
   icon: string
   title: string
@@ -26,17 +28,19 @@ export function ListRow({
   disabled?: boolean
   onClick?: () => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <Squish
+      box={box}
       scale={disabled ? 1 : 0.98}
       disabled={disabled}
       // A clickable row reads as one button; a static one lets its `right` control be reached on its own.
       a11y={onClick ? { label: [title, sub, value].filter(Boolean).join(', ') } : { role: 'none', accessible: false }}
       onPress={onClick}
-      wrap={{ alignSelf: 'stretch', opacity: disabled ? 0.45 : 1 }}
       style={({ hovered, pressed }) => ({
+        alignSelf: 'stretch',
+        opacity: disabled ? 0.45 : 1,
         minHeight: 60,
         borderRadius: 18,
         backgroundColor: !disabled && (hovered || pressed) ? t.s3 : t.s2,
@@ -82,26 +86,34 @@ export interface MenuEntry {
 
 /** Menu: a floating --vsl-s1 card of items — icon + label + shortcut, danger rows, dividers. `onClose` runs after an
  * item is picked, as on the DOM menu. */
-export function Menu({ items, onClose, t: tp }: { items: MenuEntry[]; onClose?: () => void; t?: Theme }) {
+export function Menu({
+  items,
+  onClose,
+  t: tp,
+  ...box
+}: { items: MenuEntry[]; onClose?: () => void; t?: Theme } & StyleProps) {
   const t = useT(tp)
   return (
     <View
       accessibilityRole="menu"
-      style={{
-        minWidth: 240,
-        alignSelf: 'flex-start',
-        borderRadius: 18,
-        backgroundColor: t.s1,
-        borderWidth: 1,
-        borderColor: t.outline,
-        padding: 5,
-        gap: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 14 },
-        shadowOpacity: 0.28,
-        shadowRadius: 18,
-        elevation: 10,
-      }}
+      style={[
+        {
+          minWidth: 240,
+          alignSelf: 'flex-start',
+          borderRadius: 18,
+          backgroundColor: t.s1,
+          borderWidth: 1,
+          borderColor: t.outline,
+          padding: 5,
+          gap: 2,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 14 },
+          shadowOpacity: 0.28,
+          shadowRadius: 18,
+          elevation: 10,
+        },
+        boxStyle(box),
+      ]}
     >
       {items.map((it, i) =>
         it.divider ? (
@@ -153,6 +165,7 @@ export function Dialog({
   onCancel,
   onConfirm,
   t: tp,
+  ...box
 }: {
   icon?: string
   tone?: 'crit' | 'primary'
@@ -164,7 +177,7 @@ export function Dialog({
   onCancel?: () => void
   onConfirm?: () => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const crit = tone === 'crit'
   const card = (
@@ -173,21 +186,24 @@ export function Dialog({
       accessible={false}
       accessibilityViewIsModal
       onPress={() => {}}
-      style={{
-        width: 320,
-        maxWidth: '100%',
-        borderRadius: 28,
-        backgroundColor: t.s1,
-        paddingTop: 22,
-        paddingHorizontal: 22,
-        paddingBottom: 18,
-        gap: 10,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 18 },
-        shadowOpacity: 0.3,
-        shadowRadius: 22,
-        elevation: 12,
-      }}
+      style={[
+        {
+          width: 320,
+          maxWidth: '100%',
+          borderRadius: 28,
+          backgroundColor: t.s1,
+          paddingTop: 22,
+          paddingHorizontal: 22,
+          paddingBottom: 18,
+          gap: 10,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 18 },
+          shadowOpacity: 0.3,
+          shadowRadius: 22,
+          elevation: 12,
+        },
+        boxStyle(box),
+      ]}
     >
       <View
         style={{
@@ -247,26 +263,30 @@ export function EmptyState({
   text,
   action,
   t: tp,
+  ...box
 }: {
   icon: string
   title: string
   text?: string
   action?: { label: string; onClick: () => void }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <View
-      style={{
-        borderRadius: 22,
-        backgroundColor: t.s2,
-        paddingVertical: 28,
-        paddingHorizontal: 20,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        alignSelf: 'stretch',
-      }}
+      style={[
+        {
+          borderRadius: 22,
+          backgroundColor: t.s2,
+          paddingVertical: 28,
+          paddingHorizontal: 20,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          alignSelf: 'stretch',
+        },
+        boxStyle(box),
+      ]}
     >
       <Icon name={icon} size={32} color={t.onVar} />
       <Text style={{ ...ui(700), fontSize: 15, color: t.on, textAlign: 'center' }}>{title}</Text>

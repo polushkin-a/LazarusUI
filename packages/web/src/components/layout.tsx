@@ -178,16 +178,7 @@ export function Grid({
 
 /** The type scale. `display` / `value` / `metric` are mono read-outs (Geist Mono); the rest are UI text (Onest). */
 export type TextVariant =
-  | 'display'
-  | 'value'
-  | 'metric'
-  | 'title'
-  | 'subtitle'
-  | 'body'
-  | 'label'
-  | 'caption'
-  | 'overline'
-  | 'code'
+  'display' | 'value' | 'metric' | 'title' | 'subtitle' | 'body' | 'label' | 'caption' | 'overline' | 'code'
 const TEXT_TAG: Record<TextVariant, Tag> = {
   display: 'div',
   value: 'span',

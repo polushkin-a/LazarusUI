@@ -52,15 +52,19 @@ function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
   }
 }
 
-/** All 23 palettes × {dark, light}, generated from the four oklch seed numbers. */
-export const THEMES = Object.fromEntries(
-  PALETTE_ORDER.map((p) => [
-    p,
-    { dark: buildTheme(genTokens(p, 'dark'), true), light: buildTheme(genTokens(p, 'light'), false) },
-  ]),
-) as Record<Palette, Record<Scheme, Theme>>
+const built = new Map<string, Theme>()
 
-export const getTheme = (palette: Palette, scheme: Scheme): Theme => THEMES[palette][scheme]
+/** A built-in palette's Theme, generated from its four oklch seed numbers on the first call; later calls return the
+ * same object, so it is safe to pass in render. */
+export function getTheme(palette: Palette, scheme: Scheme): Theme {
+  const key = `${palette}/${scheme}`
+  let theme = built.get(key)
+  if (!theme) {
+    theme = buildTheme(genTokens(palette, scheme), scheme === 'dark')
+    built.set(key, theme)
+  }
+  return theme
+}
 
 export interface CreateThemeOptions {
   /** Start from a built-in palette (default `palenight`)… */

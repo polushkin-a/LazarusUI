@@ -5,6 +5,7 @@ import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'reac
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, Squish, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 export interface GroupOption {
   value: string
@@ -20,19 +21,20 @@ export function ConnectedGroup({
   onChange,
   disabled,
   t: tp,
+  ...box
 }: {
   options: GroupOption[]
   value: string
   onChange: (v: string) => void
   disabled?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const last = options.length - 1
   return (
     <View
       accessibilityRole="radiogroup"
-      style={{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }}
+      style={[{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }, boxStyle(box)]}
     >
       {options.map((o, i) => {
         const sel = o.value === value
@@ -46,8 +48,9 @@ export function ConnectedGroup({
             disabled={disabled || o.disabled}
             a11y={{ role: 'radio', state: { checked: sel } }}
             onPress={() => onChange(o.value)}
-            wrap={{ flex: sel ? 1.45 : 1, minWidth: 0 }}
             style={({ pressed, hovered }) => ({
+              flex: sel ? 1.45 : 1,
+              minWidth: 0,
               height: 52,
               borderTopLeftRadius: sel ? 26 : pressed ? 12 : outerL,
               borderBottomLeftRadius: sel ? 26 : pressed ? 12 : outerL,
@@ -122,6 +125,7 @@ export function ScrollableTabs({
   onChange,
   labels = {},
   t: tp,
+  ...box
 }: {
   options: CatOption[]
   value: string
@@ -129,7 +133,7 @@ export function ScrollableTabs({
   /** Texts (i18n) — the arrows' accessible names, as on the DOM tabs. */
   labels?: { scrollBack?: string; scrollForward?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const ref = useRef<ScrollViewInstance>(null)
   const x = useRef(0)
@@ -141,7 +145,9 @@ export function ScrollableTabs({
   }
   const nudge = (d: number) => ref.current?.scrollTo({ x: Math.max(0, x.current + d), animated: true })
   return (
-    <View style={{ position: 'relative', borderRadius: 20, backgroundColor: t.s2, alignSelf: 'stretch' }}>
+    <View
+      style={[{ position: 'relative', borderRadius: 20, backgroundColor: t.s2, alignSelf: 'stretch' }, boxStyle(box)]}
+    >
       {ends.l ? (
         <ArrowBtn t={t} side="left" label={labels.scrollBack ?? 'Scroll back'} onPress={() => nudge(-160)} />
       ) : null}
@@ -212,6 +218,7 @@ export function Breadcrumbs({
   onDeeper,
   labels = {},
   t: tp,
+  ...box
 }: {
   path: string[]
   onNavigate?: (i: number) => void
@@ -222,7 +229,7 @@ export function Breadcrumbs({
   /** Texts (i18n), as on the DOM breadcrumbs. */
   labels?: { back?: string; deeper?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const parts: { label: string; i: number; ellipsis?: boolean }[] =
     collapse && path.length > 3
@@ -233,7 +240,7 @@ export function Breadcrumbs({
         ]
       : path.map((label, i) => ({ label, i }))
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
       <Pressable
         {...a11yProps({ label: labels.back ?? 'Back' }, !canBack)}
         disabled={!canBack}

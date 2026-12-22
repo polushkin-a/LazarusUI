@@ -7,6 +7,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './inputs'
+import { boxStyle, type StyleProps } from '../system'
 
 export interface SelectOption {
   value: string
@@ -30,6 +31,7 @@ export function Select({
   label,
   labels = {},
   t: tp,
+  ...box
 }: {
   value: string
   placeholder: string
@@ -45,7 +47,7 @@ export function Select({
   /** Texts (i18n), as on the DOM select. */
   labels?: { search?: string; empty?: string; browse?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -98,7 +100,7 @@ export function Select({
     )
   }
   return (
-    <View style={{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }}>
+    <View style={[{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable
           {...a11yProps(

@@ -5,6 +5,7 @@ import { Animated, Platform, Pressable, Text, View } from 'react-native'
 import { keyName, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useLoop, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 const PRETTY: Record<string, string> = {
   Control: 'Ctrl',
@@ -75,6 +76,7 @@ export function ShortcutRecorder({
   onChange,
   labels,
   t: tp,
+  ...box
 }: {
   combo: string[]
   conflict?: string
@@ -82,7 +84,7 @@ export function ShortcutRecorder({
   onChange: (combo: string[]) => void
   labels?: ShortcutRecorderLabels
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const L = {
     idle: 'Click, then press keys',
@@ -132,7 +134,7 @@ export function ShortcutRecorder({
       </View>
     ))
   return (
-    <View style={{ gap: 6, alignSelf: 'stretch' }}>
+    <View style={[{ gap: 6, alignSelf: 'stretch' }, boxStyle(box)]}>
       <Pressable
         {...a11yProps({ label: combo.length ? combo.join('+') : rec ? L.listening : L.record }, disabled)}
         disabled={disabled || rec || combo.length > 0}

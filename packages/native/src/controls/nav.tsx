@@ -4,6 +4,7 @@ import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 export interface SegOption {
   value: string
@@ -22,6 +23,7 @@ export function Segmented({
   size = 40,
   disabled,
   t: tp,
+  ...box
 }: {
   options: SegOption[]
   value: string
@@ -29,23 +31,26 @@ export function Segmented({
   size?: number
   disabled?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <View
       accessibilityRole="radiogroup"
       {...ariaState({ disabled: !!disabled })}
       pointerEvents={disabled ? 'none' : 'auto'}
-      style={{
-        opacity: disabled ? 0.4 : 1,
-        height: size,
-        padding: 3,
-        borderRadius: Math.round(size / 2),
-        backgroundColor: t.s2,
-        flexDirection: 'row',
-        gap: 2,
-        alignSelf: 'flex-start',
-      }}
+      style={[
+        {
+          opacity: disabled ? 0.4 : 1,
+          height: size,
+          padding: 3,
+          borderRadius: Math.round(size / 2),
+          backgroundColor: t.s2,
+          flexDirection: 'row',
+          gap: 2,
+          alignSelf: 'flex-start',
+        },
+        boxStyle(box),
+      ]}
     >
       {options.map((o) => {
         const sel = o.value === value
@@ -103,26 +108,30 @@ export function Tabs({
   value,
   onChange,
   t: tp,
+  ...box
 }: {
   options: TabOption[]
   value: string
   onChange: (v: string) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <View
       accessibilityRole="tablist"
-      style={{
-        height: 36,
-        padding: 3,
-        borderRadius: 18,
-        backgroundColor: t.s2,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 2,
-        alignSelf: 'flex-start',
-      }}
+      style={[
+        {
+          height: 36,
+          padding: 3,
+          borderRadius: 18,
+          backgroundColor: t.s2,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 2,
+          alignSelf: 'flex-start',
+        },
+        boxStyle(box),
+      ]}
     >
       {options.map((o) => {
         const sel = o.value === value
@@ -181,6 +190,7 @@ export function Chip({
   disabled,
   onClick,
   t: tp,
+  ...box
 }: {
   label: string
   icon?: string
@@ -189,10 +199,11 @@ export function Chip({
   disabled?: boolean
   onClick?: () => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <Squish
+      box={box}
       scale={0.96}
       disabled={disabled}
       a11y={{ role: 'togglebutton', state: selected === undefined ? undefined : { checked: selected } }}
@@ -264,16 +275,17 @@ export function RadioGroup({
   onChange,
   cards,
   t: tp,
+  ...box
 }: {
   options: RadioOption[]
   value: string
   onChange: (v: string) => void
   cards?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
-    <View accessibilityRole="radiogroup" style={{ gap: cards ? 8 : 4 }}>
+    <View accessibilityRole="radiogroup" style={[{ gap: cards ? 8 : 4 }, boxStyle(box)]}>
       {options.map((o) => {
         const sel = o.value === value
         return (

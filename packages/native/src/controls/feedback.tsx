@@ -1,11 +1,12 @@
 // RN twin of the web feedback components — Badge, StatusDot, Progress, Skeleton, WaveProgress,
 // Loader. The DOM's CSS keyframes become Animated loops.
 import { useMemo } from 'react'
-import { Animated, Easing, Text, View } from 'react-native'
+import { Animated, type DimensionValue, Easing, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { ariaValue, mono, ui, useLoop, useT } from './base'
+import { boxStyle, splitBox, type StyleProps } from '../system'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
@@ -27,6 +28,7 @@ export function Badge({
   compact,
   mono: isMono,
   t: tp,
+  ...box
 }: {
   children: React.ReactNode
   tone?: Tone
@@ -34,25 +36,37 @@ export function Badge({
   compact?: boolean
   mono?: boolean
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const c = tones(t)[tone]
-  // The row wrapper keeps the pill content-sized in a column parent and centred in a row (inline-flex on the DOM).
+  // The row wrapper keeps the pill content-sized in a column parent and centred in a row (inline-flex on the DOM). It
+  // takes what places the badge; the pill fills it and takes the rest.
+  const { place, paint } = splitBox(box)
+  const wide = place.width ?? place.minWidth
+  const shrink = place.width == null && place.maxWidth == null ? 0 : 1
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View style={[{ flexDirection: 'row' }, place]}>
       <View
-        style={{
-          height: compact ? 20 : 24,
-          paddingHorizontal: compact ? 10 : 9,
-          borderRadius: compact ? 10 : 12,
-          backgroundColor: c.bg,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 5,
-        }}
+        style={[
+          {
+            flexGrow: wide == null ? 0 : 1,
+            flexShrink: shrink,
+            height: place.height == null && place.minHeight == null ? (compact ? 20 : 24) : 'auto',
+            paddingHorizontal: compact ? 10 : 9,
+            borderRadius: compact ? 10 : 12,
+            backgroundColor: c.bg,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+          },
+          paint,
+        ]}
       >
         {icon ? <Icon name={icon} size={14} color={c.fg} /> : null}
-        <Text numberOfLines={1} style={{ ...(isMono ? mono(700) : ui(700)), fontSize: 12, color: c.fg }}>
+        <Text
+          numberOfLines={1}
+          style={{ ...(isMono ? mono(700) : ui(700)), fontSize: 12, color: c.fg, flexShrink: shrink }}
+        >
           {children}
         </Text>
       </View>
@@ -65,15 +79,16 @@ export function StatusDot({
   tone = 'ok',
   children,
   t: tp,
+  ...box
 }: {
   tone?: 'ok' | 'warn' | 'crit'
   children?: React.ReactNode
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const c = { ok: [t.ok, t.okC], warn: [t.warn, t.warnC], crit: [t.crit, t.critC] }[tone]
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 7 }, boxStyle(box)]}>
       <View
         style={{
           width: 14,
@@ -98,13 +113,16 @@ export function Progress({
   width = 240,
   label = 'Progress',
   t: tp,
+  ...box
 }: {
+  /** 0–1. Leave it out for an indeterminate bar. */
   value?: number
-  width?: number
+  /** Default 240. */
+  width?: DimensionValue
   /** Accessible name. */
   label?: string
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   // standing still, the bar sits at the start of the track, as on the web
   const v = useLoop(1300, value == null, false, 35 / 135)
@@ -114,7 +132,10 @@ export function Progress({
       accessibilityLabel={label}
       aria-busy={value == null}
       {...ariaValue(value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) })}
-      style={{ width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' }}
+      style={[
+        { width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' },
+        boxStyle(box),
+      ]}
     >
       {value == null ? (
         <Animated.View
@@ -148,22 +169,28 @@ export function Skeleton({
   height = 16,
   radius = 8,
   t: tp,
+  ...box
 }: {
-  width?: string
-  height?: number
+  /** Default `100%`. */
+  width?: DimensionValue
+  /** Default 16. */
+  height?: DimensionValue
   radius?: number
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const v = useLoop(650, true, true)
   return (
     <Animated.View
-      style={{
-        width: width as `${number}%`,
-        height,
-        borderRadius: radius,
-        backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: [t.s2, t.s3] }),
-      }}
+      style={[
+        {
+          width,
+          height,
+          borderRadius: radius,
+          backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: [t.s2, t.s3] }),
+        },
+        boxStyle(box),
+      ]}
     />
   )
 }
@@ -183,13 +210,15 @@ export function WaveProgress({
   color,
   label = 'Loading',
   t: tp,
+  ...box
 }: {
+  /** Points: the line is drawn to this width. Default 150. */
   width?: number
   color?: string
   /** Accessible name. */
   label?: string
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const v = useLoop(1400)
   const wave = useMemo(() => waveFor(width), [width])
@@ -198,7 +227,7 @@ export function WaveProgress({
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       aria-busy
-      style={{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }}
+      style={[{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }, boxStyle(box)]}
     >
       <Animated.View
         style={{
@@ -236,13 +265,14 @@ export function Loader({
   container,
   label = 'Loading',
   t: tp,
+  ...box
 }: {
   size?: number
   container?: boolean
   /** Accessible name. */
   label?: string
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   // reduced motion: a still circle
   const v = useLoop(2400)
@@ -263,21 +293,24 @@ export function Loader({
         accessibilityRole="progressbar"
         accessibilityLabel={label}
         aria-busy
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 14,
-          backgroundColor: t.pc,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={[
+          {
+            width: 44,
+            height: 44,
+            borderRadius: 14,
+            backgroundColor: t.pc,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          boxStyle(box),
+        ]}
       >
         {shape(size, t.onPc)}
       </View>
     )
   }
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy>
+    <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy style={boxStyle(box)}>
       {shape(size, t.primary)}
     </View>
   )

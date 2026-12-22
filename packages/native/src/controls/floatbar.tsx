@@ -6,6 +6,7 @@ import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 const PAD = 6
 const GAP = 4
@@ -19,12 +20,13 @@ export function FloatingTabBar({
   value,
   onChange,
   t: tp,
+  ...box
 }: {
   options: { value: string; label: string; icon: string; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const [labelW, setLabelW] = useState<Record<string, number>>({})
   const widths = options.map((it) => (it.value === value ? expanded(labelW[it.value] ?? 0) : REST))
@@ -47,15 +49,18 @@ export function FloatingTabBar({
   return (
     <View
       accessibilityRole="tablist"
-      style={{
-        height: 64,
-        padding: PAD,
-        borderRadius: 32,
-        backgroundColor: t.s2,
-        flexDirection: 'row',
-        gap: GAP,
-        alignSelf: 'flex-start',
-      }}
+      style={[
+        {
+          height: 64,
+          padding: PAD,
+          borderRadius: 32,
+          backgroundColor: t.s2,
+          flexDirection: 'row',
+          gap: GAP,
+          alignSelf: 'flex-start',
+        },
+        boxStyle(box),
+      ]}
     >
       {/* off-screen label measures */}
       {options.map((it) => (

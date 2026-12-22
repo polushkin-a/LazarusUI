@@ -3,6 +3,7 @@ import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { Squish, ui, useLoop, useT } from './base'
+import type { StyleProps } from '../system'
 
 export type BtnVariant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger'
 export type BtnSize = 'default' | 'medium' | 'small'
@@ -52,6 +53,7 @@ export function Button({
   disabled,
   onClick,
   t: tp,
+  ...box
 }: {
   children: React.ReactNode
   variant?: BtnVariant
@@ -63,21 +65,22 @@ export function Button({
   onClick?: () => void
   /** RN only: an explicit theme (else the nearest ThemeProvider). */
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const s = SIZE[size]
   // Loading keeps the variant's colours (canon) — it only stops taking presses.
   const off = !!disabled
   return (
     <Squish
+      box={box}
       disabled={off || loading}
       a11y={{ state: { busy: !!loading } }}
       onPress={onClick}
-      wrap={block ? { alignSelf: 'stretch' } : undefined}
       style={({ pressed, hovered }) => {
         const c = colors(t, variant, hovered)
         return {
           height: s.h,
+          ...(block ? { alignSelf: 'stretch' } : null),
           paddingHorizontal: s.pad,
           borderRadius: pressed ? s.pr : s.r,
           backgroundColor: off ? (variant === 'text' ? 'transparent' : t.s2) : c.bg,
@@ -117,6 +120,7 @@ export function IconButton({
   title,
   onClick,
   t: tp,
+  ...box
 }: {
   icon: string
   size?: number
@@ -128,10 +132,11 @@ export function IconButton({
   title?: string
   onClick?: () => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <Squish
+      box={box}
       scale={0.92}
       disabled={disabled}
       a11y={{ label: title, state: selected === undefined ? undefined : { selected } }}
@@ -157,16 +162,18 @@ export function Fab({
   title,
   onClick,
   t: tp,
+  ...box
 }: {
   icon?: string
   /** Accessible name — a FAB has no visible text. */
   title?: string
   onClick?: () => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   return (
     <Squish
+      box={box}
       a11y={{ label: title }}
       onPress={onClick}
       style={({ pressed }) => ({

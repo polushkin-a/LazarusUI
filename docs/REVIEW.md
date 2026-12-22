@@ -27,8 +27,8 @@ was the **public API of the DOM components**: it was built for a single consumer
 | 12  | Unprefixed global CSS variables (`--bg`, `--on`, `--track`, `--primary`) can clash with the host app's CSS                                                                                                                                                                                                      | medium   | fixed: one `--vsl-` prefix                                                   |
 | 13  | Packages ship as TS sources only: no `dist`, `.d.ts` or ESM/CJS build; not published to npm                                                                                                                                                                                                                     | high     | roadmap                                                                      |
 | 14  | `UNLICENSED` and no `LICENSE` file — a portfolio project others may use needs a licence                                                                                                                                                                                                                         | high     | fixed — MIT                                                                  |
-| 15  | `@vessel-ui/native`: its controls also lack `style` / layout props and tokens                                                                                                                                                                                                                                   | medium   | next phase                                                                   |
-| 16  | `THEMES` (23 × 2 themes) is computed at module load — hurts tree-shaking of `core`                                                                                                                                                                                                                              | low      | roadmap                                                                      |
+| 15  | `@vessel-ui/native`: its controls also lack `style` / layout props and tokens                                                                                                                                                                                                                                   | medium   | fixed: `style` + layout props; tokens stay web-only                          |
+| 16  | `THEMES` (23 × 2 themes) is computed at module load — hurts tree-shaking of `core`                                                                                                                                                                                                                              | low      | fixed: `getTheme` builds one on demand                                       |
 | 17  | Fonts are loaded from Google Fonts at runtime                                                                                                                                                                                                                                                                   | low      | opt-in with `fonts` (default off)                                            |
 | 18  | `npm audit` failed: `cross-spawn` 7.0.6 (critical) via the Expo CLI, plus moderate/low advisories in `minimatch`, `css-what`, `node-forge` and `terser` (all transitive; present before the review)                                                                                                             | high     | fixed — 0 vulnerabilities                                                    |
 | 19  | Second audit: `Button color="tertiary"` drew `onTc` (the container ink) on the solid `tertiary` fill — contrast 1.5:1 dark, 2.4:1 light                                                                                                                                                                         | high     | fixed — new `onTertiary` token                                               |
@@ -183,6 +183,10 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
   `VESSEL_CSS`; classes `lz-*`, keyframes `lz*` and `@layer lazarus` → `vsl-*`, `vsl*`, `@layer vessel`. Every CSS
   variable has one prefix: `--lz-button-height` → `--vsl-button-height`, and the theme's bare `--bg`, `--primary`,
   `--font-ui`, … → `--vsl-bg`, `--vsl-primary`, `--vsl-font-ui`. The old names are gone, with no aliases.
+- New: every `native` control takes `style` and the layout props (`width`, `flex`, `margin`, …) on its root, as on the
+  web; `boxStyle` and `StyleProps` do the same for a component of your own.
+- **Breaking:** `THEMES` is gone from `core`: `getTheme(palette, scheme)` builds a theme on its first call and returns
+  the same object after that. Importing the package no longer computes 46 themes.
 - **Breaking — app-specific code removed:** the `@lazarus-ui/tiles` package (ready-made dashboard tiles and their
   sizing engine), `CsvRecorder` (web and native), the brand icons `discord`, `spotify`, `steam`, `obs` (and the
   `simple-icons` dependency), the unused `lzEq` / `lzMarq` / `lzMorph` keyframes and the Figtree font face. The demo's
@@ -208,9 +212,9 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 1. **Build and publish**: `tsup`/`tsc` → `dist` (ESM + `.d.ts`), `files`, `publishConfig`, changesets; then
    `npm i @vessel-ui/web` in the README and on the site.
 2. ~~**Prefixed CSS variables**~~: done, `--vsl-bg`, `--vsl-primary`, …, without aliases (nothing was published yet).
-3. **`native`**: the same contract — `style`, layout props, tokens through the theme
-   (`theme.components.Button.height`), `labels`.
-4. **Lazy theme**: compute a palette on demand instead of `THEMES` at load.
+3. **`native`**: `style` and layout props are done; tokens through the theme
+   (`theme.components.Button.height`) are not.
+4. ~~**Lazy theme**~~: done, `getTheme` computes a palette on its first call.
 5. **Visual regression tests** (Playwright screenshots of the site's pages) and accessibility checks (axe) in CI.
 6. Drop the `overrides` once Expo and `react-native-svg` ship the patched `minimatch` / `css-what`.
 7. **Toast region**: a `ToastRegion` (one persistent `aria-live` region, a stack, focus hotkey) so every toast is

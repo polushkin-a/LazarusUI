@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
+import { boxStyle, type StyleProps } from '../system'
 
 function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
   return (
@@ -25,6 +26,7 @@ export function PathField({
   onBrowse,
   labels = {},
   t: tp,
+  ...box
 }: {
   value: string
   placeholder?: string
@@ -37,12 +39,12 @@ export function PathField({
   /** Web DOM only — accepted for API parity, unused on RN (no file drag-and-drop). */
   onDropPath?: (path: string) => void
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const over = !!dragOver
   const browseLabel = labels.browse ?? 'Browse'
   return (
-    <View style={{ gap: 7, alignSelf: 'stretch' }}>
+    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View
           style={{
@@ -116,6 +118,7 @@ export function DropArea({
   onClick,
   labels = {},
   t: tp,
+  ...box
 }: {
   state?: DropState
   title?: string
@@ -127,7 +130,7 @@ export function DropArea({
   /** Texts (i18n), as on the DOM drop area. */
   labels?: { title?: string; over?: string; browse?: string }
   t?: Theme
-}) {
+} & StyleProps) {
   const t = useT(tp)
   const s: DropState = state ?? 'idle'
   const c = {
@@ -147,21 +150,24 @@ export function DropArea({
       {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, s === 'disabled')}
       disabled={s === 'disabled'}
       onPress={onClick}
-      style={{
-        height: 150,
-        borderRadius: 22,
-        paddingHorizontal: 20,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        backgroundColor: c.bg,
-        borderWidth: 2,
-        borderStyle: 'dashed',
-        borderColor: c.bd,
-        opacity: s === 'disabled' ? 0.4 : 1,
-        transform: [{ scale: s === 'over' ? 1.02 : 1 }],
-        alignSelf: 'stretch',
-      }}
+      style={[
+        {
+          height: 150,
+          borderRadius: 22,
+          paddingHorizontal: 20,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          backgroundColor: c.bg,
+          borderWidth: 2,
+          borderStyle: 'dashed',
+          borderColor: c.bd,
+          opacity: s === 'disabled' ? 0.4 : 1,
+          transform: [{ scale: s === 'over' ? 1.02 : 1 }],
+          alignSelf: 'stretch',
+        },
+        boxStyle(box),
+      ]}
     >
       {ic ? <Icon name={ic} size={s === 'over' ? 32 : 30} color={dropIconColor(t, s)} /> : null}
       <Text style={{ ...ui(700), fontSize: s === 'uploading' ? 13.5 : 14.5, color: c.fg, textAlign: 'center' }}>
