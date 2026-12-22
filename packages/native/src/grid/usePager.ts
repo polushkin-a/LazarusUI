@@ -26,15 +26,15 @@ export interface PagerConfig<T extends GridItem> {
   editing: boolean
 }
 
+const SETTLE = { duration: 280, easing: Easing.out(Easing.cubic) }
+const RUBBER = 0.3 // drag past the first/last page moves the strip this fraction of the finger
+const FLICK = 500 // px/s — a fast flick turns the page however short it was
+
 /**
  * Paging for a `GridView`: which page shows, the swipe between pages, and the edit-mode "hold a dragged tile at
  * the screen edge → fill → pulse → flip" cue. Headless — pass the result to `GridView`, `EdgeCue` and
  * `PageDots`, which can sit anywhere in your layout.
  */
-const SETTLE = { duration: 280, easing: Easing.out(Easing.cubic) }
-const RUBBER = 0.3 // drag past the first/last page moves the strip this fraction of the finger
-const FLICK = 500 // px/s — a fast flick turns the page however short it was
-
 export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, landscape, editing }: PagerConfig<T>) {
   const [page, setPage] = useState(0)
   // The tile being dragged stays on the page list while its finger carries it across pages.
@@ -166,9 +166,9 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
         const min = -last * stride
         offset.value = at > 0 ? at * RUBBER : at < min ? min + (at - min) * RUBBER : at
       })
-      .onEnd((e) => {
-        const d = landscape ? e.translationY : e.translationX
-        const v = landscape ? e.velocityY : e.velocityX
+      .onEnd((e, success) => {
+        const d = !success ? 0 : landscape ? e.translationY : e.translationX
+        const v = !success ? 0 : landscape ? e.velocityY : e.velocityX
         const from = Math.round(-swipeStart.value / stride)
         const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
         const to = clamp(from + dir, 0, last)

@@ -1,0 +1,193 @@
+// RN twin of the web Toast.
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Pressable, Text, View } from 'react-native'
+import { clamp, type Theme } from '@lazarus-ui/core'
+import { Icon } from '../icons/Icon'
+import { a11yProps, pstate, ui, useT } from './base'
+
+export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
+
+/** Toast: an --s3 card bordered by level, icon chip, title + text, an action, close, and a progress bar. */
+export function Toast({
+  level = 'info',
+  title,
+  text,
+  icon,
+  progress = 1,
+  auto,
+  duration = 5,
+  hideProgress,
+  action,
+  onClose,
+  closeLabel = 'Dismiss',
+  t: tp,
+}: {
+  level?: ToastLevel
+  title: string
+  text?: string
+  /** Leading icon (default per level). */
+  icon?: string
+  /** Bar fill 0–1 when not `auto`. */
+  progress?: number
+  /** Run the bar down over `duration` seconds, then call `onClose`. A finger or pointer on the toast pauses it. */
+  auto?: boolean
+  /** Seconds an `auto` toast stays. Default 5. */
+  duration?: number
+  /** Hide the bar. */
+  hideProgress?: boolean
+  action?: { label: string; onClick: () => void }
+  /** Shows ✕ when given. */
+  onClose?: () => void
+  /** The close button's accessible name. */
+  closeLabel?: string
+  t?: Theme
+}) {
+  const t = useT(tp)
+  const l = {
+    info: { ring: t.primary, chipBg: t.pc, chipFg: t.onPc, icon: 'info' },
+    ok: { ring: t.ok, chipBg: t.okC, chipFg: t.ok, icon: 'check_circle' },
+    warn: { ring: t.warn, chipBg: t.warnC, chipFg: t.warn, icon: 'warning' },
+    crit: { ring: t.crit, chipBg: t.critC, chipFg: t.crit, icon: 'error' },
+  }[level]
+  // The `auto` countdown: the share of `duration` left survives re-renders and pauses (WCAG 2.2.1 — a finger or
+  // pointer on the toast holds it, so its text and action can be read and reached). The bar only shows it.
+  const drain = useRef(new Animated.Value(1)).current
+  const left = useRef(1)
+  const [held, setHeld] = useState(false)
+  // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
+  const [round, setRound] = useState(0)
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    left.current = 1
+  }, [duration])
+  useEffect(() => {
+    if (!auto || held) return
+    const total = duration * 1000
+    const from = left.current
+    const t0 = Date.now()
+    drain.setValue(from)
+    const run = { toValue: 0, duration: from * total, easing: Easing.linear, useNativeDriver: false }
+    const a = Animated.timing(drain, run)
+    a.start()
+    let up = false
+    const id = setTimeout(() => {
+      up = true
+      left.current = 1
+      setRound((n) => n + 1)
+      close.current?.()
+    }, from * total)
+    return () => {
+      a.stop()
+      clearTimeout(id)
+      if (!up) left.current = Math.max(0, from - (Date.now() - t0) / total)
+    }
+  }, [auto, duration, held, drain, round])
+  const hold = (on: boolean) => () => setHeld(on)
+  const urgent = level === 'crit' || level === 'warn'
+  const width = auto
+    ? drain.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] })
+    : (`${clamp(progress * 100, 0, 100)}%` as const)
+  return (
+    <View
+      accessibilityRole={urgent ? 'alert' : undefined}
+      accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
+      onTouchStart={hold(true)}
+      onTouchEnd={hold(false)}
+      onTouchCancel={hold(false)}
+      onPointerEnter={hold(true)}
+      onPointerLeave={hold(false)}
+      style={{
+        width: 340,
+        maxWidth: '100%',
+        borderRadius: 20,
+        backgroundColor: t.s3,
+        borderWidth: 1.5,
+        borderColor: l.ring,
+        overflow: 'hidden',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.22,
+        shadowRadius: 16,
+        elevation: 8,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          gap: 12,
+          paddingTop: 12,
+          paddingRight: 8,
+          paddingBottom: 10,
+          paddingLeft: 12,
+        }}
+      >
+        <View
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 12,
+            backgroundColor: l.chipBg,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name={icon ?? l.icon} size={20} color={l.chipFg} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
+          <Text style={{ ...ui(700), fontSize: 14.5, letterSpacing: -0.15, color: t.on }}>{title}</Text>
+          {text ? (
+            <Text style={{ ...ui(400), fontSize: 12.5, lineHeight: 17.5, color: t.onVar, marginTop: 2 }}>{text}</Text>
+          ) : null}
+        </View>
+        {action ? (
+          <Pressable
+            {...a11yProps()}
+            onPress={action.onClick}
+            style={(s) => ({
+              height: 30,
+              alignSelf: 'center',
+              paddingHorizontal: 10,
+              borderRadius: 15,
+              justifyContent: 'center',
+              backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
+            })}
+          >
+            <Text style={{ ...ui(700), fontSize: 13, color: t.primary }}>{action.label}</Text>
+          </Pressable>
+        ) : null}
+        {onClose ? (
+          <Pressable
+            {...a11yProps({ label: closeLabel })}
+            onPress={onClose}
+            style={(s) => ({
+              width: 30,
+              height: 30,
+              borderRadius: 15,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
+            })}
+          >
+            {(s) => <Icon name="close" size={18} color={pstate(s).hovered ? t.on : t.onVar} />}
+          </Pressable>
+        ) : null}
+      </View>
+      {hideProgress ? null : (
+        <View
+          style={{
+            height: 3,
+            marginHorizontal: 14,
+            marginBottom: 10,
+            borderRadius: 2,
+            backgroundColor: t.track,
+            overflow: 'hidden',
+          }}
+        >
+          <Animated.View style={{ height: 3, width, borderRadius: 2, backgroundColor: l.ring }} />
+        </View>
+      )}
+    </View>
+  )
+}

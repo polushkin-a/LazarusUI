@@ -3,7 +3,7 @@
  * built-in rule switchable and room for rules of your own. Both grids preview with `previewMove` while a tile
  * hovers and commit exactly that layout, so a rule refuses the drop the same way on touch and with a mouse.
  */
-import { type Box, type CompactMode, canSwap, overlaps, resolveAndFit } from './collision'
+import { type Box, type CompactMode, canSwap, fitsGrid, overlaps, resolveAndFit } from './collision'
 
 /** A tile the drop rules place: a stable key, its footprint and whether it is pinned. */
 export type DropItem = Box & { key: string; locked?: boolean }
@@ -45,7 +45,8 @@ export const DEFAULT_RULES = { swap: true, push: true, compact: 'auto', respectL
 
 /**
  * Place `moved` (it used to be `from`) among `others` under `rules`: the whole new layout, or null when a rule
- * refuses the drop. `before` is the layout handed to custom rules and the locked check.
+ * refuses the drop or `moved` does not lie fully inside one page of the grid. `before` is the layout handed to custom
+ * rules and the locked check.
  */
 export function applyRules<T extends DropItem>(
   moved: T,
@@ -56,13 +57,18 @@ export function applyRules<T extends DropItem>(
   rows: number,
   rules: CollisionRules<T> = {},
 ): T[] | null {
+  if (!fitsGrid(moved, cols, rows)) return null
   const r = { ...DEFAULT_RULES, ...rules }
   if (!r.push) {
     const hits = others.filter((o) => overlaps(o, moved.x, moved.y, moved.w, moved.h))
     if (hits.length > 1 || (hits.length === 1 && !(r.swap && canSwap(hits[0], moved, from, others, cols, rows))))
       return null
   }
-  const after = resolveAndFit(moved, from, others, cols, rows, { swap: r.swap, compact: r.compact })
+  const after = resolveAndFit(moved, from, others, cols, rows, {
+    swap: r.swap,
+    compact: r.compact,
+    fixed: r.respectLocked ? (w) => !!w.locked : undefined, // a re-pack closes gaps around a locked tile
+  })
   if (r.respectLocked && shiftsLocked(before, after)) return null
   const ctx = { moved, from, before, after, cols, rows }
   return (rules.custom ?? []).every((rule) => rule(ctx)) ? after : null
@@ -72,8 +78,8 @@ export function applyRules<T extends DropItem>(
  * The live drop preview while a tile is dragged or resized: the whole layout as it would be if tile `key` landed
  * at `to` (absolute cells; `w` / `h` for a new size, else its own) — exactly what the drop commits, so neighbours can
  * slide aside during the hover and the drop changes nothing more. `valid` is false when a rule refuses the drop
- * (`layout` is then `items` as they are) or when the tile itself would be pushed off `to`'s page (no room there) —
- * the red "No room" ghost.
+ * or `to` reaches past the grid (`layout` is then `items` as they are) or when the tile itself would be pushed off
+ * `to`'s page (no room there) — the red "No room" ghost.
  */
 export function previewMove<T extends DropItem>(
   items: T[],
@@ -96,7 +102,8 @@ export function previewMove<T extends DropItem>(
 
 /**
  * Drop a NEW tile (a catalog drop, a paste) at absolute cell `item.x/y`, pushing the tiles it lands on aside like
- * any drop — or null when a rule refuses it (e.g. it would shift a locked tile), so the caller puts it somewhere free.
+ * any drop — or null when a rule refuses it (e.g. it would shift a locked tile) or it reaches past the grid, so the
+ * caller puts it somewhere free.
  */
 export function dropNew<T extends DropItem>(
   item: T,

@@ -282,6 +282,35 @@ describe('Dialog', () => {
     fireEvent.click(scrim)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
+
+  it('leaves the Esc key to the browser: a search field clears first, a popover inside closes first', () => {
+    const onCancel = vi.fn()
+    render(<Dialog title="Sure?" onCancel={onCancel} />)
+    expect(fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })).toBe(true) // not prevented
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+
+  it('opens again, with the focus it had, when the browser closes it by itself', () => {
+    const show = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    const proto = HTMLDialogElement.prototype as { showModal?: unknown }
+    const before = proto.showModal
+    proto.showModal = show
+    try {
+      render(<Dialog title="Sure?" />)
+      const d = screen.getByRole('alertdialog')
+      const confirm = screen.getByRole('button', { name: 'Remove' })
+      confirm.focus()
+      d.removeAttribute('open')
+      confirm.blur()
+      fireEvent(d, new Event('close'))
+      expect(show).toHaveBeenCalledTimes(2)
+      expect(document.activeElement).toBe(confirm)
+    } finally {
+      proto.showModal = before
+    }
+  })
 })
 
 describe('Tooltip', () => {

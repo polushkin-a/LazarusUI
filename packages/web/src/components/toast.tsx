@@ -52,6 +52,8 @@ export function Toast({
   // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
   // holds it, so its text and action can be read and reached).
   const [paused, setPaused] = useState(false)
+  // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
+  const [round, setRound] = useState(0)
   const left = useRef(duration * 1000)
   useEffect(() => {
     left.current = duration * 1000
@@ -59,12 +61,18 @@ export function Toast({
   useEffect(() => {
     if (!auto || !onClose || paused) return
     const t0 = Date.now()
-    const id = setTimeout(onClose, left.current)
+    let up = false
+    const id = setTimeout(() => {
+      up = true
+      left.current = duration * 1000
+      setRound((n) => n + 1)
+      onClose()
+    }, left.current)
     return () => {
       clearTimeout(id)
-      left.current -= Date.now() - t0
+      if (!up) left.current -= Date.now() - t0
     }
-  }, [auto, onClose, paused])
+  }, [auto, duration, onClose, paused, round])
   const hold = (on: boolean) => () => auto && setPaused(on)
   const bar: CSSVars = auto ? { '--_dur': `${duration}s` } : { '--_pct': `${clamp(progress * 100, 0, 100)}%` }
   return (
@@ -120,7 +128,7 @@ export function Toast({
       </div>
       {!hideProgress && (
         <div className="lz-toast__track">
-          <div className="lz-toast__bar" data-auto={auto || undefined} style={bar} />
+          <div key={round} className="lz-toast__bar" data-auto={auto || undefined} style={bar} />
         </div>
       )}
     </div>

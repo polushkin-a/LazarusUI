@@ -16,6 +16,19 @@ export function overlaps(a: Box, x: number, y: number, w: number, h: number): bo
   return x < a.x + a.w && x + w > a.x && y < a.y + a.h && y + h > a.y
 }
 
+/** Whether a box lies fully inside one page of a `cols`×`rows` grid: whole cells, nothing past an edge. */
+export function fitsGrid({ x, y, w, h }: Box, cols: number, rows: number): boolean {
+  return (
+    [x, y, w, h].every(Number.isInteger) &&
+    x >= 0 &&
+    y >= 0 &&
+    w > 0 &&
+    h > 0 &&
+    x + w <= cols &&
+    (y % rows) + h <= rows
+  )
+}
+
 /** First free slot for a w×h tile within ONE page (page-local scan), or null if the page is full. */
 export function findSlot(
   placed: Box[],
@@ -63,7 +76,8 @@ export function nearestFreeSlot(
   fromPage: number,
 ): { x: number; y: number } {
   const span = Math.min(h, rows) // a tile taller than a page can't fit; clamp so the search still returns
-  for (let pg = fromPage; pg < fromPage + 100; pg++) {
+  const last = Math.max(fromPage, pagesUsed(obstacles, rows)) // the first page past every obstacle: empty
+  for (let pg = fromPage; pg <= last; pg++) {
     const base = pg * rows
     let best: { x: number; y: number } | null = null
     let bestD = Infinity
@@ -81,8 +95,8 @@ export function nearestFreeSlot(
     }
     if (best) return best
   }
-  /* v8 ignore next 2 -- unreachable: an empty page always exists within the 100-page scan */
-  return { x: 0, y: fromPage * rows }
+  // Only a tile wider than the grid gets here: the empty page is the one place it hits nobody.
+  return { x: 0, y: last * rows }
 }
 
 /**
@@ -171,7 +185,8 @@ export function compact<T extends Box>(widgets: T[], cols: number, rows: number,
       const w = Math.min(wgt.w, cols)
       const h = Math.min(wgt.h, rows)
       const startPage = Math.max(0, Math.floor(wgt.y / rows))
-      for (let page = startPage; page < startPage + 500; page++) {
+      const last = Math.max(startPage, pagesUsed(placed, rows)) // empty, so there is always a slot by then
+      for (let page = startPage; page <= last; page++) {
         const spot = findSlot(pageLocal(page), w, h, cols, rows)
         if (spot) {
           const y = page * rows + spot.y
@@ -179,7 +194,7 @@ export function compact<T extends Box>(widgets: T[], cols: number, rows: number,
           return { ...wgt, w, h, x: spot.x, y }
         }
       }
-      /* v8 ignore next -- unreachable: 500 pages always yield a slot */
+      /* v8 ignore next -- unreachable: `last` is an empty page */
       return { ...wgt, w, h }
     })
 }
@@ -192,7 +207,8 @@ export type CompactMode = 'auto' | 'always' | 'never'
  * spill onto more pages than a fully-packed layout needs. So a gap the user left on purpose stays put,
  * yet a tile never gets pushed to the next page while its original page still has room once its holes are
  * closed. Returns the whole layout (all tiles incl. `moved`). `opts.swap: false` never trades places;
- * `opts.compact` packs after every drop (`always`) or never (`never`) instead.
+ * `opts.compact` packs after every drop (`always`) or never (`never`) instead; the tiles `opts.fixed` names keep
+ * their place while the rest pack around them.
  */
 export function resolveAndFit<T extends Box>(
   moved: T,
@@ -200,25 +216,22 @@ export function resolveAndFit<T extends Box>(
   others: T[],
   cols: number,
   rows: number,
-  opts: { swap?: boolean; compact?: CompactMode } = {},
+  opts: { swap?: boolean; compact?: CompactMode; fixed?: (tile: T) => boolean } = {},
 ): T[] {
-  const { swap = true, compact: mode = 'auto' } = opts
+  const { swap = true, compact: mode = 'auto', fixed = () => false } = opts
   // resolveCollisions returns `others` in order (copies), so index i is the same tile before and after.
   const resolved = resolveCollisions(moved, oldPos, others, cols, rows, swap)
   const minimal = [...resolved, moved]
   if (mode === 'never') return minimal
   // The re-pack keeps the dropped tile where it was dropped; every other tile starts from the earlier of its old and
   // new page, so one that spilled over can come back to the page it came from.
-  const repacked = compact(
-    resolved.map((w, i) => {
-      const page = Math.floor(Math.min(w.y, others[i].y) / rows)
-      return { ...w, y: page * rows + (w.y % rows) }
-    }),
-    cols,
-    rows,
-    [moved],
-  )
-  const compacted = [...repacked, moved]
+  const pinned = resolved.filter(fixed)
+  const loose = resolved.flatMap((w, i) => {
+    if (fixed(w)) return []
+    const page = Math.floor(Math.min(w.y, others[i].y) / rows)
+    return [{ ...w, y: page * rows + (w.y % rows) }]
+  })
+  const compacted = [...compact(loose, cols, rows, [moved, ...pinned]), ...pinned, moved]
   if (mode === 'always') return compacted
   return pagesUsed(compacted, rows) < pagesUsed(minimal, rows) ? compacted : minimal
 }
@@ -248,7 +261,8 @@ export function refitLayout<T extends Box>(widgets: T[], cols: number, rows: num
     const h = Math.min(wgt.h, rows)
     const startPage = Math.max(0, Math.floor(wgt.y / oldRows))
     const localY = wgt.y - startPage * oldRows
-    for (let page = startPage; page <= startPage + 500; page++) {
+    const last = Math.max(startPage, ...occupied.keys()) + 1 // empty, so there is always a slot by then
+    for (let page = startPage; page <= last; page++) {
       const cur = occupied.get(page) ?? []
       // Its current cell if that still fits; else the first free slot on this page; else the next page.
       const spot =
@@ -261,7 +275,7 @@ export function refitLayout<T extends Box>(widgets: T[], cols: number, rows: num
         return { ...wgt, w, h, x: spot.x, y: page * rows + spot.y }
       }
     }
-    /* v8 ignore next -- unreachable in practice */
+    /* v8 ignore next -- unreachable: `last` is an empty page */
     return { ...wgt, w, h, x: 0, y: startPage * rows }
   })
 }

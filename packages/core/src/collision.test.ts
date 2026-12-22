@@ -293,3 +293,20 @@ describe('resolveCollisions', () => {
     expect(noOverlap([moved, ...out])).toBe(true)
   })
 })
+
+describe('a long run of full pages', () => {
+  // 600 one-cell pages, all taken
+  const full = Array.from({ length: 600 }, (_, y) => ({ x: 0, y, w: 1, h: 1 }))
+  it('nearestFreeSlot goes on to the first page with room', () => {
+    expect(nearestFreeSlot(full, 1, 1, 1, 1, 0, 0, 0)).toEqual({ x: 0, y: 600 })
+  })
+  it('compact and refitLayout overlap nothing', () => {
+    const same = full.map(() => ({ x: 0, y: 0, w: 1, h: 1 }))
+    const ys = (l: Box[]) => new Set(l.map((b) => b.y)).size
+    expect(ys(compact(same, 1, 1))).toBe(600)
+    expect(ys(refitLayout(same, 1, 1, 1))).toBe(600)
+  })
+  it('a tile wider than the grid is put past everything, on nobody', () => {
+    expect(nearestFreeSlot([{ x: 0, y: 0, w: 1, h: 1 }], 3, 1, 2, 2, 0, 0, 0)).toEqual({ x: 0, y: 2 })
+  })
+})

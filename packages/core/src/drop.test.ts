@@ -102,3 +102,41 @@ describe('collision rules', () => {
     expect(dropNew(t('n', 3, 3), items, 4, 4, { custom: [maxPerPage(3)] })?.length).toBe(3)
   })
 })
+
+describe('the grid’s edges', () => {
+  const items = [t('a', 0, 0), t('b', 1, 0)]
+  it('refuses a drop that reaches past them, off a page or between cells', () => {
+    for (const to of [
+      { x: 10, y: 0 },
+      { x: -1, y: 0 },
+      { x: 0, y: -3 },
+      { x: 0.5, y: 0 },
+      { x: Number.NaN, y: 0 },
+      { x: 3, y: 0, w: 2, h: 1 },
+      { x: 0, y: 3, w: 1, h: 2 }, // across two pages
+      { x: 0, y: 0, w: 0, h: 1 },
+    ])
+      expect(previewMove(items, 'a', to, 4, 4)).toEqual({ layout: items, valid: false })
+    expect(dropNew(t('n', 9, 0), items, 4, 4)).toBeNull()
+  })
+  it('takes the last cell of any page', () => {
+    expect(previewMove(items, 'a', { x: 3, y: 7 }, 4, 4).valid).toBe(true)
+    expect(at(previewMove(items, 'a', { x: 2, y: 2, w: 2, h: 2 }, 4, 4).layout, 'a')).toEqual([2, 2, 2, 2])
+  })
+})
+
+describe('a locked tile and the re-pack', () => {
+  // the locked tile has a gap above it, which packing would pull it into
+  const items = [t('a', 0, 0), t('b', 1, 2), t('l', 2, 3, 1, 1, true)]
+  it('closes the gaps around it instead of refusing the drop', () => {
+    const r = previewMove(items, 'a', { x: 3, y: 3 }, 4, 4, { compact: 'always' })
+    expect(r.valid).toBe(true)
+    expect(at(r.layout, 'l')).toEqual([2, 3, 1, 1])
+    expect(at(r.layout, 'b')).toEqual([0, 0, 1, 1])
+    expect(r.layout.map((w) => w.key).sort()).toEqual(['a', 'b', 'l'])
+  })
+  it('packs it like any other when locked tiles are not respected', () => {
+    const r = previewMove(items, 'a', { x: 3, y: 3 }, 4, 4, { compact: 'always', respectLocked: false })
+    expect(at(r.layout, 'l')).toEqual([1, 0, 1, 1])
+  })
+})
