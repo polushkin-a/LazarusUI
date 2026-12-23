@@ -25,7 +25,8 @@ it('every Text variant draws the size, weight, tracking and face of its TYPE rol
       want.fontWeight,
       want.fontFamily.startsWith('GeistMono'),
     ])
-    expect(Number.parseFloat(get('letter-spacing') ?? '0') * size, role).toBeCloseTo(want.letterSpacing)
+    // never left out: a caption inside a number would inherit the number's tracking
+    expect(Number.parseFloat(get('letter-spacing') ?? '') * size, role).toBeCloseTo(want.letterSpacing)
   }
 })
 
