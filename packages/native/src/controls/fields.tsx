@@ -5,7 +5,7 @@ import { Animated, Image, Pressable, Text, TextInput, View, type ViewStyle } fro
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
-import { NO_OUTLINE } from './inputs'
+import { NO_OUTLINE } from './fieldbox'
 import { boxStyle, splitBox, type StyleProps } from '../system'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */

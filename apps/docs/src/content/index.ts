@@ -3,6 +3,7 @@ import { DRAWER, MENU_BUTTON, POPOVER, TOAST_REGION } from './overlays'
 import { GRID } from './grid'
 import { INPUTS } from './inputs'
 import { FEEDBACK, NAVIGATION } from './navfeedback'
+import { CALENDAR, COMBOBOX, DATE_PICKER, NUMBER_FIELD, RANGE_SLIDER } from './pickers'
 import { SELECTION } from './selection'
 import { MORE } from './more'
 import { LAYOUT, SURFACES } from './surfaces'
@@ -14,7 +15,12 @@ export type { Demo, DocPage, Group } from './types'
 export const PAGES: DocPage[] = [
   ...LAYOUT,
   ...INPUTS,
+  NUMBER_FIELD,
+  DATE_PICKER,
+  CALENDAR,
   ...SELECTION,
+  COMBOBOX,
+  RANGE_SLIDER,
   ...NAVIGATION,
   LINK,
   ...FEEDBACK,

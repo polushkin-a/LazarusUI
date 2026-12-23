@@ -1,0 +1,99 @@
+/* Calendar — a month as a grid of round-cornered days: the chosen one filled, today ringed. */
+@layer vessel {
+  .vsl-calendar {
+    --_day: var(--vsl-calendar-day, calc(38px * var(--vsl-scale, 1)));
+    width: calc(7 * var(--_day));
+    max-width: 100%;
+    font-family: var(--vsl-font-ui);
+    color: var(--vsl-on);
+  }
+  .vsl-calendar__head {
+    display: flex;
+    align-items: center;
+    gap: calc(2px * var(--vsl-scale, 1));
+    margin-block-end: calc(6px * var(--vsl-scale, 1));
+  }
+  .vsl-calendar__title {
+    flex: 1;
+    min-width: 0;
+    padding-inline-start: calc(10px * var(--vsl-scale, 1));
+    font-size: calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  /* "март 2026" stands on its own here */
+  .vsl-calendar__title::first-letter {
+    text-transform: uppercase;
+  }
+  .vsl-calendar__head .vsl-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .vsl-calendar__grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .vsl-calendar__grid td {
+    padding: calc(1px * var(--vsl-scale, 1));
+  }
+  .vsl-calendar__weekday {
+    padding: 0 0 calc(4px * var(--vsl-scale, 1));
+    font-size: calc(11.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 600;
+    text-align: center;
+    color: var(--vsl-on-var);
+  }
+  .vsl-calendar__day {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: calc(var(--_day) - 2px);
+    border: none;
+    padding: 0;
+    border-radius: var(--vsl-calendar-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .vsl-calendar__day[data-outside] {
+    color: var(--vsl-on-var);
+  }
+  .vsl-calendar__day[data-today] {
+    box-shadow: inset 0 0 0 1.5px var(--vsl-primary);
+    font-weight: 700;
+  }
+  .vsl-calendar__day[aria-disabled] {
+    opacity: 0.4;
+    text-decoration: line-through;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .vsl-calendar__day:not([aria-disabled], [data-selected]):hover {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-calendar__day[data-selected] {
+    background: var(--vsl-primary);
+    color: var(--vsl-on-primary);
+    font-weight: 700;
+  }
+  .vsl-calendar__day:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 1px;
+  }
+  @media (forced-colors: active) {
+    .vsl-calendar__day[data-today] {
+      border: 1px solid CanvasText;
+    }
+    .vsl-calendar__day[data-selected] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

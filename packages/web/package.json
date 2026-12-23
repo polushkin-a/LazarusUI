@@ -20,6 +20,7 @@
     "./grid": "./src/grid/GridCanvas.tsx",
     "./*": "./src/components/*.tsx",
     "./*.test": null,
+    "./options": null,
     "./package.json": "./package.json"
   },
   "files": [

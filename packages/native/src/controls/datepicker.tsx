@@ -1,0 +1,141 @@
+// RN twin of web/components/datepicker — DatePicker.
+import { useRef, useState } from 'react'
+import { Keyboard, TextInput, type TextInputInstance } from 'react-native'
+import { dayOrder, formatDay, readDay } from '@vessel-ui/core'
+import { ariaState, ui, useControlled, useT } from './base'
+import { IconButton } from './buttons'
+import { Calendar, type CalendarOptions } from './calendar'
+import { FieldBox, type FieldProps, NO_OUTLINE } from './fieldbox'
+import { Popover } from './popover'
+import { boxStyle, type StyleProps } from '../system'
+
+/**
+ * DatePicker: a date typed into a field the way the locale writes it, or picked from a Calendar that opens at its end.
+ * The value is an ISO day (`2026-03-01`), whatever is shown. A text that is no date, or one that can't be picked, stays
+ * there with a message, and the value is empty until it is put right.
+ */
+export function DatePicker({
+  value: valueProp,
+  defaultValue = '',
+  onChange,
+  min,
+  max,
+  isDayDisabled,
+  locale,
+  weekStart,
+  labels = {},
+  label,
+  placeholder = dayOrder(locale).pattern,
+  disabled,
+  required,
+  helper,
+  error,
+  icon,
+  t: tp,
+  ...box
+}: FieldProps &
+  CalendarOptions & {
+    /** The day as `YYYY-MM-DD`, `''` for none (controlled). Leave out for an uncontrolled field. */
+    value?: string
+    defaultValue?: string
+    /** Fires with the day as `YYYY-MM-DD`, or `''` when the field is emptied or holds no usable date. */
+    onChange?: (day: string) => void
+    /** Texts (i18n). `format` is said of a text that is no date, `range` of a date that can't be picked. */
+    labels?: { previous?: string; next?: string; open?: string; format?: string; range?: string }
+  } & StyleProps) {
+  const t = useT(tp)
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  // The text while it isn't the value written out: being typed, or no date.
+  const [draft, setDraft] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string>()
+  const [focus, setFocus] = useState(false)
+  const input = useRef<TextInputInstance>(null)
+  // A day set from outside replaces what was typed.
+  const [seen, setSeen] = useState(value)
+  if (value !== seen) {
+    setSeen(value)
+    if (value) {
+      setDraft(null)
+      setProblem(undefined)
+    }
+  }
+  const put = (day: string) => {
+    setDraft(null)
+    setProblem(undefined)
+    if (day !== value) setValue(day)
+  }
+  const read = () => {
+    if (draft === null) return
+    if (draft.trim() === '') return put('')
+    const r = readDay(draft, { locale, min, max, isDayDisabled })
+    if ('day' in r) return put(r.day)
+    setProblem(
+      r.problem === 'format' ? (labels.format ?? 'Not a date') : (labels.range ?? 'This date is not available'),
+    )
+    if (value) setValue('')
+  }
+  const wrong = error ?? problem
+  const title = labels.open ?? 'Choose a date'
+  return (
+    <FieldBox
+      {...{ t, label, required, helper, icon, disabled, focus }}
+      error={wrong}
+      onPress={() => input.current?.focus()}
+      endPad={4}
+      box={boxStyle(box)}
+      end={
+        <Popover
+          align="end"
+          offset={12}
+          aria-label={title}
+          t={t}
+          style={{ padding: 12 }}
+          onOpenChange={(on) => on && Keyboard.dismiss()}
+          trigger={<IconButton icon="calendar_month" size={34} title={title} disabled={disabled} t={t} />}
+        >
+          {(close) => (
+            <Calendar
+              value={value}
+              onChange={(day) => {
+                put(day)
+                close()
+              }}
+              {...{ min, max, isDayDisabled, locale, weekStart, labels, t }}
+            />
+          )}
+        </Popover>
+      }
+    >
+      <TextInput
+        ref={input}
+        value={draft ?? (value ? formatDay(value, locale) : '')}
+        placeholder={placeholder}
+        placeholderTextColor={t.onVar}
+        keyboardType="numbers-and-punctuation"
+        accessibilityLabel={label ?? title}
+        accessibilityHint={wrong ?? helper}
+        {...ariaState({ disabled: !!disabled })}
+        editable={!disabled}
+        onFocus={() => setFocus(true)}
+        onBlur={() => {
+          setFocus(false)
+          read()
+        }}
+        onSubmitEditing={read}
+        onChangeText={(text) => {
+          setDraft(text)
+          setProblem(undefined)
+        }}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          ...ui(400),
+          fontSize: 14,
+          fontVariant: ['tabular-nums'],
+          color: t.on,
+          ...NO_OUTLINE,
+        }}
+      />
+    </FieldBox>
+  )
+}

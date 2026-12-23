@@ -57,6 +57,11 @@ import {
   WaveProgress,
 } from './controls'
 import { createToaster } from '@vessel-ui/core'
+import { Calendar } from './controls/calendar'
+import { Combobox } from './controls/combobox'
+import { DatePicker } from './controls/datepicker'
+import { NumberField } from './controls/numberfield'
+import { RangeSlider } from './controls/rangeslider'
 import { layoutStyle, type StyleProps } from './system'
 
 const no = () => {}
@@ -130,6 +135,11 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   ),
   Alert: (p) => <Alert title="x" {...p} />,
   Accordion: (p) => <Accordion items={[]} {...p} />,
+  Combobox: (p) => <Combobox options={opts} {...p} />,
+  NumberField: (p) => <NumberField {...p} />,
+  RangeSlider: (p) => <RangeSlider {...p} />,
+  Calendar: (p) => <Calendar {...p} />,
+  DatePicker: (p) => <DatePicker {...p} />,
   PageStrip: (p) => <PageStrip pages={2} page={0} onPage={no} {...p} />,
 }
 

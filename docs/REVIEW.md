@@ -133,8 +133,9 @@ A second pass against the WAI-ARIA Authoring Practices (and the behaviour of Rad
 
 ### Components added
 
-- `Avatar` and `AvatarGroup`, `Card`, `Link`, `Alert`, `Accordion`, `Popover`, `MenuButton`, `Drawer`, `ToastRegion`, on both renderers, with a docs page and a row in the
-  demo's parity table each.
+- `Avatar` and `AvatarGroup`, `Card`, `Link`, `Alert`, `Accordion`, `Popover`, `MenuButton`, `Drawer`, `ToastRegion`,
+  `Combobox`, `NumberField`, `RangeSlider`, `Calendar`, `DatePicker`, on both renderers, with a docs page and a row in
+  the demo's parity table each.
 
 ### Documentation and site
 
