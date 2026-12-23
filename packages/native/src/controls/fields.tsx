@@ -236,7 +236,7 @@ export function Check({
         boxStyle(box),
       ]}
     >
-      {mixed || on ? <Icon name={mixed ? 'remove' : 'check'} size={17} color={t.onPrimary} /> : null}
+      {mixed || on ? <Icon name={mixed ? 'remove_bold' : 'check_bold'} size={17} color={t.onPrimary} /> : null}
     </View>
   )
 }
@@ -355,7 +355,7 @@ export function Note({
   const t = useT(tp)
   const c = {
     info: { bg: t.s2, fg: t.onVar, icon: 'info' },
-    warn: { bg: t.warnC, fg: t.warn, icon: 'dangerous' },
+    warn: { bg: t.warnC, fg: t.warn, icon: 'warning' },
     ok: { bg: t.okC, fg: t.ok, icon: 'check_circle' },
   }[tone]
   return (
@@ -374,7 +374,7 @@ export function Note({
         boxStyle(box),
       ]}
     >
-      <Icon name={icon ?? c.icon} size={17} color={c.fg} />
+      <Icon name={icon ?? c.icon} filled size={17} color={c.fg} />
       <Text style={{ flex: 1, ...ui(400), fontSize: 12.5, lineHeight: 18, color: c.fg }}>{children}</Text>
     </View>
   )
@@ -457,7 +457,7 @@ export function IconGrid({
                   opacity: dis ? 0.4 : 1,
                 })}
               >
-                <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
+                <Icon name={n} filled={sel} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
               </Pressable>
             )
           })}

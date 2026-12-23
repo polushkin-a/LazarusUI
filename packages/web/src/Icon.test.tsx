@@ -16,6 +16,12 @@ describe('Icon', () => {
     expect(d(render(<Icon name="bolt" />).container)).toBe(iconBolt)
   })
 
+  it('`filled` draws the filled glyph, or the plain one where there is no other', () => {
+    expect(d(render(<Icon name="error" filled />).container)).toBe(UI_ICONS.error_fill)
+    expect(d(render(<Icon name="error" />).container)).toBe(UI_ICONS.error)
+    expect(d(render(<Icon name="close" filled />).container)).toBe(UI_ICONS.close)
+  })
+
   it('an unregistered name warns and draws the fallback', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     expect(d(render(<Icon name="zz_web_missing" />).container)).toBe(UI_ICONS.extension)
@@ -51,5 +57,13 @@ describe('UI glyphs', () => {
     }
     expect(used.size).toBeGreaterThan(20)
     expect([...used].filter((n) => !(n in UI_ICONS))).toEqual([])
+  })
+
+  it('so is the filled form of those it draws filled', () => {
+    // the status maps (toast, alert, note, drop area) and the literal or default names next to `filled`
+    const used = ['info', 'check_circle', 'warning', 'error', 'delete', 'folder', 'person', 'lock', 'cancel']
+    for (const f of files)
+      for (const m of readFileSync(f, 'utf8').matchAll(/name="([a-z_]+)" filled/g)) if (m[1]) used.push(m[1])
+    expect(used.filter((n) => !(`${n}_fill` in UI_ICONS))).toEqual([])
   })
 })

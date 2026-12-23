@@ -93,7 +93,7 @@ export function Avatar({
       ) : letters ? (
         <span className="vsl-avatar__initials">{letters}</span>
       ) : (
-        <Icon className="vsl-avatar__icon" name={icon} />
+        <Icon className="vsl-avatar__icon" name={icon} filled />
       )}
       {status && <span className="vsl-avatar__status" data-status={status} />}
     </span>

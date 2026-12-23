@@ -214,7 +214,7 @@ export function ShortcutRecorder({
       )}
       {conflict ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Icon name="warning" size={15} color={t.warn} />
+          <Icon name="warning" filled size={15} color={t.warn} />
           <Text style={{ ...ui(400), fontSize: 12, color: t.warn }}>{conflict}</Text>
         </View>
       ) : null}

@@ -74,7 +74,7 @@ was the **public API of the DOM components**: it was built for a single consumer
 - `exports` in `package.json`: `@vessel-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/all-icons`, `/chrome`,
   `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Test files are neither exported nor packed.
 - Icons: every icon is a named export (`iconBolt`); `Icon` draws by name from a registry. The root entry registers the
-  whole set (its only side effect); per-component imports carry just the ~35 glyphs components draw themselves and
+  whole set (its only side effect); per-component imports carry just the ~50 glyphs components draw themselves and
   register the rest with `registerIcons`. `@vessel-ui/web/buttons` alone went from 74 KB to 13 KB minified.
 
 ### Styling: static CSS instead of styled-components
@@ -215,6 +215,12 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
   tile is 26 and `--vsl-primary`, not 20 and `--vsl-on-pc`; `FloatingTabBar` sits on `--vsl-s3`; the ring of a chosen
   `RadioGroup` card is outside the card. Native outlined `Button` and unselected `Chip` are 3 narrower: their line comes
   out of the padding, as on the web.
+- **Icons are Material Symbols Rounded** (they were Material Design Icons), the design's own set, under the same names.
+  A plain name is now the outlined glyph; `<name>_fill`, or `<Icon filled>`, is the filled one. Selected tabs, segments,
+  icon cells and icon buttons, badges, alerts and toasts draw it by themselves. `dangerous` is an octagon now: for the
+  triangle use `warning`. The whole set grew from 70 to 180 KB (27 to 60 KB gzipped), the glyphs that
+  per-component imports carry from 7 to 19 KB (2.6 to 5.3 KB gzipped).
+- `Stepper` (web): the buttons of a disabled stepper no longer fade twice.
 
 ---
 

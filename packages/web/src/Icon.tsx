@@ -18,14 +18,16 @@ export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGE
   size?: Size
   /** Fill colour — any CSS colour or theme var (`'var(--vsl-primary)'`). Default `currentColor`. */
   color?: string
+  /** The filled glyph instead of the outlined one, where the set has it (`<name>_fill`). */
+  filled?: boolean
   /** Accessible name. Without it the icon is decorative (`aria-hidden`). */
   title?: string
   ref?: Ref<SVGSVGElement>
 }
 
 /** The VesselUI icon as a plain DOM <svg> — same 24×24 paths as the React Native `Icon`. */
-export function Icon({ name = '', path, size, color = 'currentColor', title, ...props }: IconProps) {
-  const d = path ?? resolveIcon(name)
+export function Icon({ name = '', path, size, color = 'currentColor', filled, title, ...props }: IconProps) {
+  const d = path ?? resolveIcon(name, filled)
   const box = toCss(size)
   const { className, style, rest } = rootProps('vsl-icon', props, box ? { width: box, height: box } : undefined)
   return (

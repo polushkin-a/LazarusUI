@@ -7,10 +7,14 @@
  *   or `import '@vessel-ui/web/all-icons'` for the whole set.
  * - Your own glyphs work the same way: `registerIcons({ logo: 'M12 2 …' })` — any 24×24 SVG path.
  *
+ * A plain name is the outlined glyph. `<name>_fill` is the filled one, which `<Icon filled>` and a selected tab, segment
+ * or icon button draw; without it they draw the plain glyph.
+ *
  * The glyphs the components draw by themselves (close, chevrons, check, status icons …) are always available.
  */
 import {
   iconAdd,
+  iconAddBold,
   iconAddPhotoAlternate,
   iconArrowBack,
   iconArrowDownward,
@@ -19,6 +23,7 @@ import {
   iconCalendarMonth,
   iconCancel,
   iconCheck,
+  iconCheckBold,
   iconCheckCircle,
   iconChevronLeft,
   iconChevronRight,
@@ -41,6 +46,7 @@ import {
   iconPowerSettingsNew,
   iconRefresh,
   iconRemove,
+  iconRemoveBold,
   iconRotateRight,
   iconSearch,
   iconStop,
@@ -49,10 +55,22 @@ import {
   iconVisibilityOff,
   iconWarning,
 } from './paths'
+import {
+  iconCancelFill,
+  iconCheckCircleFill,
+  iconDeleteFill,
+  iconErrorFill,
+  iconFolderFill,
+  iconInfoFill,
+  iconLockFill,
+  iconPersonFill,
+  iconWarningFill,
+} from './paths-fill'
 
-/** The glyphs components draw on their own (and the fallback) — bundled with `Icon`, about 5 KB. */
+/** The glyphs components draw on their own (and the fallback) — bundled with `Icon`, about 19 KB (5 KB gzipped). */
 export const UI_ICONS: Readonly<Record<string, string>> = {
   add: iconAdd,
+  add_bold: iconAddBold,
   add_photo_alternate: iconAddPhotoAlternate,
   arrow_back: iconArrowBack,
   arrow_downward: iconArrowDownward,
@@ -60,29 +78,39 @@ export const UI_ICONS: Readonly<Record<string, string>> = {
   arrow_upward: iconArrowUpward,
   calendar_month: iconCalendarMonth,
   cancel: iconCancel,
+  cancel_fill: iconCancelFill,
   check: iconCheck,
+  check_bold: iconCheckBold,
   check_circle: iconCheckCircle,
+  check_circle_fill: iconCheckCircleFill,
   chevron_left: iconChevronLeft,
   chevron_right: iconChevronRight,
   close: iconClose,
   dangerous: iconDangerous,
   delete: iconDelete,
+  delete_fill: iconDeleteFill,
   description: iconDescription,
   download: iconDownload,
   error: iconError,
+  error_fill: iconErrorFill,
   expand_more: iconExpandMore,
   extension: iconExtension,
   fiber_manual_record: iconFiberManualRecord,
   folder: iconFolder,
+  folder_fill: iconFolderFill,
   folder_open: iconFolderOpen,
   info: iconInfo,
+  info_fill: iconInfoFill,
   keyboard: iconKeyboard,
   lock: iconLock,
+  lock_fill: iconLockFill,
   open_in_new: iconOpenInNew,
   person: iconPerson,
+  person_fill: iconPersonFill,
   power_settings_new: iconPowerSettingsNew,
   refresh: iconRefresh,
   remove: iconRemove,
+  remove_bold: iconRemoveBold,
   rotate_right: iconRotateRight,
   search: iconSearch,
   stop: iconStop,
@@ -90,7 +118,11 @@ export const UI_ICONS: Readonly<Record<string, string>> = {
   visibility: iconVisibility,
   visibility_off: iconVisibilityOff,
   warning: iconWarning,
+  warning_fill: iconWarningFill,
 }
+
+/** Endings of the other forms of a glyph: filled, and bold for the marks in small boxes. */
+const FORMS = ['_fill', '_bold']
 
 const registry = new Map<string, string>()
 const warned = new Set<string>()
@@ -100,18 +132,32 @@ export const normalizeIconName = (name: string): string => name.replace(/-/g, '_
 
 /** Make icons drawable by name: `registerIcons({ bolt: iconBolt, logo: 'M12 2 …' })`. Later calls win per name. */
 export function registerIcons(icons: Readonly<Record<string, string>>): void {
-  for (const [name, d] of Object.entries(icons)) registry.set(normalizeIconName(name), d)
+  for (const [name, d] of Object.entries(icons)) {
+    const key = normalizeIconName(name)
+    // another glyph under a name takes the old one's other forms with it, or a selected tab would show the old glyph
+    if (registry.has(key) && registry.get(key) !== d) for (const form of FORMS) registry.delete(key + form)
+    registry.set(key, d)
+  }
 }
 
-/** The SVG path for a name — a registered icon or a built-in UI glyph — or `undefined`. */
-export function iconPath(name: string): string | undefined {
-  const key = normalizeIconName(name)
-  return registry.get(key) ?? UI_ICONS[key]
+/**
+ * The SVG path for a name — a registered icon or a built-in UI glyph — or `undefined`. `filled` takes the name's
+ * filled glyph; a form the icon doesn't have (`close_fill`) is its plain glyph. `builtIn` is the set behind the
+ * registry (native keeps every icon there).
+ */
+export function iconPath(name: string, filled = false, builtIn = UI_ICONS): string | undefined {
+  const asked = normalizeIconName(name)
+  const plain = FORMS.reduce((n, form) => (n.endsWith(form) ? n.slice(0, -form.length) : n), asked)
+  const key = filled && plain === asked ? `${asked}_fill` : asked
+  const own = registry.get(plain)
+  // your own `home` has no filled form in our set: draw yours, not ours
+  if (own !== undefined && own !== builtIn[plain]) return registry.get(key) ?? own
+  return registry.get(key) ?? builtIn[key] ?? builtIn[plain]
 }
 
 /** The path to draw for a name: unknown names warn once (with how to register them) and draw the fallback glyph. */
-export function resolveIcon(name: string): string {
-  const d = iconPath(name)
+export function resolveIcon(name: string, filled = false): string {
+  const d = iconPath(name, filled)
   if (d !== undefined) return d
   if (!warned.has(name)) {
     warned.add(name)

@@ -97,7 +97,7 @@ export function Avatar({
       ) : letters ? (
         <Text style={{ ...ui(700), fontSize: d * 0.38, color: c.fg }}>{letters}</Text>
       ) : (
-        <Icon name={icon} size={d * 0.58} color={c.fg} />
+        <Icon name={icon} filled size={d * 0.58} color={c.fg} />
       )}
       {status ? (
         <View

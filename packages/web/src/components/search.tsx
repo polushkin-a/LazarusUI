@@ -80,7 +80,7 @@ export function SearchBar({
           title={clearLabel}
           aria-label={clearLabel}
         >
-          <Icon className="vsl-search-bar__clear-icon" name="cancel" />
+          <Icon className="vsl-search-bar__clear-icon" name="cancel" filled />
         </button>
       )}
     </div>

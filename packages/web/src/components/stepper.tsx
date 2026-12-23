@@ -114,7 +114,7 @@ export function Stepper({
         title={dec}
         aria-label={dec}
       >
-        <Icon className="vsl-stepper__icon" name="remove" />
+        <Icon className="vsl-stepper__icon" name="remove_bold" />
       </button>
       {editing ? (
         <input
@@ -169,7 +169,7 @@ export function Stepper({
         title={inc}
         aria-label={inc}
       >
-        <Icon className="vsl-stepper__icon" name="add" />
+        <Icon className="vsl-stepper__icon" name="add_bold" />
       </button>
       <FormValue name={fieldName} value={value} disabled={disabled} />
     </div>

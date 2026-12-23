@@ -183,7 +183,7 @@ export function IconButton({
       className={className}
       style={style}
     >
-      <Icon className="vsl-icon-button__icon" name={icon} />
+      <Icon className="vsl-icon-button__icon" name={icon} filled={selected} />
     </button>
   )
 }

@@ -89,7 +89,7 @@ export function OptionRow({
         <span className="vsl-select__name">{o.label}</span>
       )}
       {o.hint && <span className="vsl-select__hint">{o.hint}</span>}
-      {selected && <Icon className="vsl-select__check" name="check" />}
+      {selected && <Icon className="vsl-select__check" name="check_bold" />}
     </div>
   )
 }

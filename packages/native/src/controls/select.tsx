@@ -150,7 +150,7 @@ export function Select({
       ) : null}
       {error ? (
         <View style={{ marginTop: 7, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Icon name="error" size={15} color={t.crit} />
+          <Icon name="error" filled size={15} color={t.crit} />
           <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{error}</Text>
         </View>
       ) : note ? (

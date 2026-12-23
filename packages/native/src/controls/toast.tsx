@@ -139,7 +139,7 @@ export function Toast({
             justifyContent: 'center',
           }}
         >
-          <Icon name={icon ?? l.icon} size={20} color={l.chipFg} />
+          <Icon name={icon ?? l.icon} filled size={20} color={l.chipFg} />
         </View>
         <View style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
           <Text style={{ ...ui(700), fontSize: 14.5, letterSpacing: -0.15, color: t.on }}>{title}</Text>

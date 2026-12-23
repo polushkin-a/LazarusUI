@@ -200,7 +200,7 @@ export function ShortcutRecorder({
       </div>
       {conflict && (
         <div className="vsl-shortcut-recorder__conflict">
-          <Icon className="vsl-shortcut-recorder__conflict-icon" name="warning" />
+          <Icon className="vsl-shortcut-recorder__conflict-icon" name="warning" filled />
           {conflict}
         </div>
       )}

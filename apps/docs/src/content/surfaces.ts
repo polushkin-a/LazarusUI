@@ -209,9 +209,10 @@ export const LAYOUT: DocPage[] = [
     slug: 'icon',
     title: 'Icon',
     group: 'Data display',
-    summary: '231 inline 24×24 icons (Material Design Icons) — no icon font, any size, any colour.',
+    summary:
+      '247 inline 24×24 icons (Material Symbols Rounded), outlined and filled — no icon font, any size, any colour.',
     module: 'icon',
-    imports: ['Icon', 'ICON_PATHS', 'iconRocketLaunch'],
+    imports: ['Icon', 'ICON_PATHS', 'iconRocketLaunch', 'Toggle'],
     api: ['Icon'],
     demos: [
       {
@@ -219,7 +220,8 @@ export const LAYOUT: DocPage[] = [
         code: `<Row gap={16} align="center">
   <Icon name="bolt" size={16} />
   <Icon name="bolt" />
-  <Icon name="bolt" size={40} color="var(--vsl-warn)" />
+  <Icon name="bolt" filled />
+  <Icon name="bolt" size={40} filled color="var(--vsl-warn)" />
   <Text size="2rem">Inline <Icon name="favorite" size="1em" color="var(--vsl-crit)" style={{ display: 'inline-block' }} /> 1em</Text>
   <Icon name="rocket_launch" size={32} title="Launch" />
 </Row>`,
@@ -240,15 +242,17 @@ export const LAYOUT: DocPage[] = [
         title: 'All icons',
         code: `function Demo() {
   const [q, setQ] = useState('')
-  const names = Object.keys(ICON_PATHS).filter((n) => n.includes(q.toLowerCase()))
+  const [filled, setFilled] = useState(false)
+  const names = Object.keys(ICON_PATHS).filter((n) => !n.endsWith('_fill') && n.includes(q.toLowerCase()))
   return (
     <Stack gap={12} width="100%">
       <SearchBar value={q} onChange={setQ} matches={names.length} placeholder="Filter icons" />
+      <Toggle on={filled} onChange={setFilled} title="Filled" />
       <Grid minColumnWidth={96} gap={6} tabIndex={0} role="region" aria-label="Icons"
         style={{ maxHeight: 320, overflow: 'auto' }}>
         {names.map((n) => (
           <Stack key={n} align="center" gap={6} padding={10} radius={12} bg="s1" title={n}>
-            <Icon name={n} />
+            <Icon name={n} filled={filled} />
             <Text variant="caption" tone="muted" truncate style={{ maxWidth: '100%', fontSize: 11 }}>{n}</Text>
           </Stack>
         ))}

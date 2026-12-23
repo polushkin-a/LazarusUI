@@ -93,7 +93,7 @@ export function OptionRows({
           ) : null}
         </View>
         {o.hint ? <Text style={{ ...mono(500), fontSize: 11.5, color: t.onVar }}>{o.hint}</Text> : null}
-        {sel ? <Icon name="check" size={19} color={t.primary} /> : null}
+        {sel ? <Icon name="check_bold" size={19} color={t.primary} /> : null}
       </Pressable>
     )
   }

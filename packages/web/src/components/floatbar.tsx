@@ -64,7 +64,7 @@ export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }
             {...item(it, i)}
           >
             <span className="vsl-floating-tab-bar__glyph" aria-hidden="true">
-              <Icon className="vsl-floating-tab-bar__icon" name={it.icon} />
+              <Icon className="vsl-floating-tab-bar__icon" name={it.icon} filled={sel} />
             </span>
             {sel && it.label}
           </button>

@@ -64,7 +64,7 @@ export default defineConfig({
         '**/*.test.{ts,tsx}',
         'packages/core/src/index.ts',
         'packages/core/src/icons/index.ts',
-        'packages/core/src/icons/paths.ts',
+        'packages/core/src/icons/{all,paths,paths-fill}.ts',
       ],
       reporter: ['text', 'text-summary'],
       // Coverage counts every source file of the packages, tested or not. The pure engine is held at 100%; the rest

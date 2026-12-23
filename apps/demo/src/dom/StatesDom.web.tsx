@@ -36,7 +36,7 @@ const Cursor = ({ icon, left, top }: { icon: string; left: number; top: number }
       filter: 'drop-shadow(0 1px 3px rgba(0,0,0,.5))',
     }}
   >
-    <Icon name={icon} size={26} color="var(--vsl-on)" />
+    <Icon name={icon} filled size={26} color="var(--vsl-on)" />
   </div>
 )
 const Pads = ({ skip }: { skip?: string }) => (

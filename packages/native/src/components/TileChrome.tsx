@@ -146,7 +146,7 @@ export function LockBadge({
       <View
         style={{ flex: 1, borderRadius: 14, backgroundColor: t.s3, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Icon name="lock" size={14} color={t.onVar} />
+        <Icon name="lock" filled size={14} color={t.onVar} />
       </View>
     </View>
   )

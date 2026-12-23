@@ -42,3 +42,8 @@ it('a focused slider rings its handle, not the whole track', () => {
   expect(rule('slider.css', '.vsl-slider__track:focus-visible').trim()).toBe('outline: none;')
   expect(rule('slider.css', '.vsl-slider__track:focus-visible .vsl-slider__handle')).toContain('--vsl-focus-ring')
 })
+
+it('a disabled stepper dims once, as a whole', () => {
+  expect(rule('stepper.css', '.vsl-stepper[data-disabled]')).toContain('opacity: 0.45')
+  expect(css('stepper.css')).not.toMatch(/__button:disabled[^{]*\{[^}]*opacity/)
+})

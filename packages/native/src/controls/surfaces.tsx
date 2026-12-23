@@ -218,7 +218,7 @@ export function Dialog({
           backgroundColor: crit ? t.critC : t.pc,
         }}
       >
-        <Icon name={icon} size={21} color={crit ? t.crit : t.onPc} />
+        <Icon name={icon} size={21} filled color={crit ? t.crit : t.onPc} />
       </View>
       <Text accessibilityRole="header" style={{ ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on }}>
         {title}

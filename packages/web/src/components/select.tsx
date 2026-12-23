@@ -294,7 +294,7 @@ export function Select({
       )}
       {error ? (
         <div className="vsl-select__note" id={noteId} data-error="" role="alert">
-          <Icon className="vsl-select__note-icon" name="error" />
+          <Icon className="vsl-select__note-icon" name="error" filled />
           {error}
         </div>
       ) : (

@@ -88,7 +88,7 @@ export function FieldFrame({
       </FieldContext.Provider>
       {error ? (
         <span className="vsl-field__error" id={descId} role="alert">
-          <Icon className="vsl-field__error-icon" name="error" />
+          <Icon className="vsl-field__error-icon" name="error" filled />
           {error}
         </span>
       ) : hasMeta ? (

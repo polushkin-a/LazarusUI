@@ -49,7 +49,7 @@ export function Alert({
     >
       {icon !== null && (
         <span className="vsl-alert__chip">
-          <Icon className="vsl-alert__icon" name={icon ?? ALERT_ICON[tone]} />
+          <Icon className="vsl-alert__icon" name={icon ?? ALERT_ICON[tone]} filled />
         </span>
       )}
       <div className="vsl-alert__content">
