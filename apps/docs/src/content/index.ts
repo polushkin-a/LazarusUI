@@ -1,4 +1,5 @@
 import { ACCORDION, ALERT, AVATAR, CARD, LINK } from './basics'
+import { DRAWER, MENU_BUTTON, POPOVER, TOAST_REGION } from './overlays'
 import { GRID } from './grid'
 import { INPUTS } from './inputs'
 import { FEEDBACK, NAVIGATION } from './navfeedback'
@@ -17,10 +18,14 @@ export const PAGES: DocPage[] = [
   ...NAVIGATION,
   LINK,
   ...FEEDBACK,
+  TOAST_REGION,
   ALERT,
   CARD,
   ACCORDION,
   ...SURFACES,
+  POPOVER,
+  MENU_BUTTON,
+  DRAWER,
   AVATAR,
   ...MORE,
   ...GRID,

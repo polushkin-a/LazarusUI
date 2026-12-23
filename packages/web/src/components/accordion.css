@@ -90,9 +90,9 @@
   /* Clipped only while it opens: a menu or a focus ring in open content may stick out. */
   .vsl-accordion__item[data-open] > .vsl-accordion__panel > .vsl-accordion__clip {
     overflow: visible;
-    animation: vsl-accordion-clip 0.3s;
+    animation: vslAccordionClip 0.3s;
   }
-  @keyframes vsl-accordion-clip {
+  @keyframes vslAccordionClip {
     from,
     to {
       overflow: hidden;

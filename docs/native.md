@@ -53,6 +53,10 @@ the props the React Native twin takes. The differences:
 - **`Link`** opens its `href` with the system on a phone. Inside a `<Text>` it takes that text's font; on its own, give
   it a `size`.
 - **`Avatar` and `AvatarGroup`** take the colour of the surface under them as `ring` (`--vsl-avatar-ring` on the web).
+- **`ToastRegion`** is drawn where you put it: last in the app's root view. Add the safe area to its `inset`.
+  An open `Dialog`, `Drawer` or `Popover` lies over it, as every React Native modal does.
+- **`Drawer`** can be dragged back to the edge by its head. React Native has no safe area of its own: give it as
+  padding through `style`.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **`PathField` and `DropArea`** open your own picker from `onBrowse` / `onClick`: there is no file drag and drop.
 

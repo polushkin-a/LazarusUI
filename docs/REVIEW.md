@@ -133,7 +133,7 @@ A second pass against the WAI-ARIA Authoring Practices (and the behaviour of Rad
 
 ### Components added
 
-- `Avatar` and `AvatarGroup`, `Card`, `Link`, `Alert`, `Accordion`, on both renderers, with a docs page and a row in the
+- `Avatar` and `AvatarGroup`, `Card`, `Link`, `Alert`, `Accordion`, `Popover`, `MenuButton`, `Drawer`, `ToastRegion`, on both renderers, with a docs page and a row in the
   demo's parity table each.
 
 ### Documentation and site
@@ -222,11 +222,11 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 4. ~~**Lazy theme**~~: done, `getTheme` computes a palette on its first call.
 5. **Visual regression tests** (Playwright screenshots of the site's pages) and accessibility checks (axe) in CI.
 6. Drop the `overrides` once Expo and `react-native-svg` ship the patched `minimatch` / `css-what`.
-7. **Toast region**: a `ToastRegion` (one persistent `aria-live` region, a stack, focus hotkey) so every toast is
-   announced, whatever the screen reader does with live regions that arrive already filled.
+7. ~~**Toast region**~~: done, `createToaster()` and `ToastRegion`.
 8. **Forced colours**: `@media (forced-colors: active)` for every state drawn only by a fill — `Toggle`, `Check`,
    `Radio`, `Slider` / `VolumeFader`, `Progress`, `Tabs`, `Chip` — checked in Playwright with `forcedColors: 'active'`.
-9. **Composition**: `asChild` on buttons and list rows, a `MenuButton` / `Popover` pair, an `open` prop on `Dialog`.
+9. **Composition**: `MenuButton` and `Popover` are done; `asChild` on buttons and list rows and an `open` prop on
+   `Dialog` are not.
 10. **Size budget**: `size-limit` per entry in CI.
 
 ---
@@ -253,8 +253,8 @@ Compared with Radix UI, React Aria, MUI, Chakra / Mantine (web) and React Native
 | Built `dist` (ESM + `.d.ts`), semver, changelog                           | all                                                  | sources only, no changesets                                       | roadmap 1                                     |
 | Prefixed global CSS variables                                             | Radix Themes (`--accent-*`), Mantine (`--mantine-*`) | `--vsl-bg`, `--vsl-primary`, …                                    | done                                          |
 | Same contract on native                                                   | Tamagui, Paper                                       | controlled-only, no `style` props                                 | roadmap 3                                     |
-| Toasts announced from a persistent live region                            | Radix Toast viewport, React Aria `ToastRegion`       | each `Toast` is its own `role="status"` / `alert`                 | roadmap 7                                     |
+| Toasts announced from a persistent live region                            | Radix Toast viewport, React Aria `ToastRegion`       | `ToastRegion` writes each message into one                        | done                                          |
 | Windows High Contrast (`forced-colors`) for state shown by fill only      | React Aria, Fluent                                   | handled in `Segmented`, `ConnectedGroup`, `Search` only           | roadmap 8                                     |
-| Composable primitives (`asChild` / slots, a menu trigger, a popover)      | Radix, React Aria                                    | fixed shapes; `Menu` has no trigger, `Dialog` opens by mounting   | roadmap 9                                     |
+| Composable primitives (`asChild` / slots, a menu trigger, a popover)      | Radix, React Aria                                    | `MenuButton`, `Popover`; no `asChild`, `Dialog` opens by mounting | roadmap 9                                     |
 | Automated axe + visual regression in CI                                   | Radix, Chakra                                        | local Playwright harness only                                     | roadmap 5                                     |
 | Bundle-size budget in CI                                                  | MUI, Mantine (size-limit)                            | none                                                              | roadmap 10                                    |

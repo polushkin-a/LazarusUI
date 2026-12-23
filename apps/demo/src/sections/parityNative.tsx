@@ -49,6 +49,7 @@ import {
 } from '@vessel-ui/native'
 import * as D from '../parity/data'
 import { BASICS } from './basicsNative'
+import { OVERLAYS } from './overlaysNative'
 import { Row } from './Row'
 
 function Switchy() {
@@ -426,4 +427,5 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     />
   ),
   ...BASICS,
+  ...OVERLAYS,
 }

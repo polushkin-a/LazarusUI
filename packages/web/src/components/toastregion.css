@@ -1,0 +1,78 @@
+/* ToastRegion — a stack of toasts in a corner of the window. */
+@layer vessel {
+  .vsl-toast-region {
+    --_y: 1;
+    position: fixed;
+    inset: auto;
+    inset-block-end: var(--vsl-toast-region-inset, calc(16px * var(--vsl-scale, 1)));
+    inset-inline-end: var(--vsl-toast-region-inset, calc(16px * var(--vsl-scale, 1)));
+    z-index: var(--vsl-z-toast, 1300);
+    margin: 0;
+    border: 0;
+    padding: 0;
+    box-sizing: border-box;
+    max-width: calc(100vw - 2 * var(--vsl-toast-region-inset, 16px * var(--vsl-scale, 1)));
+    max-height: none;
+    overflow: visible;
+    background: none;
+    color: inherit;
+    outline: none;
+    /* Only the toasts take presses, not the space between them. */
+    pointer-events: none;
+    flex-direction: column;
+  }
+  .vsl-toast-region:popover-open {
+    display: flex;
+  }
+  .vsl-toast-region[data-placement^="top"] {
+    --_y: -1;
+    inset-block: var(--vsl-toast-region-inset, calc(16px * var(--vsl-scale, 1))) auto;
+    flex-direction: column-reverse;
+  }
+  .vsl-toast-region[data-placement$="start"] {
+    inset-inline: var(--vsl-toast-region-inset, calc(16px * var(--vsl-scale, 1))) auto;
+  }
+  .vsl-toast-region:is([data-placement="top"], [data-placement="bottom"]) {
+    inset-inline: 0;
+    margin-inline: auto;
+    width: fit-content;
+  }
+  .vsl-toast-region:focus-visible .vsl-toast {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-toast-region__slot {
+    display: grid;
+    grid-template-rows: 1fr;
+    padding-block-start: var(--vsl-toast-region-gap, calc(10px * var(--vsl-scale, 1)));
+    animation: vslToastIn 0.24s var(--vsl-fx);
+  }
+  .vsl-toast-region[data-placement^="top"] > .vsl-toast-region__slot {
+    padding-block: 0 var(--vsl-toast-region-gap, calc(10px * var(--vsl-scale, 1)));
+  }
+  .vsl-toast-region__slot[data-leaving] {
+    animation: vslToastOut 0.2s var(--vsl-fx) forwards;
+  }
+  .vsl-toast-region__clip {
+    min-height: 0;
+    pointer-events: auto;
+  }
+  .vsl-toast-region__slot[data-leaving] > .vsl-toast-region__clip {
+    overflow: hidden;
+    pointer-events: none;
+  }
+  @keyframes vslToastIn {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(calc(var(--_y) * 24px));
+    }
+  }
+  @keyframes vslToastOut {
+    to {
+      grid-template-rows: 0fr;
+      padding-block: 0;
+      opacity: 0;
+    }
+  }
+}

@@ -7,7 +7,7 @@
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
-import { clamp } from '@vessel-ui/core'
+import { clamp, type FloatAlign, type FloatSide, placeFloating } from '@vessel-ui/core'
 import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { useControlled } from './system'
 
@@ -213,7 +213,9 @@ export const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : 
 
 export interface FloatingOptions {
   /** Preferred side; flips when there isn't room. Default `bottom`. */
-  side?: 'top' | 'bottom'
+  side?: FloatSide
+  /** Which edges line up. Default `start`. */
+  align?: FloatAlign
   /** Gap to the anchor, px. */
   offset?: number
   /** Make the layer at least as wide as the anchor. */
@@ -222,7 +224,7 @@ export interface FloatingOptions {
 
 /**
  * Positions `layer` next to `anchor` while `open`: the layer is shown in the top layer (`popover="manual"`), placed
- * with `position: fixed` through `--_fx` / `--_fy` (and `--_fw` with `matchWidth`), flipped to the other side when
+ * with `position: fixed` through `--_fx` / `--_fy` (and `--_fw` with `matchWidth`; `--_fh` is the height free there), flipped to the other side when
  * it would leave the viewport, clamped horizontally, and kept in place on scroll and resize. It sets
  * `data-side="top|bottom"` for styling.
  */
@@ -230,7 +232,7 @@ export function useFloating(
   anchor: RefObject<HTMLElement | null>,
   layer: RefObject<HTMLElement | null>,
   open: boolean,
-  { side = 'bottom', offset = 6, matchWidth }: FloatingOptions = {},
+  { side = 'bottom', align = 'start', offset = 6, matchWidth }: FloatingOptions = {},
 ) {
   useIsoLayoutEffect(() => {
     const a = anchor.current
@@ -243,30 +245,19 @@ export function useFloating(
         // already showing, or popovers unsupported: `position: fixed` still escapes most clipping
       }
     }
+    const options = { side, align, offset, rtl: isRtl(a) }
     const place = () => {
       const r = a.getBoundingClientRect()
-      const vw = document.documentElement.clientWidth
-      const vh = document.documentElement.clientHeight
+      const { clientWidth: width, clientHeight: height } = document.documentElement
       if (matchWidth) l.style.setProperty('--_fw', `${r.width}px`)
-      const lw = l.offsetWidth
-      const lh = l.offsetHeight
-      const below = vh - r.bottom - offset
-      const above = r.top - offset
-      const s =
-        side === 'bottom'
-          ? below >= lh || below >= above
-            ? 'bottom'
-            : 'top'
-          : above >= lh || above >= below
-            ? 'top'
-            : 'bottom'
-      const y = s === 'bottom' ? r.bottom + offset : r.top - offset - lh
-      const rtl = isRtl(a)
-      const x0 = rtl ? r.right - lw : r.left
-      const x = clamp(x0, 8, vw - lw - 8)
-      l.style.setProperty('--_fx', `${Math.round(x)}px`)
-      l.style.setProperty('--_fy', `${Math.round(Math.max(8, y))}px`)
-      l.dataset.side = s
+      // The height it would like: a layer that scrolls (`max-height: var(--_fh)`) is measured whole.
+      const tall = Math.max(l.offsetHeight, l.scrollHeight + l.offsetHeight - l.clientHeight)
+      const at = placeFloating(r, { width: l.offsetWidth, height: tall }, { width, height }, options)
+      // Above the anchor a layer cut to the room there starts at the top edge, so `y` needs no correction.
+      l.style.setProperty('--_fx', `${Math.round(at.x)}px`)
+      l.style.setProperty('--_fy', `${Math.round(at.y)}px`)
+      l.style.setProperty('--_fh', `${Math.floor(at.room)}px`)
+      l.dataset.side = at.side
     }
     place()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
@@ -286,7 +277,7 @@ export function useFloating(
         }
       }
     }
-  }, [open, side, offset, matchWidth])
+  }, [open, side, align, offset, matchWidth])
 }
 
 /**

@@ -1,7 +1,7 @@
 // Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
 // props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
-import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
+import { Children, createContext, type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   AccessibilityInfo,
   type AccessibilityRole,
@@ -9,6 +9,7 @@ import {
   Animated,
   Easing,
   type GestureResponderEvent,
+  I18nManager,
   type LayoutChangeEvent,
   Pressable,
   type PressableStateCallbackType,
@@ -91,6 +92,12 @@ function transformList(t: ViewStyle['transform']): unknown[] {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+
+/** Set by ToastRegion, which announces its toasts itself: a live region inside another would be read twice. */
+export const InToastRegion = createContext(false)
+
+/** Whether the app runs right to left (react-native-web keeps no `isRTL` of its own). */
+export const isRtl = () => !!I18nManager.isRTL
 
 /** Whether a node is nothing but text (`a string`, `{n} visits`): on a phone it must stand in a `<Text>`. */
 export const isText = (node: ReactNode) => {

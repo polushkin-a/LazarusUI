@@ -14,6 +14,7 @@ import {
   Chip,
   ConnectedGroup,
   Dialog,
+  Drawer,
   DropArea,
   EmptyState,
   Fab,
@@ -48,12 +49,14 @@ import {
   TextArea,
   TextField,
   Toast,
+  ToastRegion,
   Toggle,
   Tooltip,
   TreeSelect,
   VolumeFader,
   WaveProgress,
 } from './controls'
+import { createToaster } from '@vessel-ui/core'
 import { layoutStyle, type StyleProps } from './system'
 
 const no = () => {}
@@ -149,8 +152,12 @@ describe('style and layout props', () => {
       ...Object.keys(CONTROLS).map((k) => k.split(' ')[0]),
       'Badge',
       'Dialog',
+      'Drawer',
+      'MenuButton',
+      'Popover',
       'Select',
       'Switch',
+      'ToastRegion',
     ])
     expect(all.filter((k) => !covered.has(k))).toEqual([])
   })
@@ -230,6 +237,18 @@ describe('style and layout props', () => {
     render(<Dialog inline title="Remove?" width={400} style={{ backgroundColor: '#010203' }} />)
     const card = screen.getByRole('heading', { name: 'Remove?' }).parentElement as HTMLElement
     expect([card.style.width, card.style.backgroundColor]).toEqual(['400px', 'rgba(1, 2, 3, 1.00)'])
+  })
+
+  it('Drawer and ToastRegion: they go on the panel and on the region', () => {
+    render(
+      <Drawer open onClose={no} title="Filters" width={300} style={{ backgroundColor: '#010203' }}>
+        x
+      </Drawer>,
+    )
+    const { style } = screen.getByRole('group', { name: 'Filters' })
+    expect([style.width, style.backgroundColor]).toEqual(['300px', 'rgba(1, 2, 3, 1.00)'])
+    const { container } = render(<ToastRegion toaster={createToaster()} width={200} />)
+    expect((container.firstElementChild as HTMLElement).style.width).toBe('200px')
   })
 
   it('layoutStyle: booleans for grow and shrink, unset props left out', () => {

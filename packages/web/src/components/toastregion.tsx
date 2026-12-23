@@ -1,0 +1,174 @@
+'use client'
+// ToastRegion: draws the toasts of a `createToaster()` queue in a corner of the window. Put it once near the root of
+// the app, and call `toaster.show(…)` from anywhere. Each message is also written into a live region that is on the
+// page from the start, so screen readers announce it whatever they do with regions that arrive already filled.
+// F8 moves focus to the toasts, however far down the page they are, and back.
+// Parts: .vsl-toast-region[data-placement] · __slot[data-leaving] · __clip. Tokens: --vsl-toast-region-inset 16 ·
+// --vsl-toast-region-gap 10 · --vsl-z-toast 1300.
+import type { Toaster, ToastItem } from '@vessel-ui/core'
+import { type HTMLAttributes, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useIsoLayoutEffect } from '../a11y'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { Toast } from './toast'
+import './toastregion.css'
+
+export type ToastPlacement = 'top-start' | 'top' | 'top-end' | 'bottom-start' | 'bottom' | 'bottom-end'
+
+export interface ToastRegionProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'children' | 'popover'> {
+  /** The queue it draws, made once with `createToaster()`. */
+  toaster: Toaster
+  /** Where in the window. Default `bottom-end`. */
+  placement?: ToastPlacement
+  /** Accessible name of the region (i18n). */
+  label?: string
+  /** Accessible name of each toast's ✕ (i18n). */
+  closeLabel?: string
+  /** The key that moves focus to the toasts, and back; `null` for none. Default `F8`. */
+  hotkey?: string | null
+  ref?: Ref<HTMLElement>
+}
+
+const urgent = (t: ToastItem) => t.level === 'crit' || t.level === 'warn'
+const NONE: readonly ToastItem[] = []
+
+/** A message in a live region: read when it arrives, then taken out, so it isn't met a second time while browsing. */
+function Announced({ text }: { text: string }) {
+  const [said, setSaid] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setSaid(true), 1000)
+    return () => clearTimeout(id)
+  }, [])
+  return said ? null : <div>{text}</div>
+}
+
+export function ToastRegion({
+  toaster,
+  placement = 'bottom-end',
+  label = 'Notifications',
+  closeLabel,
+  hotkey = 'F8',
+  ref,
+  ...props
+}: ToastRegionProps) {
+  const toasts = useSyncExternalStore(toaster.subscribe, toaster.get, () => NONE)
+  const own = useRef<HTMLElement>(null)
+  const root = useMergedRef(own, ref)
+  /** Focus inside the region, and where it was before it came in. */
+  const inside = useRef<Element | null>(null)
+  const before = useRef<HTMLElement | null>(null)
+  const some = toasts.length > 0
+
+  useIsoLayoutEffect(() => {
+    const el = own.current
+    if (!some || !el) return
+    try {
+      el.showPopover?.()
+    } catch {
+      // already showing
+    }
+    return () => {
+      try {
+        el.hidePopover?.()
+      } catch {
+        // already hidden
+      }
+    }
+  }, [some])
+
+  const leave = () => {
+    inside.current = null
+    if (before.current?.isConnected) before.current.focus()
+    else if (own.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
+  }
+  // The toast that had focus is gone: go on to another one, or back to where focus came from, unless it has moved
+  // elsewhere while the toast was on its way out.
+  useIsoLayoutEffect(() => {
+    if (!inside.current || (some && inside.current.isConnected)) return
+    const now = document.activeElement
+    if (now && now !== document.body && !own.current?.contains(now)) {
+      inside.current = null
+      return
+    }
+    const next = own.current?.querySelector<HTMLElement>('.vsl-toast-region__slot:not([data-leaving]) button')
+    if (next) next.focus()
+    else leave()
+  }, [toasts, some])
+
+  useEffect(() => {
+    if (!hotkey || !some) return
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== hotkey || e.defaultPrevented) return
+      e.preventDefault()
+      if (own.current?.contains(document.activeElement)) leave()
+      else own.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [hotkey, some])
+
+  const say = (list: readonly ToastItem[]) =>
+    list.map((t) => <Announced key={`${t.id}-${t.version}`} text={[t.title, t.text].filter(Boolean).join('. ')} />)
+  const { className, style, rest } = rootProps('vsl-toast-region', props)
+  return (
+    <>
+      <div className="vsl-visually-hidden" aria-live="polite">
+        {say(toasts.filter((t) => !urgent(t)))}
+      </div>
+      <div className="vsl-visually-hidden" aria-live="assertive">
+        {say(toasts.filter(urgent))}
+      </div>
+      <section
+        aria-label={label}
+        {...rest}
+        ref={root}
+        tabIndex={-1}
+        popover="manual"
+        data-placement={placement}
+        className={className}
+        style={style}
+        onFocus={(e) => {
+          rest.onFocus?.(e)
+          if (!inside.current) before.current = e.relatedTarget as HTMLElement | null
+          inside.current = e.target
+        }}
+        onBlur={(e) => {
+          rest.onBlur?.(e)
+          const to = e.relatedTarget as Node | null
+          if (to && !e.currentTarget.contains(to)) inside.current = null
+        }}
+      >
+        {toasts.map((t) => (
+          <div key={t.id} className="vsl-toast-region__slot" data-leaving={t.leaving || undefined} inert={t.leaving}>
+            <div className="vsl-toast-region__clip">
+              <Toast
+                // A replaced toast starts its countdown over.
+                key={t.version}
+                role="group"
+                aria-label={t.title}
+                level={t.level}
+                title={t.title}
+                text={t.text}
+                icon={t.icon}
+                auto={t.duration !== null && !t.leaving}
+                duration={t.duration ?? undefined}
+                hideProgress={t.duration === null}
+                action={
+                  t.action && {
+                    label: t.action.label,
+                    onClick: () => {
+                      // Closed first: the action may show the next toast under the same id ("Retry" → "Sending…").
+                      toaster.close(t.id)
+                      t.action?.onClick()
+                    },
+                  }
+                }
+                onClose={() => toaster.close(t.id)}
+                closeLabel={closeLabel}
+              />
+            </div>
+          </div>
+        ))}
+      </section>
+    </>
+  )
+}

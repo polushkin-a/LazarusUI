@@ -1,0 +1,141 @@
+// RN twin of web/components/toastregion — ToastRegion.
+import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react'
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native'
+import { TOAST_EXIT_MS, type Theme, type Toaster, type ToastItem } from '@vessel-ui/core'
+import { InToastRegion, useReducedMotion } from './base'
+import { Toast } from './toast'
+import { boxStyle, type StyleProps } from '../system'
+
+export type ToastPlacement = 'top-start' | 'top' | 'top-end' | 'bottom-start' | 'bottom' | 'bottom-end'
+
+// From a style sheet: react-native-web writes a plain style object inline, where `box-none` is no CSS value.
+const touch = StyleSheet.create({ through: { pointerEvents: 'box-none' } })
+
+/** One toast on its way in, in its place, or on its way out; the others move up as it folds. */
+function Slot({ up, leaving, children }: { up: boolean; leaving: boolean; children: ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current
+  const h = useRef(0)
+  const still = useReducedMotion()
+  useEffect(() => {
+    const a = Animated.timing(v, {
+      toValue: leaving ? 0 : 1,
+      duration: still ? 0 : leaving ? TOAST_EXIT_MS : 240,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    })
+    a.start()
+    return () => a.stop()
+  }, [leaving, still, v])
+  return (
+    <Animated.View
+      onLayout={(e) => {
+        if (!leaving) h.current = e.nativeEvent.layout.height
+      }}
+      style={[
+        {
+          maxWidth: '100%',
+          opacity: v,
+          transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [up ? -24 : 24, 0] }) }],
+        },
+        leaving && {
+          height: v.interpolate({ inputRange: [0, 1], outputRange: [0, h.current] }),
+          overflow: 'hidden',
+          pointerEvents: 'none',
+        },
+      ]}
+    >
+      <View style={up ? { paddingBottom: 10 } : { paddingTop: 10 }}>{children}</View>
+    </Animated.View>
+  )
+}
+
+/**
+ * ToastRegion: draws the toasts of a `createToaster()` queue over the screen. Put it once, last in the app's root view,
+ * and call `toaster.show(…)` from anywhere. `inset` keeps it off the edges: add the safe area to it.
+ */
+export function ToastRegion({
+  toaster,
+  placement = 'bottom',
+  closeLabel,
+  inset = 16,
+  t,
+  ...box
+}: {
+  /** The queue it draws, made once with `createToaster()`. */
+  toaster: Toaster
+  /** Where on the screen. Default `bottom`. */
+  placement?: ToastPlacement
+  /** Accessible name of each toast's ✕ (i18n). */
+  closeLabel?: string
+  /** Distance to the edges of the screen. Default 16. */
+  inset?: number
+  t?: Theme
+} & StyleProps) {
+  const toasts = useSyncExternalStore(toaster.subscribe, toaster.get, toaster.get)
+  // iOS has no live regions: each new message is announced once.
+  const said = useRef(new Set<string>())
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return
+    const now = new Set(toasts.map((i) => `${i.id}-${i.version}`))
+    for (const i of toasts)
+      if (!said.current.has(`${i.id}-${i.version}`))
+        AccessibilityInfo.announceForAccessibility([i.title, i.text].filter(Boolean).join('. '))
+    said.current = now
+  }, [toasts])
+  const up = placement.startsWith('top')
+  const edge = placement.endsWith('start') ? 'flex-start' : placement.endsWith('end') ? 'flex-end' : 'center'
+  const toast = (i: ToastItem) => (
+    <Toast
+      // A replaced toast starts its countdown over.
+      key={i.version}
+      level={i.level}
+      title={i.title}
+      text={i.text}
+      icon={i.icon}
+      auto={i.duration !== null && !i.leaving}
+      duration={i.duration ?? undefined}
+      hideProgress={i.duration === null}
+      action={
+        i.action && {
+          label: i.action.label,
+          onClick: () => {
+            // Closed first: the action may show the next toast under the same id ("Retry" → "Sending…").
+            toaster.close(i.id)
+            i.action?.onClick()
+          },
+        }
+      }
+      onClose={() => toaster.close(i.id)}
+      closeLabel={closeLabel}
+      t={t}
+    />
+  )
+  return (
+    // On the page from the start, so a message that arrives is announced (Android, the web).
+    <View
+      accessibilityLiveRegion={toasts.some((i) => i.level === 'crit' || i.level === 'warn') ? 'assertive' : 'polite'}
+      style={[
+        {
+          position: 'absolute',
+          left: inset,
+          right: inset,
+          zIndex: 1300,
+          elevation: 24,
+          alignItems: edge,
+          flexDirection: up ? 'column-reverse' : 'column',
+        },
+        up ? { top: inset } : { bottom: inset },
+        boxStyle(box),
+        touch.through,
+      ]}
+    >
+      <InToastRegion.Provider value>
+        {toasts.map((i) => (
+          <Slot key={i.id} up={up} leaving={i.leaving}>
+            {toast(i)}
+          </Slot>
+        ))}
+      </InToastRegion.Provider>
+    </View>
+  )
+}
