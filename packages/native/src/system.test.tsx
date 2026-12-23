@@ -2,9 +2,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  Accordion,
+  Alert,
+  Avatar,
+  AvatarGroup,
   Badge,
   Breadcrumbs,
   Button,
+  Card,
   Check,
   Chip,
   ConnectedGroup,
@@ -18,6 +23,7 @@ import {
   HueSlider,
   IconButton,
   IconGrid,
+  Link,
   ListRow,
   Loader,
   Menu,
@@ -106,6 +112,21 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   ListRow: (p) => <ListRow icon="mic" title="x" {...p} />,
   Menu: (p) => <Menu items={[]} {...p} />,
   EmptyState: (p) => <EmptyState icon="mic" title="x" {...p} />,
+  Avatar: (p) => <Avatar name="x" {...p} />,
+  AvatarGroup: (p) => (
+    <AvatarGroup {...p}>
+      <Avatar name="x" />
+    </AvatarGroup>
+  ),
+  Card: (p) => <Card title="x" {...p} />,
+  'Card (pressable)': (p) => <Card title="x" onClick={no} {...p} />,
+  Link: (p) => (
+    <Link href="#x" {...p}>
+      x
+    </Link>
+  ),
+  Alert: (p) => <Alert title="x" {...p} />,
+  Accordion: (p) => <Accordion items={[]} {...p} />,
   PageStrip: (p) => <PageStrip pages={2} page={0} onPage={no} {...p} />,
 }
 

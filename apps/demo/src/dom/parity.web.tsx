@@ -47,20 +47,8 @@ import {
   WaveProgress,
 } from '@vessel-ui/web'
 import * as D from '../parity/data'
-
-const Row = ({ children, col }: { children: ReactNode; col?: boolean }) => (
-  <div
-    style={{
-      display: 'flex',
-      flexDirection: col ? 'column' : 'row',
-      flexWrap: 'wrap',
-      gap: 12,
-      alignItems: col ? 'stretch' : 'center',
-    }}
-  >
-    {children}
-  </div>
-)
+import { BASICS } from './basics.web'
+import { Row } from './Row.web'
 
 function Switchy() {
   const [a, setA] = useState(true)
@@ -436,4 +424,5 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
       action={{ label: 'Open Settings', onClick: () => {} }}
     />
   ),
+  ...BASICS,
 }

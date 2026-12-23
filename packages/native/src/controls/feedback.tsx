@@ -6,19 +6,10 @@ import Svg, { Path } from 'react-native-svg'
 import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { ariaValue, mono, ui, useLoop, useT } from './base'
+import { type Tone, tones } from './tones'
 import { boxStyle, splitBox, type StyleProps } from '../system'
 
-export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
-const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({
-  pc: { bg: t.pc, fg: t.onPc },
-  primary: { bg: t.primary, fg: t.onPrimary },
-  alert: { bg: t.crit, fg: t.onStatus },
-  ok: { bg: t.okC, fg: t.ok },
-  warn: { bg: t.warnC, fg: t.warn },
-  crit: { bg: t.critC, fg: t.crit },
-  tertiary: { bg: t.tc, fg: t.onTc },
-  neutral: { bg: t.s3, fg: t.onVar },
-})
+export type { Tone } from './tones'
 
 /** Badge: a count/label pill — `compact` is the 20px mono count, else a 24px chip with an optional icon. */
 export function Badge({

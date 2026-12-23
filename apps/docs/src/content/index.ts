@@ -1,3 +1,4 @@
+import { ACCORDION, ALERT, AVATAR, CARD, LINK } from './basics'
 import { GRID } from './grid'
 import { INPUTS } from './inputs'
 import { FEEDBACK, NAVIGATION } from './navfeedback'
@@ -14,8 +15,13 @@ export const PAGES: DocPage[] = [
   ...INPUTS,
   ...SELECTION,
   ...NAVIGATION,
+  LINK,
   ...FEEDBACK,
+  ALERT,
+  CARD,
+  ACCORDION,
   ...SURFACES,
+  AVATAR,
   ...MORE,
   ...GRID,
 ]

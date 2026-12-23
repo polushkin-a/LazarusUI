@@ -66,6 +66,7 @@ export function TextField({
       {label ? <Caption t={t} label={label} required={required} /> : null}
       <Pressable
         accessible={false}
+        tabIndex={-1}
         disabled={disabled}
         onPress={() => ref.current?.focus()}
         style={(s) => ({
@@ -328,6 +329,7 @@ export function SearchBar({
   return (
     <Pressable
       accessible={false}
+      tabIndex={-1}
       onPress={() => ref.current?.focus()}
       style={(s) => [
         {

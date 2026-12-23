@@ -1,0 +1,39 @@
+/* Link — an underlined text link; size and weight come from the text around it. */
+@layer vessel {
+  .vsl-link {
+    /* the hidden "(opens in a new tab)" is placed against the link, not the page */
+    position: relative;
+    color: var(--vsl-link-color, var(--vsl-primary));
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .vsl-link[data-tone="inherit"] {
+    color: var(--vsl-link-color, inherit);
+  }
+  .vsl-link[data-underline="hover"] {
+    text-decoration-line: none;
+  }
+  .vsl-link:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .vsl-link:hover {
+      text-decoration-thickness: 2px;
+    }
+    .vsl-link[data-underline="hover"]:hover {
+      text-decoration-line: underline;
+      text-decoration-thickness: from-font;
+    }
+  }
+  .vsl-link__icon {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-start: 0.2em;
+    vertical-align: -0.08em;
+  }
+}

@@ -131,6 +131,11 @@ A second pass against the WAI-ARIA Authoring Practices (and the behaviour of Rad
   gained Page Up/Down and Home/End.
 - **Pointer events** in `GridCanvas` (touch and pen drag, `pointercancel` puts the tile back).
 
+### Components added
+
+- `Avatar` and `AvatarGroup`, `Card`, `Link`, `Alert`, `Accordion`, on both renderers, with a docs page and a row in the
+  demo's parity table each.
+
 ### Documentation and site
 
 - `docs/getting-started.md`, `docs/customization.md`, `docs/theming.md` — the guides.

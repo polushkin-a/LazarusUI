@@ -1,7 +1,7 @@
 // Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
 // props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Children, type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   AccessibilityInfo,
   type AccessibilityRole,
@@ -92,6 +92,35 @@ function transformList(t: ViewStyle['transform']): unknown[] {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
+/** Whether a node is nothing but text (`a string`, `{n} visits`): on a phone it must stand in a `<Text>`. */
+export const isText = (node: ReactNode) => {
+  const all = Children.toArray(node)
+  return all.length > 0 && all.every((c) => typeof c === 'string' || typeof c === 'number')
+}
+
+/** The press spring of a control: its live state, the handlers that keep it (spread them on the Pressable) and the
+ * `transform` that adds the scale to the caller's own. */
+export function usePressScale(scale: number, disabled?: boolean) {
+  const v = useRef(new Animated.Value(1)).current
+  // An animated Pressable takes no style function, so the state it would pass is kept here.
+  const [held, setHeld] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const press = (on: boolean) => () => {
+    setHeld(on)
+    Animated.spring(v, { toValue: on ? scale : 1, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
+  }
+  return {
+    state: { pressed: held && !disabled, hovered: hovered && !disabled } as PState,
+    handlers: {
+      onPressIn: press(true),
+      onPressOut: press(false),
+      onHoverIn: () => setHovered(true),
+      onHoverOut: () => setHovered(false),
+    },
+    transform: (own?: ViewStyle['transform']) => [...transformList(own), { scale: v }] as never,
+  }
+}
+
 /**
  * A Pressable that squishes on a spring while held (scale .94, corners square off) — the RN twin of the
  * DOM's `:active { transform: scale(); border-radius }`. `style` gets the live press/hover state. One view carries the
@@ -118,15 +147,7 @@ export function Squish({
   /** Role (default `button`), name and state for screen readers. */
   a11y?: A11y
 }) {
-  const v = useRef(new Animated.Value(1)).current
-  // An animated Pressable takes no style function, so the state it would pass is kept here.
-  const [held, setHeld] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const s: PState = { pressed: held && !disabled, hovered: hovered && !disabled }
-  const press = (on: boolean) => () => {
-    setHeld(on)
-    Animated.spring(v, { toValue: on ? scale : 1, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
-  }
+  const { state: s, handlers, transform: scaled } = usePressScale(scale, disabled)
   const all: StyleProp<ViewStyle> = [style(s), boxStyle(box)]
   const { transform, ...look } = StyleSheet.flatten(all) ?? {}
   return (
@@ -135,11 +156,8 @@ export function Squish({
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={onPress}
-      onPressIn={press(true)}
-      onPressOut={press(false)}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      style={{ ...look, transform: [...transformList(transform), { scale: v }] as never }}
+      {...handlers}
+      style={{ ...look, transform: scaled(transform) }}
     >
       {typeof children === 'function' ? children(s) : children}
     </AnimatedPressable>
