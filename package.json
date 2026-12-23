@@ -16,6 +16,8 @@
     "demo:native": "npm run start --workspace @vessel-ui/demo",
     "docs": "npm run dev --workspace @vessel-ui/docs",
     "docs:build": "npm run build --workspace @vessel-ui/docs",
+    "build": "node scripts/build-packages.mjs",
+    "build:check": "node scripts/check-packages.mjs",
     "pages:build": "node scripts/build-pages.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
