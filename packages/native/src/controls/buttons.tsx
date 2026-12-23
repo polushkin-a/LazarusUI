@@ -2,7 +2,7 @@
 import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { Squish, ui, useLoop, useT } from './base'
+import { type PState, Squish, ui, useLoop, useT } from './base'
 import type { StyleProps } from '../system'
 
 export type BtnVariant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger'
@@ -11,19 +11,20 @@ export type BtnSize = 'default' | 'medium' | 'small'
 const SIZE: Record<BtnSize, { h: number; r: number; pr: number; fs: number; pad: number; icon: number }> = {
   default: { h: 48, r: 24, pr: 14, fs: 15, pad: 22, icon: 18 },
   medium: { h: 40, r: 20, pr: 12, fs: 14, pad: 18, icon: 18 },
-  small: { h: 32, r: 16, pr: 10, fs: 13, pad: 14, icon: 17 },
+  small: { h: 32, r: 16, pr: 10, fs: 13, pad: 14, icon: 18 },
 }
 
-function colors(t: Theme, v: BtnVariant, hov: boolean): { bg: string; fg: string; ring?: string } {
+function colors(t: Theme, v: BtnVariant, { hovered, pressed }: PState): { bg: string; fg: string; ring?: string } {
+  const wash = pressed ? t.s3 : hovered ? t.s2 : 'transparent'
   switch (v) {
     case 'filled':
       return { bg: t.primary, fg: t.onPrimary }
     case 'tonal':
       return { bg: t.pc, fg: t.onPc }
     case 'outlined':
-      return { bg: hov ? t.s2 : 'transparent', fg: t.on, ring: t.outline }
+      return { bg: wash, fg: t.on, ring: t.outline }
     case 'text':
-      return { bg: hov ? t.s2 : 'transparent', fg: t.primary }
+      return { bg: wash, fg: t.primary }
     case 'danger':
       return { bg: t.crit, fg: t.onStatus }
   }
@@ -79,15 +80,17 @@ export function Button({
       disabled={off || loading}
       a11y={{ state: { busy: !!loading, expanded } }}
       onPress={onClick}
-      style={({ pressed, hovered }) => {
-        const c = colors(t, variant, hovered)
+      style={(st) => {
+        const c = colors(t, variant, st)
+        // the outline takes room of its own here: it comes out of the padding, as the DOM's inset ring does
+        const edge = c.ring && !off ? 1.5 : 0
         return {
           height: s.h,
           ...(block ? { alignSelf: 'stretch' } : null),
-          paddingHorizontal: s.pad,
-          borderRadius: pressed ? s.pr : s.r,
+          paddingHorizontal: s.pad - edge,
+          borderRadius: st.pressed ? s.pr : s.r,
           backgroundColor: off ? (variant === 'text' ? 'transparent' : t.s2) : c.bg,
-          borderWidth: c.ring && !off ? 1.5 : 0,
+          borderWidth: edge,
           borderColor: c.ring,
           flexDirection: 'row',
           alignItems: 'center',
@@ -97,8 +100,8 @@ export function Button({
         }
       }}
     >
-      {({ hovered }) => {
-        const fg = off ? t.onVar : colors(t, variant, hovered).fg
+      {(st) => {
+        const fg = off ? t.onVar : colors(t, variant, st).fg
         return (
           <>
             {loading ? <Spinner color={fg} /> : icon ? <Icon name={icon} size={s.icon} color={fg} /> : null}
@@ -157,7 +160,9 @@ export function IconButton({
         opacity: disabled ? 0.4 : 1,
       })}
     >
-      {({ hovered }) => <Icon name={icon} size={glyph} color={selected ? t.onPc : hovered ? t.on : t.onVar} />}
+      {({ pressed, hovered }) => (
+        <Icon name={icon} size={glyph} color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar} />
+      )}
     </Squish>
   )
 }
@@ -180,6 +185,7 @@ export function Fab({
   return (
     <Squish
       box={box}
+      scale={0.92}
       a11y={{ label: title }}
       onPress={onClick}
       style={({ pressed }) => ({
@@ -189,14 +195,9 @@ export function Fab({
         backgroundColor: t.tc,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.26,
-        shadowRadius: 13,
-        elevation: 8,
       })}
     >
-      <Icon name={icon} size={24} color={t.onTc} />
+      <Icon name={icon} size={26} color={t.onTc} />
     </Squish>
   )
 }

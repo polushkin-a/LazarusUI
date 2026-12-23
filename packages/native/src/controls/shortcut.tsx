@@ -160,7 +160,7 @@ export function ShortcutRecorder({
     opacity: disabled ? 0.4 : 1,
   }
   return (
-    <View style={[{ gap: 6, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {rec || combo.length ? (
         // Not a button: it holds some.
         <View role="group" accessibilityLabel={combo.length ? combo.join('+') : L.listening} style={pad}>
@@ -209,9 +209,7 @@ export function ShortcutRecorder({
         <Pressable {...a11yProps({ label: L.record }, disabled)} disabled={disabled} onPress={start} style={pad}>
           <Icon name="keyboard" size={20} color={t.onVar} />
           <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>{L.idle}</Text>
-          {!disabled ? (
-            <Text style={{ ...ui(700), fontSize: 13, color: t.primary, marginRight: 2 }}>{L.record}</Text>
-          ) : null}
+          {!disabled ? <Text style={{ ...ui(700), fontSize: 13, color: t.primary }}>{L.record}</Text> : null}
         </Pressable>
       )}
       {conflict ? (

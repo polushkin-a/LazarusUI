@@ -71,6 +71,10 @@
     display: grid;
     place-items: center;
     cursor: pointer;
+    transition: transform 0.36s var(--vsl-sp-fast);
+  }
+  .vsl-page-strip__add:active {
+    transform: scale(0.92);
   }
   .vsl-page-strip__add:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));

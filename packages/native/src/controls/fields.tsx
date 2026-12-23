@@ -417,21 +417,21 @@ export function IconGrid({
           <Pressable
             {...a11yProps({ role: 'radio', label: image.title, state: { checked: image.selected } })}
             onPress={image.onSelect}
-            style={{
+            style={(s) => ({
               width: cell,
               height: cell,
               borderRadius: image.selected ? 14 : 12,
-              backgroundColor: image.selected ? t.pc : t.s2,
+              backgroundColor: image.selected ? t.pc : pstate(s).hovered ? t.s3 : t.s2,
               borderWidth: image.selected ? 2 : 0,
               borderColor: t.primary,
               alignItems: 'center',
               justifyContent: 'center',
-            }}
+            })}
           >
             <Image
               source={{ uri: image.src }}
               resizeMode="contain"
-              style={{ width: 26, height: 26, borderRadius: 6 }}
+              style={{ width: 30, height: 30, borderRadius: 8 }}
             />
           </Pressable>
         ) : null}
@@ -445,17 +445,17 @@ export function IconGrid({
                 {...a11yProps({ role: 'radio', label: n, state: { checked: sel } }, dis)}
                 disabled={dis}
                 onPress={() => onChange(n)}
-                style={{
+                style={(s) => ({
                   width: cell,
                   height: cell,
                   borderRadius: sel ? 14 : 12,
-                  backgroundColor: sel ? t.pc : t.s2,
+                  backgroundColor: sel ? t.pc : !dis && pstate(s).hovered ? t.s3 : t.s2,
                   borderWidth: sel ? 2 : 0,
                   borderColor: t.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: dis ? 0.4 : 1,
-                }}
+                })}
               >
                 <Icon name={n} size={22} color={sel ? t.onPc : dis ? t.onVar : t.on} />
               </Pressable>

@@ -2,8 +2,9 @@
 // Segmented: a --vsl-s2 track; the selected option lifts to --vsl-s1. Single choice, a
 // radiogroup to assistive tech: one tab stop, arrows (mirrored in RTL) / Home / End move the choice; `name` submits it
 // with a form. `fullWidth` stretches the options to fill the row.
-// Tokens: --vsl-segmented-height 40 · --vsl-segmented-bg (--vsl-s2) · --vsl-segmented-selected (--vsl-s1) ·
-// --vsl-segmented-font-size 13.5. Parts: .vsl-segmented[data-full-width][data-disabled] ·
+// Tokens: --vsl-segmented-height 40 (36 with icons alone) · --vsl-segmented-bg (--vsl-s2) ·
+// --vsl-segmented-selected (--vsl-s1) · --vsl-segmented-font-size 13.5.
+// Parts: .vsl-segmented[data-full-width][data-disabled][data-icon-only] ·
 // __option[data-selected][data-icon-only] · __icon.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue, useRadioGroup } from '../a11y'
@@ -28,7 +29,7 @@ export interface SegmentedProps
   value?: string
   defaultValue?: string
   onChange?: (v: string) => void
-  /** Track height in px (default 40, or the `--vsl-segmented-height` token). */
+  /** Track height in px (default 40, 36 with icons alone, or the `--vsl-segmented-height` token). */
   size?: number
   disabled?: boolean
   /** Stretch: options share the row equally. */
@@ -68,6 +69,7 @@ export function Segmented({
     <div
       data-disabled={disabled || undefined}
       data-full-width={fullWidth || undefined}
+      data-icon-only={options.every((o) => !o.label) || undefined}
       {...rest}
       {...group}
       className={className}

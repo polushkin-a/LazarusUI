@@ -210,6 +210,11 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
   tile pushed onto the next page), as the keyboard drop already did.
 - Native `usePager().goToPage` goes up to one blank page past the last (it stopped at the last one), as a drag held
   at the edge does.
+- **Sizes and states follow the design file**, web and native. The ones an app can notice: `Fab` has no shadow (set
+  `--vsl-fab-shadow` to get one back) and a 26 glyph; `Segmented` with icons alone is 36 tall, not 40; `Loader` on its
+  tile is 26 and `--vsl-primary`, not 20 and `--vsl-on-pc`; `FloatingTabBar` sits on `--vsl-s3`; the ring of a chosen
+  `RadioGroup` card is outside the card. Native outlined `Button` and unselected `Chip` are 3 narrower: their line comes
+  out of the padding, as on the web.
 
 ---
 

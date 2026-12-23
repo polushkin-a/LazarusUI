@@ -99,7 +99,8 @@
     background: var(--vsl-pc);
   }
   .vsl-loader[data-container] .vsl-loader__shape {
-    fill: var(--vsl-loader-color, var(--vsl-on-pc));
+    width: var(--vsl-loader-size, calc(26px * var(--vsl-scale, 1)));
+    height: var(--vsl-loader-size, calc(26px * var(--vsl-scale, 1)));
   }
   /* Each morph turns it a third more, easing with the shape: a spin that surges as it changes. */
   @keyframes vslLoaderSpin {

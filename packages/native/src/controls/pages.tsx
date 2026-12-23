@@ -1,9 +1,9 @@
 // RN twin of web/components/pages — PageStrip: a 64 --vsl-s1 pill of 34×52 page
 // cards (current = --vsl-pc + 2px --vsl-primary ring, drop target = --vsl-primary) and an "add page" card.
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, Squish, useT } from './base'
+import { mono, Squish, useT } from './base'
 import { boxStyle, type StyleProps } from '../system'
 
 export function PageStrip({
@@ -62,10 +62,8 @@ export function PageStrip({
               padding: 5,
               borderRadius: 12,
               backgroundColor: isHot ? t.primary : on ? t.pc : t.s2,
-              // the ring sits outside the card, like the DOM's box-shadow ring
-              outlineWidth: on ? 2 : 0,
-              outlineStyle: 'solid',
-              outlineColor: t.primary,
+              // outside the card; not an outline, which is the browser's focus ring
+              boxShadow: on ? `0 0 0 2px ${t.primary}` : 'none',
               justifyContent: 'flex-end',
               alignItems: 'center',
             })}
@@ -77,22 +75,23 @@ export function PageStrip({
         )
       })}
       {onAdd ? (
-        <Pressable
-          {...a11yProps({ label: addLabel })}
+        <Squish
+          scale={0.92}
+          a11y={{ label: addLabel }}
           onPress={onAdd}
-          style={(s) => ({
+          style={({ hovered }) => ({
             width: 34,
             height: 52,
             borderRadius: 12,
             borderWidth: 1.5,
             borderColor: t.outline,
-            backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
+            backgroundColor: hovered ? t.s2 : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
           })}
         >
-          {(s) => <Icon name="add" size={20} color={pstate(s).hovered ? t.on : t.onVar} />}
-        </Pressable>
+          {({ hovered }) => <Icon name="add" size={20} color={hovered ? t.on : t.onVar} />}
+        </Squish>
       ) : null}
     </View>
   )

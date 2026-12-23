@@ -35,8 +35,8 @@
     color: var(--vsl-on-pc);
   }
   @media (hover: hover) {
-    .vsl-icon-grid__cell:hover:not(:disabled) {
-      filter: brightness(1.1);
+    .vsl-icon-grid__cell:not([data-selected], :disabled):hover {
+      background: var(--vsl-s3);
     }
   }
   .vsl-icon-grid__icon {
@@ -44,10 +44,10 @@
     height: var(--vsl-icon-grid-glyph, calc(22px * var(--vsl-scale, 1)));
   }
   .vsl-icon-grid__image {
-    width: calc(26px * var(--vsl-scale, 1));
-    height: calc(26px * var(--vsl-scale, 1));
+    width: calc(30px * var(--vsl-scale, 1));
+    height: calc(30px * var(--vsl-scale, 1));
     object-fit: contain;
-    border-radius: calc(6px * var(--vsl-scale, 1));
+    border-radius: calc(8px * var(--vsl-scale, 1));
   }
   .vsl-icon-grid__upload {
     aspect-ratio: 1;

@@ -200,7 +200,7 @@
     padding: calc(8px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1)) calc(4px * var(--vsl-scale, 1));
   }
   .vsl-select__search {
-    margin: calc(2px * var(--vsl-scale, 1)) calc(2px * var(--vsl-scale, 1)) calc(4px * var(--vsl-scale, 1));
+    margin: calc(4px * var(--vsl-scale, 1)) calc(4px * var(--vsl-scale, 1)) calc(6px * var(--vsl-scale, 1));
     height: calc(36px * var(--vsl-scale, 1));
     flex: none;
     box-sizing: border-box;
@@ -232,7 +232,7 @@
   }
   .vsl-select__note {
     font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
-    margin-top: calc(6px * var(--vsl-scale, 1));
+    margin-top: calc(7px * var(--vsl-scale, 1));
     color: var(--vsl-on-var);
     display: flex;
     align-items: center;

@@ -45,10 +45,16 @@
     padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
   }
   .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option[data-selected] {
-    box-shadow: inset 0 0 0 2px var(--vsl-primary);
+    box-shadow: 0 0 0 2px var(--vsl-primary);
+    outline-offset: 4px;
   }
   @media (hover: hover) {
     .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option:hover {
+      background: var(--vsl-s3);
+    }
+    .vsl-radio-group:not([data-layout="cards"])
+      .vsl-radio-group__option:not([data-selected], :disabled):hover
+      .vsl-radio-group__ring {
       background: var(--vsl-s3);
     }
   }

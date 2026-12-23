@@ -43,7 +43,7 @@ export function Badge({
             flexGrow: wide ? 1 : 0,
             flexShrink: shrink,
             height: place.height == null && place.minHeight == null ? (compact ? 20 : 24) : 'auto',
-            paddingHorizontal: compact ? 10 : 9,
+            paddingHorizontal: compact || isMono ? 10 : 9,
             borderRadius: compact ? 10 : 12,
             backgroundColor: c.bg,
             flexDirection: 'row',
@@ -255,12 +255,13 @@ const EASE = Easing.bezier(0.65, 0, 0.35, 1)
 
 /** Loader — a shape that spins and morphs circle → diamond → star → circle; `container` sits it on a --vsl-pc tile. */
 export function Loader({
-  size = 20,
   container,
+  size = container ? 26 : 20,
   label = 'Loading',
   t: tp,
   ...box
 }: {
+  /** Shape size. Default 20, or 26 on the tile. */
   size?: number
   container?: boolean
   /** Accessible name. */
@@ -274,10 +275,10 @@ export function Loader({
   const thirds = { inputRange: [0, 1 / 3, 2 / 3, 1], easing: EASE }
   const d = v.interpolate({ ...thirds, outputRange: LOOP })
   const rotate = v.interpolate({ ...thirds, outputRange: ['0deg', '150deg', '300deg', '450deg'] })
-  const shape = (s: number, c: string) => (
+  const shape = (s: number) => (
     <Animated.View style={{ width: s, height: s, transform: [{ rotate }] }}>
       <Svg width={s} height={s} viewBox="0 0 100 100">
-        <AnimatedPath d={d} fill={c} />
+        <AnimatedPath d={d} fill={t.primary} />
       </Svg>
     </Animated.View>
   )
@@ -299,13 +300,13 @@ export function Loader({
           boxStyle(box),
         ]}
       >
-        {shape(size, t.onPc)}
+        {shape(size)}
       </View>
     )
   }
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy style={boxStyle(box)}>
-      {shape(size, t.primary)}
+      {shape(size)}
     </View>
   )
 }

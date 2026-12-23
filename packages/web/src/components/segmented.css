@@ -10,6 +10,10 @@
     display: inline-flex;
     gap: calc(2px * var(--vsl-scale, 1));
   }
+  /* Icons alone sit in a lower track, as 30×30 squares. */
+  .vsl-segmented[data-icon-only] {
+    --_h: var(--vsl-segmented-height, calc(36px * var(--vsl-scale, 1)));
+  }
   .vsl-segmented[data-full-width] {
     display: flex;
   }

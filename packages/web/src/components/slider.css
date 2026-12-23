@@ -66,8 +66,7 @@
     border-radius: 999px;
   }
   .vsl-slider__track:focus-visible {
-    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
-    outline-offset: 2px;
+    outline: none;
   }
   .vsl-slider__fill {
     position: absolute;
@@ -110,6 +109,11 @@
   }
   .vsl-slider[data-dragging] .vsl-slider__handle {
     width: 3px;
+  }
+  /* The ring is the handle's: the track is as wide as the row. */
+  .vsl-slider__track:focus-visible .vsl-slider__handle {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
   }
   /* A 3px tick dot: --vsl-on-primary over the fill, --vsl-on-var past the handle. */
   .vsl-slider__tick {

@@ -8,7 +8,8 @@
 // --vsl-button-font-size · --vsl-button-font-family · --vsl-button-font-weight · --vsl-button-bg · --vsl-button-fg ·
 // --vsl-button-icon-size; --vsl-icon-button-size 48 · --vsl-icon-button-glyph 18 · --vsl-icon-button-fg ·
 // --vsl-icon-button-radius · --vsl-icon-button-radius-selected · --vsl-icon-button-radius-pressed; --vsl-fab-size 56 ·
-// --vsl-fab-radius 18 · --vsl-fab-radius-pressed 28 · --vsl-fab-font-size 15 · --vsl-fab-shadow · --vsl-fab-glyph 24.
+// --vsl-fab-radius 18 · --vsl-fab-radius-pressed 28 · --vsl-fab-font-size 15 · --vsl-fab-shadow (none) ·
+// --vsl-fab-glyph 26.
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
