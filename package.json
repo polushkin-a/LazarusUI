@@ -57,7 +57,7 @@
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "pngjs": "^3.4.0",
+    "pngjs": "^7.0.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0",
     "yaml": "^2.9.1"
