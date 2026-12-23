@@ -1,0 +1,112 @@
+/* Accordion — rows that open to show their content. */
+@layer vessel {
+  .vsl-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--vsl-accordion-gap, calc(8px * var(--vsl-scale, 1)));
+    font-family: var(--vsl-font-ui);
+  }
+  .vsl-accordion__item {
+    border-radius: var(--vsl-accordion-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-accordion-bg, var(--vsl-s2));
+    color: var(--vsl-on);
+  }
+  .vsl-accordion__item[data-disabled] {
+    opacity: 0.45;
+  }
+  .vsl-accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
+  .vsl-accordion__trigger {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(52px * var(--vsl-scale, 1));
+    padding: calc(10px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
+    display: flex;
+    align-items: center;
+    gap: calc(12px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-accordion-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    cursor: pointer;
+    transition: background-color 0.15s var(--vsl-fx);
+  }
+  .vsl-accordion__trigger:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .vsl-accordion__trigger:not(:disabled):hover {
+      background: var(--vsl-accordion-bg-hover, var(--vsl-s3));
+    }
+  }
+  .vsl-accordion__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-accordion__meta {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .vsl-accordion__title,
+  .vsl-accordion__sub {
+    display: block;
+  }
+  .vsl-accordion__title {
+    font-size: var(--vsl-accordion-title-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+  }
+  .vsl-accordion__sub {
+    font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-accordion__chevron {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
+    transition: transform 0.3s var(--vsl-fx);
+  }
+  .vsl-accordion__item[data-open] > .vsl-accordion__heading .vsl-accordion__chevron {
+    transform: rotate(180deg);
+  }
+  /* A grid row can animate from 0 to the content's own height. */
+  .vsl-accordion__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.3s var(--vsl-fx),
+      visibility 0.3s;
+  }
+  .vsl-accordion__item[data-open] > .vsl-accordion__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .vsl-accordion__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  /* Clipped only while it opens: a menu or a focus ring in open content may stick out. */
+  .vsl-accordion__item[data-open] > .vsl-accordion__panel > .vsl-accordion__clip {
+    overflow: visible;
+    animation: vsl-accordion-clip 0.3s;
+  }
+  @keyframes vsl-accordion-clip {
+    from,
+    to {
+      overflow: hidden;
+    }
+  }
+  .vsl-accordion__content {
+    padding: calc(2px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
+    font-size: var(--vsl-accordion-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    line-height: 1.5;
+    color: var(--vsl-on-var);
+  }
+  @media (forced-colors: active) {
+    .vsl-accordion__item {
+      border: 1px solid CanvasText;
+    }
+  }
+}

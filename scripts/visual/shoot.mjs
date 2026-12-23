@@ -72,7 +72,8 @@ const PAGES = ['overview', 'theme', 'states', 'grid', 'controls', 'icons']
 
 const browser = await chromium.launch()
 try {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 5000 }, reducedMotion: 'reduce' })
+  // The demo scrolls inside the window, so the window is as tall as its longest page; a page that outgrows it fails.
+  const page = await browser.newPage({ viewport: { width: 1400, height: 16000 }, reducedMotion: 'reduce' })
   const errors = []
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)))
@@ -99,6 +100,14 @@ try {
           a.currentTime = 0
         }
       })
+      const cut = await page.evaluate(() =>
+        Math.max(
+          ...[...document.querySelectorAll('div')].map((e) =>
+            e.clientHeight > 5000 ? e.scrollHeight - e.clientHeight : 0,
+          ),
+        ),
+      )
+      if (cut > 1) errors.push(`${id}: ${cut}px do not fit in the window, make it taller`)
       await page.screenshot({ path: join(outDir, `${id}-${scheme}.png`), fullPage: true })
       shots++
     }

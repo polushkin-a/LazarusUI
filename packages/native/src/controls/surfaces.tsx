@@ -184,6 +184,7 @@ export function Dialog({
     // Swallows taps so they don't reach the scrim; the card itself is a container, not a control.
     <Pressable
       accessible={false}
+      tabIndex={-1}
       accessibilityViewIsModal
       onPress={() => {}}
       style={[
@@ -234,6 +235,7 @@ export function Dialog({
   const scrim = (
     <Pressable
       accessible={false}
+      tabIndex={-1}
       onPress={inline ? undefined : onCancel}
       style={{
         flex: inline ? undefined : 1,

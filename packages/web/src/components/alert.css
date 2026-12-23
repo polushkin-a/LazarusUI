@@ -1,0 +1,85 @@
+/* Alert — a tinted card in the page: an icon chip, a title, text, an action and a close button. */
+@layer vessel {
+  .vsl-alert {
+    --_bg: var(--vsl-pc);
+    --_chip-bg: var(--vsl-primary);
+    --_chip-fg: var(--vsl-on-primary);
+    --_ink: var(--vsl-on-pc);
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding: calc(12px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-alert-radius, calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-alert-bg, var(--_bg));
+    color: var(--vsl-on);
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-alert-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    line-height: 1.45;
+  }
+  .vsl-alert[data-tone="ok"] {
+    --_bg: var(--vsl-ok-c);
+    --_chip-bg: var(--vsl-ok);
+    --_chip-fg: var(--vsl-on-status);
+    --_ink: var(--vsl-ok);
+  }
+  .vsl-alert[data-tone="warn"] {
+    --_bg: var(--vsl-warn-c);
+    --_chip-bg: var(--vsl-warn);
+    --_chip-fg: var(--vsl-on-status);
+    --_ink: var(--vsl-warn);
+  }
+  .vsl-alert[data-tone="crit"] {
+    --_bg: var(--vsl-crit-c);
+    --_chip-bg: var(--vsl-crit);
+    --_chip-fg: var(--vsl-on-status);
+    --_ink: var(--vsl-crit);
+  }
+  .vsl-alert__chip {
+    width: calc(36px * var(--vsl-scale, 1));
+    height: calc(36px * var(--vsl-scale, 1));
+    flex: none;
+    border-radius: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--_chip-bg);
+    color: var(--_chip-fg);
+    display: grid;
+    place-items: center;
+  }
+  .vsl-alert__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  .vsl-alert__content {
+    flex: 1;
+    min-width: 0;
+    /* one line sits level with the middle of the chip */
+    min-height: calc(36px * var(--vsl-scale, 1));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(2px * var(--vsl-scale, 1));
+    overflow-wrap: anywhere;
+  }
+  .vsl-alert__title {
+    font-size: var(--vsl-alert-title-font-size, calc(14.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .vsl-alert__actions {
+    display: flex;
+    margin-block-start: calc(4px * var(--vsl-scale, 1));
+    /* the button's text lines up with the text above it */
+    margin-inline-start: calc(-14px * var(--vsl-scale, 1));
+  }
+  .vsl-alert__action {
+    --vsl-button-fg: var(--_ink);
+  }
+  .vsl-alert__close {
+    --vsl-icon-button-fg: var(--vsl-on);
+  }
+  @media (forced-colors: active) {
+    .vsl-alert {
+      border: 1px solid CanvasText;
+    }
+  }
+}

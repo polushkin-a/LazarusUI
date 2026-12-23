@@ -7,7 +7,7 @@ import { expect, it } from 'vitest'
 
 const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8')
 // Everything after the imports and the column's own Row wrapper: the specimens.
-const specs = (src: string) => src.slice(src.indexOf('function Switchy'))
+const specs = (src: string, from: string) => src.slice(src.indexOf(from))
 
 // The only differences allowed: the element that wraps a specimen, the export name, and how a bare text input
 // reports its value (DOM `onChange` event vs RN `onChangeText`).
@@ -18,6 +18,11 @@ const toNative = (src: string) =>
     .replace('DOM_SPECS', 'RN_SPECS')
     .replace('onChange={(e) => setV(e.target.value)}', 'onChangeText={setV}')
 
-it('keeps the DOM and the RN parity columns in step', () => {
-  expect(specs(read('sections/parityNative.tsx'))).toBe(toNative(specs(read('dom/parity.web.tsx'))))
+it.each([
+  ['dom/parity.web.tsx', 'sections/parityNative.tsx', 'function Switchy'],
+  ['dom/basics.web.tsx', 'sections/basicsNative.tsx', 'export const BASICS'],
+])('%s and %s show the same specimens', (dom, native, from) => {
+  const src = read(dom)
+  expect(src).toContain(from)
+  expect(specs(read(native), from)).toBe(toNative(specs(src, from)))
 })

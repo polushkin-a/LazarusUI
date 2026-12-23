@@ -10,8 +10,8 @@ app logic and no data sources of its own — your app passes data and callbacks 
 ```
 packages/
   core/     @vessel-ui/core     pure TS: palettes → theme, grid, collisions, pages, snap/resize, chrome geometry, icons, web CSS
-  native/   @vessel-ui/native   React Native: tile surface + chrome, ~40 controls (twins of the DOM ones), GridView (gestures) + usePager
-  web/      @vessel-ui/web      React DOM: the same ~40 controls, DOM chrome, GridCanvas (mouse)
+  native/   @vessel-ui/native   React Native: tile surface + chrome, 40+ controls (twins of the DOM ones), GridView (gestures) + usePager
+  web/      @vessel-ui/web      React DOM: the same 40+ controls, DOM chrome, GridCanvas (mouse)
 apps/
   demo/     @vessel-ui/demo     Expo app: every feature, RN and DOM side by side (web) / RN (device)
   docs/     @vessel-ui/docs     documentation site and landing page (Vite): live examples, API tables, theme playground
@@ -271,7 +271,7 @@ DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
 react-native-web; `Tooltip` is hover on the web and long press on touch; `Dialog` without `inline` is a `Modal` on
 RN. The web controls can also run uncontrolled (`defaultValue`, `defaultOn`, `defaultSelected`); the RN ones are
-controlled, except `TreeSelect` (`defaultValue`). Value controls report through one callback, `onChange(value)`
+controlled, except `TreeSelect` and `Accordion` (`defaultValue`). Value controls report through one callback, `onChange(value)`
 (Toggle, Select, IconGrid, MultiSelect, RadioGroup, Segmented, …), and list their choices in `options`.
 
 Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
@@ -279,7 +279,7 @@ Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab
 `SecretField`, `SearchBar`, `Stepper`, `Select` (groups, search, browse), `MultiSelect`, `IconGrid`, `Check`,
 `Toggle`, `Slider`, `VolumeFader`, `TreeSelect`, `PathField`, `DropArea`, `ShortcutRecorder`, `Badge`,
 `StatusDot`, `Toast`, `Tooltip`, `Progress`, `WaveProgress`, `Loader`, `Skeleton`, `ListRow`, `Menu`, `Dialog`,
-`EmptyState`, `Note`, `FieldLabel`, `FieldText`, `Icon` (+ a bare `Switch` on RN). Every state of both renderers,
+`EmptyState`, `Note`, `Alert`, `Card`, `Accordion`, `Avatar`, `AvatarGroup`, `Link`, `FieldLabel`, `FieldText`, `Icon` (+ a bare `Switch` on RN). Every state of both renderers,
 side by side, is on the demo's Controls page.
 
 ## Icons

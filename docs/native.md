@@ -45,11 +45,15 @@ On react-native-web call `injectWebStyles()` once at startup: it adds the few CS
 The controls keep the names, props and defaults of the DOM ones, so the component pages describe both. Each page lists
 the props the React Native twin takes. The differences:
 
-- **Controlled.** Pass the value and handle `onChange`. `TreeSelect` also runs on its own from `defaultValue`.
+- **Controlled.** Pass the value and handle `onChange`. `TreeSelect` and `Accordion` also run on their own from `defaultValue`.
 - **`style` and layout props, no `className` or CSS tokens.** See [Style and size](#style-and-size) below.
 - **`FieldText`** reports through `onChangeText`.
 - **`Tooltip`** shows on a long press, and on hover in the browser.
 - **`Dialog`** without `inline` is a `Modal`.
+- **`Link`** opens its `href` with the system on a phone. Inside a `<Text>` it takes that text's font; on its own, give
+  it a `size`.
+- **`Avatar` and `AvatarGroup`** take the colour of the surface under them as `ring` (`--vsl-avatar-ring` on the web).
+- **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **`PathField` and `DropArea`** open your own picker from `onBrowse` / `onClick`: there is no file drag and drop.
 
 ## Style and size
@@ -73,7 +77,7 @@ sizes the field, so its open list still has room below.
 In a component of your own, spread the rest of the props into `boxStyle` to take the same ones:
 
 ```tsx
-function Card({ children, ...box }: { children: ReactNode } & StyleProps) {
+function Panel({ children, ...box }: { children: ReactNode } & StyleProps) {
   return <View style={[{ padding: 16 }, boxStyle(box)]}>{children}</View>
 }
 ```

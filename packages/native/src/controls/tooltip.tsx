@@ -47,6 +47,7 @@ export function Tooltip({
     // Not an accessibility element itself, so the child keeps its own name and role; the bubble is a visual hint.
     <Pressable
       accessible={false}
+      tabIndex={-1}
       onHoverIn={() => setShow(true)}
       onHoverOut={() => setShow(false)}
       onTouchStart={(e) => {
