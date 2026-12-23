@@ -2,9 +2,9 @@
 // progress: a determinate / indeterminate bar, a skeleton block, a flowing wave
 // line, and a loader that spins and morphs circle → diamond → star. Tokens: --vsl-progress-width 240 ·
 // --vsl-progress-height 6 · --vsl-progress-color (--vsl-primary) · --vsl-progress-track; --vsl-skeleton-width /
-// -height / -radius; --vsl-wave-width 150 · --vsl-wave-color; --vsl-loader-size 20 · --vsl-loader-color. Parts:
-// .vsl-progress · __fill · __indeterminate; .vsl-skeleton; .vsl-wave-progress · __wave · __line;
-// .vsl-loader[data-container] · __shape · __morph · __still.
+// -height / -radius; --vsl-wave-width 150 · --vsl-wave-color; --vsl-loader-size 20 (26 on the tile) ·
+// --vsl-loader-color. Parts: .vsl-progress · __fill · __indeterminate; .vsl-skeleton;
+// .vsl-wave-progress · __wave · __line; .vsl-loader[data-container] · __shape · __morph · __still.
 import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@vessel-ui/core'
 import type { HTMLAttributes, Ref } from 'react'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
@@ -103,11 +103,11 @@ const SHAPES = LOADER_SHAPES.map((s) => morphPath(s))
 const MORPH = [...SHAPES, SHAPES[0]].join(';')
 const EASE = '0.65 0 0.35 1'
 export interface LoaderProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
-  /** Shape size (px or CSS; a number follows `--vsl-scale`). Default 20 (`--vsl-loader-size`). */
+  /** Shape size (px or CSS; a number follows `--vsl-scale`). Default 20, or 26 on the tile (`--vsl-loader-size`). */
   size?: Size
   /** Sit it on a 44px --vsl-pc tile. */
   container?: boolean
-  /** Shape colour (any CSS colour, `--vsl-loader-color`). Default `--vsl-primary`, or `--vsl-on-pc` on the tile. */
+  /** Shape colour (any CSS colour, `--vsl-loader-color`). Default `--vsl-primary`. */
   color?: string
   /** Accessible name. Default `Loading`. */
   label?: string

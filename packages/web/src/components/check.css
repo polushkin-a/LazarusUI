@@ -39,8 +39,13 @@
     outline-offset: 2px;
   }
   .vsl-check[data-disabled] {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: default;
+  }
+  @media (hover: hover) {
+    .vsl-check[data-labelled]:not([data-disabled]):hover > .vsl-check__box:not([data-checked]) {
+      background: var(--vsl-s3);
+    }
   }
   @media (forced-colors: active) {
     .vsl-check__box {

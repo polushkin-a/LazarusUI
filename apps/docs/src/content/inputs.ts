@@ -125,7 +125,7 @@ export const INPUTS: DocPage[] = [
       ['--vsl-icon-button-radius', 'size / 2'],
       ['--vsl-fab-size', '56'],
       ['--vsl-fab-radius', '18'],
-      ['--vsl-fab-shadow', '0 10px 26px rgba(0,0,0,.26)'],
+      ['--vsl-fab-shadow', 'none'],
     ],
     a11y: ['`selected` is announced through `aria-pressed`.', '`title` doubles as `aria-label` unless you pass one.'],
   },

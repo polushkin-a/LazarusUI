@@ -245,17 +245,17 @@ export function Breadcrumbs({
         {...a11yProps({ label: labels.back ?? 'Back' }, !canBack)}
         disabled={!canBack}
         onPress={onBack}
-        style={{
+        style={(s) => ({
           width: 32,
           height: 32,
           borderRadius: 16,
-          backgroundColor: t.s2,
+          backgroundColor: canBack && pstate(s).hovered ? t.s3 : t.s2,
           alignItems: 'center',
           justifyContent: 'center',
           opacity: canBack ? 1 : 0.4,
-        }}
+        })}
       >
-        {(s) => <Icon name="chevron_left" size={20} color={canBack && pstate(s).hovered ? t.on : t.onVar} />}
+        <Icon name="chevron_left" size={20} color={t.on} />
       </Pressable>
       {parts.map((p, k) => {
         const cur = p.i === path.length - 1

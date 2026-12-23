@@ -20,7 +20,7 @@ export function Segmented({
   options,
   value,
   onChange,
-  size = 40,
+  size = options.every((o) => !o.label) ? 36 : 40,
   disabled,
   t: tp,
   ...box
@@ -28,6 +28,7 @@ export function Segmented({
   options: SegOption[]
   value: string
   onChange: (v: string) => void
+  /** Track height. Default 40, or 36 with icons alone. */
   size?: number
   disabled?: boolean
   t?: Theme
@@ -210,7 +211,8 @@ export function Chip({
       onPress={onClick}
       style={({ hovered }) => ({
         height: 36,
-        paddingHorizontal: 14,
+        // the outline takes room of its own here: the label stays put when the selected chip drops it
+        paddingHorizontal: selected ? 14 : 12.5,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
@@ -238,7 +240,7 @@ export function Chip({
 }
 
 /** Radio: a 22 ring whose dot springs 0→1 on select. */
-function RadioRing({ t, sel }: { t: Theme; sel: boolean }) {
+function RadioRing({ t, sel, lit }: { t: Theme; sel: boolean; lit?: boolean }) {
   const v = useRef(new Animated.Value(sel ? 1 : 0)).current
   useEffect(() => {
     Animated.spring(v, { toValue: sel ? 1 : 0, useNativeDriver: false, speed: 30, bounciness: 10 }).start()
@@ -251,6 +253,7 @@ function RadioRing({ t, sel }: { t: Theme; sel: boolean }) {
         borderRadius: 11,
         borderWidth: 2,
         borderColor: sel ? t.primary : t.onVar,
+        backgroundColor: lit && !sel ? t.s3 : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -310,20 +313,24 @@ export function RadioGroup({
                     paddingLeft: 12,
                     paddingRight: 14,
                     backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
-                    borderWidth: 2,
-                    borderColor: sel ? t.primary : 'transparent',
+                    // outside the card; not an outline, which is the browser's focus ring
+                    boxShadow: sel ? `0 0 0 2px ${t.primary}` : 'none',
                   }
                 : { paddingVertical: 4 }),
             })}
           >
-            <RadioRing t={t} sel={sel} />
-            {cards ? (
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{o.label}</Text>
-                {o.sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{o.sub}</Text> : null}
-              </View>
-            ) : (
-              <Text style={{ ...ui(400), fontSize: 14, color: t.on }}>{o.label}</Text>
+            {(s) => (
+              <>
+                <RadioRing t={t} sel={sel} lit={!cards && !o.disabled && pstate(s).hovered} />
+                {cards ? (
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{o.label}</Text>
+                    {o.sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{o.sub}</Text> : null}
+                  </View>
+                ) : (
+                  <Text style={{ ...ui(400), fontSize: 14, color: t.on }}>{o.label}</Text>
+                )}
+              </>
             )}
           </Pressable>
         )

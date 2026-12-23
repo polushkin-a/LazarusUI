@@ -4,7 +4,7 @@
   .vsl-shortcut-recorder {
     display: flex;
     flex-direction: column;
-    gap: calc(6px * var(--vsl-scale, 1));
+    gap: calc(7px * var(--vsl-scale, 1));
   }
   .vsl-shortcut-recorder__pad {
     width: 100%;
@@ -27,7 +27,7 @@
     align-items: center;
     gap: inherit;
     margin-inline: calc(-14px * var(--vsl-scale, 1)) calc(-8px * var(--vsl-scale, 1));
-    padding-inline: calc(14px * var(--vsl-scale, 1)) calc(12px * var(--vsl-scale, 1));
+    padding-inline: calc(14px * var(--vsl-scale, 1)) calc(8px * var(--vsl-scale, 1));
     border: none;
     border-radius: inherit;
     background: none;

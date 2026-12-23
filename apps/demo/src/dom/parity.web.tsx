@@ -103,7 +103,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     return (
       <Row>
         <Segmented value={a} onChange={setA} options={D.SEG_THEME} />
-        <Segmented size={36} value={b} onChange={setB} options={D.SEG_VIEW} />
+        <Segmented value={b} onChange={setB} options={D.SEG_VIEW} />
         <Segmented value={c} onChange={setC} options={D.SEG_CLOCK} />
         <Segmented value="12h" onChange={() => {}} options={D.SEG_CLOCK.slice(0, 2)} disabled />
       </Row>

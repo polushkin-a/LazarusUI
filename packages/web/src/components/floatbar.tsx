@@ -1,8 +1,8 @@
 'use client'
-// floating tab bar (canon §03 "Floating tab bar"; colours as ScrollableTabs). A 64·r32 --vsl-s2 pill; the selected
-// tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (canon "live · indicator slides on a
-// spring": left/width 430ms --vsl-sp-def, colour 230ms --vsl-fx); others are 56 icon-only and lift to --vsl-s3 on
-// hover. A tablist (APG): one tab stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.
+// floating tab bar (canon §03 "Floating tab bar"). A 64·r32 --vsl-s3 pill; the selected tab grows to fit its label and
+// a --vsl-pc indicator slides under it on a spring (canon "live · indicator slides on a spring": left/width 430ms
+// --vsl-sp-def, colour 230ms --vsl-fx); others are 56 icon-only and turn --vsl-s2 on hover. A tablist (APG): one tab
+// stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.
 // Parts: .vsl-floating-tab-bar · __indicator · __tab[data-selected] · __glyph · __icon · __measure.
 import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react'
 import { useTabList } from '../a11y'

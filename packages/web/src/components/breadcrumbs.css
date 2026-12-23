@@ -15,7 +15,7 @@
     border: none;
     border-radius: 50%;
     background: var(--vsl-s2);
-    color: var(--vsl-on-var);
+    color: var(--vsl-on);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -88,7 +88,7 @@
   }
   @media (hover: hover) {
     .vsl-breadcrumbs__back:not([aria-disabled="true"]):hover {
-      color: var(--vsl-on);
+      background: var(--vsl-s3);
     }
     button.vsl-breadcrumbs__crumb:hover {
       color: var(--vsl-primary);

@@ -1,4 +1,4 @@
-/* FloatingTabBar — a 64·r32 --vsl-s2 pill; the selected tab grows to fit its label and a --vsl-pc indicator slides
+/* FloatingTabBar — a 64·r32 --vsl-s3 pill; the selected tab grows to fit its label and a --vsl-pc indicator slides
    under it on a spring. Tab widths are measured in px and set per element as --_w / --_x. */
 @layer vessel {
   .vsl-floating-tab-bar {
@@ -7,7 +7,7 @@
     box-sizing: border-box;
     padding: 6px;
     border-radius: 32px;
-    background: var(--vsl-s2);
+    background: var(--vsl-s3);
     display: inline-flex;
     gap: 4px;
   }
@@ -65,8 +65,7 @@
   }
   @media (hover: hover) {
     .vsl-floating-tab-bar__tab:not([data-selected], :disabled):hover {
-      background: var(--vsl-s3);
-      color: var(--vsl-on);
+      background: var(--vsl-s2);
     }
   }
   .vsl-floating-tab-bar__glyph {

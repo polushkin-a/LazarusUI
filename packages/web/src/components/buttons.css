@@ -47,7 +47,6 @@
     --_pr: calc(10px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     --_fs: calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     --_pad: calc(14px * var(--vsl-scale, 1));
-    --_icon: calc(17px * var(--vsl-scale, 1));
   }
   .vsl-button[data-variant="tonal"] {
     --_bg: var(--vsl-pc);
@@ -103,6 +102,10 @@
       filter: none;
       background: var(--vsl-s2);
     }
+  }
+  .vsl-button[data-variant="outlined"]:active:not(:disabled),
+  .vsl-button[data-variant="text"]:active:not(:disabled) {
+    background: var(--vsl-s3);
   }
   .vsl-button__icon {
     width: var(--vsl-button-icon-size, var(--_icon));
@@ -176,6 +179,7 @@
     transform: scale(0.92);
     border-radius: var(--vsl-icon-button-radius-pressed, calc(var(--_size) * 0.29 * var(--vsl-radius-scale, 1)));
     --_bg: var(--vsl-s3);
+    --_fg: var(--vsl-on);
   }
   .vsl-icon-button__icon {
     width: var(--vsl-icon-button-glyph, calc(18px * var(--vsl-scale, 1)));
@@ -201,7 +205,7 @@
     cursor: pointer;
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-fab-font-size, calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
-    box-shadow: var(--vsl-fab-shadow, 0 10px 26px rgba(0, 0, 0, 0.26));
+    box-shadow: var(--vsl-fab-shadow, none);
     transition:
       border-radius 0.36s var(--vsl-sp-fast),
       transform 0.36s var(--vsl-sp-fast);
@@ -215,7 +219,7 @@
     font-weight: 700;
   }
   .vsl-fab:active {
-    transform: scale(0.94);
+    transform: scale(0.92);
     border-radius: var(--vsl-fab-radius-pressed, calc(28px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
   }
   .vsl-fab:focus-visible {
@@ -223,8 +227,8 @@
     outline-offset: 2px;
   }
   .vsl-fab__icon {
-    width: var(--vsl-fab-glyph, calc(24px * var(--vsl-scale, 1)));
-    height: var(--vsl-fab-glyph, calc(24px * var(--vsl-scale, 1)));
+    width: var(--vsl-fab-glyph, calc(26px * var(--vsl-scale, 1)));
+    height: var(--vsl-fab-glyph, calc(26px * var(--vsl-scale, 1)));
   }
   @media (forced-colors: active) {
     .vsl-fab {

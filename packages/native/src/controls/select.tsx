@@ -122,8 +122,8 @@ export function Select({
           {searchable ? (
             <View
               style={{
-                margin: 2,
-                marginBottom: 4,
+                margin: 4,
+                marginBottom: 6,
                 height: 36,
                 borderRadius: 12,
                 backgroundColor: t.s2,
@@ -149,12 +149,12 @@ export function Select({
         </OptionSheet>
       ) : null}
       {error ? (
-        <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <View style={{ marginTop: 7, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <Icon name="error" size={15} color={t.crit} />
           <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{error}</Text>
         </View>
       ) : note ? (
-        <Text style={{ marginTop: 6, ...ui(400), fontSize: 12, color: t.onVar }}>{note}</Text>
+        <Text style={{ marginTop: 7, ...ui(400), fontSize: 12, color: t.onVar }}>{note}</Text>
       ) : null}
     </View>
   )

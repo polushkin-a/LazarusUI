@@ -1,6 +1,6 @@
-// RN twin of web/components/floatbar — FloatingTabBar (canon §03; colours as ScrollableTabs). A 64·r32 --vsl-s2 pill;
+// RN twin of web/components/floatbar — FloatingTabBar (canon §03). A 64·r32 --vsl-s3 pill;
 // the selected tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (the canon's 430ms
-// --vsl-sp-def); others are 56 icon-only and lift to --vsl-s3 on hover.
+// --vsl-sp-def); others are 56 icon-only and turn --vsl-s2 on hover.
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
@@ -50,7 +50,7 @@ export function FloatingTabBar({
     <View
       accessibilityRole="tablist"
       style={[
-        { borderRadius: 32, backgroundColor: t.s2, flexDirection: 'row', alignSelf: 'flex-start' },
+        { borderRadius: 32, backgroundColor: t.s3, flexDirection: 'row', alignSelf: 'flex-start' },
         boxStyle(box),
       ]}
     >
@@ -102,12 +102,12 @@ export function FloatingTabBar({
                   gap: 6,
                   paddingHorizontal: sel ? 18 : 16.5,
                   overflow: 'hidden',
-                  backgroundColor: !sel && pstate(s).hovered ? t.s3 : 'transparent',
+                  backgroundColor: !sel && pstate(s).hovered ? t.s2 : 'transparent',
                   opacity: it.disabled ? 0.4 : 1,
                 })}
               >
-                {(s) => {
-                  const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
+                {() => {
+                  const fg = sel ? t.onPc : t.onVar
                   return (
                     <>
                       <Icon name={it.icon} size={23} color={fg} />
