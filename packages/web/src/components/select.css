@@ -269,8 +269,13 @@
   }
   @media (forced-colors: active) {
     .vsl-select__head,
-    .vsl-select__sheet {
+    .vsl-select__sheet,
+    .vsl-select__sheet[data-floating] {
       border: 1px solid CanvasText;
+    }
+    .vsl-select__option[data-active]:not([data-disabled]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
     .vsl-select__option[data-selected] {
       color: Highlight;

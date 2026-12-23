@@ -1,0 +1,42 @@
+/* NumberField — TextField with − and + at the end of the pill. */
+@layer vessel {
+  .vsl-number-field .vsl-text-field__pill:has(.vsl-number-field__buttons) {
+    padding-inline-end: calc(6px * var(--vsl-scale, 1));
+  }
+  .vsl-number-field__buttons {
+    flex: none;
+    display: flex;
+    gap: calc(2px * var(--vsl-scale, 1));
+  }
+  .vsl-number-field__button {
+    width: calc(32px * var(--vsl-scale, 1));
+    height: calc(32px * var(--vsl-scale, 1));
+    border: none;
+    padding: 0;
+    border-radius: var(--vsl-option-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--vsl-on);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.15s var(--vsl-fx);
+  }
+  .vsl-number-field__button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .vsl-number-field__button:not(:disabled):hover {
+      background: var(--vsl-s1);
+    }
+  }
+  .vsl-number-field__button:not(:disabled):active {
+    background: var(--vsl-pc);
+    color: var(--vsl-on-pc);
+  }
+  .vsl-number-field__icon {
+    width: calc(19px * var(--vsl-scale, 1));
+    height: calc(19px * var(--vsl-scale, 1));
+  }
+}

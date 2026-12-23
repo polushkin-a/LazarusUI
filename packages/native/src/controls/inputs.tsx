@@ -1,34 +1,12 @@
 // RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
 //. h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
-import { Pressable, Text, TextInput, type TextInputInstance, type TextStyle, View } from 'react-native'
+import { Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import { clamp, maskSecret, stepBy, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
+import { Caption, FieldBox, Helper, NO_OUTLINE, ring } from './fieldbox'
 import { boxStyle, type StyleProps } from '../system'
-
-/** react-native-web draws a focus outline on inputs; the ring is ours. */
-export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle
-
-function Caption({ t, label, required }: { t: Theme; label: string; required?: boolean }) {
-  return (
-    <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>
-      {label}
-      {required ? <Text style={{ color: t.crit }}> *</Text> : null}
-    </Text>
-  )
-}
-
-function Helper({ t, err, children }: { t: Theme; err?: boolean; children: React.ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      {err ? <Icon name="error" size={15} color={t.crit} /> : null}
-      <Text style={{ ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar }}>{children}</Text>
-    </View>
-  )
-}
-
-const ring = (c: string | false) => ({ borderWidth: 2, borderColor: c || 'transparent' })
 
 export function TextField({
   label,
@@ -62,55 +40,30 @@ export function TextField({
   const ref = useRef<TextInputInstance>(null)
   const [focus, setFocus] = useState(false)
   return (
-    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
-      {label ? <Caption t={t} label={label} required={required} /> : null}
-      <Pressable
-        accessible={false}
-        tabIndex={-1}
-        disabled={disabled}
-        onPress={() => ref.current?.focus()}
-        style={(s) => ({
-          height: 44,
-          borderRadius: 14,
-          backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingLeft: icon ? 10 : 12,
-          paddingRight: 12,
-          opacity: disabled ? 0.45 : 1,
-          ...ring(error ? t.crit : focus && t.primary),
-        })}
-      >
-        {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
-        <TextInput
-          ref={ref}
-          value={value}
-          placeholder={placeholder}
-          placeholderTextColor={t.onVar}
-          maxLength={maxLength}
-          accessibilityLabel={label ?? placeholder}
-          accessibilityHint={error ?? helper}
-          {...ariaState({ disabled: !!disabled })}
-          editable={!disabled}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          onChangeText={onChange}
-          // a value with a unit reads in mono
-          style={{ flex: 1, minWidth: 0, ...(suffix ? mono(400) : ui(400)), fontSize: 14, color: t.on, ...NO_OUTLINE }}
-        />
-        {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
-      </Pressable>
-      {error ? (
-        <Helper t={t} err>
-          {error}
-        </Helper>
-      ) : maxLength ? (
-        <Helper t={t}>{`${value.length} / ${maxLength}`}</Helper>
-      ) : helper ? (
-        <Helper t={t}>{helper}</Helper>
-      ) : null}
-    </View>
+    <FieldBox
+      {...{ t, label, required, error, icon, disabled, focus }}
+      helper={maxLength ? `${value.length} / ${maxLength}` : helper}
+      onPress={() => ref.current?.focus()}
+      end={suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
+      box={boxStyle(box)}
+    >
+      <TextInput
+        ref={ref}
+        value={value}
+        placeholder={placeholder}
+        placeholderTextColor={t.onVar}
+        maxLength={maxLength}
+        accessibilityLabel={label ?? placeholder}
+        accessibilityHint={error ?? helper}
+        {...ariaState({ disabled: !!disabled })}
+        editable={!disabled}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        onChangeText={onChange}
+        // a value with a unit reads in mono
+        style={{ flex: 1, minWidth: 0, ...(suffix ? mono(400) : ui(400)), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+      />
+    </FieldBox>
   )
 }
 

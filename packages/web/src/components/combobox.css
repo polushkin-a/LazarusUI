@@ -1,0 +1,49 @@
+/* Combobox — TextField's pill with ✕ and a chevron, over Select's sheet of options. */
+@layer vessel {
+  .vsl-combobox .vsl-text-field__pill {
+    padding-inline-end: calc(6px * var(--vsl-scale, 1));
+    gap: calc(8px * var(--vsl-scale, 1));
+  }
+  .vsl-combobox__button {
+    flex: none;
+    width: calc(28px * var(--vsl-scale, 1));
+    height: calc(32px * var(--vsl-scale, 1));
+    border: none;
+    padding: 0;
+    margin-inline-start: calc(-6px * var(--vsl-scale, 1));
+    border-radius: calc(10px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--vsl-on-var);
+    cursor: pointer;
+  }
+  .vsl-combobox__button:disabled {
+    cursor: default;
+  }
+  .vsl-combobox__button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .vsl-combobox__button:not(:disabled):hover {
+      color: var(--vsl-on);
+    }
+  }
+  .vsl-combobox__icon {
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
+  }
+  .vsl-combobox__button[data-chevron] > .vsl-combobox__icon {
+    width: calc(22px * var(--vsl-scale, 1));
+    height: calc(22px * var(--vsl-scale, 1));
+    transition: transform 0.36s var(--vsl-sp-fast, ease);
+  }
+  .vsl-combobox[data-open] .vsl-combobox__button[data-chevron] > .vsl-combobox__icon {
+    transform: rotate(180deg);
+  }
+  .vsl-combobox__sheet {
+    font-family: var(--vsl-font-ui);
+    max-height: min(var(--vsl-select-max-height, calc(320px * var(--vsl-scale, 1))), max(var(--_fh, 100vh), 120px));
+  }
+}

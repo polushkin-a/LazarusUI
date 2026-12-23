@@ -27,21 +27,11 @@ import {
 import { composing, FormValue, useFloating, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
+import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
 import './field.css'
 import './select.css'
 
-export interface SelectOption {
-  value: string
-  label: string
-  icon?: string
-  /** A picture before the label (a cover, an avatar): a URL or data URI, drawn 28 px tall. */
-  image?: string
-  /** A second, quieter line under the label (a date, a status). */
-  sub?: string
-  hint?: string
-  group?: string
-  disabled?: boolean
-}
+export type { SelectOption } from './options'
 export interface SelectProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
@@ -70,14 +60,6 @@ export interface SelectProps
   name?: string
   ref?: Ref<HTMLDivElement>
 }
-
-/** Options in the order the sheet renders them: ungrouped first, then each group under its header. */
-function arrange(shown: SelectOption[]): SelectOption[] {
-  const groups = [...new Set(shown.map((o) => o.group).filter(Boolean))]
-  return [...shown.filter((o) => !o.group), ...groups.flatMap((g) => shown.filter((o) => o.group === g))]
-}
-/** The first option that can be picked (-1: none can). */
-const firstEnabled = (list: SelectOption[]) => list.findIndex((o) => !o.disabled)
 
 export function Select({
   value: valueProp,
@@ -111,8 +93,7 @@ export function Select({
   const matching = (query: string) =>
     searchable && query ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())) : options
   const shown = matching(q)
-  // Ungrouped options first, then each group under its header — in the order they're rendered, so the ids line up.
-  const groups = [...new Set(shown.map((o) => o.group).filter(Boolean))] as string[]
+  // In the order they're rendered, so the ids line up.
   const ordered = arrange(shown)
   const optId = (i: number) => `${id}-opt-${i}`
   const shownOpen = open && !disabled
@@ -169,16 +150,11 @@ export function Select({
       else list.current?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])')?.focus()
     }
   }
-  const enabledAt = (from: number, dir: 1 | -1) => {
-    for (let i = from; i >= 0 && i < ordered.length; i += dir) if (!ordered[i]?.disabled) return i
-    return -1
-  }
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (composing(e)) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      const dir = e.key === 'ArrowDown' ? 1 : -1
-      const next = enabledAt(active < 0 ? (dir > 0 ? 0 : ordered.length - 1) : active + dir, dir)
+      const next = nextEnabled(ordered, active, e.key === 'ArrowDown' ? 1 : -1)
       if (next >= 0) setActive(next)
     } else if (e.key === 'Enter' && active >= 0 && ordered[active]) {
       e.preventDefault()
@@ -190,49 +166,18 @@ export function Select({
     setValue(o.value)
     close(true)
   }
-  const lead = (o: SelectOption | undefined) =>
-    o?.image ? (
-      <img className="vsl-select__thumb" src={o.image} alt="" />
-    ) : (
-      o?.icon && <Icon className="vsl-select__lead" name={o.icon} />
-    )
   const renderRow = (o: SelectOption) => {
     const i = ordered.indexOf(o)
-    const sel = o.value === value
     return (
-      <div
+      <OptionRow
         key={o.value}
+        o={o}
         id={optId(i)}
-        className="vsl-select__option"
-        role="option"
-        tabIndex={searchable ? undefined : -1}
-        aria-selected={sel}
-        aria-disabled={o.disabled || undefined}
-        data-selected={sel || undefined}
-        data-disabled={o.disabled || undefined}
-        data-active={searchable && i === active ? '' : undefined}
-        onClick={() => pick(o)}
-        // In the combobox the filter box keeps focus: a press on an option mustn't blur it.
-        onMouseDown={searchable ? (e) => e.preventDefault() : undefined}
-        onPointerMove={searchable && !o.disabled ? () => setActive(i) : undefined}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
-          e.preventDefault()
-          pick(o)
-        }}
-      >
-        {lead(o)}
-        {o.sub ? (
-          <span className="vsl-select__text">
-            <span className="vsl-select__name">{o.label}</span>
-            <span className="vsl-select__sub">{o.sub}</span>
-          </span>
-        ) : (
-          <span className="vsl-select__name">{o.label}</span>
-        )}
-        {o.hint && <span className="vsl-select__hint">{o.hint}</span>}
-        {sel && <Icon className="vsl-select__check" name="check" />}
-      </div>
+        selected={o.value === value}
+        active={searchable ? i === active : undefined}
+        onPick={pick}
+        onActive={() => setActive(i)}
+      />
     )
   }
   const labelId = `${id}-label`
@@ -277,7 +222,7 @@ export function Select({
           // Closing forgets the query too — reopened, the list starts whole, not on a stale "No matches".
           onClick={() => !disabled && (open ? close(true) : openSheet())}
         >
-          {lead(current)}
+          <OptionLead o={current} />
           <span className="vsl-select__value" id={valueId} data-set={current ? '' : undefined}>
             {current ? current.label : placeholder}
           </span>
@@ -339,16 +284,7 @@ export function Select({
               aria-labelledby={label != null ? labelId : undefined}
               onKeyDown={searchable ? undefined : onListKey}
             >
-              {shown.filter((o) => !o.group).map(renderRow)}
-              {groups.map((g) => (
-                // biome-ignore lint/a11y/useSemanticElements: an ARIA listbox groups options with role="group", not <fieldset>
-                <div key={g} role="group" aria-label={g}>
-                  <div className="vsl-select__group-head" aria-hidden>
-                    {g}
-                  </div>
-                  {shown.filter((o) => o.group === g).map(renderRow)}
-                </div>
-              ))}
+              <OptionGroups options={shown} row={renderRow} />
             </div>
           )}
         </div>

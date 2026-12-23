@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import { parseNumber, readNumber, stepNumber, writeNumber } from './number'
+import { endLimits, moveEnd, nearestEnd } from './range'
+import { matchesText } from './search'
+
+describe('parseNumber', () => {
+  it.each([
+    ['1,234.5', 'en', 1234.5],
+    ['.5', 'en', 0.5],
+    ['1.234,5', 'de', 1234.5],
+    ['1234.5', 'de', 1234.5],
+    ['1.234', 'de', 1234],
+    ['1.5', 'de', 1.5],
+    ['0.125', 'de', 0.125],
+    ['1\u202f234,5', 'fr', 1234.5],
+    ['1 234 567', 'ru', 1234567],
+    ["1'234.5", 'de-CH', 1234.5],
+    ['−12', 'en', -12],
+    ['- 3 kg', 'en', -3],
+    ['١٢٣٫٥', 'ar-EG', 123.5],
+    ['', 'en', null],
+    ['abc', 'en', null],
+  ])('%s (%s)', (text, locale, n) => {
+    expect(parseNumber(text, locale)).toBe(n)
+  })
+})
+
+describe('a number field', () => {
+  it('writes, reads and steps', () => {
+    expect([writeNumber(null, {}), writeNumber(1234.56789, { locale: 'de' })]).toEqual(['', '1.234,56789'])
+    expect(writeNumber(2, { locale: 'en', format: { minimumFractionDigits: 2 } })).toBe('2.00')
+    const o = { locale: 'en', min: 0, max: 100 }
+    expect(['', 'x', '-5', '500', '1.256'].map((t) => readNumber(t, 7, o))).toEqual([null, 7, 0, 100, 1.256])
+    expect(readNumber('1.256', 7, { ...o, format: { maximumFractionDigits: 1 } })).toBe(1.3)
+    expect([stepNumber(0.1, 0.2, 0, 1), stepNumber(null, 1, 5, 9), stepNumber(null, -1, -9, 9)]).toEqual([0.3, 5, 0])
+  })
+})
+
+describe('range', () => {
+  it('says how far an end can go, without the noise of decimals', () => {
+    const l = { min: 0, max: 1, gap: 0.2 }
+    expect([endLimits([0.1, 0.8], 0, l), endLimits([0.1, 0.8], 1, l)]).toEqual([
+      [0, 0.6],
+      [0.3, 1],
+    ])
+    expect(moveEnd([0.1, 0.8], 1, 0, { ...l, step: 0.1 })).toEqual([0.1, 0.3])
+  })
+
+  const lim = { min: 0, max: 100, step: 5 }
+  it('an end moves on the step grid and stops at the other one', () => {
+    expect(moveEnd([20, 60], 0, 33, lim)).toEqual([35, 60])
+    expect(moveEnd([20, 60], 0, 90, lim)).toEqual([60, 60])
+    expect(moveEnd([20, 60], 1, 0, { ...lim, gap: 10 })).toEqual([20, 30])
+    expect(moveEnd([20, 60], 1, 500, lim)).toEqual([20, 100])
+    expect(moveEnd([95, 98], 1, 100, { ...lim, gap: 10 })).toEqual([95, 98])
+  })
+  it('a press takes the nearer end', () => {
+    expect([10, 40, 41, 90].map((v) => nearestEnd([20, 60], v))).toEqual([0, 0, 1, 1])
+    expect([10, 50, 90].map((v) => nearestEnd([50, 50], v))).toEqual([0, null, 1])
+  })
+})
+
+it('matchesText: any case, no accents, words in any order', () => {
+  expect(matchesText('São Paulo', 'sao')).toBe(true)
+  expect(matchesText('Ёлка зелёная', 'зелен елка')).toBe(true)
+  expect(matchesText('Berlin', 'bern')).toBe(false)
+  expect(matchesText('Berlin', '')).toBe(true)
+})

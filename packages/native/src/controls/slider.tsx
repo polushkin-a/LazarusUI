@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, ui, useT, useTrack } from './base'
+import { mono, NO_SELECT, ui, useT, useTrack } from './base'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
 import { boxStyle, type StyleProps } from '../system'
@@ -143,7 +143,7 @@ export function Slider({
         ]}
       >
         {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
-        <View {...track} {...a11y} style={{ flex: 1, height: 32 }}>
+        <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 32 }}>
           <Halves pct={pct} gap={5} h={8} top={12} rOut={4} rIn={2} fill={t.primary} rest={t.pc} />
           {/* 3×24 at rest; thins and lengthens to 2×28 while dragging */}
           <View
@@ -170,7 +170,7 @@ export function Slider({
       <View
         style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }, boxStyle(box)]}
       >
-        <View {...track} {...a11y} style={{ flex: 1, height: 40 }}>
+        <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 40 }}>
           <Halves pct={pct} gap={5} h={16} top={12} rOut={8} rIn={3} fill={c} rest={t.pc} />
           {/* 4×32 at rest; thins and lengthens to 3×36 while dragging */}
           <View
@@ -201,7 +201,7 @@ export function Slider({
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View {...track} {...a11y} style={{ flex: 1, height: 48, justifyContent: 'center' }}>
+        <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 48, justifyContent: 'center' }}>
           {/* fill (--tone) and rest (--vsl-pc) each stop 7px short of the handle, asymmetric 16/6 radii */}
           <Halves pct={pct} gap={7} h={32} top={8} rOut={16} rIn={6} fill={c} rest={t.pc} />
           <View
@@ -330,7 +330,7 @@ export function VolumeFader({
           <Text style={{ fontSize: 13, letterSpacing: 0, color: t.onVar }}>%</Text>
         </Text>
       </View>
-      <View {...track} {...a11y} style={{ height: 64 }}>
+      <View {...track} {...a11y} style={{ ...NO_SELECT, height: 64 }}>
         <Halves pct={pct} gap={8} h={undefined} top={0} rOut={22} rIn={8} fill={tone} rest={t.track} />
         {TICKS.map((k) => tick(k))}
         {value !== 100 ? tick(detentPct, true) : null}

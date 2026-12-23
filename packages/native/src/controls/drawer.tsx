@@ -11,10 +11,9 @@ import {
   Text,
   useWindowDimensions,
   View,
-  type ViewStyle,
 } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
-import { isRtl, isText, ui, useReducedMotion, useT } from './base'
+import { isRtl, isText, NO_SELECT, ui, useReducedMotion, useT } from './base'
 import { IconButton } from './buttons'
 import { boxStyle, type StyleProps } from '../system'
 
@@ -151,8 +150,7 @@ export function Drawer({
           { transform: [sheet ? { translateY: out } : { translateX: out }] },
         ]}
       >
-        {/* no text selection: with a mouse it would take the drag */}
-        <View {...pan.panHandlers} style={{ userSelect: 'none' } as ViewStyle}>
+        <View {...pan.panHandlers} style={NO_SELECT}>
           {sheet ? (
             <View
               style={{

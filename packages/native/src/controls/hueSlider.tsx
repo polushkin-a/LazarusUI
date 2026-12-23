@@ -5,7 +5,7 @@ import { hueStops, oklch, type Theme } from '@vessel-ui/core'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
-import { mono, ui, useT, useTrack } from './base'
+import { mono, ui, useT, useTrack, NO_SELECT } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
 import { boxStyle, type StyleProps } from '../system'
@@ -55,7 +55,7 @@ export function HueSlider({
           <Text style={{ ...mono(700), fontSize: 20, letterSpacing: -1, color: t.on }}>{said}</Text>
         </View>
       ) : null}
-      <View {...track} {...a11y} style={{ height: 48, justifyContent: 'center' }}>
+      <View {...track} {...a11y} style={{ ...NO_SELECT, height: 48, justifyContent: 'center' }}>
         <LinearGradient
           pointerEvents="none"
           colors={stops as [string, string, ...string[]]}

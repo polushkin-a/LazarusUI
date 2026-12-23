@@ -11,6 +11,7 @@ import {
   type GestureResponderEvent,
   I18nManager,
   type LayoutChangeEvent,
+  Platform,
   Pressable,
   type PressableStateCallbackType,
   type StyleProp,
@@ -92,6 +93,9 @@ function transformList(t: ViewStyle['transform']): unknown[] {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+
+/** For what is dragged: with a mouse (react-native-web) the drag would select text, and the next one drag that text. */
+export const NO_SELECT = (Platform.OS === 'web' ? { userSelect: 'none' } : {}) as ViewStyle
 
 /** Set by ToastRegion, which announces its toasts itself: a live region inside another would be read twice. */
 export const InToastRegion = createContext(false)

@@ -20,7 +20,11 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   { key: 'secret', name: 'SecretField', cap: 'set (Edit / Remove) · editing with reveal' },
   { key: 'search', name: 'SearchBar', cap: 'match count + clear while typing' },
   { key: 'stepper', name: 'Stepper', cap: 'tap the value to type · limits dim · disabled' },
+  { key: 'numberfield', name: 'NumberField', cap: 'unit · hold − or + · another language · error' },
+  { key: 'datepicker', name: 'DatePicker', cap: 'type a date or pick it · helper · error, disabled' },
+  { key: 'calendar', name: 'Calendar', cap: 'first day · days off' },
   { key: 'select', name: 'Select', cap: 'groups · icons · hints · disabled row · error · Browse' },
+  { key: 'combobox', name: 'Combobox', cap: 'type to filter · a text of its own · disabled' },
   { key: 'fieldText', name: 'FieldLabel · FieldText', cap: 'label + kind tag · text pill' },
   { key: 'toggle', name: 'Toggle', cap: 'row · card · disabled · knob swells on hover / press' },
   { key: 'check', name: 'Check', cap: 'off · on · mixed · required' },
@@ -37,6 +41,7 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
     name: 'Slider',
     cap: 'readout · labelled + ticks + scale · compact (drag for the bubble) · disabled',
   },
+  { key: 'rangeslider', name: 'RangeSlider', cap: 'labelled + scale · a least gap · disabled' },
   { key: 'fader', name: 'VolumeFader', cap: 'drag · warn > 150 · read-only' },
   { key: 'tree', name: 'TreeSelect', cap: 'sections → groups → items · tri-state · over limit · warning · disabled' },
   { key: 'path', name: 'PathField', cap: 'set · empty · drag-over · error' },
@@ -192,4 +197,11 @@ export const FAQ: AccordionItem[] = [
     content: 'Yes, at any time. The new price starts with the next month.',
   },
   { value: 'export', icon: 'download', title: 'Export my data', sub: 'Coming soon', content: '…', disabled: true },
+]
+export const CITIES = [
+  { value: 'ber', label: 'Berlin', sub: 'Germany' },
+  { value: 'lim', label: 'Lima', sub: 'Peru', disabled: true },
+  { value: 'lis', label: 'Lisbon', sub: 'Portugal' },
+  { value: 'sao', label: 'São Paulo', sub: 'Brazil' },
+  { value: 'tor', label: 'Toronto', sub: 'Canada' },
 ]
