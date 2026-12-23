@@ -54,6 +54,8 @@ export default function App() {
         return (
           <Pressable
             key={p.id}
+            role="button"
+            aria-current={on ? 'page' : undefined}
             onPress={() => setPage(p.id)}
             style={{
               height: 44,
@@ -78,6 +80,7 @@ export default function App() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
         <View
+          role="navigation"
           style={{
             padding: 20,
             gap: 20,
@@ -102,6 +105,7 @@ export default function App() {
           </View>
           {nav}
           <Pressable
+            role="button"
             onPress={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
             style={{
               height: 40,
@@ -119,7 +123,12 @@ export default function App() {
             </Text>
           </Pressable>
         </View>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: wide ? 40 : 18, paddingBottom: 120 }}>
+        <ScrollView
+          role="main"
+          tabIndex={0}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: wide ? 40 : 18, paddingBottom: 120 }}
+        >
           {page === 'overview' ? <Overview t={t} /> : null}
           {page === 'theme' ? <ThemeSection t={t} palette={palette} scheme={scheme} onPalette={setPalette} /> : null}
           {page === 'states' ? <StatesSection t={t} /> : null}

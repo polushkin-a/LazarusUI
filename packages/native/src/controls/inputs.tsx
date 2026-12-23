@@ -1,7 +1,7 @@
 // RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
 //. h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
 import { useRef, useState } from 'react'
-import { Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
+import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import { clamp, maskSecret, stepBy, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
@@ -10,6 +10,7 @@ import { boxStyle, type StyleProps } from '../system'
 
 export function TextField({
   label,
+  'aria-label': ariaLabel,
   required,
   helper,
   error,
@@ -24,6 +25,8 @@ export function TextField({
   ...box
 }: {
   label?: string
+  /** Names the field without a visible label. */
+  'aria-label'?: string
   required?: boolean
   helper?: string
   error?: string
@@ -53,7 +56,7 @@ export function TextField({
         placeholder={placeholder}
         placeholderTextColor={t.onVar}
         maxLength={maxLength}
-        accessibilityLabel={label ?? placeholder}
+        accessibilityLabel={ariaLabel ?? label ?? placeholder}
         accessibilityHint={error ?? helper}
         {...ariaState({ disabled: !!disabled })}
         editable={!disabled}
@@ -70,6 +73,7 @@ export function TextField({
 /** Textarea: multi-line; a character counter appears while focused. */
 export function TextArea({
   label,
+  'aria-label': ariaLabel,
   value,
   placeholder,
   max,
@@ -79,6 +83,8 @@ export function TextArea({
   ...box
 }: {
   label?: string
+  /** Names the field without a visible label. */
+  'aria-label'?: string
   value: string
   placeholder?: string
   max?: number
@@ -94,7 +100,7 @@ export function TextArea({
       <TextInput
         multiline
         value={value}
-        accessibilityLabel={label ?? placeholder}
+        accessibilityLabel={ariaLabel ?? label ?? placeholder}
         accessibilityHint={error}
         placeholder={placeholder}
         placeholderTextColor={t.onVar}
@@ -281,6 +287,7 @@ export function SearchBar({
   const ref = useRef<TextInputInstance>(null)
   return (
     <Pressable
+      accessibilityRole={Platform.OS === 'web' ? 'search' : undefined}
       accessible={false}
       tabIndex={-1}
       onPress={() => ref.current?.focus()}
@@ -303,7 +310,8 @@ export function SearchBar({
       <TextInput
         ref={ref}
         value={value}
-        accessibilityRole="search"
+        // In a browser the role is that of the box around, as in the DOM component.
+        accessibilityRole={Platform.OS === 'web' ? undefined : 'search'}
         accessibilityLabel={placeholder}
         placeholder={placeholder}
         placeholderTextColor={t.onVar}

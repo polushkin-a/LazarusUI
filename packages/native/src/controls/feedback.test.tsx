@@ -324,7 +324,7 @@ describe('PageStrip and FloatingTabBar', () => {
     const onAdd = vi.fn()
     render(<PageStrip pages={3} page={1} hot={2} onPage={onPage} onAdd={onAdd} />)
     const p2 = screen.getByRole('button', { name: 'Page 2' })
-    expect(p2.getAttribute('aria-selected')).toBe('true')
+    expect(p2.getAttribute('aria-current')).toBe('page')
     fireEvent.click(screen.getByRole('button', { name: 'Page 3' }))
     fireEvent.click(screen.getByRole('button', { name: 'Add page' }))
     expect(onPage).toHaveBeenCalledWith(2)

@@ -84,6 +84,7 @@ export function Combobox({
   required,
   className,
   style,
+  'aria-label': ariaLabel,
   ...frame
 }: ComboboxProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
@@ -210,6 +211,7 @@ export function Combobox({
           autoFocus={autoFocus}
           placeholder={placeholder}
           disabled={disabled}
+          aria-label={ariaLabel}
           {...ids.control}
           {...inputProps}
           id={ids.control.id}

@@ -69,6 +69,6 @@ describe('IconButton and Fab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Off' }))
     fireEvent.click(screen.getByRole('button', { name: 'New tile' }))
     expect(onClick).toHaveBeenCalledTimes(3)
-    expect(screen.getByRole('button', { name: 'Mute' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Mute' }).getAttribute('aria-pressed')).toBe('true')
   })
 })

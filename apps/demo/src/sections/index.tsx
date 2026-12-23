@@ -268,7 +268,13 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
             <View
               style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', paddingHorizontal: 6 }}
             >
-              <Text style={{ fontFamily: FONT.uiBold, fontSize: 16, fontWeight: '700', color: t.on }}>{r.name}</Text>
+              <Text
+                role="heading"
+                aria-level={2}
+                style={{ fontFamily: FONT.uiBold, fontSize: 16, fontWeight: '700', color: t.on }}
+              >
+                {r.name}
+              </Text>
               <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>{r.cap}</Text>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, alignItems: 'stretch' }}>

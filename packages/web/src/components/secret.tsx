@@ -40,6 +40,7 @@ export function SecretField({
   error,
   helper,
   required,
+  'aria-label': ariaLabel,
   ...frame
 }: SecretFieldProps) {
   const ids = useFieldIds(inputProps?.id, required, error, helper)
@@ -92,6 +93,7 @@ export function SecretField({
             value={value}
             placeholder={placeholder}
             name={name}
+            aria-label={ariaLabel}
             {...ids.control}
             {...inputProps}
             ref={input}
@@ -119,7 +121,7 @@ export function SecretField({
         <div
           className="vsl-secret-field__pill"
           role="group"
-          aria-label={typeof frame.label === 'string' ? frame.label : undefined}
+          aria-label={ariaLabel ?? (typeof frame.label === 'string' ? frame.label : undefined)}
         >
           <span className="vsl-secret-field__masked">{masked}</span>
           <button type="button" className="vsl-secret-field__action" onClick={open}>

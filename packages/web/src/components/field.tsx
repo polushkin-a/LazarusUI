@@ -20,6 +20,8 @@ export const fieldSizeVars = (size: FieldSize | undefined) =>
 export interface FieldFrameProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'children'> {
   /** Text above the control. */
   label?: ReactNode
+  /** Names the control of a built-in field without a visible label. */
+  'aria-label'?: string
   /** Adds a red `*` after the label. */
   required?: boolean
   /** Grey hint below the control. */

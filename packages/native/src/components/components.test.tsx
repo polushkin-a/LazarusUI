@@ -118,7 +118,7 @@ describe('grid pieces', () => {
   it('page dots: a named button per page, the current one selected', () => {
     const goToPage = vi.fn()
     const { rerender } = render(<PageDots t={t} totalPages={3} page={1} goToPage={goToPage} />)
-    expect(screen.getByRole('button', { name: 'Page 2' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Page 2' }).getAttribute('aria-current')).toBe('page')
     fireEvent.click(screen.getByRole('button', { name: 'Page 3' }))
     expect(goToPage).toHaveBeenCalledWith(2)
     rerender(

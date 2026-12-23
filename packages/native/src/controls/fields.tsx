@@ -23,12 +23,15 @@ export function FieldLabel({ label, kind, t: tp, ...box }: { label: string; kind
 export function FieldText({
   value,
   placeholder,
+  'aria-label': ariaLabel = placeholder,
   onChangeText,
   t: tp,
   ...box
 }: {
   value: string
   placeholder?: string
+  /** Its name. Default: the placeholder. */
+  'aria-label'?: string
   onChangeText?: (v: string) => void
   t?: Theme
 } & StyleProps) {
@@ -38,6 +41,7 @@ export function FieldText({
     <TextInput
       value={value}
       placeholder={placeholder}
+      accessibilityLabel={ariaLabel}
       placeholderTextColor={t.onVar}
       onChangeText={onChangeText}
       onFocus={() => setFocus(true)}

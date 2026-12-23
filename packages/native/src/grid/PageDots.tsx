@@ -1,6 +1,7 @@
 import { Pressable } from 'react-native'
 import styled from 'styled-components/native'
 import type { Theme } from '@vessel-ui/core'
+import { a11yProps } from '../controls/base'
 
 export interface PageDotsProps {
   t: Theme
@@ -56,9 +57,7 @@ export function PageDots({
             hitSlop={
               landscape ? { left: 19, right: 19, top: 3, bottom: 3 } : { top: 19, bottom: 19, left: 3, right: 3 }
             }
-            accessibilityRole="button"
-            accessibilityLabel={pageLabel(i)}
-            aria-selected={active}
+            {...a11yProps({ label: pageLabel(i), current: active })}
           >
             <Dot
               width={landscape ? 6 : long}

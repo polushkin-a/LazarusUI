@@ -9,12 +9,14 @@ const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8')
 // Everything after the imports and the column's own Row wrapper: the specimens.
 const specs = (src: string, from: string) => src.slice(src.indexOf(from))
 
-// The only differences allowed: the element that wraps a specimen, the export name, and how a bare text input
-// reports its value (DOM `onChange` event vs RN `onChangeText`).
+// The only differences allowed: the element that wraps a specimen, the export name, how a bare text input reports its
+// value (DOM `onChange` event vs RN `onChangeText`), and the name of a `Check`: a control in the DOM, a picture in RN,
+// where the row around it is the control.
 const toNative = (src: string) =>
   src
     .replace(/<div\b/g, '<View')
     .replace(/<\/div>/g, '</View>')
+    .replace(/<Check aria-label="\w+"/g, '<Check')
     .replace('DOM_SPECS', 'RN_SPECS')
     .replace('onChange={(e) => setV(e.target.value)}', 'onChangeText={setV}')
 

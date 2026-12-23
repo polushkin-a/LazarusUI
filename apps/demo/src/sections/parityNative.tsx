@@ -90,11 +90,11 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   ),
   iconButton: () => (
     <Row>
-      <IconButton icon="settings" />
-      <IconButton icon="settings" tonal />
-      <IconButton icon="mic_off" selected />
-      <IconButton icon="settings" disabled />
-      <Fab icon="add" />
+      <IconButton title="Settings" icon="settings" />
+      <IconButton title="Settings" icon="settings" tonal />
+      <IconButton title="Mute" icon="mic_off" selected />
+      <IconButton title="Settings" icon="settings" disabled />
+      <Fab title="Add" icon="add" />
     </Row>
   ),
   segmented: function Seg() {
@@ -184,7 +184,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     return (
       <Row col>
         <TextField label="Device name" required helper="Shown to your other devices" value={a} onChange={setA} />
-        <TextField icon="schedule" suffix="ms" value={b} onChange={setB} />
+        <TextField aria-label="Delay" icon="schedule" suffix="ms" value={b} onChange={setB} />
         <TextField label="Text to type" maxLength={40} value={c} onChange={setC} />
         <TextField label="Port" value="80800" error="Port must be 1–65535" onChange={() => {}} />
         <TextField label="Disabled" value="Locked" disabled onChange={() => {}} />
@@ -196,7 +196,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     return (
       <Row col>
         <TextArea label="Message" max={200} value={a} onChange={setA} />
-        <TextArea value="" placeholder="Required" error="Can't be empty" onChange={() => {}} />
+        <TextArea aria-label="Reply" value="" placeholder="Required" error="Can't be empty" onChange={() => {}} />
       </Row>
     )
   },
@@ -255,7 +255,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     return (
       <Row col>
         <FieldLabel label="URL" kind="isText" />
-        <FieldText value={v} onChangeText={setV} />
+        <FieldText aria-label="Address" value={v} onChangeText={setV} />
       </Row>
     )
   },
@@ -296,7 +296,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     const [c, setC] = useState(68)
     return (
       <Row col>
-        <Slider min={0} max={100} value={a} display={`${a}%`} onChange={setA} />
+        <Slider aria-label="Volume" min={0} max={100} value={a} display={`${a}%`} onChange={setA} />
         <Slider
           label="Refresh interval"
           min={100}
@@ -308,9 +308,28 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
           ticks={[0.25, 0.5, 0.75]}
           scale={['100', '1000', '2000']}
         />
-        <Slider compact icon="grid_view" min={48} max={120} step={2} value={c} display={`${c} pt`} onChange={setC} />
-        <Slider inline min={0} max={100} step={5} value={a} display={`${a}%`} onChange={setA} />
-        <Slider min={0} max={100} value={30} display="30%" onChange={() => {}} disabled readout={false} />
+        <Slider
+          aria-label="Row height"
+          compact
+          icon="grid_view"
+          min={48}
+          max={120}
+          step={2}
+          value={c}
+          display={`${c} pt`}
+          onChange={setC}
+        />
+        <Slider aria-label="Volume" inline min={0} max={100} step={5} value={a} display={`${a}%`} onChange={setA} />
+        <Slider
+          aria-label="Locked"
+          min={0}
+          max={100}
+          value={30}
+          display="30%"
+          onChange={() => {}}
+          disabled
+          readout={false}
+        />
       </Row>
     )
   },
@@ -394,7 +413,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   tooltip: () => (
     <Row>
       <Tooltip label="Rename page" shortcut="F2">
-        <IconButton icon="edit" tonal />
+        <IconButton title="Rename page" icon="edit" tonal />
       </Tooltip>
     </Row>
   ),

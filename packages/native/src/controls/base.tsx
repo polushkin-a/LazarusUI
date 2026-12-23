@@ -51,6 +51,8 @@ export interface A11y {
   role?: AccessibilityRole
   label?: string
   state?: AccessibilityState
+  /** The button of the page one is on. */
+  current?: boolean
   /** `false` leaves the pressable out of the accessibility tree so the controls inside it are reached one by one. */
   accessible?: boolean
 }
@@ -73,12 +75,18 @@ export function ariaValue(v: { min?: number; max?: number; now?: number; text?: 
 }
 
 /** Spread on a Pressable: the role, name and state (with `disabled`) as React Native's accessibility props. */
-export function a11yProps({ role = 'button', label, state, accessible }: A11y = {}, disabled?: boolean) {
+export function a11yProps({ role = 'button', label, state = {}, current, accessible }: A11y = {}, disabled?: boolean) {
+  const base = { accessible, accessibilityRole: role, accessibilityLabel: label }
+  if (Platform.OS !== 'web' || (role !== 'button' && role !== 'togglebutton'))
+    return { ...base, ...ariaState({ disabled: !!disabled, selected: current, ...state }) }
+  // ARIA knows no selected button and no "togglebutton": in the browser a button that is on is a pressed one.
+  const { selected, checked = selected, ...rest } = state
   return {
-    accessible,
-    accessibilityRole: role,
-    accessibilityLabel: label,
-    ...ariaState({ disabled: !!disabled, ...state }),
+    ...base,
+    accessibilityRole: 'button' as const,
+    ...ariaState({ disabled: !!disabled, ...rest }),
+    ...(checked === undefined ? {} : { 'aria-pressed': checked }),
+    ...(current ? { 'aria-current': 'page' } : {}),
   }
 }
 

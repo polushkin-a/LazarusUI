@@ -1,7 +1,7 @@
 // RN twin of web/components/shortcut — ShortcutRecorder. A phone has no global
 // keyboard: the recorder listens to the keyboard on react-native-web only.
 import { useEffect, useState } from 'react'
-import { Animated, Platform, Pressable, Text, View } from 'react-native'
+import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { keyName, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useLoop, useT } from './base'
@@ -37,10 +37,23 @@ function Keycap({ t, k }: { t: Theme; k: string }) {
   )
 }
 
-function PadBtn({ t, icon, label, onPress }: { t: Theme; icon: string; label: string; onPress: () => void }) {
+function PadBtn({
+  t,
+  icon,
+  label,
+  disabled,
+  onPress,
+}: {
+  t: Theme
+  icon: string
+  label: string
+  disabled?: boolean
+  onPress: () => void
+}) {
   return (
     <Pressable
-      {...a11yProps({ label })}
+      {...a11yProps({ label }, disabled)}
+      disabled={disabled}
       onPress={onPress}
       style={(s) => ({
         width: 36,
@@ -48,7 +61,7 @@ function PadBtn({ t, icon, label, onPress }: { t: Theme; icon: string; label: st
         borderRadius: 18,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+        backgroundColor: pstate(s).hovered && !disabled ? t.s3 : 'transparent',
       })}
     >
       {(s) => <Icon name={icon} size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
@@ -133,75 +146,74 @@ export function ShortcutRecorder({
         <Keycap t={t} k={k} />
       </View>
     ))
+  const pad: ViewStyle = {
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: t.s2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 12,
+    paddingRight: 6,
+    borderWidth: 2,
+    borderColor: ringC,
+    opacity: disabled ? 0.4 : 1,
+  }
   return (
     <View style={[{ gap: 6, alignSelf: 'stretch' }, boxStyle(box)]}>
-      <Pressable
-        {...a11yProps({ label: combo.length ? combo.join('+') : rec ? L.listening : L.record }, disabled)}
-        disabled={disabled || rec || combo.length > 0}
-        onPress={start}
-        style={{
-          height: 52,
-          borderRadius: 16,
-          backgroundColor: t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-          paddingLeft: 12,
-          paddingRight: 6,
-          borderWidth: 2,
-          borderColor: ringC,
-          opacity: disabled ? 0.4 : 1,
-        }}
-      >
-        {rec ? (
-          <>
-            <Animated.View
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: 5,
-                backgroundColor: t.crit,
-                opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
-              }}
-            />
-            <View
-              style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
-            >
-              {caps(mods)}
-              <Text numberOfLines={1} style={{ ...ui(400), fontSize: 14, color: t.onVar }}>
-                {mods.length ? L.pressKey : L.listening}
-              </Text>
-            </View>
-            <PadBtn
-              t={t}
-              icon="close"
-              label={L.cancel}
-              onPress={() => {
-                setRec(false)
-                setMods([])
-              }}
-            />
-          </>
-        ) : combo.length ? (
-          <>
-            <View
-              style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
-            >
-              {caps(combo)}
-            </View>
-            <PadBtn t={t} icon="refresh" label={L.rerecord} onPress={start} />
-            <PadBtn t={t} icon="close" label={L.clear} onPress={() => onChange([])} />
-          </>
-        ) : (
-          <>
-            <Icon name="keyboard" size={20} color={t.onVar} />
-            <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>{L.idle}</Text>
-            {!disabled ? (
-              <Text style={{ ...ui(700), fontSize: 13, color: t.primary, marginRight: 2 }}>{L.record}</Text>
-            ) : null}
-          </>
-        )}
-      </Pressable>
+      {rec || combo.length ? (
+        // Not a button: it holds some.
+        <View role="group" accessibilityLabel={combo.length ? combo.join('+') : L.listening} style={pad}>
+          {rec ? (
+            <>
+              <Animated.View
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: t.crit,
+                  opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
+                }}
+              />
+              <View
+                style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
+              >
+                {caps(mods)}
+                <Text numberOfLines={1} style={{ ...ui(400), fontSize: 14, color: t.onVar }}>
+                  {mods.length ? L.pressKey : L.listening}
+                </Text>
+              </View>
+              <PadBtn
+                t={t}
+                icon="close"
+                label={L.cancel}
+                onPress={() => {
+                  setRec(false)
+                  setMods([])
+                }}
+              />
+            </>
+          ) : combo.length ? (
+            <>
+              <View
+                style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
+              >
+                {caps(combo)}
+              </View>
+              <PadBtn t={t} icon="refresh" label={L.rerecord} disabled={disabled} onPress={start} />
+              <PadBtn t={t} icon="close" label={L.clear} disabled={disabled} onPress={() => onChange([])} />
+            </>
+          ) : null}
+        </View>
+      ) : (
+        <Pressable {...a11yProps({ label: L.record }, disabled)} disabled={disabled} onPress={start} style={pad}>
+          <Icon name="keyboard" size={20} color={t.onVar} />
+          <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>{L.idle}</Text>
+          {!disabled ? (
+            <Text style={{ ...ui(700), fontSize: 13, color: t.primary, marginRight: 2 }}>{L.record}</Text>
+          ) : null}
+        </Pressable>
+      )}
       {conflict ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <Icon name="warning" size={15} color={t.warn} />

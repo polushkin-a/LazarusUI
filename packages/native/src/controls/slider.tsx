@@ -75,6 +75,7 @@ export function Slider({
   ticks,
   scale,
   label,
+  'aria-label': ariaLabel = label ?? 'Value',
   tone,
   w,
   readout,
@@ -95,6 +96,8 @@ export function Slider({
   ticks?: number[]
   scale?: string[]
   label?: string
+  /** Names the slider without a visible title. Default: `label`, else `'Value'`. */
+  'aria-label'?: string
   /** Fill colour (a Theme colour on RN; a CSS colour on the web). Default --vsl-primary. */
   tone?: string
   w?: number
@@ -109,7 +112,7 @@ export function Slider({
   const showReadout = readout ?? (!compact && !label)
   const track = useTrack(min, max, step, disabled ? undefined : onChange, setDrag)
   const off = { opacity: disabled ? 0.4 : 1 }
-  const a11y = sliderA11y(label, min, max, step, value, display, disabled ? undefined : onChange)
+  const a11y = sliderA11y(ariaLabel, min, max, step, value, display, disabled ? undefined : onChange)
   const read = (
     <Text
       numberOfLines={1}

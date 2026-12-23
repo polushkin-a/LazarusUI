@@ -101,6 +101,7 @@ export function TextField({
   required,
   style,
   className,
+  'aria-label': ariaLabel,
   ...frame
 }: TextFieldProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
@@ -138,6 +139,7 @@ export function TextField({
           name={name}
           // biome-ignore lint/a11y/noAutofocus: only when the caller asks for it
           autoFocus={autoFocus}
+          aria-label={ariaLabel}
           {...ids.control}
           {...inputProps}
           id={ids.control.id}
@@ -191,6 +193,7 @@ export function TextArea({
   required,
   className,
   style,
+  'aria-label': ariaLabel,
   ...frame
 }: TextAreaProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
@@ -216,6 +219,7 @@ export function TextArea({
         rows={rows}
         disabled={disabled}
         name={name}
+        aria-label={ariaLabel}
         {...ids.control}
         {...textareaProps}
         id={ids.control.id}

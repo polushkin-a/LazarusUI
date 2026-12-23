@@ -54,7 +54,7 @@ export function PageStrip({
           <Squish
             key={i}
             scale={0.92}
-            a11y={{ label: title(i), state: { selected: on } }}
+            a11y={{ label: title(i), current: on }}
             onPress={() => onPage(i)}
             style={() => ({
               width: 34,
