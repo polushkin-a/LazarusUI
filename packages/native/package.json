@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "description": "VesselUI for React Native (iOS/Android, and the web via react-native-web): the tile surface and chrome, 40+ controls, and (from /grid) the paged drag-and-drop GridView.",
   "license": "MIT",
+  "private": true,
+  "homepage": "https://polushkin-a.github.io/LazarusUI/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/polushkin-a/LazarusUI.git",
+    "directory": "packages/native"
+  },
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {
@@ -11,13 +18,6 @@
     "./vite/*": "./vite/*",
     "./package.json": "./package.json"
   },
-  "files": [
-    "src",
-    "vite",
-    "!src/**/*.test.ts",
-    "!src/**/*.test.tsx",
-    "LICENSE"
-  ],
   "scripts": {
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.strict.json"
   },

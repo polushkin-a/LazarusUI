@@ -27,6 +27,8 @@ jobs:
       - run: npm run check:size
       # The suite, and 100% coverage on the pure engine (@vessel-ui/core) — thresholds in vitest.config.ts.
       - run: npm run test:coverage
+      # What npm would get: built, packed, and used from a small app (types, Vite, Node).
+      - run: npm run build && npm run build:check
       # The committed CSS sheet and icon set are what their generators write.
       - run: npm run css && npm run icons && git diff --exit-code
   site:

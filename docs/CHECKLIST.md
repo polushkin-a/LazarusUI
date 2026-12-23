@@ -15,6 +15,7 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 | Docs site builds                           | `npm run docs:build`                                                                        |
 | Demo exports for the web                   | `npm run export:web --workspace @vessel-ui/demo`                                            |
 | Pages site (docs + demo under `demo/`)     | `npm run pages:build`                                                                       |
+| Packages build and work from an app        | `npm run build && npm run build:check`                                                      |
 | Generated files are up to date             | `npm run css && npm run icons && npm run api --workspace apps/docs && git diff --exit-code` |
 
 The coverage thresholds in `vitest.config.ts` never go down to make a change pass.

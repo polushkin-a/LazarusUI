@@ -326,6 +326,14 @@ The packages are not on npm yet. Add the repository as a git submodule and list 
 workspaces — the packages resolve as workspaces, with one copy of React. To update:
 `git submodule update --remote vessel-ui`. Step by step: [docs/getting-started.md](docs/getting-started.md).
 
+### Publishing
+
+`npm run build` writes a folder to publish for each package, `packages/<name>/dist`: ES modules, type declarations, the
+CSS and a `package.json` with compiled entries. `npm run build:check` packs them and uses them from a small app; CI runs
+both. The packages in the workspace are `private`, so the sources can't be published by mistake. To release, set the
+version in the three `package.json` files (and in the `@vessel-ui/core` dependency of `web` and `native`), build, and
+run `npm publish` in `packages/core/dist`, then in the other two.
+
 ## License
 
 [MIT](LICENSE) © 2026 Alexander Polushkin
