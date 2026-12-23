@@ -3,7 +3,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, isText, pstate, ui, useControlled, useReducedMotion, useT } from './base'
+import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
+import { useReducedMotion } from './motion'
 import { boxStyle, type StyleProps } from '../system'
 
 export interface AccordionItem {

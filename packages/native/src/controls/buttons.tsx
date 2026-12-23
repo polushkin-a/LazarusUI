@@ -2,7 +2,8 @@
 import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { type PState, Squish, ui, useLoop, useT } from './base'
+import { type PState, Squish, ui, useT } from './base'
+import { useLoop } from './motion'
 import type { StyleProps } from '../system'
 
 export type BtnVariant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger'

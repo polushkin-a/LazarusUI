@@ -22,7 +22,7 @@ export const MORE: DocPage[] = [
     ],
     tokens: [
       ['--vsl-section-label-font-size', '12.5'],
-      ['--vsl-tag-font-size', '10.5'],
+      ['--vsl-tag-font-size', '11'],
       ['--vsl-field-height', '44'],
       ['--vsl-field-bg', 'var(--vsl-s2)'],
     ],

@@ -6,14 +6,13 @@ import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
+import { springTo, useReducedMotion } from './motion'
 import { boxStyle, type StyleProps } from '../system'
 
 const PAD = 6
 const GAP = 4
 const REST = 56
 const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
-// ≈ --vsl-sp-def: settles in ~430ms with a ~1.5% overshoot
-const SPRING = { stiffness: 260, damping: 24, mass: 1, useNativeDriver: false } as const
 
 export function FloatingTabBar({
   options,
@@ -28,6 +27,7 @@ export function FloatingTabBar({
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
+  const still = useReducedMotion()
   const [labelW, setLabelW] = useState<Record<string, number>>({})
   const widths = options.map((it) => (it.value === value ? expanded(labelW[it.value] ?? 0) : REST))
   const at = options.findIndex((it) => it.value === value)
@@ -39,11 +39,11 @@ export function FloatingTabBar({
   const widthOf = (it: { value: string }, i: number) => (anim[it.value] ??= new Animated.Value(widths[i] ?? REST))
   const key = widths.join(',')
   useEffect(() => {
-    Animated.parallel([
-      ...options.map((it, i) => Animated.spring(widthOf(it, i), { ...SPRING, toValue: widths[i] ?? REST })),
-      Animated.spring(ind.left, { ...SPRING, toValue: left }),
-      Animated.spring(ind.width, { ...SPRING, toValue: widths[at] ?? REST }),
-    ]).start()
+    options.forEach((it, i) => {
+      springTo(widthOf(it, i), widths[i] ?? REST, 'def', still)
+    })
+    springTo(ind.left, left, 'def', still)
+    springTo(ind.width, widths[at] ?? REST, 'def', still)
   }, [key, left])
 
   return (

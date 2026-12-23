@@ -13,7 +13,8 @@ import {
   View,
 } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
-import { isRtl, isText, NO_SELECT, ui, useReducedMotion, useT } from './base'
+import { isRtl, isText, NO_SELECT, ui, useT } from './base'
+import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
 import { boxStyle, type StyleProps } from '../system'
 
@@ -67,21 +68,26 @@ export function Drawer({
   const sheet = side === 'bottom'
   const [size, setSize] = useState(sheet ? height : 360)
   useEffect(() => {
-    const a = Animated.timing(v, {
-      toValue: open ? 1 : 0,
-      duration: still ? 0 : 240,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    })
+    // In on the canon's spring; out quickly, since whatever comes next waits for it.
+    const a =
+      open && !still
+        ? Animated.spring(v, { ...SPRING[sheet ? 'def' : 'slow'], toValue: 1 })
+        : Animated.timing(v, {
+            toValue: open ? 1 : 0,
+            duration: still ? 0 : 240,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: false,
+          })
     a.start(({ finished }) => finished && !open && setMounted(false))
     return () => a.stop()
-  }, [open, still, v])
+  }, [open, sheet, still, v])
 
   // Which way is out: down, or towards the edge it came from.
   const right = (side === 'end') !== isRtl()
   const sign = sheet || right ? 1 : -1
-  const live = useRef({ size, sign, sheet, dismissible, open, onClose })
-  live.current = { size, sign, sheet, dismissible, open, onClose }
+  const live = useRef({ size, sign, sheet, still, dismissible, open, onClose })
+  live.current = { size, sign, sheet, still, dismissible, open, onClose }
+  const back = () => springTo(v, 1, live.current.sheet ? 'def' : 'slow', live.current.still)
   const pan = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => {
@@ -98,17 +104,20 @@ export function Drawer({
         const moved = ((l.sheet ? g.dy : g.dx) * l.sign) / l.size
         const speed = (l.sheet ? g.vy : g.vx) * l.sign
         // Back to its place, unless the parent closes it: then the way out goes on from here.
-        Animated.spring(v, { toValue: 1, useNativeDriver: false, speed: 20, bounciness: 0 }).start()
+        back()
         if (moved > 0.35 || speed > 0.5) l.onClose()
       },
       onPanResponderTerminate: () => {
-        Animated.spring(v, { toValue: 1, useNativeDriver: false, speed: 20, bounciness: 0 }).start()
+        back()
       },
     }),
   ).current
 
   if (!mounted) return null
+  const paint = boxStyle(box)
   const out = v.interpolate({ inputRange: [0, 1], outputRange: [size * sign, 0] })
+  // How far the spring takes it past its place: that much of its own colour fills the edge.
+  const past = v.interpolate({ inputRange: [1, 2], outputRange: [0, size], extrapolateLeft: 'clamp' })
   const close = () => {
     if (open) onClose()
   }
@@ -123,7 +132,13 @@ export function Drawer({
         accessible={false}
         tabIndex={-1}
         onPress={dismissible ? close : undefined}
-        style={[StyleSheet.absoluteFill, { backgroundColor: t.scrim, opacity: v }]}
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: t.scrim,
+            opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
+          },
+        ]}
       />
       <Animated.View
         accessibilityViewIsModal
@@ -146,10 +161,19 @@ export function Drawer({
             ? { width: Math.min(width, 640), start: Math.max(0, (width - 640) / 2), maxHeight: height - 48 }
             : { top: 0, width: 360, maxWidth: '100%', ...(side === 'end' ? { end: 0 } : { start: 0 }) },
           corner,
-          boxStyle(box),
+          paint,
           { transform: [sheet ? { translateY: out } : { translateX: out }] },
         ]}
       >
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            { position: 'absolute', backgroundColor: StyleSheet.flatten(paint)?.backgroundColor ?? t.s1 },
+            sheet
+              ? { top: '100%', left: 0, right: 0, height: past }
+              : { top: 0, bottom: 0, width: past, [right ? 'left' : 'right']: '100%' },
+          ]}
+        />
         <View {...pan.panHandlers} style={NO_SELECT}>
           {sheet ? (
             <View

@@ -1,5 +1,6 @@
-import { fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { AccessibilityInfo, Animated, Platform } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { getTheme, registerIcons } from '@vessel-ui/core'
 import { Guides, Scrim, Wiggle } from '../grid/editMode'
@@ -59,6 +60,53 @@ describe('Tile', () => {
       const html = container.innerHTML
       expect(html.includes('box-shadow')).toBe(ring !== 'none')
       unmount()
+    }
+  })
+
+  it('the ring is 2.5px and fades: a keyframe on the web, a loop on a phone; still, it is a double ring', async () => {
+    const hot = (ring: 'pulse' | 'static') =>
+      render(
+        <TileStateContext.Provider value={{ ring }}>
+          <Tile t={t} tint={t.critC}>
+            <span data-testid="hot">hot</span>
+          </Tile>
+        </TileStateContext.Provider>,
+      )
+    const box = () => (screen.getByTestId('hot').parentElement as HTMLElement).style
+    const loop = vi.spyOn(Animated, 'loop')
+    let tile = hot('pulse')
+    expect(box().boxShadow).toMatch(/^0 0 0 2\.5px [^,]*(\([^)]*\))?$/)
+    expect(tile.container.innerHTML).toContain('vslAlert 1.2s ease-in-out infinite')
+    tile.unmount()
+    tile = hot('static')
+    expect(tile.container.innerHTML).not.toContain('vslAlert')
+    tile.unmount()
+    expect(loop).not.toHaveBeenCalled()
+
+    const still = vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    tile = hot('pulse')
+    await waitFor(() => expect(box().boxShadow).toMatch(/0 0 0 2\.5px .*, ?0 0 0 5px /))
+    tile.unmount()
+    still.mockRestore()
+
+    const os = Platform.OS
+    Platform.OS = 'ios'
+    try {
+      tile = hot('pulse')
+      expect(loop).toHaveBeenCalledTimes(1)
+      expect(tile.container.innerHTML).not.toContain('vslAlert')
+      tile.unmount()
+      // a colour that cannot be read cannot fade: the ring stays full, and nothing throws
+      tile = render(
+        <Tile t={{ ...t, crit: 'oklch(bad)' }} alert>
+          <span data-testid="hot">hot</span>
+        </Tile>,
+      )
+      expect(box().boxShadow).toBe('0 0 0 2.5px oklch(bad)')
+      tile.unmount()
+    } finally {
+      Platform.OS = os
+      loop.mockRestore()
     }
   })
 

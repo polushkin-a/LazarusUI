@@ -30,7 +30,7 @@ it('every Text variant draws the size, weight, tracking and face of its TYPE rol
   }
 })
 
-it('every font size follows --vsl-scale and --vsl-font-scale, and none is under 11 but the tree path', () => {
+it('every font size follows --vsl-scale and --vsl-font-scale, and none is under 11', () => {
   const sizes = files.flatMap((f) =>
     [...css(f).matchAll(/(font-size|--_fs): ([^;]+);/g)].map((m) => [f, m[1], m[2]] as const),
   )
@@ -38,5 +38,5 @@ it('every font size follows --vsl-scale and --vsl-font-scale, and none is under 
   const px = sizes.filter(([, prop, v]) => prop === 'font-size' && /\dpx/.test(v))
   expect(px.filter(([, , v]) => !v.includes('--vsl-font-scale') || !v.includes('--vsl-scale'))).toEqual([])
   const small = sizes.filter(([, , v]) => Number.parseFloat(/([\d.]+)px/.exec(v)?.[1] ?? '99') < 11)
-  expect(small.map(([f]) => f)).toEqual(['tree.css'])
+  expect(small).toEqual([])
 })

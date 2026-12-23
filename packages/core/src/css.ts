@@ -35,8 +35,9 @@ export const FONT_STACKS = {
 export const FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Onest:wght@100..900&family=Geist+Mono:wght@100..900&display=swap'
 
-// Every keyframe the components name. Under Reduce Motion the alert ring stays (it is the alert) but holds still.
-const KEYFRAMES = `@keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--vsl-crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--vsl-crit) 30%, transparent); } }
+// Every keyframe the components name. The alert ring fades between a quarter and full; under Reduce Motion it is a double
+// ring that holds still (it is the alert, so it stays).
+const KEYFRAMES = `@keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--vsl-crit) 25%, transparent); } 50% { box-shadow: 0 0 0 2.5px var(--vsl-crit); } }
 @keyframes vslWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
 @keyframes vslPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes vslIndet { 0% { left: -35%; } 100% { left: 100%; } }
@@ -44,7 +45,7 @@ const KEYFRAMES = `@keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--
 @keyframes vslToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes vslArrowIn { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes vslMorphBtn { 0%, 100% { border-radius: 2px; transform: rotate(0deg); } 50% { border-radius: 50%; transform: rotate(180deg); } }
-@media (prefers-reduced-motion: reduce) { @keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--vsl-crit); } } }
+@media (prefers-reduced-motion: reduce) { @keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 2.5px var(--vsl-crit), 0 0 0 5px color-mix(in srgb, var(--vsl-crit) 25%, transparent); } } }
 `
 
 // Native components key `fontFamily` on the expo-google-fonts names (`GeistMono_700Bold`, `Onest_600SemiBold`, …) so

@@ -24,7 +24,7 @@ export const STATES: StateSpec[] = [
     id: 'alert',
     name: 'Alert',
     desc: 'Value over its limit. Pulses as well as turning red.',
-    spec: 'bg --vsl-crit-c · ring pulse 1.4s',
+    spec: 'bg --vsl-crit-c · ring pulse 1.2s',
   },
   { id: 'disabled', name: 'Disabled', desc: 'Its data source is off or unavailable.', spec: 'overlay --vsl-s1 .88' },
   {

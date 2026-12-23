@@ -188,7 +188,7 @@ export function TreeSelect({
             </Text>
             {r.warn ? <Icon name="warning" filled size={15} color={t.warn} /> : null}
           </View>
-          <Text numberOfLines={1} style={{ ...mono(400), fontSize: 10.5, color: t.onVar }}>
+          <Text numberOfLines={1} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
             {r.warn ? L.warn : r.path}
           </Text>
         </View>

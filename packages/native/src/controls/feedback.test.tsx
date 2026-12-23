@@ -8,7 +8,7 @@ import { layout } from '../../vite/layout'
 import { Badge, Loader, Progress, Skeleton, StatusDot, WaveProgress } from './feedback'
 import { Toast } from './toast'
 import { Tooltip } from './tooltip'
-import { useLoop, useReducedMotion } from './base'
+import { useLoop, useReducedMotion } from './motion'
 import { PageStrip } from './pages'
 import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
 

@@ -51,7 +51,7 @@
     position: relative;
     background: var(--vsl-toggle-off, var(--vsl-s3));
     box-shadow: inset 0 0 0 2px var(--vsl-outline);
-    transition: background-color 0.15s var(--vsl-fx, ease);
+    transition: background-color 0.23s var(--vsl-fx, ease);
   }
   .vsl-toggle[data-checked] .vsl-toggle__track {
     background: var(--vsl-toggle-on, var(--vsl-primary));
@@ -75,7 +75,8 @@
     transition:
       inset-inline-start 0.36s var(--vsl-sp-fast, ease),
       width 0.36s var(--vsl-sp-fast, ease),
-      height 0.36s var(--vsl-sp-fast, ease);
+      height 0.36s var(--vsl-sp-fast, ease),
+      background-color 0.23s var(--vsl-fx, ease);
   }
   .vsl-toggle[data-checked] .vsl-toggle__knob {
     --_at: calc(24px * var(--vsl-scale, 1));
