@@ -365,7 +365,7 @@ export function UndoBar({
       }}
     >
       <Icon name="delete" size={18} color={t.onVar} />
-      <Text numberOfLines={1} style={{ fontFamily: FONT.uiMed, fontSize: 13, fontWeight: '600', color: t.on }}>
+      <Text numberOfLines={1} style={{ fontFamily: FONT.uiSemi, fontSize: 13, fontWeight: '600', color: t.on }}>
         {label}
       </Text>
       <Pressable
@@ -374,7 +374,7 @@ export function UndoBar({
         hitSlop={6}
         style={{ height: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center' }}
       >
-        <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '800', color: t.primary }}>
+        <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.primary }}>
           {undoLabel}
         </Text>
       </Pressable>

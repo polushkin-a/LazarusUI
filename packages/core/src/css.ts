@@ -33,7 +33,7 @@ export const FONT_STACKS = {
 
 /** Google Fonts stylesheet for the two families (web only; native loads them with expo-font). */
 export const FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Geist+Mono:wght@400..800&display=swap'
+  'https://fonts.googleapis.com/css2?family=Onest:wght@100..900&family=Geist+Mono:wght@100..900&display=swap'
 
 // Every keyframe the components name. Under Reduce Motion the alert ring stays (it is the alert) but holds still.
 const KEYFRAMES = `@keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 3px var(--vsl-crit); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--vsl-crit) 30%, transparent); } }
@@ -74,9 +74,11 @@ const RANGES: [keyof typeof GEIST, string][] = [
 ]
 const ALIASES: [string, number, typeof ONEST][] = [
   ['GeistMono_400Regular', 400, GEIST],
+  ['GeistMono_500Medium', 500, GEIST],
+  ['GeistMono_600SemiBold', 600, GEIST],
   ['GeistMono_700Bold', 700, GEIST],
-  ['GeistMono_800ExtraBold', 800, GEIST],
   ['Onest_400Regular', 400, ONEST],
+  ['Onest_500Medium', 500, ONEST],
   ['Onest_600SemiBold', 600, ONEST],
   ['Onest_700Bold', 700, ONEST],
   ['Onest_800ExtraBold', 800, ONEST],

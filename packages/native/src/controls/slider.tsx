@@ -353,7 +353,7 @@ export function VolumeFader({
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {['0', defaultLabel, String(max)].map((s, i) => (
-          <Text key={s} style={{ ...mono(700), fontSize: 12, color: i === 1 ? t.on : t.onVar }}>
+          <Text key={s} style={{ ...mono(600), fontSize: 12, color: i === 1 ? t.on : t.onVar }}>
             {s}
           </Text>
         ))}

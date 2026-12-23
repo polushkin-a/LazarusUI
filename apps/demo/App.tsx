@@ -3,8 +3,19 @@ import { Pressable, ScrollView, Text, useColorScheme, useWindowDimensions, View 
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts } from 'expo-font'
-import { GeistMono_400Regular, GeistMono_700Bold, GeistMono_800ExtraBold } from '@expo-google-fonts/geist-mono'
-import { Onest_400Regular, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold } from '@expo-google-fonts/onest'
+import {
+  GeistMono_400Regular,
+  GeistMono_500Medium,
+  GeistMono_600SemiBold,
+  GeistMono_700Bold,
+} from '@expo-google-fonts/geist-mono'
+import {
+  Onest_400Regular,
+  Onest_500Medium,
+  Onest_600SemiBold,
+  Onest_700Bold,
+  Onest_800ExtraBold,
+} from '@expo-google-fonts/onest'
 import { DEFAULT_PALETTE, FONT, getTheme, Icon, injectWebStyles, type Palette, type Scheme } from '@vessel-ui/native'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
 
@@ -34,9 +45,11 @@ export default function App() {
   const wide = width >= 900
   const [fontsLoaded] = useFonts({
     GeistMono_400Regular,
+    GeistMono_500Medium,
+    GeistMono_600SemiBold,
     GeistMono_700Bold,
-    GeistMono_800ExtraBold,
     Onest_400Regular,
+    Onest_500Medium,
     Onest_600SemiBold,
     Onest_700Bold,
     Onest_800ExtraBold,
@@ -101,7 +114,7 @@ export default function App() {
             >
               <Icon name="bolt" size={20} color={t.onPrimary} />
             </View>
-            <Text style={{ fontFamily: FONT.uiBold, fontSize: 18, fontWeight: '800', color: t.on }}>VesselUI</Text>
+            <Text style={{ fontFamily: FONT.uiExtra, fontSize: 18, fontWeight: '800', color: t.on }}>VesselUI</Text>
           </View>
           {nav}
           <Pressable
@@ -118,7 +131,7 @@ export default function App() {
             }}
           >
             <Icon name={scheme === 'dark' ? 'light_mode' : 'dark_mode'} size={18} color={t.on} />
-            <Text style={{ fontFamily: FONT.uiMed, fontSize: 13.5, color: t.on }}>
+            <Text style={{ fontFamily: FONT.uiSemi, fontSize: 13.5, color: t.on }}>
               {scheme === 'dark' ? 'Light' : 'Dark'} scheme
             </Text>
           </Pressable>

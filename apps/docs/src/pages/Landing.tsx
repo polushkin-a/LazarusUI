@@ -92,7 +92,7 @@ function Showcase() {
               <Text variant="overline" tone="muted">
                 {k}
               </Text>
-              <Text variant="value">{v}</Text>
+              <Text variant="metricNum">{v}</Text>
               <Progress value={p as number} width="100%" thickness={5} />
             </Stack>
           ))}

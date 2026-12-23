@@ -89,7 +89,7 @@ export function Tooltip({
               {label}
             </Text>
             {shortcut ? (
-              <Text style={{ ...mono(400), fontSize: 11, color: t.onVar, marginLeft: 8 }}>{shortcut}</Text>
+              <Text style={{ ...mono(600), fontSize: 11, color: t.onVar, marginLeft: 8 }}>{shortcut}</Text>
             ) : null}
           </View>
         </View>

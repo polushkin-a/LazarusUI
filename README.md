@@ -64,8 +64,8 @@ const t = getTheme('palenight', 'dark')
 Peer dependencies: `react`, `react-native`, `react-native-svg`, `expo-linear-gradient`. The grid
 (`@vessel-ui/native/grid`) also needs `react-native-gesture-handler` and `react-native-reanimated`
 (+ `react-native-worklets`, its babel plugin last); an app that only draws controls does not pull them in.
-Load the Onest / Geist Mono fonts with `@expo-google-fonts/*` (`useFonts`) — components refer to names like
-`GeistMono_700Bold`, `Onest_600SemiBold`.
+Load the Onest / Geist Mono fonts with `@expo-google-fonts/*` (`useFonts`): Onest 400–800 and Geist Mono 400–700, under
+the names in `FONT` (`Onest_600SemiBold`, `GeistMono_700Bold`, …). The full list is in [docs/native.md](docs/native.md).
 
 On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the keyframes (progress wave, alert pulse,
 …) and the font aliases.
@@ -128,7 +128,7 @@ webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
 - `themeCssVars(t)` — the theme as `--vsl-bg`, `--vsl-primary`, … for the DOM. `OLED_THEME` — a pure black theme.
 - `level(v, warn, crit)` → 0/1/2; descending thresholds (`warn > crit`) mean an inverted scale (lower is worse, e.g.
   a battery's remaining charge). `zone` / `zoneFill` — the status / fill colour.
-- `FONT`, `TYPE`, `RADII`, `SPACING`, `GRID`, `cellSize(w, h, cols, rows)`.
+- `FONT` (family names by weight), `TYPE` (the type scale), `RADII`, `SPACING`, `GRID`, `cellSize(w, h, cols, rows)`.
 
 ## Tile surface (`native`)
 

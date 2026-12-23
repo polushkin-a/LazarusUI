@@ -14,7 +14,7 @@ export function FieldLabel({ label, kind, t: tp, ...box }: { label: string; kind
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
       <Text style={{ ...ui(700), fontSize: 12.5, color: t.onVar }}>{label}</Text>
-      {kind ? <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 10.5, color: t.onVar }}>{kind}</Text> : null}
+      {kind ? <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 11, color: t.onVar }}>{kind}</Text> : null}
     </View>
   )
 }

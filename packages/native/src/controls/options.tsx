@@ -87,12 +87,12 @@ export function OptionRows({
             {o.label}
           </Text>
           {o.sub ? (
-            <Text numberOfLines={1} style={{ ...ui(400), fontSize: 11.5, color: t.onVar }}>
+            <Text numberOfLines={1} style={{ ...ui(500), fontSize: 11.5, color: t.onVar }}>
               {o.sub}
             </Text>
           ) : null}
         </View>
-        {o.hint ? <Text style={{ ...mono(400), fontSize: 11.5, color: t.onVar }}>{o.hint}</Text> : null}
+        {o.hint ? <Text style={{ ...mono(500), fontSize: 11.5, color: t.onVar }}>{o.hint}</Text> : null}
         {sel ? <Icon name="check" size={19} color={t.primary} /> : null}
       </Pressable>
     )

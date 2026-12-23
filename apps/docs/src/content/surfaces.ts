@@ -158,7 +158,7 @@ export const LAYOUT: DocPage[] = [
   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x, i) => (
     <Stack key={x} gap={4} padding={16} bg="s1" radius={18} style={{ boxShadow: 'inset 0 0 0 1px var(--vsl-outline)' }}>
       <Text variant="overline" tone="muted">{x}</Text>
-      <Text variant="value">{40 + i * 7}<Text as="span" variant="caption" tone="muted"> °C</Text></Text>
+      <Text variant="metricNum">{40 + i * 7}<Text as="span" variant="caption" tone="muted"> °C</Text></Text>
     </Stack>
   ))}
 </Grid>`,
@@ -177,12 +177,18 @@ export const LAYOUT: DocPage[] = [
       {
         title: 'Variants',
         code: `<Stack gap={10}>
-  <Text variant="display">62°</Text>
-  <Text variant="value">1 284 MB</Text>
-  <Text variant="title">Title — Onest 800</Text>
+  <Text variant="displayNum">62°</Text>
+  <Text variant="metricNum">1 284 MB</Text>
+  <Text variant="barNum">12.4 / 32 GB</Text>
+  <Text variant="microNum">avg 6.9 · max 17.2 ms</Text>
+  <Text variant="display">Display</Text>
+  <Text variant="headline">Headline</Text>
+  <Text variant="title">Title</Text>
   <Text variant="subtitle">Subtitle</Text>
   <Text>Body text for longer reading. The face, size, weight and colour all come from tokens.</Text>
   <Text variant="label">Label</Text>
+  <Text variant="tileLabel">Tile label</Text>
+  <Text variant="button">Button</Text>
   <Text variant="caption" tone="muted">Caption · muted</Text>
   <Text variant="overline" tone="primary">Overline</Text>
   <Text variant="code">const t = createTheme()</Text>
@@ -243,7 +249,7 @@ export const LAYOUT: DocPage[] = [
         {names.map((n) => (
           <Stack key={n} align="center" gap={6} padding={10} radius={12} bg="s1" title={n}>
             <Icon name={n} />
-            <Text variant="caption" tone="muted" truncate style={{ maxWidth: '100%', fontSize: 10 }}>{n}</Text>
+            <Text variant="caption" tone="muted" truncate style={{ maxWidth: '100%', fontSize: 11 }}>{n}</Text>
           </Stack>
         ))}
       </Grid>
