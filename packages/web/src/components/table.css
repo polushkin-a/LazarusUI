@@ -1,0 +1,204 @@
+/* Table — a surface with a quiet head, hairlines between the rows and the pages under them. */
+@layer vessel {
+  .vsl-table {
+    --_h: var(--vsl-table-row-height, calc(48px * var(--vsl-scale, 1)));
+    --_pad: var(--vsl-table-cell-padding, calc(14px * var(--vsl-scale, 1)));
+    --_bg: var(--vsl-table-bg, var(--vsl-s1));
+    box-sizing: border-box;
+    border: 1px solid var(--vsl-outline);
+    border-radius: var(--vsl-table-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--_bg);
+    overflow: hidden;
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-table-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    line-height: 1.35;
+    color: var(--vsl-on);
+  }
+  .vsl-table[data-dense] {
+    --_h: var(--vsl-table-row-height, calc(36px * var(--vsl-scale, 1)));
+  }
+  .vsl-table__caption {
+    padding: calc(14px * var(--vsl-scale, 1)) var(--_pad) calc(6px * var(--vsl-scale, 1));
+    font-size: calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+  }
+  .vsl-table__scroll {
+    overflow: auto;
+    /* a control reached with Tab doesn't stop under the head */
+    scroll-padding-top: var(--_h);
+  }
+  .vsl-table__scroll:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -3px;
+    border-radius: inherit;
+  }
+  .vsl-table__table {
+    width: 100%;
+    /* Not collapsed: a sticky head would leave its line behind. */
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .vsl-table__head,
+  .vsl-table__cell,
+  .vsl-table__check {
+    box-sizing: border-box;
+    height: var(--_h);
+    padding: calc(6px * var(--vsl-scale, 1)) var(--_pad);
+    text-align: start;
+    vertical-align: middle;
+  }
+  .vsl-table__head[data-align="end"],
+  .vsl-table__cell[data-align="end"] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .vsl-table__head[data-align="center"],
+  .vsl-table__cell[data-align="center"] {
+    text-align: center;
+  }
+  .vsl-table__head {
+    position: sticky;
+    top: 0;
+    /* over the controls of the rows, which stand above the stretched action */
+    z-index: 2;
+    background: var(--_bg);
+    border-bottom: 1px solid var(--vsl-outline);
+    font-size: calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 600;
+    color: var(--vsl-on-var);
+    white-space: nowrap;
+  }
+  .vsl-table__cell {
+    font-weight: 400;
+  }
+  th.vsl-table__cell {
+    font-weight: 600;
+  }
+  .vsl-table__row:not(:last-child) > * {
+    border-bottom: 1px solid var(--vsl-outline);
+  }
+  .vsl-table__check {
+    width: 0;
+    padding-inline-end: 0;
+  }
+  .vsl-table__check .vsl-check {
+    display: flex;
+    /* a finger's worth around the box */
+    padding: calc(6px * var(--vsl-scale, 1));
+    margin: calc(-6px * var(--vsl-scale, 1));
+  }
+  .vsl-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(4px * var(--vsl-scale, 1));
+    margin: 0 calc(-6px * var(--vsl-scale, 1));
+    padding: calc(4px * var(--vsl-scale, 1)) calc(6px * var(--vsl-scale, 1));
+    border: none;
+    border-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .vsl-table__sort:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+  }
+  .vsl-table__head[data-align="end"] .vsl-table__sort {
+    flex-direction: row-reverse;
+  }
+  .vsl-table__head[aria-sort] .vsl-table__sort {
+    color: var(--vsl-on);
+  }
+  .vsl-table__sort-icon {
+    width: calc(15px * var(--vsl-scale, 1));
+    height: calc(15px * var(--vsl-scale, 1));
+    opacity: 0;
+    transition: opacity 0.15s var(--vsl-fx);
+  }
+  .vsl-table__sort-icon[data-dir] {
+    opacity: 1;
+    color: var(--vsl-primary);
+  }
+  .vsl-table__sort:focus-visible .vsl-table__sort-icon:not([data-dir]) {
+    opacity: 0.5;
+  }
+  .vsl-table__row {
+    position: relative;
+    transition: background-color 0.15s var(--vsl-fx);
+  }
+  @media (hover: hover) {
+    .vsl-table__sort:hover .vsl-table__sort-icon:not([data-dir]) {
+      opacity: 0.5;
+    }
+    .vsl-table__row[data-action]:hover {
+      background: var(--vsl-s2);
+    }
+  }
+  .vsl-table__row[data-selected] {
+    background: var(--vsl-pc);
+    color: var(--vsl-on-pc);
+  }
+  .vsl-table__row[data-action] {
+    cursor: pointer;
+  }
+  /* The action covers the row; other controls of the row stand above it. */
+  .vsl-table__action {
+    cursor: inherit;
+    outline: none;
+    font-weight: inherit;
+    text-align: inherit;
+  }
+  .vsl-table__action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .vsl-table__action:focus-visible::after {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -3px;
+    border-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+  }
+  .vsl-table__row[data-action] :is(a, button, input, select, textarea, label, [tabindex]):not(.vsl-table__action) {
+    position: relative;
+    z-index: 1;
+  }
+  .vsl-table__table[aria-busy] .vsl-table__row:not([aria-hidden]) {
+    opacity: 0.5;
+  }
+  .vsl-table__empty {
+    padding: calc(32px * var(--vsl-scale, 1)) var(--_pad);
+    text-align: center;
+    color: var(--vsl-on-var);
+  }
+  .vsl-table__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(8px * var(--vsl-scale, 1)) calc(16px * var(--vsl-scale, 1));
+    min-height: calc(52px * var(--vsl-scale, 1));
+    box-sizing: border-box;
+    padding: calc(7px * var(--vsl-scale, 1)) calc(8px * var(--vsl-scale, 1));
+    padding-inline-start: var(--_pad);
+    border-top: 1px solid var(--vsl-outline);
+  }
+  .vsl-table__range {
+    font-size: calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-variant-numeric: tabular-nums;
+    color: var(--vsl-on-var);
+  }
+  @media (forced-colors: active) {
+    .vsl-table__row[data-selected] > * {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    /* What a cell holds keeps the colours of the system. */
+    .vsl-table__row[data-selected] > * > :not(.vsl-table__action) {
+      forced-color-adjust: auto;
+    }
+    .vsl-table__sort-icon[data-dir] {
+      color: CanvasText;
+    }
+  }
+}

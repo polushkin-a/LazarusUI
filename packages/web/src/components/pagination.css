@@ -1,0 +1,80 @@
+/* Pagination — a row of round-cornered page numbers between two arrows. */
+@layer vessel {
+  .vsl-pagination {
+    --_size: var(--vsl-pagination-size, calc(36px * var(--vsl-scale, 1)));
+    font-family: var(--vsl-font-ui);
+    color: var(--vsl-on);
+  }
+  .vsl-pagination__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(2px * var(--vsl-scale, 1));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vsl-pagination__button,
+  .vsl-pagination__gap {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-width: var(--_size);
+    height: var(--_size);
+    padding: 0 calc(6px * var(--vsl-scale, 1));
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-variant-numeric: tabular-nums;
+  }
+  .vsl-pagination__gap {
+    color: var(--vsl-on-var);
+  }
+  .vsl-pagination__button {
+    border: none;
+    border-radius: var(--vsl-pagination-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s var(--vsl-fx);
+  }
+  @media (hover: hover) {
+    .vsl-pagination__button:not([aria-disabled], [aria-current]):hover {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-pagination__button[aria-current] {
+    background: var(--vsl-pc);
+    color: var(--vsl-on-pc);
+    font-weight: 700;
+    cursor: default;
+  }
+  .vsl-pagination__button[aria-disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .vsl-pagination__button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 1px;
+  }
+  .vsl-pagination__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  .vsl-pagination__icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .vsl-pagination__compact {
+    padding: 0 calc(8px * var(--vsl-scale, 1));
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (forced-colors: active) {
+    .vsl-pagination__button[aria-current] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

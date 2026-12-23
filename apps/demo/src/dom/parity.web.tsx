@@ -50,6 +50,7 @@ import * as D from '../parity/data'
 import { BASICS } from './basics.web'
 import { OVERLAYS } from './overlays.web'
 import { PICKERS } from './pickers.web'
+import { TABLES } from './table.web'
 import { Row } from './Row.web'
 
 function Switchy() {
@@ -429,4 +430,5 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   ...BASICS,
   ...OVERLAYS,
   ...PICKERS,
+  ...TABLES,
 }

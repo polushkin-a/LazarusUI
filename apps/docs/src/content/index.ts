@@ -1,5 +1,6 @@
 import { ACCORDION, ALERT, AVATAR, CARD, LINK } from './basics'
 import { DRAWER, MENU_BUTTON, POPOVER, TOAST_REGION } from './overlays'
+import { PAGINATION, TABLE } from './data'
 import { GRID } from './grid'
 import { INPUTS } from './inputs'
 import { FEEDBACK, NAVIGATION } from './navfeedback'
@@ -23,6 +24,7 @@ export const PAGES: DocPage[] = [
   RANGE_SLIDER,
   ...NAVIGATION,
   LINK,
+  PAGINATION,
   ...FEEDBACK,
   TOAST_REGION,
   ALERT,
@@ -33,6 +35,7 @@ export const PAGES: DocPage[] = [
   MENU_BUTTON,
   DRAWER,
   AVATAR,
+  TABLE,
   ...MORE,
   ...GRID,
 ]
