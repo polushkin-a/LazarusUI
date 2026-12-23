@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { EASINGS, VESSEL_CSS } from './css'
+import { EASINGS, FONTS_URL, VESSEL_CSS } from './css'
+import { FONT } from './theme'
 
 it('ships fonts, easings and every keyframe in one stylesheet', () => {
   expect(EASINGS['--vsl-sp-fast']).toMatch(/^linear\(0, .*, 1\)$/)
@@ -15,11 +16,17 @@ it('Reduce Motion: the alert ring holds still at its resting width', () => {
 
 it('every font alias covers Latin, extended Latin and Cyrillic, each from a file of its own', () => {
   const faces = VESSEL_CSS.match(/@font-face \{[^}]*\}/g) ?? []
-  for (const name of ['GeistMono_700Bold', 'Onest_400Regular', 'Onest_800ExtraBold']) {
+  for (const name of Object.values(FONT)) {
     const own = faces.filter((f) => f.includes(`'${name}'`))
     const file = (range: string) => /url\('([^']+)'\)/.exec(own.find((f) => f.includes(range)) ?? '')?.[1]
     const files = [file('U+0000-00FF'), file('U+0100-02BA'), file('U+0400-045F')]
     expect(files.every(Boolean)).toBe(true)
     expect(new Set(files).size).toBe(3)
+    // the weight in the name is the weight drawn
+    expect(own.every((f) => f.includes(`font-weight: ${/\d+/.exec(name)?.[0]};`))).toBe(true)
   }
+})
+
+it('the web fonts load every weight of both families', () => {
+  expect(FONTS_URL.match(/:wght@100\.\.900/g)).toHaveLength(2)
 })

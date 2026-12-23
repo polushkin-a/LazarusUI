@@ -37,12 +37,14 @@ export const pstate = (s: PressableStateCallbackType): PState => ({
 })
 
 /** Onest / Geist Mono by weight (the family name carries the weight on native). */
-export const ui = (w: 400 | 500 | 600 | 700 | 800 = 500): TextStyle => ({
-  fontFamily: w >= 700 ? FONT.uiBold : w >= 600 ? FONT.uiMed : FONT.ui,
+const UI = { 400: FONT.ui, 500: FONT.uiMedium, 600: FONT.uiSemi, 700: FONT.uiBold, 800: FONT.uiExtra }
+const MONO = { 400: FONT.monoReg, 500: FONT.monoMedium, 600: FONT.monoSemi, 700: FONT.monoBold }
+export const ui = (w: keyof typeof UI = 500): TextStyle => ({
+  fontFamily: UI[w],
   fontWeight: String(w) as TextStyle['fontWeight'],
 })
-export const mono = (w: 400 | 700 = 700): TextStyle => ({
-  fontFamily: w === 700 ? FONT.monoBold : FONT.monoReg,
+export const mono = (w: keyof typeof MONO = 700): TextStyle => ({
+  fontFamily: MONO[w],
   fontWeight: String(w) as TextStyle['fontWeight'],
 })
 

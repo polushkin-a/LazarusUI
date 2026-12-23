@@ -39,7 +39,7 @@
     flex: 1;
     min-width: 0;
     font-family: var(--vsl-font-ui);
-    font-size: 14px;
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     color: var(--vsl-on-var);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -47,7 +47,7 @@
   }
   .vsl-path-field__text[data-set] {
     font-family: var(--vsl-font-mono);
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     color: var(--vsl-on);
   }
   .vsl-path-field__browse {
@@ -157,11 +157,11 @@
     height: 32px;
   }
   .vsl-drop-area__title {
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
   }
   .vsl-drop-area[data-state="uploading"] .vsl-drop-area__title {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
   }
   .vsl-drop-area__sub {
     font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));

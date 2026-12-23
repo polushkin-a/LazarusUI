@@ -34,6 +34,11 @@ export function SampleTile({
   // in a low, wide box — the label on the left and the value on the right of one row.
   const lone = !value
   const row = !lone && height < 90 && width >= 2 * height
+  const size = fitFont(
+    value?.length ?? 1,
+    row ? width / 2 - pad : width - 2 * pad,
+    small ? 20 : Math.min(40, height / 3),
+  )
   return (
     <Tile t={t} tint={crit ? t.critC : undefined} style={{ width, height }}>
       <View
@@ -53,7 +58,7 @@ export function SampleTile({
           {width > 90 || lone ? (
             <Text
               numberOfLines={1}
-              style={{ flexShrink: 1, fontFamily: FONT.uiMed, fontSize: small ? 12 : 13, color: t.onVar }}
+              style={{ flexShrink: 1, fontFamily: FONT.uiSemi, fontSize: small ? 12 : 13, color: t.onVar }}
             >
               {label}
             </Text>
@@ -64,12 +69,8 @@ export function SampleTile({
             numberOfLines={1}
             style={{
               fontFamily: FONT.monoBold,
-              fontSize: fitFont(
-                value.length,
-                row ? width / 2 - pad : width - 2 * pad,
-                small ? 20 : Math.min(40, height / 3),
-              ),
-              letterSpacing: -0.5,
+              fontSize: size,
+              letterSpacing: -0.06 * size,
               color: crit ? t.crit : t.on,
             }}
           >

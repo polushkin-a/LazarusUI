@@ -14,8 +14,25 @@ the peers with `npx expo install` (or your package manager in a bare app):
 | `react-native-gesture-handler`, `react-native-reanimated` | only the grid, `@vessel-ui/native/grid` |
 | `react-native-web`                                        | only the web build                      |
 
-The controls draw text in **Onest** and **Geist Mono**. Load them under the family names in core's `FONT`, for example
-with `expo-font`; a family that is not loaded falls back to the system font.
+The controls draw text in **Onest** (400–800) and **Geist Mono** (400–700). On a device each weight is a font of its
+own: load all nine under the family names in core's `FONT`, for example with `useFonts` and `@expo-google-fonts/onest`
+and `@expo-google-fonts/geist-mono`. A family that is not loaded falls back to the system font.
+
+```tsx
+const [ready] = useFonts({
+  Onest_400Regular,
+  Onest_500Medium,
+  Onest_600SemiBold,
+  Onest_700Bold,
+  Onest_800ExtraBold,
+  GeistMono_400Regular,
+  GeistMono_500Medium,
+  GeistMono_600SemiBold,
+  GeistMono_700Bold,
+})
+```
+
+For text of your own, spread a role of the type scale: `<Text style={{ ...TYPE.title, color: t.on }}>`.
 
 ## Theme
 

@@ -145,7 +145,9 @@ export function Menu({
             <Text style={{ flex: 1, ...ui(it.danger ? 600 : 500), fontSize: 14, color: it.danger ? t.crit : t.on }}>
               {it.label}
             </Text>
-            {it.shortcut ? <Text style={{ ...mono(400), fontSize: 11.5, color: t.onVar }}>{it.shortcut}</Text> : null}
+            {it.shortcut ? (
+              <Text style={{ ...mono(it.danger ? 600 : 500), fontSize: 11.5, color: t.onVar }}>{it.shortcut}</Text>
+            ) : null}
           </Pressable>
         ),
       )}

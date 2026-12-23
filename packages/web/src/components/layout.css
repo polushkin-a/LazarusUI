@@ -14,8 +14,9 @@
     gap: calc(8px * var(--vsl-scale, 1));
   }
 
+  /* Sizes, weights and tracking are core's TYPE (a test compares the two); the base rule is `body`. */
   .vsl-text {
-    --_fs: 14px;
+    --_fs: 15px;
     margin: 0;
     font-family: var(--vsl-font-ui);
     font-size: calc(var(--_fs) * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
@@ -23,29 +24,48 @@
     line-height: 1.5;
     color: var(--vsl-on);
   }
-  .vsl-text[data-variant="display"] {
-    --_fs: 58px;
+  .vsl-text[data-variant="displayNum"] {
+    --_fs: 64px;
     font-family: var(--vsl-font-mono);
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    letter-spacing: -0.07em;
     line-height: 1;
   }
-  .vsl-text[data-variant="value"] {
+  .vsl-text[data-variant="metricNum"] {
     --_fs: 26px;
     font-family: var(--vsl-font-mono);
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.06em;
     line-height: 1.1;
   }
-  .vsl-text[data-variant="metric"] {
+  .vsl-text[data-variant="barNum"] {
     --_fs: 20px;
     font-family: var(--vsl-font-mono);
     font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.2;
+  }
+  .vsl-text[data-variant="microNum"] {
+    --_fs: 12px;
+    font-family: var(--vsl-font-mono);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .vsl-text[data-variant="display"] {
+    --_fs: 64px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+  }
+  .vsl-text[data-variant="headline"] {
+    --_fs: 34px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     line-height: 1.2;
   }
   .vsl-text[data-variant="title"] {
     --_fs: 20px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.25;
   }
@@ -59,14 +79,26 @@
     font-weight: 600;
     line-height: 1.35;
   }
+  .vsl-text[data-variant="tileLabel"] {
+    --_fs: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .vsl-text[data-variant="button"] {
+    --_fs: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
   .vsl-text[data-variant="caption"] {
     --_fs: 12px;
+    font-weight: 500;
     line-height: 1.4;
   }
   .vsl-text[data-variant="overline"] {
-    --_fs: 10px;
+    --_fs: 12px;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     line-height: 1.3;
   }

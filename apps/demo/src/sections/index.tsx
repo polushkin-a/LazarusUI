@@ -246,7 +246,7 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
         paddingHorizontal: 6,
       }}
     >
-      <Text style={{ fontFamily: FONT.uiBold, fontSize: 18, fontWeight: '800', color: t.on }}>{label}</Text>
+      <Text style={{ fontFamily: FONT.uiExtra, fontSize: 18, fontWeight: '800', color: t.on }}>{label}</Text>
       <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>{pkg}</Text>
     </View>
   )

@@ -228,7 +228,7 @@ export function Chip({
             {icon ? <Icon name={icon} size={17} color={fg} /> : null}
             <Text style={{ ...ui(selected ? 700 : 600), fontSize: 13.5, color: fg }}>{label}</Text>
             {count != null ? (
-              <Text style={{ ...mono(400), fontSize: 11.5, color: selected ? t.onPc : t.onVar }}>{count}</Text>
+              <Text style={{ ...mono(600), fontSize: 11.5, color: selected ? t.onPc : t.onVar }}>{count}</Text>
             ) : null}
           </>
         )

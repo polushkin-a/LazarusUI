@@ -92,7 +92,7 @@ export function Select({
           {current?.icon ? <Icon name={current.icon} size={18} color={t.onVar} /> : null}
           <Text
             numberOfLines={1}
-            style={{ flex: 1, minWidth: 0, ...ui(current ? 600 : 500), fontSize: 14, color: current ? t.on : t.onVar }}
+            style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: current ? t.on : t.onVar }}
           >
             {current ? current.label : placeholder}
           </Text>

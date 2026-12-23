@@ -14,7 +14,7 @@
   .vsl-field-label__kind {
     margin-inline-start: auto;
     font-family: var(--vsl-font-mono);
-    font-size: var(--vsl-tag-font-size, calc(10.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-size: var(--vsl-tag-font-size, calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     color: var(--vsl-on-var);
   }
   .vsl-field-text {

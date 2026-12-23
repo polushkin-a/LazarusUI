@@ -55,14 +55,13 @@
     flex: 1;
     min-width: 0;
     font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
-    font-weight: 500;
+    font-weight: 400;
     color: var(--vsl-on-var);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .vsl-select__value[data-set] {
-    font-weight: 600;
     color: var(--vsl-on);
   }
   .vsl-select__lead {
@@ -189,6 +188,7 @@
   .vsl-select__hint {
     font-family: var(--vsl-font-mono);
     font-size: var(--vsl-hint-font-size, calc(11.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 500;
     color: var(--vsl-on-var);
   }
   .vsl-select__group-head {

@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
-import { FONT, type Theme, sizeLabel, spanPx } from '@vessel-ui/native'
+import { FONT, type Theme, TYPE, sizeLabel, spanPx } from '@vessel-ui/native'
 
 /** The demo's cell: 74px (the canon reference size), 16px gap. */
 const CELL = 74
@@ -9,11 +9,7 @@ export const box = (w: number, h: number) => ({ width: px(w), height: px(h) })
 
 function H1({ t, children }: { t: Theme; children: ReactNode }) {
   return (
-    <Text
-      role="heading"
-      aria-level={1}
-      style={{ fontFamily: FONT.uiBold, fontSize: 34, fontWeight: '800', letterSpacing: -1.4, color: t.on }}
-    >
+    <Text role="heading" aria-level={1} style={{ ...TYPE.headline, color: t.on }}>
       {children}
     </Text>
   )
@@ -83,7 +79,7 @@ export function Pane({
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-        <Text style={{ fontFamily: FONT.uiBold, fontSize: 18, fontWeight: '800', color: t.on }}>{label}</Text>
+        <Text style={{ fontFamily: FONT.uiExtra, fontSize: 18, fontWeight: '800', color: t.on }}>{label}</Text>
         <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>{pkg}</Text>
       </View>
       {note ? <P t={t}>{note}</P> : null}
@@ -137,7 +133,7 @@ export function Spec({
       </View>
       <View>
         {label ? (
-          <Text numberOfLines={1} style={{ fontFamily: FONT.uiMed, fontSize: 12.5, fontWeight: '600', color: t.on }}>
+          <Text numberOfLines={1} style={{ fontFamily: FONT.uiSemi, fontSize: 12.5, fontWeight: '600', color: t.on }}>
             {label}
           </Text>
         ) : null}

@@ -60,7 +60,7 @@ For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **
     <Text variant="overline" tone="muted">
       CPU
     </Text>
-    <Text variant="value">62°</Text>
+    <Text variant="metricNum">62°</Text>
   </Stack>
 </Grid>
 ```
@@ -129,9 +129,9 @@ Each component page lists its tokens. Families shared by several components:
 
 - Global: `--vsl-font-ui`, `--vsl-font-mono`, `--vsl-font-scale`.
 - Per component: the `--vsl-<component>-font-size` tokens, or a `fontSize` prop where it exists (`Button`).
-- In your layouts: `Text` with a `variant` (`display`, `value`, `metric`, `title`, `subtitle`, `body`, `label`,
-  `caption`, `overline`, `code`) and overrides for `size`, `weight`, `tone`, `mono`, `align`, `tracking`,
-  `lineHeight`, `truncate`:
+- In your layouts: `Text` with a `variant` and overrides for `size`, `weight`, `tone`, `mono`, `align`, `tracking`,
+  `lineHeight`, `truncate`. Numbers: `displayNum`, `metricNum`, `barNum`, `microNum`. UI text: `display`, `headline`,
+  `title`, `subtitle`, `body`, `label`, `tileLabel`, `button`, `caption`, `overline`. And `code`:
 
 ```tsx
 <Text variant="title" size="clamp(1.5rem, 4vw, 3rem)" tone="primary">Fluid headline</Text>

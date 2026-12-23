@@ -147,8 +147,8 @@ body {
 
 /* Shell.tsx — SideHead */
 .site-side-head {
-  font: 700 10.5px var(--vsl-font-ui);
-  letter-spacing: 0.16em;
+  font: 700 11px var(--vsl-font-ui);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--vsl-on-var);
   margin: 22px 12px 8px;

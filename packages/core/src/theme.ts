@@ -252,24 +252,44 @@ export const SPACING = {
 // family name encodes its weight, so an Onest/Geist fontFamily makes fontWeight redundant — fontWeight stays
 // only as a fallback for surfaces that haven't loaded the font yet.
 export const FONT = {
-  mono: 'GeistMono_800ExtraBold',
+  /** Read-outs: values, badges, page numbers. */
   monoBold: 'GeistMono_700Bold',
-  /** Regular-weight mono for secondary read-outs (paths, keys). */
+  /** Small numbers: chip counts, scale marks. */
+  monoSemi: 'GeistMono_600SemiBold',
+  /** Keyboard shortcuts in menus and option rows. */
+  monoMedium: 'GeistMono_500Medium',
+  /** Secondary read-outs (paths, keys). */
   monoReg: 'GeistMono_400Regular',
   ui: 'Onest_400Regular',
-  uiMed: 'Onest_600SemiBold',
+  uiMedium: 'Onest_500Medium',
+  uiSemi: 'Onest_600SemiBold',
   uiBold: 'Onest_700Bold',
+  uiExtra: 'Onest_800ExtraBold',
 } as const
 
+/** The type scale, sizes and tracking in px at scale 1: spread a role into a React Native `Text` style. The variants
+ * of the web package's `Text` have the same names and values. */
 export const TYPE = {
-  primary: { fontFamily: FONT.mono, fontSize: 58, letterSpacing: -1.74 },
-  value: { fontFamily: FONT.mono, fontSize: 26, letterSpacing: -0.26 },
-  bar: { fontFamily: FONT.mono, fontSize: 20, letterSpacing: 0 },
-  small: { fontFamily: FONT.monoBold, fontSize: 14, letterSpacing: 0 },
-  label: { fontFamily: FONT.uiBold, fontWeight: '700' as const, fontSize: 10, letterSpacing: 1.8 },
-  micro: { fontFamily: FONT.uiBold, fontWeight: '700' as const, fontSize: 9.5, letterSpacing: 1.52 },
-  track: { fontFamily: FONT.uiBold, fontWeight: '700' as const, fontSize: 16, letterSpacing: 0 },
-  secondary: { fontFamily: FONT.ui, fontWeight: '400' as const, fontSize: 12, letterSpacing: 0 },
+  // numbers — Geist Mono, tighter the larger they are
+  displayNum: { fontFamily: FONT.monoBold, fontWeight: '700', fontSize: 64, letterSpacing: -4.48 },
+  metricNum: { fontFamily: FONT.monoBold, fontWeight: '700', fontSize: 26, letterSpacing: -1.56 },
+  barNum: { fontFamily: FONT.monoBold, fontWeight: '700', fontSize: 20, letterSpacing: -1 },
+  microNum: { fontFamily: FONT.monoSemi, fontWeight: '600', fontSize: 12, letterSpacing: 0 },
+  // UI text — Onest
+  display: { fontFamily: FONT.uiExtra, fontWeight: '800', fontSize: 64, letterSpacing: -3.2 },
+  headline: { fontFamily: FONT.uiExtra, fontWeight: '800', fontSize: 34, letterSpacing: -1.19 },
+  title: { fontFamily: FONT.uiBold, fontWeight: '700', fontSize: 20, letterSpacing: -0.4 },
+  subtitle: { fontFamily: FONT.uiBold, fontWeight: '700', fontSize: 16, letterSpacing: 0 },
+  body: { fontFamily: FONT.ui, fontWeight: '400', fontSize: 15, letterSpacing: 0 },
+  /** A field's label. */
+  label: { fontFamily: FONT.uiSemi, fontWeight: '600', fontSize: 13.5, letterSpacing: 0 },
+  /** A grid tile's label. */
+  tileLabel: { fontFamily: FONT.uiSemi, fontWeight: '600', fontSize: 13, letterSpacing: 0 },
+  button: { fontFamily: FONT.uiBold, fontWeight: '700', fontSize: 15, letterSpacing: -0.15 },
+  caption: { fontFamily: FONT.uiMedium, fontWeight: '500', fontSize: 12, letterSpacing: 0 },
+  /** Pair it with `textTransform: 'uppercase'`. */
+  overline: { fontFamily: FONT.uiBold, fontWeight: '700', fontSize: 12, letterSpacing: 0.72 },
+  code: { fontFamily: FONT.monoMedium, fontWeight: '500', fontSize: 13, letterSpacing: 0 },
 } as const
 
 export function cellSize(w: number, h: number, cols: number = GRID.cols, rows: number = GRID.rows): number {
