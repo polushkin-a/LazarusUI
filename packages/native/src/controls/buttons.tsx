@@ -52,6 +52,7 @@ export function Button({
   block,
   disabled,
   onClick,
+  'aria-expanded': expanded,
   t: tp,
   ...box
 }: {
@@ -63,6 +64,8 @@ export function Button({
   block?: boolean
   disabled?: boolean
   onClick?: () => void
+  /** Whether what the button opens is open. `Popover` and `MenuButton` set it. */
+  'aria-expanded'?: boolean
   /** RN only: an explicit theme (else the nearest ThemeProvider). */
   t?: Theme
 } & StyleProps) {
@@ -74,7 +77,7 @@ export function Button({
     <Squish
       box={box}
       disabled={off || loading}
-      a11y={{ state: { busy: !!loading } }}
+      a11y={{ state: { busy: !!loading, expanded } }}
       onPress={onClick}
       style={({ pressed, hovered }) => {
         const c = colors(t, variant, hovered)
@@ -119,6 +122,7 @@ export function IconButton({
   disabled,
   title,
   onClick,
+  'aria-expanded': expanded,
   t: tp,
   ...box
 }: {
@@ -131,6 +135,8 @@ export function IconButton({
   /** Accessible name — an icon button has no visible text. */
   title?: string
   onClick?: () => void
+  /** Whether what the button opens is open. `Popover` and `MenuButton` set it. */
+  'aria-expanded'?: boolean
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
@@ -139,7 +145,7 @@ export function IconButton({
       box={box}
       scale={0.92}
       disabled={disabled}
-      a11y={{ label: title, state: selected === undefined ? undefined : { selected } }}
+      a11y={{ label: title, state: { selected, expanded } }}
       onPress={onClick}
       style={({ pressed, hovered }) => ({
         width: size,

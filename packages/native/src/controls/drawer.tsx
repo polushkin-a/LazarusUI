@@ -1,0 +1,229 @@
+// RN twin of web/components/drawer — Drawer.
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  Animated,
+  Easing,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from 'react-native'
+import { clamp, type Theme } from '@vessel-ui/core'
+import { isRtl, isText, ui, useReducedMotion, useT } from './base'
+import { IconButton } from './buttons'
+import { boxStyle, type StyleProps } from '../system'
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+
+/**
+ * Drawer: a modal panel that slides in from an edge — a menu, filters, details; `side="bottom"` is a sheet. Its head
+ * can be dragged back to the edge to close it. It stays mounted until it has slid out.
+ */
+export function Drawer({
+  open,
+  onClose,
+  side = 'end',
+  title,
+  children,
+  footer,
+  dismissible = true,
+  hideClose,
+  closeLabel = 'Close',
+  'aria-label': label,
+  t: tp,
+  ...box
+}: {
+  open: boolean
+  /** Android's back, ✕, a press on the scrim and a drag ask for this; set `open` to false in it. */
+  onClose: () => void
+  /** The edge it comes from; `start` and `end` follow the writing direction. Default `end`. */
+  side?: 'start' | 'end' | 'bottom'
+  /** The heading, which also names the drawer; without it give an `aria-label`. */
+  title?: string
+  /** The part that scrolls: text, or your own views. */
+  children?: ReactNode
+  /** A row under the content that stays in sight, for buttons. */
+  footer?: ReactNode
+  /** Close on a press on the scrim and on a drag. Default true. */
+  dismissible?: boolean
+  /** Hide ✕, when the content closes the drawer itself. */
+  hideClose?: boolean
+  /** Accessible name of ✕ (i18n). */
+  closeLabel?: string
+  'aria-label'?: string
+  t?: Theme
+} & StyleProps) {
+  const t = useT(tp)
+  const still = useReducedMotion()
+  const { width, height } = useWindowDimensions()
+  // 0 — out of the window · 1 — in its place.
+  const v = useRef(new Animated.Value(0)).current
+  const [mounted, setMounted] = useState(open)
+  if (open && !mounted) setMounted(true)
+  const sheet = side === 'bottom'
+  const [size, setSize] = useState(sheet ? height : 360)
+  useEffect(() => {
+    const a = Animated.timing(v, {
+      toValue: open ? 1 : 0,
+      duration: still ? 0 : 240,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    })
+    a.start(({ finished }) => finished && !open && setMounted(false))
+    return () => a.stop()
+  }, [open, still, v])
+
+  // Which way is out: down, or towards the edge it came from.
+  const right = (side === 'end') !== isRtl()
+  const sign = sheet || right ? 1 : -1
+  const live = useRef({ size, sign, sheet, dismissible, open, onClose })
+  live.current = { size, sign, sheet, dismissible, open, onClose }
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => {
+        const l = live.current
+        const [along, across] = l.sheet ? [g.dy, g.dx] : [g.dx, g.dy]
+        return l.dismissible && l.open && along * l.sign > 6 && Math.abs(along) > Math.abs(across)
+      },
+      onPanResponderMove: (_, g) => {
+        const l = live.current
+        v.setValue(clamp(1 - ((l.sheet ? g.dy : g.dx) * l.sign) / l.size, 0, 1))
+      },
+      onPanResponderRelease: (_, g) => {
+        const l = live.current
+        const moved = ((l.sheet ? g.dy : g.dx) * l.sign) / l.size
+        const speed = (l.sheet ? g.vy : g.vx) * l.sign
+        // Back to its place, unless the parent closes it: then the way out goes on from here.
+        Animated.spring(v, { toValue: 1, useNativeDriver: false, speed: 20, bounciness: 0 }).start()
+        if (moved > 0.35 || speed > 0.5) l.onClose()
+      },
+      onPanResponderTerminate: () => {
+        Animated.spring(v, { toValue: 1, useNativeDriver: false, speed: 20, bounciness: 0 }).start()
+      },
+    }),
+  ).current
+
+  if (!mounted) return null
+  const out = v.interpolate({ inputRange: [0, 1], outputRange: [size * sign, 0] })
+  const close = () => {
+    if (open) onClose()
+  }
+  const corner = sheet
+    ? { borderTopLeftRadius: 28, borderTopRightRadius: 28 }
+    : side === 'end'
+      ? { borderTopStartRadius: 28, borderBottomStartRadius: 28 }
+      : { borderTopEndRadius: 28, borderBottomEndRadius: 28 }
+  return (
+    <Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={close}>
+      <AnimatedPressable
+        accessible={false}
+        tabIndex={-1}
+        onPress={dismissible ? close : undefined}
+        style={[StyleSheet.absoluteFill, { backgroundColor: t.scrim, opacity: v }]}
+      />
+      <Animated.View
+        accessibilityViewIsModal
+        onAccessibilityEscape={close}
+        role="group"
+        aria-label={label ?? title}
+        onLayout={(e) => setSize(sheet ? e.nativeEvent.layout.height : e.nativeEvent.layout.width)}
+        style={[
+          {
+            position: 'absolute',
+            bottom: 0,
+            backgroundColor: t.s1,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 18 },
+            shadowOpacity: 0.3,
+            shadowRadius: 22,
+            elevation: 16,
+          },
+          sheet
+            ? { width: Math.min(width, 640), start: Math.max(0, (width - 640) / 2), maxHeight: height - 48 }
+            : { top: 0, width: 360, maxWidth: '100%', ...(side === 'end' ? { end: 0 } : { start: 0 }) },
+          corner,
+          boxStyle(box),
+          { transform: [sheet ? { translateY: out } : { translateX: out }] },
+        ]}
+      >
+        {/* no text selection: with a mouse it would take the drag */}
+        <View {...pan.panHandlers} style={{ userSelect: 'none' } as ViewStyle}>
+          {sheet ? (
+            <View
+              style={{
+                alignSelf: 'center',
+                marginTop: 8,
+                width: 36,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: t.outline,
+              }}
+            />
+          ) : null}
+          {title || !hideClose ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                minHeight: 40,
+                paddingTop: sheet ? 6 : 14,
+                paddingBottom: 8,
+                paddingStart: 20,
+                paddingEnd: 12,
+              }}
+            >
+              <Text
+                accessibilityRole={title ? 'header' : undefined}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  ...ui(800),
+                  fontSize: 18,
+                  lineHeight: 23,
+                  letterSpacing: -0.36,
+                  color: t.on,
+                }}
+              >
+                {title}
+              </Text>
+              {hideClose ? null : <IconButton icon="close" size={40} title={closeLabel} onClick={close} t={t} />}
+            </View>
+          ) : null}
+        </View>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: sheet ? 0 : 1, flexShrink: 1 }}
+          contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 20, paddingBottom: 20 }}
+        >
+          {isText(children) ? (
+            <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.on }}>{children}</Text>
+          ) : (
+            children
+          )}
+        </ScrollView>
+        {footer ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
+              gap: 8,
+              paddingVertical: 12,
+              paddingHorizontal: 20,
+              borderTopWidth: 1,
+              borderTopColor: t.outline,
+            }}
+          >
+            {footer}
+          </View>
+        ) : null}
+      </Animated.View>
+    </Modal>
+  )
+}

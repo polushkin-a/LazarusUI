@@ -7,9 +7,9 @@
 // (focus can't leave it), and turns Esc into a `cancel`. Focus starts on `[autofocus]` / `[data-autofocus]` inside, or
 // else on Cancel for a destructive (crit) dialog and on the confirm button otherwise (APG alert dialog); it returns to
 // where it was when the dialog unmounts. Page scrolling is locked while it's open.
-import { type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type Ref, useId, useRef } from 'react'
-import { lockScroll, useIsoLayoutEffect } from '../a11y'
+import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { Icon } from '../Icon'
+import { useModal, useScrim } from '../overlay'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { Button } from './buttons'
 import './dialog.css'
@@ -54,57 +54,8 @@ export function Dialog({
 }: DialogProps) {
   const id = useId()
   const ref = useRef<HTMLDialogElement>(null)
-  const cancel = useRef(onCancel)
-  cancel.current = onCancel
-  useIsoLayoutEffect(() => {
-    const d = ref.current
-    if (inline || !d) return
-    const before = document.activeElement as HTMLElement | null
-    if (typeof d.showModal === 'function') {
-      if (!d.open) d.showModal()
-    } else d.setAttribute('open', '')
-    // showModal() only honours the `autofocus` attribute; React's autoFocus doesn't set it, so pick explicitly.
-    d.querySelector<HTMLElement>('[autofocus], [data-autofocus]')?.focus()
-    const unlock = lockScroll()
-    const onCancelEvent = (e: Event) => {
-      e.preventDefault() // the parent closes it by unmounting — the dialog never closes itself
-      cancel.current?.()
-    }
-    // A browser may close it anyway (Chrome does when a second close request follows a refused one with no press in
-    // between: Esc again, Android's back). Only the parent closes it, so it opens again where it was.
-    let focused: Element | null = null
-    const onFocus = () => {
-      focused = document.activeElement
-    }
-    const onClosed = () => {
-      if (d.open) return
-      d.showModal()
-      if (focused instanceof HTMLElement && d.contains(focused)) focused.focus()
-    }
-    d.addEventListener('cancel', onCancelEvent)
-    d.addEventListener('focusin', onFocus)
-    d.addEventListener('close', onClosed)
-    onFocus()
-    return () => {
-      d.removeEventListener('cancel', onCancelEvent)
-      d.removeEventListener('focusin', onFocus)
-      d.removeEventListener('close', onClosed)
-      if (d.open && typeof d.close === 'function') d.close()
-      unlock()
-      if (before?.isConnected) before.focus()
-    }
-  }, [inline])
-  // A press on the scrim (the <dialog> box around the card) cancels — only when it also began there: a drag
-  // that selects text in the card and is let go over the scrim clicks the <dialog> too, and must not close it.
-  const pressedScrim = useRef(false)
-  const onPress = (e: PointerEvent<HTMLDialogElement>) => {
-    pressedScrim.current = e.target === e.currentTarget
-  }
-  const onScrim = (e: MouseEvent<HTMLDialogElement>) => {
-    const began = pressedScrim.current
-    pressedScrim.current = false
-    if (!inline && dismissible && began && e.target === e.currentTarget) onCancel?.()
-  }
+  useModal(ref, !inline, onCancel)
+  const scrim = useScrim(!inline && dismissible ? onCancel : undefined)
   const {
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledby,
@@ -114,7 +65,6 @@ export function Dialog({
   const { className, style, rest } = rootProps('vsl-dialog', cardProps)
   const bodyId = body ? `${id}-b` : undefined
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop dismisses; Escape is the <dialog>'s own cancel
     <dialog
       ref={ref}
       className="vsl-dialog-scrim"
@@ -124,8 +74,7 @@ export function Dialog({
       aria-labelledby={ariaLabel ? ariaLabelledby : (ariaLabelledby ?? `${id}-t`)}
       aria-describedby={ariaDescribedby ?? bodyId}
       data-inline={inline || undefined}
-      onPointerDown={onPress}
-      onClick={onScrim}
+      {...scrim}
     >
       <div data-tone={tone} {...rest} className={className} style={style}>
         {icon !== null && (

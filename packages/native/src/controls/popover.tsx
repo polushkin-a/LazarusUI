@@ -1,0 +1,111 @@
+// RN twins of web/components/popover and menubutton — Popover, MenuButton.
+import type { ReactNode } from 'react'
+import { ScrollView, Text } from 'react-native'
+import type { Theme } from '@vessel-ui/core'
+import { isText, ui, useT } from './base'
+import { type PopupProps, Popup } from './overlay'
+import { Menu, type MenuEntry } from './surfaces'
+import { boxStyle, type StyleProps } from '../system'
+
+const shadow = {
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 14 },
+  shadowOpacity: 0.28,
+  shadowRadius: 18,
+  elevation: 10,
+}
+
+/** Popover: a card that opens next to its trigger, for a small form, a filter, details. It scrolls when it is taller
+ * than the room there is. `style` and the layout props go on the card. */
+export function Popover({
+  trigger,
+  open,
+  defaultOpen,
+  onOpenChange,
+  side,
+  align,
+  offset,
+  children,
+  title,
+  'aria-label': label,
+  t: tp,
+  ...box
+}: PopupProps & {
+  /** What is in it; a function gets `close`, for a button that closes the popover. */
+  children: ReactNode | ((close: () => void) => ReactNode)
+  /** A heading, which also names the popover. */
+  title?: string
+  /** Names a popover without a `title`. */
+  'aria-label'?: string
+  t?: Theme
+} & StyleProps) {
+  const t = useT(tp)
+  return (
+    <Popup {...{ trigger, open, defaultOpen, onOpenChange, side, align, offset }}>
+      {(close, room) => {
+        const content = typeof children === 'function' ? children(close) : children
+        const { padding = 16, ...own } = boxStyle(box)
+        return (
+          <ScrollView
+            role="group"
+            aria-label={label ?? title}
+            keyboardShouldPersistTaps="handled"
+            style={[
+              {
+                flexGrow: 0,
+                maxWidth: 360,
+                maxHeight: room,
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: t.outline,
+                backgroundColor: t.s1,
+                ...shadow,
+              },
+              own,
+            ]}
+            contentContainerStyle={{ padding }}
+          >
+            {title ? (
+              <Text
+                accessibilityRole="header"
+                style={{ ...ui(700), fontSize: 15, letterSpacing: -0.15, color: t.on, marginBottom: 10 }}
+              >
+                {title}
+              </Text>
+            ) : null}
+            {isText(content) ? (
+              <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.on }}>{content}</Text>
+            ) : (
+              content
+            )}
+          </ScrollView>
+        )
+      }}
+    </Popup>
+  )
+}
+
+/** MenuButton: a button that opens a Menu next to it. Picking an item closes it. `style` and the layout props go on
+ * the menu. */
+export function MenuButton({
+  trigger,
+  open,
+  defaultOpen,
+  onOpenChange,
+  side,
+  align,
+  offset,
+  items,
+  t,
+  ...box
+}: PopupProps & { items: MenuEntry[]; t?: Theme } & StyleProps) {
+  return (
+    <Popup {...{ trigger, open, defaultOpen, onOpenChange, side, align, offset }}>
+      {(close, room) => (
+        <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: 18, overflow: 'visible' }}>
+          <Menu items={items} onClose={close} t={t} {...box} />
+        </ScrollView>
+      )}
+    </Popup>
+  )
+}

@@ -278,7 +278,8 @@ Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab
 `Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,
 `SecretField`, `SearchBar`, `Stepper`, `Select` (groups, search, browse), `MultiSelect`, `IconGrid`, `Check`,
 `Toggle`, `Slider`, `VolumeFader`, `TreeSelect`, `PathField`, `DropArea`, `ShortcutRecorder`, `Badge`,
-`StatusDot`, `Toast`, `Tooltip`, `Progress`, `WaveProgress`, `Loader`, `Skeleton`, `ListRow`, `Menu`, `Dialog`,
+`StatusDot`, `Toast`, `Tooltip`, `Progress`, `WaveProgress`, `Loader`, `Skeleton`, `ListRow`, `Menu`, `MenuButton`, `Popover`, `Dialog`,
+`Drawer`, `ToastRegion`,
 `EmptyState`, `Note`, `Alert`, `Card`, `Accordion`, `Avatar`, `AvatarGroup`, `Link`, `FieldLabel`, `FieldText`, `Icon` (+ a bare `Switch` on RN). Every state of both renderers,
 side by side, is on the demo's Controls page.
 

@@ -48,6 +48,7 @@ import {
 } from '@vessel-ui/web'
 import * as D from '../parity/data'
 import { BASICS } from './basics.web'
+import { OVERLAYS } from './overlays.web'
 import { Row } from './Row.web'
 
 function Switchy() {
@@ -425,4 +426,5 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     />
   ),
   ...BASICS,
+  ...OVERLAYS,
 }

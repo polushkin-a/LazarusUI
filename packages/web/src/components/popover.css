@@ -1,0 +1,52 @@
+/* Popover — a card next to its trigger. The anchor and the way in are shared with MenuButton. */
+@layer vessel {
+  .vsl-popover-anchor {
+    display: inline-flex;
+    max-width: 100%;
+  }
+  .vsl-popover {
+    position: fixed;
+    inset: auto;
+    left: var(--_fx, 0);
+    top: var(--_fy, 0);
+    z-index: var(--vsl-z-popover, 1000);
+    margin: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(var(--vsl-popover-max-width, calc(360px * var(--vsl-scale, 1))), 100vw - 16px);
+    max-height: var(--_fh, none);
+    overflow: auto;
+    padding: var(--vsl-popover-padding, calc(16px * var(--vsl-scale, 1)));
+    border: 1px solid var(--vsl-outline);
+    border-radius: var(--vsl-popover-radius, calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-popover-bg, var(--vsl-s1));
+    box-shadow: var(--vsl-popover-shadow, 0 14px 36px rgba(0, 0, 0, 0.28));
+    color: var(--vsl-on);
+    font-family: var(--vsl-font-ui);
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    line-height: 1.45;
+    white-space: normal;
+    outline: none;
+    transform-origin: top;
+    animation: vslPopIn 0.16s var(--vsl-fx);
+  }
+  .vsl-popover[data-side="top"] {
+    transform-origin: bottom;
+  }
+  .vsl-popover:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-popover__title {
+    margin-block-end: calc(10px * var(--vsl-scale, 1));
+    font-size: calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  @keyframes vslPopIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+}

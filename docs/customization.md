@@ -123,7 +123,7 @@ Each component page lists its tokens. Families shared by several components:
 | `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText |
 | `--vsl-label-font-size`, `--vsl-helper-font-size`                          | every field's label and helper                                          |
 | `--vsl-menu-*`, `--vsl-option-*`                                           | Select's sheet, Menu                                                    |
-| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`                     | stacking order                                                          |
+| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`    | stacking order                                                          |
 
 ## Text and typography
 

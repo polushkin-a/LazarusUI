@@ -21,6 +21,7 @@ const toNative = (src: string) =>
 it.each([
   ['dom/parity.web.tsx', 'sections/parityNative.tsx', 'function Switchy'],
   ['dom/basics.web.tsx', 'sections/basicsNative.tsx', 'export const BASICS'],
+  ['dom/overlays.web.tsx', 'sections/overlaysNative.tsx', 'const toaster'],
 ])('%s and %s show the same specimens', (dom, native, from) => {
   const src = read(dom)
   expect(src).toContain(from)

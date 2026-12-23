@@ -1,9 +1,9 @@
 // RN twin of the web Toast.
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, pstate, ui, useT } from './base'
+import { a11yProps, InToastRegion, pstate, ui, useT } from './base'
 import { boxStyle, type StyleProps } from '../system'
 
 export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
@@ -87,13 +87,14 @@ export function Toast({
   }, [auto, duration, held, drain, round])
   const hold = (on: boolean) => () => setHeld(on)
   const urgent = level === 'crit' || level === 'warn'
+  const quiet = useContext(InToastRegion)
   const width = auto
     ? drain.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] })
     : (`${clamp(progress * 100, 0, 100)}%` as const)
   return (
     <View
-      accessibilityRole={urgent ? 'alert' : undefined}
-      accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
+      accessibilityRole={urgent && !quiet ? 'alert' : undefined}
+      accessibilityLiveRegion={quiet ? undefined : urgent ? 'assertive' : 'polite'}
       onTouchStart={hold(true)}
       onTouchEnd={hold(false)}
       onTouchCancel={hold(false)}
