@@ -98,7 +98,7 @@ export function Pagination({
           return (
             <Pressable
               key={p}
-              {...a11yProps({ label: labels.page?.(p + 1) ?? `Page ${p + 1}`, state: { selected: on } }, disabled)}
+              {...a11yProps({ label: labels.page?.(p + 1) ?? `Page ${p + 1}`, current: on }, disabled)}
               disabled={disabled}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => go(p)}

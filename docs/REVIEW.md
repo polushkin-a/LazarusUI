@@ -221,7 +221,8 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
 3. **`native`**: `style` and layout props are done; tokens through the theme
    (`theme.components.Button.height`) are not.
 4. ~~**Lazy theme**~~: done, `getTheme` computes a palette on its first call.
-5. **Visual regression tests** (Playwright screenshots of the site's pages) and accessibility checks (axe) in CI.
+5. ~~**Visual regression tests and axe in CI**~~: done, `scripts/visual`: the demo is compared with that of the base
+   branch (a difference warns), and axe checks every page of the site and the demo (a violation fails).
 6. Drop the `overrides` once Expo and `react-native-svg` ship the patched `minimatch` / `css-what`.
 7. ~~**Toast region**~~: done, `createToaster()` and `ToastRegion`.
 8. **Forced colours**: `@media (forced-colors: active)` for every state drawn only by a fill — `Toggle`, `Check`,
@@ -257,5 +258,5 @@ Compared with Radix UI, React Aria, MUI, Chakra / Mantine (web) and React Native
 | Toasts announced from a persistent live region                            | Radix Toast viewport, React Aria `ToastRegion`       | `ToastRegion` writes each message into one                        | done                                          |
 | Windows High Contrast (`forced-colors`) for state shown by fill only      | React Aria, Fluent                                   | handled in `Segmented`, `ConnectedGroup`, `Search` only           | roadmap 8                                     |
 | Composable primitives (`asChild` / slots, a menu trigger, a popover)      | Radix, React Aria                                    | `MenuButton`, `Popover`; no `asChild`, `Dialog` opens by mounting | roadmap 9                                     |
-| Automated axe + visual regression in CI                                   | Radix, Chakra                                        | local Playwright harness only                                     | roadmap 5                                     |
+| Automated axe + visual regression in CI                                   | Radix, Chakra                                        | jobs `site` and `visual`; open menus and dialogs aren't covered   | done                                          |
 | Bundle-size budget in CI                                                  | MUI, Mantine (size-limit)                            | none                                                              | roadmap 10                                    |

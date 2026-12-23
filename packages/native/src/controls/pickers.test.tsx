@@ -177,10 +177,7 @@ describe('Calendar and DatePicker', () => {
     expect(onChange).not.toHaveBeenCalled()
     fireEvent.click(button('[Ñéxţ]'))
     fireEvent.click(button(/ 2\. April/))
-    expect([onChange.mock.calls, button(/ 2\. April/).getAttribute('aria-selected')]).toEqual([
-      [['2026-04-02']],
-      'true',
-    ])
+    expect([onChange.mock.calls, button(/ 2\. April/).getAttribute('aria-pressed')]).toEqual([[['2026-04-02']], 'true'])
   })
 
   describe('DatePicker', () => {

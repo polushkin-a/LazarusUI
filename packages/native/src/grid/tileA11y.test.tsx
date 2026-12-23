@@ -179,7 +179,7 @@ describe('a tile without gestures, editing', () => {
     expect(box('b')).toEqual([1, 0, 1, 1])
     act1(/^b,/, 'activate')
     expect(onSelect).toHaveBeenCalledWith('b')
-    expect(tile(/^b,/).getAttribute('aria-selected')).toBe('true')
+    expect(tile(/^b,/).getAttribute('aria-pressed')).toBe('true')
   })
 
   it('takes the same from a keyboard', () => {

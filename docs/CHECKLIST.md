@@ -16,6 +16,7 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 | Demo exports for the web                   | `npm run export:web --workspace @vessel-ui/demo`                                            |
 | Pages site (docs + demo under `demo/`)     | `npm run pages:build`                                                                       |
 | Packages build and work from an app        | `npm run build && npm run build:check`                                                      |
+| No axe violations, docs and demo           | `DEMO_BASE_URL=/demo npm run pages:build && node scripts/visual/axe.mjs`                    |
 | Generated files are up to date             | `npm run css && npm run icons && npm run api --workspace apps/docs && git diff --exit-code` |
 
 The coverage thresholds in `vitest.config.ts` never go down to make a change pass.
@@ -89,6 +90,7 @@ Check each changed component in every state it can reach, not only the resting o
   (before | after | diff).
 - Shoot the same build twice and compare: every shot must be the same (N/N). A diff between two shots of one build is
   motion the shoot does not hold still, and it hides real diffs; fix that first.
+- CI does the same against the base branch on every pull request (job `visual`): it warns and attaches the strips.
 - Light and dark themes, and at least one custom `createTheme` seed.
 
 ## 8. Data edge cases

@@ -2,50 +2,19 @@
 // a `width`, and the table scrolls sideways once they don't fit.
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View, type ViewProps } from 'react-native'
-import {
-  clamp,
-  nextSort,
-  pageCount,
-  type SortBy,
-  type SortValue,
-  selectionOf,
-  sortRows,
-  type Theme,
-  withKeys,
-} from '@vessel-ui/core'
+import { clamp, nextSort, pageCount, type SortBy, selectionOf, sortRows, type Theme, withKeys } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
 import { Skeleton } from './feedback'
 import { Check } from './fields'
 import { Pagination, type PaginationLabels } from './pagination'
+import { byId, type TableColumn, textOf, valueIn } from './tableColumn'
 import { boxStyle, type StyleProps } from '../system'
 
-export interface TableColumn<Row> {
-  /** Names the column: in `sort`, and the field of a row it shows unless `value` says otherwise. */
-  key: string
-  title: string
-  /** What the cell shows as text and sorts by. Default: `row[key]`. */
-  value?: (row: Row) => SortValue
-  /** What the cell shows, when it isn't the text of `value`. */
-  render?: (row: Row) => ReactNode
-  /** Default `start`; numbers read best at the `end`. */
-  align?: 'start' | 'center' | 'end'
-  /** Points. Columns without one share what is left. */
-  width?: number
-  /** Least width of a column without a `width`. Default 96. */
-  minWidth?: number
-  /** Its head sorts by it: up, down, and back to the order of `rows`. */
-  sortable?: boolean
-}
+export type { TableColumn } from './tableColumn'
 
 const CHECK = 44
 const JUSTIFY = { start: 'flex-start', center: 'center', end: 'flex-end' } as const
-const byId = (row: unknown) => String((row as { id?: unknown }).id)
-function valueIn<Row>(c: TableColumn<Row>, row: Row): SortValue {
-  return c.value ? c.value(row) : (row as Record<string, SortValue>)[c.key]
-}
-const textOf = (v: SortValue, locale?: string) =>
-  v == null ? '' : v instanceof Date ? v.toLocaleDateString(locale) : String(v)
 
 /**
  * Table: rows of data under named columns. It can sort by a column, select rows, open a row on a press and split into
@@ -170,7 +139,7 @@ export function Table<Row>({
       alignItems: JUSTIFY[c.align ?? 'start'],
     }) as const
   const tick = (label: string, on: boolean, mixed: boolean, off: boolean, onPress: () => void) => (
-    <View style={{ width: CHECK, alignItems: 'center' }}>
+    <View role="cell" style={{ width: CHECK, alignItems: 'center' }}>
       <Pressable
         {...a11yProps({ role: 'checkbox', label, state: { checked: mixed ? 'mixed' : on } }, off)}
         disabled={off}
@@ -328,7 +297,13 @@ export function Table<Row>({
         {columns.map(head)}
       </View>
       {maxHeight ? (
-        <ScrollView ref={scroll} nestedScrollEnabled style={{ maxHeight: Math.max(0, maxHeight - (dense ? 37 : 49)) }}>
+        <ScrollView
+          ref={scroll}
+          nestedScrollEnabled
+          tabIndex={0}
+          role="rowgroup"
+          style={{ maxHeight: Math.max(0, maxHeight - (dense ? 37 : 49)) }}
+        >
           {list}
         </ScrollView>
       ) : (

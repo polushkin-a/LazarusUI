@@ -76,6 +76,7 @@ export function Select({
   floating,
   labels = {},
   name,
+  'aria-label': ariaLabel,
   ...props
 }: SelectProps) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
@@ -216,6 +217,7 @@ export function Select({
           aria-controls={shownOpen && shown.length ? `${id}-list` : undefined}
           // The name reads the label and then the current value, as a native <select> does.
           aria-labelledby={label != null ? `${labelId} ${valueId}` : undefined}
+          aria-label={ariaLabel && `${ariaLabel}, ${current?.label ?? placeholder}`}
           aria-describedby={error || note ? noteId : undefined}
           aria-invalid={error ? true : undefined}
           disabled={disabled}
@@ -282,6 +284,7 @@ export function Select({
               role="listbox"
               className="vsl-select__list"
               aria-labelledby={label != null ? labelId : undefined}
+              aria-label={ariaLabel}
               onKeyDown={searchable ? undefined : onListKey}
             >
               <OptionGroups options={shown} row={renderRow} />

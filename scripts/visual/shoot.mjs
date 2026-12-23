@@ -7,10 +7,10 @@
 // Chromium, found through Node's require path: the cloud sessions set NODE_PATH to the global install; locally run
 // `npm i -g playwright && npx playwright install chromium` and then `NODE_PATH=$(npm root -g) node scripts/visual/…`.
 // Animations are frozen and motion reduced, so the same build shoots the same pixels.
-import { mkdirSync, readFile, existsSync, statSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { extname, join, resolve, sep } from 'node:path'
+import { join } from 'node:path'
+import { serve } from './serve.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
@@ -22,45 +22,7 @@ if (!dir || !outDir) {
 }
 mkdirSync(outDir, { recursive: true })
 
-const TYPES = {
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.html': 'text/html',
-  '.png': 'image/png',
-  '.ttf': 'font/ttf',
-}
-// The export is a single-page app: a route (a path with no extension) is index.html; a missing asset is a 404, so a
-// broken font or image path fails the shoot. Served on loopback only, never a file outside the export.
-const root = resolve(dir)
-const INDEX = join(root, 'index.html')
-/** The file a request path serves, or null (a 404). */
-const fileFor = (url = '/') => {
-  let path
-  try {
-    path = decodeURIComponent(url.split('?')[0])
-  } catch {
-    return null
-  }
-  const f = resolve(root, `.${path}`)
-  if (f !== root && !f.startsWith(root + sep)) return null
-  if (existsSync(f) && !statSync(f).isDirectory()) return f
-  return extname(path) ? null : INDEX
-}
-const missing = []
-const server = createServer((q, r) => {
-  const f = fileFor(q.url)
-  if (!f) {
-    missing.push(q.url)
-    r.writeHead(404)
-    r.end()
-    return
-  }
-  readFile(f, (e, b) => {
-    r.writeHead(e ? 404 : 200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream' })
-    r.end(e ? '' : b)
-  })
-})
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+const { url: site, missing, close } = await serve(dir)
 
 // No transitions or caret; CSS animations are set to one fixed frame below.
 const STILL = '*,*::before,*::after{transition:none!important;caret-color:transparent!important}'
@@ -85,7 +47,7 @@ try {
   for (const id of PAGES.filter((p) => p.startsWith(only))) {
     for (const scheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
-      await page.goto(`http://127.0.0.1:${server.address().port}/?page=${id}`)
+      await page.goto(`${site}/?page=${id}`)
       await page.waitForSelector('text=VesselUI', { timeout: 60_000 })
       await page.evaluate(() => document.fonts.ready)
       await page.clock.runFor(2500)
@@ -123,5 +85,5 @@ try {
   }
 } finally {
   await browser.close()
-  server.close()
+  close()
 }

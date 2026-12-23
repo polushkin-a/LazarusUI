@@ -9,7 +9,11 @@ export const box = (w: number, h: number) => ({ width: px(w), height: px(h) })
 
 function H1({ t, children }: { t: Theme; children: ReactNode }) {
   return (
-    <Text style={{ fontFamily: FONT.uiBold, fontSize: 34, fontWeight: '800', letterSpacing: -1.4, color: t.on }}>
+    <Text
+      role="heading"
+      aria-level={1}
+      style={{ fontFamily: FONT.uiBold, fontSize: 34, fontWeight: '800', letterSpacing: -1.4, color: t.on }}
+    >
       {children}
     </Text>
   )

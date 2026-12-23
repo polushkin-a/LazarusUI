@@ -73,8 +73,8 @@ export const SEG_THEME = [
   { value: 'light', label: 'Light' },
 ]
 export const SEG_VIEW = [
-  { value: 'list', icon: 'dvr' },
-  { value: 'grid', icon: 'grid_view' },
+  { value: 'list', icon: 'dvr', title: 'List' },
+  { value: 'grid', icon: 'grid_view', title: 'Grid' },
 ]
 export const SEG_CLOCK = [
   { value: '12h', label: '12h' },

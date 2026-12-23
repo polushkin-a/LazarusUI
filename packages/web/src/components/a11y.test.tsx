@@ -3,16 +3,21 @@ import { describe, expect, it, vi } from 'vitest'
 import { StatusDot } from './badge'
 import { Breadcrumbs } from './breadcrumbs'
 import { Chip } from './chip'
+import { Combobox } from './combobox'
 import { FloatingTabBar } from './floatbar'
 import { Menu } from './menu'
 import { MultiSelect } from './multiselect'
 import { Note } from './note'
+import { NumberField } from './numberfield'
 import { PageStrip } from './pages'
 import { Progress, WaveProgress } from './progress'
 import { SearchBar } from './search'
+import { SecretField } from './secret'
 import { Segmented } from './segmented'
+import { Select } from './select'
 import { Slider } from './slider'
 import { Stepper } from './stepper'
+import { TextArea, TextField } from './textfield'
 
 describe('accessible names', () => {
   it('progress bars are named by default and by label', () => {
@@ -150,4 +155,24 @@ describe('audit phase 3: semantics and focus', () => {
     render(<StatusDot>Online</StatusDot>)
     expect(screen.queryByRole('status')).toBeNull()
   })
+})
+
+it('`aria-label` names the control of a field without a visible label, not the box around it', () => {
+  const no = () => {}
+  const options = [{ value: 'a', label: 'One' }]
+  render(
+    <>
+      <TextField aria-label="[Đéļåý]" />
+      <TextArea aria-label="[Ŕéþļý]" />
+      <Combobox aria-label="[Çîţý]" options={options} />
+      <NumberField aria-label="[Åɱöüñţ]" />
+      <SecretField aria-label="[Ķéý]" value="" onChange={no} />
+      <Select aria-label="[Šîžé]" options={options} value="a" onChange={no} />
+    </>,
+  )
+  const tags = ['[Đéļåý]', '[Ŕéþļý]', '[Çîţý]', '[Åɱöüñţ]', '[Ķéý]'].map((n) => screen.getByLabelText(n).tagName)
+  expect(tags).toEqual(['INPUT', 'TEXTAREA', 'INPUT', 'INPUT', 'INPUT'])
+  // As with a label: the name, then the value.
+  fireEvent.click(screen.getByRole('button', { name: '[Šîžé], One' }))
+  expect(screen.getByRole('listbox', { name: '[Šîžé]' })).toBeTruthy()
 })
