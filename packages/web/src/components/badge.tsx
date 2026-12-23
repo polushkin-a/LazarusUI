@@ -35,7 +35,7 @@ export function Badge({ children, tone = 'neutral', icon, compact, mono, bg, col
       className={className}
       style={style}
     >
-      {icon && <Icon className="vsl-badge__icon" name={icon} />}
+      {icon && <Icon className="vsl-badge__icon" name={icon} filled />}
       {children}
     </span>
   )

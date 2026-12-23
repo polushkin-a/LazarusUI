@@ -141,7 +141,7 @@ export function Card({
                     justifyContent: 'center',
                   }}
                 >
-                  <Icon name={icon as string} size={20} color={t.onPc} />
+                  <Icon name={icon as string} filled size={20} color={t.onPc} />
                 </View>
               )}
             </View>

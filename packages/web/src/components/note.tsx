@@ -9,7 +9,7 @@ import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../s
 import './note.css'
 
 export type NoteTone = 'info' | 'warn' | 'ok' | 'crit'
-const NOTE_ICON: Record<NoteTone, string> = { info: 'info', warn: 'dangerous', ok: 'check_circle', crit: 'error' }
+const NOTE_ICON: Record<NoteTone, string> = { info: 'info', warn: 'warning', ok: 'check_circle', crit: 'error' }
 export interface NoteProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   tone?: NoteTone
   /** Leading icon (default per tone); `null` hides it. */
@@ -25,7 +25,7 @@ export function Note({ tone = 'info', icon, bg, fg, children, ...props }: NotePr
   const { className, style, rest } = rootProps('vsl-note', props, vars)
   return (
     <div role="note" data-tone={tone} {...rest} className={className} style={style}>
-      {icon !== null && <Icon className="vsl-note__icon" name={icon ?? NOTE_ICON[tone]} />}
+      {icon !== null && <Icon className="vsl-note__icon" name={icon ?? NOTE_ICON[tone]} filled />}
       <span className="vsl-note__text">{children}</span>
     </div>
   )

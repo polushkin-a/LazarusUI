@@ -53,7 +53,7 @@ export function Badge({
           paint,
         ]}
       >
-        {icon ? <Icon name={icon} size={14} color={c.fg} /> : null}
+        {icon ? <Icon name={icon} filled size={14} color={c.fg} /> : null}
         <Text
           numberOfLines={1}
           style={{ ...(isMono ? mono(700) : ui(700)), fontSize: 12, color: c.fg, flexShrink: shrink }}

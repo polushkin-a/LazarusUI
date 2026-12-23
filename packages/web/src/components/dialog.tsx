@@ -79,7 +79,7 @@ export function Dialog({
       <div data-tone={tone} {...rest} className={className} style={style}>
         {icon !== null && (
           <span className="vsl-dialog__chip">
-            <Icon className="vsl-dialog__icon" name={icon} />
+            <Icon className="vsl-dialog__icon" name={icon} filled />
           </span>
         )}
         <h2 className="vsl-dialog__title" id={`${id}-t`}>

@@ -94,8 +94,8 @@ import { Toggle } from '@vessel-ui/web/toggle'
 ```
 
 The root import (`@vessel-ui/web`) is tree-shakable too: components you don't import are dropped. The one thing it
-adds is the **whole icon set** (about 70 KB), so that any `icon="…"` name draws. The module names are listed at the top
-of every component page.
+adds is the **whole icon set** (about 180 KB, 60 KB gzipped), so that any `icon="…"` name draws. The module names are
+listed at the top of every component page.
 
 ## Icons with per-component imports
 
@@ -107,6 +107,10 @@ import { iconBolt, iconRocketLaunch, registerIcons } from '@vessel-ui/core/icons
 
 registerIcons({ bolt: iconBolt, rocket_launch: iconRocketLaunch, logo: 'M12 2 …' /* any 24×24 path */ })
 ```
+
+A plain name is the outlined glyph; its filled form is `<name>_fill` (`iconBoltFill`). Selected tabs, segments, icon
+buttons and icon cells, badges, alerts and toasts draw the filled one. Register both for an icon you use there
+(`registerIcons({ home: iconHome, home_fill: iconHomeFill })`); without it the outlined glyph stays.
 
 `<Icon path={iconBolt} />` draws a path without registering it, and `import '@vessel-ui/web/all-icons'` registers the
 whole set. A name that is not registered draws a generic glyph and logs a warning that says how to register it.

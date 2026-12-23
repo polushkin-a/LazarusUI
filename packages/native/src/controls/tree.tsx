@@ -43,7 +43,7 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
         borderColor: t.onVar,
       }}
     >
-      {fill ? <Icon name={mixed ? 'remove' : 'check'} size={17} color={t.onPrimary} /> : null}
+      {fill ? <Icon name={mixed ? 'remove_bold' : 'check_bold'} size={17} color={t.onPrimary} /> : null}
     </View>
   )
 }
@@ -186,7 +186,7 @@ export function TreeSelect({
             <Text numberOfLines={1} style={{ ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 }}>
               {r.name}
             </Text>
-            {r.warn ? <Icon name="warning" size={15} color={t.warn} /> : null}
+            {r.warn ? <Icon name="warning" filled size={15} color={t.warn} /> : null}
           </View>
           <Text numberOfLines={1} style={{ ...mono(400), fontSize: 10.5, color: t.onVar }}>
             {r.warn ? L.warn : r.path}

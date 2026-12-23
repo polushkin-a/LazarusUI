@@ -82,7 +82,7 @@ export function Card({
     leading ??
     (icon && (
       <span className="vsl-card__chip">
-        <Icon className="vsl-card__icon" name={icon} />
+        <Icon className="vsl-card__icon" name={icon} filled />
       </span>
     ))
   return (

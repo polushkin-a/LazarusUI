@@ -87,7 +87,7 @@ export function Segmented({
                 : null),
             })}
           >
-            {o.icon ? <Icon name={o.icon} size={18} color={fg} /> : null}
+            {o.icon ? <Icon name={o.icon} filled={sel} size={18} color={fg} /> : null}
             {o.label ? <Text style={{ ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg }}>{o.label}</Text> : null}
           </Pressable>
         )

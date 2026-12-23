@@ -49,7 +49,7 @@
     "@biomejs/biome": "^2.6.11",
     "@emnapi/core": "2.0.0-beta.2",
     "@emnapi/runtime": "2.0.0-beta.2",
-    "@mdi/js": "^7.4.47",
+    "@iconify-json/material-symbols": "^1.2.103",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@vitest/coverage-v8": "5.1.2",

@@ -103,7 +103,7 @@ export function Toast({
     >
       <div className="vsl-toast__body">
         <div className="vsl-toast__chip">
-          <Icon className="vsl-toast__icon" name={icon ?? ICON[level]} />
+          <Icon className="vsl-toast__icon" name={icon ?? ICON[level]} filled />
         </div>
         <div className="vsl-toast__meta">
           <div className="vsl-toast__title">{title}</div>

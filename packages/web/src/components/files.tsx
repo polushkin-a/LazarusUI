@@ -86,7 +86,7 @@ export function PathField({
     <div {...vslRest} className={vslClass} style={vslStyle}>
       <div className="vsl-path-field__row" {...handlers}>
         <div className="vsl-path-field__pill" data-over={over || undefined} data-invalid={error ? '' : undefined}>
-          <Icon className="vsl-path-field__glyph" name={glyph} />
+          <Icon className="vsl-path-field__glyph" name={glyph} filled />
           <span className="vsl-path-field__text" data-set={value ? '' : undefined}>
             {over ? (labels.drop ?? 'Drop it here') : value || placeholder}
           </span>
@@ -97,7 +97,7 @@ export function PathField({
       </div>
       {error && (
         <span className="vsl-path-field__error" role="alert">
-          <Icon className="vsl-path-field__error-icon" name="error" />
+          <Icon className="vsl-path-field__error-icon" name="error" filled />
           {error}
         </span>
       )}
@@ -166,7 +166,7 @@ export function DropArea({
   const pct = Math.round(clamp(progress, 0, 1) * 100)
   return (
     <div data-state={s} {...vslRest} className={vslClass} style={vslStyle} {...handlers}>
-      {ic && <Icon className="vsl-drop-area__icon" name={ic} />}
+      {ic && <Icon className="vsl-drop-area__icon" name={ic} filled={s === 'success' || s === 'error'} />}
       <button
         type="button"
         className={cx('vsl-drop-area__action', 'vsl-unbutton')}

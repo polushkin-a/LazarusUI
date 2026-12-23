@@ -48,7 +48,7 @@ export function Check({
 }: CheckProps) {
   const [on, setOn] = useControlled(onProp, defaultOn, onChange)
   const state = mixed ? 'mixed' : on ? '' : undefined
-  const glyph = mixed || on ? <Icon className="vsl-check__icon" name={mixed ? 'remove' : 'check'} /> : null
+  const glyph = mixed || on ? <Icon className="vsl-check__icon" name={mixed ? 'remove_bold' : 'check_bold'} /> : null
   const a11y = {
     role: 'checkbox',
     'aria-checked': mixed ? ('mixed' as const) : on,

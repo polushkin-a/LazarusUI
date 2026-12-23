@@ -64,7 +64,7 @@ function TileBadge({
       onFocus={hover(true)}
       onBlur={hover(false)}
     >
-      <Icon className="vsl-tile-badge__icon" name={icon} />
+      <Icon className="vsl-tile-badge__icon" name={icon} filled />
     </button>
   )
 }
@@ -86,7 +86,7 @@ export function RemoveBadge({
 export function LockBadge({ title = 'Locked' }: { title?: string }) {
   return (
     <div className="vsl-tile-badge" data-kind="lock" title={title} role="img" aria-label={title}>
-      <Icon className="vsl-tile-badge__icon" name="lock" />
+      <Icon className="vsl-tile-badge__icon" name="lock" filled />
     </div>
   )
 }

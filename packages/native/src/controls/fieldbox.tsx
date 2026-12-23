@@ -20,7 +20,7 @@ export function Caption({ t, label, required }: { t: Theme; label: string; requi
 export function Helper({ t, err, children }: { t: Theme; err?: boolean; children: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      {err ? <Icon name="error" size={15} color={t.crit} /> : null}
+      {err ? <Icon name="error" filled size={15} color={t.crit} /> : null}
       <Text style={{ ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar }}>{children}</Text>
     </View>
   )

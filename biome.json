@@ -13,7 +13,9 @@
       "!**/.expo",
       "!**/node_modules",
       "!packages/native/vite",
+      "!packages/core/src/icons/all.ts",
       "!packages/core/src/icons/paths.ts",
+      "!packages/core/src/icons/paths-fill.ts",
       "!**/package-lock.json",
       "!**/*.yml"
     ]

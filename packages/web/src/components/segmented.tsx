@@ -85,7 +85,7 @@ export function Segmented({
           data-icon-only={o.label ? undefined : ''}
           {...radio(o, i)}
         >
-          {o.icon && <Icon className="vsl-segmented__icon" name={o.icon} />}
+          {o.icon && <Icon className="vsl-segmented__icon" name={o.icon} filled={o.value === value} />}
           {o.label}
         </button>
       ))}

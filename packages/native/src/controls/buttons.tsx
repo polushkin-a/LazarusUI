@@ -161,7 +161,12 @@ export function IconButton({
       })}
     >
       {({ pressed, hovered }) => (
-        <Icon name={icon} size={glyph} color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar} />
+        <Icon
+          name={icon}
+          size={glyph}
+          filled={selected}
+          color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar}
+        />
       )}
     </Squish>
   )

@@ -40,7 +40,10 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .vsl-stepper__button:disabled,
+  .vsl-stepper__button:disabled {
+    cursor: default;
+  }
+  /* At a limit. A disabled stepper dims as a whole: its buttons would fade twice. */
   .vsl-stepper__button[aria-disabled="true"] {
     opacity: 0.35;
     cursor: default;

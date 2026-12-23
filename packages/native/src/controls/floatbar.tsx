@@ -110,7 +110,7 @@ export function FloatingTabBar({
                   const fg = sel ? t.onPc : t.onVar
                   return (
                     <>
-                      <Icon name={it.icon} size={23} color={fg} />
+                      <Icon name={it.icon} filled={sel} size={23} color={fg} />
                       {sel ? (
                         // no shrink/wrap: the growing tab clips the label instead (like the DOM's nowrap)
                         <Text style={{ ...ui(700), fontSize: 14, color: fg, flexShrink: 0 }}>{it.label}</Text>

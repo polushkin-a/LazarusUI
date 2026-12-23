@@ -10,7 +10,7 @@ import { boxStyle, type StyleProps } from '../system'
 function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      <Icon name="error" size={15} color={t.crit} />
+      <Icon name="error" filled size={15} color={t.crit} />
       <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{children}</Text>
     </View>
   )
@@ -63,7 +63,7 @@ export function PathField({
             borderColor: over ? t.primary : error ? t.crit : 'transparent',
           }}
         >
-          <Icon name={glyph} size={20} color={error ? t.crit : t.onVar} />
+          <Icon name={glyph} filled size={20} color={error ? t.crit : t.onVar} />
           <Text
             numberOfLines={1}
             style={{
@@ -169,7 +169,14 @@ export function DropArea({
         boxStyle(box),
       ]}
     >
-      {ic ? <Icon name={ic} size={s === 'over' ? 32 : 30} color={dropIconColor(t, s)} /> : null}
+      {ic ? (
+        <Icon
+          name={ic}
+          filled={s === 'success' || s === 'error'}
+          size={s === 'over' ? 32 : 30}
+          color={dropIconColor(t, s)}
+        />
+      ) : null}
       <Text style={{ ...ui(700), fontSize: s === 'uploading' ? 13.5 : 14.5, color: c.fg, textAlign: 'center' }}>
         {head}
       </Text>

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ICON_FALLBACK, ICON_PATHS, iconBolt, iconPlayArrow } from './paths'
+import { ICON_FALLBACK, ICON_PATHS } from './all'
+import { iconBolt, iconPlayArrow } from './paths'
+import { iconBoltFill } from './paths-fill'
 import { normalizeIconName, iconPath, registerIcons, resolveIcon, UI_ICONS } from './registry'
 
 afterEach(() => vi.restoreAllMocks())
@@ -9,6 +11,17 @@ describe('icon set', () => {
     expect(ICON_PATHS.bolt).toBe(iconBolt)
     expect(ICON_PATHS.play_arrow).toBe(iconPlayArrow)
     expect(ICON_PATHS[ICON_FALLBACK]).toBe(UI_ICONS.extension)
+  })
+
+  it('a filled glyph always has an outlined one, and is never a copy of it', () => {
+    expect(ICON_PATHS.bolt_fill).toBe(iconBoltFill)
+    const filled = Object.keys(ICON_PATHS).filter((n) => n.endsWith('_fill'))
+    expect(filled.length).toBeGreaterThan(100)
+    for (const n of filled) {
+      const plain = ICON_PATHS[n.slice(0, -5)]
+      expect(plain, n).toBeTruthy()
+      expect(ICON_PATHS[n], n).not.toBe(plain)
+    }
   })
 
   it('UI glyphs are a subset of the set', () => {
@@ -30,6 +43,39 @@ describe('icon registry', () => {
     registerIcons({ close: 'M1 1' })
     expect(iconPath('close')).toBe('M1 1')
     registerIcons({ close: UI_ICONS.close })
+  })
+
+  it('serves the filled glyph where there is one, and the plain one otherwise', () => {
+    expect(iconPath('error', true)).toBe(UI_ICONS.error_fill)
+    expect(iconPath('close', true)).toBe(UI_ICONS.close)
+    expect(iconPath('bolt', true, ICON_PATHS)).toBe(iconBoltFill)
+    registerIcons({ bolt: iconBolt, bolt_fill: iconBoltFill })
+    expect([iconPath('bolt'), iconPath('bolt', true)]).toEqual([iconBolt, iconBoltFill])
+    expect(resolveIcon('bolt', true)).toBe(iconBoltFill)
+  })
+
+  it('your own glyph under a known name is never swapped for our filled one', () => {
+    registerIcons({ person: 'M1 1', bolt: iconBolt, bolt_fill: iconBoltFill })
+    expect(iconPath('person', true)).toBe('M1 1')
+    expect(iconPath('person', true, ICON_PATHS)).toBe('M1 1')
+    registerIcons({ bolt: 'M2 2' })
+    expect(iconPath('bolt', true)).toBe('M2 2')
+    registerIcons({ bolt: 'M2 2', bolt_fill: 'M3 3' })
+    registerIcons({ bolt: 'M2 2' }) // the same glyph again keeps its filled form
+    expect(iconPath('bolt', true)).toBe('M3 3')
+    // the checkbox asks for `check_bold`
+    registerIcons({ check: 'M4 4' })
+    expect(iconPath('check_bold')).toBe('M4 4')
+    registerIcons({ check: UI_ICONS.check, person: UI_ICONS.person })
+    expect([iconPath('check_bold'), iconPath('person', true)]).toEqual([UI_ICONS.check_bold, UI_ICONS.person_fill])
+  })
+
+  it('a form the icon does not have is its plain glyph, whichever way it is asked for', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(resolveIcon('close_fill')).toBe(UI_ICONS.close)
+    expect(resolveIcon('error_fill', true)).toBe(UI_ICONS.error_fill)
+    expect(resolveIcon('arrow-back-fill')).toBe(UI_ICONS.arrow_back)
+    expect(warn).not.toHaveBeenCalled()
   })
 
   it('resolves unknown names to the fallback and warns once per name', () => {

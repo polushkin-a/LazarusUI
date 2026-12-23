@@ -111,7 +111,7 @@ export function IconGrid({
             onClick={() => setValue(n)}
             title={n}
           >
-            <Icon className="vsl-icon-grid__icon" name={n} />
+            <Icon className="vsl-icon-grid__icon" name={n} filled={sel} />
           </button>
         )
       })}

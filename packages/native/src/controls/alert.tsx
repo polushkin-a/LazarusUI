@@ -71,7 +71,7 @@ export function Alert({
             justifyContent: 'center',
           }}
         >
-          <Icon name={icon ?? l.icon} size={20} color={l.fg} />
+          <Icon name={icon ?? l.icon} filled size={20} color={l.fg} />
         </View>
       )}
       <View style={{ flex: 1, minWidth: 0, minHeight: 36, justifyContent: 'center', gap: 2 }}>

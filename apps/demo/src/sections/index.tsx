@@ -306,7 +306,7 @@ export function IconsSection({ t }: { t: Theme }) {
     <Section
       t={t}
       title="Icons"
-      intro={`${names.length} icons — Material Design Icons + brand marks as inlined 24×24 paths (no icon font). Regenerate with npm run icons.`}
+      intro={`${names.length} glyphs — Material Symbols Rounded, outlined and filled, as inlined 24×24 paths (no icon font). Regenerate with npm run icons.`}
     >
       <Panes>
         <Pane t={t} label="React Native" pkg="@vessel-ui/native · Icon (react-native-svg)">

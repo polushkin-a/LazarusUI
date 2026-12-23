@@ -31,7 +31,7 @@ const abs = (p: { left: number; top: number }, z = 5) => ({ position: 'absolute'
 function Cursor({ t, icon, left, top }: { t: Theme; icon: string; left: number; top: number }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left, top, zIndex: 9 }}>
-      <Icon name={icon} size={26} color={t.on} />
+      <Icon name={icon} filled size={26} color={t.on} />
     </View>
   )
 }

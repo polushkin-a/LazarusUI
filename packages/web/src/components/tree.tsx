@@ -37,7 +37,7 @@ export interface TreeSection {
 function Box({ on, mixed, onClick }: { on: boolean; mixed?: boolean; onClick?: (e: MouseEvent) => void }) {
   return (
     <span className="vsl-tree-select__box" data-checked={on || mixed || undefined} aria-hidden onClick={onClick}>
-      {on || mixed ? <Icon className="vsl-tree-select__box-icon" name={mixed ? 'remove' : 'check'} /> : null}
+      {on || mixed ? <Icon className="vsl-tree-select__box-icon" name={mixed ? 'remove_bold' : 'check_bold'} /> : null}
     </span>
   )
 }
@@ -208,7 +208,7 @@ export function TreeSelect({
         <span className="vsl-tree-select__meta">
           <span className="vsl-tree-select__name" id={domId(`${key}-n`)}>
             {r.name}
-            {r.warn && <Icon className="vsl-tree-select__warn-icon" name="warning" />}
+            {r.warn && <Icon className="vsl-tree-select__warn-icon" name="warning" filled />}
           </span>
           <span className="vsl-tree-select__path" id={domId(`${key}-d`)}>
             {r.warn ? (labels.warn ?? 'Needs attention') : r.path}

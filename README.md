@@ -285,8 +285,9 @@ side by side, is on the demo's Controls page.
 
 ## Icons
 
-231 icons (Material Design Icons) — inline 24×24 paths in `core`, no icon font. Each icon is a
-named export (`iconBolt`) and `ICON_PATHS` maps every name to its path. `Icon` exists in both renderers and draws by
+247 icons (Material Symbols Rounded) — inline 24×24 paths in `core`, no icon font. A plain name is the outlined glyph,
+`<name>_fill` the filled one where it differs (`<Icon name="bolt" filled />`). Each icon is a named export (`iconBolt`,
+`iconBoltFill`) and `ICON_PATHS` maps every name to its path. `Icon` exists in both renderers and draws by
 name from a registry:
 
 - the root entry `@vessel-ui/web` registers the whole set, so any name works;
@@ -295,7 +296,7 @@ name from a registry:
   or `import '@vessel-ui/web/all-icons'`;
 - an unregistered name draws a generic glyph and warns once.
 
-To add an icon to the set, extend the mapping in `packages/core/src/icons/generate.mjs` and run `npm run icons`.
+To add an icon to the set, add its name in `packages/core/src/icons/generate.mjs` and run `npm run icons`.
 
 ---
 
@@ -338,5 +339,5 @@ run `npm publish` in `packages/core/dist`, then in the other two.
 
 [MIT](LICENSE) © 2026 Alexander Polushkin
 
-The icon set inlines paths from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0). See
+The icon set inlines paths from [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). See
 [NOTICE](NOTICE).

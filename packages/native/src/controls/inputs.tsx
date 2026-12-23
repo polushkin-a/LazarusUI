@@ -331,7 +331,7 @@ export function SearchBar({
           }}
           hitSlop={6}
         >
-          {(s) => <Icon name="cancel" size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
+          {(s) => <Icon name="cancel" filled size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
         </Pressable>
       ) : null}
     </Pressable>
@@ -409,7 +409,7 @@ export function Stepper({
         boxStyle(box),
       ]}
     >
-      {btn('remove', value <= min, -step, labels.decrease ?? 'Decrease')}
+      {btn('remove_bold', value <= min, -step, labels.decrease ?? 'Decrease')}
       {editing ? (
         <TextInput
           autoFocus
@@ -457,7 +457,7 @@ export function Stepper({
           </Text>
         </Pressable>
       )}
-      {btn('add', value >= max, step, labels.increase ?? 'Increase')}
+      {btn('add_bold', value >= max, step, labels.increase ?? 'Increase')}
     </View>
   )
 }
