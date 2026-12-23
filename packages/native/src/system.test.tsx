@@ -61,7 +61,9 @@ import { Calendar } from './controls/calendar'
 import { Combobox } from './controls/combobox'
 import { DatePicker } from './controls/datepicker'
 import { NumberField } from './controls/numberfield'
+import { Pagination } from './controls/pagination'
 import { RangeSlider } from './controls/rangeslider'
+import { Table } from './controls/table'
 import { layoutStyle, type StyleProps } from './system'
 
 const no = () => {}
@@ -140,6 +142,9 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   RangeSlider: (p) => <RangeSlider {...p} />,
   Calendar: (p) => <Calendar {...p} />,
   DatePicker: (p) => <DatePicker {...p} />,
+  Pagination: (p) => <Pagination count={3} {...p} />,
+  // It has no `height` of its own: `maxHeight` is that of its rows.
+  Table: ({ height, maxHeight: _, style, ...p }) => <Table columns={[]} rows={[]} {...p} style={[style, { height }]} />,
   PageStrip: (p) => <PageStrip pages={2} page={0} onPage={no} {...p} />,
 }
 

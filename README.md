@@ -271,11 +271,11 @@ DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
 react-native-web; `Tooltip` is hover on the web and long press on touch; `Dialog` without `inline` is a `Modal` on
 RN. The web controls can also run uncontrolled (`defaultValue`, `defaultOn`, `defaultSelected`); the RN ones are
-controlled, except `TreeSelect`, `Accordion` and the pickers, which take `defaultValue` too. Value controls report through one callback, `onChange(value)`
+controlled, except `TreeSelect`, `Accordion`, `Table`, `Pagination` and the pickers, which take `defaultValue` too. Value controls report through one callback, `onChange(value)`
 (Toggle, Select, IconGrid, MultiSelect, RadioGroup, Segmented, …), and list their choices in `options`.
 
 Buttons (`Button` filled/tonal/outlined/text/danger × sizes, `IconButton`, `Fab`), `Segmented`, `ConnectedGroup`,
-`Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `TextField`, `TextArea`,
+`Tabs`, `ScrollableTabs`, `FloatingTabBar`, `Chip`, `RadioGroup`, `Breadcrumbs`, `Pagination`, `Table`, `TextField`, `TextArea`,
 `SecretField`, `SearchBar`, `Stepper`, `NumberField`, `DatePicker`, `Calendar`, `Select` (groups, search, browse), `Combobox`, `MultiSelect`, `IconGrid`, `Check`,
 `Toggle`, `Slider`, `RangeSlider`, `VolumeFader`, `TreeSelect`, `PathField`, `DropArea`, `ShortcutRecorder`, `Badge`,
 `StatusDot`, `Toast`, `Tooltip`, `Progress`, `WaveProgress`, `Loader`, `Skeleton`, `ListRow`, `Menu`, `MenuButton`, `Popover`, `Dialog`,

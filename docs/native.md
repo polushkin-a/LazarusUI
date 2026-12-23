@@ -46,10 +46,12 @@ The controls keep the names, props and defaults of the DOM ones, so the componen
 the props the React Native twin takes. The differences:
 
 - **Controlled.** Pass the value and handle `onChange`. `TreeSelect`, `Accordion`, `Combobox`, `NumberField`,
-  `RangeSlider`, `Calendar` and `DatePicker` also run on their own from `defaultValue`.
+  `RangeSlider`, `Calendar`, `DatePicker`, `Table` and `Pagination` also run on their own from `defaultValue`.
 - **`style` and layout props, no `className` or CSS tokens.** See [Style and size](#style-and-size) below.
 - **`Combobox`** opens its list under the field, in the flow, as `Select` does. Inside a `ScrollView` of yours, give
   that one `keyboardShouldPersistTaps="handled"`, or the first tap on an option only hides the keyboard.
+- **`Table`** gives the columns without a `width` equal shares, and scrolls sideways when they would get narrower than
+  their `minWidth` (96). It draws every row it shows: give a long list a `pageSize`.
 - **`FieldText`** reports through `onChangeText`.
 - **`Tooltip`** shows on a long press, and on hover in the browser.
 - **`Dialog`** without `inline` is a `Modal`.

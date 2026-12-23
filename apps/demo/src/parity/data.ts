@@ -56,6 +56,8 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
     cap: 'determinate · indeterminate · shimmer · wave · morph',
   },
   { key: 'listRow', name: 'ListRow', cap: 'chevron · value · slot · disabled' },
+  { key: 'table', name: 'Table', cap: 'sort · select · pages · press a row · low rows · empty' },
+  { key: 'pagination', name: 'Pagination', cap: 'numbers · compact · disabled' },
   { key: 'popover', name: 'Popover', cap: 'a small form · a short text, above' },
   { key: 'menubutton', name: 'MenuButton', cap: 'icon button · end edges in line' },
   { key: 'drawer', name: 'Drawer', cap: 'start · end · bottom sheet' },
@@ -204,4 +206,13 @@ export const CITIES = [
   { value: 'lis', label: 'Lisbon', sub: 'Portugal' },
   { value: 'sao', label: 'São Paulo', sub: 'Brazil' },
   { value: 'tor', label: 'Toronto', sub: 'Canada' },
+]
+export const PHOTOS = [
+  { id: 'p1', name: 'Harbour', kind: 'Raw', size: 24.5 },
+  { id: 'p2', name: 'Lighthouse', kind: 'JPEG', size: 3.2 },
+  { id: 'p3', name: 'Market', kind: 'JPEG', size: 4.1 },
+  { id: 'p4', name: 'Old town', kind: 'Raw', size: 26 },
+  { id: 'p5', name: 'Pier', kind: 'JPEG', size: 2.8 },
+  { id: 'p6', name: 'Sunset', kind: 'Raw', size: 25.1 },
+  { id: 'p7', name: 'Tram', kind: 'JPEG', size: null },
 ]

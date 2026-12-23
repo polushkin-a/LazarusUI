@@ -23,6 +23,7 @@ it.each([
   ['dom/basics.web.tsx', 'sections/basicsNative.tsx', 'export const BASICS'],
   ['dom/overlays.web.tsx', 'sections/overlaysNative.tsx', 'const toaster'],
   ['dom/pickers.web.tsx', 'sections/pickersNative.tsx', 'const euro'],
+  ['dom/table.web.tsx', 'sections/tableNative.tsx', 'type Photo'],
 ])('%s and %s show the same specimens', (dom, native, from) => {
   const src = read(dom)
   expect(src).toContain(from)
