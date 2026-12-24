@@ -1,7 +1,6 @@
 import type React from 'react'
 import { createContext, useContext } from 'react'
 import { Animated, Platform, Pressable, type StyleProp, type ViewStyle } from 'react-native'
-import styled from 'styled-components/native'
 import { parseColor, withAlpha } from '@vessel-ui/core'
 import { useLoop, useReducedMotion } from '../controls/motion'
 import { RADII, type Theme } from '../theme'
@@ -33,21 +32,16 @@ export function useTileSurface(t: Theme): string {
   return useContext(TileStateContext).hover ? t.s2 : t.s1
 }
 
-// tile: a flat s1 surface, radius 24, no border / sheen / shadow. The alert state is a crit-c `tint`.
 // Animated for the alert ring.
-const StyledTileView = styled(Animated.View)<{ bg: string }>`
-  background-color: ${(props) => props.bg};
-  border-radius: ${RADII.widget}px;
-  overflow: hidden;
-  position: relative;
-`
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
-const StyledTilePressable = styled(Animated.createAnimatedComponent(Pressable))<{ bg: string }>`
-  background-color: ${(props) => props.bg};
-  border-radius: ${RADII.widget}px;
-  overflow: hidden;
-  position: relative;
-`
+/** tile: a flat s1 surface, radius 24, no border / sheen / shadow. The alert state is a crit-c `tint`. */
+const surface = (bg: string): ViewStyle => ({
+  position: 'relative',
+  borderRadius: RADII.widget,
+  overflow: 'hidden',
+  backgroundColor: bg,
+})
 
 /**
  * Canon "Alert": a value over its limit sits on --vsl-crit-c AND carries a 2.5px --vsl-crit ring outside the tile that
@@ -77,22 +71,17 @@ export function Tile({ t, style, children, onPress, tint, label, alert: alertOn 
 
   if (onPress) {
     return (
-      <StyledTilePressable
+      <AnimatedPressable
         onPress={onPress}
         // A pressable tile is a button to a screen reader (its name: the tile's text).
         accessibilityRole="button"
         accessibilityLabel={label}
-        bg={bg}
-        style={[style, alert, Platform.OS === 'web' && ({ cursor: 'pointer' } as unknown as ViewStyle)]}
+        style={[surface(bg), style, alert, Platform.OS === 'web' && ({ cursor: 'pointer' } as unknown as ViewStyle)]}
       >
         {children}
-      </StyledTilePressable>
+      </AnimatedPressable>
     )
   }
 
-  return (
-    <StyledTileView bg={bg} style={[style, alert]}>
-      {children}
-    </StyledTileView>
-  )
+  return <Animated.View style={[surface(bg), style, alert]}>{children}</Animated.View>
 }

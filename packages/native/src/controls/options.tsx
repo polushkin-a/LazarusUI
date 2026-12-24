@@ -1,7 +1,7 @@
 // The options sheet, shared by Select and Combobox: a --vsl-s1 card in the flow; primary text + check on the selected
 // row, group headers, icons, hints, disabled rows. Not part of the public API but for the `SelectOption` type.
-import type { ReactNode } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { type ReactNode, useRef } from 'react'
+import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui } from './base'
@@ -40,8 +40,11 @@ export function OptionSheet({ t, children }: { t: Theme; children: ReactNode }) 
   )
 }
 
-/** The rows, ungrouped options first, then each group under its header (as on the DOM select); `empty` without any. */
-export function OptionRows({
+const MAX_HEIGHT = 310
+
+/** The rows, ungrouped options first, then each group under its header (as on the DOM select); `empty` without any. A
+ * long list scrolls, and opens with the chosen option in sight. */
+export function OptionList({
   t,
   options,
   value,
@@ -54,6 +57,18 @@ export function OptionRows({
   onPick: (o: SelectOption) => void
   empty: string
 }) {
+  const list = useRef<ScrollViewInstance>(null)
+  // Where the chosen row and its group are, as they are laid out; `null` once it has been brought into sight.
+  const place = useRef<{ row?: { y: number; height: number }; group?: number } | null>({})
+  const chosen = options.find((o) => o.value === value)
+  const laidOut = (part: { row?: { y: number; height: number }; group?: number }) => {
+    if (!place.current) return
+    const { row, group = chosen?.group ? undefined : 0 } = Object.assign(place.current, part)
+    if (!row || group === undefined) return
+    place.current = null
+    const y = group + row.y
+    if (y + row.height > MAX_HEIGHT) list.current?.scrollTo({ y: y - (MAX_HEIGHT - row.height) / 2, animated: false })
+  }
   const groups = [...new Set(options.map((o) => o.group).filter(Boolean))] as string[]
   const row = (o: SelectOption) => {
     const sel = o.value === value
@@ -63,6 +78,7 @@ export function OptionRows({
         {...a11yProps({ role: 'menuitem', state: { selected: sel } }, o.disabled)}
         disabled={o.disabled}
         onPress={() => onPick(o)}
+        onLayout={o === chosen ? (e: LayoutChangeEvent) => laidOut({ row: e.nativeEvent.layout }) : undefined}
         style={(s) => ({
           minHeight: 40,
           borderRadius: 12,
@@ -113,10 +129,16 @@ export function OptionRows({
       </Text>
     )
   return (
-    <>
+    <ScrollView
+      ref={list}
+      nestedScrollEnabled
+      keyboardShouldPersistTaps="handled"
+      style={{ maxHeight: MAX_HEIGHT }}
+      contentContainerStyle={{ gap: 2 }}
+    >
       {options.filter((o) => !o.group).map(row)}
       {groups.map((g) => (
-        <View key={g}>
+        <View key={g} onLayout={g === chosen?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}>
           <Text
             style={{
               ...ui(700),
@@ -134,6 +156,6 @@ export function OptionRows({
           {options.filter((o) => o.group === g).map(row)}
         </View>
       ))}
-    </>
+    </ScrollView>
   )
 }

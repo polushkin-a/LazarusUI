@@ -2,6 +2,7 @@ import { render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { HueSlider } from './hueSlider'
 import { Slider, VolumeFader } from './slider'
+import { hueStops } from '@vessel-ui/core'
 import { useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
 
@@ -98,6 +99,25 @@ describe('HueSlider (native)', () => {
     expect(getComputedStyle(screen.getByText('120°')).color).toBe(getComputedStyle(screen.getByText('Hue')).color)
     fiberAction(s)({ nativeEvent: { actionName: 'increment' } })
     expect(onChange).toHaveBeenLastCalledWith(130)
+  })
+
+  it('paints the whole hue circle, each slider with a gradient of its own', () => {
+    const { container } = render(
+      <>
+        <HueSlider value={0} onChange={() => {}} />
+        <HueSlider value={0} onChange={() => {}} chroma={0.05} />
+      </>,
+    )
+    const [a, b] = [...container.querySelectorAll('linearGradient')] as unknown as [Element, Element]
+    const stops = [...a.querySelectorAll('stop')].map((s) => s.getAttribute('stop-color'))
+    expect(stops).toEqual(hueStops(0.15, 0.7))
+    expect(b.querySelector('stop')?.getAttribute('stop-color')).toBe(hueStops(0.05, 0.7)[0])
+    expect(a.id).not.toBe(b.id)
+    expect([...container.querySelectorAll('rect')].map((r) => r.getAttribute('fill'))).toEqual([
+      `url(#${a.id})`,
+      `url(#${b.id})`,
+    ])
+    expect(a.id).toMatch(/^[\w-]+$/)
   })
 
   it('disabled: read-only, and a display of its own', () => {

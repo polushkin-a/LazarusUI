@@ -8,11 +8,11 @@ browser. Colours, geometry and every grid decision come from `@vessel-ui/core`, 
 Add the packages as in [Getting started](#/docs/getting-started): Metro compiles the TypeScript sources. Then install
 the peers with `npx expo install` (or your package manager in a bare app):
 
-| Package                                                   | Needed for                              |
-| --------------------------------------------------------- | --------------------------------------- |
-| `react-native-svg`, `expo-linear-gradient`                | icons, progress and the hue slider      |
-| `react-native-gesture-handler`, `react-native-reanimated` | only the grid, `@vessel-ui/native/grid` |
-| `react-native-web`                                        | only the web build                      |
+| Package                                                                            | Needed for                              |
+| ---------------------------------------------------------------------------------- | --------------------------------------- |
+| `react-native-svg`                                                                 | icons, progress and the hue slider      |
+| `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets` | only the grid, `@vessel-ui/native/grid` |
+| `react-native-web`                                                                 | only the web build                      |
 
 The controls draw text in **Onest** (400–800) and **Geist Mono** (400–700). On a device each weight is a font of its
 own: load all nine under the family names in core's `FONT`, for example with `useFonts` and `@expo-google-fonts/onest`
@@ -55,6 +55,33 @@ export function App() {
 `theme={createTheme({ … })}` passes a theme of your own instead of `palette` and `scheme`. In your own components,
 `useT()` returns the current theme with its colours as plain strings: `t.bg`, `t.primary`, `t.onVar`.
 
+### The notch and the home indicator
+
+React Native does not tell a component where they are, so give the `ThemeProvider` around the app the `insets` of the
+screen. `Drawer`, `Dialog`, `Popover`, `MenuButton` and `ToastRegion` then keep their content clear of them. With
+`react-native-safe-area-context`:
+
+```tsx
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
+
+function Themed({ children }) {
+  return (
+    <ThemeProvider palette="palenight" scheme="dark" insets={useSafeAreaInsets()}>
+      {children}
+    </ThemeProvider>
+  )
+}
+
+export const App = () => (
+  <SafeAreaProvider>
+    <Themed>{/* your screens */}</Themed>
+  </SafeAreaProvider>
+)
+```
+
+A `ThemeProvider` further down needs no `insets`: it passes on those above it. Your own screens keep clear of the
+edges by themselves, as before.
+
 On react-native-web call `injectWebStyles()` once at startup: it adds the few CSS animations and the web fonts.
 
 ## What differs from the web
@@ -65,7 +92,8 @@ the props the React Native twin takes. The differences:
 - **Controlled.** Pass the value and handle `onChange`. `TreeSelect`, `Accordion`, `Combobox`, `NumberField`,
   `RangeSlider`, `Calendar`, `DatePicker`, `Table` and `Pagination` also run on their own from `defaultValue`.
 - **`style` and layout props, no `className` or CSS tokens.** See [Style and size](#style-and-size) below.
-- **`Combobox`** opens its list under the field, in the flow, as `Select` does. Inside a `ScrollView` of yours, give
+- **`Combobox`** opens its list under the field, in the flow, as `Select` does. A long list scrolls on its own in both.
+  Inside a `ScrollView` of yours, give
   that one `keyboardShouldPersistTaps="handled"`, or the first tap on an option only hides the keyboard.
 - **`Table`** gives the columns without a `width` equal shares, and scrolls sideways when they would get narrower than
   their `minWidth` (96). It draws every row it shows: give a long list a `pageSize`.
@@ -75,10 +103,10 @@ the props the React Native twin takes. The differences:
 - **`Link`** opens its `href` with the system on a phone. Inside a `<Text>` it takes that text's font; on its own, give
   it a `size`.
 - **`Avatar` and `AvatarGroup`** take the colour of the surface under them as `ring` (`--vsl-avatar-ring` on the web).
-- **`ToastRegion`** is drawn where you put it: last in the app's root view. Add the safe area to its `inset`.
+- **`ToastRegion`** is drawn where you put it: last in the app's root view. Its `inset` counts from the `insets`
+  of the `ThemeProvider`.
   An open `Dialog`, `Drawer` or `Popover` lies over it, as every React Native modal does.
-- **`Drawer`** can be dragged back to the edge by its head. React Native has no safe area of its own: give it as
-  padding through `style`.
+- **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **`PathField` and `DropArea`** open your own picker from `onBrowse` / `onClick`: there is no file drag and drop.
 

@@ -1,5 +1,4 @@
-import { Pressable } from 'react-native'
-import styled from 'styled-components/native'
+import { Pressable, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { a11yProps } from '../controls/base'
 
@@ -13,27 +12,6 @@ export interface PageDotsProps {
   pageLabel?: (i: number) => string
 }
 
-// A floating s1 pill (28 thick, 12px ends): under the grid in portrait; in landscape the same
-// pill stood up on the right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.
-const DotsContainer = styled.View<{ landscape: boolean; bgColor: string }>`
-  flex-direction: ${(p) => (p.landscape ? 'column' : 'row')};
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  border-radius: 14px;
-  background-color: ${(p) => p.bgColor};
-  ${(p) => (p.landscape ? 'width: 28px; padding-vertical: 12px;' : 'height: 28px; padding-horizontal: 12px;')}
-`
-
-// Active: --vsl-on, long; the rest: --vsl-on-var at half opacity.
-const Dot = styled.View<{ width: number; height: number; bgColor: string; dim: boolean }>`
-  width: ${(p) => p.width}px;
-  height: ${(p) => p.height}px;
-  border-radius: 3px;
-  background-color: ${(p) => p.bgColor};
-  opacity: ${(p) => (p.dim ? 0.5 : 1)};
-`
-
 export function PageDots({
   t,
   totalPages,
@@ -43,7 +21,19 @@ export function PageDots({
   pageLabel = (i) => `Page ${i + 1}`,
 }: PageDotsProps) {
   return (
-    <DotsContainer landscape={landscape} bgColor={t.s1}>
+    // A floating s1 pill (28 thick, 12px ends): under the grid in portrait; in landscape the same pill stood up on the
+    // right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.
+    <View
+      style={{
+        flexDirection: landscape ? 'column' : 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 6,
+        borderRadius: 14,
+        backgroundColor: t.s1,
+        ...(landscape ? { width: 28, paddingVertical: 12 } : { height: 28, paddingHorizontal: 12 }),
+      }}
+    >
       {Array.from({ length: totalPages }).map((_, i) => {
         const active = i === page
         // The active dot elongates ALONG the paging axis: wide in portrait (horizontal pager), tall in the
@@ -59,15 +49,18 @@ export function PageDots({
             }
             {...a11yProps({ label: pageLabel(i), current: active })}
           >
-            <Dot
-              width={landscape ? 6 : long}
-              height={landscape ? long : 6}
-              bgColor={active ? t.on : t.onVar}
-              dim={!active}
+            <View
+              style={{
+                width: landscape ? 6 : long,
+                height: landscape ? long : 6,
+                borderRadius: 3,
+                backgroundColor: active ? t.on : t.onVar,
+                opacity: active ? 1 : 0.5,
+              }}
             />
           </Pressable>
         )
       })}
-    </DotsContainer>
+    </View>
   )
 }

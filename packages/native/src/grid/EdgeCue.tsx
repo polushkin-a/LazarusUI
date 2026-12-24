@@ -1,6 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import Animated from 'react-native-reanimated'
 import { type Theme, withAlpha } from '@vessel-ui/core'
+import { Gradient } from '../components/Gradient'
 import type { Pager } from './usePager'
 
 /**
@@ -11,6 +11,7 @@ export function EdgeCue({ t, pager }: { t: Theme; pager: Pager }) {
   const side = pager.edgeSide
   if (side === 0) return null
   const land = pager.landscape
+  const glow = withAlpha(t.primary, 1) // any colour a theme takes, as one that a phone reads too
   return (
     <Animated.View
       pointerEvents="none"
@@ -22,11 +23,10 @@ export function EdgeCue({ t, pager }: { t: Theme; pager: Pager }) {
         pager.edgeFillStyle,
       ]}
     >
-      <LinearGradient
-        style={{ flex: 1 }}
-        colors={[withAlpha(t.primary, 128 / 255), withAlpha(t.primary, 0)]} // any colour a theme takes
-        start={land ? { x: 0, y: side < 0 ? 0 : 1 } : { x: side < 0 ? 0 : 1, y: 0 }}
-        end={land ? { x: 0, y: side < 0 ? 1 : 0 } : { x: side < 0 ? 1 : 0, y: 0 }}
+      <Gradient
+        to={land ? (side < 0 ? 'down' : 'up') : side < 0 ? 'right' : 'left'}
+        colors={[glow, glow]}
+        fade={[128 / 255, 0]}
       />
     </Animated.View>
   )

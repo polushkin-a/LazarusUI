@@ -5,7 +5,7 @@ as [`@vessel-ui/web`](https://www.npmjs.com/package/@vessel-ui/web), and a paged
 
 ```bash
 npm install @vessel-ui/native
-npx expo install react-native-svg expo-linear-gradient
+npx expo install react-native-svg
 ```
 
 ```tsx
@@ -20,6 +20,7 @@ export function App() {
 }
 ```
 
-The grid, `@vessel-ui/native/grid`, also needs `react-native-gesture-handler` and `react-native-reanimated`.
+The grid, `@vessel-ui/native/grid`, also needs `react-native-gesture-handler`,
+`react-native-reanimated` and `react-native-worklets`.
 
 [Documentation](https://polushkin-a.github.io/LazarusUI/) · MIT

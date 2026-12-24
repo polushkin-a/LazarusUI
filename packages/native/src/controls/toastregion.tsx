@@ -5,6 +5,7 @@ import { TOAST_EXIT_MS, type Theme, type Toaster, type ToastItem } from '@vessel
 import { InToastRegion } from './base'
 import { useReducedMotion } from './motion'
 import { Toast } from './toast'
+import { useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastPlacement = 'top-start' | 'top' | 'top-end' | 'bottom-start' | 'bottom' | 'bottom-end'
@@ -52,7 +53,8 @@ function Slot({ up, leaving, children }: { up: boolean; leaving: boolean; childr
 
 /**
  * ToastRegion: draws the toasts of a `createToaster()` queue over the screen. Put it once, last in the app's root view,
- * and call `toaster.show(…)` from anywhere. `inset` keeps it off the edges: add the safe area to it.
+ * and call `toaster.show(…)` from anywhere. `inset` keeps it off the edges, on top of the
+ * `insets` of the ThemeProvider.
  */
 export function ToastRegion({
   toaster,
@@ -68,10 +70,11 @@ export function ToastRegion({
   placement?: ToastPlacement
   /** Accessible name of each toast's ✕ (i18n). */
   closeLabel?: string
-  /** Distance to the edges of the screen. Default 16. */
+  /** Distance to the edges of the screen, inside the safe area. Default 16. */
   inset?: number
   t?: Theme
 } & StyleProps) {
+  const safe = useInsets()
   const toasts = useSyncExternalStore(toaster.subscribe, toaster.get, toaster.get)
   // iOS has no live regions: each new message is announced once.
   const said = useRef(new Set<string>())
@@ -119,14 +122,14 @@ export function ToastRegion({
       style={[
         {
           position: 'absolute',
-          left: inset,
-          right: inset,
+          left: inset + safe.left,
+          right: inset + safe.right,
           zIndex: 1300,
           elevation: 24,
           alignItems: edge,
           flexDirection: up ? 'column-reverse' : 'column',
         },
-        up ? { top: inset } : { bottom: inset },
+        up ? { top: inset + safe.top } : { bottom: inset + safe.bottom },
         boxStyle(box),
         touch.through,
       ]}

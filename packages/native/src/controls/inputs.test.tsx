@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { layout } from '../../vite/layout'
+import { Combobox } from './combobox'
 import { DropArea, PathField } from './files'
 import { SearchBar, SecretField, TextArea, TextField } from './inputs'
 import { Select } from './select'
@@ -196,6 +198,48 @@ describe('Select', () => {
     render(<Select placeholder="Pick" value="" options={options} onChange={() => {}} disabled />)
     fireEvent.click(screen.getByRole('combobox'))
     expect(screen.getByRole('combobox').getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('a long list of options', () => {
+  const many = Array.from({ length: 40 }, (_, i) => ({ value: `${i}`, label: `Option ${i}` }))
+  const grouped = many.map((o, i) => ({ ...o, group: i < 20 ? 'First' : 'Second' }))
+  const scrolls = () => {
+    const to = vi.fn()
+    // react-native-web scrolls the node itself
+    HTMLElement.prototype.scroll = function (this: HTMLElement, o: ScrollToOptions) {
+      to(o.top)
+    } as HTMLElement['scroll']
+    return to
+  }
+  const row = (name: string) => screen.getByRole('menuitem', { name })
+
+  it('scrolls inside its sheet, and opens with the chosen option in sight', () => {
+    const to = scrolls()
+    render(<Select placeholder="Pick" value="30" options={many} onChange={() => {}} />)
+    fireEvent.click(screen.getByRole('combobox'))
+    const list = row('Option 0').parentElement?.parentElement as HTMLElement
+    expect([list.style.maxHeight, getComputedStyle(list).overflowY]).toEqual(['310px', 'auto'])
+    layout(row('Option 30'), 300, 40, false, 1260)
+    expect(to.mock.calls).toEqual([[1260 - (310 - 40) / 2]])
+    // Laid out again (the text grew, the window turned): the list stays where the user has it.
+    layout(row('Option 30'), 300, 60, false, 1800)
+    expect(to).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts the group the option is in, whichever is laid out first; one already in sight moves nothing', () => {
+    const to = scrolls()
+    const { unmount } = render(<Combobox label="Pick" value="25" options={grouped} />)
+    fireEvent.focus(screen.getByRole('combobox'))
+    layout(row('Option 25'), 300, 40, false, 240)
+    expect(to).not.toHaveBeenCalled()
+    layout(row('Option 25').parentElement as HTMLElement, 300, 900, false, 870)
+    expect(to.mock.calls).toEqual([[870 + 240 - 135]])
+    unmount()
+    render(<Select placeholder="Pick" value="2" options={many} onChange={() => {}} />)
+    fireEvent.click(screen.getByRole('combobox'))
+    layout(row('Option 2'), 300, 40, false, 84)
+    expect(to).toHaveBeenCalledTimes(1)
   })
 })
 

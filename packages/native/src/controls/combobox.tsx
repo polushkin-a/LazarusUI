@@ -1,19 +1,11 @@
 // RN twin of web/components/combobox — Combobox. As with Select, its list opens in the flow, under the field.
 import { useRef, useState } from 'react'
-import {
-  Pressable,
-  ScrollView,
-  TextInput,
-  type TextInputInstance,
-  type TextInputProps,
-  View,
-  type ViewProps,
-} from 'react-native'
+import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View, type ViewProps } from 'react-native'
 import { matchesText } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ui, useControlled, useMergedRef, useT } from './base'
 import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
-import { OptionRows, OptionSheet, type SelectOption } from './options'
+import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const byText = (o: SelectOption, q: string) => matchesText(`${o.label} ${o.sub ?? ''}`, q)
@@ -149,15 +141,13 @@ export function Combobox({
         isOpen ? (
           <View style={{ marginTop: -7 }} {...KEEP_FOCUS}>
             <OptionSheet t={t}>
-              <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 310 }}>
-                <OptionRows
-                  t={t}
-                  options={shown}
-                  value={value}
-                  onPick={(o) => choose(o.value)}
-                  empty={loading ? (labels.loading ?? 'Loading…') : (labels.empty ?? 'No matches')}
-                />
-              </ScrollView>
+              <OptionList
+                t={t}
+                options={shown}
+                value={value}
+                onPick={(o) => choose(o.value)}
+                empty={loading ? (labels.loading ?? 'Loading…') : (labels.empty ?? 'No matches')}
+              />
             </OptionSheet>
           </View>
         ) : undefined
