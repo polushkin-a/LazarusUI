@@ -199,11 +199,11 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   /** Props for a tile's focusable wrapper. */
   const tileProps = (w: T, instructionsId: string) => ({
     tabIndex: w.key === stop ? 0 : -1,
-    role: 'button' as const,
+    // A group, not a button: the tile may hold controls of its own, and its badges and pads are buttons too.
+    role: 'group' as const,
     'aria-roledescription': 'tile',
     'aria-label': name(w),
     'aria-describedby': instructionsId,
-    'aria-pressed': held?.key === w.key ? true : undefined,
     onKeyDown: (e: KeyboardEvent) => onKeyDown(e, w),
     onFocus: (e: { target: EventTarget; currentTarget: EventTarget }) => {
       if (e.target === e.currentTarget) setFocusKey(w.key)

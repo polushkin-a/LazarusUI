@@ -4,7 +4,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, ui, usePressScale, useT } from './base'
 import { linkProps } from './linking'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 // From a style sheet: react-native-web writes a plain style object inline, where `box-none` is no CSS value.
 const touch = StyleSheet.create({ none: { pointerEvents: 'none' }, boxNone: { pointerEvents: 'box-none' } })
@@ -76,6 +76,7 @@ export function Card({
   const last = !head && !body && !footer
   return (
     <Animated.View
+      {...handleProps(box)}
       accessibilityLabel={pressable ? undefined : label}
       style={[
         {

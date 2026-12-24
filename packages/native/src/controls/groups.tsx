@@ -5,7 +5,7 @@ import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'reac
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, Squish, ui, useT } from './base'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface GroupOption {
   value: string
@@ -34,6 +34,7 @@ export function ConnectedGroup({
   return (
     <View
       accessibilityRole="radiogroup"
+      {...handleProps(box)}
       style={[{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }, boxStyle(box)]}
     >
       {options.map((o, i) => {
@@ -146,6 +147,7 @@ export function ScrollableTabs({
   const nudge = (d: number) => ref.current?.scrollTo({ x: Math.max(0, x.current + d), animated: true })
   return (
     <View
+      {...handleProps(box)}
       style={[{ position: 'relative', borderRadius: 20, backgroundColor: t.s2, alignSelf: 'stretch' }, boxStyle(box)]}
     >
       {ends.l ? (
@@ -240,7 +242,7 @@ export function Breadcrumbs({
         ]
       : path.map((label, i) => ({ label, i }))
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
       <Pressable
         {...a11yProps({ label: labels.back ?? 'Back' }, !canBack)}
         disabled={!canBack}

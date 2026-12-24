@@ -5,7 +5,7 @@ import { TOAST_EXIT_MS, type Theme, type Toaster, type ToastItem } from '@vessel
 import { InToastRegion } from './base'
 import { useReducedMotion } from './motion'
 import { Toast } from './toast'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastPlacement = 'top-start' | 'top' | 'top-end' | 'bottom-start' | 'bottom' | 'bottom-end'
 
@@ -115,6 +115,7 @@ export function ToastRegion({
     // On the page from the start, so a message that arrives is announced (Android, the web).
     <View
       accessibilityLiveRegion={toasts.some((i) => i.level === 'crit' || i.level === 'warn') ? 'assertive' : 'polite'}
+      {...handleProps(box)}
       style={[
         {
           position: 'absolute',

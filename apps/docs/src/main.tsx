@@ -1,6 +1,7 @@
 // Entry: routes `#/`, `#/docs/<guide>` and `#/components/<slug>`. The guides are the repository's docs/*.md,
 // imported raw — one source for GitHub readers and the site.
 import { VesselGlobalStyle } from '@vessel-ui/web'
+import '@vessel-ui/web/all-icons'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import customization from '../../../docs/customization.md?raw'

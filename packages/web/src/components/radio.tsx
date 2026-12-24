@@ -4,7 +4,8 @@
 // with a form; `disabled` disables the group. Tokens: --vsl-radio-size 22 · --vsl-card-radius 16 · the field family.
 // Parts: .vsl-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue, useRadioGroup } from '../a11y'
+import { useRadioGroup } from '../a11y'
+import { FormValue } from '../form'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './radio.css'
 
@@ -46,6 +47,7 @@ export function RadioGroup({
 }: RadioGroupProps) {
   const {
     value,
+    reset,
     group,
     item: radio,
   } = useRadioGroup({
@@ -80,7 +82,7 @@ export function RadioGroup({
           )}
         </button>
       ))}
-      <FormValue name={name} value={value} disabled={disabled} />
+      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
     </div>
   )
 }

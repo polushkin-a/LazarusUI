@@ -135,13 +135,14 @@ export type NativeProps<A, Extra extends PropertyKey = never> = Omit<A, keyof St
 
 /**
  * Controlled-or-uncontrolled state: pass `value` to control it, or only `defaultValue` (or nothing) and the component
- * keeps its own. `onChange` fires either way.
+ * keeps its own. `onChange` fires either way. The third item puts the component's own state back to `defaultValue`, as a
+ * form reset does: without `onChange`, and a controlled value stays with its owner.
  */
 export function useControlled<T>(
   value: T | undefined,
   defaultValue: T,
   onChange?: (v: T) => void,
-): [T, (v: T) => void] {
+): [T, (v: T) => void, () => void] {
   const [own, setOwn] = useState(defaultValue)
   const controlled = value !== undefined
   const set = useCallback(
@@ -151,7 +152,7 @@ export function useControlled<T>(
     },
     [controlled, onChange],
   )
-  return [controlled ? value : own, set]
+  return [controlled ? value : own, set, () => setOwn(defaultValue)]
 }
 
 /**

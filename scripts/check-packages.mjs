@@ -2,7 +2,8 @@
 // and imports every entry from there.
 //   node scripts/check-packages.mjs [--keep]
 // 1. TypeScript finds the types of every entry, with the resolution of bundlers and with that of Node.
-// 2. Vite builds an app with all of @vessel-ui/web, and one with a single component, which takes in little else.
+// 2. Vite builds an app with all of @vessel-ui/web, and one with a single component from either of its entries, which
+//    takes in little else.
 // 3. Node runs @vessel-ui/core as it is.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -81,6 +82,7 @@ for (const [module, moduleResolution] of [
 }
 
 const sizes = {}
+const modules = {}
 for (const entry of ['web', 'root', 'one']) {
   const { output } = (
     await build({
@@ -97,12 +99,15 @@ for (const entry of ['web', 'root', 'one']) {
   const size = (ext) =>
     output.filter((f) => f.fileName.endsWith(ext)).reduce((n, f) => n + (f.code ?? f.source).length, 0)
   sizes[entry] = { js: size('.js'), css: size('.css') }
+  modules[entry] = output.flatMap((f) => Object.keys(f.modules ?? {}))
   console.log(
     `vite, ${entry}: ${Math.round(sizes[entry].js / 1024)} kB of JS, ${Math.round(sizes[entry].css / 1024)} kB of CSS`,
   )
 }
 if (!sizes.web.css) throw new Error('The build has no CSS')
-if (sizes.one.js > sizes.web.js / 3) throw new Error('One component takes in most of the package')
+// The import most apps write. It takes the component and what that needs, not the package or its whole icon set.
+if (sizes.root.js > sizes.one.js * 1.2) throw new Error('A component from the root entry takes in more than it needs')
+if (!modules.web.some((id) => id.endsWith('all-icons.js'))) throw new Error('all-icons registers nothing')
 
 console.log(
   run('node', [

@@ -24,6 +24,15 @@
     width: calc(17px * var(--vsl-scale, 1));
     height: calc(17px * var(--vsl-scale, 1));
   }
+  /* The native checkbox behind a required one: unseen, out of the layout, but there for the browser's message. */
+  .vsl-required-check {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
   .vsl-check[data-labelled] {
     display: inline-flex;
     align-items: center;

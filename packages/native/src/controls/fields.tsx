@@ -1,19 +1,19 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
 // MultiSelect, Note, IconGrid.
 import { useState } from 'react'
-import { Animated, Image, Pressable, Text, TextInput, View, type ViewStyle } from 'react-native'
+import { Animated, Image, Pressable, Text, TextInput, type TextInputInstance, View, type ViewStyle } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
-import { NO_OUTLINE } from './fieldbox'
+import { type InputProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { useSprung } from './motion'
-import { boxStyle, splitBox, type StyleProps } from '../system'
+import { boxStyle, type HandleProps, handleProps, splitBox, type StyleProps } from '../system'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
 export function FieldLabel({ label, kind, t: tp, ...box }: { label: string; kind?: string; t?: Theme } & StyleProps) {
   const t = useT(tp)
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
       <Text style={{ ...ui(700), fontSize: 12.5, color: t.onVar }}>{label}</Text>
       {kind ? <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 11, color: t.onVar }}>{kind}</Text> : null}
     </View>
@@ -26,6 +26,7 @@ export function FieldText({
   placeholder,
   'aria-label': ariaLabel = placeholder,
   onChangeText,
+  inputProps,
   t: tp,
   ...box
 }: {
@@ -34,19 +35,28 @@ export function FieldText({
   /** Its name. Default: the placeholder. */
   'aria-label'?: string
   onChangeText?: (v: string) => void
+  /** Everything else for the text input (`keyboardType`, `autoComplete`, `onSubmitEditing`, …). */
+  inputProps?: InputProps
   t?: Theme
-} & StyleProps) {
+} & Omit<StyleProps, 'ref'> &
+  HandleProps<TextInputInstance>) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   return (
     <TextInput
-      value={value}
-      placeholder={placeholder}
-      accessibilityLabel={ariaLabel}
-      placeholderTextColor={t.onVar}
-      onChangeText={onChangeText}
-      onFocus={() => setFocus(true)}
-      onBlur={() => setFocus(false)}
+      {...handleProps(box)}
+      {...inputWith(
+        {
+          value,
+          placeholder,
+          accessibilityLabel: ariaLabel,
+          placeholderTextColor: t.onVar,
+          onChangeText,
+          onFocus: () => setFocus(true),
+          onBlur: () => setFocus(false),
+        },
+        inputProps,
+      )}
       style={[
         {
           height: 44,
@@ -62,6 +72,7 @@ export function FieldText({
           ...NO_OUTLINE,
         },
         boxStyle(box),
+        inputProps?.style,
       ]}
     />
   )
@@ -137,7 +148,7 @@ export function Switch({
   const { place, paint } = splitBox(box)
   if (!onValueChange)
     return (
-      <View style={place}>
+      <View {...handleProps(box)} style={place}>
         <SwitchTrack t={t} active={active} paint={paint} />
       </View>
     )
@@ -146,6 +157,7 @@ export function Switch({
       {...a11yProps({ role: 'switch', state: { checked: active } }, disabled)}
       disabled={disabled}
       onPress={() => onValueChange(!active)}
+      {...handleProps(box)}
       style={[{ opacity: disabled ? 0.38 : 1 }, place]}
     >
       {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} paint={paint} />}
@@ -179,6 +191,7 @@ export function Toggle({
       {...a11yProps({ role: 'switch', label: sub ? `${title}, ${sub}` : title, state: { checked: on } }, disabled)}
       disabled={disabled}
       onPress={() => onChange(!on)}
+      {...handleProps(box)}
       style={[
         {
           flexDirection: 'row',
@@ -220,6 +233,7 @@ export function Check({
   const fill = on || !!mixed
   return (
     <View
+      {...handleProps(box)}
       style={[
         {
           width: 22,
@@ -271,6 +285,7 @@ export function MultiSelect({
   const some = options.some((i) => selected.includes(i.value))
   return (
     <View
+      {...handleProps(box)}
       style={[{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }, boxStyle(box)]}
     >
       <Pressable
@@ -358,6 +373,7 @@ export function Note({
   }[tone]
   return (
     <View
+      {...handleProps(box)}
       style={[
         {
           flexDirection: 'row',
@@ -390,6 +406,7 @@ export function IconGrid({
   t: tp,
   ...box
 }: {
+  /** Names of icons: a name is also the cell's value and accessible name. */
   icons: string[]
   value: string
   onChange: (n: string) => void
@@ -405,7 +422,7 @@ export function IconGrid({
   const [w, setW] = useState(0)
   const cell = w ? (w - 8 * 5) / 6 : 0
   return (
-    <View accessibilityRole="radiogroup" style={[{ alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View accessibilityRole="radiogroup" {...handleProps(box)} style={[{ alignSelf: 'stretch' }, boxStyle(box)]}>
       {/* the cells fill this row, whatever padding or border the caller puts on the root */}
       <View
         onLayout={(e) => setW(e.nativeEvent.layout.width)}

@@ -10,10 +10,12 @@ import {
   type Ref,
   type TextareaHTMLAttributes,
   useId,
+  useRef,
   useState,
 } from 'react'
+import { useFormReset } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, cx, type NativeProps, type Size, toCss, useControlled } from '../system'
+import { type CSSVars, cx, type NativeProps, type Size, toCss, useControlled, useMergedRef } from '../system'
 import { FieldFrame, type FieldFrameProps, type FieldSize, fieldSizeVars } from './field'
 import './textfield.css'
 
@@ -104,7 +106,9 @@ export function TextField({
   'aria-label': ariaLabel,
   ...frame
 }: TextFieldProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
+  const own = useRef<HTMLInputElement>(null)
+  useFormReset(own, reset)
   const meta = maxLength ? `${value.length} / ${maxLength}` : undefined
   const ids = useFieldIds(inputProps?.id, required, error, helper || meta)
   const h = toCss(fieldHeight)
@@ -143,7 +147,7 @@ export function TextField({
           {...ids.control}
           {...inputProps}
           id={ids.control.id}
-          ref={inputRef}
+          ref={useMergedRef(own, inputRef)}
           onChange={(e) => {
             inputProps?.onChange?.(e)
             setValue(e.target.value)
@@ -196,8 +200,10 @@ export function TextArea({
   'aria-label': ariaLabel,
   ...frame
 }: TextAreaProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [focus, setFocus] = useState(false)
+  const own = useRef<HTMLTextAreaElement>(null)
+  useFormReset(own, reset)
   const meta = focus ? `${value.length}${max ? ` / ${max}` : ''}` : undefined
   const ids = useFieldIds(textareaProps?.id, required, error, helper || meta)
   return (
@@ -223,7 +229,7 @@ export function TextArea({
         {...ids.control}
         {...textareaProps}
         id={ids.control.id}
-        ref={textareaRef}
+        ref={useMergedRef(own, textareaRef)}
         onFocus={(e) => {
           textareaProps?.onFocus?.(e)
           setFocus(true)

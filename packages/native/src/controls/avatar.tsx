@@ -5,7 +5,7 @@ import { initials, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, ui, useT } from './base'
 import { type Tone, tones } from './tones'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** A preset (`small` 28 · `default` 40 · `large` 56) or a number of points. */
 export type AvatarSize = 'small' | 'default' | 'large' | number
@@ -75,6 +75,7 @@ export function Avatar({
       accessibilityRole={label ? 'image' : undefined}
       accessibilityLabel={label || undefined}
       aria-hidden={!label}
+      {...handleProps(box)}
       style={[
         {
           width: d,
@@ -153,7 +154,10 @@ export function AvatarGroup({
   const { d, radius } = frame(size, shape)
   return (
     <Group.Provider value={{ size, shape, ring, stacked: true }}>
-      <View style={[{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' }, boxStyle(box)]}>
+      <View
+        {...handleProps(box)}
+        style={[{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' }, boxStyle(box)]}
+      >
         {shown.map((c, i) => (
           <View key={c.key} style={{ marginStart: i ? -8 : 0 }}>
             {c}

@@ -8,7 +8,8 @@
 // --vsl-slider-rest (--vsl-pc), --vsl-slider-width (100%), --vsl-label-font-size.
 import { endLimits, moveEnd, nearestEnd, type RangeValue } from '@vessel-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type PointerEvent, type Ref, useRef, useState } from 'react'
-import { FormValue, isRtl } from '../a11y'
+import { isRtl } from '../a11y'
+import { FormValue } from '../form'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './rangeslider.css'
 
@@ -64,7 +65,7 @@ export function RangeSlider({
   name,
   ...props
 }: RangeSliderProps) {
-  const [value, setValue] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
+  const [value, setValue, reset] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
   // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
   const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
   const handles = useRef<(HTMLDivElement | null)[]>([])
@@ -189,7 +190,7 @@ export function RangeSlider({
           ))}
         </div>
       )}
-      <FormValue name={name} value={value.map(String)} disabled={disabled} />
+      <FormValue name={name} value={value.map(String)} disabled={disabled} onReset={reset} />
     </div>
   )
 }

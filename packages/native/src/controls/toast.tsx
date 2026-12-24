@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, InToastRegion, pstate, ui, useT } from './base'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
 
@@ -100,6 +100,7 @@ export function Toast({
       onTouchCancel={hold(false)}
       onPointerEnter={hold(true)}
       onPointerLeave={hold(false)}
+      {...handleProps(box)}
       style={[
         {
           width: 340,

@@ -9,7 +9,8 @@
 // Select's option parts. Tokens: see ./field and ./select.
 import { matchesText } from '@vessel-ui/core'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
-import { composing, FormValue, useFloating } from '../a11y'
+import { composing, useFloating } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, useControlled, useMergedRef } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
@@ -87,7 +88,7 @@ export function Combobox({
   'aria-label': ariaLabel,
   ...frame
 }: ComboboxProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   // The typed text; `null` while the field shows the chosen label.
   const [query, setQuery] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -296,7 +297,16 @@ export function Combobox({
           )}
         </div>
       )}
-      <FormValue name={name} value={value || undefined} disabled={disabled} />
+      <FormValue
+        name={name}
+        value={value || undefined}
+        disabled={disabled}
+        onReset={() => {
+          search(null)
+          setOpen(false)
+          reset()
+        }}
+      />
     </FieldFrame>
   )
 }

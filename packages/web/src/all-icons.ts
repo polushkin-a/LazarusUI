@@ -1,6 +1,8 @@
-// Registers the whole icon set (≈180 KB, 60 KB gzipped), so every name in `ICON_PATHS` draws. The root entry
-// (`@vessel-ui/web`) imports this for you; per-component imports can opt in with
-// `import '@vessel-ui/web/all-icons'` — or register only what they use with `registerIcons`.
+'use client'
+// `import '@vessel-ui/web/all-icons'`: registers the whole icon set (≈180 KB, 60 KB gzipped), so that every name in
+// `ICON_PATHS` draws. An app that uses a few icons passes them itself (`<Button icon={iconBolt}>`) or registers those
+// (`registerIcons`). A client module, to be imported from one (in Next.js, the component around the app): components
+// draw in the browser too, with a registry of its own.
 import { ICON_PATHS, registerIcons } from '@vessel-ui/core'
 
 registerIcons(ICON_PATHS)

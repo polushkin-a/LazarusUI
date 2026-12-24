@@ -35,6 +35,15 @@ describe('Stepper', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
   })
 
+  it('a decimal comma is a decimal point', () => {
+    const onChange = vi.fn()
+    render(<Stepper defaultValue={5} onChange={onChange} />)
+    fireEvent.click(screen.getByText('5'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '7,5' } })
+    fireEvent.blur(screen.getByRole('textbox'))
+    expect(onChange.mock.calls).toEqual([[7.5]])
+  })
+
   it('tap the value to type one: clamped on blur; not a number changes nothing', () => {
     const onChange = vi.fn()
     render(<Stepper value={5} max={100} suffix=" ms" onChange={onChange} />)

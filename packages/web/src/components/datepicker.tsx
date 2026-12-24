@@ -7,7 +7,8 @@
 // ./calendar.
 import { type DayLimits, dayOrder, formatDay, readDay } from '@vessel-ui/core'
 import { useState } from 'react'
-import { composing, FormValue } from '../a11y'
+import { composing } from '../a11y'
+import { FormValue } from '../form'
 import { cx, useControlled } from '../system'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarProps } from './calendar'
@@ -46,7 +47,7 @@ export function DatePicker({
   className,
   ...field
 }: DatePickerProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   // The text while it isn't the value written out: being typed, or no date.
   const [draft, setDraft] = useState<string | null>(null)
   const [problem, setProblem] = useState<string>()
@@ -77,38 +78,38 @@ export function DatePicker({
     if (value) setValue('')
   }
   return (
-    <>
-      <TextField
-        {...field}
-        className={cx('vsl-date-picker', className)}
-        disabled={disabled}
-        error={error ?? problem}
-        placeholder={placeholder ?? dayOrder(locale).pattern}
-        value={draft ?? (value ? formatDay(value, locale) : '')}
-        onChange={(text) => {
-          setDraft(text)
-          setProblem(undefined)
-        }}
-        inputProps={{
-          inputMode: 'numeric',
-          autoComplete: 'off',
-          ...inputProps,
-          onKeyDown: (e) => {
-            inputProps?.onKeyDown?.(e)
-            if (e.defaultPrevented || composing(e) || locked) return
-            if (e.key === 'Enter') read()
-            else if (e.key === 'ArrowDown') {
-              e.preventDefault()
-              read()
-              setOpen(true)
-            }
-          },
-          onBlur: (e) => {
-            inputProps?.onBlur?.(e)
+    <TextField
+      {...field}
+      className={cx('vsl-date-picker', className)}
+      disabled={disabled}
+      error={error ?? problem}
+      placeholder={placeholder ?? dayOrder(locale).pattern}
+      value={draft ?? (value ? formatDay(value, locale) : '')}
+      onChange={(text) => {
+        setDraft(text)
+        setProblem(undefined)
+      }}
+      inputProps={{
+        inputMode: 'numeric',
+        autoComplete: 'off',
+        ...inputProps,
+        onKeyDown: (e) => {
+          inputProps?.onKeyDown?.(e)
+          if (e.defaultPrevented || composing(e) || locked) return
+          if (e.key === 'Enter') read()
+          else if (e.key === 'ArrowDown') {
+            e.preventDefault()
             read()
-          },
-        }}
-        endAdornment={
+            setOpen(true)
+          }
+        },
+        onBlur: (e) => {
+          inputProps?.onBlur?.(e)
+          read()
+        },
+      }}
+      endAdornment={
+        <>
           <Popover
             open={open && !locked}
             onOpenChange={setOpen}
@@ -131,9 +132,18 @@ export function DatePicker({
               />
             )}
           </Popover>
-        }
-      />
-      <FormValue name={name} value={value || undefined} disabled={disabled} />
-    </>
+          <FormValue
+            name={name}
+            value={value || undefined}
+            disabled={disabled}
+            onReset={() => {
+              setDraft(null)
+              setProblem(undefined)
+              reset()
+            }}
+          />
+        </>
+      }
+    />
   )
 }

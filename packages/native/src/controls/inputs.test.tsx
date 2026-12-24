@@ -2,9 +2,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { DropArea, PathField } from './files'
-import { SearchBar, SecretField, Stepper, TextArea, TextField } from './inputs'
+import { SearchBar, SecretField, TextArea, TextField } from './inputs'
 import { Select } from './select'
 import { ShortcutRecorder } from './shortcut'
+import { Stepper } from './stepper'
 import { TreeSelect } from './tree'
 
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } })

@@ -8,7 +8,7 @@ import { Icon } from '../icons/Icon'
 import { ariaValue, mono, ui, useT } from './base'
 import { useLoop } from './motion'
 import { type Tone, tones } from './tones'
-import { boxStyle, splitBox, type StyleProps } from '../system'
+import { boxStyle, handleProps, splitBox, type StyleProps } from '../system'
 
 export type { Tone } from './tones'
 
@@ -37,7 +37,7 @@ export function Badge({
   const wide = place.width || place.minWidth || place.flex || place.flexGrow || place.flexBasis
   const shrink = wide || place.maxWidth || place.flexShrink ? 1 : 0
   return (
-    <View style={[{ flexDirection: 'row' }, place]}>
+    <View {...handleProps(box)} style={[{ flexDirection: 'row' }, place]}>
       <View
         style={[
           {
@@ -80,7 +80,7 @@ export function StatusDot({
   const t = useT(tp)
   const c = { ok: [t.ok, t.okC], warn: [t.warn, t.warnC], crit: [t.crit, t.critC] }[tone]
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 7 }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 7 }, boxStyle(box)]}>
       <View
         style={{
           width: 14,
@@ -124,6 +124,7 @@ export function Progress({
       accessibilityLabel={label}
       aria-busy={value == null}
       {...ariaValue(value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) })}
+      {...handleProps(box)}
       style={[
         { width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' },
         boxStyle(box),
@@ -174,6 +175,7 @@ export function Skeleton({
   const v = useLoop(650, true, true)
   return (
     <Animated.View
+      {...handleProps(box)}
       style={[
         {
           width,
@@ -222,6 +224,7 @@ export function WaveProgress({
       accessibilityLabel={label}
       aria-busy
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      {...handleProps(box)}
       style={[{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }, boxStyle(box)]}
     >
       <Animated.View
@@ -289,6 +292,7 @@ export function Loader({
         accessibilityRole="progressbar"
         accessibilityLabel={label}
         aria-busy
+        {...handleProps(box)}
         style={[
           {
             width: 44,
@@ -306,7 +310,13 @@ export function Loader({
     )
   }
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={label} aria-busy style={boxStyle(box)}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      aria-busy
+      {...handleProps(box)}
+      style={boxStyle(box)}
+    >
       {shape(size)}
     </View>
   )

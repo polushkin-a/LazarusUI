@@ -212,7 +212,7 @@ export const LAYOUT: DocPage[] = [
     summary:
       '247 inline 24×24 icons (Material Symbols Rounded), outlined and filled — no icon font, any size, any colour.',
     module: 'icon',
-    imports: ['Icon', 'ICON_PATHS', 'iconRocketLaunch', 'Toggle'],
+    imports: ['Button', 'Icon', 'ICON_PATHS', 'iconRocketLaunch', 'Toggle'],
     api: ['Icon'],
     demos: [
       {
@@ -229,13 +229,14 @@ export const LAYOUT: DocPage[] = [
       {
         title: 'Only the icons you use',
         text:
-          'The root entry `@vessel-ui/web` registers the whole set, so any `name` draws. With per-component ' +
-          'imports (`@vessel-ui/web/buttons`) only the glyphs components draw themselves are bundled: register ' +
-          'the rest with `registerIcons({ rocket_launch: iconRocketLaunch })`, pass a path directly, or import ' +
-          '`@vessel-ui/web/all-icons`. Your own glyphs register the same way — any 24×24 SVG path.',
+          'Pass an icon itself, here and in every `icon` prop: only the ones you import are bundled. Your own work ' +
+          'the same way, any 24×24 SVG path. A name draws once it is registered: ' +
+          '`registerIcons({ rocket_launch: iconRocketLaunch })`, or `import "@vessel-ui/web/all-icons"` for the ' +
+          'whole set.',
         code: `<Row gap={16} align="center">
-  <Icon path={iconRocketLaunch} size={32} color="var(--vsl-primary)" />
-  <Icon path="M12 2 L22 22 L2 22 Z" size={32} color="var(--vsl-tertiary)" title="Custom triangle" />
+  <Icon name={iconRocketLaunch} size={32} color="var(--vsl-primary)" />
+  <Button icon={iconRocketLaunch}>Launch</Button>
+  <Icon name="M12 2 L22 22 L2 22 Z" size={32} color="var(--vsl-tertiary)" title="Custom triangle" />
 </Row>`,
       },
       {

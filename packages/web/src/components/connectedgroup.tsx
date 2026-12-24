@@ -5,7 +5,8 @@
 // --vsl-group-grow 1.45. A radio group: one tab stop, arrows / Home / End move the choice; `name` submits it.
 // Parts: .vsl-connected-group[data-disabled] · __item[data-selected] · __check.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue, useRadioGroup } from '../a11y'
+import { useRadioGroup } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './connectedgroup.css'
@@ -43,6 +44,7 @@ export function ConnectedGroup({
 }: ConnectedGroupProps) {
   const {
     value,
+    reset,
     group,
     item: radio,
   } = useRadioGroup({
@@ -63,7 +65,7 @@ export function ConnectedGroup({
           {o.label}
         </button>
       ))}
-      <FormValue name={name} value={value} disabled={disabled} />
+      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
     </div>
   )
 }

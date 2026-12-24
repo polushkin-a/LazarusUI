@@ -9,6 +9,7 @@
 // --vsl-table-cell-padding 14 · --vsl-table-font-size 14, and Pagination's.
 import {
   clamp,
+  keysOf,
   nextSort,
   pageCount,
   type SortBy,
@@ -46,7 +47,7 @@ export interface TableProps<Row>
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'onSelect'> {
   columns: TableColumn<Row>[]
   rows: readonly Row[]
-  /** What tells a row from the others. Default: its `id`. */
+  /** What tells a row from the others. Default: its `id`, or its place in the table (`#0`) if it has none. */
   rowKey?: (row: Row) => string
   /** A title above, which also names the table. */
   caption?: ReactNode
@@ -95,7 +96,6 @@ export interface TableProps<Row>
   ref?: Ref<HTMLDivElement>
 }
 
-const byId = (row: unknown) => String((row as { id?: unknown }).id)
 function valueIn<Row>(c: TableColumn<Row>, row: Row): SortValue {
   return c.value ? c.value(row) : (row as Record<string, SortValue>)[c.key]
 }
@@ -105,7 +105,7 @@ const textOf = (v: SortValue, locale?: string) =>
 export function Table<Row>({
   columns,
   rows,
-  rowKey = byId,
+  rowKey,
   caption,
   'aria-label': ariaLabel,
   sort: sortProp,
@@ -146,7 +146,9 @@ export function Table<Row>({
   const page = clamp(at, 0, pages - 1)
   const from = pageSize ? page * pageSize : 0
   const shown = pageSize && total === undefined ? sorted.slice(from, from + pageSize) : sorted
-  const keys = shown.map(rowKey)
+  const start = total === undefined ? 0 : from
+  const keyOf = useMemo(() => rowKey ?? keysOf(rows, start), [rowKey, rows, start])
+  const keys = shown.map(keyOf)
   const chosen = new Set(selected)
 
   const scroll = useRef<HTMLDivElement>(null)

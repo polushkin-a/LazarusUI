@@ -6,10 +6,10 @@
 // Parts: .vsl-check[data-checked][data-labelled][data-disabled] · __box[data-checked][data-required] · __icon ·
 // __label. Tokens: --vsl-check-size 22 · --vsl-check-radius 6 · --vsl-check-on (--vsl-primary) · --vsl-check-font-size
 // 14.
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue } from '../a11y'
+import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref, useReducer, useRef } from 'react'
+import { FormValue, RequiredCheck } from '../form'
 import { Icon } from '../Icon'
-import { cx, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './check.css'
 
 export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'onChange'> {
@@ -18,7 +18,7 @@ export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLE
   defaultOn?: boolean
   /** Some-but-not-all: a dash instead of the check. */
   mixed?: boolean
-  /** Ring in --vsl-crit while off. */
+  /** Ring in --vsl-crit while off; an interactive one then stops the submission of its form. */
   required?: boolean
   /** Makes it interactive: fires with the new state on click / Space. */
   onChange?: (on: boolean) => void
@@ -46,7 +46,11 @@ export function Check({
   ref,
   ...props
 }: CheckProps) {
-  const [on, setOn] = useControlled(onProp, defaultOn, onChange)
+  const [on, setOn, reset] = useControlled(onProp, defaultOn, onChange)
+  const button = useRef<HTMLButtonElement>(null)
+  const buttonRef = useMergedRef(button, ref as Ref<HTMLButtonElement>)
+  // The browser resets the hidden native checkbox by itself; drawing again puts it back in step with `on`.
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
   const state = mixed ? 'mixed' : on ? '' : undefined
   const glyph = mixed || on ? <Icon className="vsl-check__icon" name={mixed ? 'remove_bold' : 'check_bold'} /> : null
   const a11y = {
@@ -73,7 +77,11 @@ export function Check({
     )
   }
   const { className, style, rest } = rootProps('vsl-check', props)
-  return (
+  const onReset = () => {
+    reset()
+    redraw()
+  }
+  const control = (
     <button
       type="button"
       {...a11y}
@@ -81,7 +89,7 @@ export function Check({
       data-disabled={disabled || undefined}
       disabled={disabled}
       {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
-      ref={ref as Ref<HTMLButtonElement>}
+      ref={buttonRef}
       className={cx(className, 'vsl-unbutton')}
       style={style}
       // The caller's click runs too (it can stop the tick with preventDefault).
@@ -94,7 +102,14 @@ export function Check({
         {glyph}
       </span>
       {label != null && <span className="vsl-check__label">{label}</span>}
-      <FormValue name={name} value={on ? value : undefined} disabled={disabled} />
+      <FormValue name={name} value={on ? value : undefined} disabled={disabled} onReset={onReset} />
     </button>
+  )
+  if (!required) return control
+  return (
+    <>
+      {control}
+      <RequiredCheck on={on} disabled={disabled} focus={() => button.current?.focus()} />
+    </>
   )
 }

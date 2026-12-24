@@ -4,7 +4,6 @@ import { createRef } from 'react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { getTheme } from '@vessel-ui/core'
-import { FormValue } from '../a11y'
 import { useThemeVars } from '../theme'
 import { Button } from './buttons'
 import { VolumeFader } from './fader'
@@ -306,13 +305,6 @@ describe('Tabs ids', () => {
     const tab = screen.getByRole('tab')
     expect(tab.id).not.toMatch(/\s/)
     expect(document.getElementById(tab.getAttribute('aria-controls') ?? '')?.textContent).toBe('Body')
-  })
-})
-
-describe('FormValue', () => {
-  it('repeated values each submit', () => {
-    const { container } = render(<FormValue name="v" value={['a', 'a']} />)
-    expect(container.querySelectorAll('input[name="v"]')).toHaveLength(2)
   })
 })
 

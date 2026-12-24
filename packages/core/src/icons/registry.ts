@@ -1,11 +1,11 @@
 /**
- * The icon registry. Components draw icons by name (`<Button icon="bolt">`); the name is looked up here, not in the
- * whole set, so a bundle carries only the icons an app registers:
+ * The icon registry. Every `icon` prop takes a glyph itself, a 24×24 SVG path, or the name of one:
  *
- * - `import … from '@vessel-ui/web'` (the root entry) registers the whole set — nothing to do.
- * - Per-component imports (`@vessel-ui/web/buttons`) register what they draw: `registerIcons({ bolt: iconBolt })`,
- *   or `import '@vessel-ui/web/all-icons'` for the whole set.
- * - Your own glyphs work the same way: `registerIcons({ logo: 'M12 2 …' })` — any 24×24 SVG path.
+ * - `<Button icon={iconBolt}>` — a path, from the set (`@vessel-ui/core/icons`) or your own. Nothing to register, and
+ *   the bundle carries that one icon.
+ * - `<Button icon="bolt">` — a name, looked up here and not in the whole set, so that a bundle carries only what an app
+ *   registers: `registerIcons({ bolt: iconBolt })`, or `import '@vessel-ui/web/all-icons'` for the whole set (native
+ *   always has it).
  *
  * A plain name is the outlined glyph. `<name>_fill` is the filled one, which `<Icon filled>` and a selected tab, segment
  * or icon button draw; without it they draw the plain glyph.
@@ -127,6 +127,9 @@ const FORMS = ['_fill', '_bold']
 const registry = new Map<string, string>()
 const warned = new Set<string>()
 
+/** An SVG path rather than a name: it opens with a move to a point ("M12 2…", "m-5.5,3…"). */
+const isPath = (icon: string): boolean => /^\s*[Mm]\s*[-+]?[\d.]+\s*[\s,.+-]/.test(icon)
+
 /** `arrow-back` and `arrow_back` name the same icon. */
 export const normalizeIconName = (name: string): string => name.replace(/-/g, '_')
 
@@ -141,11 +144,12 @@ export function registerIcons(icons: Readonly<Record<string, string>>): void {
 }
 
 /**
- * The SVG path for a name — a registered icon or a built-in UI glyph — or `undefined`. `filled` takes the name's
- * filled glyph; a form the icon doesn't have (`close_fill`) is its plain glyph. `builtIn` is the set behind the
- * registry (native keeps every icon there).
+ * The SVG path for a name — a registered icon or a built-in UI glyph — or `undefined`; a path is itself. `filled`
+ * takes the name's filled glyph; a form the icon doesn't have (`close_fill`) is its plain glyph. `builtIn` is the set
+ * behind the registry (native keeps every icon there).
  */
 export function iconPath(name: string, filled = false, builtIn = UI_ICONS): string | undefined {
+  if (isPath(name)) return name
   const asked = normalizeIconName(name)
   const plain = FORMS.reduce((n, form) => (n.endsWith(form) ? n.slice(0, -form.length) : n), asked)
   const key = filled && plain === asked ? `${asked}_fill` : asked
@@ -162,8 +166,9 @@ export function resolveIcon(name: string, filled = false): string {
   if (!warned.has(name)) {
     warned.add(name)
     console.warn(
-      `[vessel-ui] Icon "${name}" is not registered. Import from '@vessel-ui/web' (registers every icon), ` +
-        `import '@vessel-ui/web/all-icons', or call registerIcons({ ${normalizeIconName(name)}: … }).`,
+      `[vessel-ui] Icon "${name}" is not registered. Pass the icon itself (import it from '@vessel-ui/core/icons'), ` +
+        `call registerIcons({ ${normalizeIconName(name)}: … }), or import '@vessel-ui/web/all-icons' for the whole set. ` +
+        `With React Server Components, do either of the last two in a 'use client' component around the app.`,
     )
   }
   return UI_ICONS.extension as string

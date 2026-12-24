@@ -3,7 +3,7 @@
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .vsl-multi-select · __row[data-all] · __all · __count ·
 // __icon · __meta · __name · __sub · __in-use. Tokens: --vsl-card-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import { Check } from './check'
@@ -45,7 +45,7 @@ export function MultiSelect({
   name,
   ...props
 }: MultiSelectProps) {
-  const [selected, setSelected] = useControlled(selectedProp, defaultSelected, onChange)
+  const [selected, setSelected, reset] = useControlled(selectedProp, defaultSelected, onChange)
   const all = options.length > 0 && options.every((i) => selected.includes(i.value))
   const some = options.some((i) => selected.includes(i.value))
   const all_ = () => setSelected(all ? [] : options.map((i) => i.value))
@@ -88,7 +88,7 @@ export function MultiSelect({
           {i.current && <span className="vsl-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}
         </button>
       ))}
-      <FormValue name={name} value={selected} />
+      <FormValue name={name} value={selected} onReset={reset} />
     </div>
   )
 }

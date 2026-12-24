@@ -5,7 +5,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
 import { useReducedMotion } from './motion'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface AccordionItem {
   value: string
@@ -146,7 +146,7 @@ export function Accordion({
     else setOpen(multiple ? [...open, v] : [v])
   }
   return (
-    <View style={[{ alignSelf: 'stretch', gap: 8 }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ alignSelf: 'stretch', gap: 8 }, boxStyle(box)]}>
       {items.map((it) => (
         <Item key={it.value} it={it} t={t} open={open.includes(it.value)} onToggle={() => toggle(it.value)} />
       ))}

@@ -4,6 +4,7 @@
 // Parts: .vsl-search-bar · __icon · __input · __count · __clear · __clear-icon.
 import { type HTMLAttributes, type InputHTMLAttributes, type Ref, useRef } from 'react'
 import { composing } from '../a11y'
+import { useFormReset } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import './search.css'
@@ -42,10 +43,11 @@ export function SearchBar({
   inputRef,
   ...props
 }: SearchBarProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const { className, style, rest } = rootProps('vsl-search-bar', props)
   const own = useRef<HTMLInputElement>(null)
   const ref = useMergedRef(own, inputRef)
+  useFormReset(own, reset)
   return (
     // biome-ignore lint/a11y/useSemanticElements: <search> needs Safari 17+; role="search" reaches every browser
     <div role="search" {...rest} className={className} style={style}>

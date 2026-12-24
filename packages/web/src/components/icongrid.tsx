@@ -4,7 +4,8 @@
 // --vsl-icon-cell-radius 12 · --vsl-icon-cell-radius-selected 14. Parts: .vsl-icon-grid · __cell[data-selected] ·
 // __icon · __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.
 import type { HTMLAttributes, Ref } from 'react'
-import { FormValue, useRovingKeys } from '../a11y'
+import { useRovingKeys } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import './icongrid.css'
@@ -19,6 +20,7 @@ export interface IconGridImage {
 export interface IconGridProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
+  /** Names of registered icons: a name is also the cell's value, tooltip and accessible name. */
   icons: string[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled grid. */
   value?: string
@@ -55,7 +57,7 @@ export function IconGrid({
   uploadLabel = 'Custom image or emoji',
   ...props
 }: IconGridProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const onKey = useRovingKeys({ items: '[role="radio"]', select: true, grid: true })
   const off = (n: string) => !!disabledIcons?.includes(n)
   // One choice in the group: a selected image cell outranks the value, so no glyph shows as checked beside it.
@@ -126,7 +128,7 @@ export function IconGrid({
           <Icon className="vsl-icon-grid__icon" name="add_photo_alternate" />
         </button>
       )}
-      <FormValue name={name} value={picked || undefined} />
+      <FormValue name={name} value={picked || undefined} onReset={reset} />
     </div>
   )
 }

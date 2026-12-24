@@ -4,7 +4,7 @@ import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { mono, Squish, useT } from './base'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export function PageStrip({
   pages,
@@ -34,6 +34,7 @@ export function PageStrip({
   const t = useT(tp)
   return (
     <View
+      {...handleProps(box)}
       style={[
         {
           height: 64,

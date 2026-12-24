@@ -24,7 +24,8 @@ import {
   useRef,
   useState,
 } from 'react'
-import { composing, FormValue, useFloating, useRovingKeys } from '../a11y'
+import { composing, useFloating, useRovingKeys } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
@@ -79,7 +80,7 @@ export function Select({
   'aria-label': ariaLabel,
   ...props
 }: SelectProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
@@ -304,7 +305,7 @@ export function Select({
           </div>
         )
       )}
-      <FormValue name={name} value={value || undefined} disabled={disabled} />
+      <FormValue name={name} value={value || undefined} disabled={disabled} onReset={reset} />
     </div>
   )
 }

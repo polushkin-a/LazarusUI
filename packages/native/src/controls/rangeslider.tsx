@@ -5,7 +5,7 @@ import { endLimits, moveEnd, nearestEnd, type RangeValue, type Theme } from '@ve
 import { mono, NO_SELECT, ui, useControlled, useT, useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /**
  * RangeSlider: a Slider with two handles, for a price or a period. A handle stops at the other one (or `minGap` before
@@ -138,7 +138,7 @@ export function RangeSlider({
     )
   }
   return (
-    <View style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }, boxStyle(box)]}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>

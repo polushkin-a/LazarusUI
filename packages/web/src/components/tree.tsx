@@ -10,7 +10,8 @@
 // · __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
-import { FormValue, isRtl, useRovingKeys } from '../a11y'
+import { isRtl, useRovingKeys } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './tree.css'
@@ -74,7 +75,7 @@ export function TreeSelect({
 }: TreeSelectProps) {
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-tree-select', props)
   const base = useId()
-  const [checked, setChecked] = useControlled(valueProp, defaultValue, onChange)
+  const [checked, setChecked, reset] = useControlled(valueProp, defaultValue, onChange)
   const on = new Set(checked)
   // section ids and `${section}/${group}` keys → expanded
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
@@ -326,7 +327,7 @@ export function TreeSelect({
           </div>
         )
       })}
-      <FormValue name={name} value={checked} />
+      <FormValue name={name} value={checked} onReset={reset} />
     </div>
   )
 }

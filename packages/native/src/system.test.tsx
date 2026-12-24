@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import type { ReactElement } from 'react'
+import { createRef, type ReactElement, type Ref } from 'react'
+import type { TextInputInstance, ViewInstance } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import {
   Accordion,
@@ -92,7 +93,7 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   SearchBar: (p) => <SearchBar value="" onChange={no} {...p} />,
   Stepper: (p) => <Stepper value={1} onChange={no} {...p} />,
   FieldLabel: (p) => <FieldLabel label="x" {...p} />,
-  FieldText: (p) => <FieldText value="" {...p} />,
+  FieldText: ({ ref, ...p }) => <FieldText value="" ref={ref as Ref<TextInputInstance>} {...p} />,
   Toggle: (p) => <Toggle title="x" on onChange={no} {...p} />,
   Check: (p) => <Check on {...p} />,
   MultiSelect: (p) => <MultiSelect options={opts} selected={[]} onChange={no} {...p} />,
@@ -159,6 +160,40 @@ describe('style and layout props', () => {
     // a minimum of the control's own would hide the size
     expect(style.minWidth === '' || Number.parseFloat(style.minWidth) === 0).toBe(true)
     expect(style.minHeight === '' || Number.parseFloat(style.minHeight) === 0).toBe(true)
+  })
+
+  it.each([
+    ...Object.entries(CONTROLS),
+    ['Badge', (p: StyleProps) => <Badge {...p}>7</Badge>] as const,
+    ['Switch', (p: StyleProps) => <Switch active {...p} />] as const,
+    ['Switch (interactive)', (p: StyleProps) => <Switch active onValueChange={no} {...p} />] as const,
+    ['Select', (p: StyleProps) => <Select value="a" placeholder="x" options={opts} onChange={no} {...p} />] as const,
+  ])('%s: ref, testID and id lead to its root', (_, draw) => {
+    const ref = createRef<ViewInstance>()
+    const { container } = render(draw({ ref, testID: 'here', id: 'my-id' }))
+    const root = container.firstElementChild
+    expect(ref.current).toBe(root)
+    expect(screen.getByTestId('here')).toBe(root)
+    expect(root?.id).toBe('my-id')
+  })
+
+  it.each([
+    ['Dialog', (p: StyleProps) => <Dialog title="x" {...p} />],
+    ['Dialog (inline)', (p: StyleProps) => <Dialog inline title="x" {...p} />],
+    [
+      'Drawer',
+      (p: StyleProps) => (
+        <Drawer open onClose={no} title="x" {...p}>
+          x
+        </Drawer>
+      ),
+    ],
+    ['ToastRegion', (p: StyleProps) => <ToastRegion toaster={createToaster()} {...p} />],
+  ])('%s: ref and testID lead to what it opens', (_, draw) => {
+    const ref = createRef<ViewInstance>()
+    render(draw({ ref, testID: 'here' }))
+    expect(ref.current).toBeTruthy()
+    expect(screen.getByTestId('here')).toBe(ref.current)
   })
 
   it('covers every control the package exports', async () => {

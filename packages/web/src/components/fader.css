@@ -75,7 +75,8 @@
   }
   .vsl-volume-fader__rest {
     position: absolute;
-    inset: 0 0 0 calc(var(--_pct) + calc(8px * var(--vsl-scale, 1)));
+    inset-block: 0;
+    inset-inline: calc(var(--_pct) + calc(8px * var(--vsl-scale, 1))) 0;
     border-start-start-radius: 8px;
     border-start-end-radius: 22px;
     border-end-end-radius: 22px;

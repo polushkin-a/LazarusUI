@@ -7,7 +7,7 @@ import { Button, IconButton } from './buttons'
 import { Badge } from './feedback'
 import { Check, IconGrid, Note } from './fields'
 import { FloatingTabBar } from './floatbar'
-import { Stepper } from './inputs'
+import { Stepper } from './stepper'
 import { Segmented } from './nav'
 
 const t = getTheme('palenight', 'dark')

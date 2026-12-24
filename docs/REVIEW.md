@@ -73,9 +73,9 @@ was the **public API of the DOM components**: it was built for a single consumer
 - One module per component; the old group files stay as re-exports (existing imports keep working).
 - `exports` in `package.json`: `@vessel-ui/web/<module>`, `/system`, `/theme`, `/icon`, `/all-icons`, `/chrome`,
   `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Test files are neither exported nor packed.
-- Icons: every icon is a named export (`iconBolt`); `Icon` draws by name from a registry. The root entry registers the
-  whole set (its only side effect); per-component imports carry just the ~50 glyphs components draw themselves and
-  register the rest with `registerIcons`. `@vessel-ui/web/buttons` alone went from 74 KB to 13 KB minified.
+- Icons: every icon is a named export (`iconBolt`); `Icon` draws one passed as is, or by name from a registry.
+  Every entry carries just the ~50 glyphs components draw themselves; an app registers the rest with `registerIcons`
+  or `import '@vessel-ui/web/all-icons'`. `@vessel-ui/web/buttons` alone went from 74 KB to 13 KB minified.
 
 ### Styling: static CSS instead of styled-components
 

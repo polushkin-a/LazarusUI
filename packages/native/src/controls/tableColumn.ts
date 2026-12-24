@@ -20,8 +20,6 @@ export interface TableColumn<Row> {
   sortable?: boolean
 }
 
-/** The default `rowKey`. */
-export const byId = (row: unknown) => String((row as { id?: unknown }).id)
 export function valueIn<Row>(c: TableColumn<Row>, row: Row): SortValue {
   return c.value ? c.value(row) : (row as Record<string, SortValue>)[c.key]
 }

@@ -15,7 +15,7 @@ import {
 } from '@vessel-ui/core'
 import { a11yProps, isRtl, pstate, ui, useControlled, useT } from './base'
 import { IconButton } from './buttons'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface CalendarOptions extends DayLimits {
   /** Language of the names and start of the week. Default: the device's. */
@@ -74,7 +74,7 @@ export function Calendar({
     )
   }
   return (
-    <View style={[{ width: 266, maxWidth: '100%' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ width: 266, maxWidth: '100%' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 6 }}>
         <Text
           accessibilityLiveRegion="polite"

@@ -202,3 +202,19 @@ describe('Table', () => {
     expect(place.scrollTop).toBe(0)
   })
 })
+
+it('rows without an id are told apart by their place: a tick takes one of them', () => {
+  const onSelect = vi.fn()
+  const rows = [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }]
+  render(
+    <Table aria-label="Rows" columns={[{ key: 'name', title: 'Name' }]} rows={rows} selectable onSelect={onSelect} />,
+  )
+  fireEvent.click(screen.getAllByRole('checkbox')[2] as HTMLElement)
+  expect(onSelect).toHaveBeenCalledWith(['#1'])
+  expect(screen.getAllByRole('checkbox').map((c) => c.getAttribute('aria-checked'))).toEqual([
+    'mixed',
+    'false',
+    'true',
+    'false',
+  ])
+})

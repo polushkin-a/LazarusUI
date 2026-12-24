@@ -7,7 +7,8 @@
 // Parts: .vsl-segmented[data-full-width][data-disabled][data-icon-only] ·
 // __option[data-selected][data-icon-only] · __icon.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { FormValue, useRadioGroup } from '../a11y'
+import { useRadioGroup } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc } from '../system'
 import './segmented.css'
@@ -53,6 +54,7 @@ export function Segmented({
 }: SegmentedProps) {
   const {
     value,
+    reset,
     group,
     item: radio,
   } = useRadioGroup({
@@ -89,7 +91,7 @@ export function Segmented({
           {o.label}
         </button>
       ))}
-      <FormValue name={name} value={value} disabled={disabled} />
+      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
     </div>
   )
 }

@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { parseNumber, readNumber, stepNumber, writeNumber } from './number'
+import { numberOf, parseNumber, readNumber, stepNumber, writeNumber } from './number'
 import { endLimits, moveEnd, nearestEnd } from './range'
 import { matchesText } from './search'
 
 describe('parseNumber', () => {
   it.each([
     ['1,234.5', 'en', 1234.5],
+    ['1,234', 'en', 1234],
+    ['12,34,567', 'en-IN', 1234567],
+    ['1,5', 'en', 1.5],
+    ['1,2345', 'en', 1.2345],
+    ['- 0,25 kg', 'en', -0.25],
+    ['1,', 'en', 1],
+    ['0,125', 'en', 0.125],
+    ['1234,567', 'en', 1234.567],
+    ['1234.567', 'de', 1234.567],
+    ['1.234.567', 'de', 1234567],
+    ['-1,234 kg', 'en', -1234],
     ['.5', 'en', 0.5],
     ['1.234,5', 'de', 1234.5],
     ['1234.5', 'de', 1234.5],
@@ -22,6 +33,21 @@ describe('parseNumber', () => {
     ['abc', 'en', null],
   ])('%s (%s)', (text, locale, n) => {
     expect(parseNumber(text, locale)).toBe(n)
+  })
+})
+
+describe('numberOf', () => {
+  it('reads back what String wrote in any locale, and a comma of the reader', () => {
+    expect(['1.234', '7,5', '-3', '1,234', '', ' ', 'x'].map((t) => numberOf(t, 'de'))).toEqual([
+      1.234,
+      7.5,
+      -3,
+      1.234,
+      null,
+      null,
+      null,
+    ])
+    expect(numberOf('7,5', 'en')).toBe(7.5)
   })
 })
 

@@ -4,7 +4,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
 import { useSprung } from './motion'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface SegOption {
   value: string
@@ -39,6 +39,7 @@ export function Segmented({
       accessibilityRole="radiogroup"
       {...ariaState({ disabled: !!disabled })}
       pointerEvents={disabled ? 'none' : 'auto'}
+      {...handleProps(box)}
       style={[
         {
           opacity: disabled ? 0.4 : 1,
@@ -120,6 +121,7 @@ export function Tabs({
   return (
     <View
       accessibilityRole="tablist"
+      {...handleProps(box)}
       style={[
         {
           height: 36,
@@ -285,7 +287,7 @@ export function RadioGroup({
 } & StyleProps) {
   const t = useT(tp)
   return (
-    <View accessibilityRole="radiogroup" style={[{ gap: cards ? 8 : 4 }, boxStyle(box)]}>
+    <View accessibilityRole="radiogroup" {...handleProps(box)} style={[{ gap: cards ? 8 : 4 }, boxStyle(box)]}>
       {options.map((o) => {
         const sel = o.value === value
         return (

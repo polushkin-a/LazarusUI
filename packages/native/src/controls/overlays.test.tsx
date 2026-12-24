@@ -1,6 +1,7 @@
 // Popover, MenuButton, Drawer, ToastRegion.
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { AccessibilityInfo, Animated, Platform, Text, View } from 'react-native'
+import { createRef } from 'react'
+import { AccessibilityInfo, Animated, Platform, Text, View, type ViewInstance } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToaster, TOAST_EXIT_MS } from '@vessel-ui/core'
 import { layout } from '../../vite/layout'
@@ -50,6 +51,24 @@ describe('Popover and MenuButton', () => {
     expect([card.style.opacity, card.style.left, card.style.top]).toEqual(['1', '20px', '534px'])
     // the layout props go on the card
     expect(screen.getByRole('group', { name: 'Reminder' }).style.width).toBe('222px')
+  })
+
+  it('ref and testID lead to the panel they open', () => {
+    anchorAt(20, 20)
+    const [card, menu] = [createRef<ViewInstance>(), createRef<ViewInstance>()]
+    render(
+      <>
+        <Popover defaultOpen ref={card} testID="card" title="Card" trigger={<Button>1</Button>}>
+          Text
+        </Popover>
+        <MenuButton defaultOpen ref={menu} testID="menu" items={[{ label: 'x' }]} trigger={<Button>2</Button>} />
+      </>,
+    )
+    wait(50)
+    expect(card.current).toBeTruthy()
+    expect(screen.getByTestId('card')).toBe(card.current)
+    expect(screen.getByRole('menu', { hidden: true })).toBe(menu.current)
+    expect(screen.getByTestId('menu')).toBe(menu.current)
   })
 
   it('`close`, a press outside and Esc close it', () => {
