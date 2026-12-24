@@ -124,7 +124,7 @@
   }
   .vsl-tree-select__path {
     font-family: var(--vsl-font-mono);
-    font-size: calc(10.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-size: calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     color: var(--vsl-on-var);
     white-space: nowrap;
     overflow: hidden;

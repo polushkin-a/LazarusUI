@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { keyName, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useLoop, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT } from './base'
+import { useLoop } from './motion'
 import { boxStyle, type StyleProps } from '../system'
 
 const PRETTY: Record<string, string> = {

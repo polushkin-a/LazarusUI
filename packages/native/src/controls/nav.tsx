@@ -1,9 +1,9 @@
 // RN twin of web/components/nav — Segmented, Tabs, Chip, RadioGroup.
-import { useEffect, useRef } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
+import { useSprung } from './motion'
 import { boxStyle, type StyleProps } from '../system'
 
 export interface SegOption {
@@ -241,10 +241,7 @@ export function Chip({
 
 /** Radio: a 22 ring whose dot springs 0→1 on select. */
 function RadioRing({ t, sel, lit }: { t: Theme; sel: boolean; lit?: boolean }) {
-  const v = useRef(new Animated.Value(sel ? 1 : 0)).current
-  useEffect(() => {
-    Animated.spring(v, { toValue: sel ? 1 : 0, useNativeDriver: false, speed: 30, bounciness: 10 }).start()
-  }, [sel, v])
+  const scale = useSprung(sel ? 1 : 0)
   return (
     <View
       style={{
@@ -259,7 +256,7 @@ function RadioRing({ t, sel, lit }: { t: Theme; sel: boolean; lit?: boolean }) {
       }}
     >
       <Animated.View
-        style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.primary, transform: [{ scale: v }] }}
+        style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.primary, transform: [{ scale }] }}
       />
     </View>
   )

@@ -2,7 +2,8 @@
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native'
 import { TOAST_EXIT_MS, type Theme, type Toaster, type ToastItem } from '@vessel-ui/core'
-import { InToastRegion, useReducedMotion } from './base'
+import { InToastRegion } from './base'
+import { useReducedMotion } from './motion'
 import { Toast } from './toast'
 import { boxStyle, type StyleProps } from '../system'
 

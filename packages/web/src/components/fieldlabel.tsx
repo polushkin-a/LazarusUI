@@ -1,7 +1,7 @@
 'use client'
 // Settings-form primitives: a section label with a kind tag, and the bare
 // 44px text pill. Parts: .vsl-field-label · __text · __kind; .vsl-field-text. Tokens: the field family (./field) +
-// --vsl-section-label-font-size 12.5 · --vsl-tag-font-size 10.5.
+// --vsl-section-label-font-size 12.5 · --vsl-tag-font-size 11.
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from 'react'
 import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import './fieldlabel.css'

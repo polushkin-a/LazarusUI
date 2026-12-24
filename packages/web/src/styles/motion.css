@@ -127,10 +127,10 @@
   @keyframes vslAlert {
     0%,
     100% {
-      box-shadow: 0 0 0 3px var(--vsl-crit);
+      box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--vsl-crit) 25%, transparent);
     }
     50% {
-      box-shadow: 0 0 0 7px color-mix(in srgb, var(--vsl-crit) 30%, transparent);
+      box-shadow: 0 0 0 2.5px var(--vsl-crit);
     }
   }
   @keyframes vslWave {
@@ -196,7 +196,9 @@
     @keyframes vslAlert {
       0%,
       100% {
-        box-shadow: 0 0 0 3px var(--vsl-crit);
+        box-shadow:
+          0 0 0 2.5px var(--vsl-crit),
+          0 0 0 5px color-mix(in srgb, var(--vsl-crit) 25%, transparent);
       }
     }
   }

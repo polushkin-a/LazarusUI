@@ -8,9 +8,12 @@ it('ships fonts, easings and every keyframe in one stylesheet', () => {
   for (const k of ['vslAlert', 'vslWave', 'vslMorphBtn', 'vslArrowIn']) expect(VESSEL_CSS).toContain(k)
 })
 
-it('Reduce Motion: the alert ring holds still at its resting width', () => {
+it('the alert ring fades between a quarter and full; under Reduce Motion it is a double ring that holds still', () => {
+  expect(VESSEL_CSS).toMatch(
+    /@keyframes vslAlert \{ 0%, 100% \{ box-shadow: 0 0 0 2\.5px color-mix\(in srgb, var\(--vsl-crit\) 25%, transparent\); \} 50% \{ box-shadow: 0 0 0 2\.5px var\(--vsl-crit\); \} \}/,
+  )
   const still =
-    /@media \(prefers-reduced-motion: reduce\) \{ @keyframes vslAlert \{ 0%, 100% \{ box-shadow: 0 0 0 3px var\(--vsl-crit\); \} \} \}/
+    /@media \(prefers-reduced-motion: reduce\) \{ @keyframes vslAlert \{ 0%, 100% \{ box-shadow: 0 0 0 2\.5px var\(--vsl-crit\), 0 0 0 5px color-mix\(in srgb, var\(--vsl-crit\) 25%, transparent\); \} \} \}/
   expect(VESSEL_CSS).toMatch(still)
 })
 

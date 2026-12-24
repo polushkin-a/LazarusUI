@@ -99,6 +99,7 @@ describe('Popover and MenuButton', () => {
 describe('Drawer', () => {
   const panel = () => screen.queryByRole('group', { name: 'Filters' }) as HTMLElement
   const moved = () => panel().style.transform
+  const bgOf = (el: HTMLElement) => getComputedStyle(el).backgroundColor
 
   it('comes from its edge, stays until it has slid out, then goes', () => {
     // Under a test runner Animated jumps to its end; here the test says when the way out has ended.
@@ -109,6 +110,9 @@ describe('Drawer', () => {
       start: (done) => void ends.push(() => done?.({ finished: true })),
       stop: () => {},
     }))
+    const springs = vi
+      .spyOn(Animated, 'spring')
+      .mockReturnValue({ start: () => {}, stop: () => {}, reset: () => {} } as unknown as Animated.CompositeAnimation)
     const at = (open: boolean, side: 'start' | 'end' | 'bottom' = 'end') => (
       <Drawer open={open} side={side} onClose={() => {}} title="Filters">
         Text
@@ -120,6 +124,13 @@ describe('Drawer', () => {
     expect(moved()).toBe('translateX(-360px)')
     rerender(at(true))
     expect(moved()).toBe('translateX(360px)')
+    // In on the slow spring, out on a short curve; what the spring takes past the edge is filled, none at rest.
+    expect(springs.mock.calls.every(([, c]) => c.stiffness === 200 && c.toValue === 1)).toBe(true)
+    const tail = panel().firstElementChild as HTMLElement
+    expect([tail.style.left, tail.style.width, tail.style.backgroundColor]).toEqual(['100%', '0px', bgOf(panel())])
+    rerender(at(true, 'bottom'))
+    expect(springs.mock.lastCall?.[1].stiffness).toBe(380)
+    expect((panel().firstElementChild as HTMLElement).style.top).toBe('100%')
     rerender(at(false))
     expect(panel()).toBeTruthy()
     act(() => ends.at(-1)?.())

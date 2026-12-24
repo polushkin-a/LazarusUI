@@ -2,7 +2,7 @@ import type React from 'react'
 import { useEffect, useRef } from 'react'
 import { View, Animated, Easing, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
 import { GRID, gapFor, RADII, type Theme } from '@vessel-ui/core'
-import { useReducedMotion } from '../controls/base'
+import { useReducedMotion } from '../controls/motion'
 
 /**
  * Edit-mode pieces around the grid. Edit mode is a separate state, not an always-editable grid: a stray swipe

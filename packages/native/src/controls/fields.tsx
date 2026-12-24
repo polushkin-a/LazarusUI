@@ -1,11 +1,12 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
 // MultiSelect, Note, IconGrid.
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Animated, Image, Pressable, Text, TextInput, View, type ViewStyle } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './fieldbox'
+import { useSprung } from './motion'
 import { boxStyle, splitBox, type StyleProps } from '../system'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
@@ -82,13 +83,10 @@ function SwitchTrack({
   swell?: 0 | 1 | 2
   paint?: ViewStyle
 }) {
-  const v = useRef(new Animated.Value(active ? 1 : 0)).current
-  useEffect(() => {
-    Animated.spring(v, { toValue: active ? 1 : 0, useNativeDriver: false, speed: 24, bounciness: 9 }).start()
-  }, [active, v])
-  const size = v.interpolate({ inputRange: [0, 1], outputRange: [KNOB.off[swell], KNOB.on[swell]] })
+  const at = active ? 'on' : 'off'
+  const size = useSprung(KNOB[at][swell])
   // the 2px border sits inside the box, so the padding-box x is the visual x − 2
-  const left = v.interpolate({ inputRange: [0, 1], outputRange: [KNOB_X.off[swell] - 2, KNOB_X.on[swell] - 2] })
+  const left = useSprung(KNOB_X[at][swell] - 2)
   return (
     <View
       style={[

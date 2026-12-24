@@ -1,13 +1,11 @@
 // Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
 // props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
-import { Children, createContext, type ReactNode, useEffect, useRef, useState } from 'react'
+import { Children, createContext, type ReactNode, useRef, useState } from 'react'
 import {
-  AccessibilityInfo,
   type AccessibilityRole,
   type AccessibilityState,
   Animated,
-  Easing,
   type GestureResponderEvent,
   I18nManager,
   type LayoutChangeEvent,
@@ -21,6 +19,7 @@ import {
 } from 'react-native'
 import { clamp, FONT, getTheme, snapToStep, type Theme } from '@vessel-ui/core'
 import { boxStyle, type StyleProps } from '../system'
+import { springTo, useReducedMotion, useSprungShape } from './motion'
 import { useOptionalTheme } from '../theme/ThemeProvider'
 
 /** The theme a control paints with: an explicit `t`, else the nearest ThemeProvider, else palenight dark. */
@@ -122,13 +121,14 @@ export const isText = (node: ReactNode) => {
 /** The press spring of a control: its live state, the handlers that keep it (spread them on the Pressable) and the
  * `transform` that adds the scale to the caller's own. */
 export function usePressScale(scale: number, disabled?: boolean) {
+  const still = useReducedMotion()
   const v = useRef(new Animated.Value(1)).current
   // An animated Pressable takes no style function, so the state it would pass is kept here.
   const [held, setHeld] = useState(false)
   const [hovered, setHovered] = useState(false)
   const press = (on: boolean) => () => {
     setHeld(on)
-    Animated.spring(v, { toValue: on ? scale : 1, useNativeDriver: false, speed: 40, bounciness: 8 }).start()
+    springTo(v, on ? scale : 1, 'fast', still)
   }
   return {
     state: { pressed: held && !disabled, hovered: hovered && !disabled } as PState,
@@ -171,6 +171,7 @@ export function Squish({
   const { state: s, handlers, transform: scaled } = usePressScale(scale, disabled)
   const all: StyleProp<ViewStyle> = [style(s), boxStyle(box)]
   const { transform, ...look } = StyleSheet.flatten(all) ?? {}
+  const shape = useSprungShape(look)
   return (
     <AnimatedPressable
       {...a11yProps(a11y, disabled)}
@@ -178,60 +179,11 @@ export function Squish({
       hitSlop={hitSlop}
       onPress={onPress}
       {...handlers}
-      style={{ ...look, transform: scaled(transform) }}
+      style={{ ...shape, transform: scaled(transform) }}
     >
       {typeof children === 'function' ? children(s) : children}
     </AnimatedPressable>
   )
-}
-
-/** The system's "reduce motion" setting, live (iOS / Android settings; `prefers-reduced-motion` on the web). */
-export function useReducedMotion(): boolean {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    let live = true
-    AccessibilityInfo.isReduceMotionEnabled?.().then(
-      (v) => live && setOn(v),
-      () => {},
-    )
-    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setOn)
-    return () => {
-      live = false
-      sub?.remove()
-    }
-  }, [])
-  return on
-}
-
-/**
- * A looping 0→1 Animated value (keyframe stand-in for the DOM's vslPulse / vslIndet / vslWave). With "reduce motion"
- * on it doesn't loop: it holds `rest`, the frame that reads best standing still.
- */
-export function useLoop(ms: number, run = true, yoyo = false, rest = 0): Animated.Value {
-  const v = useRef(new Animated.Value(0)).current
-  const still = useReducedMotion()
-  useEffect(() => {
-    if (!run) return
-    if (still) {
-      v.setValue(rest)
-      return () => v.setValue(0)
-    }
-    const a = Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: false })
-    const loop = yoyo
-      ? Animated.loop(
-          Animated.sequence([
-            a,
-            Animated.timing(v, { toValue: 0, duration: ms, easing: Easing.linear, useNativeDriver: false }),
-          ]),
-        )
-      : Animated.loop(a)
-    loop.start()
-    return () => {
-      loop.stop()
-      v.setValue(0)
-    }
-  }, [ms, run, yoyo, rest, still, v])
-  return v
 }
 
 /** State that the parent owns when it passes `value`, and the component keeps itself (from `initial`) when it
