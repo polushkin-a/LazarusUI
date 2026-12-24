@@ -25,6 +25,8 @@ jobs:
       # Shipped dependencies only, and only high/critical: moderate dev-tool advisories go through Dependabot.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
+      # The examples of the docs are strings and Markdown: every prop and export they name must exist.
+      - run: npm run check:examples
       # Warnings fail too: a clean lint is the bar, not "only errors".
       - run: npx biome check --error-on-warnings .
       # The 400-line cap over every tracked file (the pre-commit hook only sees staged ones).

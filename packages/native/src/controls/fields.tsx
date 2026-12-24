@@ -79,7 +79,7 @@ export function FieldText({
   )
 }
 
-// Knob per swell (rest / hover / pressed), canon §13: off 16 → 20 → 24, on 24 → 24 → 28; x is the visual left.
+// Knob per swell (rest / hover / pressed): off 16 → 20 → 24, on 24 → 24 → 28; x is the visual left.
 const KNOB = { off: [16, 20, 24], on: [24, 24, 28] } as const
 const KNOB_X = { off: [8, 6, 4], on: [24, 24, 22] } as const
 

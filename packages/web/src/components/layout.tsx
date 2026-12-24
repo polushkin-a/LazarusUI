@@ -33,6 +33,8 @@ export interface ViewProps extends StyleProps, NativeProps<HTMLAttributes<HTMLEl
   bg?: Surface
   /** Text colour (any CSS colour or `var(--…)`). */
   color?: string
+  /** The browser's own tooltip. */
+  title?: string
   /** Corner radius: number (px × scale × radius-scale) or CSS. */
   radius?: Size
   /** `display` override. */

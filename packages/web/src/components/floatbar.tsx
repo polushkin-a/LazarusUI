@@ -1,5 +1,5 @@
 'use client'
-// floating tab bar (canon §03 "Floating tab bar"). A 64·r32 --vsl-s3 pill; the selected tab grows to fit its label and
+// floating tab bar. A 64·r32 --vsl-s3 pill; the selected tab grows to fit its label and
 // a --vsl-pc indicator slides under it on a spring (canon "live · indicator slides on a spring": left/width 430ms
 // --vsl-sp-def, colour 230ms --vsl-fx); others are 56 icon-only and turn --vsl-s2 on hover. A tablist (APG): one tab
 // stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.

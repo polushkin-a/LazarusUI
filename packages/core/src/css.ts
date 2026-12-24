@@ -6,7 +6,7 @@
 
 const spring = (pts: number[]) => `linear(${pts.join(', ')})`
 
-/** Canon v2 spring curves — overshoot for pop/resize chrome (`--vsl-sp-fast`, `--vsl-sp-def`) and a settle
+/** The spring curves of the design — overshoot for pop/resize chrome (`--vsl-sp-fast`, `--vsl-sp-def`) and a settle
  * (`--vsl-fx`). */
 export const EASINGS = {
   '--vsl-sp-fast': spring([

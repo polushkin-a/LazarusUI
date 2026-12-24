@@ -63,7 +63,7 @@ const FEATURES: [string, string, string][] = [
   [
     'verified_user',
     'Tested engine',
-    '390+ tests; the core engine is held to 100% coverage — every drop, resize and page flip.',
+    'Over 900 tests; the core engine is held to 100% coverage — every drop, resize and page flip.',
   ],
 ]
 

@@ -1,6 +1,6 @@
-// RN twin of web/components/slider + fader — Slider (canon §14: two-tone 32 track, 5×48 handle, bubble while
+// RN twin of web/components/slider + fader — Slider (two-tone 32 track, 5×48 handle, bubble while
 // dragging, 3px tick dots, scale, labelled, `compact` and `inline` (track 16, handle 4×32) forms) and VolumeFader
-// (canon §14 fader: 64 tall, ticks every 12.5%, a 3×24 detent at 100%, --vsl-warn above 150%, --vsl-crit at 0, an
+// (64 tall, ticks every 12.5%, a 3×24 detent at 100%, --vsl-warn above 150%, --vsl-crit at 0, an
 // --vsl-on handle).
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'

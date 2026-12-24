@@ -170,7 +170,7 @@ export const MORE: DocPage[] = [
       count={pages.length}
       page={page}
       onPageChange={setPage}
-      label={(i) => pages[i]}
+      labels={{ page: (n) => pages[n - 1] }}
       onAdd={() => setPages((p) => [...p, String.fromCharCode(65 + p.length)])}
       onMove={(from, to) => setPages((p) => { const n = [...p]; n.splice(to, 0, ...n.splice(from, 1)); return n })}
     />

@@ -5,7 +5,7 @@
 // with `oklch(…)`, but **native RN understands neither `oklch()` nor CSS variables** — it needs a resolved
 // `#rrggbb`. So we evaluate the same formulas here and emit sRGB. One source, both platforms.
 //
-// ponytail: hand-rolled OKLab→sRGB (Ottosson) instead of pulling culori — it's ~30 lines and zero deps.
+// Hand-rolled OKLab→sRGB (Ottosson) instead of pulling culori — it's ~30 lines and zero deps.
 
 export type Palette =
   | 'palenight'
@@ -45,7 +45,7 @@ export interface Seed {
   c2: number
 }
 
-/** 4-number seeds, copied verbatim from the v2 design . */
+/** 4-number seeds, copied verbatim from the design. */
 export const SEEDS: Record<Palette, Seed> = {
   palenight: { h: 300, c: 0.15, h2: 262, c2: 0.13 },
   oceanic: { h: 185, c: 0.1, h2: 225, c2: 0.11 },
@@ -136,7 +136,7 @@ export function oklcha(L: number, C: number, H: number, a: number): string {
   return `rgba(${ch(r)}, ${ch(g)}, ${ch(b)}, ${a})`
 }
 
-// ── Token set (mirrors the v2 design exactly) ────────────────────────────────────────────────────
+// ── Token set (mirrors the design exactly) ────────────────────────────────────────────────────
 
 export interface Tokens {
   bg: string
@@ -183,7 +183,7 @@ export function hueTones(h: number, dark: boolean) {
       }
 }
 
-/** Resolve one palette+scheme to concrete sRGB tokens. Formulas are 1:1 with the v2 `[data-theme]` blocks. */
+/** Resolve one palette+scheme to concrete sRGB tokens. Formulas are 1:1 with the `[data-theme]` blocks of the design. */
 export function genTokens(name: Palette, scheme: Scheme): Tokens {
   return genTokensFromSeed(SEEDS[name], scheme, { critHue: name === 'crimson' ? 350 : undefined })
 }

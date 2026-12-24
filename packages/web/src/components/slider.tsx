@@ -196,7 +196,7 @@ export function HueSlider({
       max={360}
       format={format}
       color={swatch}
-      style={{ '--vsl-hue-track': track, ...style } as CSSProperties}
+      style={{ '--vsl-hue-track': track, ...style }}
     />
   )
 }

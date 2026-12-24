@@ -5,8 +5,8 @@ browser. Colours, geometry and every grid decision come from `@vessel-ui/core`, 
 
 ## Set up
 
-Add the packages as in [Getting started](#/docs/getting-started): Metro compiles the TypeScript sources. Then install
-the peers with `npx expo install` (or your package manager in a bare app):
+Install `@vessel-ui/native` ([Getting started](#/docs/getting-started)), then the peers with `npx expo install` (or your
+package manager in a bare app):
 
 | Package                                                                            | Needed for                              |
 | ---------------------------------------------------------------------------------- | --------------------------------------- |
@@ -100,6 +100,10 @@ edges by themselves, as before.
 
 On react-native-web call `injectWebStyles()` once at startup: it adds the few CSS animations and the web fonts.
 
+Expo sets up react-native-web by itself. With Vite, point `react-native`, `react-native-svg`,
+`react-native-gesture-handler` and the two internal modules they import to the stand-ins in `@vessel-ui/native/vite/*`:
+the `native` project of this repository's `vitest.config.ts` lists the aliases.
+
 ## What differs from the web
 
 The controls keep the names, props and defaults of the DOM ones, so the component pages describe both. Each page lists
@@ -178,8 +182,7 @@ handlers run besides the field's own. `FieldText` is a bare `TextInput`: its `re
 `GridView` is the touch twin of the web `GridCanvas`: pages you swipe, tiles you hold to drag. See
 [GridView](#/components/grid-view) for a full example, its props and how it works with a screen reader.
 
-A tile is drawn again only when something about it changes. Keep `renderTile` stable (`useCallback`) in a screen that
-renders often, and let a tile read its live values itself: a new `renderTile` draws every tile.
+Collision rules, speed and the engine are in [The grid](#/docs/grid).
 
 ## Accessibility
 

@@ -12,7 +12,7 @@ import {
   type Tokens,
 } from './palettes'
 
-// Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
+// Colours come from the oklch generator (`./palettes`). This file assembles a full RN-ready
 // `Theme` from those tokens and adds what the generator doesn't carry (shadows).
 
 export interface Shadow {
@@ -41,7 +41,7 @@ const shadow = (color: string, h: number, r: number, o: number, e: number): Shad
   elevation: e,
 })
 
-/** Wrap a v2 token set into a full Theme (adds the shadows). */
+/** Wrap a token set into a full Theme (adds the shadows). */
 function buildTheme(t: Tokens, dark: boolean, shadowColor?: string): Theme {
   const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
   return {

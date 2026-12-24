@@ -53,7 +53,8 @@ export interface LayoutProps {
 /** What every VesselUI DOM component accepts on its root element, on top of its own props. */
 export interface StyleProps extends LayoutProps {
   className?: string
-  style?: CSSProperties
+  /** Inline styles, custom properties included: `{ '--vsl-button-height': '56px' }`. */
+  style?: CSSProperties | CSSVars
 }
 
 const LAYOUT_KEYS = [

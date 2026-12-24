@@ -1,4 +1,4 @@
-// RN twin of web/components/floatbar — FloatingTabBar (canon §03). A 64·r32 --vsl-s3 pill;
+// RN twin of web/components/floatbar — FloatingTabBar. A 64·r32 --vsl-s3 pill;
 // the selected tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (the canon's 430ms
 // --vsl-sp-def); others are 56 icon-only and turn --vsl-s2 on hover.
 import { useEffect, useRef, useState } from 'react'

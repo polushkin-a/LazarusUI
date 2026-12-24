@@ -229,8 +229,8 @@ name](MIGRATION.md). New: `labels` and `locale` on `VesselProvider` (`LABELS`, `
 
 ## 3. Roadmap
 
-1. **Publish**: the build is done (`npm run build` → `packages/*/dist`: ESM, `.d.ts`, CSS; `npm run build:check` uses it
-   from an app). Left: the first release, a changelog, and `npm i @vessel-ui/web` in the README and on the site.
+1. **Publish**: the build, the changelog and the release workflow are done ([how to release](../CONTRIBUTING.md)).
+   Left: the first release.
 2. ~~**Prefixed CSS variables**~~: done, `--vsl-bg`, `--vsl-primary`, …, without aliases (nothing was published yet).
 3. **`native`**: `style` and layout props are done; tokens through the theme
    (`theme.components.Button.height`) are not.

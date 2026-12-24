@@ -6,6 +6,7 @@ import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import customization from '../../../docs/customization.md?raw'
 import gettingStarted from '../../../docs/getting-started.md?raw'
+import grid from '../../../docs/grid.md?raw'
 import native from '../../../docs/native.md?raw'
 import props from '../../../docs/props.md?raw'
 import theming from '../../../docs/theming.md?raw'
@@ -23,6 +24,7 @@ const GUIDE_MD: Record<string, string> = {
   props,
   customization,
   theming,
+  grid,
   native,
 }
 
