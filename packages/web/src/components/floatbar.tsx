@@ -7,14 +7,14 @@
 import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react'
 import { useTabList } from '../a11y'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
+import { type CSSVars, type NativeProps, rootProps, sc, type StyleProps } from '../system'
 import './floatbar.css'
 
 const PAD = 6
 const GAP = 4
 const REST = 56
 // an expanded tab = 18 padding · 23 icon · 6 gap · label · 18 padding
-const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
+const EXPANDED = 18 + 23 + 6 + 18
 
 export interface FloatingTabBarProps
   extends StyleProps,
@@ -36,9 +36,9 @@ export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }
     measure()
     document.fonts?.ready.then(measure)
   }, [options])
-  const widths = options.map((it, i) => (it.value === value ? expanded(labelW[i] ?? 0) : REST))
   const at = options.findIndex((it) => it.value === value)
-  const left = PAD + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + GAP, 0)
+  // The label is measured as it is drawn, scale included; the rest follows `--vsl-scale` in CSS.
+  const open = `calc(${sc(EXPANDED)} + ${labelW[at] ?? 0}px)`
   return (
     <div {...vslRest} {...group} className={vslClass} style={vslStyle} ref={ref}>
       {options.map((it) => (
@@ -49,7 +49,7 @@ export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }
       {at >= 0 && (
         <div
           className="vsl-floating-tab-bar__indicator"
-          style={{ '--_x': `${left}px`, '--_w': `${widths[at]}px` } as CSSVars}
+          style={{ '--_x': sc(PAD + at * (REST + GAP)), '--_w': open } as CSSVars}
         />
       )}
       {options.map((it, i) => {
@@ -59,7 +59,7 @@ export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }
             key={it.value}
             className="vsl-floating-tab-bar__tab"
             aria-label={sel ? undefined : it.label}
-            style={{ '--_w': `${widths[i]}px` } as CSSVars}
+            style={{ '--_w': sel ? open : sc(REST) } as CSSVars}
             title={it.label}
             {...item(it, i)}
           >

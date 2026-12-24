@@ -10,6 +10,7 @@
     align-items: center;
     gap: calc(4px * var(--vsl-scale, 1));
     padding: 0 calc(4px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
   }
   .vsl-stepper[data-unit] {
     --_vw: var(--vsl-stepper-value-width, calc(84px * var(--vsl-scale, 1)));
@@ -26,7 +27,7 @@
     height: var(--vsl-stepper-button, calc(36px * var(--vsl-scale, 1)));
     flex: none;
     border: none;
-    border-radius: 50%;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
     background: var(--vsl-s3);
     color: var(--vsl-on);
     display: grid;
@@ -77,7 +78,7 @@
   .vsl-stepper__value:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
   }
   .vsl-stepper__input {
     width: var(--_vw);

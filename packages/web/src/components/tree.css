@@ -3,12 +3,13 @@
 @layer vessel {
   .vsl-tree-select {
     box-sizing: border-box;
-    border-radius: 22px;
+    border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-s2);
     padding: calc(6px * var(--vsl-scale, 1));
     display: flex;
     flex-direction: column;
     gap: 1px;
+    font-family: var(--vsl-font-ui);
   }
   .vsl-tree-select__group {
     display: flex;
@@ -18,18 +19,18 @@
   .vsl-tree-select__row {
     height: calc(40px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    border-radius: 12px;
-    padding-inline: 10px calc(10px * var(--vsl-scale, 1));
+    border-radius: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    padding-inline: calc(10px * var(--vsl-scale, 1));
     display: flex;
     align-items: center;
     gap: calc(10px * var(--vsl-scale, 1));
     cursor: pointer;
   }
   .vsl-tree-select__row[data-depth="1"] {
-    padding-inline-start: 36px;
+    padding-inline-start: calc(36px * var(--vsl-scale, 1));
   }
   .vsl-tree-select__row[data-depth="2"] {
-    padding-inline-start: 62px;
+    padding-inline-start: calc(62px * var(--vsl-scale, 1));
   }
   .vsl-tree-select__row:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
@@ -60,11 +61,11 @@
     transform: none;
   }
   .vsl-tree-select__chevron-icon {
-    width: 20px;
-    height: 20px;
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
   }
   .vsl-tree-select__spacer {
-    width: 20px;
+    width: calc(20px * var(--vsl-scale, 1));
     flex: none;
   }
   .vsl-tree-select__box {
@@ -72,7 +73,7 @@
     height: calc(22px * var(--vsl-scale, 1));
     flex: none;
     box-sizing: border-box;
-    border-radius: 6px;
+    border-radius: calc(6px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     display: grid;
     place-items: center;
     background: transparent;
@@ -85,12 +86,12 @@
     box-shadow: none;
   }
   .vsl-tree-select__box-icon {
-    width: 17px;
-    height: 17px;
+    width: calc(17px * var(--vsl-scale, 1));
+    height: calc(17px * var(--vsl-scale, 1));
   }
   .vsl-tree-select__icon {
-    width: 19px;
-    height: 19px;
+    width: calc(19px * var(--vsl-scale, 1));
+    height: calc(19px * var(--vsl-scale, 1));
     color: var(--vsl-on-var);
   }
   .vsl-tree-select__meta {
@@ -118,8 +119,8 @@
     color: var(--vsl-on);
   }
   .vsl-tree-select__warn-icon {
-    width: 15px;
-    height: 15px;
+    width: calc(15px * var(--vsl-scale, 1));
+    height: calc(15px * var(--vsl-scale, 1));
     color: var(--vsl-warn);
   }
   .vsl-tree-select__path {

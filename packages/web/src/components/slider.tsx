@@ -8,13 +8,13 @@
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
 // Tokens: --vsl-slider-fill (--vsl-primary) · --vsl-slider-rest (--vsl-pc) · --vsl-slider-width (100%) ·
 // --vsl-label-font-size.
-import { useLabels } from '../config'
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { oklch } from '@vessel-ui/core'
 import { hueStops } from '@vessel-ui/core/internal'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import { FormValue } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
 import './slider.css'
 

@@ -1,21 +1,12 @@
-import { useLabels } from '../theme/config'
+import { useLabels } from '@vessel-ui/core/react'
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import {
-  type Box,
-  type CollisionRules,
-  gapFor,
-  type LabelsOf,
-  previewMove,
-  RADII,
-  rotateStep,
-  type Theme,
-} from '@vessel-ui/core'
-import { DraggableTile } from './DraggableTile'
-import { tileA11y } from './tileA11y'
+import { type Box, type CollisionRules, gapFor, type LabelsOf, previewMove, RADII, type Theme } from '@vessel-ui/core'
+import { rad } from '../controls/base'
 import { Guides } from './editMode'
+import { type GridHandlers, TileSlot } from './TileSlot'
 import type { Pager } from './usePager'
 import type { GridFeedback, GridItem } from './types'
 
@@ -94,7 +85,9 @@ export interface GridViewProps<T extends GridItem> {
   onFeedback?: (kind: GridFeedback, item?: T) => void
   /** View mode: long-press on empty grid space — typically enters edit mode. */
   onLongPressEmpty?: () => void
-  /** Draw a tile's content at `size` (the live footprint in px). */
+  /** Draw a tile's content at `size` (the live footprint in px). A tile is drawn again when its item or its size
+   * changes, and all of them when this function does: keep it stable (`useCallback`) if the grid's parent renders
+   * often. */
   renderTile: (item: T, size: { width: number; height: number }) => ReactNode
   /** An edit in flight (e.g. waiting for a server): that tile parks dimmed at `box` with a spinner and the grid
    * swallows touches until you clear it. */
@@ -166,16 +159,30 @@ export function GridView<T extends GridItem>({
     [hover, items, cols, rows, rules],
   )
   const shown = new Map((preview?.layout ?? items).map((w) => [w.key, w]))
-  // A resize or turn of tile `w` to `b`: do the rules allow it?
-  const fitsRules = (w: T, b: Box) => previewMove(items, w.key, b, cols, rows, rules).valid
-  const ruled = (w: T, b: Box | null) => (b && (!rules || fitsRules(w, b)) ? b : null)
   useEffect(() => setHover(null), [items])
-  const committed = useRef(false)
   const wasBusy = useRef(false)
   useEffect(() => {
     if (wasBusy.current && !busy) setHover(null)
     wasBusy.current = !!busy
   }, [busy])
+
+  // What a tile calls and reads when something happens to it: always this render's, through one object that never
+  // changes, so a new callback is no reason to draw the tile again.
+  const latest = useRef<GridHandlers<T>>(null as never)
+  latest.current = {
+    items,
+    rules,
+    onSelect,
+    onCommit,
+    onRemove,
+    onActivate,
+    onPressHold,
+    onFeedback,
+    setHover,
+    onDrag: pager.setDraggingKey,
+    onEdge: pager.onEdge,
+    goToPage: pager.goToPage,
+  }
 
   const emptyLongPress = Gesture.LongPress()
     .enabled(!editing && !!onLongPressEmpty)
@@ -215,97 +222,38 @@ export function GridView<T extends GridItem>({
           {pager.pageItems.map((p, i) => {
             if (busy && p.key === busy.key) return null
             const dragging = hover?.key === p.key
-            const allowed = allowedSizes(p)
+            const selected = selectedKey === p.key
             const taps = !!onActivate && (canActivate?.(p) ?? true)
-            const double = taps && !!canDouble?.(p)
-            const held = !!onPressHold && !!canPressHold?.(p)
-            const remove = onRemove ? () => onRemove(p.key) : undefined
-            const commit = (b: Box) => {
-              const ok = onCommit(p.key, b)
-              committed.current = ok !== false
-              return ok
-            }
             return (
-              <DraggableTile
+              <TileSlot
                 key={p.key}
-                p={p}
+                grid={latest}
                 t={t}
+                item={p}
+                index={i}
+                {...at(dragging ? p : (shown.get(p.key) ?? p))}
                 step={step}
                 cols={cols}
                 rows={rows}
                 pageBase={pager.pageBase}
-                box={at(dragging ? p : (shown.get(p.key) ?? p))}
-                selected={selectedKey === p.key}
-                allowed={allowed}
-                others={items.filter((o) => o.key !== p.key)}
                 screenW={screenW}
                 screenH={screenH}
                 landscape={pager.landscape}
-                editing={editing}
-                live={liveTile?.(p)}
-                index={i}
-                onFeedback={onFeedback ? (kind) => onFeedback(kind, p) : undefined}
-                onSelect={() => onSelect?.(p.key)}
-                onActivate={taps ? (hold) => onActivate(p, hold) : undefined}
-                onDouble={double ? () => onActivate?.(p, false, true) : undefined}
-                onPressHold={held ? (down) => onPressHold(p, down) : undefined}
-                onRemove={remove}
-                a11y={tileA11y({
-                  item: p,
-                  items,
-                  cols,
-                  rows,
-                  rules,
-                  editing,
-                  busy: !!busy,
-                  selected: selectedKey === p.key,
-                  allowed,
-                  canRotate: !!canRotate?.(p),
-                  ruled: (b) => ruled(p, b),
-                  onSelect: () => onSelect?.(p.key),
-                  // a held key goes down and up again
-                  onTap: held
-                    ? () => {
-                        onPressHold(p, true)
-                        onPressHold(p, false)
-                      }
-                    : taps
-                      ? () => onActivate(p, false)
-                      : undefined,
-                  onLongPress: taps && !held ? () => onActivate(p, true) : undefined,
-                  onDoubleTap: double && !held ? () => onActivate(p, false, true) : undefined,
-                  onCommit: commit,
-                  onRemove: remove,
-                  goToPage: pager.goToPage,
-                  labels,
-                })}
-                rotate={
-                  editing && selectedKey === p.key && canRotate?.(p)
-                    ? ruled(
-                        p,
-                        rotateStep(
-                          p,
-                          allowed,
-                          items.filter((o) => o.key !== p.key),
-                          cols,
-                          rows,
-                        ),
-                      )
-                    : undefined
-                }
-                onCommit={commit}
-                onHover={(to) => setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
-                dropOk={dragging ? (preview?.valid ?? true) : true}
-                fits={rules ? (b) => fitsRules(p, b) : undefined}
-                onDrag={(active) => {
-                  pager.setDraggingKey(active ? p.key : null)
-                  if (active) committed.current = false
-                  // a cancelled drag or a drop back where it started commits nothing — drop the preview now
-                  else if (!committed.current) setHover(null)
-                }}
-                onEdge={pager.onEdge}
                 drift={pager.drift}
-                renderContent={(w, h) => renderTile(p, { width: span(w), height: span(h) })}
+                editing={editing}
+                selected={selected}
+                busy={!!busy}
+                live={!!liveTile?.(p)}
+                taps={taps}
+                double={taps && !!canDouble?.(p)}
+                pressHold={!!onPressHold && !!canPressHold?.(p)}
+                removable={!!onRemove}
+                canRotate={!!canRotate?.(p)}
+                allowed={allowedSizes(p)}
+                items={selected ? items : undefined}
+                rules={selected ? rules : undefined}
+                dropOk={dragging ? (preview?.valid ?? true) : true}
+                renderTile={renderTile}
                 labels={labels}
               />
             )
@@ -318,7 +266,7 @@ export function GridView<T extends GridItem>({
                 style={{
                   position: 'absolute',
                   ...at(busy.box),
-                  borderRadius: RADII.widget,
+                  borderRadius: rad(t, RADII.widget),
                   backgroundColor: t.s1,
                   opacity: 0.55,
                   alignItems: 'center',

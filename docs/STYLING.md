@@ -110,6 +110,9 @@ font-size: var(--vsl-button-font-size, calc(15px * var(--vsl-scale, 1) * var(--v
 gap: calc(8px * var(--vsl-scale, 1));                                            /* no token */
 ```
 
+A hairline (1px) stays 1px, and a circle by meaning (`50%`: a radio, a status dot) stays round. A test
+(`src/styles/knobs.test.ts`) fails on any other length, corner or text that misses a knob.
+
 ## Interaction and accessibility rules
 
 - **Focus**: `:focus-visible` with `outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary))` — one token re-colours

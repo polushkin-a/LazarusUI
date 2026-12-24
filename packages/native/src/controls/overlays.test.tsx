@@ -1,13 +1,22 @@
 // Popover, MenuButton, Drawer, ToastRegion.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
-import { AccessibilityInfo, Animated, Platform, Text, View, type ViewInstance } from 'react-native'
+import {
+  AccessibilityInfo,
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  View,
+  type ViewInstance,
+} from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createToaster } from '@vessel-ui/core'
 import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { layout } from '../../vite/layout'
 import { Button, IconButton } from './buttons'
 import { Drawer } from './drawer'
+import { Dialog } from './surfaces'
 import { MenuButton, Popover } from './popover'
 import { ToastRegion } from './toastregion'
 
@@ -181,6 +190,22 @@ describe('Drawer', () => {
     rerender(at(false))
     scrim()
     expect(onClose).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('a keyboard', () => {
+  it('pushes a drawer and a dialog up: they lie in what it leaves of the screen', () => {
+    vi.spyOn(KeyboardAvoidingView.prototype, 'render').mockImplementation(function (this: KeyboardAvoidingView) {
+      return <View testID={`avoids by ${this.props.behavior}`}>{this.props.children}</View>
+    })
+    const left = () => screen.getByTestId('avoids by padding')
+    const { rerender } = render(<Drawer open onClose={() => {}} title="Filters" side="bottom" />)
+    const sheet = screen.getByRole('group', { name: 'Filters' })
+    expect(left().contains(sheet)).toBe(true)
+    // As high as its place, not as the screen.
+    expect(sheet.style.maxHeight).toBe('100%')
+    rerender(<Dialog open title="Rename" />)
+    expect(left().contains(screen.getByText('Rename'))).toBe(true)
   })
 })
 

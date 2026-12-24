@@ -1,9 +1,9 @@
 'use client'
 // Link: an underlined text link that takes its size and weight from the text around it. `external` opens a new tab
 // and says so. Parts: .vsl-link[data-tone][data-underline] · __icon. Tokens: --vsl-link-color.
+import { useLabels } from '@vessel-ui/core/react'
 import { Slot } from '../render'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import type { AnchorHTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'

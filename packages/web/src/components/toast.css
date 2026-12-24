@@ -66,7 +66,7 @@
     font-size: var(--vsl-toast-font-size, calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     color: var(--vsl-on-var);
     line-height: 1.4;
-    margin-top: 2px;
+    margin-top: calc(2px * var(--vsl-scale, 1));
   }
   .vsl-toast__action {
     height: calc(30px * var(--vsl-scale, 1));
@@ -74,7 +74,7 @@
     border: none;
     background: transparent;
     padding: 0 calc(10px * var(--vsl-scale, 1));
-    border-radius: calc(15px * var(--vsl-scale, 1));
+    border-radius: calc(15px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-button-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
@@ -87,7 +87,7 @@
     flex: none;
     border: none;
     background: transparent;
-    border-radius: 50%;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
     color: var(--vsl-on-var);
     display: grid;
     place-items: center;
@@ -114,14 +114,14 @@
   .vsl-toast__track {
     height: calc(3px * var(--vsl-scale, 1));
     margin: 0 calc(14px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
-    border-radius: 2px;
+    border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-track);
     overflow: hidden;
   }
   .vsl-toast__bar {
     height: calc(3px * var(--vsl-scale, 1));
     width: var(--_pct, 100%);
-    border-radius: 2px;
+    border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--_c);
     transform-origin: left;
   }

@@ -77,10 +77,10 @@ const SHIFT_KEYS: Record<string, Action> = {
 
 export interface TileA11yOptions<T extends GridItem> {
   item: T
-  items: T[]
+  /** The layout and the grid's rules as they are when an action runs. */
+  layout: () => { items: T[]; rules?: CollisionRules<T> }
   cols: number
   rows: number
-  rules?: CollisionRules<T>
   editing: boolean
   /** An edit is in flight: the tile keeps its name and focus, and does nothing. */
   busy?: boolean
@@ -103,7 +103,7 @@ export interface TileA11yOptions<T extends GridItem> {
 
 /** The accessibility and keyboard props of a tile's content, or none for a tile that only shows something. */
 export function tileA11y<T extends GridItem>(o: TileA11yOptions<T>): ViewProps {
-  const { item, items, cols, rows, rules, editing, labels } = o
+  const { item, cols, rows, editing, labels } = o
   if (!editing && !o.onTap) return {}
 
   const say = (text: string) => AccessibilityInfo.announceForAccessibility(text)
@@ -113,9 +113,10 @@ export function tileA11y<T extends GridItem>(o: TileA11yOptions<T>): ViewProps {
     say(ok ? done(box) : labels.noRoom)
     return ok
   }
-  const others = items.filter((i) => i.key !== item.key)
   const run = (a: Action) => {
     if (o.busy) return
+    const { items, rules } = o.layout()
+    const others = items.filter((i) => i.key !== item.key)
     const move = MOVES[a]
     const size = SIZES[a]
     if (a === 'activate') (editing ? o.onSelect : o.onTap)?.()

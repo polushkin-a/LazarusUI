@@ -1,11 +1,10 @@
 // RN twin of web/components/numberfield — NumberField.
-import { useEffect, useRef, useState } from 'react'
+import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
+import { useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
-import { readNumber, stepNumber, writeNumber } from '@vessel-ui/core/internal'
-import { useLabels, useLocale } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useControlled, useMergedRef, useT } from './base'
+import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad } from './base'
 import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -57,51 +56,26 @@ export function NumberField({
   const labels = useLabels('numberField', own)
   const locale = useLocale(ownLocale)
   const t = useT(tp)
-  const [value, setValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
-  // What is being typed; `null` while the field shows its value.
-  const [draft, setDraft] = useState<string | null>(null)
+  const num = useNumberField({ value: valueProp, defaultValue, onChange, min, max, locale, format, disabled })
+  const { stepTo, release } = num
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
-  const now = draft === null ? value : readNumber(draft, value, { locale, format, min, max })
-  const put = (v: number | null) => {
-    setDraft(null)
-    if (v !== value) setValue(v)
-  }
-  const stepTo = (d: number) => put(stepNumber(now, d, min, max))
-
-  // Held down, a button goes on stepping. The timer runs the newest `stepTo`.
-  const latest = useRef(stepTo)
-  latest.current = stepTo
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined)
-  const way = useRef(0)
-  const release = () => clearInterval(timer.current)
-  useEffect(() => release, [])
-  const atEnd = (d: number) => now !== null && (d > 0 ? now >= max : now <= min)
-  // At a limit, or with the field, the button is disabled, and a disabled button hears no release.
-  useEffect(() => {
-    if (disabled || (now !== null && (way.current > 0 ? now >= max : now <= min))) release()
-  }, [now, min, max, disabled])
-
   const button = (d: number, name: string, title: string) => {
-    const off = disabled || atEnd(d)
+    const off = disabled || num.atEnd(d)
     return (
       <Pressable
         {...a11yProps({ label: title }, off)}
         disabled={off}
         hitSlop={4}
         onPress={() => stepTo(d)}
-        onLongPress={() => {
-          way.current = d
-          stepTo(d)
-          release()
-          timer.current = setInterval(() => latest.current(d), 60)
-        }}
+        // `onLongPress` has waited already.
+        onLongPress={() => num.hold(d, 60)}
         delayLongPress={400}
         onPressOut={release}
         style={(s) => ({
           width: 32,
           height: 32,
-          borderRadius: 12,
+          borderRadius: rad(t, 12),
           alignItems: 'center',
           justifyContent: 'center',
           opacity: off && !disabled ? 0.35 : 1,
@@ -135,7 +109,7 @@ export function NumberField({
         ref={useMergedRef(input, inputRef)}
         {...inputWith(
           {
-            value: draft ?? writeNumber(value, { locale, format }),
+            value: num.text,
             placeholder,
             placeholderTextColor: t.onVar,
             // The decimal pad of iOS has no minus.
@@ -147,9 +121,9 @@ export function NumberField({
             onFocus: () => setFocus(true),
             onBlur: () => {
               setFocus(false)
-              if (draft !== null) put(now)
+              if (num.typing) num.settle()
             },
-            onChangeText: setDraft,
+            onChangeText: num.type,
             style: {
               flex: 1,
               minWidth: 0,

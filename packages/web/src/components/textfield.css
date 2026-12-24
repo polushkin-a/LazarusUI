@@ -60,6 +60,7 @@
     display: flex;
     align-items: center;
     color: var(--vsl-on-var);
+    font-family: var(--vsl-font-ui);
     font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
   }
   @media (forced-colors: active) {

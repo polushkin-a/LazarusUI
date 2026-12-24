@@ -1,17 +1,16 @@
 // RN twin of web/components/table — Table. A phone has no table layout: columns share the width evenly unless they have
 // a `width`, and the table scrolls sideways once they don't fit.
+import { useLabels, useLocale, useTable } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels, useLocale } from '../theme/config'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View, type ViewProps } from 'react-native'
 import type { SortBy, Theme } from '@vessel-ui/core'
-import { clamp, keysOf, nextSort, pageCount, selectionOf, sortRows, withKeys } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
-import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
+import { a11yProps, isText, pstate, ui, useT, rad } from './base'
 import { Skeleton } from './feedback'
 import { Check } from './fields'
 import { Pagination } from './pagination'
-import { type TableColumn, textOf, valueIn } from './tableColumn'
+import type { TableColumn } from './tableColumn'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type { TableColumn } from './tableColumn'
@@ -100,33 +99,20 @@ export function Table<Row>({
   const locale = useLocale(ownLocale)
   const empty = emptyProp ?? labels.empty
   const t = useT(tp)
-  const [sort, setSort] = useControlled<SortBy | null>(sortProp, defaultSort, onSortChange)
-  const [selected, setSelected] = useControlled<string[]>(selectedProp, defaultSelected, onSelectedChange)
-  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const model = useTable({
+    ...{ columns, rows, rowKey, locale, manualSort, pageSize, total },
+    ...{ sort: sortProp, defaultSort, onSortChange },
+    ...{ selected: selectedProp, defaultSelected, onSelectedChange },
+    ...{ page: pageProp, defaultPage, onPageChange },
+  })
+  const { sort, shown, keys, page, pages, all, state } = model
   const [place, setPlace] = useState(0)
-
-  const sortCol = manualSort ? undefined : columns.find((c) => c.key === sort?.key)
-  const dir = sort?.dir
-  // Kept while the rows and the column are the same objects: a tick needn't sort a long list again.
-  const sorted = useMemo(
-    () => (dir && sortCol ? sortRows(rows, dir, (r) => valueIn(sortCol, r), locale) : rows),
-    [rows, dir, sortCol, locale],
-  )
-  const all = total ?? rows.length
-  const pages = pageSize ? pageCount(all, pageSize) : 1
-  const page = clamp(at, 0, pages - 1)
-  const from = pageSize ? page * pageSize : 0
-  const shown = pageSize && total === undefined ? sorted.slice(from, from + pageSize) : sorted
-  const start = total === undefined ? 0 : from
-  const keyOf = useMemo(() => rowKey ?? keysOf(rows, start), [rowKey, rows, start])
-  const keys = shown.map(keyOf)
-  const chosen = new Set(selected)
 
   const scroll = useRef<ScrollViewInstance>(null)
   // Another page or order starts at its top.
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false })
-  }, [page, sort?.key, dir])
+  }, [page, sort?.key, sort?.dir])
 
   const need = columns.reduce((sum, c) => sum + (c.width ?? c.minWidth ?? 96), selectable ? CHECK : 0)
   const wide = place > 0 && need > place
@@ -166,10 +152,7 @@ export function Table<Row>({
           <Pressable
             {...a11yProps({ label: own ? `${c.title}, ${spoken}` : c.title })}
             hitSlop={10}
-            onPress={() => {
-              setSort(nextSort(sort, c.key))
-              if (page) setPage(0)
-            }}
+            onPress={() => model.sortBy(c.key)}
             style={{ flexDirection: c.align === 'end' ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}
           >
             {(s) => (
@@ -193,11 +176,10 @@ export function Table<Row>({
   }
   const body = (row: Row, i: number) => {
     const key = keys[i] as string
-    const on = chosen.has(key)
-    const first = columns[0]
-    const name = first ? textOf(valueIn(first, row), locale) || key : key
+    const on = model.isSelected(key)
+    const name = model.nameOf(row, key)
     const cell = (c: TableColumn<Row>, n: number) => {
-      const content = c.render ? c.render(row) : textOf(valueIn(c, row), locale)
+      const content = c.render ? c.render(row) : model.textIn(c, row)
       const drawn = isText(content) ? (
         <Text
           style={{
@@ -229,9 +211,7 @@ export function Table<Row>({
     }
     const cells = (
       <>
-        {selectable
-          ? tick(labels.selectRow(name), on, false, false, () => setSelected(withKeys(selected, [key], !on)))
-          : null}
+        {selectable ? tick(labels.selectRow(name), on, false, false, () => model.select(key, !on)) : null}
         {columns.map(cell)}
       </>
     )
@@ -276,7 +256,6 @@ export function Table<Row>({
       )}
     </View>
   )
-  const state = selectionOf(keys, selected)
   const list = shown.length ? shown.map(body) : none
   const table = (
     <View
@@ -287,11 +266,7 @@ export function Table<Row>({
       style={place > 0 ? { width: Math.max(place, need) } : { flexGrow: 1 }}
     >
       <View role="row" style={{ ...line, borderBottomWidth: 1, borderColor: t.outline }}>
-        {selectable
-          ? tick(labels.selectAll, state === 'all', state === 'some', !keys.length, () =>
-              setSelected(withKeys(selected, keys, state !== 'all')),
-            )
-          : null}
+        {selectable ? tick(labels.selectAll, state === 'all', state === 'some', !keys.length, model.selectPage) : null}
         {columns.map(head)}
       </View>
       {maxHeight ? (
@@ -313,7 +288,7 @@ export function Table<Row>({
     <View
       {...handleProps(box)}
       style={[
-        { borderWidth: 1, borderColor: t.outline, borderRadius: 18, backgroundColor: t.s1, overflow: 'hidden' },
+        { borderWidth: 1, borderColor: t.outline, borderRadius: rad(t, 18), backgroundColor: t.s1, overflow: 'hidden' },
         boxStyle(box),
       ]}
     >
@@ -352,14 +327,14 @@ export function Table<Row>({
           }}
         >
           <Text style={{ ...ui(400), fontSize: 12.5, fontVariant: ['tabular-nums'], color: t.onVar }}>
-            {labels.range(from + 1, Math.min(from + pageSize, all), all)}
+            {labels.range(model.from + 1, model.to, all)}
           </Text>
           {pages > 1 ? (
             <Pagination
               compact={place > 0 && place < 380}
               count={pages}
               page={page}
-              onPageChange={setPage}
+              onPageChange={model.setPage}
               labels={own?.pages}
               t={t}
             />

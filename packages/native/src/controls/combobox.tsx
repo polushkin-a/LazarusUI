@@ -1,16 +1,13 @@
 // RN twin of web/components/combobox — Combobox. As with Select, its list opens in the flow, under the field.
+import { useLabels, useCombobox } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View, type ViewProps } from 'react-native'
 import type { LabelsOf } from '@vessel-ui/core'
-import { matchesText } from '@vessel-ui/core/internal'
-import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, ui, useControlled, useMergedRef, useOpen, useT } from './base'
+import { a11yProps, ariaState, ui, useMergedRef, useT } from './base'
 import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
-
-const byText = (o: SelectOption, q: string) => matchesText(`${o.label} ${o.sub ?? ''}`, q)
 
 /** A mouse press on the list or a button of the field (react-native-web) leaves focus in the field. */
 const KEEP_FOCUS = {
@@ -27,7 +24,7 @@ export function Combobox({
   value: valueProp,
   defaultValue = '',
   onChange,
-  filter = byText,
+  filter,
   onQuery,
   loading,
   allowCustom,
@@ -74,38 +71,25 @@ export function Combobox({
 } & StyleProps) {
   const labels = useLabels('combobox', own)
   const t = useT(tp)
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  // The typed text; `null` while the field shows the chosen label.
-  const [query, setQuery] = useState<string | null>(null)
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  const {
+    value,
+    current,
+    query,
+    text,
+    found: shown,
+    search,
+    choose,
+    settle,
+    setOpen,
+    open,
+  } = useCombobox({
+    ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom },
+    ...{ open: openProp, defaultOpen, onOpenChange },
+  })
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
-  // Options that come from a server change with every search: the chosen one is remembered.
-  const known = useRef<SelectOption>(undefined)
-  const current = options.find((o) => o.value === value) ?? (known.current?.value === value ? known.current : undefined)
-  known.current = current
-  const text = query ?? current?.label ?? (allowCustom ? value : '')
-  const shown = query && filter ? options.filter((o) => filter(o, query)) : options
   const isOpen = open && !disabled
 
-  const search = (q: string | null) => {
-    if ((q ?? '') !== (query ?? '')) onQuery?.(q ?? '')
-    setQuery(q)
-  }
-  const choose = (v: string) => {
-    setOpen(false)
-    search(null)
-    if (v !== value) setValue(v)
-  }
-  /** What the typed text stands for when nothing was picked: an option of that name, nothing, or itself. */
-  const settle = () => {
-    if (query === null) return setOpen(false)
-    const typed = query.trim()
-    const same = options.find((o) => !o.disabled && o.label.toLowerCase() === typed.toLowerCase())
-    if (typed === '') choose('')
-    else if (same) choose(same.value)
-    else choose(allowCustom ? typed : value)
-  }
   const small = (name: string, size: number, title: string, onPress: () => void, turned?: boolean) => (
     <Pressable
       {...a11yProps({ label: title, state: turned === undefined ? undefined : { expanded: turned } }, disabled)}

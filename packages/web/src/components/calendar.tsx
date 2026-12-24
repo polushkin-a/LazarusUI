@@ -5,23 +5,12 @@
 // ends of the week, Page keys by a month (Shift: a year), Enter or Space picks.
 // Parts: .vsl-calendar · __head · __title · __grid · __weekday · __day[data-outside][data-today][data-selected].
 // Tokens: --vsl-calendar-day 38 · --vsl-calendar-radius (days, 12).
+import { useLabels, useLocale, useCalendar } from '@vessel-ui/core/react'
 import type { DayLimits, LabelsOf } from '@vessel-ui/core'
-import {
-  addDays,
-  addMonths,
-  dayNumber,
-  dayOff,
-  formatDay,
-  monthWeeks,
-  startOfWeek,
-  today,
-  weekdayNames,
-  weekStartOf,
-} from '@vessel-ui/core/internal'
-import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from 'react'
-import { useLabels, useLocale } from '../config'
+import { addDays, addMonths, dayNumber, formatDay, startOfWeek, weekdayNames } from '@vessel-ui/core/internal'
+import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useId, useRef } from 'react'
 import { isRtl } from '../a11y'
-import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import { IconButton } from './buttons'
 import './calendar.css'
 
@@ -46,8 +35,8 @@ export function Calendar({
   value: valueProp,
   defaultValue = '',
   onChange,
-  min = '0001-01-01',
-  max = '9999-12-31',
+  min,
+  max,
   isDayDisabled,
   locale: ownLocale,
   weekStart: ownStart,
@@ -56,18 +45,10 @@ export function Calendar({
 }: CalendarProps) {
   const labels = useLabels('calendar', own)
   const locale = useLocale(ownLocale)
-  const weekStart = ownStart ?? weekStartOf(locale)
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  const now = today()
-  const within = (day: string) => (day < min ? min : day > max ? max : day)
-  // The day the keys are on; its month is the one shown.
-  const [on, setOn] = useState(() => within(value || now))
-  // A value set from outside brings its month into view.
-  const [seen, setSeen] = useState(value)
-  if (value !== seen) {
-    setSeen(value)
-    if (value) setOn(within(value))
-  }
+  const cal = useCalendar({
+    ...{ value: valueProp, defaultValue, onChange, min, max, isDayDisabled, locale, weekStart: ownStart },
+  })
+  const { value, now, weekStart, on, month, weeks, off } = cal
   const root = useRef<HTMLDivElement>(null)
   const moved = useRef(false)
   // The keys moved to another day: focus follows, also into a month that wasn't there yet.
@@ -76,9 +57,6 @@ export function Calendar({
     moved.current = false
   }, [on])
   const titleId = useId()
-  const weeks = monthWeeks(on, weekStart)
-  const month = on.slice(0, 7)
-  const off = (day: string) => dayOff(day, { min, max, isDayDisabled })
   const names = weekdayNames(weeks[0] as string[], locale)
 
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
@@ -96,23 +74,17 @@ export function Calendar({
     const to = KEYS[e.key]
     if (!to) return
     e.preventDefault()
-    const next = within(to())
-    if (next === on) return
-    moved.current = true
-    setOn(next)
+    moved.current = cal.goTo(to()) !== on
   }
-  const arrow = (n: 1 | -1, icon: string, title: string) => {
-    const to = addMonths(on, n).slice(0, 7)
-    return (
-      <IconButton
-        icon={icon}
-        size={36}
-        title={title}
-        disabled={n < 0 ? to < min.slice(0, 7) : to > max.slice(0, 7)}
-        onClick={() => setOn(within(addMonths(on, n)))}
-      />
-    )
-  }
+  const arrow = (n: 1 | -1, icon: string, title: string) => (
+    <IconButton
+      icon={icon}
+      size={36}
+      title={title}
+      disabled={!cal.hasMonth(n)}
+      onClick={() => cal.goTo(addMonths(on, n))}
+    />
+  )
   const { className, style, rest } = rootProps('vsl-calendar', props)
   return (
     // biome-ignore lint/a11y/useSemanticElements: not a form section — a <fieldset> brings UA borders
@@ -163,11 +135,7 @@ export function Calendar({
                     data-outside={day.slice(0, 7) !== month || undefined}
                     data-today={day === now || undefined}
                     data-selected={day === value || undefined}
-                    onClick={() => {
-                      if (off(day)) return
-                      setOn(day)
-                      setValue(day)
-                    }}
+                    onClick={() => cal.pick(day)}
                   >
                     {dayNumber(day, locale)}
                   </button>

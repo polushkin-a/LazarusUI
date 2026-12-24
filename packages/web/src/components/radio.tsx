@@ -1,7 +1,7 @@
 'use client'
 // Radio: a 22 ring whose dot springs 0 → 1 on select. RadioGroup lays out a labelled
 // list, a row, or cards — one tab stop; arrows / Home / End move the choice (APG radio group); `name` submits it
-// with a form; `disabled` disables the group. Tokens: --vsl-radio-size 22 · --vsl-card-radius 16 · the field family.
+// with a form; `disabled` disables the group. Tokens: --vsl-radio-size 22 · --vsl-radio-radius 16 (a card) · the field family.
 // Parts: .vsl-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useRadioGroup } from '../a11y'

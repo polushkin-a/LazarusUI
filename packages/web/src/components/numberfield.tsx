@@ -3,14 +3,14 @@
 // Typing is taken as is and becomes a number on Enter or when focus leaves; ↑ / ↓ (Page keys by ten) and the buttons
 // step at once. An empty field is `null`. For a short range that is mostly stepped through, see Stepper.
 // Parts: TextField's, under .vsl-field.vsl-number-field · __buttons · __button · __icon. Tokens: see ./field.
+import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
-import { readNumber, stepNumber, writeNumber } from '@vessel-ui/core/internal'
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { useLabels, useLocale } from '../config'
+import { writeNumber } from '@vessel-ui/core/internal'
+import type { KeyboardEvent } from 'react'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { cx, useControlled } from '../system'
+import { cx } from '../system'
 import { TextField, type TextFieldProps } from './textfield'
 import './numberfield.css'
 
@@ -54,38 +54,9 @@ export function NumberField({
 }: NumberFieldProps) {
   const labels = useLabels('numberField', own)
   const locale = useLocale(ownLocale)
-  const [value, setValue, reset] = useControlled<number | null>(valueProp, defaultValue, onChange)
-  // What is being typed; `null` while the field shows its value.
-  const [draft, setDraft] = useState<string | null>(null)
+  const num = useNumberField({ value: valueProp, defaultValue, onChange, min, max, locale, format, disabled })
+  const { now, stepTo, release } = num
   const write = (v: number | null) => writeNumber(v, { locale, format })
-  const put = (v: number | null) => {
-    setDraft(null)
-    if (v !== value) setValue(v)
-  }
-  const now = draft === null ? value : readNumber(draft, value, { locale, format, min, max })
-  const stepTo = (d: number) => put(stepNumber(now, d, min, max))
-
-  // Held down, a button goes on stepping. The timer runs the newest `stepTo`.
-  const latest = useRef(stepTo)
-  latest.current = stepTo
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const way = useRef(0)
-  const release = () => clearTimeout(timer.current)
-  useEffect(() => release, [])
-  // At a limit, or with the field, the button is disabled, and a disabled button hears no release.
-  useEffect(() => {
-    if (disabled || (now !== null && (way.current > 0 ? now >= max : now <= min))) release()
-  }, [now, min, max, disabled])
-  const hold = (d: number) => {
-    way.current = d
-    latest.current(d)
-    const again = () => {
-      latest.current(d)
-      timer.current = setTimeout(again, 60)
-    }
-    timer.current = setTimeout(again, 400)
-  }
-
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(e)
     if (e.defaultPrevented || composing(e) || inputProps?.readOnly) return
@@ -94,14 +65,14 @@ export function NumberField({
       e.preventDefault()
       stepTo(d)
       // Enter also submits a form, with the number just typed.
-    } else if (e.key === 'Enter') put(now)
-    else if (e.key === 'Escape' && draft !== null) {
+    } else if (e.key === 'Enter') num.settle()
+    else if (e.key === 'Escape' && num.typing) {
       e.preventDefault()
-      setDraft(null)
+      num.cancel()
     }
   }
   const button = (d: number, icon: string, label: string) => {
-    const off = disabled || inputProps?.readOnly || (now !== null && (d > 0 ? now >= max : now <= min))
+    const off = disabled || inputProps?.readOnly || num.atEnd(d)
     return (
       <button
         type="button"
@@ -115,7 +86,7 @@ export function NumberField({
         onPointerDown={(e) => {
           if (e.button !== 0) return
           e.preventDefault()
-          hold(d)
+          num.hold(d)
         }}
         onMouseDown={(e) => e.preventDefault()}
         onPointerUp={release}
@@ -134,8 +105,8 @@ export function NumberField({
       className={cx('vsl-number-field', className)}
       disabled={disabled}
       suffix={suffix}
-      value={draft ?? write(value)}
-      onChange={setDraft}
+      value={num.text}
+      onChange={num.type}
       endAdornment={
         <>
           {suffix && <span className="vsl-text-field__adornment">{suffix}</span>}
@@ -145,15 +116,7 @@ export function NumberField({
               {button(step, 'add', labels.increase)}
             </span>
           )}
-          <FormValue
-            name={name}
-            value={now}
-            disabled={disabled}
-            onReset={() => {
-              setDraft(null)
-              reset()
-            }}
-          />
+          <FormValue name={name} value={now} disabled={disabled} onReset={num.reset} />
         </>
       }
       inputProps={{
@@ -168,7 +131,7 @@ export function NumberField({
         onKeyDown: onKey,
         onBlur: (e) => {
           inputProps?.onBlur?.(e)
-          if (draft !== null) put(now)
+          if (num.typing) num.settle()
         },
       }}
     />

@@ -68,7 +68,7 @@
     width: calc(32px * var(--vsl-scale, 1));
     height: calc(32px * var(--vsl-scale, 1));
     border: none;
-    border-radius: 50%;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
     background: var(--vsl-s3);
     color: var(--vsl-on);
     display: grid;

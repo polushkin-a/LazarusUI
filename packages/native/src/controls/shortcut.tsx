@@ -1,12 +1,12 @@
 // RN twin of web/components/shortcut — ShortcutRecorder. A phone has no global
 // keyboard: the recorder listens to the keyboard on react-native-web only.
+import { useLabels } from '@vessel-ui/core/react'
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { keyName, metaName } from '@vessel-ui/core/internal'
-import { useLabels } from '../theme/config'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT, rad } from './base'
 import { useLoop } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -26,7 +26,7 @@ function Keycap({ t, k }: { t: Theme; k: string }) {
         height: 30,
         minWidth: 30,
         paddingHorizontal: 9,
-        borderRadius: 9,
+        borderRadius: rad(t, 9),
         backgroundColor: t.s3,
         borderBottomWidth: 2,
         borderBottomColor: t.outline,
@@ -60,7 +60,7 @@ function PadBtn({
       style={(s) => ({
         width: 36,
         height: 36,
-        borderRadius: 18,
+        borderRadius: rad(t, 18),
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pstate(s).hovered && !disabled ? t.s3 : 'transparent',
@@ -135,7 +135,7 @@ export function ShortcutRecorder({
     ))
   const pad: ViewStyle = {
     height: 52,
-    borderRadius: 16,
+    borderRadius: rad(t, 16),
     backgroundColor: t.s2,
     flexDirection: 'row',
     alignItems: 'center',
@@ -157,7 +157,7 @@ export function ShortcutRecorder({
                 style={{
                   width: 10,
                   height: 10,
-                  borderRadius: 5,
+                  borderRadius: rad(t, 5),
                   backgroundColor: t.crit,
                   opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
                 }}

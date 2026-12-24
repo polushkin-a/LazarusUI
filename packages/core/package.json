@@ -1,7 +1,7 @@
 {
   "name": "@vessel-ui/core",
   "version": "0.1.0",
-  "description": "Pure engine behind VesselUI: oklch palettes + theme tokens, grid geometry, collisions, paging, snap/resize math, icon paths + registry. No React.",
+  "description": "Pure engine behind VesselUI: oklch palettes + theme tokens, grid geometry, collisions, paging, snap/resize math, icon paths + registry. No React, but for the hooks its renderers share.",
   "license": "MIT",
   "private": true,
   "homepage": "https://polushkin-a.github.io/LazarusUI/",
@@ -17,9 +17,21 @@
     ".": "./src/index.ts",
     "./icons": "./src/icons/index.ts",
     "./internal": "./src/internal.ts",
+    "./react": "./src/react.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.strict.json"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
   }
 }

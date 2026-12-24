@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react'
 import { Animated, Platform, Pressable, type StyleProp, type ViewStyle } from 'react-native'
 import { withAlpha } from '@vessel-ui/core'
 import { parseColor } from '@vessel-ui/core/internal'
+import { rad } from '../controls/base'
 import { useLoop, useReducedMotion } from '../controls/motion'
 import { RADII, type Theme } from '@vessel-ui/core'
 
@@ -37,9 +38,9 @@ export function useTileSurface(t: Theme): string {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 /** tile: a flat s1 surface, radius 24, no border / sheen / shadow. The alert state is a crit-c `tint`. */
-const surface = (bg: string): ViewStyle => ({
+const surface = (t: Theme, bg: string): ViewStyle => ({
   position: 'relative',
-  borderRadius: RADII.widget,
+  borderRadius: rad(t, RADII.widget),
   overflow: 'hidden',
   backgroundColor: bg,
 })
@@ -77,12 +78,12 @@ export function Tile({ t, style, children, onPress, tint, label, alert: alertOn 
         // A pressable tile is a button to a screen reader (its name: the tile's text).
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={[surface(bg), style, alert, Platform.OS === 'web' && ({ cursor: 'pointer' } as unknown as ViewStyle)]}
+        style={[surface(t, bg), style, alert, Platform.OS === 'web' && ({ cursor: 'pointer' } as unknown as ViewStyle)]}
       >
         {children}
       </AnimatedPressable>
     )
   }
 
-  return <Animated.View style={[surface(bg), style, alert]}>{children}</Animated.View>
+  return <Animated.View style={[surface(t, bg), style, alert]}>{children}</Animated.View>
 }

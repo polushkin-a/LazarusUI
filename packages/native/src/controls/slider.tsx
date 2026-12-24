@@ -2,13 +2,13 @@
 // dragging, 3px tick dots, scale, labelled, `compact` and `inline` (track 16, handle 4×32) forms) and VolumeFader
 // (canon §14 fader: 64 tall, ticks every 12.5%, a 3×24 detent at 100%, --vsl-warn above 150%, --vsl-crit at 0, an
 // --vsl-on handle).
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { mono, NO_SELECT, ui, useT, useTrack } from './base'
+import { mono, NO_SELECT, ui, useT, useTrack, rad } from './base'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -144,7 +144,7 @@ export function Slider({
           {
             ...off,
             height: 40,
-            borderRadius: 20,
+            borderRadius: rad(t, 20),
             backgroundColor: t.s2,
             flexDirection: 'row',
             alignItems: 'center',
@@ -157,7 +157,7 @@ export function Slider({
       >
         {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
         <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 32 }}>
-          <Halves pct={pct} gap={5} h={8} top={12} rOut={4} rIn={2} fill={t.primary} rest={t.pc} />
+          <Halves pct={pct} gap={5} h={8} top={12} rOut={rad(t, 4)} rIn={rad(t, 2)} fill={t.primary} rest={t.pc} />
           {/* 3×24 at rest; thins and lengthens to 2×28 while dragging */}
           <View
             pointerEvents="none"
@@ -168,7 +168,7 @@ export function Slider({
               width: drag ? 2 : 3,
               height: drag ? 28 : 24,
               marginLeft: -1.5,
-              borderRadius: 2,
+              borderRadius: rad(t, 2),
               backgroundColor: t.primary,
             }}
           />
@@ -185,7 +185,7 @@ export function Slider({
         style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%' }, boxStyle(box)]}
       >
         <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 40 }}>
-          <Halves pct={pct} gap={5} h={16} top={12} rOut={8} rIn={3} fill={c} rest={t.pc} />
+          <Halves pct={pct} gap={5} h={16} top={12} rOut={rad(t, 8)} rIn={rad(t, 3)} fill={c} rest={t.pc} />
           {/* 4×32 at rest; thins and lengthens to 3×36 while dragging */}
           <View
             pointerEvents="none"
@@ -196,7 +196,7 @@ export function Slider({
               width: drag ? 3 : 4,
               height: drag ? 36 : 32,
               marginLeft: -2,
-              borderRadius: 2,
+              borderRadius: rad(t, 2),
               backgroundColor: c,
             }}
           />
@@ -217,7 +217,7 @@ export function Slider({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 48, justifyContent: 'center' }}>
           {/* fill (--tone) and rest (--vsl-pc) each stop 7px short of the handle, asymmetric 16/6 radii */}
-          <Halves pct={pct} gap={7} h={32} top={8} rOut={16} rIn={6} fill={c} rest={t.pc} />
+          <Halves pct={pct} gap={7} h={32} top={8} rOut={rad(t, 16)} rIn={rad(t, 6)} fill={c} rest={t.pc} />
           <View
             pointerEvents="none"
             style={{
@@ -225,7 +225,7 @@ export function Slider({
               right: 10,
               width: 6,
               height: 6,
-              borderRadius: 3,
+              borderRadius: rad(t, 3),
               backgroundColor: t.primary,
             }}
           />
@@ -254,7 +254,7 @@ export function Slider({
               marginLeft: -2.5,
               width: drag ? 3 : 5,
               height: 48,
-              borderRadius: 3,
+              borderRadius: rad(t, 3),
               backgroundColor: c,
             }}
           />
@@ -321,7 +321,7 @@ export function VolumeFader({
         marginLeft: long ? -1.5 : -1,
         width: long ? 3 : 2,
         height: long ? 24 : 12,
-        borderRadius: 2,
+        borderRadius: rad(t, 2),
         backgroundColor: at < pct ? t.onPrimary : t.onVar,
         opacity: long ? 0.9 : 0.5,
       }}
@@ -347,7 +347,7 @@ export function VolumeFader({
         </Text>
       </View>
       <View {...track} {...a11y} style={{ ...NO_SELECT, height: 64 }}>
-        <Halves pct={pct} gap={8} h={undefined} top={0} rOut={22} rIn={8} fill={tone} rest={t.track} />
+        <Halves pct={pct} gap={8} h={undefined} top={0} rOut={rad(t, 22)} rIn={rad(t, 8)} fill={tone} rest={t.track} />
         {TICKS.map((k) => tick(k))}
         {value !== 100 ? tick(detentPct, true) : null}
         <View
@@ -359,7 +359,7 @@ export function VolumeFader({
             bottom: -4,
             width: drag ? 4 : 6,
             marginLeft: drag ? -2 : -3,
-            borderRadius: 3,
+            borderRadius: rad(t, 3),
             backgroundColor: t.on,
           }}
         />

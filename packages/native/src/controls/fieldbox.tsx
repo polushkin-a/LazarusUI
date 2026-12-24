@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { pstate, ui } from './base'
+import { pstate, ui, rad } from './base'
 import type { HandleProps } from '../system'
 
 /** react-native-web draws a focus outline on inputs; the ring is ours. */
@@ -123,7 +123,7 @@ export function FieldBox({
         onPress={onPress}
         style={(s) => ({
           height: 44,
-          borderRadius: 14,
+          borderRadius: rad(t, 14),
           backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
           flexDirection: 'row',
           alignItems: 'center',

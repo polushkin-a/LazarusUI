@@ -1,5 +1,5 @@
 'use client'
-import { useLabels } from '../config'
+import { useLabels } from '@vessel-ui/core/react'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import {
   type Box,
@@ -18,7 +18,7 @@ import { clamp } from '@vessel-ui/core/internal'
 import { DropGhost } from '../chrome'
 import { DragLayer } from './DragLayer'
 import { GridLayer } from './GridLayer'
-import { boxVars, GridTile, type ResizeEdge } from './GridTile'
+import { boxVars, GridTile, type ResizeEdge, TileContent } from './GridTile'
 import './grid.css'
 import type { GridItem, TileRenderState } from './types'
 import { useGridDrag } from './useGridDrag'
@@ -66,6 +66,8 @@ export interface GridCanvasProps<T extends GridItem> {
   /** Right-click: the tile under the cursor (null on an empty spot) and the page-local cell, plus the screen point
    * for a menu. The browser's own menu is suppressed only when this is set. */
   onContextMenu?: (item: T | null, cell: { x: number; y: number }, at: { clientX: number; clientY: number }) => void
+  /** Draws a tile's content. A tile is drawn again when its item, its state or its size changes, and all of them when
+   * this function does: keep it stable (`useCallback`) if the grid's parent renders often. */
   renderTile: (item: T, state: TileRenderState) => ReactNode
   /** The element a drag must leave to flip pages (e.g. a phone-frame preview around the grid). Defaults to the
    * canvas itself. */
@@ -349,12 +351,14 @@ export function GridCanvas<T extends GridItem>({
           </div>
           <DragLayer ref={drag.dragElRef} style={boxVars(0, 0, span(dragged.w), span(dragged.h))}>
             <div className="vsl-grid-drag__tile" data-invalid={ds && !ds.valid ? '' : undefined}>
-              {renderTile(dragged, {
-                hover: false,
-                selected: false,
-                width: span(dragged.w),
-                height: span(dragged.h),
-              })}
+              <TileContent
+                item={dragged}
+                renderTile={renderTile}
+                hover={false}
+                selected={false}
+                width={span(dragged.w)}
+                height={span(dragged.h)}
+              />
             </div>
           </DragLayer>
         </>

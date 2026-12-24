@@ -6,13 +6,13 @@
 // Parts: .vsl-range[data-dragging][data-disabled] · __header · __label · __value · __row · __track · __before · __fill ·
 // __after · __handle[data-active] · __bubble · __readout · __scale. Tokens: Slider's --vsl-slider-fill (--vsl-primary),
 // --vsl-slider-rest (--vsl-pc), --vsl-slider-width (100%), --vsl-label-font-size.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { RangeValue, LabelsOf } from '@vessel-ui/core'
 import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type PointerEvent, type Ref, useRef, useState } from 'react'
-import { useLabels } from '../config'
 import { isRtl } from '../a11y'
 import { FormValue } from '../form'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './rangeslider.css'
 
 export interface RangeSliderProps

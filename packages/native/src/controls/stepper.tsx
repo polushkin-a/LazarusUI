@@ -1,11 +1,11 @@
 // RN twin of web/components/stepper — Stepper.
+import { useLabels } from '@vessel-ui/core/react'
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp, numberOf, stepBy } from '@vessel-ui/core/internal'
-import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { ariaValue, mono, Squish, useT } from './base'
+import { ariaValue, mono, Squish, useT, rad } from './base'
 import { NO_OUTLINE, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -53,7 +53,7 @@ export function Stepper({
       style={() => ({
         width: 36,
         height: 36,
-        borderRadius: 18,
+        borderRadius: rad(t, 18),
         backgroundColor: t.s3,
         alignItems: 'center',
         justifyContent: 'center',
@@ -70,7 +70,7 @@ export function Stepper({
       style={[
         {
           height: 44,
-          borderRadius: 22,
+          borderRadius: rad(t, 22),
           backgroundColor: t.s2,
           flexDirection: 'row',
           alignItems: 'center',

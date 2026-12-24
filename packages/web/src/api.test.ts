@@ -7,7 +7,7 @@ const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta
 
 describe('entries', () => {
   it.each([
-    ['core', ['.', './icons', './internal']],
+    ['core', ['.', './icons', './internal', './react']],
     ['web', ['.', './all-icons']],
     ['native', ['.', './grid', './vite/*']],
   ])('%s has these and no other', (name, entries) => {

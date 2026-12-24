@@ -2,7 +2,7 @@
 import { Animated, type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isText, ui, usePressScale, useT } from './base'
+import { a11yProps, isText, ui, usePressScale, useT, rad } from './base'
 import { linkProps } from './linking'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -67,7 +67,7 @@ export function Card({
     outlined: lit ? t.s2 : 'transparent',
     elevated: lit ? t.s2 : t.s1,
   }[variant]
-  const { transform, borderRadius = 22, padding = 16, ...own } = boxStyle(box)
+  const { transform, borderRadius = rad(t, 22), padding = 16, ...own } = boxStyle(box)
   const corner = typeof borderRadius === 'number' ? Math.max(0, borderRadius - 1) : borderRadius
   // Presses on the content fall through to the pressable under it.
   const through = pressable ? touch.none : null
@@ -136,7 +136,7 @@ export function Card({
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: 12,
+                    borderRadius: rad(t, 12),
                     backgroundColor: t.pc,
                     alignItems: 'center',
                     justifyContent: 'center',

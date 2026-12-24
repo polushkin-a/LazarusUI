@@ -1,6 +1,7 @@
 'use client'
 // Behaviour shared by the layers that cover the page (Dialog, Drawer) and the ones that open next to a trigger
 // (Popover, MenuButton). Not part of the public API.
+import { useControlled } from '@vessel-ui/core/react'
 import {
   cloneElement,
   type FocusEvent,
@@ -15,7 +16,6 @@ import {
   useState,
 } from 'react'
 import { composing, type FloatingOptions, lockScroll, useFloating, useIsoLayoutEffect } from './a11y'
-import { useControlled } from './system'
 
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'

@@ -2,13 +2,13 @@
 // search bar: h42 pill, live match count + clear while typing.
 // Tokens: --vsl-search-height 42 · --vsl-search-radius 21 · the field family (./field).
 // Parts: .vsl-search-bar · __icon · __input · __count · __clear · __clear-icon.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import { type HTMLAttributes, type InputHTMLAttributes, type Ref, useRef } from 'react'
 import { composing } from '../a11y'
 import { useFormReset } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './search.css'
 
 export interface SearchBarProps

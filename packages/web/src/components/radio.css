@@ -5,6 +5,7 @@
     flex-direction: column;
     flex-wrap: wrap;
     gap: calc(4px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
   }
   .vsl-radio-group[data-layout="row"] {
     flex-direction: row;
@@ -40,7 +41,7 @@
     gap: calc(12px * var(--vsl-scale, 1));
     width: 100%;
     min-height: calc(56px * var(--vsl-scale, 1));
-    border-radius: var(--vsl-card-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(--vsl-radio-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     padding-block: calc(8px * var(--vsl-scale, 1));
     padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
   }

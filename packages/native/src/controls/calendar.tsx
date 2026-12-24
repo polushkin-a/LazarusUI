@@ -1,19 +1,9 @@
 // RN twin of web/components/calendar — Calendar.
-import { useState } from 'react'
+import { useLabels, useLocale, useCalendar } from '@vessel-ui/core/react'
 import { Pressable, Text, View } from 'react-native'
 import type { DayLimits, Theme, LabelsOf } from '@vessel-ui/core'
-import {
-  addMonths,
-  dayNumber,
-  dayOff,
-  formatDay,
-  monthWeeks,
-  today,
-  weekdayNames,
-  weekStartOf,
-} from '@vessel-ui/core/internal'
-import { useLabels, useLocale } from '../theme/config'
-import { a11yProps, isRtl, pstate, ui, useControlled, useT } from './base'
+import { addMonths, dayNumber, formatDay, weekdayNames } from '@vessel-ui/core/internal'
+import { a11yProps, isRtl, pstate, ui, useT, rad } from './base'
 import { IconButton } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -29,8 +19,8 @@ export function Calendar({
   value: valueProp,
   defaultValue = '',
   onChange,
-  min = '0001-01-01',
-  max = '9999-12-31',
+  min,
+  max,
   isDayDisabled,
   locale: ownLocale,
   weekStart: ownStart,
@@ -48,34 +38,21 @@ export function Calendar({
 } & StyleProps) {
   const labels = useLabels('calendar', own)
   const locale = useLocale(ownLocale)
-  const weekStart = ownStart ?? weekStartOf(locale)
   const t = useT(tp)
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  const now = today()
-  const within = (day: string) => (day < min ? min : day > max ? max : day)
-  // A day of the month shown.
-  const [on, setOn] = useState(() => within(value || now))
-  // A value set from outside brings its month into view.
-  const [seen, setSeen] = useState(value)
-  if (value !== seen) {
-    setSeen(value)
-    if (value) setOn(within(value))
-  }
-  const weeks = monthWeeks(on, weekStart)
-  const month = on.slice(0, 7)
-  const arrow = (n: 1 | -1, title: string) => {
-    const to = addMonths(on, n)
-    return (
-      <IconButton
-        icon={n > 0 !== isRtl() ? 'chevron_right' : 'chevron_left'}
-        size={36}
-        title={title}
-        disabled={n < 0 ? to.slice(0, 7) < min.slice(0, 7) : to.slice(0, 7) > max.slice(0, 7)}
-        onClick={() => setOn(within(to))}
-        t={t}
-      />
-    )
-  }
+  const cal = useCalendar({
+    ...{ value: valueProp, defaultValue, onChange, min, max, isDayDisabled, locale, weekStart: ownStart },
+  })
+  const { value, now, on, month, weeks } = cal
+  const arrow = (n: 1 | -1, title: string) => (
+    <IconButton
+      icon={n > 0 !== isRtl() ? 'chevron_right' : 'chevron_left'}
+      size={36}
+      title={title}
+      disabled={!cal.hasMonth(n)}
+      onClick={() => cal.goTo(addMonths(on, n))}
+      t={t}
+    />
+  )
   return (
     <View {...handleProps(box)} style={[{ width: 266, maxWidth: '100%' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 6 }}>
@@ -107,7 +84,7 @@ export function Calendar({
       {weeks.map((week) => (
         <View key={week[0]} style={{ flexDirection: 'row' }}>
           {week.map((day) => {
-            const off = dayOff(day, { min, max, isDayDisabled })
+            const off = cal.off(day)
             const sel = day === value
             return (
               <View key={day} style={{ flex: 1, padding: 1 }}>
@@ -125,13 +102,10 @@ export function Calendar({
                     off,
                   )}
                   disabled={off}
-                  onPress={() => {
-                    setOn(day)
-                    setValue(day)
-                  }}
+                  onPress={() => cal.pick(day)}
                   style={(s) => ({
                     height: 36,
-                    borderRadius: 12,
+                    borderRadius: rad(t, 12),
                     alignItems: 'center',
                     justifyContent: 'center',
                     opacity: off ? 0.4 : 1,

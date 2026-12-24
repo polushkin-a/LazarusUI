@@ -5,6 +5,7 @@
     display: flex;
     flex-direction: column;
     gap: calc(7px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
   }
   .vsl-path-field__row {
     display: flex;
@@ -15,7 +16,7 @@
     min-width: 0;
     height: calc(44px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    border-radius: 14px;
+    border-radius: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     display: flex;
     align-items: center;
     gap: calc(10px * var(--vsl-scale, 1));
@@ -32,8 +33,8 @@
     border: 1.5px dashed var(--vsl-primary);
   }
   .vsl-path-field__icon {
-    width: 20px;
-    height: 20px;
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
   }
   .vsl-path-field__text {
     flex: 1;
@@ -55,7 +56,7 @@
     height: calc(44px * var(--vsl-scale, 1));
     flex: none;
     border: none;
-    border-radius: 14px;
+    border-radius: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-s3);
     color: var(--vsl-on);
     display: grid;
@@ -73,8 +74,8 @@
     }
   }
   .vsl-path-field__browse-icon {
-    width: 21px;
-    height: 21px;
+    width: calc(21px * var(--vsl-scale, 1));
+    height: calc(21px * var(--vsl-scale, 1));
   }
   .vsl-path-field__error {
     font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
@@ -84,8 +85,8 @@
     gap: calc(5px * var(--vsl-scale, 1));
   }
   .vsl-path-field__error-icon {
-    width: 15px;
-    height: 15px;
+    width: calc(15px * var(--vsl-scale, 1));
+    height: calc(15px * var(--vsl-scale, 1));
   }
 
   .vsl-drop-area {
@@ -93,7 +94,7 @@
     --_icon: var(--vsl-on-var);
     height: calc(150px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    border-radius: 22px;
+    border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     padding: 0 calc(20px * var(--vsl-scale, 1));
     display: flex;
     flex-direction: column;
@@ -110,6 +111,7 @@
       background-color 0.15s var(--vsl-fx),
       border-color 0.15s var(--vsl-fx),
       transform 0.15s var(--vsl-sp-fast);
+    font-family: var(--vsl-font-ui);
   }
   .vsl-drop-area[data-state="over"] {
     --_bd: var(--vsl-primary);
@@ -148,13 +150,13 @@
     opacity: 0.4;
   }
   .vsl-drop-area__icon {
-    width: 30px;
-    height: 30px;
+    width: calc(30px * var(--vsl-scale, 1));
+    height: calc(30px * var(--vsl-scale, 1));
     color: var(--_icon);
   }
   .vsl-drop-area[data-state="over"] .vsl-drop-area__icon {
-    width: 32px;
-    height: 32px;
+    width: calc(32px * var(--vsl-scale, 1));
+    height: calc(32px * var(--vsl-scale, 1));
   }
   .vsl-drop-area__title {
     font-size: calc(14.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
@@ -180,7 +182,7 @@
   .vsl-drop-area__bar {
     width: 100%;
     height: calc(6px * var(--vsl-scale, 1));
-    border-radius: 3px;
+    border-radius: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-track);
     overflow: hidden;
     margin-top: calc(6px * var(--vsl-scale, 1));
@@ -188,7 +190,7 @@
   .vsl-drop-area__fill {
     height: 100%;
     width: var(--_pct);
-    border-radius: 3px;
+    border-radius: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-primary);
   }
   @media (forced-colors: active) {

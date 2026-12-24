@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from 'react'
+import { type NumberFormat, readNumber, stepNumber, writeNumber } from '../number'
+import { useControlled } from './controlled'
+
+/** What a NumberField keeps: the number, the text being typed, and a button that is held down. */
+export function useNumberField({
+  value: valueProp,
+  defaultValue = null,
+  onChange,
+  min = -Infinity,
+  max = Infinity,
+  locale,
+  format,
+  disabled,
+}: NumberFormat & {
+  value?: number | null
+  defaultValue?: number | null
+  onChange?: (v: number | null) => void
+  min?: number
+  max?: number
+  disabled?: boolean
+}) {
+  const [value, setValue, resetValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
+  // What is being typed; `null` while the field shows its value.
+  const [draft, setDraft] = useState<string | null>(null)
+  const now = draft === null ? value : readNumber(draft, value, { locale, format, min, max })
+  const put = (v: number | null) => {
+    setDraft(null)
+    if (v !== value) setValue(v)
+  }
+  const stepTo = (d: number) => put(stepNumber(now, d, min, max))
+  const atEnd = (d: number) => now !== null && (d > 0 ? now >= max : now <= min)
+
+  // The timer runs the newest `stepTo`.
+  const latest = useRef(stepTo)
+  latest.current = stepTo
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const way = useRef(0)
+  const release = () => clearTimeout(timer.current)
+  useEffect(() => release, [])
+  // At a limit, or with the field, the button is disabled, and a disabled button hears no release.
+  useEffect(() => {
+    if (disabled || atEnd(way.current)) release()
+  })
+
+  return {
+    /** The number as it would be on Enter. */
+    now,
+    text: draft ?? writeNumber(value, { locale, format }),
+    typing: draft !== null,
+    type: setDraft,
+    /** Drops the typed text. */
+    cancel: () => setDraft(null),
+    /** Makes a number of the typed text. */
+    settle: () => put(now),
+    stepTo,
+    /** Whether a step by `d` leads nowhere. */
+    atEnd,
+    /** A button pressed and held: steps at once, and goes on after `wait` ms until `release`. */
+    hold: (d: number, wait = 400) => {
+      release()
+      way.current = d
+      latest.current(d)
+      const again = () => {
+        latest.current(d)
+        timer.current = setTimeout(again, 60)
+      }
+      timer.current = setTimeout(again, wait)
+    },
+    release,
+    reset: () => {
+      setDraft(null)
+      resetValue()
+    },
+  }
+}

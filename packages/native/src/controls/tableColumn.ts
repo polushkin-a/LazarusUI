@@ -1,4 +1,4 @@
-// The columns of Table: what they are, and what a row shows in one.
+// The columns of Table.
 import type { ReactNode } from 'react'
 import type { SortValue } from '@vessel-ui/core'
 
@@ -19,10 +19,3 @@ export interface TableColumn<Row> {
   /** Its head sorts by it: up, down, and back to the order of `rows`. */
   sortable?: boolean
 }
-
-export function valueIn<Row>(c: TableColumn<Row>, row: Row): SortValue {
-  return c.value ? c.value(row) : (row as Record<string, SortValue>)[c.key]
-}
-/** A value as the text of its cell. */
-export const textOf = (v: SortValue, locale?: string) =>
-  v == null ? '' : v instanceof Date ? v.toLocaleDateString(locale) : String(v)

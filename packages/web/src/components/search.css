@@ -56,7 +56,7 @@
   }
   .vsl-search-bar__clear:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
-    border-radius: 50%;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
   }
   @media (hover: hover) {
     .vsl-search-bar__clear:hover {

@@ -14,6 +14,7 @@
 // · __thumb · __name · __text · __sub · __hint · __check · __empty · __note[data-error]. Tokens: the field family
 // (./field) + --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow · --vsl-option-height 40 · --vsl-option-radius
 // 12 · --vsl-select-max-height 320 · --vsl-thumb-radius 6 · --vsl-z-popover 1000.
+import { useControlled, useLabels, useOpen } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import {
   type HTMLAttributes,
@@ -25,11 +26,10 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useLabels } from '../config'
 import { composing, useFloating, useRovingKeys } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef, useOpen } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
 import './field.css'
 import './select.css'

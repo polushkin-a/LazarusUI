@@ -1,11 +1,11 @@
 // RN twin of web/components/fields — FieldLabel, FieldText, Toggle (+ the bare Switch track), Check,
 // MultiSelect, Note, IconGrid.
+import { useLabels } from '@vessel-ui/core/react'
 import { useState } from 'react'
 import { Animated, Image, Pressable, Text, TextInput, type TextInputInstance, View, type ViewStyle } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
+import { a11yProps, mono, type PState, pstate, ui, useT, rad } from './base'
 import { type InputProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { useSprung } from './motion'
 import { boxStyle, type HandleProps, handleProps, splitBox, type StyleProps } from '../system'
@@ -61,7 +61,7 @@ export function FieldText({
       style={[
         {
           height: 44,
-          borderRadius: 14,
+          borderRadius: rad(t, 14),
           backgroundColor: t.s2,
           paddingHorizontal: 12,
           borderWidth: 2,
@@ -105,7 +105,7 @@ function SwitchTrack({
         {
           width: 52,
           height: 32,
-          borderRadius: 16,
+          borderRadius: rad(t, 16),
           backgroundColor: active ? t.primary : t.s3,
           // A constant 2px border (primary when on = invisible) keeps the knob's box fixed: x 8 → 24 visually.
           borderWidth: 2,
@@ -121,7 +121,7 @@ function SwitchTrack({
           left,
           width: size,
           height: size,
-          borderRadius: 14,
+          borderRadius: rad(t, 14),
           backgroundColor: active ? t.onPrimary : t.onVar,
         }}
       />
@@ -202,7 +202,13 @@ export function Toggle({
           opacity: disabled ? 0.45 : 1,
           alignSelf: 'stretch',
           ...(card
-            ? { backgroundColor: t.s2, borderRadius: 18, paddingVertical: 10, paddingLeft: 16, paddingRight: 12 }
+            ? {
+                backgroundColor: t.s2,
+                borderRadius: rad(t, 18),
+                paddingVertical: 10,
+                paddingLeft: 16,
+                paddingRight: 12,
+              }
             : null),
         },
         boxStyle(box),
@@ -239,7 +245,7 @@ export function Check({
         {
           width: 22,
           height: 22,
-          borderRadius: 6,
+          borderRadius: rad(t, 6),
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: fill ? t.primary : 'transparent',
@@ -286,7 +292,10 @@ export function MultiSelect({
   return (
     <View
       {...handleProps(box)}
-      style={[{ borderRadius: 16, backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' }, boxStyle(box)]}
+      style={[
+        { borderRadius: rad(t, 16), backgroundColor: t.s2, paddingVertical: 4, alignSelf: 'stretch' },
+        boxStyle(box),
+      ]}
     >
       <Pressable
         {...a11yProps({ role: 'checkbox', state: { checked: all ? true : some ? 'mixed' : false } })}
@@ -337,7 +346,7 @@ export function MultiSelect({
                 backgroundColor: t.okC,
                 paddingVertical: 2,
                 paddingHorizontal: 8,
-                borderRadius: 8,
+                borderRadius: rad(t, 8),
                 overflow: 'hidden',
               }}
             >
@@ -382,7 +391,7 @@ export function Note({
           alignItems: 'flex-start',
           paddingVertical: 10,
           paddingHorizontal: 12,
-          borderRadius: 14,
+          borderRadius: rad(t, 14),
           backgroundColor: c.bg,
           alignSelf: 'stretch',
         },
@@ -437,7 +446,7 @@ export function IconGrid({
             style={(s) => ({
               width: cell,
               height: cell,
-              borderRadius: image.selected ? 14 : 12,
+              borderRadius: rad(t, image.selected ? 14 : 12),
               backgroundColor: image.selected ? t.pc : pstate(s).hovered ? t.s3 : t.s2,
               borderWidth: image.selected ? 2 : 0,
               borderColor: t.primary,
@@ -448,7 +457,7 @@ export function IconGrid({
             <Image
               source={{ uri: image.src }}
               resizeMode="contain"
-              style={{ width: 30, height: 30, borderRadius: 8 }}
+              style={{ width: 30, height: 30, borderRadius: rad(t, 8) }}
             />
           </Pressable>
         ) : null}
@@ -465,7 +474,7 @@ export function IconGrid({
                 style={(s) => ({
                   width: cell,
                   height: cell,
-                  borderRadius: sel ? 14 : 12,
+                  borderRadius: rad(t, sel ? 14 : 12),
                   backgroundColor: sel ? t.pc : !dis && pstate(s).hovered ? t.s3 : t.s2,
                   borderWidth: sel ? 2 : 0,
                   borderColor: t.primary,
@@ -485,7 +494,7 @@ export function IconGrid({
             style={(s) => ({
               width: cell,
               height: cell,
-              borderRadius: 12,
+              borderRadius: rad(t, 12),
               borderWidth: 1.5,
               borderStyle: 'dashed',
               borderColor: pstate(s).hovered ? t.primary : t.outline,

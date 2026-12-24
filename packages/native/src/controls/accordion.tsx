@@ -1,9 +1,10 @@
 // RN twin of web/components/accordion — Accordion.
+import { useControlled } from '@vessel-ui/core/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
+import { a11yProps, isText, pstate, ui, useT, rad } from './base'
 import { useReducedMotion } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -79,7 +80,7 @@ function Item({ it, open, onToggle, t }: { it: AccordionItem; open: boolean; onT
     return () => a.stop()
   }, [open, still, v])
   return (
-    <View style={{ borderRadius: 18, backgroundColor: t.s2, opacity: it.disabled ? 0.45 : 1 }}>
+    <View style={{ borderRadius: rad(t, 18), backgroundColor: t.s2, opacity: it.disabled ? 0.45 : 1 }}>
       <Pressable
         {...a11yProps({ label: [it.title, it.sub].filter(Boolean).join(', '), state: { expanded: open } }, it.disabled)}
         disabled={it.disabled}
@@ -91,7 +92,7 @@ function Item({ it, open, onToggle, t }: { it: AccordionItem; open: boolean; onT
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
-          borderRadius: 18,
+          borderRadius: rad(t, 18),
           backgroundColor: !it.disabled && (pstate(s).hovered || s.pressed) ? t.s3 : 'transparent',
         })}
       >

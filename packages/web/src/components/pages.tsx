@@ -4,8 +4,8 @@
 // card. The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
 // drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import {
   type HTMLAttributes,
   type KeyboardEvent,

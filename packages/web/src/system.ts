@@ -10,7 +10,7 @@
 //
 // Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
 // `'fit-content'`, `'calc(100% - 2rem)'`.
-import { type CSSProperties, type Ref, type RefCallback, useCallback, useMemo, useState } from 'react'
+import { type CSSProperties, type Ref, type RefCallback, useMemo } from 'react'
 import './styles/motion.css'
 import './styles/base.css'
 
@@ -133,34 +133,6 @@ export type CSSVars = CSSProperties & Record<`--${string}`, string | number | un
 
 /** A native element's attributes minus the ones VesselUI owns (`style`, layout props, `color`, …) and any `Extra`. */
 export type NativeProps<A, Extra extends PropertyKey = never> = Omit<A, keyof StyleProps | 'color' | 'title' | Extra>
-
-/**
- * Controlled-or-uncontrolled state: pass `value` to control it, or only `defaultValue` (or nothing) and the component
- * keeps its own. `onChange` fires either way. The third item puts the component's own state back to `defaultValue`, as a
- * form reset does: without `onChange`, and a controlled value stays with its owner.
- */
-export function useControlled<T>(
-  value: T | undefined,
-  defaultValue: T,
-  onChange?: (v: T) => void,
-): [T, (v: T) => void, () => void] {
-  const [own, setOwn] = useState(defaultValue)
-  const controlled = value !== undefined
-  const set = useCallback(
-    (v: T) => {
-      if (!controlled) setOwn(v)
-      onChange?.(v)
-    },
-    [controlled, onChange],
-  )
-  return [controlled ? value : own, set, () => setOwn(defaultValue)]
-}
-
-/** Whether a layer is open: `useControlled` that speaks up only when it changes. */
-export function useOpen(open: boolean | undefined, defaultOpen = false, onOpenChange?: (open: boolean) => void) {
-  const [on, set] = useControlled(open, defaultOpen, onOpenChange)
-  return [on, (v: boolean) => (v === on ? undefined : set(v))] as const
-}
 
 /**
  * One ref callback that feeds several refs — a component's own `useRef` and the caller's `ref` prop — so neither

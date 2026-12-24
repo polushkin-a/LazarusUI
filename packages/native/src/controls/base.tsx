@@ -39,6 +39,9 @@ export function useT(t?: Theme): Theme {
   return t ?? ctx ?? getTheme('palenight', 'dark')
 }
 
+/** A corner radius under the `radiusScale` of the VesselProvider. Circles (a radio, a status dot) stay as they are. */
+export const rad = (t: Theme, n: number) => n * (t.radiusScale ?? 1)
+
 /** Pressable state incl. the web-only `hovered` flag react-native-web adds (always false on a phone). */
 export type PState = { pressed: boolean; hovered: boolean }
 export const pstate = (s: PressableStateCallbackType): PState => ({
@@ -222,26 +225,10 @@ export function useMergedRef<T>(own: RefObject<T | null>, given: Ref<T> | undefi
   )
 }
 
-/** State that the parent owns when it passes `value`, and the component keeps itself (from `initial`) when it
- * doesn't. */
-export function useControlled<T>(value: T | undefined, initial: T, onChange?: (v: T) => void): [T, (v: T) => void] {
-  const [own, setOwn] = useState(initial)
-  const set = (v: T) => {
-    if (value === undefined) setOwn(v)
-    onChange?.(v)
-  }
-  return [value === undefined ? own : value, set]
-}
-
-/** Whether a layer is open: `useControlled` that speaks up only when it changes. */
-export function useOpen(open: boolean | undefined, defaultOpen = false, onOpenChange?: (open: boolean) => void) {
-  const [on, set] = useControlled(open, defaultOpen, onOpenChange)
-  return [on, (v: boolean) => (v === on ? undefined : set(v))] as const
-}
-
 /**
  * Horizontal drag along a track (Slider / VolumeFader): tap or drag sets the value; the responder keeps the drag
- * when the finger drifts off (the DOM's pointer capture). Children must be `pointerEvents="none"`.
+ * when the finger drifts off (the DOM's pointer capture). Right to left the low end is on the right, as
+ * React Native mirrors the `left` of what is drawn on the track. Children must be `pointerEvents="none"`.
  */
 export function useTrack(
   min: number,
@@ -254,7 +241,8 @@ export function useTrack(
   const origin = useRef(0)
   const at = (pageX: number) => {
     const f = clamp((pageX - origin.current) / w.current, 0, 1)
-    onChange?.(snapToStep(min + f * (max - min), min, max, step))
+    const way = isRtl() ? 1 - f : f
+    onChange?.(snapToStep(min + way * (max - min), min, max, step))
   }
   return {
     onLayout: (e: LayoutChangeEvent) => {

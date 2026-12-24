@@ -44,6 +44,9 @@
   }
   .vsl-combobox__sheet {
     font-family: var(--vsl-font-ui);
-    max-height: min(var(--vsl-select-max-height, calc(320px * var(--vsl-scale, 1))), max(var(--_fh, 100vh), 120px));
+    max-height: min(
+      var(--vsl-select-max-height, calc(320px * var(--vsl-scale, 1))),
+      max(var(--_fh, 100vh), 120px * var(--vsl-scale, 1))
+    );
   }
 }

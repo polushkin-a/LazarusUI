@@ -1,13 +1,13 @@
 'use client'
 // MultiSelect: an --vsl-s2 card with a "Select all" header row + checkbox item rows.
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .vsl-multi-select · __row[data-all] · __all · __count ·
-// __icon · __meta · __name · __sub · __in-use. Tokens: --vsl-card-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
+// __icon · __meta · __name · __sub · __in-use. Tokens: --vsl-multi-select-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { useLabels } from '../config'
 import { FormValue } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { Check } from './check'
 import './multiselect.css'
 

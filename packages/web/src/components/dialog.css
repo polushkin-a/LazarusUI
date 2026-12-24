@@ -29,7 +29,7 @@
     overflow: visible;
     inset: auto;
     z-index: auto;
-    border-radius: calc(24px * var(--vsl-scale, 1));
+    border-radius: calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
   }
   .vsl-dialog {
     width: var(--vsl-dialog-width, calc(320px * var(--vsl-scale, 1)));

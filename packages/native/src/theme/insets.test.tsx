@@ -55,9 +55,11 @@ it.each([
 it('Drawer: a sheet stops under the notch; centred on a wide screen it clears only what reaches it', () => {
   const sheet = app(<Drawer open side="bottom" onClose={() => {}} title="x" testID="d" />)
   const { rerender } = render(sheet)
-  expect(at('d').style.maxHeight).toBe('633px') // 700 - (59 + 8)
+  // As high as its place, which starts below the notch.
+  const top = () => [at('d').style.maxHeight, at('d').parentElement?.style.marginTop]
+  expect(top()).toEqual(['100%', '67px']) // 59 + 8
   rerender(app(<Drawer open side="bottom" onClose={() => {}} title="x" testID="d" />, {}))
-  expect(at('d').style.maxHeight).toBe('652px') // 700 - 48
+  expect(top()).toEqual(['100%', '48px'])
   page(664, 700) // 12 on either side
   rerender(sheet)
   expect(padding(at('d'))).toEqual([0, 28, 34, 18])

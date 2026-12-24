@@ -1,8 +1,8 @@
+import { ConfigProvider } from '@vessel-ui/core/react'
 import type React from 'react'
 import { createContext, useContext, useMemo } from 'react'
 import type { Insets } from 'react-native'
 import { type AppLabels, getTheme, type Palette, type Scheme, type Theme } from '@vessel-ui/core'
-import { ConfigProvider } from './config'
 import { InsetsContext } from './insets'
 
 const ThemeContext = createContext<Theme | undefined>(undefined)
@@ -18,6 +18,9 @@ export type VesselProviderProps = {
   labels?: AppLabels
   /** The language of dates, numbers and text order (`'de-DE'`). Default: the device's. */
   locale?: string
+  /** Multiplies the corner radii of every control: `0` = square corners, `0.5` = subtle. Default: that of the `theme`,
+   * else of the VesselProvider above, else 1. */
+  radiusScale?: number
 } & (
   | {
       /** A ready Theme — `getTheme(...)` or `createTheme(...)` from @vessel-ui/core, as the DOM `ThemeScope` takes. */
@@ -37,9 +40,15 @@ export function VesselProvider({
   insets,
   labels,
   locale,
+  radiusScale,
   children,
 }: VesselProviderProps) {
-  const theme = useMemo(() => given ?? getTheme(palette as Palette, scheme as Scheme), [given, palette, scheme])
+  const outer = useContext(ThemeContext)?.radiusScale
+  const theme = useMemo(() => {
+    const base = given ?? getTheme(palette as Palette, scheme as Scheme)
+    const corners = radiusScale ?? base.radiusScale ?? outer
+    return corners === base.radiusScale ? base : { ...base, radiusScale: corners }
+  }, [given, palette, scheme, radiusScale, outer])
   const above = useContext(InsetsContext)
   return (
     <ConfigProvider labels={labels} locale={locale}>

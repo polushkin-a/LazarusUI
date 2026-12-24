@@ -4,7 +4,7 @@
 // --vsl-toast-title-font-size 14.5 · --vsl-toast-font-size 12.5 · --vsl-toast-chip-radius 12.
 // Parts: .vsl-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
 // __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast.
-import { useLabels } from '../config'
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'

@@ -1,10 +1,10 @@
 // RN twin of web/components/datepicker — DatePicker.
+import { useLabels, useLocale, useDateField } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels, useLocale } from '../theme/config'
 import { useRef, useState } from 'react'
 import { Keyboard, TextInput, type TextInputInstance } from 'react-native'
-import { dayOrder, formatDay, readDay } from '@vessel-ui/core/internal'
-import { ariaState, ui, useControlled, useMergedRef, useT } from './base'
+import { dayOrder } from '@vessel-ui/core/internal'
+import { ariaState, ui, useMergedRef, useT } from './base'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarOptions } from './calendar'
 import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
@@ -58,34 +58,10 @@ export function DatePicker({
   const labels = useLabels('datePicker', own)
   const locale = useLocale(ownLocale)
   const t = useT(tp)
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  // The text while it isn't the value written out: being typed, or no date.
-  const [draft, setDraft] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string>()
+  const day = useDateField({ value: valueProp, defaultValue, onChange, locale, min, max, isDayDisabled })
+  const problem = day.problem && (day.problem === 'format' ? labels.format : labels.range)
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
-  // A day set from outside replaces what was typed.
-  const [seen, setSeen] = useState(value)
-  if (value !== seen) {
-    setSeen(value)
-    if (value) {
-      setDraft(null)
-      setProblem(undefined)
-    }
-  }
-  const put = (day: string) => {
-    setDraft(null)
-    setProblem(undefined)
-    if (day !== value) setValue(day)
-  }
-  const read = () => {
-    if (draft === null) return
-    if (draft.trim() === '') return put('')
-    const r = readDay(draft, { locale, min, max, isDayDisabled })
-    if ('day' in r) return put(r.day)
-    setProblem(r.problem === 'format' ? labels.format : labels.range)
-    if (value) setValue('')
-  }
   const wrong = error ?? problem
   const title = labels.open
   return (
@@ -113,9 +89,9 @@ export function DatePicker({
         >
           {(close) => (
             <Calendar
-              value={value}
-              onChange={(day) => {
-                put(day)
+              value={day.value}
+              onChange={(picked) => {
+                day.put(picked)
                 close()
               }}
               {...{ min, max, isDayDisabled, locale, weekStart, labels: own, t }}
@@ -128,7 +104,7 @@ export function DatePicker({
         ref={useMergedRef(input, inputRef)}
         {...inputWith(
           {
-            value: draft ?? (value ? formatDay(value, locale) : ''),
+            value: day.text,
             placeholder: placeholder ?? labels.pattern(dayOrder(locale).pattern),
             placeholderTextColor: t.onVar,
             keyboardType: 'numbers-and-punctuation',
@@ -139,13 +115,10 @@ export function DatePicker({
             onFocus: () => setFocus(true),
             onBlur: () => {
               setFocus(false)
-              read()
+              day.read()
             },
-            onSubmitEditing: read,
-            onChangeText: (text) => {
-              setDraft(text)
-              setProblem(undefined)
-            },
+            onSubmitEditing: day.read,
+            onChangeText: day.type,
             style: {
               flex: 1,
               minWidth: 0,

@@ -3,13 +3,13 @@
 // 2px --vsl-primary ring). Tokens: --vsl-icon-grid-columns 6 · --vsl-icon-grid-gap 8 · --vsl-icon-grid-glyph 22 ·
 // --vsl-icon-cell-radius 12 · --vsl-icon-cell-radius-selected 14. Parts: .vsl-icon-grid · __cell[data-selected] ·
 // __icon · __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import type { HTMLAttributes, Ref } from 'react'
 import { useRovingKeys } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
 import './icongrid.css'
 
 export interface IconGridImage {

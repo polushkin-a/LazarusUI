@@ -7,14 +7,13 @@
 // Options can come from a server: turn the built-in filter off (`filter={false}`), load on `onQuery` and set `loading`.
 // Parts: TextField's, under .vsl-field.vsl-combobox[data-open] · __button · __icon · __sheet[data-side] · __status, and
 // Select's option parts. Tokens: see ./field and ./select.
+import { useLabels, useCombobox } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { matchesText } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
-import { useLabels } from '../config'
 import { composing, useFloating } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, cx, useControlled, useMergedRef, useOpen } from '../system'
+import { type CSSVars, cx, useMergedRef } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
 import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
 import { focusInside, type TextFieldProps, useFieldIds } from './textfield'
@@ -62,8 +61,6 @@ export interface ComboboxProps
   labels?: LabelsOf<'combobox'>
 }
 
-const byText = (o: SelectOption, q: string) => matchesText(`${o.label} ${o.sub ?? ''}`, q)
-
 /** Marks the first match, whichever it is once the options are there. */
 const BEST = -2
 /** Marks none: an emptied field that Enter clears. */
@@ -74,7 +71,7 @@ export function Combobox({
   value: valueProp,
   defaultValue = '',
   onChange,
-  filter = byText,
+  filter,
   onQuery,
   loading,
   allowCustom,
@@ -100,10 +97,10 @@ export function Combobox({
   ...frame
 }: ComboboxProps) {
   const labels = useLabels('combobox', own)
-  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
-  // The typed text; `null` while the field shows the chosen label.
-  const [query, setQuery] = useState<string | null>(null)
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  const { value, current, query, text, found, search, choose, settle, setOpen, open, reset } = useCombobox({
+    ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom },
+    ...{ open: openProp, defaultOpen, onOpenChange },
+  })
   const [mark, setActive] = useState(-1)
   const pill = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -112,12 +109,7 @@ export function Combobox({
   const ids = useFieldIds(inputProps?.id, required, error, helper)
   const locked = disabled || inputProps?.readOnly
 
-  // Options that come from a server change with every search: the chosen one is remembered.
-  const known = useRef<SelectOption>(undefined)
-  const current = options.find((o) => o.value === value) ?? (known.current?.value === value ? known.current : undefined)
-  known.current = current
-  const label = current?.label ?? (allowCustom ? value : '')
-  const shown = arrange(query && filter ? options.filter((o) => filter(o, query)) : options)
+  const shown = arrange(found)
   const active = mark === BEST ? firstEnabled(shown) : mark
   const isOpen = open && !locked
   // Opened by a press, a key or the app: on the chosen option.
@@ -138,31 +130,13 @@ export function Combobox({
     if (isOpen && active >= 0) document.getElementById(optId(active))?.scrollIntoView?.({ block: 'nearest' })
   })
 
-  const search = (q: string | null) => {
-    if ((q ?? '') !== (query ?? '')) onQuery?.(q ?? '')
-    setQuery(q)
-  }
   const show = () => {
     if (isOpen || locked) return
     setOpen(true)
   }
   const close = () => setOpen(false)
-  const choose = (v: string) => {
-    close()
-    search(null)
-    if (v !== value) setValue(v)
-  }
   const pick = (o: SelectOption) => {
     if (!o.disabled) choose(o.value)
-  }
-  /** What the typed text stands for when nothing was picked: an option of that name, nothing, or itself. */
-  const settle = () => {
-    if (query === null) return close()
-    const text = query.trim()
-    const same = options.find((o) => !o.disabled && o.label.toLowerCase() === text.toLowerCase())
-    if (text === '') choose('')
-    else if (same) choose(same.value)
-    else choose(allowCustom ? text : value)
   }
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(e)
@@ -242,7 +216,7 @@ export function Combobox({
           aria-controls={listed ? `${id}-list` : undefined}
           aria-autocomplete="list"
           aria-activedescendant={listed && active >= 0 ? optId(active) : undefined}
-          value={query ?? label}
+          value={text}
           onKeyDown={onKey}
           onClick={(e) => {
             inputProps?.onClick?.(e)
@@ -262,7 +236,7 @@ export function Combobox({
             settle()
           }}
         />
-        {!hideClear && !locked && (query ?? label) !== '' && (
+        {!hideClear && !locked && text !== '' && (
           <button
             type="button"
             className="vsl-combobox__button"
@@ -316,16 +290,7 @@ export function Combobox({
           )}
         </div>
       )}
-      <FormValue
-        name={name}
-        value={value || undefined}
-        disabled={disabled}
-        onReset={() => {
-          search(null)
-          setOpen(false)
-          reset()
-        }}
-      />
+      <FormValue name={name} value={value || undefined} disabled={disabled} onReset={reset} />
     </FieldFrame>
   )
 }

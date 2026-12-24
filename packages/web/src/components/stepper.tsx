@@ -4,14 +4,14 @@
 // Tokens: --vsl-stepper-height 44 · --vsl-stepper-radius 22 · --vsl-stepper-button 36 · --vsl-stepper-font-size 17 ·
 // --vsl-stepper-value-width (64, 84 with a unit). Parts: .vsl-stepper[data-unit][data-editing][data-disabled] ·
 // __button · __icon · __value · __unit · __input.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp as clampTo, numberOf, stepBy } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
-import { useLabels } from '../config'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
 import './stepper.css'
 
 export interface StepperProps
