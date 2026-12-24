@@ -43,7 +43,7 @@ describe('TextField and TextArea', () => {
 
   it('the text area counts toward its max', () => {
     const onChange = vi.fn()
-    const { rerender } = render(<TextArea label="Notes" max={20} value="Hello" onChange={onChange} />)
+    const { rerender } = render(<TextArea label="Notes" maxLength={20} value="Hello" onChange={onChange} />)
     // the counter shows while typing
     expect(screen.queryByText('5 / 20')).toBeNull()
     fireEvent.focus(screen.getByLabelText('Notes'))
@@ -103,7 +103,7 @@ describe('SecretField', () => {
 describe('SearchBar and Stepper', () => {
   it('search types, counts its matches and clears', () => {
     const onChange = vi.fn()
-    render(<SearchBar value="mi" matches={3} clearLabel="Leeren" onChange={onChange} />)
+    render(<SearchBar value="mi" matches={3} labels={{ clear: 'Leeren' }} onChange={onChange} />)
     type(screen.getByLabelText('Search'), 'mic')
     expect(onChange).toHaveBeenCalledWith('mic')
     fireEvent.click(screen.getByRole('button', { name: 'Leeren' }))
@@ -112,11 +112,13 @@ describe('SearchBar and Stepper', () => {
 
   it('the stepper steps without float noise; disabled, neither its buttons nor a screen reader move it', () => {
     const onChange = vi.fn()
-    const { rerender } = render(<Stepper label="Gain" value={0.2} min={0} max={1} step={0.1} onChange={onChange} />)
+    const { rerender } = render(
+      <Stepper aria-label="Gain" value={0.2} min={0} max={1} step={0.1} onChange={onChange} />,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
     expect(onChange).toHaveBeenLastCalledWith(0.3)
     onChange.mockClear()
-    rerender(<Stepper label="Gain" value={0.2} min={0} max={1} step={0.1} disabled onChange={onChange} />)
+    rerender(<Stepper aria-label="Gain" value={0.2} min={0} max={1} step={0.1} disabled onChange={onChange} />)
     fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
     const adj = screen.getAllByLabelText('Gain').find((e) => e.getAttribute('aria-valuenow')) as HTMLElement
     const props = Object.entries(adj).find(([k]) => k.startsWith('__reactProps'))?.[1] as {
@@ -129,7 +131,7 @@ describe('SearchBar and Stepper', () => {
   it('the stepper steps within its range and reads its value', () => {
     const onChange = vi.fn()
     const { rerender } = render(
-      <Stepper label="Cell" value={50} min={40} max={60} step={5} suffix=" px" onChange={onChange} />,
+      <Stepper aria-label="Cell" value={50} min={40} max={60} step={5} suffix=" px" onChange={onChange} />,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
     fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
@@ -150,7 +152,16 @@ describe('Select', () => {
   ]
   it('a combobox names its value; it opens, picks and closes; a disabled option stays', () => {
     const onChange = vi.fn()
-    render(<Select label="Device" placeholder="Pick one" value="a" options={options} onChange={onChange} note="Note" />)
+    render(
+      <Select
+        aria-label="Device"
+        placeholder="Pick one"
+        value="a"
+        options={options}
+        onChange={onChange}
+        helper="Note"
+      />,
+    )
     const box = screen.getByRole('combobox')
     expect(box.getAttribute('aria-label')).toBe('Device, Alpha')
     expect(box.getAttribute('aria-expanded')).toBe('false')

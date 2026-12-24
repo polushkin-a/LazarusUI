@@ -1,10 +1,12 @@
 // RN twin of the web feedback components — Badge, StatusDot, Progress, Skeleton, WaveProgress,
 // Loader. The DOM's CSS keyframes become Animated loops.
+import { useLabels } from '../theme/config'
 import { useMemo, useState } from 'react'
 import { Animated, type DimensionValue, Easing, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { clamp, LOADER_SHAPES, morphPath, type Theme, wavePath } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme } from '@vessel-ui/core'
+import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@vessel-ui/core/internal'
+import { Icon, type IconSource } from '../icons/Icon'
 import { ariaValue, mono, ui, useT } from './base'
 import { useLoop } from './motion'
 import { type Tone, tones } from './tones'
@@ -24,7 +26,7 @@ export function Badge({
 }: {
   children: React.ReactNode
   tone?: Tone
-  icon?: string
+  icon?: IconSource
   compact?: boolean
   mono?: boolean
   t?: Theme
@@ -103,7 +105,7 @@ export function StatusDot({
 export function Progress({
   value,
   width = 240,
-  label = 'Progress',
+  'aria-label': name,
   t: tp,
   ...box
 }: {
@@ -111,17 +113,18 @@ export function Progress({
   value?: number
   /** Default 240. */
   width?: DimensionValue
-  /** Accessible name. */
-  label?: string
+  /** Names it for screen readers. Default: `labels.progress.name` of the VesselProvider. */
+  'aria-label'?: string
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('progress')
   const t = useT(tp)
   // standing still, the bar sits at the start of the track, as on the web
   const v = useLoop(1300, value == null, false, 35 / 135)
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel={label}
+      accessibilityLabel={name ?? labels.name}
       aria-busy={value == null}
       {...ariaValue(value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) })}
       {...handleProps(box)}
@@ -202,17 +205,18 @@ const waveFor = (width: number) => {
 export function WaveProgress({
   width = 150,
   color,
-  label = 'Loading',
+  'aria-label': name,
   t: tp,
   ...box
 }: {
   /** Default 150. */
   width?: DimensionValue
   color?: string
-  /** Accessible name. */
-  label?: string
+  /** Names it for screen readers. Default: `labels.loader.name` of the VesselProvider. */
+  'aria-label'?: string
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('loader')
   const t = useT(tp)
   const v = useLoop(1400)
   // the line is drawn to the bar's real width, which `flex` or a percentage decides
@@ -221,7 +225,7 @@ export function WaveProgress({
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel={label}
+      accessibilityLabel={name ?? labels.name}
       aria-busy
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       {...handleProps(box)}
@@ -261,17 +265,18 @@ const EASE = Easing.bezier(0.65, 0, 0.35, 1)
 export function Loader({
   container,
   size = container ? 26 : 20,
-  label = 'Loading',
+  'aria-label': name,
   t: tp,
   ...box
 }: {
   /** Shape size. Default 20, or 26 on the tile. */
   size?: number
   container?: boolean
-  /** Accessible name. */
-  label?: string
+  /** Names it for screen readers. Default: `labels.loader.name` of the VesselProvider. */
+  'aria-label'?: string
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('loader')
   const t = useT(tp)
   // reduced motion: a still circle
   const v = useLoop(2400)
@@ -290,7 +295,7 @@ export function Loader({
     return (
       <View
         accessibilityRole="progressbar"
-        accessibilityLabel={label}
+        accessibilityLabel={name ?? labels.name}
         aria-busy
         {...handleProps(box)}
         style={[
@@ -312,7 +317,7 @@ export function Loader({
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel={label}
+      accessibilityLabel={name ?? labels.name}
       aria-busy
       {...handleProps(box)}
       style={boxStyle(box)}

@@ -7,7 +7,6 @@ export const INPUTS: DocPage[] = [
     group: 'Inputs',
     summary:
       'Five variants, three sizes, icons on either side, a loading state and a spring press — every dimension a token.',
-    module: 'buttons',
     imports: ['Button'],
     api: ['Button'],
     demos: [
@@ -92,7 +91,6 @@ export const INPUTS: DocPage[] = [
     title: 'IconButton & Fab',
     group: 'Inputs',
     summary: 'A square icon button that can toggle, and a floating action button that can carry a label.',
-    module: 'buttons',
     imports: ['IconButton', 'Fab'],
     api: ['IconButton', 'Fab'],
     demos: [
@@ -106,7 +104,7 @@ export const INPUTS: DocPage[] = [
       <IconButton icon="settings" title="Settings" />
       <IconButton icon="search" title="Search" tonal />
       <IconButton icon="favorite" title="Like" selected={on} onClick={() => setOn(!on)} />
-      <IconButton icon="delete" title="Delete" color="var(--vsl-crit)" size={40} glyph={20} />
+      <IconButton icon="delete" title="Delete" color="var(--vsl-crit)" size={40} iconSize={20} />
     </Row>
   )
 }`,
@@ -134,7 +132,6 @@ export const INPUTS: DocPage[] = [
     title: 'TextField & TextArea',
     group: 'Inputs',
     summary: 'A 44px pill with a label, helper, error, counter, icons and units — controlled or not.',
-    module: 'textfield',
     imports: ['TextField', 'TextArea'],
     api: ['TextField', 'TextArea', 'FieldFrame'],
     demos: [
@@ -161,7 +158,7 @@ export const INPUTS: DocPage[] = [
       },
       {
         title: 'Text area',
-        code: `<TextArea label="Notes" placeholder="Anything to remember…" max={200} rows={4} width={340} />`,
+        code: `<TextArea label="Notes" placeholder="Anything to remember…" maxLength={200} rows={4} width={340} />`,
       },
       {
         title: 'Your own field, same frame',
@@ -192,7 +189,6 @@ export const INPUTS: DocPage[] = [
     title: 'SearchBar & SecretField',
     group: 'Inputs',
     summary: 'A search pill with a live match count and clear button; a key field that masks a saved secret.',
-    module: 'search',
     imports: ['SearchBar', 'SecretField'],
     api: ['SearchBar', 'SecretField'],
     demos: [
@@ -205,7 +201,7 @@ export const INPUTS: DocPage[] = [
   return (
     <Stack gap={12} width={340}>
       <SearchBar value={q} onChange={setQ} matches={hits.length} placeholder="Search files" onSubmit={(v) => alert(v)} />
-      <Text variant="caption" tone="muted">{hits.join(' · ') || 'Nothing'}</Text>
+      <Text variant="caption" color="muted">{hits.join(' · ') || 'Nothing'}</Text>
     </Stack>
   )
 }`,
@@ -228,7 +224,6 @@ export const INPUTS: DocPage[] = [
     title: 'Stepper',
     group: 'Inputs',
     summary: '− value + on a pill. Tap the number to type one; the buttons dim at the limits.',
-    module: 'stepper',
     imports: ['Stepper'],
     api: ['Stepper'],
     demos: [

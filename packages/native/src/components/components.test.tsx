@@ -6,7 +6,7 @@ import { getTheme, registerIcons } from '@vessel-ui/core'
 import { Guides, Scrim, Wiggle } from '../grid/editMode'
 import { PageDots } from '../grid/PageDots'
 import { Icon } from '../icons/Icon'
-import { ThemeProvider, useVesselTheme, useOptionalTheme } from '../theme'
+import { VesselProvider, useVesselTheme, useOptionalTheme } from '../theme/VesselProvider'
 import { injectWebStyles } from '../webStyles'
 import { Tile, TileStateContext, useTileSurface } from './Tile'
 import {
@@ -152,10 +152,10 @@ describe('tile chrome', () => {
         <EditOutline t={t} />
         <PressVeil t={t} />
         <RemoveBadge t={t} onPress={onRemove} />
-        <RemoveBadge t={t} hot label="Entfernen" />
+        <RemoveBadge t={t} hot title="Entfernen" />
         <LockBadge t={t} />
         <RotateBadge t={t} onPress={onRotate} />
-        <RotateBadge t={t} disabled onPress={onRotate} label="Drehen" />
+        <RotateBadge t={t} disabled onPress={onRotate} title="Drehen" />
         <SizeChip t={t} label="2×1" />
         {(['n', 'e', 's', 'w'] as const).map((edge) => (
           <ResizePad key={edge} t={t} edge={edge} live={edge === 'e'} />
@@ -186,12 +186,12 @@ describe('tile chrome', () => {
 describe('grid pieces', () => {
   it('page dots: a named button per page, the current one selected', () => {
     const goToPage = vi.fn()
-    const { rerender } = render(<PageDots t={t} totalPages={3} page={1} goToPage={goToPage} />)
+    const { rerender } = render(<PageDots t={t} count={3} page={1} onPageChange={goToPage} />)
     expect(screen.getByRole('button', { name: 'Page 2' }).getAttribute('aria-current')).toBe('page')
     fireEvent.click(screen.getByRole('button', { name: 'Page 3' }))
     expect(goToPage).toHaveBeenCalledWith(2)
     rerender(
-      <PageDots t={t} totalPages={2} page={0} landscape goToPage={goToPage} pageLabel={(i) => `Seite ${i + 1}`} />,
+      <PageDots t={t} count={2} page={0} landscape onPageChange={goToPage} labels={{ page: (n) => `Seite ${n}` }} />,
     )
     expect(screen.getByRole('button', { name: 'Seite 1' })).toBeTruthy()
   })
@@ -199,7 +199,7 @@ describe('grid pieces', () => {
   it('page dots: a row under the grid, stood up beside it in landscape; the long dot is the current page', () => {
     const shape = (landscape: boolean) => {
       const { container, unmount } = render(
-        <PageDots t={t} totalPages={2} page={1} landscape={landscape} goToPage={() => {}} />,
+        <PageDots t={t} count={2} page={1} landscape={landscape} onPageChange={() => {}} />,
       )
       const pill = container.firstElementChild as HTMLElement
       const dots = screen.getAllByRole('button').map((b) => (b.firstElementChild as HTMLElement).style)
@@ -234,22 +234,22 @@ describe('grid pieces', () => {
 })
 
 describe('theme, icons, web styles', () => {
-  it('ThemeProvider gives a palette or a ready theme; outside one the strict hook throws', () => {
+  it('VesselProvider gives a palette or a ready theme; outside one the strict hook throws', () => {
     const light = getTheme('palenight', 'light')
     const byPalette = renderHook(() => useVesselTheme(), {
       wrapper: ({ children }) => (
-        <ThemeProvider palette="palenight" scheme="light">
+        <VesselProvider palette="palenight" scheme="light">
           {children}
-        </ThemeProvider>
+        </VesselProvider>
       ),
     })
     expect(byPalette.result.current.bg).toBe(light.bg)
     const given = renderHook(() => useOptionalTheme(), {
-      wrapper: ({ children }) => <ThemeProvider theme={t}>{children}</ThemeProvider>,
+      wrapper: ({ children }) => <VesselProvider theme={t}>{children}</VesselProvider>,
     })
     expect(given.result.current).toBe(t)
     expect(renderHook(() => useOptionalTheme()).result.current).toBeUndefined()
-    expect(() => renderHook(() => useVesselTheme())).toThrow(/ThemeProvider/)
+    expect(() => renderHook(() => useVesselTheme())).toThrow(/VesselProvider/)
   })
 
   it('Icon draws a known glyph, a hyphenated name, a registered one, and falls back for an unknown one', () => {

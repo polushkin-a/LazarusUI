@@ -1,4 +1,4 @@
-// The insets of the ThemeProvider: what opens at the edge of the screen keeps clear of them.
+// The insets of the VesselProvider: what opens at the edge of the screen keeps clear of them.
 import { act, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { Animated } from 'react-native'
@@ -11,13 +11,13 @@ import { Popover } from '../controls/popover'
 import { Dialog } from '../controls/surfaces'
 import { ToastRegion } from '../controls/toastregion'
 import { insetPadding } from './insets'
-import { ThemeProvider } from './ThemeProvider'
+import { VesselProvider } from './VesselProvider'
 
 const SAFE = { top: 59, right: 40, bottom: 34, left: 30 }
 const app = (children: ReactElement, insets: Partial<typeof SAFE> | undefined = SAFE) => (
-  <ThemeProvider palette="palenight" scheme="dark" insets={insets}>
+  <VesselProvider palette="palenight" scheme="dark" insets={insets}>
     {children}
-  </ThemeProvider>
+  </VesselProvider>
 )
 const page = (width: number, height: number) => {
   vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(width)
@@ -99,8 +99,8 @@ it('Dialog: its margin to the edges is at least the safe area; an inline one has
   render(
     app(
       <>
-        <Dialog title="x" testID="d" />
-        <Dialog inline title="x" testID="inline" />
+        <Dialog open title="x" testID="d" />
+        <Dialog open inline title="x" testID="inline" />
       </>,
     ),
   )
@@ -130,12 +130,12 @@ it('Popover: opens inside the safe area, and turns over at its bottom', () => {
   expect(open(100, 530)).toEqual(['100px', '424px']) // 100 more would end under 700 - 34 - 8
 })
 
-it('a ThemeProvider without insets, a theme for one part of the app, leaves those above in force', () => {
+it('a VesselProvider without insets, a theme for one part of the app, leaves those above in force', () => {
   render(
     app(
-      <ThemeProvider palette="palenight" scheme="light">
+      <VesselProvider palette="palenight" scheme="light">
         <Drawer open onClose={() => {}} title="x" testID="d" />
-      </ThemeProvider>,
+      </VesselProvider>,
     ),
   )
   expect(padding(at('d'))[0]).toBe(59)

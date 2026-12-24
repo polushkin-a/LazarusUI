@@ -78,8 +78,7 @@ codegen): add `react-native-web` and alias those modules to the stubs in your `v
 ### React DOM
 
 ```tsx
-import { createTheme, VesselProvider } from '@vessel-ui/web'
-import { Button } from '@vessel-ui/web/buttons' // any component, as its own module
+import { Button, createTheme, VesselProvider } from '@vessel-ui/web'
 
 const theme = createTheme({ palette: 'palenight', scheme: 'dark' }) // or { seed: { h: 150, c: 0.14 } }
 
@@ -103,15 +102,16 @@ Everything is customizable at four levels — details in [docs/customization.md]
 - **Component tokens** — `--vsl-button-height`, `--vsl-field-radius`, … (listed on each component page).
 - **Props** — every DOM component takes `className`, `style`, `ref`, native attributes, layout props (`width`,
   `height`, `min/max*`, `flex`, `grow`, `shrink`, `basis`, `alignSelf`, `margin`; a number is px, a string is any CSS
-  value), colour props (a theme role or any CSS colour), texts / i18n through `labels`, controlled and uncontrolled
-  modes.
+  value), colour props (a theme role or any CSS colour), controlled and uncontrolled modes. One idea has one name in
+  every component: [docs/props.md](docs/props.md).
+- **Texts and language** — `labels` and `locale` on `VesselProvider`, once for the whole app.
+- **Links** — `render={<RouterLink to="/x" />}` makes a button, a card or a menu item a link of your router.
 - **Forms** — controls with a `name` submit with the `<form>`, a form reset puts back their `defaultValue`, and a
   required `Check` holds the form until it is on.
 - **Layout** — `View`, `Stack`, `Row`, `Grid`, `Text`, `Divider` instead of hand-written CSS.
 
-Subpaths: `@vessel-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
-`/all-icons`, `/chrome`, `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Everything is tree-shakable,
-from the root entry too; icons are yours to pass or register (see [Icons](#icons)).
+Entries: `@vessel-ui/web`, `@vessel-ui/web/all-icons`, `@vessel-ui/core/icons`. A bundler takes in only the components you
+import; icons are yours to pass or register (see [Icons](#icons)).
 Peer dependencies: `react`, `react-dom`. Styles are plain CSS files that each component imports (inside
 `@layer vessel`, so your own unlayered CSS always wins) — any bundler that handles CSS imports works (Vite, Next.js,
 webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
@@ -120,11 +120,10 @@ webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
 
 ## Theme (`core`)
 
-- **23 palettes** (`PALETTE_LIST`, `PALETTE_ORDER`) — each defined by 4 oklch numbers (`SEEDS`); `genTokens` derives
-  ~24 tokens per scheme (`dark` / `light`) and returns **ready sRGB** — native RN does not understand `oklch()`.
+- **23 palettes** (`PALETTE_LIST`) — each defined by 4 oklch numbers, which give ~24 tokens per
+  scheme (`dark` / `light`) in **ready sRGB** — native RN does not understand `oklch()`.
 - `getTheme(palette, scheme) → Theme`: tokens `bg s1 s2 s3 on onVar outline track primary onPrimary pc onPc tertiary
   onTertiary tc onTc ok okC warn warnC crit critC onStatus scrim` + shadows `shadowCard / shadowButton`.
-  Legacy aliases (`card`, `sheet`, `blue`, `cyan`, `orange`, …) are kept for compatibility and marked `@deprecated`.
 - `createTheme({ palette?, seed?, scheme?, tokens?, shadowColor? })` — a theme of your own: a built-in palette, your
   own oklch seed (`{ h, c, h2?, c2? }`) and/or exact token overrides.
 - `themeCssVars(t)` — the theme as `--vsl-bg`, `--vsl-primary`, … for the DOM. `OLED_THEME` — a pure black theme.
@@ -223,7 +222,7 @@ const pager = usePager({ items, rows, landscape, editing })   // stride?: the pa
   renderTile={(it, size) => <MyTile item={it} {...size} />}
   busy={pending}                           {/* an edit in flight: the tile dims with a spinner, the grid is locked */}
 />
-<PageDots t={t} totalPages={pager.totalPages} page={pager.page} goToPage={pager.goToPage} />
+<PageDots t={t} count={pager.totalPages} page={pager.page} onPageChange={pager.goToPage} />
 ```
 
 View mode: swipe between pages, tap / hold a tile. Edit mode: wiggle, ✕, long press to drag (the tile lifts over a
@@ -268,7 +267,7 @@ scaled with CSS — pointer deltas are divided by the on-screen scale. For nativ
 ## Controls (`web` and `native`)
 
 One set in two renderers: the same names and props (the RN version also takes an optional `t` — otherwise it reads
-the theme from the nearest `ThemeProvider`). Platform differences: `FieldText` on RN uses `onChangeText` instead of a
+the theme from the nearest `VesselProvider`). Platform differences: `FieldText` on RN uses `onChangeText` instead of a
 DOM event; file drag-and-drop (`PathField`/`DropArea`) is DOM-only — on RN the state comes from the `dragOver`/`state`
 props and picking goes through `onBrowse`/`onClick`; `ShortcutRecorder` listens to the keyboard in the DOM and on
 react-native-web; `Tooltip` is hover on the web and long press on touch; `Dialog` without `inline` is a `Modal` on
@@ -289,14 +288,15 @@ side by side, is on the demo's Controls page.
 
 247 icons (Material Symbols Rounded) — inline 24×24 paths in `core`, no icon font. A plain name is the outlined glyph,
 `<name>_fill` the filled one where it differs (`<Icon name="bolt" filled />`). Each icon is a named export (`iconBolt`,
-`iconBoltFill`) and `ICON_PATHS` maps every name to its path. An `icon` prop, and `Icon`'s `name`, takes either:
+`iconBoltFill`) and `ICON_PATHS` maps every name to its path. An `icon` prop, and `Icon`'s `name`, takes:
 
 - the icon itself, `<Button icon={iconBolt}>`, or any 24×24 SVG path of yours: only that icon is bundled, and it
   works in a server component as it is;
 - a name, `icon="bolt"`, from a registry. On the web it holds the glyphs the components draw themselves; add yours
   with `registerIcons({ bolt: iconBolt })`, or the whole set (60 KB gzipped) with `import '@vessel-ui/web/all-icons'`.
-  In Next.js do either in the client component around your app. The native package registers the whole set by itself;
-- an unregistered name draws a generic glyph and warns once.
+  In Next.js do either in the client component around your app. The native package registers the whole set by itself.
+  An unregistered name draws a generic glyph and warns once;
+- an element of your own, `icon={<Lightning />}`, from any icon library.
 
 To add an icon to the set, add its name in `packages/core/src/icons/generate.mjs` and run `npm run icons`.
 

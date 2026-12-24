@@ -21,7 +21,7 @@
     letter-spacing: inherit;
     text-align: start;
   }
-  .vsl-unbutton:disabled {
+  .vsl-unbutton:is(:disabled, [data-disabled]) {
     cursor: default;
   }
   /* Read by screen readers, not drawn (instructions, live announcements). */

@@ -2,15 +2,16 @@
 // keyboard: the recorder listens to the keyboard on react-native-web only.
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
-import { keyName, type Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { keyName, metaName } from '@vessel-ui/core/internal'
+import { useLabels } from '../theme/config'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 import { useLoop } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const PRETTY: Record<string, string> = {
   Control: 'Ctrl',
-  Meta: 'Win',
   ' ': 'Space',
   ArrowUp: '↑',
   ArrowDown: '↓',
@@ -46,7 +47,7 @@ function PadBtn({
   onPress,
 }: {
   t: Theme
-  icon: string
+  icon: IconSource
   label: string
   disabled?: boolean
   onPress: () => void
@@ -70,17 +71,6 @@ function PadBtn({
   )
 }
 
-/** Texts (i18n) — the same keys as the DOM recorder's `labels`. */
-export interface ShortcutRecorderLabels {
-  idle?: string
-  record?: string
-  listening?: string
-  pressKey?: string
-  cancel?: string
-  rerecord?: string
-  clear?: string
-}
-
 /** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
  * --vsl-warn ring + note. Re-record and clear live inside the pad. */
 export function ShortcutRecorder({
@@ -88,7 +78,7 @@ export function ShortcutRecorder({
   conflict,
   disabled,
   onChange,
-  labels,
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -96,27 +86,23 @@ export function ShortcutRecorder({
   conflict?: string
   disabled?: boolean
   onChange: (combo: string[]) => void
-  labels?: ShortcutRecorderLabels
+  labels?: LabelsOf<'shortcutRecorder'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('shortcutRecorder', own)
   const t = useT(tp)
-  const L = {
-    idle: 'Click, then press keys',
-    record: 'Record',
-    listening: 'Listening… press a combo',
-    pressKey: '+ press a key…',
-    cancel: 'Cancel',
-    rerecord: 'Re-record',
-    clear: 'Clear',
-    ...labels,
-  }
   const [rec, setRec] = useState(false)
   const [mods, setMods] = useState<string[]>([])
   const pulse = useLoop(600, rec, true)
   useEffect(() => {
     if (!rec || Platform.OS !== 'web' || typeof document === 'undefined') return
     const held = (e: KeyboardEvent) =>
-      [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Win'].filter(Boolean) as string[]
+      [
+        e.ctrlKey && 'Ctrl',
+        e.altKey && 'Alt',
+        e.shiftKey && 'Shift',
+        e.metaKey && (labels.meta ?? metaName(navigator.platform)),
+      ].filter(Boolean) as string[]
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault()
       const m = held(e)
@@ -133,7 +119,7 @@ export function ShortcutRecorder({
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('keyup', onUp)
     }
-  }, [rec, onChange])
+  }, [rec, onChange, labels.meta])
   const start = () => {
     if (disabled) return
     setRec(true)
@@ -164,7 +150,7 @@ export function ShortcutRecorder({
     <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {rec || combo.length ? (
         // Not a button: it holds some.
-        <View role="group" accessibilityLabel={combo.length ? combo.join('+') : L.listening} style={pad}>
+        <View role="group" accessibilityLabel={combo.length ? combo.join('+') : labels.listening} style={pad}>
           {rec ? (
             <>
               <Animated.View
@@ -181,13 +167,13 @@ export function ShortcutRecorder({
               >
                 {caps(mods)}
                 <Text numberOfLines={1} style={{ ...ui(400), fontSize: 14, color: t.onVar }}>
-                  {mods.length ? L.pressKey : L.listening}
+                  {mods.length ? labels.pressKey : labels.listening}
                 </Text>
               </View>
               <PadBtn
                 t={t}
                 icon="close"
-                label={L.cancel}
+                label={labels.cancel}
                 onPress={() => {
                   setRec(false)
                   setMods([])
@@ -201,16 +187,16 @@ export function ShortcutRecorder({
               >
                 {caps(combo)}
               </View>
-              <PadBtn t={t} icon="refresh" label={L.rerecord} disabled={disabled} onPress={start} />
-              <PadBtn t={t} icon="close" label={L.clear} disabled={disabled} onPress={() => onChange([])} />
+              <PadBtn t={t} icon="refresh" label={labels.rerecord} disabled={disabled} onPress={start} />
+              <PadBtn t={t} icon="close" label={labels.clear} disabled={disabled} onPress={() => onChange([])} />
             </>
           ) : null}
         </View>
       ) : (
-        <Pressable {...a11yProps({ label: L.record }, disabled)} disabled={disabled} onPress={start} style={pad}>
+        <Pressable {...a11yProps({ label: labels.record }, disabled)} disabled={disabled} onPress={start} style={pad}>
           <Icon name="keyboard" size={20} color={t.onVar} />
-          <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>{L.idle}</Text>
-          {!disabled ? <Text style={{ ...ui(700), fontSize: 13, color: t.primary }}>{L.record}</Text> : null}
+          <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>{labels.idle}</Text>
+          {!disabled ? <Text style={{ ...ui(700), fontSize: 13, color: t.primary }}>{labels.record}</Text> : null}
         </Pressable>
       )}
       {conflict ? (

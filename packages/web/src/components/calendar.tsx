@@ -5,10 +5,10 @@
 // ends of the week, Page keys by a month (Shift: a year), Enter or Space picks.
 // Parts: .vsl-calendar · __head · __title · __grid · __weekday · __day[data-outside][data-today][data-selected].
 // Tokens: --vsl-calendar-day 38 · --vsl-calendar-radius (days, 12).
+import type { DayLimits, LabelsOf } from '@vessel-ui/core'
 import {
   addDays,
   addMonths,
-  type DayLimits,
   dayNumber,
   dayOff,
   formatDay,
@@ -17,8 +17,9 @@ import {
   today,
   weekdayNames,
   weekStartOf,
-} from '@vessel-ui/core'
+} from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from 'react'
+import { useLabels, useLocale } from '../config'
 import { isRtl } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
 import { IconButton } from './buttons'
@@ -32,12 +33,12 @@ export interface CalendarProps
   value?: string
   defaultValue?: string
   onChange?: (day: string) => void
-  /** Language of the names and start of the week. Default: the browser's. */
+  /** Language of the names and start of the week. Default: that of the VesselProvider, else the browser's. */
   locale?: string
   /** Where the week starts, 0 = Sunday. Default: by `locale`. */
   weekStart?: number
-  /** Accessible names of the arrows (i18n). */
-  labels?: { previous?: string; next?: string }
+  /** Accessible names of the arrows. */
+  labels?: LabelsOf<'calendar'>
   ref?: Ref<HTMLDivElement>
 }
 
@@ -48,11 +49,14 @@ export function Calendar({
   min = '0001-01-01',
   max = '9999-12-31',
   isDayDisabled,
-  locale,
-  weekStart = weekStartOf(locale),
-  labels = {},
+  locale: ownLocale,
+  weekStart: ownStart,
+  labels: own,
   ...props
 }: CalendarProps) {
+  const labels = useLabels('calendar', own)
+  const locale = useLocale(ownLocale)
+  const weekStart = ownStart ?? weekStartOf(locale)
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const now = today()
   const within = (day: string) => (day < min ? min : day > max ? max : day)
@@ -117,8 +121,8 @@ export function Calendar({
         <div className="vsl-calendar__title" id={titleId} aria-live="polite">
           {formatDay(on, locale, { month: 'long', year: 'numeric' })}
         </div>
-        {arrow(-1, 'chevron_left', labels.previous ?? 'Previous month')}
-        {arrow(1, 'chevron_right', labels.next ?? 'Next month')}
+        {arrow(-1, 'chevron_left', labels.previous)}
+        {arrow(1, 'chevron_right', labels.next)}
       </div>
       {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the APG date grid is a table with role="grid" */}
       <table className="vsl-calendar__grid" role="grid" aria-labelledby={titleId} onKeyDown={onKey}>

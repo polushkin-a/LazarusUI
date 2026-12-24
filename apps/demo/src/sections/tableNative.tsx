@@ -29,7 +29,7 @@ export const TABLES: Record<string, () => ReactNode> = {
           pageSize={4}
           selectable
           selected={selected}
-          onSelect={setSelected}
+          onSelectedChange={setSelected}
           onRowClick={() => {}}
         />
         <Table aria-label="Low rows" dense maxHeight={150} columns={columns} rows={D.PHOTOS} />

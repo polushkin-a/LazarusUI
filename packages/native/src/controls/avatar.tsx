@@ -1,8 +1,11 @@
 // RN twin of web/components/avatar — Avatar, AvatarGroup.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { Children, createContext, isValidElement, type ReactNode, useContext, useState } from 'react'
 import { Image, Text, View } from 'react-native'
-import { initials, type Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme } from '@vessel-ui/core'
+import { initials } from '@vessel-ui/core/internal'
+import { Icon, type IconSource } from '../icons/Icon'
 import { mono, ui, useT } from './base'
 import { type Tone, tones } from './tones'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -11,7 +14,6 @@ import { boxStyle, handleProps, type StyleProps } from '../system'
 export type AvatarSize = 'small' | 'default' | 'large' | number
 export type AvatarShape = 'circle' | 'square'
 export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline'
-const STATUS: Record<AvatarStatus, string> = { online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }
 const SIZE = { small: 28, default: 40, large: 56 }
 
 /** What a group sets for the avatars inside it. */
@@ -31,7 +33,7 @@ export function Avatar({
   shape: shapeProp,
   tone = 'pc',
   status,
-  statusLabel,
+  labels: own,
   'aria-hidden': hidden,
   ring: ringProp,
   t: tp,
@@ -43,21 +45,22 @@ export function Avatar({
   /** Picture URL. While it is missing or fails to load, the initials show. */
   src?: string
   /** Glyph shown when there is neither a picture nor a name. */
-  icon?: string
+  icon?: IconSource
   size?: AvatarSize
   shape?: AvatarShape
   /** Colours of the initials and the glyph. */
   tone?: Tone
   /** Presence dot. */
   status?: AvatarStatus
-  /** What a screen reader says for the dot (i18n). Default: the status in English. */
-  statusLabel?: string
+  /** What a screen reader says for the dot. */
+  labels?: LabelsOf<'avatar'>
   /** Decorative: for an avatar next to the written name. */
   'aria-hidden'?: boolean
   /** Colour of the gap around the dot: the surface the avatar lies on. Default `t.bg`. */
   ring?: string
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('avatar', own)
   const t = useT(tp)
   const group = useContext(Group)
   const { d, radius } = frame(sizeProp ?? group.size ?? 'default', shapeProp ?? group.shape ?? 'circle')
@@ -66,7 +69,7 @@ export function Avatar({
   const c = tones(t)[tone]
   const ring = ringProp ?? group.ring ?? t.bg
   const letters = name ? initials(name) : ''
-  const label = hidden ? '' : [name, status && (statusLabel ?? STATUS[status])].filter(Boolean).join(', ')
+  const label = hidden ? '' : [name, status && labels[status]].filter(Boolean).join(', ')
   const dot = d * 0.28
   const out = radius < d / 2 ? -d * 0.06 : 0
   return (
@@ -128,7 +131,7 @@ export function AvatarGroup({
   total,
   size = 'default',
   shape = 'circle',
-  moreLabel = (n) => `${n} more`,
+  labels: own,
   ring,
   t: tp,
   ...box
@@ -141,12 +144,13 @@ export function AvatarGroup({
   /** Size and shape of every avatar in the group that sets none. */
   size?: AvatarSize
   shape?: AvatarShape
-  /** Accessible name of the "+3" (i18n). */
-  moreLabel?: (n: number) => string
+  /** `more` names the "+3". */
+  labels?: LabelsOf<'avatarGroup'>
   /** Colour of the gap between the avatars: the surface they lie on. Default `t.bg`. */
   ring?: string
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('avatarGroup', own)
   const t = useT(tp)
   const all = Children.toArray(children).filter(isValidElement)
   const shown = max === undefined ? all : all.slice(0, Math.max(0, max))
@@ -167,7 +171,7 @@ export function AvatarGroup({
           <View
             accessible
             accessibilityRole="image"
-            accessibilityLabel={moreLabel(more)}
+            accessibilityLabel={labels.more(more)}
             style={{
               marginStart: shown.length ? -8 : 0,
               width: d,

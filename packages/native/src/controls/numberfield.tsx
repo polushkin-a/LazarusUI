@@ -1,7 +1,9 @@
 // RN twin of web/components/numberfield — NumberField.
 import { useEffect, useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
-import { type NumberFormat, readNumber, stepNumber, writeNumber } from '@vessel-ui/core'
+import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
+import { readNumber, stepNumber, writeNumber } from '@vessel-ui/core/internal'
+import { useLabels, useLocale } from '../theme/config'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, ui, useControlled, useMergedRef, useT } from './base'
 import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
@@ -19,11 +21,11 @@ export function NumberField({
   min = -Infinity,
   max = Infinity,
   step = 1,
-  locale,
+  locale: ownLocale,
   format,
   suffix,
   hideButtons,
-  labels = {},
+  labels: own,
   label,
   placeholder,
   disabled,
@@ -49,9 +51,11 @@ export function NumberField({
     suffix?: string
     /** Leave out − and +. */
     hideButtons?: boolean
-    /** Accessible names of the buttons (i18n). */
-    labels?: { decrease?: string; increase?: string }
+    /** Accessible names of the buttons. */
+    labels?: LabelsOf<'numberField'>
   } & StyleProps) {
+  const labels = useLabels('numberField', own)
+  const locale = useLocale(ownLocale)
   const t = useT(tp)
   const [value, setValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
   // What is being typed; `null` while the field shows its value.
@@ -120,8 +124,8 @@ export function NumberField({
           {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
           {hideButtons ? null : (
             <View style={{ flexDirection: 'row', gap: 2 }}>
-              {button(-step, 'remove', labels.decrease ?? 'Decrease')}
-              {button(step, 'add', labels.increase ?? 'Increase')}
+              {button(-step, 'remove', labels.decrease)}
+              {button(step, 'add', labels.increase)}
             </View>
           )}
         </>

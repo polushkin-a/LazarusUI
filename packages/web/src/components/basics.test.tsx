@@ -12,7 +12,7 @@ describe('Avatar', () => {
   it('is an image named by the person and the presence; the letters are not read on their own', () => {
     const { rerender } = render(<Avatar name="Ada Lovelace" status="busy" />)
     expect(screen.getByRole('img', { name: 'Ada Lovelace, Busy' }).textContent).toBe('AL')
-    rerender(<Avatar name="Ada Lovelace" status="busy" statusLabel="[ƀüŝý]" />)
+    rerender(<Avatar name="Ada Lovelace" status="busy" labels={{ busy: '[ƀüŝý]' }} />)
     expect(screen.getByRole('img', { name: 'Ada Lovelace, [ƀüŝý]' })).toBeTruthy()
   })
 
@@ -69,7 +69,7 @@ describe('Avatar', () => {
     expect(ada.style.getPropertyValue('--vsl-avatar-size')).toContain('30px')
     expect(ada.dataset.shape).toBe('square')
     rerender(
-      <AvatarGroup max={2} total={12} moreLabel={(n) => `ещё ${n}`}>
+      <AvatarGroup max={2} total={12} labels={{ more: (n) => `ещё ${n}` }}>
         {people.map((n, i) => (
           <Avatar key={n} name={n} size={i ? undefined : 'large'} />
         ))}
@@ -156,7 +156,7 @@ describe('Link', () => {
     const out = screen.getByRole('link', { name: 'Guide (opens in a new tab)' })
     expect([out.getAttribute('target'), out.getAttribute('rel')]).toEqual(['_blank', 'noreferrer'])
     rerender(
-      <Link href="/a" external externalLabel="[ñéŵ ţåƀ]">
+      <Link href="/a" external labels={{ newTab: '[ñéŵ ţåƀ]' }}>
         Guide
       </Link>,
     )
@@ -182,7 +182,7 @@ describe('Alert', () => {
     const act = vi.fn()
     const close = vi.fn()
     const { container, rerender } = render(
-      <Alert title="x" action={{ label: 'Retry', onClick: act }} onClose={close} closeLabel="[Çļöšé]" />,
+      <Alert title="x" action={{ label: 'Retry', onClick: act }} onClose={close} labels={{ close: '[Çļöšé]' }} />,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     fireEvent.click(screen.getByRole('button', { name: '[Çļöšé]' }))

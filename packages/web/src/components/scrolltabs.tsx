@@ -5,7 +5,9 @@
 // `TabPanel` for the current value to link the panel, as with Tabs.
 // Tokens: --vsl-scroll-tab-height 32 · --vsl-tabs-radius · --vsl-tabs-font-size · --vsl-tabs-bg.
 // Parts: .vsl-scrollable-tabs · __strip · __tab[data-selected] · __off · __arrow[data-side=start|end] · __arrow-icon.
+import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLabels } from '../config'
 import { isRtl, useTabList } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
@@ -27,8 +29,8 @@ export interface ScrollableTabsProps
   onChange?: (v: string) => void
   /** How far an arrow click scrolls (px, default 160). */
   step?: number
-  /** Accessible names of the scroll arrows (i18n). */
-  labels?: { scrollBack?: string; scrollForward?: string }
+  /** Accessible names of the scroll arrows. */
+  labels?: LabelsOf<'scrollableTabs'>
   ref?: Ref<HTMLDivElement>
 }
 export function ScrollableTabs({
@@ -37,9 +39,10 @@ export function ScrollableTabs({
   defaultValue,
   onChange,
   step = 160,
-  labels = {},
+  labels: own,
   ...props
 }: ScrollableTabsProps) {
+  const labels = useLabels('scrollableTabs', own)
   const { group, item } = useTabList({ options, value, defaultValue, onChange }, props.id)
   const ref = useRef<HTMLDivElement>(null)
   // Which ends have more tabs past them. Logical (start / end), so RTL — where scrollLeft runs 0 → negative — reads
@@ -89,7 +92,7 @@ export function ScrollableTabs({
           type="button"
           className="vsl-scrollable-tabs__arrow"
           data-side="start"
-          aria-label={labels.scrollBack ?? 'Scroll back'}
+          aria-label={labels.scrollBack}
           tabIndex={-1}
           onClick={() => nudge(false)}
         >
@@ -114,7 +117,7 @@ export function ScrollableTabs({
           type="button"
           className="vsl-scrollable-tabs__arrow"
           data-side="end"
-          aria-label={labels.scrollForward ?? 'Scroll forward'}
+          aria-label={labels.scrollForward}
           tabIndex={-1}
           onClick={() => nudge(true)}
         >

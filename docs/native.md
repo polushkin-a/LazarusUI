@@ -36,28 +36,29 @@ For text of your own, spread a role of the type scale: `<Text style={{ ...TYPE.t
 
 ## Theme
 
-Wrap the app in `ThemeProvider`. Every control reads the nearest one; a single control takes another theme through `t`.
+Wrap the app in `VesselProvider`. Every control reads the nearest one; a single control takes another theme through `t`.
 
 ```tsx
-import { Button, ThemeProvider } from '@vessel-ui/native'
+import { Button, VesselProvider } from '@vessel-ui/native'
 
 export function App() {
   return (
-    <ThemeProvider palette="palenight" scheme="dark">
+    <VesselProvider palette="palenight" scheme="dark">
       <Button icon="check" onClick={save}>
         Save
       </Button>
-    </ThemeProvider>
+    </VesselProvider>
   )
 }
 ```
 
-`theme={createTheme({ … })}` passes a theme of your own instead of `palette` and `scheme`. In your own components,
+`theme={createTheme({ … })}` passes a theme of your own instead of `palette` and `scheme`. `labels` and `locale` are
+your app's words and language, see [Props, texts and links](#/docs/props). In your own components,
 `useT()` returns the current theme with its colours as plain strings: `t.bg`, `t.primary`, `t.onVar`.
 
 ### The notch and the home indicator
 
-React Native does not tell a component where they are, so give the `ThemeProvider` around the app the `insets` of the
+React Native does not tell a component where they are, so give the `VesselProvider` around the app the `insets` of the
 screen. `Drawer`, `Dialog`, `Popover`, `MenuButton` and `ToastRegion` then keep their content clear of them. With
 `react-native-safe-area-context`:
 
@@ -66,9 +67,9 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 function Themed({ children }) {
   return (
-    <ThemeProvider palette="palenight" scheme="dark" insets={useSafeAreaInsets()}>
+    <VesselProvider palette="palenight" scheme="dark" insets={useSafeAreaInsets()}>
       {children}
-    </ThemeProvider>
+    </VesselProvider>
   )
 }
 
@@ -79,7 +80,7 @@ export const App = () => (
 )
 ```
 
-A `ThemeProvider` further down needs no `insets`: it passes on those above it. Your own screens keep clear of the
+A `VesselProvider` further down needs no `insets`: it passes on those above it. Your own screens keep clear of the
 edges by themselves, as before.
 
 On react-native-web call `injectWebStyles()` once at startup: it adds the few CSS animations and the web fonts.
@@ -104,10 +105,11 @@ the props the React Native twin takes. The differences:
   it a `size`.
 - **`Avatar` and `AvatarGroup`** take the colour of the surface under them as `ring` (`--vsl-avatar-ring` on the web).
 - **`ToastRegion`** is drawn where you put it: last in the app's root view. Its `inset` counts from the `insets`
-  of the `ThemeProvider`.
+  of the `VesselProvider`.
   An open `Dialog`, `Drawer` or `Popover` lies over it, as every React Native modal does.
 - **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
+- **No `render`.** To open another screen, handle `onClick`.
 - **`PathField` and `DropArea`** open your own picker from `onBrowse` / `onClick`: there is no file drag and drop.
 
 ## Style and size

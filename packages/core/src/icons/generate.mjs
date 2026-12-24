@@ -155,13 +155,17 @@ import {
 ${pack(Object.keys(filled).map((n) => `${ident(n)},`))}
 } from './paths-fill'
 
+const ICONS = {
+${pack(Object.keys(all).map((n) => `${n}: ${ident(n)},`))}
+}
+
 /**
  * Every icon by name — the whole set (≈${kb} KB). Import it only where you want all of them. A plain name is the
  * outlined glyph; \`<name>_fill\` is the filled one, where it differs.
  */
-export const ICON_PATHS: Record<string, string> = {
-${pack(Object.keys(all).map((n) => `${n}: ${ident(n)},`))}
-}
+export const ICON_PATHS: Readonly<Record<string, string>> = ICONS
+/** The names of the set. */
+export type IconName = keyof typeof ICONS
 
 /** The name drawn when an unknown icon is requested. */
 export const ICON_FALLBACK = 'extension'

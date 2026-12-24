@@ -6,7 +6,6 @@ export const SURFACES: DocPage[] = [
     title: 'ListRow',
     group: 'Surfaces',
     summary: 'A settings row: icon chip, title and sub, a value, a chevron or any trailing control.',
-    module: 'listrow',
     imports: ['ListRow'],
     api: ['ListRow'],
     demos: [
@@ -32,7 +31,6 @@ export const SURFACES: DocPage[] = [
     title: 'Menu',
     group: 'Surfaces',
     summary: 'A floating card of actions: icons, shortcuts, dividers and danger rows.',
-    module: 'menu',
     imports: ['Menu'],
     api: ['Menu'],
     demos: [
@@ -59,30 +57,28 @@ export const SURFACES: DocPage[] = [
     slug: 'dialog',
     title: 'Dialog',
     group: 'Surfaces',
-    summary: 'A confirm modal on a scrim: icon chip, title, body, your own content and actions.',
-    module: 'dialog',
+    summary: 'A modal with a question on a scrim: icon chip, title, text, your own content and actions.',
     imports: ['Dialog'],
     api: ['Dialog'],
     demos: [
       {
         title: 'Modal',
-        text: 'Mount it when it should show. Esc and a scrim click call `onCancel`; focus starts on the confirm button (on Cancel for `tone="crit"`) and returns to the trigger on close.',
+        text: 'Opens with `open`. Cancel, Esc and a scrim click call `onClose`; focus starts on the confirm button (on Cancel for `tone="crit"`) and returns to the trigger on close.',
         code: `function Demo() {
   const [open, setOpen] = useState(false)
   return (
     <>
       <Button variant="danger" icon="delete" onClick={() => setOpen(true)}>Delete file</Button>
-      {open && (
-        <Dialog title="Delete this file?" body="It moves to the bin. Undo stays for 5 seconds."
-          onCancel={() => setOpen(false)} onConfirm={() => setOpen(false)} />
-      )}
+      <Dialog open={open} onClose={() => setOpen(false)} onConfirm={() => setOpen(false)}
+        icon="delete" tone="crit" confirmLabel="Delete"
+        title="Delete this file?" text="It moves to the bin. Undo stays for 5 seconds." />
     </>
   )
 }`,
       },
       {
         title: 'Inline, custom content and actions',
-        code: `<Dialog inline icon="tune" tone="primary" title="Rename" width={360}
+        code: `<Dialog open inline icon="tune" title="Rename" width={360}
   actions={<><Button variant="text">Cancel</Button><Button icon="check">Save</Button></>}>
   <TextField inputProps={{ "aria-label": "File name" }} defaultValue="Quarterly report" />
 </Dialog>`,
@@ -96,7 +92,7 @@ export const SURFACES: DocPage[] = [
     ],
     a11y: [
       'A native `<dialog>` opened with `showModal()`: the page behind is inert, focus stays inside and Esc cancels.',
-      '`tone="crit"` makes it an `alertdialog`; it is named by its title and described by its body.',
+      '`tone="crit"` makes it an `alertdialog`; it is named by its title and described by its text.',
       'The page scroll is locked while it is open.',
     ],
   },
@@ -105,7 +101,6 @@ export const SURFACES: DocPage[] = [
     title: 'EmptyState',
     group: 'Surfaces',
     summary: 'A centred icon, a title, one line and an action for empty lists.',
-    module: 'emptystate',
     imports: ['EmptyState'],
     api: ['EmptyState'],
     demos: [
@@ -132,7 +127,6 @@ export const LAYOUT: DocPage[] = [
     title: 'View, Stack & Grid',
     group: 'Layout',
     summary: 'Flex and grid without writing CSS: gaps, alignment, wrapping, surfaces and sizes as props.',
-    module: 'layout',
     imports: ['View', 'Stack', 'Row', 'Grid', 'Divider'],
     api: ['View', 'Stack', 'Grid'],
     demos: [
@@ -157,8 +151,8 @@ export const LAYOUT: DocPage[] = [
         code: `<Grid minColumnWidth={140} gap={12} width="100%">
   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x, i) => (
     <Stack key={x} gap={4} padding={16} bg="s1" radius={18} style={{ boxShadow: 'inset 0 0 0 1px var(--vsl-outline)' }}>
-      <Text variant="overline" tone="muted">{x}</Text>
-      <Text variant="metricNum">{40 + i * 7}<Text as="span" variant="caption" tone="muted"> °C</Text></Text>
+      <Text variant="overline" color="muted">{x}</Text>
+      <Text variant="metricNum">{40 + i * 7}<Text as="span" variant="caption" color="muted"> °C</Text></Text>
     </Stack>
   ))}
 </Grid>`,
@@ -170,7 +164,6 @@ export const LAYOUT: DocPage[] = [
     title: 'Text',
     group: 'Layout',
     summary: 'The type scale — mono read-outs and UI text — with every property overridable.',
-    module: 'layout',
     imports: ['Text'],
     api: ['Text'],
     demos: [
@@ -189,18 +182,18 @@ export const LAYOUT: DocPage[] = [
   <Text variant="label">Label</Text>
   <Text variant="tileLabel">Tile label</Text>
   <Text variant="button">Button</Text>
-  <Text variant="caption" tone="muted">Caption · muted</Text>
-  <Text variant="overline" tone="primary">Overline</Text>
+  <Text variant="caption" color="muted">Caption · muted</Text>
+  <Text variant="overline" color="primary">Overline</Text>
   <Text variant="code">const t = createTheme()</Text>
 </Stack>`,
       },
       {
         title: 'Overrides',
         code: `<Stack gap={10} width={320}>
-  <Text size="clamp(1.5rem, 4vw, 2.5rem)" weight={800} tone="tertiary">Fluid size</Text>
-  <Text size={18} tone="#f472b6" mono>Mono, 18px, any colour</Text>
+  <Text size="clamp(1.5rem, 4vw, 2.5rem)" weight={800} color="tertiary">Fluid size</Text>
+  <Text size={18} color="#f472b6" mono>Mono, 18px, any colour</Text>
   <Text truncate>One line that is far too long to fit in this box gets an ellipsis</Text>
-  <Text truncate={2} tone="muted">Clamped to two lines: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</Text>
+  <Text truncate={2} color="muted">Clamped to two lines: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</Text>
 </Stack>`,
       },
     ],
@@ -211,7 +204,6 @@ export const LAYOUT: DocPage[] = [
     group: 'Data display',
     summary:
       '247 inline 24×24 icons (Material Symbols Rounded), outlined and filled — no icon font, any size, any colour.',
-    module: 'icon',
     imports: ['Button', 'Icon', 'ICON_PATHS', 'iconRocketLaunch', 'Toggle'],
     api: ['Icon'],
     demos: [
@@ -230,7 +222,7 @@ export const LAYOUT: DocPage[] = [
         title: 'Only the icons you use',
         text:
           'Pass an icon itself, here and in every `icon` prop: only the ones you import are bundled. Your own work ' +
-          'the same way, any 24×24 SVG path. A name draws once it is registered: ' +
+          'the same way: any 24×24 SVG path, or an element (`icon={<Lightning />}`). A name draws once it is registered: ' +
           '`registerIcons({ rocket_launch: iconRocketLaunch })`, or `import "@vessel-ui/web/all-icons"` for the ' +
           'whole set.',
         code: `<Row gap={16} align="center">
@@ -254,7 +246,7 @@ export const LAYOUT: DocPage[] = [
         {names.map((n) => (
           <Stack key={n} align="center" gap={6} padding={10} radius={12} bg="s1" title={n}>
             <Icon name={n} filled={filled} />
-            <Text variant="caption" tone="muted" truncate style={{ maxWidth: '100%', fontSize: 11 }}>{n}</Text>
+            <Text variant="caption" color="muted" truncate style={{ maxWidth: '100%', fontSize: 11 }}>{n}</Text>
           </Stack>
         ))}
       </Grid>

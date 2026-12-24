@@ -9,13 +9,13 @@ npx expo install react-native-svg
 ```
 
 ```tsx
-import { Button, ThemeProvider } from '@vessel-ui/native'
+import { Button, VesselProvider } from '@vessel-ui/native'
 
 export function App() {
   return (
-    <ThemeProvider palette="palenight" scheme="dark">
+    <VesselProvider palette="palenight" scheme="dark">
       <Button icon="check">Save</Button>
-    </ThemeProvider>
+    </VesselProvider>
   )
 }
 ```

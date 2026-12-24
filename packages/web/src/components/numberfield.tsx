@@ -3,8 +3,10 @@
 // Typing is taken as is and becomes a number on Enter or when focus leaves; ↑ / ↓ (Page keys by ten) and the buttons
 // step at once. An empty field is `null`. For a short range that is mostly stepped through, see Stepper.
 // Parts: TextField's, under .vsl-field.vsl-number-field · __buttons · __button · __icon. Tokens: see ./field.
-import { type NumberFormat, readNumber, stepNumber, writeNumber } from '@vessel-ui/core'
+import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
+import { readNumber, stepNumber, writeNumber } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { useLabels, useLocale } from '../config'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
@@ -28,8 +30,8 @@ export interface NumberFieldProps
   step?: number
   /** Leave out − and +. */
   hideButtons?: boolean
-  /** Accessible names of the buttons (i18n). */
-  labels?: { decrease?: string; increase?: string }
+  /** Accessible names of the buttons. */
+  labels?: LabelsOf<'numberField'>
 }
 
 export function NumberField({
@@ -39,10 +41,10 @@ export function NumberField({
   min = -Infinity,
   max = Infinity,
   step = 1,
-  locale,
+  locale: ownLocale,
   format,
   hideButtons,
-  labels = {},
+  labels: own,
   disabled,
   suffix,
   name,
@@ -50,6 +52,8 @@ export function NumberField({
   className,
   ...field
 }: NumberFieldProps) {
+  const labels = useLabels('numberField', own)
+  const locale = useLocale(ownLocale)
   const [value, setValue, reset] = useControlled<number | null>(valueProp, defaultValue, onChange)
   // What is being typed; `null` while the field shows its value.
   const [draft, setDraft] = useState<string | null>(null)
@@ -137,8 +141,8 @@ export function NumberField({
           {suffix && <span className="vsl-text-field__adornment">{suffix}</span>}
           {!hideButtons && (
             <span className="vsl-number-field__buttons">
-              {button(-step, 'remove', labels.decrease ?? 'Decrease')}
-              {button(step, 'add', labels.increase ?? 'Increase')}
+              {button(-step, 'remove', labels.decrease)}
+              {button(step, 'add', labels.increase)}
             </span>
           )}
           <FormValue

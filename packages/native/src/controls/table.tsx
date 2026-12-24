@@ -1,23 +1,16 @@
 // RN twin of web/components/table — Table. A phone has no table layout: columns share the width evenly unless they have
 // a `width`, and the table scrolls sideways once they don't fit.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels, useLocale } from '../theme/config'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View, type ViewProps } from 'react-native'
-import {
-  clamp,
-  keysOf,
-  nextSort,
-  pageCount,
-  type SortBy,
-  selectionOf,
-  sortRows,
-  type Theme,
-  withKeys,
-} from '@vessel-ui/core'
+import type { SortBy, Theme } from '@vessel-ui/core'
+import { clamp, keysOf, nextSort, pageCount, selectionOf, sortRows, withKeys } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
 import { Skeleton } from './feedback'
 import { Check } from './fields'
-import { Pagination, type PaginationLabels } from './pagination'
+import { Pagination } from './pagination'
 import { type TableColumn, textOf, valueIn } from './tableColumn'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -38,24 +31,24 @@ export function Table<Row>({
   'aria-label': ariaLabel,
   sort: sortProp,
   defaultSort = null,
-  onSort,
+  onSortChange,
   manualSort,
   selectable,
   selected: selectedProp,
   defaultSelected = [],
-  onSelect,
+  onSelectedChange,
   onRowClick,
   pageSize,
   page: pageProp,
   defaultPage = 0,
-  onPage,
+  onPageChange,
   total,
   loading,
-  empty = 'Nothing to show',
+  empty: emptyProp,
   dense,
   maxHeight,
-  locale,
-  labels = {},
+  locale: ownLocale,
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -70,15 +63,15 @@ export function Table<Row>({
   /** The order (controlled), `null` for that of `rows`. Leave out for a table that keeps it itself. */
   sort?: SortBy | null
   defaultSort?: SortBy | null
-  onSort?: (sort: SortBy | null) => void
-  /** `rows` come sorted already (by a server): only show the order and report `onSort`. */
+  onSortChange?: (sort: SortBy | null) => void
+  /** `rows` come sorted already (by a server): only show the order and report `onSortChange`. */
   manualSort?: boolean
   /** Adds a column of checkboxes. The one in the head takes the rows on the page. */
   selectable?: boolean
   /** Keys of the selected rows (controlled). */
   selected?: string[]
   defaultSelected?: string[]
-  onSelect?: (keys: string[]) => void
+  onSelectedChange?: (keys: string[]) => void
   /** Makes the rows pressable. */
   onRowClick?: (row: Row) => void
   /** Rows per page; leave out for all of them at once. */
@@ -86,12 +79,12 @@ export function Table<Row>({
   /** The page, from 0 (controlled). */
   page?: number
   defaultPage?: number
-  onPage?: (page: number) => void
+  onPageChange?: (page: number) => void
   /** Rows on all pages when `rows` hold one page only (from a server). */
   total?: number
   /** Rows are on their way: grey lines in place of none, or the old ones dimmed. */
   loading?: boolean
-  /** Shown in place of rows when there are none. Default "Nothing to show". */
+  /** Shown in place of rows when there are none. Default: `labels.empty`. */
   empty?: ReactNode
   /** Lower rows. */
   dense?: boolean
@@ -99,22 +92,17 @@ export function Table<Row>({
   maxHeight?: number
   /** Language of the text order and of dates. Default: the device's. */
   locale?: string
-  /** Texts (i18n). `range` stands by the pages: "1–10 of 57". `ascending` and `descending` are said of a column. */
-  labels?: {
-    selectAll?: string
-    selectRow?: (name: string) => string
-    ascending?: string
-    descending?: string
-    loading?: string
-    range?: (from: number, to: number, total: number) => string
-    pages?: PaginationLabels
-  }
+  /** Its texts. */
+  labels?: LabelsOf<'table'> & { pages?: LabelsOf<'pagination'> }
   t?: Theme
 } & Omit<StyleProps, 'height' | 'maxHeight'>) {
+  const labels = useLabels('table', own)
+  const locale = useLocale(ownLocale)
+  const empty = emptyProp ?? labels.empty
   const t = useT(tp)
-  const [sort, setSort] = useControlled<SortBy | null>(sortProp, defaultSort, onSort)
-  const [selected, setSelected] = useControlled<string[]>(selectedProp, defaultSelected, onSelect)
-  const [at, setPage] = useControlled(pageProp, defaultPage, onPage)
+  const [sort, setSort] = useControlled<SortBy | null>(sortProp, defaultSort, onSortChange)
+  const [selected, setSelected] = useControlled<string[]>(selectedProp, defaultSelected, onSelectedChange)
+  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
   const [place, setPlace] = useState(0)
 
   const sortCol = manualSort ? undefined : columns.find((c) => c.key === sort?.key)
@@ -164,7 +152,7 @@ export function Table<Row>({
   )
   const head = (c: TableColumn<Row>) => {
     const own = sort?.key === c.key ? sort.dir : undefined
-    const spoken = own === 'asc' ? (labels.ascending ?? 'ascending') : (labels.descending ?? 'descending')
+    const spoken = own === 'asc' ? labels.ascending : labels.descending
     const name = (
       <Text numberOfLines={1} style={{ ...ui(600), fontSize: 12.5, color: own ? t.on : t.onVar }}>
         {c.title}
@@ -242,9 +230,7 @@ export function Table<Row>({
     const cells = (
       <>
         {selectable
-          ? tick(labels.selectRow?.(name) ?? `Select ${name}`, on, false, false, () =>
-              setSelected(withKeys(selected, [key], !on)),
-            )
+          ? tick(labels.selectRow(name), on, false, false, () => setSelected(withKeys(selected, [key], !on)))
           : null}
         {columns.map(cell)}
       </>
@@ -302,7 +288,7 @@ export function Table<Row>({
     >
       <View role="row" style={{ ...line, borderBottomWidth: 1, borderColor: t.outline }}>
         {selectable
-          ? tick(labels.selectAll ?? 'Select all', state === 'all', state === 'some', !keys.length, () =>
+          ? tick(labels.selectAll, state === 'all', state === 'some', !keys.length, () =>
               setSelected(withKeys(selected, keys, state !== 'all')),
             )
           : null}
@@ -345,7 +331,7 @@ export function Table<Row>({
       </View>
       {loading ? (
         <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}>
-          {labels.loading ?? 'Loading…'}
+          {labels.loading}
         </Text>
       ) : null}
       {pageSize && all > 0 ? (
@@ -366,15 +352,15 @@ export function Table<Row>({
           }}
         >
           <Text style={{ ...ui(400), fontSize: 12.5, fontVariant: ['tabular-nums'], color: t.onVar }}>
-            {(labels.range ?? ((a, b, n) => `${a}–${b} of ${n}`))(from + 1, Math.min(from + pageSize, all), all)}
+            {labels.range(from + 1, Math.min(from + pageSize, all), all)}
           </Text>
           {pages > 1 ? (
             <Pagination
               compact={place > 0 && place < 380}
               count={pages}
               page={page}
-              onChange={setPage}
-              labels={labels.pages}
+              onPageChange={setPage}
+              labels={own?.pages}
               t={t}
             />
           ) : null}

@@ -101,13 +101,13 @@ describe('shapes spring instead of jumping', () => {
 
   it('a switch knob swells under a press and slides on the same spring', () => {
     catchSprings()
-    const { rerender } = render(<Switch t={t} active={false} onValueChange={() => {}} />)
+    const { rerender } = render(<Switch t={t} on={false} onChange={() => {}} />)
     hold(screen.getByRole('switch'))
     expect(took()).toEqual([
       [800, 16, 24],
       [800, 6, 2],
     ])
-    rerender(<Switch t={t} active onValueChange={() => {}} />)
+    rerender(<Switch t={t} on onChange={() => {}} />)
     expect(took().map(([, , to]) => to)).toEqual([28, 20])
   })
 })

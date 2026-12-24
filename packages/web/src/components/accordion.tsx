@@ -7,7 +7,7 @@
 // --vsl-accordion-bg-hover · --vsl-accordion-title-font-size 14 · --vsl-accordion-font-size 13.
 import { type HTMLAttributes, type ReactNode, type Ref, useId } from 'react'
 import { panelId, tabId } from '../a11y'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import type { HeadingLevel } from './card'
 import './accordion.css'
@@ -16,7 +16,7 @@ export interface AccordionItem {
   value: string
   title: ReactNode
   sub?: ReactNode
-  icon?: string
+  icon?: IconSource
   content: ReactNode
   disabled?: boolean
 }

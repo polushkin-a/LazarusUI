@@ -11,7 +11,7 @@ describe('Pagination', () => {
 
   it('goes to a page and keeps its places; the ends stay focusable but do nothing', () => {
     const onChange = vi.fn()
-    render(<Pagination count={10} defaultPage={8} onChange={onChange} />)
+    render(<Pagination count={10} defaultPage={8} onPageChange={onChange} />)
     expect(numbers()).toEqual(['', '1', '6', '7', '8', '9', '10', ''])
     expect(button('Page 9').getAttribute('aria-current')).toBe('page')
     fireEvent.click(button('Page 9'))
@@ -26,11 +26,11 @@ describe('Pagination', () => {
   it('compact, disabled, in another language, and with a page past the end', () => {
     const onChange = vi.fn()
     const labels = { nav: '[Þåğéš]', previous: '[Þŕév]', next: '[Ñéxţ]', page: (n: number) => `[Þ ${n}]` }
-    const { rerender } = render(<Pagination compact count={3} page={7} onChange={onChange} labels={labels} />)
+    const { rerender } = render(<Pagination compact count={3} page={7} onPageChange={onChange} labels={labels} />)
     expect(screen.getByRole('navigation', { name: '[Þåğéš]' }).textContent).toBe('3 / 3')
     fireEvent.click(button('[Þŕév]'))
     expect(onChange.mock.calls).toEqual([[1]])
-    rerender(<Pagination disabled count={3} page={0} onChange={onChange} labels={labels} />)
+    rerender(<Pagination disabled count={3} page={0} onPageChange={onChange} labels={labels} />)
     fireEvent.click(button('[Þ 2]'))
     fireEvent.click(button('[Ñéxţ]'))
     expect(onChange).toHaveBeenCalledTimes(1)
@@ -78,7 +78,7 @@ describe('Table', () => {
 
   it('sorts by a column: up, down, and back; rows without a value stay last', () => {
     const onSort = vi.fn()
-    render(<Table columns={columns} rows={rows} onSort={onSort} locale="en" />)
+    render(<Table columns={columns} rows={rows} onSortChange={onSort} locale="en" />)
     fireEvent.click(button('Name'))
     expect(names()).toEqual(['File 1', 'File 2', 'File 10'])
     fireEvent.click(button('Size'))
@@ -93,16 +93,23 @@ describe('Table', () => {
 
   it('manualSort shows and reports the order, and leaves the rows as they are', () => {
     const onSort = vi.fn()
-    render(<Table columns={columns} rows={rows} manualSort sort={{ key: 'name', dir: 'asc' }} onSort={onSort} />)
+    render(<Table columns={columns} rows={rows} manualSort sort={{ key: 'name', dir: 'asc' }} onSortChange={onSort} />)
     fireEvent.click(button('Name'))
     expect([names()[0], onSort.mock.calls]).toEqual(['File 10', [[{ key: 'name', dir: 'desc' }]]])
   })
 
   it('selects a row, and the page from its head; rows of other pages stay selected', () => {
-    const onSelect = vi.fn()
+    const onSelectedChange = vi.fn()
     const labels = { selectAll: '[Åļļ]', selectRow: (n: string) => `[${n}]` }
     render(
-      <Table columns={columns} rows={rows} pageSize={2} selectable defaultSelected={['c']} {...{ onSelect, labels }} />,
+      <Table
+        columns={columns}
+        rows={rows}
+        pageSize={2}
+        selectable
+        defaultSelected={['c']}
+        {...{ onSelectedChange, labels }}
+      />,
     )
     expect(box('[Åļļ]').getAttribute('aria-checked')).toBe('false')
     fireEvent.click(box('[File 2]'))
@@ -111,12 +118,18 @@ describe('Table', () => {
     fireEvent.click(box('[Åļļ]'))
     fireEvent.click(box('[File 2]'))
     fireEvent.click(box('[File 2]'))
-    expect(onSelect.mock.calls.map((c) => c[0])).toEqual([['c', 'b'], ['c', 'a', 'b'], ['c'], ['c', 'b'], ['c']])
+    expect(onSelectedChange.mock.calls.map((c) => c[0])).toEqual([
+      ['c', 'b'],
+      ['c', 'a', 'b'],
+      ['c'],
+      ['c', 'b'],
+      ['c'],
+    ])
   })
 
   it('pages: says where it is, and a new order starts from the first', () => {
     const onPage = vi.fn()
-    render(<Table columns={columns} rows={rows} pageSize={2} onPage={onPage} locale="en" />)
+    render(<Table columns={columns} rows={rows} pageSize={2} onPageChange={onPage} locale="en" />)
     expect(screen.getByText('1–2 of 3')).toBeTruthy()
     fireEvent.click(button('Next page'))
     expect([names(), screen.getByText('3–3 of 3')]).toEqual([['File 1'], expect.anything()])
@@ -207,7 +220,13 @@ it('rows without an id are told apart by their place: a tick takes one of them',
   const onSelect = vi.fn()
   const rows = [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }]
   render(
-    <Table aria-label="Rows" columns={[{ key: 'name', title: 'Name' }]} rows={rows} selectable onSelect={onSelect} />,
+    <Table
+      aria-label="Rows"
+      columns={[{ key: 'name', title: 'Name' }]}
+      rows={rows}
+      selectable
+      onSelectedChange={onSelect}
+    />,
   )
   fireEvent.click(screen.getAllByRole('checkbox')[2] as HTMLElement)
   expect(onSelect).toHaveBeenCalledWith(['#1'])

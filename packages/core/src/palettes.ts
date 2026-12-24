@@ -7,7 +7,7 @@
 //
 // ponytail: hand-rolled OKLab→sRGB (Ottosson) instead of pulling culori — it's ~30 lines and zero deps.
 
-export type PaletteV2 =
+export type Palette =
   | 'palenight'
   | 'oceanic'
   | 'stormy'
@@ -31,7 +31,7 @@ export type PaletteV2 =
   | 'harbor'
   | 'gothic'
   | 'crimson'
-export type SchemeV2 = 'dark' | 'light'
+export type Scheme = 'dark' | 'light'
 
 /** A palette as four oklch numbers: the primary hue/chroma and the secondary (tertiary) hue/chroma. */
 export interface Seed {
@@ -46,7 +46,7 @@ export interface Seed {
 }
 
 /** 4-number seeds, copied verbatim from the v2 design . */
-export const SEEDS: Record<PaletteV2, Seed> = {
+export const SEEDS: Record<Palette, Seed> = {
   palenight: { h: 300, c: 0.15, h2: 262, c2: 0.13 },
   oceanic: { h: 185, c: 0.1, h2: 225, c2: 0.11 },
   stormy: { h: 250, c: 0.1, h2: 238, c2: 0.07 },
@@ -72,7 +72,7 @@ export const SEEDS: Record<PaletteV2, Seed> = {
   crimson: { h: 22, c: 0.21, h2: 255, c2: 0.05 },
 }
 
-export const PALETTE_ORDER = Object.keys(SEEDS) as PaletteV2[]
+export const PALETTE_ORDER = Object.keys(SEEDS) as Palette[]
 
 // ── OKLCH → sRGB ────────────────────────────────────────────────────────────────────────────────
 // L in 0..1, C ≥ 0 (absolute), H in degrees.
@@ -138,7 +138,7 @@ export function oklcha(L: number, C: number, H: number, a: number): string {
 
 // ── Token set (mirrors the v2 design exactly) ────────────────────────────────────────────────────
 
-export interface TokensV2 {
+export interface Tokens {
   bg: string
   s1: string
   s2: string
@@ -184,13 +184,13 @@ export function hueTones(h: number, dark: boolean) {
 }
 
 /** Resolve one palette+scheme to concrete sRGB tokens. Formulas are 1:1 with the v2 `[data-theme]` blocks. */
-export function genTokens(name: PaletteV2, scheme: SchemeV2): TokensV2 {
+export function genTokens(name: Palette, scheme: Scheme): Tokens {
   return genTokensFromSeed(SEEDS[name], scheme, { critHue: name === 'crimson' ? 350 : undefined })
 }
 
 /** Any seed → concrete sRGB tokens with the same formulas as the 23 built-in palettes. `critHue` moves the
  * error colour (the crimson palette pushes it to 350 so it doesn't collide with its own red primary). */
-export function genTokensFromSeed(seed: Seed, scheme: SchemeV2, opts: { critHue?: number } = {}): TokensV2 {
+export function genTokensFromSeed(seed: Seed, scheme: Scheme, opts: { critHue?: number } = {}): Tokens {
   const { h, c, h2, c2 } = seed
   const crimsonCrit = opts.critHue !== undefined
   const ch = opts.critHue ?? 350

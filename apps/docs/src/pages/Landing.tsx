@@ -52,8 +52,8 @@ const FEATURES: [string, string, string][] = [
   ],
   [
     'widgets',
-    'Import one at a time',
-    'One module per component, subpath exports and sideEffects: false — ship only what you use.',
+    'Ship what you use',
+    'One module and one stylesheet per component behind one import: a bundler drops the rest.',
   ],
   [
     'keyboard',
@@ -73,7 +73,7 @@ function Showcase() {
       <Stack gap={18}>
         <Row justify="space-between">
           <Stack gap={2}>
-            <Text variant="overline" tone="muted">
+            <Text variant="overline" color="muted">
               Workspace
             </Text>
             <Text as="p" variant="subtitle">
@@ -89,7 +89,7 @@ function Showcase() {
             ['Seats', '58%', 0.58],
           ].map(([k, v, p]) => (
             <Stack key={k as string} gap={8} padding={14} bg="s2" radius={18}>
-              <Text variant="overline" tone="muted">
+              <Text variant="overline" color="muted">
                 {k}
               </Text>
               <Text variant="metricNum">{v}</Text>
@@ -157,7 +157,7 @@ export function Landing() {
               </Button>
             </Row>
             <View margin="28px 0 0" maxWidth={520}>
-              <Code lang="tsx">{`import { Button } from '@vessel-ui/web/buttons'\n\n<Button icon="bolt" width="100%" color="tertiary">Boost</Button>`}</Code>
+              <Code lang="tsx">{`import { Button } from '@vessel-ui/web'\n\n<Button icon="bolt" width="100%" color="tertiary">Boost</Button>`}</Code>
             </View>
           </div>
           <Showcase />
@@ -166,7 +166,7 @@ export function Landing() {
 
       <Section style={{ paddingTop: 24 }}>
         <Stack gap={14} align="center">
-          <Text variant="overline" tone="muted">
+          <Text variant="overline" color="muted">
             Pick a palette — the whole site follows
           </Text>
           <Row gap={10} wrap justify="center" maxWidth={760}>
@@ -188,7 +188,7 @@ export function Landing() {
         <Text as="h2" variant="title" size="clamp(1.8rem, 3.5vw, 2.6rem)" align="center">
           Built to be bent
         </Text>
-        <Text tone="muted" align="center" size={17} style={{ margin: '12px auto 40px', maxWidth: '60ch' }}>
+        <Text color="muted" align="center" size={17} style={{ margin: '12px auto 40px', maxWidth: '60ch' }}>
           A design canon you can keep — or take apart, one token at a time.
         </Text>
         <Grid minColumnWidth={300} gap={16}>
@@ -208,7 +208,7 @@ export function Landing() {
               <Text as="h3" variant="subtitle" style={{ margin: '16px 0 6px' }}>
                 {title}
               </Text>
-              <Text tone="muted">{text}</Text>
+              <Text color="muted">{text}</Text>
             </Feature>
           ))}
         </Grid>
@@ -218,7 +218,7 @@ export function Landing() {
         <Text as="h2" variant="title" size="clamp(1.8rem, 3.5vw, 2.6rem)" align="center">
           Customize everything
         </Text>
-        <Text tone="muted" align="center" size={17} style={{ margin: '12px auto 40px', maxWidth: '62ch' }}>
+        <Text color="muted" align="center" size={17} style={{ margin: '12px auto 40px', maxWidth: '62ch' }}>
           A seed hue, three knobs and a font — the preview is a <code>ThemeScope</code>, and the code below it is what
           you would write.
         </Text>
@@ -235,7 +235,7 @@ export function Landing() {
             if (!pages.length) return null
             return (
               <Stack key={g} gap={12}>
-                <Text variant="overline" tone="muted">
+                <Text variant="overline" color="muted">
                   {g}
                 </Text>
                 <Grid minColumnWidth={240} gap={12}>
@@ -244,7 +244,7 @@ export function Landing() {
                       <Text as="h3" variant="subtitle">
                         {p.title}
                       </Text>
-                      <Text variant="caption" tone="muted" truncate={2}>
+                      <Text variant="caption" color="muted" truncate={2}>
                         {p.summary}
                       </Text>
                     </Tile>

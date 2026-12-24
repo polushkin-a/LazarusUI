@@ -1,16 +1,19 @@
 // RN twin of the web Toast.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
-import { clamp, type Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, InToastRegion, pstate, ui, useT } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
-export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
+export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
 
 /** Toast: an --vsl-s3 card bordered by level, icon chip, title + text, an action, close, and a progress bar. */
 export function Toast({
-  level = 'info',
+  tone = 'info',
   title,
   text,
   icon,
@@ -20,15 +23,15 @@ export function Toast({
   hideProgress,
   action,
   onClose,
-  closeLabel = 'Dismiss',
+  labels: own,
   t: tp,
   ...box
 }: {
-  level?: ToastLevel
+  tone?: ToastTone
   title: string
   text?: string
-  /** Leading icon (default per level). */
-  icon?: string
+  /** Leading icon (default per tone). */
+  icon?: IconSource
   /** Bar fill 0–1 when not `auto`. */
   progress?: number
   /** Run the bar down over `duration` seconds, then call `onClose`. A finger or pointer on the toast pauses it. */
@@ -40,17 +43,18 @@ export function Toast({
   action?: { label: string; onClick: () => void }
   /** Shows ✕ when given. */
   onClose?: () => void
-  /** The close button's accessible name. */
-  closeLabel?: string
+  /** `close` names ✕. */
+  labels?: LabelsOf<'toast'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('toast', own)
   const t = useT(tp)
   const l = {
     info: { ring: t.primary, chipBg: t.pc, chipFg: t.onPc, icon: 'info' },
     ok: { ring: t.ok, chipBg: t.okC, chipFg: t.ok, icon: 'check_circle' },
     warn: { ring: t.warn, chipBg: t.warnC, chipFg: t.warn, icon: 'warning' },
     crit: { ring: t.crit, chipBg: t.critC, chipFg: t.crit, icon: 'error' },
-  }[level]
+  }[tone]
   // The `auto` countdown: the share of `duration` left survives re-renders and pauses (WCAG 2.2.1 — a finger or
   // pointer on the toast holds it, so its text and action can be read and reached). The bar only shows it.
   const drain = useRef(new Animated.Value(1)).current
@@ -86,7 +90,7 @@ export function Toast({
     }
   }, [auto, duration, held, drain, round])
   const hold = (on: boolean) => () => setHeld(on)
-  const urgent = level === 'crit' || level === 'warn'
+  const urgent = tone === 'crit' || tone === 'warn'
   const quiet = useContext(InToastRegion)
   const width = auto
     ? drain.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] })
@@ -166,7 +170,7 @@ export function Toast({
         ) : null}
         {onClose ? (
           <Pressable
-            {...a11yProps({ label: closeLabel })}
+            {...a11yProps({ label: labels.close })}
             onPress={onClose}
             style={(s) => ({
               width: 30,

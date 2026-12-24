@@ -13,7 +13,6 @@ export const GRID: DocPage[] = [
     title: 'GridCanvas',
     group: 'Grid',
     summary: 'A paged grid of tiles to drag, resize, turn and remove, with a mouse, a finger or the keyboard.',
-    module: 'grid',
     imports: ['GridCanvas'],
     api: ['GridCanvas'],
     demos: [
@@ -141,7 +140,7 @@ function Demo() {
       'One tab stop: arrows move between tiles, Enter selects.',
       'Space picks a tile up; arrows move it, Page Up and Page Down change page, Space drops it, Escape puts it back.',
       'Shift with arrows resizes, R turns, Delete removes. Each step is announced.',
-      'Name the grid with `aria-label`. Translate what it says with `keyboardLabels` and the badges with `labels`.',
+      'Name the grid with `aria-label`. What it says and the names of the badges are in `labels`.',
     ],
   },
   {
@@ -150,7 +149,7 @@ function Demo() {
     group: 'Grid',
     platform: 'native',
     summary: 'The same grid for React Native: swipe between pages, hold a tile to drag it, pull a pad to resize it.',
-    module: 'grid',
+    entry: '@vessel-ui/native/grid',
     imports: ['GridView', 'usePager', 'PageDots', 'EdgeCue'],
     api: ['GridView', 'PageDots', 'EdgeCue'],
     demos: [
@@ -194,7 +193,7 @@ export function Dashboard() {
         onLongPressEmpty={() => setEditing(true)}
         renderTile={(item) => <Text style={{ color: t.on }}>{item.key}</Text>}
       />
-      <PageDots t={t} totalPages={pager.totalPages} page={pager.page} goToPage={pager.goToPage} />
+      <PageDots t={t} count={pager.totalPages} page={pager.page} onPageChange={pager.goToPage} />
     </View>
   )
 }`,

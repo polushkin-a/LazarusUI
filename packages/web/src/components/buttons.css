@@ -25,6 +25,7 @@
     letter-spacing: -0.01em;
     white-space: nowrap;
     cursor: pointer;
+    text-decoration: none;
     background: var(--vsl-button-bg, var(--_bg));
     color: var(--vsl-button-fg, var(--_fg));
     box-shadow: var(--_edge);
@@ -72,39 +73,39 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .vsl-button:disabled {
+  .vsl-button:is(:disabled, [data-disabled]) {
     cursor: default;
     opacity: 0.55;
     background: var(--vsl-s2);
     color: var(--vsl-on-var);
     box-shadow: none;
   }
-  .vsl-button[data-variant="text"]:disabled {
+  .vsl-button[data-variant="text"]:is(:disabled, [data-disabled]) {
     background: transparent;
   }
   /* Loading keeps the variant's colours — it only stops taking clicks. */
   .vsl-button[aria-busy="true"] {
     pointer-events: none;
   }
-  .vsl-button:active:not(:disabled) {
+  .vsl-button:active:not(:disabled, [data-disabled]) {
     transform: scale(0.94);
     border-radius: var(--vsl-button-radius-pressed, var(--_pr));
   }
   @media (hover: hover) {
-    .vsl-button:hover:not(:disabled) {
+    .vsl-button:hover:not(:disabled, [data-disabled]) {
       filter: brightness(1.08);
     }
-    .vsl-button[data-variant="tonal"]:hover:not(:disabled) {
+    .vsl-button[data-variant="tonal"]:hover:not(:disabled, [data-disabled]) {
       filter: brightness(1.1);
     }
-    .vsl-button[data-variant="outlined"]:hover:not(:disabled),
-    .vsl-button[data-variant="text"]:hover:not(:disabled) {
+    .vsl-button[data-variant="outlined"]:hover:not(:disabled, [data-disabled]),
+    .vsl-button[data-variant="text"]:hover:not(:disabled, [data-disabled]) {
       filter: none;
       background: var(--vsl-s2);
     }
   }
-  .vsl-button[data-variant="outlined"]:active:not(:disabled),
-  .vsl-button[data-variant="text"]:active:not(:disabled) {
+  .vsl-button[data-variant="outlined"]:active:not(:disabled, [data-disabled]),
+  .vsl-button[data-variant="text"]:active:not(:disabled, [data-disabled]) {
     background: var(--vsl-s3);
   }
   .vsl-button__icon {
@@ -128,7 +129,7 @@
     .vsl-button {
       border: 1px solid ButtonText;
     }
-    .vsl-button:disabled {
+    .vsl-button:is(:disabled, [data-disabled]) {
       border-color: GrayText;
       color: GrayText;
     }
@@ -145,6 +146,7 @@
     display: grid;
     place-items: center;
     cursor: pointer;
+    text-decoration: none;
     border-radius: var(--vsl-icon-button-radius, calc(var(--_size) / 2 * var(--vsl-radius-scale, 1)));
     background: var(--_bg);
     color: var(--vsl-icon-button-fg, var(--_fg));
@@ -165,7 +167,7 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  .vsl-icon-button:disabled {
+  .vsl-icon-button:is(:disabled, [data-disabled]) {
     cursor: default;
     opacity: 0.4;
   }
@@ -175,7 +177,7 @@
       --_fg: var(--vsl-on);
     }
   }
-  .vsl-icon-button:active:not(:disabled) {
+  .vsl-icon-button:active:not(:disabled, [data-disabled]) {
     transform: scale(0.92);
     border-radius: var(--vsl-icon-button-radius-pressed, calc(var(--_size) * 0.29 * var(--vsl-radius-scale, 1)));
     --_bg: var(--vsl-s3);
@@ -203,6 +205,7 @@
     display: grid;
     place-items: center;
     cursor: pointer;
+    text-decoration: none;
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-fab-font-size, calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     box-shadow: var(--vsl-fab-shadow, none);

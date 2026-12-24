@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keyName } from './keys'
+import { keyName, metaName } from './keys'
 
 const press = (key: string, code: string, shiftKey = false, altKey = false) => ({ key, code, shiftKey, altKey })
 
@@ -28,4 +28,9 @@ describe('keyName', () => {
     expect(keyName(press('ArrowUp', 'ArrowUp', true), { ArrowUp: '↑' })).toBe('↑')
     expect(keyName(press('F2', 'F2'))).toBe('F2')
   })
+})
+
+it('metaName: what the platform calls its Meta key', () => {
+  expect(['MacIntel', 'iPad', 'Win32', 'Linux x86_64'].map(metaName)).toEqual(['Cmd', 'Cmd', 'Win', 'Meta'])
+  expect(metaName()).toBe('Meta')
 })

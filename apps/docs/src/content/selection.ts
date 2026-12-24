@@ -6,7 +6,6 @@ export const SELECTION: DocPage[] = [
     title: 'Select',
     group: 'Selection',
     summary: 'A pill that opens a sheet of options — icons, pictures, hints, groups, a filter and a Browse button.',
-    module: 'select',
     imports: ['Select'],
     api: ['Select'],
     demos: [
@@ -24,15 +23,15 @@ export const SELECTION: DocPage[] = [
       { value: 'auto', label: 'Follow the system', icon: 'brightness_auto', hint: 'Ctrl+T' },
     ]}
   />
-  <Text variant="caption" tone="muted">Content under the select stays put.</Text>
+  <Text variant="caption" color="muted">Content under the select stays put.</Text>
 </Stack>`,
       },
       {
-        title: 'Groups, search, disabled options, a note',
+        title: 'Groups, search, disabled options, a hint',
         code: `<Select
   placeholder="Pick a city"
   searchable
-  note="Only cities with an office"
+  helper="Only cities with an office"
   width={320}
   options={[
     { value: 'lis', label: 'Lisbon', group: 'Europe', hint: 'PT' },
@@ -69,7 +68,6 @@ export const SELECTION: DocPage[] = [
     title: 'Toggle & Check',
     group: 'Selection',
     summary: 'A switch row with a title and a second line, and a checkbox with a mixed state.',
-    module: 'toggle',
     imports: ['Toggle', 'Check'],
     api: ['Toggle', 'Check'],
     demos: [
@@ -116,7 +114,6 @@ export const SELECTION: DocPage[] = [
     title: 'RadioGroup',
     group: 'Selection',
     summary: 'A list, a row or cards — the dot springs in on select.',
-    module: 'radio',
     imports: ['RadioGroup'],
     api: ['RadioGroup'],
     demos: [
@@ -145,7 +142,6 @@ export const SELECTION: DocPage[] = [
     title: 'Segmented & ConnectedGroup',
     group: 'Selection',
     summary: 'Two single-choice bars: a compact segmented track and a bold connected group whose pick grows.',
-    module: 'segmented',
     imports: ['Segmented', 'ConnectedGroup'],
     api: ['Segmented', 'ConnectedGroup'],
     demos: [
@@ -180,7 +176,6 @@ export const SELECTION: DocPage[] = [
     title: 'Chip',
     group: 'Selection',
     summary: 'An outlined filter pill that fills and squares a touch when selected; optionally removable.',
-    module: 'chip',
     imports: ['Chip'],
     api: ['Chip'],
     demos: [
@@ -212,7 +207,6 @@ export const SELECTION: DocPage[] = [
     group: 'Selection',
     summary:
       'A two-tone slider in three forms, a hue picker on a rainbow track, and a percentage fader with ticks and a 100% detent.',
-    module: 'slider',
     imports: ['Slider', 'HueSlider', 'VolumeFader'],
     api: ['Slider', 'HueSlider', 'VolumeFader'],
     demos: [
@@ -223,7 +217,7 @@ export const SELECTION: DocPage[] = [
   <Slider defaultValue={40} ticks={[0.25, 0.5, 0.75]} scale={['0', '25', '50', '75', '100']} />
   <Slider compact icon="grid_view" min={48} max={96} defaultValue={64} format={(v) => v + ' px'} />
   <Slider inline min={100} max={2000} step={50} defaultValue={500} format={(v) => v + ' ms'} />
-  <Slider label="Custom colour" tone="var(--vsl-tertiary)" defaultValue={30}
+  <Slider label="Custom colour" color="var(--vsl-tertiary)" defaultValue={30}
     style={{ '--vsl-slider-rest': 'color-mix(in srgb, var(--vsl-tertiary) 25%, transparent)' }} />
 </Stack>`,
       },
@@ -241,7 +235,7 @@ export const SELECTION: DocPage[] = [
       },
       {
         title: 'Volume fader',
-        code: `<VolumeFader title="Music" defaultValue={120} width={380} />`,
+        code: `<VolumeFader label="Music" defaultValue={120} width={380} />`,
       },
     ],
     tokens: [
@@ -258,7 +252,6 @@ export const SELECTION: DocPage[] = [
     title: 'MultiSelect & IconGrid',
     group: 'Selection',
     summary: 'Pick many from a card of checkbox rows, or one glyph from a grid of icons.',
-    module: 'multiselect',
     imports: ['MultiSelect', 'IconGrid'],
     api: ['MultiSelect', 'IconGrid'],
     demos: [
@@ -267,7 +260,7 @@ export const SELECTION: DocPage[] = [
         code: `function Demo() {
   const [sel, setSel] = useState(['hp'])
   return (
-    <MultiSelect width={380} selected={sel} onChange={setSel}
+    <MultiSelect width={380} value={sel} onChange={setSel}
       options={[
         { value: 'hp', label: 'Headphones', sub: 'USB · 48 kHz', icon: 'headphones', current: true },
         { value: 'sp', label: 'Speakers', sub: 'Realtek', icon: 'speaker' },

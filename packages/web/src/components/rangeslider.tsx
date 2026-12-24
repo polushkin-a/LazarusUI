@@ -6,8 +6,10 @@
 // Parts: .vsl-range[data-dragging][data-disabled] · __header · __label · __value · __row · __track · __before · __fill ·
 // __after · __handle[data-active] · __bubble · __readout · __scale. Tokens: Slider's --vsl-slider-fill (--vsl-primary),
 // --vsl-slider-rest (--vsl-pc), --vsl-slider-width (100%), --vsl-label-font-size.
-import { endLimits, moveEnd, nearestEnd, type RangeValue } from '@vessel-ui/core'
+import type { RangeValue, LabelsOf } from '@vessel-ui/core'
+import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type PointerEvent, type Ref, useRef, useState } from 'react'
+import { useLabels } from '../config'
 import { isRtl } from '../a11y'
 import { FormValue } from '../form'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
@@ -35,12 +37,12 @@ export interface RangeSliderProps
   /** Labels under the track, spread evenly. */
   scale?: string[]
   /** Fill colour: any CSS colour or theme var (`--vsl-slider-fill`). */
-  tone?: string
+  color?: string
   /** Show the range to the right of the track. Default: when there is no `label`. */
   readout?: boolean
   disabled?: boolean
-  /** Accessible names of the handles (i18n). Default `Minimum` and `Maximum`. */
-  labels?: { min?: string; max?: string }
+  /** Accessible names of the handles. Default `Minimum` and `Maximum`. */
+  labels?: LabelsOf<'rangeSlider'>
   /** Submits both ends with a `<form>` under this name. */
   name?: string
   ref?: Ref<HTMLDivElement>
@@ -58,13 +60,14 @@ export function RangeSlider({
   label,
   'aria-label': ariaLabel,
   scale,
-  tone,
+  color,
   readout = !label,
   disabled,
-  labels = {},
+  labels: own,
   name,
   ...props
 }: RangeSliderProps) {
+  const labels = useLabels('rangeSlider', own)
   const [value, setValue, reset] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
   // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
   const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
@@ -140,7 +143,7 @@ export function RangeSlider({
         className="vsl-range__handle"
         role="slider"
         tabIndex={disabled ? -1 : 0}
-        aria-label={i ? (labels.max ?? 'Maximum') : (labels.min ?? 'Minimum')}
+        aria-label={i ? labels.max : labels.min}
         aria-valuemin={lo}
         aria-valuemax={hi}
         aria-valuenow={value[i]}
@@ -154,7 +157,7 @@ export function RangeSlider({
       </div>
     )
   }
-  const vars: CSSVars = { '--_a': `${pct(value[0])}%`, '--_b': `${pct(value[1])}%`, '--vsl-slider-fill': tone }
+  const vars: CSSVars = { '--_a': `${pct(value[0])}%`, '--_b': `${pct(value[1])}%`, '--vsl-slider-fill': color }
   const { className, style, rest } = rootProps('vsl-range', props, vars)
   return (
     // biome-ignore lint/a11y/useSemanticElements: a pair of sliders, not a form section — a <fieldset> brings UA borders

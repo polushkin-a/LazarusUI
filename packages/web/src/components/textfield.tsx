@@ -14,7 +14,7 @@ import {
   useState,
 } from 'react'
 import { useFormReset } from '../form'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, cx, type NativeProps, type Size, toCss, useControlled, useMergedRef } from '../system'
 import { FieldFrame, type FieldFrameProps, type FieldSize, fieldSizeVars } from './field'
 import './textfield.css'
@@ -58,8 +58,8 @@ export interface TextFieldProps extends FrameProps {
   /** Fires with the new text. */
   onChange?: (v: string) => void
   placeholder?: string
-  /** Leading icon name. */
-  icon?: string
+  /** Leading icon: a name, a path or an element. */
+  icon?: IconSource
   /** Trailing unit (`ms`, `°C`) — also switches the input to the mono face. */
   suffix?: string
   /** Any leading / trailing node (wins over `icon` / `suffix`). */
@@ -165,8 +165,8 @@ export interface TextAreaProps extends FrameProps {
   defaultValue?: string
   onChange?: (v: string) => void
   placeholder?: string
-  /** Counter limit (shown while focused). Doesn't cap input — pair with `textareaProps.maxLength` for that. */
-  max?: number
+  /** Shows a `n / max` counter while focused and caps the length. */
+  maxLength?: number
   /** Visible rows. */
   rows?: number
   disabled?: boolean
@@ -184,7 +184,7 @@ export function TextArea({
   defaultValue = '',
   onChange,
   placeholder,
-  max,
+  maxLength,
   rows,
   disabled,
   name,
@@ -204,7 +204,7 @@ export function TextArea({
   const [focus, setFocus] = useState(false)
   const own = useRef<HTMLTextAreaElement>(null)
   useFormReset(own, reset)
-  const meta = focus ? `${value.length}${max ? ` / ${max}` : ''}` : undefined
+  const meta = focus ? `${value.length}${maxLength ? ` / ${maxLength}` : ''}` : undefined
   const ids = useFieldIds(textareaProps?.id, required, error, helper || meta)
   return (
     <FieldFrame
@@ -223,6 +223,7 @@ export function TextArea({
         value={value}
         placeholder={placeholder}
         rows={rows}
+        maxLength={maxLength}
         disabled={disabled}
         name={name}
         aria-label={ariaLabel}

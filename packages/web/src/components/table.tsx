@@ -7,22 +7,14 @@
 // __row[data-selected][data-action] · __cell[data-align] · __action · __check · __empty · __footer · __range.
 // Tokens: --vsl-table-bg (--vsl-s1) · --vsl-table-radius 18 · --vsl-table-row-height 48 (dense 36) ·
 // --vsl-table-cell-padding 14 · --vsl-table-font-size 14, and Pagination's.
-import {
-  clamp,
-  keysOf,
-  nextSort,
-  pageCount,
-  type SortBy,
-  type SortValue,
-  selectionOf,
-  sortRows,
-  withKeys,
-} from '@vessel-ui/core'
+import { useLabels, useLocale } from '../config'
+import type { SortBy, SortValue, LabelsOf } from '@vessel-ui/core'
+import { clamp, keysOf, nextSort, pageCount, selectionOf, sortRows, withKeys } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import { Check } from './check'
-import { Pagination, type PaginationProps } from './pagination'
+import { Pagination } from './pagination'
 import { Skeleton } from './progress'
 import './table.css'
 
@@ -56,15 +48,15 @@ export interface TableProps<Row>
   /** The order (controlled), `null` for that of `rows`. Leave out for a table that keeps it itself. */
   sort?: SortBy | null
   defaultSort?: SortBy | null
-  onSort?: (sort: SortBy | null) => void
-  /** `rows` come sorted already (by a server): only show the order and report `onSort`. */
+  onSortChange?: (sort: SortBy | null) => void
+  /** `rows` come sorted already (by a server): only show the order and report `onSortChange`. */
   manualSort?: boolean
   /** Adds a column of checkboxes. The one in the head takes the rows on the page. */
   selectable?: boolean
   /** Keys of the selected rows (controlled). */
   selected?: string[]
   defaultSelected?: string[]
-  onSelect?: (keys: string[]) => void
+  onSelectedChange?: (keys: string[]) => void
   /** Makes the rows pressable. */
   onRowClick?: (row: Row) => void
   /** Rows per page; leave out for all of them at once. */
@@ -72,27 +64,21 @@ export interface TableProps<Row>
   /** The page, from 0 (controlled). */
   page?: number
   defaultPage?: number
-  onPage?: (page: number) => void
+  onPageChange?: (page: number) => void
   /** Rows on all pages when `rows` hold one page only (from a server). */
   total?: number
   /** Rows are on their way: grey lines in place of none, or the old ones dimmed. */
   loading?: boolean
-  /** Shown in place of rows when there are none. Default "Nothing to show". */
+  /** Shown in place of rows when there are none. Default: `labels.empty`. */
   empty?: ReactNode
   /** Lower rows. */
   dense?: boolean
   /** The rows scroll under the head when they are higher than this. */
   maxHeight?: Size
-  /** Language of the text order and of dates. Default: the browser's. */
+  /** Language of the text order and of dates. Default: that of the VesselProvider, else the browser's. */
   locale?: string
-  /** Texts (i18n). `range` stands by the pages: "1–10 of 57". */
-  labels?: {
-    selectAll?: string
-    selectRow?: (name: string) => string
-    loading?: string
-    range?: (from: number, to: number, total: number) => string
-    pages?: PaginationProps['labels']
-  }
+  /** Its texts. `range` stands by the pages: "1–10 of 57". */
+  labels?: LabelsOf<'table'> & { pages?: LabelsOf<'pagination'> }
   ref?: Ref<HTMLDivElement>
 }
 
@@ -110,29 +96,31 @@ export function Table<Row>({
   'aria-label': ariaLabel,
   sort: sortProp,
   defaultSort = null,
-  onSort,
+  onSortChange,
   manualSort,
   selectable,
   selected: selectedProp,
   defaultSelected = [],
-  onSelect,
+  onSelectedChange,
   onRowClick,
   pageSize,
   page: pageProp,
   defaultPage = 0,
-  onPage,
+  onPageChange,
   total,
   loading,
-  empty = 'Nothing to show',
+  empty,
   dense,
   maxHeight,
-  locale,
-  labels = {},
+  locale: ownLocale,
+  labels: own,
   ...props
 }: TableProps<Row>) {
-  const [sort, setSort] = useControlled<SortBy | null>(sortProp, defaultSort, onSort)
-  const [selected, setSelected] = useControlled<string[]>(selectedProp, defaultSelected, onSelect)
-  const [at, setPage] = useControlled(pageProp, defaultPage, onPage)
+  const labels = useLabels('table', own)
+  const locale = useLocale(ownLocale)
+  const [sort, setSort] = useControlled<SortBy | null>(sortProp, defaultSort, onSortChange)
+  const [selected, setSelected] = useControlled<string[]>(selectedProp, defaultSelected, onSelectedChange)
+  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
 
   const sortCol = manualSort ? undefined : columns.find((c) => c.key === sort?.key)
   const dir = sort?.dir
@@ -209,7 +197,7 @@ export function Table<Row>({
           <td className="vsl-table__check">
             <Check
               on={on}
-              aria-label={labels.selectRow?.(name) ?? `Select ${name}`}
+              aria-label={labels.selectRow(name)}
               onChange={(v) => setSelected(withKeys(selected, [key], v))}
             />
           </td>
@@ -269,7 +257,7 @@ export function Table<Row>({
                     on={state === 'all'}
                     mixed={state === 'some'}
                     disabled={!keys.length}
-                    aria-label={labels.selectAll ?? 'Select all'}
+                    aria-label={labels.selectAll}
                     onChange={() => setSelected(withKeys(selected, keys, state !== 'all'))}
                   />
                 </td>
@@ -291,7 +279,7 @@ export function Table<Row>({
               ) : (
                 <tr>
                   <td className="vsl-table__empty" colSpan={cells}>
-                    {empty}
+                    {empty ?? labels.empty}
                   </td>
                 </tr>
               ))}
@@ -299,15 +287,13 @@ export function Table<Row>({
         </table>
       </div>
       <span className="vsl-visually-hidden" role="status">
-        {loading ? (labels.loading ?? 'Loading…') : ''}
+        {loading ? labels.loading : ''}
       </span>
       {pageSize && all > 0 ? (
         <div className="vsl-table__footer">
-          <span className="vsl-table__range">
-            {(labels.range ?? ((a, b, n) => `${a}–${b} of ${n}`))(from + 1, Math.min(from + pageSize, all), all)}
-          </span>
+          <span className="vsl-table__range">{labels.range(from + 1, Math.min(from + pageSize, all), all)}</span>
           {pages > 1 && (
-            <Pagination compact={narrow} count={pages} page={page} onChange={setPage} labels={labels.pages} />
+            <Pagination compact={narrow} count={pages} page={page} onPageChange={setPage} labels={own?.pages} />
           )}
         </div>
       ) : null}

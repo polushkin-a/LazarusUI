@@ -1,0 +1,73 @@
+# Renamed before the first release
+
+Every name that changed when the props of all components were brought to one set ([the rules](props.md)). TypeScript
+points at each of them. “Labels” go in the component's `labels` prop, or once in the provider.
+
+## Both packages
+
+| Component                                 | Was                                                            | Is                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `Dialog`                                  | `{open && <Dialog … />}`                                       | `<Dialog open={open} … />` (`open` is required)                                |
+| `Dialog`                                  | `onCancel`, `body`                                             | `onClose`, `text`                                                              |
+| `Dialog`                                  | a red “Remove” with a bin by default                           | neutral, “OK”, no icon: give `tone="crit" icon="delete" confirmLabel="Remove"` |
+| `Toast`, `toaster.show()`                 | `level`                                                        | `tone`                                                                         |
+| `Toast`, `Alert`, `Drawer`, `ToastRegion` | `closeLabel`                                                   | `labels.close`                                                                 |
+| `MultiSelect`                             | `selected`, `defaultSelected`, `countLabel="3 of 5"`           | `value`, `defaultValue`, `labels.count(on, of)`                                |
+| `Select`                                  | `note`                                                         | `helper`                                                                       |
+| `Table`                                   | `onSort`, `onSelect`, `onPage`                                 | `onSortChange`, `onSelectedChange`, `onPageChange`                             |
+| `Pagination`                              | `onChange`                                                     | `onPageChange`                                                                 |
+| `PageStrip`                               | `pages`, `onPage`                                              | `count`, `onPageChange`                                                        |
+| `PageStrip`                               | `label(i)`, `title(i)` (from 0), `addLabel`                    | `labels.number(n)`, `labels.page(n)` (from 1), `labels.add`                    |
+| `VolumeFader`                             | `title`, `defaultLabel`                                        | `label`, `labels.default`                                                      |
+| `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                        |
+| `Slider`, `HueSlider`                     | `w`                                                            | `width`                                                                        |
+| `TextArea`                                | `max`                                                          | `maxLength` (typing stops there now)                                           |
+| `SearchBar`                               | `clearLabel`                                                   | `labels.clear`                                                                 |
+| `IconButton`, `IconGrid` (web)            | `glyph`                                                        | `iconSize`                                                                     |
+| `IconGrid`                                | `uploadLabel`                                                  | `labels.upload`                                                                |
+| `PathField`                               | `glyph`                                                        | `icon`                                                                         |
+| `Progress`, `WaveProgress`, `Loader`      | `label`                                                        | `aria-label`                                                                   |
+| `Avatar`, `AvatarGroup`                   | `statusLabel`, `moreLabel(n)`                                  | `labels.online` …, `labels.more(n)`                                            |
+| `UndoBar`                                 | `undoLabel`                                                    | `labels.undo`                                                                  |
+| the grid                                  | `RemoveBadge` is called “Remove”, `RotateBadge` “Rotate” (web) | “Remove tile”, “Rotate tile”                                                   |
+
+## Web
+
+| Component          | Was                                                                                                  | Is                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| imports            | `@vessel-ui/web/buttons`, `/theme`, `/grid` …                                                        | `@vessel-ui/web`                                  |
+| `Text`             | `tone`                                                                                               | `color`                                           |
+| `Badge`            | `bg`, `color`                                                                                        | `color`, `textColor`                              |
+| `Note`             | `bg`, `fg`                                                                                           | `color`, `textColor`                              |
+| `Fab`              | `glyph`                                                                                              | `iconSize`                                        |
+| `Icon`             | `path`                                                                                               | `name`                                            |
+| `Link`             | `externalLabel`                                                                                      | `labels.newTab`                                   |
+| `Chip`             | `removeLabel`                                                                                        | `labels.remove(name)`                             |
+| `VolumeFader`      | `readOnlyLabel`                                                                                      | `labels.readOnly`                                 |
+| `ShortcutRecorder` | `metaLabel`                                                                                          | `labels.meta`                                     |
+| `ToastRegion`      | `label`                                                                                              | `aria-label`                                      |
+| `ListRow`          | `onClick()`                                                                                          | `onClick(event)`                                  |
+| `GridCanvas`       | `keyboardLabels`                                                                                     | in `labels`; its `at` has no full stop at the end |
+| CSS                | `[data-level]` on a toast, `[data-tone]` on `Text`                                                   | `[data-tone]`, `[data-color]`                     |
+| CSS                | `vsl-dialog__body`, `vsl-path-field__glyph`                                                          | `vsl-dialog__text`, `vsl-path-field__icon`        |
+| no longer exported | `cx`, `sc`, `fs`, `toCss`, `rootProps`, `useControlled`, `useMergedRef`, `layoutStyle`, `GridTile` … | internal                                          |
+
+## React Native
+
+| Component                                 | Was                                                                                        | Is                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `ThemeProvider`                           | `ThemeProvider`                                                                            | `VesselProvider`, also with `labels`, `locale` |
+| `Switch`                                  | `active`, `onValueChange`                                                                  | `on`, `onChange`                               |
+| `PageDots`                                | `totalPages`, `goToPage`, `pageLabel(i)`                                                   | `count`, `onPageChange`, `labels.page(n)`      |
+| `Select`, `Stepper`                       | `label` (never shown)                                                                      | `aria-label`                                   |
+| `RemoveBadge`, `LockBadge`, `RotateBadge` | `label`                                                                                    | `title`                                        |
+| `Link`                                    | `externalLabel`                                                                            | `labels.browser`                               |
+| no longer exported                        | `useOptionalTheme`, `sliderA11y`, `ChromeRing`, `layoutStyle`, `Guides`, `Wiggle`, `Scrim` | internal                                       |
+
+## Core
+
+| Was                                                                       | Is                            |
+| ------------------------------------------------------------------------- | ----------------------------- |
+| `PaletteV2`, `SchemeV2`, `TokensV2`                                       | `Palette`, `Scheme`, `Tokens` |
+| `@vessel-ui/core/theme`, `/collision`, `/drop` …                          | `@vessel-ui/core`             |
+| helpers of the controls (dates, numbers, sorting, `clamp`, `morphPath` …) | internal                      |

@@ -18,15 +18,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./system": "./src/system.ts",
-    "./theme": "./src/theme.tsx",
-    "./icon": "./src/Icon.tsx",
     "./all-icons": "./src/all-icons.ts",
-    "./chrome": "./src/chrome.tsx",
-    "./grid": "./src/grid/GridCanvas.tsx",
-    "./*": "./src/components/*.tsx",
-    "./*.test": null,
-    "./options": null,
     "./package.json": "./package.json"
   },
   "scripts": {

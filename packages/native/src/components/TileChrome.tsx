@@ -2,11 +2,13 @@
 // flavour lives in @vessel-ui/web; both place their parts with the same @vessel-ui/core geometry
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
 // OUTSIDE the tile, as canon draws them with box-shadow.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ARROW_ICON, type Edge } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { FONT, type Theme } from '../theme'
+import { FONT, type Theme } from '@vessel-ui/core'
 
 const ABS = { position: 'absolute' } as const
 
@@ -91,14 +93,15 @@ export function RemoveBadge({
   t,
   hot,
   onPress,
-  label = 'Remove tile',
+  title,
 }: {
   t: Theme
   hot?: boolean
   onPress?: () => void
-  /** Its accessible name (i18n). */
-  label?: string
+  /** Its accessible name. */
+  title?: string
 }) {
+  const labels = useLabels('grid')
   const [hover, setHover] = useState(false)
   const red = hot || hover
   return (
@@ -108,7 +111,7 @@ export function RemoveBadge({
       onHoverOut={() => setHover(false)}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={title ?? labels.remove}
       style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}
     >
       <View
@@ -129,17 +132,18 @@ export function RemoveBadge({
 /** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
 export function LockBadge({
   t,
-  label = 'Locked',
+  title,
 }: {
   t: Theme
-  /** Its accessible name (i18n). */
-  label?: string
+  /** Its accessible name. */
+  title?: string
 }) {
+  const labels = useLabels('grid')
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={label}
+      accessibilityLabel={title ?? labels.locked}
       pointerEvents="none"
       style={{ ...ABS, left: -10, top: -10, zIndex: 6, ...halo(t, 28) }}
     >
@@ -158,21 +162,22 @@ export function RotateBadge({
   t,
   disabled,
   onPress,
-  label = 'Rotate tile',
+  title,
 }: {
   t: Theme
   disabled?: boolean
   onPress?: () => void
-  /** Its accessible name (i18n). */
-  label?: string
+  /** Its accessible name. */
+  title?: string
 }) {
+  const labels = useLabels('grid')
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={title ?? labels.rotate}
       style={{ ...ABS, left: -10, bottom: -10, zIndex: 6, opacity: disabled ? 0.45 : 1, ...halo(t, 28) }}
     >
       {({ pressed }) => (
@@ -337,14 +342,15 @@ export function UndoBar({
   t,
   label,
   onUndo,
-  undoLabel = 'Undo',
+  labels: own,
 }: {
   t: Theme
   label: string
   onUndo: () => void
-  /** The button's text (i18n). */
-  undoLabel?: string
+  /** `undo`. */
+  labels?: LabelsOf<'grid'>
 }) {
+  const labels = useLabels('grid', own)
   return (
     <View
       style={{
@@ -375,7 +381,7 @@ export function UndoBar({
         style={{ height: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center' }}
       >
         <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.primary }}>
-          {undoLabel}
+          {labels.undo}
         </Text>
       </Pressable>
     </View>

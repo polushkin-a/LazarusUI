@@ -1,5 +1,7 @@
 // RN twin of web/components/pages — PageStrip: a 64 --vsl-s1 pill of 34×52 page
 // cards (current = --vsl-pc + 2px --vsl-primary ring, drop target = --vsl-primary) and an "add page" card.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
@@ -7,30 +9,28 @@ import { mono, Squish, useT } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export function PageStrip({
-  pages,
+  count,
   page,
-  onPage,
+  onPageChange,
   onAdd,
   hot,
-  label = (i) => String(i + 1),
-  title = (i) => `Page ${i + 1}`,
-  addLabel = 'Add page',
+  labels: own,
   t: tp,
   ...box
 }: {
-  pages: number
+  /** How many pages there are. */
+  count: number
+  /** The current page, from 0. */
   page: number
-  onPage: (i: number) => void
+  onPageChange: (page: number) => void
   onAdd?: () => void
   /** The page a dragged tile would land on (lights --vsl-primary). */
   hot?: number | null
-  label?: (i: number) => string
-  /** A card's accessible name (the tooltip on the DOM). */
-  title?: (i: number) => string
-  /** The add card's accessible name. */
-  addLabel?: string
+  /** `page` names a card, `number` stands on it; both get the page's number, from 1. `add` names the add card. */
+  labels?: LabelsOf<'pageStrip'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('pageStrip', own)
   const t = useT(tp)
   return (
     <View
@@ -48,15 +48,15 @@ export function PageStrip({
         boxStyle(box),
       ]}
     >
-      {Array.from({ length: pages }, (_, i) => {
+      {Array.from({ length: count }, (_, i) => {
         const on = i === page
         const isHot = i === hot
         return (
           <Squish
             key={i}
             scale={0.92}
-            a11y={{ label: title(i), current: on }}
-            onPress={() => onPage(i)}
+            a11y={{ label: labels.page(i + 1), current: on }}
+            onPress={() => onPageChange(i)}
             style={() => ({
               width: 34,
               height: 52,
@@ -70,7 +70,7 @@ export function PageStrip({
             })}
           >
             <Text style={{ ...mono(700), fontSize: 11, color: isHot ? t.onPrimary : on ? t.onPc : t.onVar }}>
-              {label(i)}
+              {labels.number(i + 1)}
             </Text>
           </Squish>
         )
@@ -78,7 +78,7 @@ export function PageStrip({
       {onAdd ? (
         <Squish
           scale={0.92}
-          a11y={{ label: addLabel }}
+          a11y={{ label: labels.add }}
           onPress={onAdd}
           style={({ hovered }) => ({
             width: 34,

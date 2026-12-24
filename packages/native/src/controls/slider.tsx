@@ -2,10 +2,12 @@
 // dragging, 3px tick dots, scale, labelled, `compact` and `inline` (track 16, handle 4×32) forms) and VolumeFader
 // (canon §14 fader: 64 tall, ticks every 12.5%, a 3×24 detent at 100%, --vsl-warn above 150%, --vsl-crit at 0, an
 // --vsl-on handle).
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { mono, NO_SELECT, ui, useT, useTrack } from './base'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
@@ -75,9 +77,8 @@ export function Slider({
   ticks,
   scale,
   label,
-  'aria-label': ariaLabel = label ?? 'Value',
-  tone,
-  w,
+  'aria-label': ariaLabel,
+  color,
   readout,
   disabled,
   t: tp,
@@ -92,27 +93,35 @@ export function Slider({
   compact?: boolean
   /** The settings-row form: track 16, handle 4×32, no end dot . */
   inline?: boolean
-  icon?: string
+  icon?: IconSource
   ticks?: number[]
   scale?: string[]
   label?: string
-  /** Names the slider without a visible title. Default: `label`, else `'Value'`. */
+  /** Names the slider without a visible title. Default: `label`. */
   'aria-label'?: string
   /** Fill colour (a Theme colour on RN; a CSS colour on the web). Default --vsl-primary. */
-  tone?: string
-  w?: number
+  color?: string
   readout?: boolean
   disabled?: boolean
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('slider')
   const t = useT(tp)
   const [drag, setDrag] = useState(false)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
-  const c = tone ?? t.primary
+  const c = color ?? t.primary
   const showReadout = readout ?? (!compact && !label)
   const track = useTrack(min, max, step, disabled ? undefined : onChange, setDrag)
   const off = { opacity: disabled ? 0.4 : 1 }
-  const a11y = sliderA11y(ariaLabel, min, max, step, value, display, disabled ? undefined : onChange)
+  const a11y = sliderA11y(
+    ariaLabel ?? label ?? labels.name,
+    min,
+    max,
+    step,
+    value,
+    display,
+    disabled ? undefined : onChange,
+  )
   const read = (
     <Text
       numberOfLines={1}
@@ -141,7 +150,7 @@ export function Slider({
             alignItems: 'center',
             gap: 12,
             paddingHorizontal: 14,
-            width: w ?? '100%',
+            width: '100%',
           },
           boxStyle(box),
         ]}
@@ -173,7 +182,7 @@ export function Slider({
     return (
       <View
         {...handleProps(box)}
-        style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }, boxStyle(box)]}
+        style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%' }, boxStyle(box)]}
       >
         <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 40 }}>
           <Halves pct={pct} gap={5} h={16} top={12} rOut={8} rIn={3} fill={c} rest={t.pc} />
@@ -198,7 +207,7 @@ export function Slider({
     )
   }
   return (
-    <View {...handleProps(box)} style={[{ ...off, gap: 6, width: w ?? '100%' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ ...off, gap: 6, width: '100%' }, boxStyle(box)]}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>
@@ -269,35 +278,37 @@ export function Slider({
 const TICKS = [12.5, 25, 37.5, 62.5, 75, 87.5]
 
 export function VolumeFader({
-  title,
+  label,
   value,
   min = 0,
   max = 200,
   step = 5,
-  defaultLabel = '100 · default',
   readOnly,
+  labels: own,
   onChange,
   t: tp,
   ...box
 }: {
   /** Title above the track (also the accessible name). */
-  title: string
+  label: string
   value: number
   min?: number
   max?: number
   step?: number
-  defaultLabel?: string
   readOnly?: boolean
+  /** `default` stands in the middle of the scale, `readOnly` after the title. */
+  labels?: LabelsOf<'volumeFader'>
   onChange?: (v: number) => void
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('volumeFader', own)
   const t = useT(tp)
   const [drag, setDrag] = useState(false)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   const tone = value <= min ? t.crit : value > 150 ? t.warn : t.primary
   const detentPct = max > min ? ((100 - min) / (max - min)) * 100 : 50
   const track = useTrack(min, max, step, readOnly ? undefined : onChange, setDrag)
-  const a11y = sliderA11y(title, min, max, step, value, `${value} %`, readOnly ? undefined : onChange)
+  const a11y = sliderA11y(label, min, max, step, value, `${value} %`, readOnly ? undefined : onChange)
   // ticks 2×12 at .5; the 100% detent 3×24 at .9 (hidden while the handle sits on it)
   const tick = (at: number, long?: boolean) => (
     <View
@@ -320,8 +331,8 @@ export function VolumeFader({
     <View {...handleProps(box)} style={[{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>
-          {title}
-          {readOnly ? <Text style={{ ...ui(600), fontSize: 12, color: t.onVar }}> · read-only</Text> : null}
+          {label}
+          {readOnly ? <Text style={{ ...ui(600), fontSize: 12, color: t.onVar }}> · {labels.readOnly}</Text> : null}
         </Text>
         <Text
           style={{
@@ -354,7 +365,7 @@ export function VolumeFader({
         />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {['0', defaultLabel, String(max)].map((s, i) => (
+        {[String(min), labels.default, String(max)].map((s, i) => (
           <Text key={s} style={{ ...mono(600), fontSize: 12, color: i === 1 ? t.on : t.onVar }}>
             {s}
           </Text>

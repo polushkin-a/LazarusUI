@@ -1,7 +1,8 @@
 /// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ARROW_ICON, iconBolt, registerIcons, UI_ICONS } from '@vessel-ui/core'
+import { ARROW_ICON, iconBolt, registerIcons } from '@vessel-ui/core'
+import { UI_ICONS } from '@vessel-ui/core/internal'
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Icon } from './Icon'
@@ -10,7 +11,7 @@ const d = (c: HTMLElement) => c.querySelector('path')?.getAttribute('d')
 
 describe('Icon', () => {
   it('draws a raw path, a built-in UI glyph, or a registered name', () => {
-    expect(d(render(<Icon path={iconBolt} />).container)).toBe(iconBolt)
+    expect(d(render(<Icon name={iconBolt} />).container)).toBe(iconBolt)
     expect(d(render(<Icon name="chevron-right" />).container)).toBe(UI_ICONS.chevron_right)
     registerIcons({ bolt: iconBolt })
     expect(d(render(<Icon name="bolt" />).container)).toBe(iconBolt)

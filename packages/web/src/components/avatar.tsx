@@ -5,7 +5,9 @@
 // .vsl-avatar-group · __more. Tokens: --vsl-avatar-size 40 (small 28, large 56) · --vsl-avatar-radius ·
 // --vsl-avatar-bg · --vsl-avatar-fg · --vsl-avatar-ring (the gap around the dot and between stacked avatars) ·
 // --vsl-avatar-overlap 8.
-import { initials } from '@vessel-ui/core'
+import { useLabels } from '../config'
+import type { LabelsOf } from '@vessel-ui/core'
+import { initials } from '@vessel-ui/core/internal'
 import {
   Children,
   createContext,
@@ -18,7 +20,7 @@ import {
   useState,
 } from 'react'
 import { useIsoLayoutEffect } from '../a11y'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, cx, type NativeProps, rootProps, type StyleProps, sc } from '../system'
 import type { Tone } from './badge'
 import './avatar.css'
@@ -27,7 +29,6 @@ import './avatar.css'
 export type AvatarSize = 'small' | 'default' | 'large' | number
 export type AvatarShape = 'circle' | 'square'
 export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline'
-const STATUS: Record<AvatarStatus, string> = { online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }
 
 /** What a group sets for the avatars inside it. */
 const Group = createContext<{ size?: AvatarSize; shape?: AvatarShape }>({})
@@ -39,15 +40,15 @@ export interface AvatarProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   /** Picture URL. While it is missing or fails to load, the initials show. */
   src?: string
   /** Glyph shown when there is neither a picture nor a name. Default `person`. */
-  icon?: string
+  icon?: IconSource
   size?: AvatarSize
   shape?: AvatarShape
   /** Colours of the initials and the glyph. Default `pc`. */
   tone?: Tone
   /** Presence dot. */
   status?: AvatarStatus
-  /** What a screen reader says for the dot (i18n). Default: the status in English. */
-  statusLabel?: string
+  /** What a screen reader says for the dot. */
+  labels?: LabelsOf<'avatar'>
   ref?: Ref<HTMLSpanElement>
 }
 export function Avatar({
@@ -58,10 +59,11 @@ export function Avatar({
   shape: shapeProp,
   tone = 'pc',
   status,
-  statusLabel,
+  labels: own,
   'aria-label': ariaLabel,
   ...props
 }: AvatarProps) {
+  const labels = useLabels('avatar', own)
   const group = useContext(Group)
   const size = sizeProp ?? group.size ?? 'default'
   const shape = shapeProp ?? group.shape ?? 'circle'
@@ -77,7 +79,7 @@ export function Avatar({
   const vars: CSSVars | undefined = typeof size === 'number' ? { '--vsl-avatar-size': sc(size) } : undefined
   const { className, style, rest } = rootProps('vsl-avatar', props, vars)
   const letters = name ? initials(name) : ''
-  const label = ariaLabel ?? [name, status && (statusLabel ?? STATUS[status])].filter(Boolean).join(', ')
+  const label = ariaLabel ?? [name, status && labels[status]].filter(Boolean).join(', ')
   return (
     <span
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
@@ -109,8 +111,8 @@ export interface AvatarGroupProps extends StyleProps, NativeProps<HTMLAttributes
   /** Size and shape of every avatar in the group that sets none. */
   size?: AvatarSize
   shape?: AvatarShape
-  /** Accessible name of the "+3" (i18n). Default `3 more`. */
-  moreLabel?: (n: number) => string
+  /** `more` names the "+3". */
+  labels?: LabelsOf<'avatarGroup'>
   ref?: Ref<HTMLDivElement>
 }
 export function AvatarGroup({
@@ -119,9 +121,10 @@ export function AvatarGroup({
   total,
   size = 'default',
   shape = 'circle',
-  moreLabel = (n) => `${n} more`,
+  labels: own,
   ...props
 }: AvatarGroupProps) {
+  const labels = useLabels('avatarGroup', own)
   const all = Children.toArray(children).filter(isValidElement)
   const shown = max === undefined ? all : all.slice(0, Math.max(0, max))
   const more = Math.max(all.length, total ?? 0) - shown.length
@@ -135,7 +138,7 @@ export function AvatarGroup({
           <span
             className={cx('vsl-avatar', 'vsl-avatar-group__more')}
             role="img"
-            aria-label={moreLabel(more)}
+            aria-label={labels.more(more)}
             data-size={typeof size === 'number' ? undefined : size}
             data-shape={shape}
             data-tone="neutral"

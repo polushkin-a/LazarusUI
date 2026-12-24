@@ -1,13 +1,23 @@
+import { useLabels } from '../theme/config'
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, type CollisionRules, gapFor, previewMove, RADII, rotateStep, type Theme } from '@vessel-ui/core'
+import {
+  type Box,
+  type CollisionRules,
+  gapFor,
+  type LabelsOf,
+  previewMove,
+  RADII,
+  rotateStep,
+  type Theme,
+} from '@vessel-ui/core'
 import { DraggableTile } from './DraggableTile'
 import { tileA11y } from './tileA11y'
 import { Guides } from './editMode'
 import type { Pager } from './usePager'
-import type { GridChromeLabels, GridFeedback, GridItem } from './types'
+import type { GridFeedback, GridItem } from './types'
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 
@@ -93,8 +103,8 @@ export interface GridViewProps<T extends GridItem> {
    * your own alignment, so a swipe on the spare space beside the grid flips pages too. Default: only over the
    * grid itself. */
   area?: StyleProp<ViewStyle>
-  /** Texts of the tile chrome and the landing ghost (i18n). */
-  labels?: GridChromeLabels
+  /** Its texts: of the tile chrome and the ghosts, and what a screen reader hears and offers on a tile. */
+  labels?: LabelsOf<'grid'>
 }
 
 /**
@@ -128,9 +138,10 @@ export function GridView<T extends GridItem>({
   renderTile,
   busy = null,
   area,
-  labels,
+  labels: own,
   rules,
 }: GridViewProps<T>) {
+  const labels = useLabels('grid', own)
   const { width: screenW, height: screenH } = useWindowDimensions()
   const step = cell + gap
   const span = (n: number) => n * cell + (n - 1) * gap

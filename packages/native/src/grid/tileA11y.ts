@@ -10,6 +10,7 @@ import {
   type Box,
   type CollisionRules,
   type Edge,
+  type Labels,
   type MoveDir,
   movePage,
   moveStep,
@@ -18,30 +19,28 @@ import {
   sizeLabel,
 } from '@vessel-ui/core'
 import { a11yProps } from '../controls/base'
-import type { GridChromeLabels, GridItem } from './types'
-
-const EN = {
-  tile: (key: string, size: string) => `${key}, ${size}`,
-  moveLeft: 'Move left',
-  moveRight: 'Move right',
-  moveUp: 'Move up',
-  moveDown: 'Move down',
-  nextPage: 'Move to next page',
-  previousPage: 'Move to previous page',
-  wider: 'Make wider',
-  narrower: 'Make narrower',
-  taller: 'Make taller',
-  shorter: 'Make shorter',
-  rotate: 'Rotate tile',
-  remove: 'Remove tile',
-  longPress: 'Long press',
-  doubleTap: 'Double tap',
-  noRoom: 'No room',
-  at: (col: number, row: number, page: number) => `Column ${col}, row ${row}, page ${page}`,
-}
+import type { GridItem } from './types'
 
 /** One thing a tile does without a gesture: a screen-reader action. `activate` is the reader's own double tap. */
-type Action = 'activate' | Exclude<keyof typeof EN, 'tile' | 'at' | 'noRoom'>
+type Action =
+  | 'activate'
+  | keyof Pick<
+      Labels['grid'],
+      | 'moveLeft'
+      | 'moveRight'
+      | 'moveUp'
+      | 'moveDown'
+      | 'nextPage'
+      | 'previousPage'
+      | 'wider'
+      | 'narrower'
+      | 'taller'
+      | 'shorter'
+      | 'rotate'
+      | 'remove'
+      | 'longPress'
+      | 'doubleTap'
+    >
 
 const MOVES: Partial<Record<Action, MoveDir>> = {
   moveLeft: 'left',
@@ -99,20 +98,19 @@ export interface TileA11yOptions<T extends GridItem> {
   onCommit: (box: Box) => unknown
   onRemove?: () => void
   goToPage: (page: number) => void
-  labels?: GridChromeLabels
+  labels: Labels['grid']
 }
 
 /** The accessibility and keyboard props of a tile's content, or none for a tile that only shows something. */
 export function tileA11y<T extends GridItem>(o: TileA11yOptions<T>): ViewProps {
   const { item, items, cols, rows, rules, editing, labels } = o
-  const L = { ...EN, ...labels }
   if (!editing && !o.onTap) return {}
 
   const say = (text: string) => AccessibilityInfo.announceForAccessibility(text)
-  const place = (b: Box) => L.at(b.x + 1, (b.y % rows) + 1, Math.floor(b.y / rows) + 1)
+  const place = (b: Box) => labels.at(b.x + 1, (b.y % rows) + 1, Math.floor(b.y / rows) + 1)
   const commit = (box: Box | null, done: (b: Box) => string) => {
     const ok = !!box && o.onCommit(box) !== false
-    say(ok ? done(box) : L.noRoom)
+    say(ok ? done(box) : labels.noRoom)
     return ok
   }
   const others = items.filter((i) => i.key !== item.key)
@@ -164,11 +162,11 @@ export function tileA11y<T extends GridItem>(o: TileA11yOptions<T>): ViewProps {
     // In view mode the name is the tile's own text; editing, what it is and its size.
     ...a11yProps({
       accessible: true,
-      label: editing ? L.tile(item.key, sizeLabel(item.w, item.h)) : undefined,
+      label: editing ? labels.tile(item.key, sizeLabel(item.w, item.h)) : undefined,
       state: editing ? { selected: o.selected } : undefined,
     }),
     tabIndex: 0,
-    accessibilityActions: actions.map((name) => (name === 'activate' ? { name } : { name, label: L[name] })),
+    accessibilityActions: actions.map((name) => (name === 'activate' ? { name } : { name, label: labels[name] })),
     onAccessibilityAction: (e: AccessibilityActionEvent) => {
       const a = e.nativeEvent.actionName as Action
       if (actions.includes(a)) run(a)

@@ -1,5 +1,5 @@
 // Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
-// props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
+// props, same canon geometry; colours come from the Theme (explicit `t` → nearest VesselProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
 import {
   Children,
@@ -27,12 +27,13 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import { clamp, FONT, getTheme, snapToStep, type Theme } from '@vessel-ui/core'
+import { FONT, getTheme, type Theme } from '@vessel-ui/core'
+import { clamp, snapToStep } from '@vessel-ui/core/internal'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 import { springTo, useReducedMotion, useSprungShape } from './motion'
-import { useOptionalTheme } from '../theme/ThemeProvider'
+import { useOptionalTheme } from '../theme/VesselProvider'
 
-/** The theme a control paints with: an explicit `t`, else the nearest ThemeProvider, else palenight dark. */
+/** The theme a control paints with: an explicit `t`, else the nearest VesselProvider, else palenight dark. */
 export function useT(t?: Theme): Theme {
   const ctx = useOptionalTheme()
   return t ?? ctx ?? getTheme('palenight', 'dark')
@@ -230,6 +231,12 @@ export function useControlled<T>(value: T | undefined, initial: T, onChange?: (v
     onChange?.(v)
   }
   return [value === undefined ? own : value, set]
+}
+
+/** Whether a layer is open: `useControlled` that speaks up only when it changes. */
+export function useOpen(open: boolean | undefined, defaultOpen = false, onOpenChange?: (open: boolean) => void) {
+  const [on, set] = useControlled(open, defaultOpen, onOpenChange)
+  return [on, (v: boolean) => (v === on ? undefined : set(v))] as const
 }
 
 /**

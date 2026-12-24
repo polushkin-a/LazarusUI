@@ -2,8 +2,9 @@
 // MultiSelect, Note, IconGrid.
 import { useState } from 'react'
 import { Animated, Image, Pressable, Text, TextInput, type TextInputInstance, View, type ViewStyle } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, type PState, pstate, ui, useT } from './base'
 import { type InputProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { useSprung } from './motion'
@@ -130,37 +131,37 @@ function SwitchTrack({
 
 const swellOf = (s: PState): 0 | 1 | 2 => (s.pressed ? 2 : s.hovered ? 1 : 0)
 
-/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onValueChange`. The track is always
+/** A bare switch (RN extra — the DOM has it only inside Toggle). Static without `onChange`. The track is always
  * 52×32: sizes and margins place it, the rest of `style` paints it. */
 export function Switch({
-  active,
-  onValueChange,
+  on,
+  onChange,
   disabled,
   t: tp,
   ...box
 }: {
-  active: boolean
-  onValueChange?: (v: boolean) => void
+  on: boolean
+  onChange?: (on: boolean) => void
   disabled?: boolean
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
   const { place, paint } = splitBox(box)
-  if (!onValueChange)
+  if (!onChange)
     return (
       <View {...handleProps(box)} style={place}>
-        <SwitchTrack t={t} active={active} paint={paint} />
+        <SwitchTrack t={t} active={on} paint={paint} />
       </View>
     )
   return (
     <Pressable
-      {...a11yProps({ role: 'switch', state: { checked: active } }, disabled)}
+      {...a11yProps({ role: 'switch', state: { checked: on } }, disabled)}
       disabled={disabled}
-      onPress={() => onValueChange(!active)}
+      onPress={() => onChange(!on)}
       {...handleProps(box)}
       style={[{ opacity: disabled ? 0.38 : 1 }, place]}
     >
-      {(s) => <SwitchTrack t={t} active={active} swell={disabled ? 0 : swellOf(pstate(s))} paint={paint} />}
+      {(s) => <SwitchTrack t={t} active={on} swell={disabled ? 0 : swellOf(pstate(s))} paint={paint} />}
     </Pressable>
   )
 }
@@ -263,23 +264,22 @@ export interface MultiOption {
 /** MultiSelect: an --vsl-s2 card with a "Select all" header row + checkbox item rows. */
 export function MultiSelect({
   options,
-  selected,
+  value: selected,
   onChange,
-  countLabel,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
   options: MultiOption[]
-  selected: string[]
+  /** Selected values. */
+  value: string[]
   /** Fires with the whole new selection — after a row flips, or after "Select all" (clears all when all are on). */
-  onChange: (selected: string[]) => void
-  /** Right side of the header row (`3 of 5`). Default `n / total`. */
-  countLabel?: string
-  /** Texts (i18n), as on the DOM list. */
-  labels?: { all?: string; inUse?: string }
+  onChange: (value: string[]) => void
+  /** `count` is the right side of the header row. */
+  labels?: LabelsOf<'multiSelect'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('multiSelect', own)
   const t = useT(tp)
   const all = options.length > 0 && options.every((i) => selected.includes(i.value))
   const some = options.some((i) => selected.includes(i.value))
@@ -302,9 +302,9 @@ export function MultiSelect({
         }}
       >
         <Check t={t} on={all} mixed={some && !all} />
-        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{labels.all ?? 'Select all'}</Text>
+        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{labels.all}</Text>
         <Text style={{ marginLeft: 'auto', ...mono(400), fontSize: 12, color: t.onVar }}>
-          {countLabel ?? `${options.filter((i) => selected.includes(i.value)).length} / ${options.length}`}
+          {labels.count(options.filter((i) => selected.includes(i.value)).length, options.length)}
         </Text>
       </Pressable>
       {options.map((i) => (
@@ -341,7 +341,7 @@ export function MultiSelect({
                 overflow: 'hidden',
               }}
             >
-              {labels.inUse ?? 'In use'}
+              {labels.inUse}
             </Text>
           ) : null}
         </Pressable>
@@ -350,7 +350,7 @@ export function MultiSelect({
   )
 }
 
-export type NoteTone = 'info' | 'warn' | 'ok'
+export type NoteTone = 'info' | 'warn' | 'ok' | 'crit'
 
 /** Note: a tinted info / warn / ok row with a leading icon. */
 export function Note({
@@ -361,7 +361,7 @@ export function Note({
   ...box
 }: {
   tone?: NoteTone
-  icon?: string
+  icon?: IconSource
   children: React.ReactNode
   t?: Theme
 } & StyleProps) {
@@ -370,6 +370,7 @@ export function Note({
     info: { bg: t.s2, fg: t.onVar, icon: 'info' },
     warn: { bg: t.warnC, fg: t.warn, icon: 'warning' },
     ok: { bg: t.okC, fg: t.ok, icon: 'check_circle' },
+    crit: { bg: t.critC, fg: t.crit, icon: 'error' },
   }[tone]
   return (
     <View
@@ -400,7 +401,7 @@ export function IconGrid({
   value,
   onChange,
   onUpload,
-  uploadLabel = 'Custom image or emoji',
+  labels: own,
   disabledIcons,
   image,
   t: tp,
@@ -411,13 +412,14 @@ export function IconGrid({
   value: string
   onChange: (n: string) => void
   onUpload?: () => void
-  /** The upload cell's accessible name. */
-  uploadLabel?: string
+  /** `upload` names the upload cell. */
+  labels?: LabelsOf<'iconGrid'>
   disabledIcons?: string[]
   /** A leading image cell (e.g. the app's own icon), selected on its own flag. */
   image?: { src: string; title: string; selected: boolean; onSelect: () => void }
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('iconGrid', own)
   const t = useT(tp)
   const [w, setW] = useState(0)
   const cell = w ? (w - 8 * 5) / 6 : 0
@@ -478,7 +480,7 @@ export function IconGrid({
           })}
         {cell > 0 && onUpload ? (
           <Pressable
-            {...a11yProps({ label: uploadLabel })}
+            {...a11yProps({ label: labels.upload })}
             onPress={onUpload}
             style={(s) => ({
               width: cell,

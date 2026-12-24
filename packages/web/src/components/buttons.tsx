@@ -10,8 +10,9 @@
 // --vsl-icon-button-radius · --vsl-icon-button-radius-selected · --vsl-icon-button-radius-pressed; --vsl-fab-size 56 ·
 // --vsl-fab-radius 18 · --vsl-fab-radius-pressed 28 · --vsl-fab-font-size 15 · --vsl-fab-shadow (none) ·
 // --vsl-fab-glyph 26.
-import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Slot } from '../render'
+import type { ButtonHTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
 import './buttons.css'
 
@@ -58,10 +59,10 @@ export interface ButtonProps extends StyleProps, NativeButton {
   variant?: BtnVariant
   /** Preset: default h48 · medium h40 · small h32. Fine-tune with `height` or the `--vsl-button-*` tokens. */
   size?: BtnSize
-  /** Leading icon name. */
-  icon?: string
-  /** Trailing icon name. */
-  iconEnd?: string
+  /** Leading icon: a name, a path or an element. */
+  icon?: IconSource
+  /** Trailing icon. */
+  iconEnd?: IconSource
   /** Icon box size (px or CSS length). Default follows `size`. */
   iconSize?: Size
   /** Swap the icon for a morphing spinner and stop taking clicks. */
@@ -76,6 +77,9 @@ export interface ButtonProps extends StyleProps, NativeButton {
   radius?: Size
   /** Font size override (px or CSS). */
   fontSize?: Size
+  /** Your own element in place of the `<button>`: a router's `<Link to="/x" />`. It gets the button's look, content
+   * and props. */
+  render?: ReactElement
   type?: 'button' | 'submit' | 'reset'
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
   ref?: Ref<HTMLButtonElement>
@@ -96,6 +100,7 @@ export function Button({
   fontSize,
   onClick,
   type = 'button',
+  render,
   ...props
 }: ButtonProps) {
   const vars: CSSVars = {
@@ -106,7 +111,9 @@ export function Button({
   }
   const { className, style, rest } = rootProps('vsl-button', props, vars)
   return (
-    <button
+    <Slot
+      as="button"
+      render={render}
       data-variant={variant}
       data-size={size}
       data-block={block || undefined}
@@ -129,18 +136,17 @@ export function Button({
       ) : null}
       {children}
       {iconEnd && !loading && <Icon className="vsl-button__icon vsl-button__icon-end" name={iconEnd} />}
-    </button>
+    </Slot>
   )
 }
 
 // ── Icon button: 48 square, r24 rest → r16 pressed; `selected` fills --vsl-pc, `tonal` sits on --vsl-s2. ──
 export interface IconButtonProps extends StyleProps, NativeButton {
-  /** Icon name. */
-  icon: string
+  icon: IconSource
   /** Square size (px). Default 48, or the `--vsl-icon-button-size` token. */
   size?: number
   /** Glyph size (px or CSS). Default 18 (scaled), or the `--vsl-icon-button-glyph` token. */
-  glyph?: Size
+  iconSize?: Size
   /** Toggled on: fills with `--vsl-pc` and squares off. */
   selected?: boolean
   /** Sit on `--vsl-s2` at rest. */
@@ -149,6 +155,9 @@ export interface IconButtonProps extends StyleProps, NativeButton {
   color?: string
   /** Accessible name — also the hover tooltip. Strongly recommended: an icon alone has no text. */
   title?: string
+  /** Your own element in place of the `<button>`: a router's `<Link to="/x" />`. It gets the button's look, content
+   * and props. */
+  render?: ReactElement
   type?: 'button' | 'submit' | 'reset'
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
   ref?: Ref<HTMLButtonElement>
@@ -157,22 +166,25 @@ export interface IconButtonProps extends StyleProps, NativeButton {
 export function IconButton({
   icon,
   size,
-  glyph,
+  iconSize,
   selected,
   tonal,
   color,
   title,
   type = 'button',
+  render,
   ...props
 }: IconButtonProps) {
   const vars: CSSVars = {
     '--vsl-icon-button-size': size === undefined ? undefined : sc(size),
-    '--vsl-icon-button-glyph': toCss(glyph),
+    '--vsl-icon-button-glyph': toCss(iconSize),
     '--vsl-icon-button-fg': color,
   }
   const { className, style, rest } = rootProps('vsl-icon-button', props, vars)
   return (
-    <button
+    <Slot
+      as="button"
+      render={render}
       data-selected={selected || undefined}
       data-tonal={tonal || undefined}
       type={type}
@@ -184,30 +196,35 @@ export function IconButton({
       style={style}
     >
       <Icon className="vsl-icon-button__icon" name={icon} filled={selected} />
-    </button>
+    </Slot>
   )
 }
 
 // ── FAB: 56·r18 on --vsl-tc, rounds to r28 and squishes on press. ──
 export interface FabProps extends StyleProps, NativeButton {
-  /** Icon name. Default `add`. */
-  icon?: string
+  /** Default `add`. */
+  icon?: IconSource
   /** Optional text: turns the FAB into an extended FAB. */
   label?: ReactNode
   /** Glyph size (px or CSS). Default 24. */
-  glyph?: Size
+  iconSize?: Size
   /** Accessible name / tooltip. */
   title?: string
+  /** Your own element in place of the `<button>`: a router's `<Link to="/x" />`. It gets the button's look, content
+   * and props. */
+  render?: ReactElement
   type?: 'button' | 'submit' | 'reset'
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
   ref?: Ref<HTMLButtonElement>
 }
 
-export function Fab({ icon = 'add', label, glyph, title, type = 'button', ...props }: FabProps) {
-  const vars: CSSVars | undefined = glyph === undefined ? undefined : { '--vsl-fab-glyph': toCss(glyph) }
+export function Fab({ icon = 'add', label, iconSize, title, type = 'button', render, ...props }: FabProps) {
+  const vars: CSSVars | undefined = iconSize === undefined ? undefined : { '--vsl-fab-glyph': toCss(iconSize) }
   const { className, style, rest } = rootProps('vsl-fab', props, vars)
   return (
-    <button
+    <Slot
+      as="button"
+      render={render}
       data-extended={label ? '' : undefined}
       type={type}
       title={title}
@@ -218,6 +235,6 @@ export function Fab({ icon = 'add', label, glyph, title, type = 'button', ...pro
     >
       <Icon className="vsl-fab__icon" name={icon} />
       {label}
-    </button>
+    </Slot>
   )
 }

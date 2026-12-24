@@ -128,9 +128,9 @@ export function GridNative({ t, s }: { t: Theme; s: GridSettings }) {
         </View>
         <PageDots
           t={t}
-          totalPages={pager.totalPages}
+          count={pager.totalPages}
           page={pager.page}
-          goToPage={pager.goToPage}
+          onPageChange={pager.goToPage}
           landscape={s.landscape}
         />
       </View>
@@ -162,9 +162,9 @@ export function GridNative({ t, s }: { t: Theme; s: GridSettings }) {
       {/* the big page selector: cards per page, plus one that opens an empty page */}
       <PageStrip
         t={t}
-        pages={pager.totalPages}
+        count={pager.totalPages}
         page={pager.page}
-        onPage={pager.goToPage}
+        onPageChange={pager.goToPage}
         onAdd={() => pager.goToPage(pager.totalPages)}
       />
 

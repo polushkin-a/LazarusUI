@@ -25,7 +25,7 @@ import {
   injectWebStyles,
   type Palette,
   type Scheme,
-  ThemeProvider,
+  VesselProvider,
 } from '@vessel-ui/native'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
 
@@ -108,7 +108,7 @@ function Demo() {
   )
 
   return (
-    <ThemeProvider theme={t} insets={insets}>
+    <VesselProvider theme={t} insets={insets}>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
@@ -178,6 +178,6 @@ function Demo() {
           </ScrollView>
         </View>
       </GestureHandlerRootView>
-    </ThemeProvider>
+    </VesselProvider>
   )
 }

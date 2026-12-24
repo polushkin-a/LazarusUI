@@ -8,7 +8,6 @@ export const CARD: DocPage = {
   title: 'Card',
   group: 'Surfaces',
   summary: 'A surface for one piece of content: a picture, a heading row, a body and a footer, each optional.',
-  module: 'card',
   imports: ['Card'],
   api: ['Card'],
   demos: [
@@ -80,7 +79,6 @@ export const ACCORDION: DocPage = {
   title: 'Accordion',
   group: 'Surfaces',
   summary: 'Rows that open to show their content, one at a time or several at once.',
-  module: 'accordion',
   imports: ['Accordion'],
   api: ['Accordion'],
   demos: [
@@ -112,7 +110,7 @@ export const ACCORDION: DocPage = {
         onChange={setOpen}
         items={[
           { value: 'a', title: 'Notifications', content: <Toggle title="Play a sound" defaultOn /> },
-          { value: 'b', title: 'Storage', content: <Progress value={0.62} label="Storage used" /> },
+          { value: 'b', title: 'Storage', content: <Progress value={0.62} aria-label="Storage used" /> },
         ]}
       />
     </Stack>
@@ -138,7 +136,6 @@ export const ALERT: DocPage = {
   title: 'Alert',
   group: 'Feedback',
   summary: 'A message that stands in the page, with a title, text, an action and a close button.',
-  module: 'alert',
   imports: ['Alert'],
   api: ['Alert'],
   demos: [
@@ -189,7 +186,6 @@ export const AVATAR: DocPage = {
   title: 'Avatar',
   group: 'Data display',
   summary: "A person's picture, or their initials, with an optional presence dot. AvatarGroup overlaps several.",
-  module: 'avatar',
   imports: ['Avatar', 'AvatarGroup'],
   api: ['Avatar', 'AvatarGroup'],
   demos: [
@@ -237,7 +233,7 @@ export const AVATAR: DocPage = {
     ['--vsl-avatar-overlap', '8'],
   ],
   a11y: [
-    'An avatar with a `name` is an image with that name; the presence is read after it (`statusLabel` translates it).',
+    'An avatar with a `name` is an image with that name; the presence is read after it (`labels` translates it).',
     'Next to the written name the avatar repeats it: pass `aria-hidden` to make it decorative.',
     'On a surface other than the page set `--vsl-avatar-ring` to its colour.',
   ],
@@ -248,7 +244,6 @@ export const LINK: DocPage = {
   title: 'Link',
   group: 'Navigation',
   summary: 'A text link that takes its font from the text around it.',
-  module: 'link',
   imports: ['Link'],
   api: ['Link'],
   demos: [
@@ -272,7 +267,7 @@ export const LINK: DocPage = {
   tokens: [['--vsl-link-color', 'var(--vsl-primary)']],
   a11y: [
     'The underline is on by default: in running text a link needs more than its colour.',
-    'An `external` link opens a new tab and says so to screen readers (`externalLabel` translates it).',
+    'An `external` link opens a new tab and says so to screen readers (`labels.newTab` translates it).',
     'With a client-side router pass your own `onClick` that calls `event.preventDefault()`.',
   ],
 }

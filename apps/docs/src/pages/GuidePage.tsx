@@ -20,7 +20,8 @@ export function GuidePage({ source }: { source: string }) {
     for (const t of lexer(source)) {
       if (t.type === 'code') {
         flush()
-        out.push({ kind: 'code', text: t.text, lang: t.lang })
+        // Biome starts an example that is one JSX element with a `;`.
+        out.push({ kind: 'code', text: t.text.replace(/^;(?=<)/, ''), lang: t.lang })
       } else run.push(t)
     }
     flush()

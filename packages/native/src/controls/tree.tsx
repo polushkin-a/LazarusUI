@@ -4,8 +4,9 @@
 // `defaultValue` / `onChange`), as on the web.
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useControlled, useT } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -22,7 +23,7 @@ export interface TreeRow {
 export interface TreeSection {
   id: string
   name: string
-  icon: string
+  icon: IconSource
   total: number
   rows: TreeRow[]
   disabled?: boolean
@@ -48,16 +49,6 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
   )
 }
 
-/** Texts (i18n). */
-export interface TreeSelectLabels {
-  /** Under a `warn` row. Default `Needs attention`. */
-  warn?: string
-  /** The screen-reader action that ticks a whole section / group. Default `Select all`. */
-  selectAll?: string
-  /** A header's ticked count, read after its name. Default `2 of 5`. */
-  count?: (ticked: number, total: number) => string
-}
-
 const EMPTY: string[] = []
 
 export function TreeSelect({
@@ -66,7 +57,7 @@ export function TreeSelect({
   defaultValue = EMPTY,
   onChange,
   defaultExpanded,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -78,15 +69,11 @@ export function TreeSelect({
   onChange?: (paths: string[]) => void
   /** Rows open at first: section ids and `section/group` keys. Default: the first section. */
   defaultExpanded?: string[]
-  labels?: TreeSelectLabels
+  labels?: LabelsOf<'treeSelect'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('treeSelect', own)
   const t = useT(tp)
-  const L = {
-    warn: labels.warn ?? 'Needs attention',
-    selectAll: labels.selectAll ?? 'Select all',
-    count: labels.count ?? ((n: number, of: number) => `${n} of ${of}`),
-  }
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       (
@@ -134,7 +121,7 @@ export function TreeSelect({
     return {
       ...a11yProps(
         {
-          label: `${name}, ${L.count(n, rows.length)}`,
+          label: `${name}, ${labels.count(n, rows.length)}`,
           state: {
             expanded: !!open[k] && !disabled,
             checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false,
@@ -143,7 +130,7 @@ export function TreeSelect({
         disabled,
       ),
       // A disabled section takes no screen-reader actions either (`disabled` only stops the press).
-      accessibilityActions: disabled ? [] : [{ name: 'activate' }, { name: 'selectAll', label: L.selectAll }],
+      accessibilityActions: disabled ? [] : [{ name: 'activate' }, { name: 'selectAll', label: labels.selectAll }],
       onAccessibilityAction: (e: AccessibilityActionEvent) => {
         if (disabled) return
         if (e.nativeEvent.actionName === 'selectAll') setAll(rows)
@@ -175,7 +162,7 @@ export function TreeSelect({
       <Pressable
         key={r.path}
         {...a11yProps({ role: 'checkbox', label: r.name, state: { checked: ron } })}
-        accessibilityHint={r.warn ? L.warn : r.path}
+        accessibilityHint={r.warn ? labels.warn : r.path}
         onPress={() => setAll([r])}
         style={rowStyle(pl)}
       >
@@ -189,7 +176,7 @@ export function TreeSelect({
             {r.warn ? <Icon name="warning" filled size={15} color={t.warn} /> : null}
           </View>
           <Text numberOfLines={1} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
-            {r.warn ? L.warn : r.path}
+            {r.warn ? labels.warn : r.path}
           </Text>
         </View>
         {r.value ? <Text style={{ ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on }}>{r.value}</Text> : null}

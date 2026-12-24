@@ -31,7 +31,7 @@
     background: var(--vsl-pc);
     border: 1.5px dashed var(--vsl-primary);
   }
-  .vsl-path-field__glyph {
+  .vsl-path-field__icon {
     width: 20px;
     height: 20px;
   }

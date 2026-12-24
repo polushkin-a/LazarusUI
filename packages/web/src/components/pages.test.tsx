@@ -27,7 +27,7 @@ describe('PageStrip drag', () => {
     it(`a card dropped on the 8th card lands 8th at --vsl-scale ${s}`, () => {
       layOut(s, 10)
       const onMove = vi.fn()
-      render(<PageStrip pages={10} page={0} onPage={() => {}} onMove={onMove} />)
+      render(<PageStrip count={10} page={0} onPageChange={() => {}} onMove={onMove} />)
       const cards = screen.getAllByRole('button', { name: /^Page/ })
       dragTo(cards[0], centreOf(s, 7))
       expect(onMove).toHaveBeenCalledWith(0, 7)
@@ -41,7 +41,7 @@ describe('PageStrip drag', () => {
     const onMove = vi.fn()
     render(
       <div dir="rtl">
-        <PageStrip pages={10} page={0} onPage={() => {}} onMove={onMove} />
+        <PageStrip count={10} page={0} onPageChange={() => {}} onMove={onMove} />
       </div>,
     )
     const cards = screen.getAllByRole('button', { name: /^Page/ })

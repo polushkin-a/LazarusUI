@@ -9,7 +9,7 @@ import {
   type Palette,
   type Scheme,
   type Theme,
-  ThemeProvider,
+  VesselProvider,
 } from '@vessel-ui/native'
 import { DOM_AVAILABLE, DOM_SPECS, DomScope, GridDom, IconsDom, StatesDom, TokensDom } from '../dom'
 import { P, Pane, Panes, Section } from '../kit'
@@ -288,9 +288,9 @@ export function ControlsSection({ t, palette, scheme }: { t: Theme; palette: Pal
                 )}
               </Cell>
               <Cell t={t}>
-                <ThemeProvider palette={palette} scheme={scheme}>
+                <VesselProvider palette={palette} scheme={scheme}>
                   {Rn ? <Rn /> : <P t={t}>Missing</P>}
-                </ThemeProvider>
+                </VesselProvider>
               </Cell>
             </View>
           </View>

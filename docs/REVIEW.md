@@ -221,6 +221,9 @@ keyboard and form behaviour in `apg.test.tsx`), coverage thresholds, `npm audit`
   triangle use `warning`. The whole set grew from 70 to 180 KB (27 to 60 KB gzipped), the glyphs that
   per-component imports carry from 7 to 19 KB (2.6 to 5.3 KB gzipped).
 - `Stepper` (web): the buttons of a disabled stepper no longer fade twice.
+- **Breaking — one set of prop names**, a neutral `Dialog` with `open`, and explicit exports: [every old and new
+name](MIGRATION.md). New: `labels` and `locale` on `VesselProvider` (`LABELS`, `ConfigProvider`), your own elements as
+  icons, `render` / `renderLink` for router links, `open` on `Select`, `Combobox` and `DatePicker`.
 
 ---
 

@@ -73,12 +73,12 @@ export const OVERLAYS: Record<string, () => ReactNode> = {
   },
   toastregion: () => (
     <Row>
-      <Button variant="tonal" onClick={() => toaster.show({ level: 'ok', title: 'Saved' })}>
+      <Button variant="tonal" onClick={() => toaster.show({ tone: 'ok', title: 'Saved' })}>
         Saved
       </Button>
       <Button
         variant="tonal"
-        onClick={() => toaster.show({ level: 'crit', title: 'Could not sync', text: 'It stays until you close it.' })}
+        onClick={() => toaster.show({ tone: 'crit', title: 'Could not sync', text: 'It stays until you close it.' })}
       >
         An error
       </Button>

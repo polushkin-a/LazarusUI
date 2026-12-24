@@ -5,7 +5,9 @@
 // F8 moves focus to the toasts, however far down the page they are, and back.
 // Parts: .vsl-toast-region[data-placement] · __slot[data-leaving] · __clip. Tokens: --vsl-toast-region-inset 16 ·
 // --vsl-toast-region-gap 10 · --vsl-z-toast 1300.
-import type { Toaster, ToastItem } from '@vessel-ui/core'
+import { useLabels } from '../config'
+import type { IconSource } from '../Icon'
+import type { LabelsOf, Toaster, ToastItem } from '@vessel-ui/core'
 import { type HTMLAttributes, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useIsoLayoutEffect } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
@@ -19,16 +21,16 @@ export interface ToastRegionProps extends StyleProps, NativeProps<HTMLAttributes
   toaster: Toaster
   /** Where in the window. Default `bottom-end`. */
   placement?: ToastPlacement
-  /** Accessible name of the region (i18n). */
-  label?: string
-  /** Accessible name of each toast's ✕ (i18n). */
-  closeLabel?: string
+  /** Names the region. Default: `labels.name`. */
+  'aria-label'?: string
+  /** `name` names the region, `close` each toast's ✕. */
+  labels?: LabelsOf<'toastRegion'> & LabelsOf<'toast'>
   /** The key that moves focus to the toasts, and back; `null` for none. Default `F8`. */
   hotkey?: string | null
   ref?: Ref<HTMLElement>
 }
 
-const urgent = (t: ToastItem) => t.level === 'crit' || t.level === 'warn'
+const urgent = (t: ToastItem) => t.tone === 'crit' || t.tone === 'warn'
 const NONE: readonly ToastItem[] = []
 
 /** A message in a live region: read when it arrives, then taken out, so it isn't met a second time while browsing. */
@@ -44,22 +46,22 @@ function Announced({ text }: { text: string }) {
 export function ToastRegion({
   toaster,
   placement = 'bottom-end',
-  label = 'Notifications',
-  closeLabel,
+  labels: own,
   hotkey = 'F8',
   ref,
   ...props
 }: ToastRegionProps) {
+  const labels = useLabels('toastRegion', own)
   const toasts = useSyncExternalStore(toaster.subscribe, toaster.get, () => NONE)
-  const own = useRef<HTMLElement>(null)
-  const root = useMergedRef(own, ref)
+  const region = useRef<HTMLElement>(null)
+  const root = useMergedRef(region, ref)
   /** Focus inside the region, and where it was before it came in. */
   const inside = useRef<Element | null>(null)
   const before = useRef<HTMLElement | null>(null)
   const some = toasts.length > 0
 
   useIsoLayoutEffect(() => {
-    const el = own.current
+    const el = region.current
     if (!some || !el) return
     try {
       el.showPopover?.()
@@ -78,18 +80,18 @@ export function ToastRegion({
   const leave = () => {
     inside.current = null
     if (before.current?.isConnected) before.current.focus()
-    else if (own.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
+    else if (region.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
   }
   // The toast that had focus is gone: go on to another one, or back to where focus came from, unless it has moved
   // elsewhere while the toast was on its way out.
   useIsoLayoutEffect(() => {
     if (!inside.current || (some && inside.current.isConnected)) return
     const now = document.activeElement
-    if (now && now !== document.body && !own.current?.contains(now)) {
+    if (now && now !== document.body && !region.current?.contains(now)) {
       inside.current = null
       return
     }
-    const next = own.current?.querySelector<HTMLElement>('.vsl-toast-region__slot:not([data-leaving]) button')
+    const next = region.current?.querySelector<HTMLElement>('.vsl-toast-region__slot:not([data-leaving]) button')
     if (next) next.focus()
     else leave()
   }, [toasts, some])
@@ -99,8 +101,8 @@ export function ToastRegion({
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== hotkey || e.defaultPrevented) return
       e.preventDefault()
-      if (own.current?.contains(document.activeElement)) leave()
-      else own.current?.focus()
+      if (region.current?.contains(document.activeElement)) leave()
+      else region.current?.focus()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -118,7 +120,7 @@ export function ToastRegion({
         {say(toasts.filter(urgent))}
       </div>
       <section
-        aria-label={label}
+        aria-label={labels.name}
         {...rest}
         ref={root}
         tabIndex={-1}
@@ -145,10 +147,10 @@ export function ToastRegion({
                 key={t.version}
                 role="group"
                 aria-label={t.title}
-                level={t.level}
+                tone={t.tone}
                 title={t.title}
                 text={t.text}
-                icon={t.icon}
+                icon={t.icon as IconSource | undefined}
                 auto={t.duration !== null && !t.leaving}
                 duration={t.duration ?? undefined}
                 hideProgress={t.duration === null}
@@ -163,7 +165,7 @@ export function ToastRegion({
                   }
                 }
                 onClose={() => toaster.close(t.id)}
-                closeLabel={closeLabel}
+                labels={own}
               />
             </div>
           </div>

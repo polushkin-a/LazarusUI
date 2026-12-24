@@ -85,13 +85,20 @@ describe('Select', () => {
   it('an error replaces the note; Browse calls back', () => {
     const onBrowse = vi.fn()
     const { rerender } = render(
-      <Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} note="Optional" onBrowse={onBrowse} />,
+      <Select
+        value=""
+        placeholder="Pick one"
+        options={OPTS}
+        onChange={vi.fn()}
+        helper="Optional"
+        onBrowse={onBrowse}
+      />,
     )
     expect(screen.getByText('Optional')).toBeTruthy()
     fireEvent.click(screen.getByTitle('Browse'))
     expect(onBrowse).toHaveBeenCalled()
     rerender(
-      <Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} note="Optional" error="Required" />,
+      <Select value="" placeholder="Pick one" options={OPTS} onChange={vi.fn()} helper="Optional" error="Required" />,
     )
     expect(screen.getByText('Required')).toBeTruthy()
     expect(screen.queryByText('Optional')).toBeNull()

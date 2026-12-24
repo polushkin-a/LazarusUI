@@ -23,7 +23,7 @@ describe('accessible names', () => {
   it('progress bars are named by default and by label', () => {
     render(<Progress value={0.4} />)
     expect(screen.getByRole('progressbar', { name: 'Progress' })).toBeTruthy()
-    render(<Progress label="Upload" />)
+    render(<Progress aria-label="Upload" />)
     expect(screen.getByRole('progressbar', { name: 'Upload' })).toBeTruthy()
     render(<WaveProgress />)
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeTruthy()
@@ -65,7 +65,7 @@ describe('accessible names', () => {
     const x = screen.getByRole('button', { name: 'Remove' }) as HTMLButtonElement
     expect(x.disabled).toBe(true)
     expect(screen.getByRole('group').getAttribute('aria-disabled')).toBe('true')
-    render(<Chip label="Pop" removeLabel="Drop Pop" onRemove={() => {}} />)
+    render(<Chip label="Pop" labels={{ remove: (name) => `Drop ${name}` }} onRemove={() => {}} />)
     expect(screen.getByRole('button', { name: 'Drop Pop' })).toBeTruthy()
   })
 
@@ -74,7 +74,7 @@ describe('accessible names', () => {
       { value: 'a', label: 'Alpha' },
       { value: 'b', label: 'Beta' },
     ]
-    const { container } = render(<MultiSelect options={items} selected={['a']} onChange={() => {}} />)
+    const { container } = render(<MultiSelect options={items} value={['a']} onChange={() => {}} />)
     const all = screen.getByRole('checkbox', { name: /Select all/ })
     expect(all.getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getAllByRole('checkbox')).toHaveLength(3)
@@ -105,7 +105,7 @@ describe('audit phase 3: semantics and focus', () => {
 
   it('PageStrip: the current page is marked, and Alt+→ moves the focused page', () => {
     const onMove = vi.fn()
-    render(<PageStrip pages={3} page={1} onPage={() => {}} onMove={onMove} />)
+    render(<PageStrip count={3} page={1} onPageChange={() => {}} onMove={onMove} />)
     const cards = screen.getAllByRole('button', { name: /^Page/ })
     expect(cards[1].getAttribute('aria-current')).toBe('page')
     fireEvent.keyDown(cards[0], { key: 'ArrowRight', altKey: true })

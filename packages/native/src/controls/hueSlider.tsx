@@ -1,7 +1,9 @@
 // RN twin of web HueSlider: a 0–360° hue picker — Slider's labelled form on a rainbow track (the hue circle at one
 // oklch lightness and chroma, in-gamut sRGB stops) under a 14×48 handle painted the picked hue and ringed in --vsl-on;
 // the value text stays --vsl-on (the swatch is too faint for text on a light surface).
-import { hueStops, oklch, type Theme } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
+import { oklch, type Theme } from '@vessel-ui/core'
+import { hueStops } from '@vessel-ui/core/internal'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Gradient } from '../components/Gradient'
@@ -18,7 +20,7 @@ export function HueSlider({
   label,
   chroma = 0.15,
   lightness = 0.7,
-  w,
+  'aria-label': ariaLabel,
   disabled,
   t: tp,
   ...box
@@ -35,10 +37,12 @@ export function HueSlider({
   chroma?: number
   /** Lightness of the track and the swatch (oklch, 0–1). Default 0.7. */
   lightness?: number
-  w?: number
+  /** Names the slider without a visible title. Default: `label`. */
+  'aria-label'?: string
   disabled?: boolean
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('slider')
   const t = useT(tp)
   const [drag, setDrag] = useState(false)
   const said = display ?? `${value}°`
@@ -46,9 +50,9 @@ export function HueSlider({
   const swatch = oklch(lightness, chroma, value)
   const stops = hueStops(chroma, lightness)
   const track = useTrack(0, 360, step, disabled ? undefined : onChange, setDrag)
-  const a11y = sliderA11y(label, 0, 360, step, value, said, disabled ? undefined : onChange)
+  const a11y = sliderA11y(ariaLabel ?? label ?? labels.name, 0, 360, step, value, said, disabled ? undefined : onChange)
   return (
-    <View {...handleProps(box)} style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: w ?? '100%' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }, boxStyle(box)]}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>

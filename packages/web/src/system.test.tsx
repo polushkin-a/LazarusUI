@@ -187,7 +187,7 @@ describe('keyboard & a11y', () => {
 
   it('Dialog: a labelled modal dialog; Esc cancels', () => {
     const onCancel = vi.fn()
-    render(<Dialog title="Delete?" body="Gone for good" onCancel={onCancel} onConfirm={() => {}} />)
+    render(<Dialog open tone="crit" title="Delete?" text="Gone for good" onClose={onCancel} onConfirm={() => {}} />)
     // A destructive confirm is an alertdialog (a native <dialog>, so modality comes from showModal()).
     const d = screen.getByRole('alertdialog', { name: 'Delete?' })
     expect(d.tagName).toBe('DIALOG')
@@ -227,10 +227,10 @@ describe('layout & typography primitives', () => {
     render(
       <>
         <Text variant="title">Title</Text>
-        <Text data-testid="t" variant="overline" tone="crit" size="2rem" weight={300} mono align="center" truncate>
+        <Text data-testid="t" variant="overline" color="crit" size="2rem" weight={300} mono align="center" truncate>
           Over
         </Text>
-        <Text data-testid="c" size={20} tone="#00ff00" truncate={2}>
+        <Text data-testid="c" size={20} color="#00ff00" truncate={2}>
           Clamp
         </Text>
       </>,
@@ -238,7 +238,7 @@ describe('layout & typography primitives', () => {
     expect(screen.getByText('Title').tagName).toBe('H3')
     const t = screen.getByTestId('t')
     expect(t.style.fontSize).toBe('2rem')
-    expect(t.getAttribute('data-tone')).toBe('crit')
+    expect(t.getAttribute('data-color')).toBe('crit')
     expect(t.getAttribute('data-variant')).toBe('overline')
     expect(t.getAttribute('data-mono')).toBe('true')
     expect(t.hasAttribute('data-truncate')).toBe(true)

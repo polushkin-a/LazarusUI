@@ -2,7 +2,8 @@
 //.
 import { useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, Squish, ui, useT } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -124,17 +125,18 @@ export function ScrollableTabs({
   options,
   value,
   onChange,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
   options: CatOption[]
   value: string
   onChange: (v: string) => void
-  /** Texts (i18n) — the arrows' accessible names, as on the DOM tabs. */
-  labels?: { scrollBack?: string; scrollForward?: string }
+  /** Its texts. */
+  labels?: LabelsOf<'scrollableTabs'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('scrollableTabs', own)
   const t = useT(tp)
   const ref = useRef<ScrollViewInstance>(null)
   const x = useRef(0)
@@ -150,9 +152,7 @@ export function ScrollableTabs({
       {...handleProps(box)}
       style={[{ position: 'relative', borderRadius: 20, backgroundColor: t.s2, alignSelf: 'stretch' }, boxStyle(box)]}
     >
-      {ends.l ? (
-        <ArrowBtn t={t} side="left" label={labels.scrollBack ?? 'Scroll back'} onPress={() => nudge(-160)} />
-      ) : null}
+      {ends.l ? <ArrowBtn t={t} side="left" label={labels.scrollBack} onPress={() => nudge(-160)} /> : null}
       <ScrollView
         ref={ref}
         horizontal
@@ -203,9 +203,7 @@ export function ScrollableTabs({
           )
         })}
       </ScrollView>
-      {ends.r ? (
-        <ArrowBtn t={t} side="right" label={labels.scrollForward ?? 'Scroll forward'} onPress={() => nudge(160)} />
-      ) : null}
+      {ends.r ? <ArrowBtn t={t} side="right" label={labels.scrollForward} onPress={() => nudge(160)} /> : null}
     </View>
   )
 }
@@ -218,7 +216,7 @@ export function Breadcrumbs({
   canBack = true,
   collapse,
   onDeeper,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -228,10 +226,11 @@ export function Breadcrumbs({
   canBack?: boolean
   collapse?: boolean
   onDeeper?: () => void
-  /** Texts (i18n), as on the DOM breadcrumbs. */
-  labels?: { back?: string; deeper?: string }
+  /** Its texts. */
+  labels?: LabelsOf<'breadcrumbs'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('breadcrumbs', own)
   const t = useT(tp)
   const parts: { label: string; i: number; ellipsis?: boolean }[] =
     collapse && path.length > 3
@@ -244,7 +243,7 @@ export function Breadcrumbs({
   return (
     <View {...handleProps(box)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
       <Pressable
-        {...a11yProps({ label: labels.back ?? 'Back' }, !canBack)}
+        {...a11yProps({ label: labels.back }, !canBack)}
         disabled={!canBack}
         onPress={onBack}
         style={(s) => ({
@@ -288,7 +287,7 @@ export function Breadcrumbs({
       })}
       {onDeeper ? (
         <Pressable {...a11yProps()} onPress={onDeeper} style={{ marginLeft: 8 }}>
-          <Text style={{ ...ui(700), fontSize: 12, color: t.primary }}>{labels.deeper ?? 'open next ›'}</Text>
+          <Text style={{ ...ui(700), fontSize: 12, color: t.primary }}>{labels.deeper}</Text>
         </Pressable>
       ) : null}
     </View>

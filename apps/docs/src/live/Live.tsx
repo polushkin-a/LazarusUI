@@ -99,12 +99,12 @@ export function Live({ code: initial, center, pad, open }: LiveProps) {
         )}
         <span style={{ flex: 1 }} />
         {code !== initial.trim() && (
-          <Lz.IconButton icon="refresh" size={32} glyph={17} title="Reset" onClick={() => setCode(initial.trim())} />
+          <Lz.IconButton icon="refresh" size={32} iconSize={17} title="Reset" onClick={() => setCode(initial.trim())} />
         )}
         <Lz.IconButton
           icon={copied ? 'check' : 'content_copy'}
           size={32}
-          glyph={16}
+          iconSize={16}
           title="Copy code"
           onClick={async () => {
             if (!(await copyText(code))) return
@@ -146,7 +146,7 @@ export function Code({ children, lang }: { children: string; lang?: string }) {
         <Lz.IconButton
           icon={copied ? 'check' : 'content_copy'}
           size={32}
-          glyph={16}
+          iconSize={16}
           title="Copy"
           onClick={async () => {
             if (!(await copyText(children))) return

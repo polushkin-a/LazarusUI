@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { AccessibilityInfo, Animated, Platform, Text, View, type ViewInstance } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createToaster, TOAST_EXIT_MS } from '@vessel-ui/core'
+import { createToaster } from '@vessel-ui/core'
+import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { layout } from '../../vite/layout'
 import { Button, IconButton } from './buttons'
 import { Drawer } from './drawer'
@@ -159,7 +160,14 @@ describe('Drawer', () => {
   it('✕, Esc and the scrim ask to close; without `dismissible` the scrim does not', () => {
     const onClose = vi.fn()
     const at = (dismissible: boolean) => (
-      <Drawer open onClose={onClose} title="Filters" dismissible={dismissible} closeLabel="[Çļöšé]" side="bottom">
+      <Drawer
+        open
+        onClose={onClose}
+        title="Filters"
+        dismissible={dismissible}
+        labels={{ close: '[Çļöšé]' }}
+        side="bottom"
+      >
         <Text>x</Text>
       </Drawer>
     )
@@ -179,10 +187,10 @@ describe('Drawer', () => {
 describe('ToastRegion', () => {
   it('shows the queue, folds a toast away when its time is up and lets the next one in', () => {
     const toaster = createToaster({ max: 1 })
-    render(<ToastRegion toaster={toaster} closeLabel="[Çļöšé]" />)
+    render(<ToastRegion toaster={toaster} labels={{ close: '[Çļöšé]' }} />)
     act(() => {
       toaster.show({ title: 'First', duration: 2 })
-      toaster.show({ title: 'Second', level: 'crit' })
+      toaster.show({ title: 'Second', tone: 'crit' })
     })
     expect([screen.queryByText('First'), screen.queryByText('Second')]).toEqual([expect.anything(), null])
     wait(2000)
@@ -218,7 +226,7 @@ describe('ToastRegion', () => {
     expect(live()).toEqual(['polite'])
     act(() => void toaster.show({ title: 'Saved' }))
     expect(live()).toEqual(['polite'])
-    act(() => void toaster.show({ title: 'Offline', level: 'crit' }))
+    act(() => void toaster.show({ title: 'Offline', tone: 'crit' }))
     expect(live()).toEqual(['assertive'])
   })
 

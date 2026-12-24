@@ -53,13 +53,13 @@ Check each changed component in every state it can reach, not only the resting o
 - **Prop changes:** a component reused with new props (another source, another unit, another size) resets what it measured or cached.
 - **Remounts:** switching a setting (language, theme) does not throw away user state such as the page, the sheet or a scroll position.
 
-## 5. Text and i18n
+## 5. Text and language
 
-- No hard-coded user-facing text in a component. Every word a component writes itself comes in through a prop
-  (`labels`, `closeLabel`, `clearLabel`, …) with an English default; sample text lives only in the demo and docs.
-- **Pseudo pass:** render each changed component with every text prop set to a bracketed pseudo string
+- No hard-coded user-facing text in a component. Every word a component writes itself is in `LABELS` (core) and comes
+  from `useLabels`, so the provider and the component's `labels` can change it; sample text lives only in the demo and docs.
+- **Pseudo pass:** render each changed component inside a provider with all of `LABELS`, and every text prop, set to a bracketed pseudo string
   (`[Ŝåṽé]`). Any text without brackets is a miss. Include menus, dialogs, toasts, tooltips, errors and the grid
-  chrome (`labels` / `keyboardLabels` on `GridCanvas` / `GridView`).
+  chrome.
 - Logic never compares translated strings. Filter and branch on keys.
 - **Long text:** the longest likely word and a long name in each language. Text clips, ellipsizes or wraps on purpose, and nothing else gets pushed out.
 - **Cyrillic:** check the font actually covers it, with no fallback font.

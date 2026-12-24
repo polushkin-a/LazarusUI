@@ -3,13 +3,13 @@
 import { type ReactNode, useRef } from 'react'
 import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui } from './base'
 
 export interface SelectOption {
   value: string
   label: string
-  icon?: string
+  icon?: IconSource
   /** A second, quieter line under the label (a date, a status). */
   sub?: string
   hint?: string

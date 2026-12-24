@@ -1,9 +1,9 @@
 'use client'
+import { useLabels } from '../config'
 import { type ReactNode, useId, useRef, useState } from 'react'
 import {
   type Box,
   type CollisionRules,
-  clamp,
   dropNew,
   EDGES,
   type Edge,
@@ -12,15 +12,17 @@ import {
   resizeStep,
   rotateStep,
   sizeLabel,
+  type LabelsOf,
 } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
 import { DropGhost } from '../chrome'
 import { DragLayer } from './DragLayer'
 import { GridLayer } from './GridLayer'
 import { boxVars, GridTile, type ResizeEdge } from './GridTile'
 import './grid.css'
-import type { GridChromeLabels, GridItem, TileRenderState } from './types'
+import type { GridItem, TileRenderState } from './types'
 import { useGridDrag } from './useGridDrag'
-import { type GridKeyboardLabels, useGridKeyboard } from './useGridKeyboard'
+import { useGridKeyboard } from './useGridKeyboard'
 
 export interface GridCanvasProps<T extends GridItem> {
   items: T[]
@@ -71,12 +73,11 @@ export interface GridCanvasProps<T extends GridItem> {
   /** Draw the cell guides (default true). */
   guides?: boolean
   id?: string
-  /** Accessible name of the grid. Default `Tiles`. */
+  /** Accessible name of the grid. Default: `labels.name`. */
   'aria-label'?: string
-  /** Texts the keyboard control speaks and shows (i18n). */
-  keyboardLabels?: GridKeyboardLabels
-  /** Texts of the tile chrome — ✕, padlock, ↻, resize arrows — and of the drag's "No room" ghost (i18n). */
-  labels?: GridChromeLabels
+  /** Its texts: of the tile chrome (✕, padlock, ↻, resize arrows), of the ghosts, and what the keyboard control
+   * speaks. */
+  labels?: LabelsOf<'grid'>
 }
 
 /**
@@ -112,11 +113,11 @@ export function GridCanvas<T extends GridItem>({
   flipZone,
   guides = true,
   id,
-  'aria-label': ariaLabel = 'Tiles',
-  keyboardLabels,
-  labels,
+  'aria-label': ariaLabel,
+  labels: own,
   rules,
 }: GridCanvasProps<T>) {
+  const labels = useLabels('grid', own)
   const step = cell + gap
   const span = (n: number) => n * step - gap
   const width = span(cols)
@@ -147,7 +148,7 @@ export function GridCanvas<T extends GridItem>({
     onRemove,
     onResize: (w, box) => commitResize(w, box),
     rules,
-    labels: keyboardLabels,
+    labels,
   })
   const drag = useGridDrag({
     area: areaRef,
@@ -165,7 +166,7 @@ export function GridCanvas<T extends GridItem>({
     onSelect,
     onActivate,
     onDragActiveChange,
-    noRoomLabel: labels?.noRoom,
+    noRoomLabel: labels.noRoom,
     rules,
   })
   const { dragKey, dragged, screenScale } = drag
@@ -234,7 +235,7 @@ export function GridCanvas<T extends GridItem>({
       ref={areaRef}
       className="vsl-grid-canvas"
       role="group"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? labels.name}
       style={boxVars(0, 0, width, span(rows))}
       onPointerLeave={() => {
         setDropCell(null)
@@ -300,7 +301,7 @@ export function GridCanvas<T extends GridItem>({
           step={step}
           span={span}
           inert
-          refused={dropOk() ? undefined : (labels?.noRoom ?? 'No room')}
+          refused={dropOk() ? undefined : labels.noRoom}
         />
       ) : null}
       {/* Behind the tiles: the tile keeps covering its own cells and only the grown-into area shows green. */}
@@ -332,7 +333,7 @@ export function GridCanvas<T extends GridItem>({
             live={liveTile?.(w)}
             onResizeHover={setResizePreview}
             onResizeCommit={(box) => commitResize(w, box)}
-            labels={labels}
+            labels={own}
           />
         )
       })}

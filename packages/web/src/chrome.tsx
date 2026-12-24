@@ -7,6 +7,8 @@
 // __dot · .vsl-resize-arrow[data-grow] · __icon · .vsl-resize-arrows[data-vertical] ·
 // __half[data-grow][data-lead][data-off] · __icon · .vsl-drop-ghost[data-invalid] · .vsl-ghost-chip[data-invalid] ·
 // .vsl-undo-bar · __icon · __button.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from './config'
 import type { CSSProperties, ReactNode } from 'react'
 import { ARROW_ICON, type Edge, padSize } from '@vessel-ui/core'
 import { Icon } from './Icon'
@@ -70,20 +72,15 @@ function TileBadge({
 }
 
 /** Remove ✕: 28px, 8px outside the top-left corner — --vsl-s3 at rest, --vsl-crit on hover (or when `hot`). */
-export function RemoveBadge({
-  hot,
-  onPress,
-  title = 'Remove',
-}: {
-  hot?: boolean
-  onPress?: () => void
-  title?: string
-}) {
-  return <TileBadge kind="remove" icon="close" label={title} hot={hot} onPress={onPress} />
+export function RemoveBadge({ hot, onPress, title }: { hot?: boolean; onPress?: () => void; title?: string }) {
+  const labels = useLabels('grid')
+  return <TileBadge kind="remove" icon="close" label={title ?? labels.remove} hot={hot} onPress={onPress} />
 }
 
 /** A locked tile's padlock, where its ✕ would be: it can't be moved, resized or removed until unlocked. */
-export function LockBadge({ title = 'Locked' }: { title?: string }) {
+export function LockBadge({ title: own }: { title?: string }) {
+  const labels = useLabels('grid')
+  const title = own ?? labels.locked
   return (
     <div className="vsl-tile-badge" data-kind="lock" title={title} role="img" aria-label={title}>
       <Icon className="vsl-tile-badge__icon" name="lock" filled />
@@ -98,15 +95,16 @@ export function RotateBadge({
   disabled,
   onPress,
   onHover,
-  labels = {},
+  labels: own,
 }: {
   disabled?: boolean
   onPress?: () => void
   onHover?: (on: boolean) => void
-  /** Texts (i18n). */
-  labels?: { rotate?: string; noRoom?: string }
+  /** `rotate`, and `noRoomToRotate` when `disabled`. */
+  labels?: LabelsOf<'grid'>
 }) {
-  const label = disabled ? (labels.noRoom ?? 'No room to rotate') : (labels.rotate ?? 'Rotate')
+  const labels = useLabels('grid', own)
+  const label = disabled ? labels.noRoomToRotate : labels.rotate
   return (
     <TileBadge
       kind="rotate"
@@ -167,7 +165,7 @@ export function ResizeArrowPair({
   canShrink,
   onHover,
   onPick,
-  labels = {},
+  labels: own,
 }: {
   edge: Edge
   vertical: boolean
@@ -176,12 +174,13 @@ export function ResizeArrowPair({
   canShrink: boolean
   onHover: (grow: boolean | null) => void
   onPick: (grow: boolean) => void
-  /** Texts (i18n). */
-  labels?: { grow?: string; shrink?: string }
+  /** `grow` and `shrink`. */
+  labels?: LabelsOf<'grid'>
 }) {
+  const labels = useLabels('grid', own)
   const half = (grow: boolean) => {
     const on = grow ? canGrow : canShrink
-    const label = grow ? (labels.grow ?? 'Grow one cell') : (labels.shrink ?? 'Shrink one cell')
+    const label = grow ? labels.grow : labels.shrink
     return (
       <button
         type="button"
@@ -256,18 +255,20 @@ export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
 export function UndoBar({
   label,
   onUndo,
-  undoLabel = 'Undo',
+  labels: own,
 }: {
   label: ReactNode
   onUndo: () => void
-  undoLabel?: string
+  /** `undo`. */
+  labels?: LabelsOf<'grid'>
 }) {
+  const labels = useLabels('grid', own)
   return (
     <div className="vsl-undo-bar" role="status">
       <Icon className="vsl-undo-bar__icon" name="delete" />
       {label}
       <button type="button" className="vsl-undo-bar__button" onClick={onUndo}>
-        {undoLabel}
+        {labels.undo}
       </button>
     </div>
   )

@@ -27,3 +27,8 @@ export function keyName(e: KeyPress, pretty: Record<string, string> = {}): strin
   }
   return (pretty[e.key] ?? e.key).toUpperCase()
 }
+
+/** What the Meta key is called on a platform, by its name in the browser (`navigator.platform`): Cmd on Apple's, Win on
+ * Windows, Meta elsewhere. */
+export const metaName = (platform = ''): string =>
+  /mac|iphone|ipad/i.test(platform) ? 'Cmd' : /win/i.test(platform) ? 'Win' : 'Meta'

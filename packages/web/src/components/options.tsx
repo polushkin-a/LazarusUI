@@ -2,12 +2,12 @@
 // The rows of an options sheet, shared by Select and Combobox. Styles: ./select.css (.vsl-select__option …). Not part
 // of the public API but for the `SelectOption` type.
 import type { ReactNode } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 
 export interface SelectOption {
   value: string
   label: string
-  icon?: string
+  icon?: IconSource
   /** A picture before the label (a cover, an avatar): a URL or data URI, drawn 28 px tall. */
   image?: string
   /** A second, quieter line under the label (a date, a status). */

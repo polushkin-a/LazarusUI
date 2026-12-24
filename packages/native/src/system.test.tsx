@@ -56,8 +56,10 @@ import {
   TreeSelect,
   VolumeFader,
   WaveProgress,
-} from './controls'
+} from './index'
+import * as core from '@vessel-ui/core'
 import { createToaster } from '@vessel-ui/core'
+import * as chrome from './components/TileChrome'
 import { Calendar } from './controls/calendar'
 import { Combobox } from './controls/combobox'
 import { DatePicker } from './controls/datepicker'
@@ -96,14 +98,14 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   FieldText: ({ ref, ...p }) => <FieldText value="" ref={ref as Ref<TextInputInstance>} {...p} />,
   Toggle: (p) => <Toggle title="x" on onChange={no} {...p} />,
   Check: (p) => <Check on {...p} />,
-  MultiSelect: (p) => <MultiSelect options={opts} selected={[]} onChange={no} {...p} />,
+  MultiSelect: (p) => <MultiSelect options={opts} value={[]} onChange={no} {...p} />,
   Note: (p) => <Note {...p}>x</Note>,
   IconGrid: (p) => <IconGrid icons={['mic']} value="mic" onChange={no} {...p} />,
   Slider: (p) => <Slider {...slider} {...p} />,
   'Slider (compact)': (p) => <Slider {...slider} compact {...p} />,
   'Slider (inline)': (p) => <Slider {...slider} inline {...p} />,
   HueSlider: (p) => <HueSlider value={10} onChange={no} {...p} />,
-  VolumeFader: (p) => <VolumeFader title="x" value={50} {...p} />,
+  VolumeFader: (p) => <VolumeFader label="x" value={50} {...p} />,
   TreeSelect: (p) => <TreeSelect sections={[]} {...p} />,
   PathField: (p) => <PathField value="" {...p} />,
   DropArea: (p) => <DropArea {...p} />,
@@ -146,7 +148,7 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   Pagination: (p) => <Pagination count={3} {...p} />,
   // It has no `height` of its own: `maxHeight` is that of its rows.
   Table: ({ height, maxHeight: _, style, ...p }) => <Table columns={[]} rows={[]} {...p} style={[style, { height }]} />,
-  PageStrip: (p) => <PageStrip pages={2} page={0} onPage={no} {...p} />,
+  PageStrip: (p) => <PageStrip count={2} page={0} onPageChange={no} {...p} />,
 }
 
 describe('style and layout props', () => {
@@ -165,8 +167,8 @@ describe('style and layout props', () => {
   it.each([
     ...Object.entries(CONTROLS),
     ['Badge', (p: StyleProps) => <Badge {...p}>7</Badge>] as const,
-    ['Switch', (p: StyleProps) => <Switch active {...p} />] as const,
-    ['Switch (interactive)', (p: StyleProps) => <Switch active onValueChange={no} {...p} />] as const,
+    ['Switch', (p: StyleProps) => <Switch on {...p} />] as const,
+    ['Switch (interactive)', (p: StyleProps) => <Switch on onChange={no} {...p} />] as const,
     ['Select', (p: StyleProps) => <Select value="a" placeholder="x" options={opts} onChange={no} {...p} />] as const,
   ])('%s: ref, testID and id lead to its root', (_, draw) => {
     const ref = createRef<ViewInstance>()
@@ -178,8 +180,8 @@ describe('style and layout props', () => {
   })
 
   it.each([
-    ['Dialog', (p: StyleProps) => <Dialog title="x" {...p} />],
-    ['Dialog (inline)', (p: StyleProps) => <Dialog inline title="x" {...p} />],
+    ['Dialog', (p: StyleProps) => <Dialog open title="x" {...p} />],
+    ['Dialog (inline)', (p: StyleProps) => <Dialog open inline title="x" {...p} />],
     [
       'Drawer',
       (p: StyleProps) => (
@@ -197,7 +199,10 @@ describe('style and layout props', () => {
   })
 
   it('covers every control the package exports', async () => {
-    const all = Object.keys(await import('./controls')).filter((k) => /^[A-Z][a-z]/.test(k))
+    const parts = ['ConfigProvider', 'VesselProvider', 'Icon', 'Tile', 'TileStateContext', ...Object.keys(chrome)]
+    const others = new Set([...parts, ...Object.keys(core)])
+    const all = Object.keys(await import('./index')).filter((k) => /^[A-Z][a-z]/.test(k) && !others.has(k))
+    expect(all.length).toBeGreaterThan(50)
     const covered = new Set([
       ...Object.keys(CONTROLS).map((k) => k.split(' ')[0]),
       'Badge',
@@ -249,7 +254,7 @@ describe('style and layout props', () => {
     ['interactive', no],
   ])('Switch (%s): placed on its root, painted on its track', (_, f) => {
     const { container } = render(
-      <Switch active onValueChange={f} width={80} margin={5} style={{ backgroundColor: '#010203' }} />,
+      <Switch on onChange={f} width={80} margin={5} style={{ backgroundColor: '#010203' }} />,
     )
     const root = container.firstElementChild as HTMLElement
     const track = root.firstElementChild as HTMLElement
@@ -284,7 +289,7 @@ describe('style and layout props', () => {
   })
 
   it('Dialog: they go on the card, not the scrim', () => {
-    render(<Dialog inline title="Remove?" width={400} style={{ backgroundColor: '#010203' }} />)
+    render(<Dialog open inline title="Remove?" width={400} style={{ backgroundColor: '#010203' }} />)
     const card = screen.getByRole('heading', { name: 'Remove?' }).parentElement as HTMLElement
     expect([card.style.width, card.style.backgroundColor]).toEqual(['400px', 'rgba(1, 2, 3, 1.00)'])
   })

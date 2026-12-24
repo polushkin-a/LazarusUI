@@ -84,22 +84,12 @@ export function SignIn() {
 }
 ```
 
-## Import one component at a time
-
-Every component lives in its own module and can be imported on its own — the module pulls in nothing but what it uses:
-
-```tsx
-import { Button } from '@vessel-ui/web/buttons'
-import { Select } from '@vessel-ui/web/select'
-import { Toggle } from '@vessel-ui/web/toggle'
-```
-
-The root import (`@vessel-ui/web`) is tree-shakable too: a bundler drops the components you don't import, so a `Button`
-costs the same from either. The module names are listed at the top of every component page.
+A bundler drops the components you don't import.
 
 ## Icons
 
-Pass an icon itself: each one is its own export, and only those you import are bundled. Any 24×24 SVG path works too.
+Pass an icon itself: each one is its own export, and only those you import are bundled. Any 24×24 SVG path works too, and
+so does an element of your own, `icon={<Lightning />}`.
 
 ```tsx
 import { iconBolt } from '@vessel-ui/core/icons'
@@ -148,6 +138,7 @@ back to system fonts; to self-host them or use your own families, set the font v
 
 ## Next steps
 
+- [Props, texts and links](#/docs/props) — names every component shares, your language, router links.
 - [Theming](#/docs/theming) — palettes, light and dark, your own colours.
 - [Customization](#/docs/customization) — sizes, units, flex, typography, tokens, class names.
 - [React Native](#/docs/native) — the same controls and the touch grid on iOS and Android.

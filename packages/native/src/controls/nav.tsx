@@ -1,7 +1,7 @@
 // RN twin of web/components/nav — Segmented, Tabs, Chip, RadioGroup.
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
 import { useSprung } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -9,7 +9,7 @@ import { boxStyle, handleProps, type StyleProps } from '../system'
 export interface SegOption {
   value: string
   label?: string
-  icon?: string
+  icon?: IconSource
   /** Accessible name for an icon-only option. */
   title?: string
   disabled?: boolean
@@ -196,7 +196,7 @@ export function Chip({
   ...box
 }: {
   label: string
-  icon?: string
+  icon?: IconSource
   count?: number
   selected?: boolean
   disabled?: boolean

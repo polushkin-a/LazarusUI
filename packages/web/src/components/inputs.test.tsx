@@ -9,7 +9,7 @@ describe('TextArea', () => {
   it('the counter shows while focused, with the limit when there is one; an error replaces it', () => {
     const onChange = vi.fn()
     const { rerender } = render(
-      <TextArea label="Notes" value="hello" placeholder="Write" max={20} onChange={onChange} />,
+      <TextArea label="Notes" value="hello" placeholder="Write" maxLength={20} onChange={onChange} />,
     )
     const area = screen.getByPlaceholderText('Write')
     expect(screen.queryByText('5 / 20')).toBeNull()

@@ -1,4 +1,6 @@
 // RN twin of web/components/drawer — Drawer.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Animated,
@@ -12,7 +14,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
-import { clamp, type Theme } from '@vessel-ui/core'
+import type { Theme } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
 import { isRtl, isText, NO_SELECT, ui, useT } from './base'
 import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
@@ -34,7 +37,7 @@ export function Drawer({
   footer,
   dismissible = true,
   hideClose,
-  closeLabel = 'Close',
+  labels: own,
   'aria-label': label,
   t: tp,
   ...box
@@ -54,11 +57,12 @@ export function Drawer({
   dismissible?: boolean
   /** Hide ✕, when the content closes the drawer itself. */
   hideClose?: boolean
-  /** Accessible name of ✕ (i18n). */
-  closeLabel?: string
+  /** `close` names ✕. */
+  labels?: LabelsOf<'drawer'>
   'aria-label'?: string
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('drawer', own)
   const t = useT(tp)
   const still = useReducedMotion()
   const { width, height } = useWindowDimensions()
@@ -233,7 +237,7 @@ export function Drawer({
               >
                 {title}
               </Text>
-              {hideClose ? null : <IconButton icon="close" size={40} title={closeLabel} onClick={close} t={t} />}
+              {hideClose ? null : <IconButton icon="close" size={40} title={labels.close} onClick={close} t={t} />}
             </View>
           ) : null}
         </View>

@@ -116,7 +116,8 @@ export function rootProps<P extends StyleProps>(
   const rest: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(others)) {
     if ((LAYOUT_KEYS as readonly string[]).includes(k)) (layout as Record<string, unknown>)[k] = v
-    else rest[k] = v
+    // One that is `undefined` leaves the component its default.
+    else if (v !== undefined) rest[k] = v
   }
   const merged: Record<string, unknown> = { ...base, ...layoutStyle(layout), ...style }
   for (const k of Object.keys(merged)) if (merged[k] === undefined) delete merged[k]
@@ -153,6 +154,12 @@ export function useControlled<T>(
     [controlled, onChange],
   )
   return [controlled ? value : own, set, () => setOwn(defaultValue)]
+}
+
+/** Whether a layer is open: `useControlled` that speaks up only when it changes. */
+export function useOpen(open: boolean | undefined, defaultOpen = false, onOpenChange?: (open: boolean) => void) {
+  const [on, set] = useControlled(open, defaultOpen, onOpenChange)
+  return [on, (v: boolean) => (v === on ? undefined : set(v))] as const
 }
 
 /**

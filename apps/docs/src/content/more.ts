@@ -7,7 +7,6 @@ export const MORE: DocPage[] = [
     title: 'FieldLabel & FieldText',
     group: 'Inputs',
     summary: 'A section label with a kind tag, and the bare 44px text pill — the parts of a compact settings form.',
-    module: 'fieldlabel',
     imports: ['FieldLabel', 'FieldText'],
     api: ['FieldLabel'],
     demos: [
@@ -33,7 +32,6 @@ export const MORE: DocPage[] = [
     title: 'ShortcutRecorder',
     group: 'Inputs',
     summary: 'Records a key combination as keycaps; a conflict draws a --vsl-warn ring and a note.',
-    module: 'shortcut',
     imports: ['ShortcutRecorder'],
     api: ['ShortcutRecorder'],
     demos: [
@@ -53,7 +51,7 @@ export const MORE: DocPage[] = [
     ],
     a11y: [
       'The pad is a button: Enter or Space arms it, Escape cancels a recording, Tab still leaves.',
-      'The Meta key is named for the platform (`Cmd`, `Win`, `Meta`); `metaLabel` overrides it. Texts go through `labels`.',
+      'The Meta key is named for the platform (`Cmd`, `Win`, `Meta`); `labels.meta` overrides it.',
     ],
   },
   {
@@ -61,7 +59,6 @@ export const MORE: DocPage[] = [
     title: 'PathField & DropArea',
     group: 'Inputs',
     summary: 'A path pill with a Browse square that also takes a dropped file or folder, and a dashed drop zone.',
-    module: 'files',
     imports: ['PathField', 'DropArea'],
     api: ['PathField', 'DropArea'],
     demos: [
@@ -99,7 +96,6 @@ export const MORE: DocPage[] = [
     title: 'TreeSelect',
     group: 'Selection',
     summary: 'Sections → groups → items with tri-state checkboxes that roll up and counts of what is ticked.',
-    module: 'tree',
     imports: ['TreeSelect'],
     api: ['TreeSelect'],
     demos: [
@@ -134,7 +130,6 @@ export const MORE: DocPage[] = [
     title: 'FloatingTabBar',
     group: 'Navigation',
     summary: 'A floating pill of icon tabs; the selected one grows to fit its label over a spring indicator.',
-    module: 'floatbar',
     imports: ['FloatingTabBar'],
     api: ['FloatingTabBar'],
     demos: [
@@ -161,7 +156,6 @@ export const MORE: DocPage[] = [
     title: 'PageStrip',
     group: 'Navigation',
     summary: 'The big page selector: page cards in a pill, a drop target while dragging, and an add-page card.',
-    module: 'pages',
     imports: ['PageStrip'],
     api: ['PageStrip'],
     demos: [
@@ -173,9 +167,9 @@ export const MORE: DocPage[] = [
   const [page, setPage] = useState(0)
   return (
     <PageStrip
-      pages={pages.length}
+      count={pages.length}
       page={page}
-      onPage={setPage}
+      onPageChange={setPage}
       label={(i) => pages[i]}
       onAdd={() => setPages((p) => [...p, String.fromCharCode(65 + p.length)])}
       onMove={(from, to) => setPages((p) => { const n = [...p]; n.splice(to, 0, ...n.splice(from, 1)); return n })}
@@ -186,7 +180,7 @@ export const MORE: DocPage[] = [
       },
     ],
     a11y: [
-      'Cards are buttons; the current one carries `aria-current="page"`. `title` names each card, `addLabel` the add card.',
+      'Cards are buttons; the current one carries `aria-current="page"`. `labels.page` names each card, `labels.add` the add card.',
     ],
   },
 ]

@@ -4,21 +4,23 @@
 // --vsl-toast-title-font-size 14.5 · --vsl-toast-font-size 12.5 · --vsl-toast-chip-radius 12.
 // Parts: .vsl-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
 // __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast.
-import { clamp } from '@vessel-ui/core'
+import { useLabels } from '../config'
+import type { LabelsOf } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './toast.css'
 
-export type ToastLevel = 'info' | 'ok' | 'warn' | 'crit'
-const ICON: Record<ToastLevel, string> = { info: 'info', ok: 'check_circle', warn: 'warning', crit: 'error' }
+export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
+const ICON: Record<ToastTone, string> = { info: 'info', ok: 'check_circle', warn: 'warning', crit: 'error' }
 
 export interface ToastProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
-  level?: ToastLevel
+  tone?: ToastTone
   title: ReactNode
   text?: ReactNode
-  /** Leading icon (default per level). */
-  icon?: string
+  /** Leading icon (default per tone). */
+  icon?: IconSource
   /** Bar fill 0–1 when not `auto`. */
   progress?: number
   /** Run the bar down over `duration` seconds, then call `onClose`. Hovering or focusing the toast pauses it. */
@@ -30,12 +32,12 @@ export interface ToastProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
   action?: { label: string; onClick: () => void }
   /** Shows ✕ when given. */
   onClose?: () => void
-  /** Accessible name of ✕ (i18n). */
-  closeLabel?: string
+  /** `close` names ✕. */
+  labels?: LabelsOf<'toast'>
   ref?: Ref<HTMLDivElement>
 }
 export function Toast({
-  level = 'info',
+  tone = 'info',
   title,
   text,
   icon,
@@ -45,9 +47,10 @@ export function Toast({
   hideProgress,
   action,
   onClose,
-  closeLabel = 'Dismiss',
+  labels: own,
   ...props
 }: ToastProps) {
+  const labels = useLabels('toast', own)
   const { className, style, rest } = rootProps('vsl-toast', props)
   // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
   // holds it, so its text and action can be read and reached).
@@ -78,8 +81,8 @@ export function Toast({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: pointer / focus inside only pause the auto-dismiss timer
     <div
-      role={level === 'crit' || level === 'warn' ? 'alert' : 'status'}
-      data-level={level}
+      role={tone === 'crit' || tone === 'warn' ? 'alert' : 'status'}
+      data-tone={tone}
       data-paused={paused || undefined}
       {...rest}
       className={className}
@@ -103,7 +106,7 @@ export function Toast({
     >
       <div className="vsl-toast__body">
         <div className="vsl-toast__chip">
-          <Icon className="vsl-toast__icon" name={icon ?? ICON[level]} filled />
+          <Icon className="vsl-toast__icon" name={icon ?? ICON[tone]} filled />
         </div>
         <div className="vsl-toast__meta">
           <div className="vsl-toast__title">{title}</div>
@@ -119,8 +122,8 @@ export function Toast({
             type="button"
             className="vsl-toast__close"
             onClick={onClose}
-            title={closeLabel}
-            aria-label={closeLabel}
+            title={labels.close}
+            aria-label={labels.close}
           >
             <Icon className="vsl-toast__close-icon" name="close" />
           </button>

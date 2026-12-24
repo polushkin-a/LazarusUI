@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { getTheme } from '@vessel-ui/core'
-import { ThemeProvider } from '../theme'
+import { VesselProvider } from '../theme/VesselProvider'
 import { Button, Fab, IconButton } from './buttons'
 
 // The phone's buttons through react-native-web: a named button that presses once, and never when disabled or busy.
@@ -40,13 +40,13 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 
-  it('takes the nearest ThemeProvider, or an explicit theme', () => {
+  it('takes the nearest VesselProvider, or an explicit theme', () => {
     const light = getTheme('palenight', 'light')
     render(
-      <ThemeProvider palette="palenight" scheme="dark">
+      <VesselProvider palette="palenight" scheme="dark">
         <Button>A</Button>
         <Button t={light}>B</Button>
-      </ThemeProvider>,
+      </VesselProvider>,
     )
     expect(screen.getByRole('button', { name: 'A' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'B' })).toBeTruthy()

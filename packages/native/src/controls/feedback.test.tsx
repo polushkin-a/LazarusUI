@@ -44,7 +44,7 @@ describe('Toast', () => {
     const onAction = vi.fn()
     render(
       <Toast
-        level="crit"
+        tone="crit"
         title="Offline"
         text="The printer is offline"
         action={{ label: 'Restart', onClick: onAction }}
@@ -59,16 +59,16 @@ describe('Toast', () => {
   })
   it('a warning is an alert too; the others are not', () => {
     for (const level of ['info', 'ok', 'warn'] as const) {
-      const { unmount } = render(<Toast level={level} title={level} progress={0.5} />)
+      const { unmount } = render(<Toast tone={level} title={level} progress={0.5} />)
       expect(screen.getByText(level)).toBeTruthy()
       expect(!!screen.queryByRole('alert')).toBe(level === 'warn')
       unmount()
     }
   })
   it('✕ shows only when there is something to close', () => {
-    const { rerender } = render(<Toast title="Saved" closeLabel="Закрыть" />)
+    const { rerender } = render(<Toast title="Saved" labels={{ close: 'Закрыть' }} />)
     expect(screen.queryByRole('button')).toBeNull()
-    rerender(<Toast title="Saved" closeLabel="Закрыть" onClose={() => {}} />)
+    rerender(<Toast title="Saved" labels={{ close: 'Закрыть' }} onClose={() => {}} />)
     expect(screen.getByRole('button', { name: 'Закрыть' })).toBeTruthy()
   })
   it('hideProgress drops the bar, icon replaces the level’s own', () => {
@@ -169,11 +169,11 @@ describe('Progress, loaders, skeleton', () => {
   it('a determinate bar reads its value; an indeterminate one, the wave and the loaders are busy', () => {
     render(
       <>
-        <Progress value={0.42} label="Upload" />
-        <Progress label="Waiting" />
-        <WaveProgress label="Syncing" />
-        <Loader label="Spinner" />
-        <Loader container label="Boxed" size={28} />
+        <Progress value={0.42} aria-label="Upload" />
+        <Progress aria-label="Waiting" />
+        <WaveProgress aria-label="Syncing" />
+        <Loader aria-label="Spinner" />
+        <Loader container aria-label="Boxed" size={28} />
         <Skeleton width="50%" height={12} radius={4} />
       </>,
     )
@@ -188,7 +188,7 @@ describe('Progress, loaders, skeleton', () => {
 
 describe('Loader (native)', () => {
   it('draws the morphing shape as one path, sized and tinted', () => {
-    const { container } = render(<Loader label="Busy" size={30} />)
+    const { container } = render(<Loader aria-label="Busy" size={30} />)
     const path = container.querySelector('path') as SVGPathElement
     // starts on the circle (core morphPath): 96 points, closed
     expect(path.getAttribute('d')).toMatch(/^M50 4 L/)
@@ -281,17 +281,18 @@ describe('ListRow, Menu, Dialog, EmptyState', () => {
     for (const inline of [true, false]) {
       const { unmount } = render(
         <Dialog
+          open
           title="Remove tile?"
-          body="It can be undone."
+          text="It can be undone."
           inline={inline}
           tone={inline ? 'crit' : 'primary'}
-          onCancel={onCancel}
+          onClose={onCancel}
           onConfirm={onConfirm}
         />,
       )
       expect(screen.getByText('Remove tile?')).toBeTruthy()
       fireEvent.click(screen.getByText('Cancel'))
-      fireEvent.click(screen.getByText('Remove'))
+      fireEvent.click(screen.getByText('OK'))
       unmount()
     }
     expect(onCancel).toHaveBeenCalledTimes(2)
@@ -322,7 +323,7 @@ describe('PageStrip and FloatingTabBar', () => {
   it('a card per page, the current one selected; add calls back', () => {
     const onPage = vi.fn()
     const onAdd = vi.fn()
-    render(<PageStrip pages={3} page={1} hot={2} onPage={onPage} onAdd={onAdd} />)
+    render(<PageStrip count={3} page={1} hot={2} onPageChange={onPage} onAdd={onAdd} />)
     const p2 = screen.getByRole('button', { name: 'Page 2' })
     expect(p2.getAttribute('aria-current')).toBe('page')
     fireEvent.click(screen.getByRole('button', { name: 'Page 3' }))

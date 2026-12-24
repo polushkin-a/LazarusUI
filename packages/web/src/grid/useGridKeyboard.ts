@@ -9,45 +9,16 @@
 import {
   type Box,
   type CollisionRules,
-  clamp,
   type Edge,
   previewMove,
   resizeStep,
   rotateStep,
   sizeLabel,
+  type Labels,
 } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type RefObject, useEffect, useState } from 'react'
 import type { GridItem } from './types'
-
-/** Texts the keyboard grid speaks and shows (i18n). */
-export interface GridKeyboardLabels {
-  /** A tile's accessible name. Default `<key>, <w>×<h>`. */
-  tile?: (key: string, size: string) => string
-  /** How to operate a tile, read after its name. */
-  instructions?: string
-  pickedUp?: (tile: string) => string
-  /** Where a held tile is (1-based column, row and page). */
-  at?: (col: number, row: number, page: number) => string
-  noRoom?: string
-  dropped?: (tile: string) => string
-  cancelled?: string
-  resized?: (tile: string, size: string) => string
-  locked?: (tile: string) => string
-}
-
-const EN: Required<GridKeyboardLabels> = {
-  tile: (key, size) => `${key}, ${size}`,
-  instructions:
-    'Enter selects. Space picks it up; arrows move it, Page Up and Page Down change page, Space drops, Escape cancels. ' +
-    'Shift with arrows resizes, R rotates, Delete removes.',
-  pickedUp: (t) => `${t} picked up.`,
-  at: (c, r, p) => `Column ${c}, row ${r}, page ${p}.`,
-  noRoom: 'No room here.',
-  dropped: (t) => `${t} dropped.`,
-  cancelled: 'Move cancelled.',
-  resized: (t, s) => `${t} is now ${s}.`,
-  locked: (t) => `${t} is locked.`,
-}
 
 const STEP: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -81,11 +52,11 @@ interface Options<T extends GridItem> {
   onResize: (item: T, box: Box) => boolean
   /** The collision rules a move follows (core `previewMove`). */
   rules?: CollisionRules<T>
-  labels?: GridKeyboardLabels
+  labels: Labels['grid']
 }
 
 export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
-  const L = { ...EN, ...o.labels }
+  const L = o.labels
   const [focusKey, setFocusKey] = useState<string | null>(null)
   // A tile held from the keyboard: where it would land, and the layout that would leave (core `previewMove`).
   const [held, setHeld] = useState<{ key: string; to: { x: number; y: number }; layout: T[]; valid: boolean } | null>(
@@ -111,7 +82,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     const p = previewMove(o.items, w.key, to, o.cols, o.rows, o.rules)
     setHeld({ key: w.key, to, layout: p.layout, valid: p.valid })
     const local = to.y - pageOf(to.y) * o.rows
-    setMessage(`${L.at(to.x + 1, local + 1, pageOf(to.y) + 1)}${p.valid ? '' : ` ${L.noRoom}`}`)
+    setMessage(`${L.at(to.x + 1, local + 1, pageOf(to.y) + 1)}.${p.valid ? '' : ` ${L.noRoomHere}`}`)
   }
   const drop = (commit: boolean) => {
     if (!held) return
@@ -125,7 +96,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     const p = previewMove(o.items, held.key, held.to, o.cols, o.rows, o.rules)
     if (!p.valid) {
       setHeld({ ...held, layout: p.layout, valid: false })
-      return setMessage(L.noRoom)
+      return setMessage(L.noRoomHere)
     }
     setHeld(null)
     if (held.to.x !== w.x || held.to.y !== w.y) o.onChange(p.layout)
@@ -156,11 +127,11 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     }
     if (e.shiftKey && RESIZE[k]) {
       e.preventDefault()
-      if (w.locked) return setMessage(L.locked(name(w)))
+      if (w.locked) return setMessage(L.tileLocked(name(w)))
       const [edge, dir] = RESIZE[k]
       const others = o.items.filter((i) => i.key !== w.key)
       const box = resizeStep(w, edge, dir, o.allowedSizes(w), others, o.cols, o.rows)
-      if (!box || !o.onResize(w, box)) return setMessage(L.noRoom)
+      if (!box || !o.onResize(w, box)) return setMessage(L.noRoomHere)
       setMessage(L.resized(name(w), sizeLabel(box.w, box.h)))
     } else if (STEP[k]) {
       e.preventDefault()
@@ -176,16 +147,16 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       o.onSelect?.(w.key)
     } else if (k === ' ') {
       e.preventDefault()
-      if (w.locked) return setMessage(L.locked(name(w)))
+      if (w.locked) return setMessage(L.tileLocked(name(w)))
       setMessage(L.pickedUp(name(w)))
       const p = previewMove(o.items, w.key, w, o.cols, o.rows, o.rules)
       setHeld({ key: w.key, to: { x: w.x, y: w.y }, layout: p.layout, valid: p.valid })
     } else if ((k === 'r' || k === 'R') && !e.ctrlKey && !e.metaKey && o.canRotate?.(w)) {
       e.preventDefault()
-      if (w.locked) return setMessage(L.locked(name(w)))
+      if (w.locked) return setMessage(L.tileLocked(name(w)))
       const others = o.items.filter((i) => i.key !== w.key)
       const box = rotateStep(w, o.allowedSizes(w), others, o.cols, o.rows)
-      if (!box || !o.onResize(w, box)) return setMessage(L.noRoom)
+      if (!box || !o.onResize(w, box)) return setMessage(L.noRoomHere)
       setMessage(L.resized(name(w), sizeLabel(box.w, box.h)))
     } else if ((k === 'Delete' || k === 'Backspace') && o.onRemove && !w.locked) {
       e.preventDefault()
@@ -201,7 +172,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     tabIndex: w.key === stop ? 0 : -1,
     // A group, not a button: the tile may hold controls of its own, and its badges and pads are buttons too.
     role: 'group' as const,
-    'aria-roledescription': 'tile',
+    'aria-roledescription': L.kind,
     'aria-label': name(w),
     'aria-describedby': instructionsId,
     onKeyDown: (e: KeyboardEvent) => onKeyDown(e, w),

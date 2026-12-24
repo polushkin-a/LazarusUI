@@ -5,7 +5,6 @@ export const TABLE: DocPage = {
   title: 'Table',
   group: 'Data display',
   summary: 'Rows of data under named columns, with sorting, selection and pages.',
-  module: 'table',
   imports: ['Table'],
   api: ['Table'],
   demos: [
@@ -48,10 +47,10 @@ export const TABLE: DocPage = {
         pageSize={5}
         selectable
         selected={selected}
-        onSelect={setSelected}
+        onSelectedChange={setSelected}
         onRowClick={(row) => setOpen(row.name)}
       />
-      <Text tone="muted">{selected.length} selected · opened: {open}</Text>
+      <Text color="muted">{selected.length} selected · opened: {open}</Text>
     </Stack>
   )
 }`,
@@ -76,7 +75,7 @@ export const TABLE: DocPage = {
     },
     {
       title: 'Rows from a server',
-      text: 'Give the rows of one page, `total` for their number on all pages and `manualSort`, and load again on `onSort` and `onPage`.',
+      text: 'Give the rows of one page, `total` for their number on all pages and `manualSort`, and load again on `onSortChange` and `onPageChange`.',
       code: `function Demo() {
   const [page, setPage] = useState(0)
   const [sort, setSort] = useState(null)
@@ -86,7 +85,7 @@ export const TABLE: DocPage = {
   const rows = (sort?.dir === 'desc' ? all.reverse() : all).slice(page * 4, page * 4 + 4)
   return (
     <Table aria-label="Orders" width="100%" columns={[{ key: 'name', title: 'Name', sortable: true }]} rows={rows}
-      manualSort sort={sort} onSort={setSort} pageSize={4} page={page} onPage={setPage} total={total} />
+      manualSort sort={sort} onSortChange={setSort} pageSize={4} page={page} onPageChange={setPage} total={total} />
   )
 }`,
     },
@@ -111,7 +110,6 @@ export const PAGINATION: DocPage = {
   title: 'Pagination',
   group: 'Navigation',
   summary: 'The numbers of the pages, with arrows around them.',
-  module: 'pagination',
   imports: ['Pagination'],
   api: ['Pagination'],
   demos: [

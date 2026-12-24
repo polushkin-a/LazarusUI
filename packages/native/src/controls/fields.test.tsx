@@ -37,7 +37,7 @@ describe('Switch and Toggle', () => {
     const onChange = vi.fn()
     render(
       <>
-        <Switch active={false} onValueChange={onValueChange} />
+        <Switch on={false} onChange={onValueChange} />
         <Toggle title="Wi-Fi" sub="Home" on onChange={onChange} card />
         <Toggle title="Off" on={false} disabled onChange={onChange} />
       </>,
@@ -62,7 +62,7 @@ describe('MultiSelect', () => {
   ]
   it('"Select all" is mixed for some, selects all, then clears; a row flips', () => {
     const onChange = vi.fn()
-    const { rerender } = render(<MultiSelect options={options} selected={['a']} onChange={onChange} />)
+    const { rerender } = render(<MultiSelect options={options} value={['a']} onChange={onChange} />)
     const boxes = screen.getAllByRole('checkbox')
     expect(boxes[0].getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getByText('1 / 3')).toBeTruthy()
@@ -76,15 +76,14 @@ describe('MultiSelect', () => {
     rerender(
       <MultiSelect
         options={options}
-        selected={['a', 'b', 'c']}
-        countLabel="3 of 3"
-        labels={{ all: 'Alle', inUse: 'Aktiv' }}
+        value={['a', 'b', 'c']}
+        labels={{ all: 'Alle', inUse: 'Aktiv', count: (on, of) => `${on} von ${of}` }}
         onChange={onChange}
       />,
     )
     expect(screen.getAllByRole('checkbox')[0].getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('Alle')).toBeTruthy()
-    expect(screen.getByText('3 of 3')).toBeTruthy()
+    expect(screen.getByText('3 von 3')).toBeTruthy()
     fireEvent.click(screen.getAllByRole('checkbox')[0])
     expect(onChange).toHaveBeenLastCalledWith([])
   })

@@ -1,18 +1,18 @@
 // RN twin of web/components/calendar — Calendar.
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import type { DayLimits, Theme, LabelsOf } from '@vessel-ui/core'
 import {
   addMonths,
-  type DayLimits,
   dayNumber,
   dayOff,
   formatDay,
   monthWeeks,
-  type Theme,
   today,
   weekdayNames,
   weekStartOf,
-} from '@vessel-ui/core'
+} from '@vessel-ui/core/internal'
+import { useLabels, useLocale } from '../theme/config'
 import { a11yProps, isRtl, pstate, ui, useControlled, useT } from './base'
 import { IconButton } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -32,9 +32,9 @@ export function Calendar({
   min = '0001-01-01',
   max = '9999-12-31',
   isDayDisabled,
-  locale,
-  weekStart = weekStartOf(locale),
-  labels = {},
+  locale: ownLocale,
+  weekStart: ownStart,
+  labels: own,
   t: tp,
   ...box
 }: CalendarOptions & {
@@ -42,10 +42,13 @@ export function Calendar({
   value?: string
   defaultValue?: string
   onChange?: (day: string) => void
-  /** Accessible names of the arrows (i18n). */
-  labels?: { previous?: string; next?: string }
+  /** Accessible names of the arrows. */
+  labels?: LabelsOf<'calendar'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('calendar', own)
+  const locale = useLocale(ownLocale)
+  const weekStart = ownStart ?? weekStartOf(locale)
   const t = useT(tp)
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const now = today()
@@ -90,8 +93,8 @@ export function Calendar({
         >
           {formatDay(on, locale, { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toLocaleUpperCase(locale))}
         </Text>
-        {arrow(-1, labels.previous ?? 'Previous month')}
-        {arrow(1, labels.next ?? 'Next month')}
+        {arrow(-1, labels.previous)}
+        {arrow(1, labels.next)}
       </View>
       {/* The days say their weekday themselves. */}
       <View aria-hidden style={{ flexDirection: 'row', paddingBottom: 4 }}>

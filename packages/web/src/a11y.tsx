@@ -6,7 +6,8 @@
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
-import { clamp, type FloatAlign, type FloatSide, placeFloating } from '@vessel-ui/core'
+import type { FloatAlign, FloatSide } from '@vessel-ui/core'
+import { clamp, placeFloating } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { useControlled } from './system'
 

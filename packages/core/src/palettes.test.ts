@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { genTokens, hueTones, oklch, PALETTE_ORDER, type TokensV2 } from './palettes'
+import { genTokens, hueTones, oklch, PALETTE_ORDER, type Tokens } from './palettes'
 import { getTheme, huePaint, themeCssVars } from './theme'
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -43,7 +43,7 @@ describe('oklch → sRGB', () => {
 })
 
 describe('genTokens', () => {
-  const KEYS: (keyof TokensV2)[] = [
+  const KEYS: (keyof Tokens)[] = [
     'bg',
     's1',
     's2',

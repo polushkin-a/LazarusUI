@@ -10,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { pstate, ui } from './base'
 import type { HandleProps } from '../system'
 
@@ -78,7 +78,7 @@ export interface FieldProps extends InputAccess {
   /** A red message below, in place of `helper`. */
   error?: string
   /** Leading icon name. */
-  icon?: string
+  icon?: IconSource
   placeholder?: string
   disabled?: boolean
   t?: Theme

@@ -4,10 +4,10 @@ import { View, type ViewProps } from 'react-native'
 import Animated, { runOnJS, type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
-  clamp,
   type Box,
   EDGES,
   type Edge,
+  type Labels,
   padPos,
   type ResizeCandidate,
   resizeBy,
@@ -15,6 +15,7 @@ import {
   snapMove,
   type Theme,
 } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
 import {
   DropGhost,
   LockBadge,
@@ -25,7 +26,7 @@ import {
   SizeChip,
 } from '../components/TileChrome'
 import { Wiggle } from './editMode'
-import type { GridChromeLabels, GridFeedback, GridItem } from './types'
+import type { GridFeedback, GridItem } from './types'
 import { useTileGestures } from './useTileGestures'
 
 export interface DraggableTileProps {
@@ -73,8 +74,7 @@ export interface DraggableTileProps {
   /** The page strip's distance from rest (usePager) — a lifted tile cancels it to stay under the finger. */
   drift?: SharedValue<number>
   renderContent: (w: number, h: number) => React.ReactNode
-  /** The chrome's texts (i18n). */
-  labels?: GridChromeLabels
+  labels: Labels['grid']
   /** What a screen reader and a keyboard get on the tile (./tileA11y). */
   a11y?: ViewProps
 }
@@ -119,10 +119,9 @@ export function DraggableTile({
   onEdge,
   drift,
   renderContent,
-  labels = {},
+  labels,
   a11y,
 }: DraggableTileProps) {
-  const noRoom = labels.noRoom ?? 'No room'
   // A live drag-resize: the edge being dragged and the candidate box under the finger.
   // Mirrored in a ref: the pad's gesture-end callback must see the latest candidate, not its render's.
   const [resize, setResizeState] = useState<{ edge: Edge; cand: ResizeCandidate | null } | null>(null)
@@ -220,7 +219,7 @@ export function DraggableTile({
   return (
     <>
       <Animated.View pointerEvents="none" style={[ABS, { left: 0, top: 0 }, ghostStyle]}>
-        <DropGhost t={t} width={W} height={H} ok={dropOk} label={dropOk ? sizeLabel(p.w, p.h) : noRoom} />
+        <DropGhost t={t} width={W} height={H} ok={dropOk} label={dropOk ? sizeLabel(p.w, p.h) : labels.noRoom} />
       </Animated.View>
       {cand ? (
         <View
@@ -234,12 +233,10 @@ export function DraggableTile({
             ok={cand.allowed && cand.free}
             label={
               !cand.allowed
-                ? (labels.notSupported ?? ((size: string) => `${size} not supported`))(
-                    sizeLabel(cand.box.w, cand.box.h),
-                  )
+                ? labels.notSupported(sizeLabel(cand.box.w, cand.box.h))
                 : cand.free
                   ? sizeLabel(cand.box.w, cand.box.h)
-                  : noRoom
+                  : labels.noRoom
             }
           />
         </View>
@@ -276,15 +273,15 @@ export function DraggableTile({
             {selected && !lifted ? <SelectedRing t={t} /> : null}
           </Wiggle>
         </GestureDetector>
-        {editing && p.locked ? <LockBadge t={t} label={labels.locked} /> : null}
+        {editing && p.locked ? <LockBadge t={t} title={labels.locked} /> : null}
         {editing && onRemove && !lifted && !p.locked ? (
-          <RemoveBadge t={t} onPress={onRemove} label={labels.remove} />
+          <RemoveBadge t={t} onPress={onRemove} title={labels.remove} />
         ) : null}
         {editing && selected && !lifted ? (
           <SizeChip t={t} label={sizeLabel(cand?.box.w ?? p.w, cand?.box.h ?? p.h)} />
         ) : null}
         {editing && selected && !lifted && !p.locked && rotate !== undefined ? (
-          <RotateBadge t={t} disabled={!rotate} onPress={() => rotate && onCommit(rotate)} label={labels.rotate} />
+          <RotateBadge t={t} disabled={!rotate} onPress={() => rotate && onCommit(rotate)} title={labels.rotate} />
         ) : null}
         {editing &&
           selected &&

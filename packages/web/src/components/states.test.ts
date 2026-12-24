@@ -16,11 +16,13 @@ const rule = (name: string, selector: string) => {
 
 it('a pressed outlined or text button, on touch too, turns --vsl-s3', () => {
   const sheet = css('buttons.css')
-  const press = '.vsl-button[data-variant="text"]:active:not(:disabled)'
+  const press = '.vsl-button[data-variant="text"]:active:not(:disabled, [data-disabled])'
   expect(rule('buttons.css', press)).toContain('background: var(--vsl-s3)')
   // same specificity as the hover rule, so it has to come later
   expect(sheet.indexOf(press)).toBeGreaterThan(sheet.indexOf('.vsl-button[data-variant="text"]:hover'))
-  expect(rule('buttons.css', '.vsl-icon-button:active:not(:disabled)')).toContain('--_fg: var(--vsl-on)')
+  expect(rule('buttons.css', '.vsl-icon-button:active:not(:disabled, [data-disabled])')).toContain(
+    '--_fg: var(--vsl-on)',
+  )
 })
 
 it('the floating tab bar is --vsl-s3 and its hovered tab --vsl-s2', () => {

@@ -1,6 +1,6 @@
 'use client'
 import { type HTMLAttributes, type ReactNode, useEffect, useState } from 'react'
-import { arrowPairPos, type Box, type Edge, padPos } from '@vessel-ui/core'
+import { arrowPairPos, type Box, type Edge, type LabelsOf, padPos } from '@vessel-ui/core'
 import {
   FocusRing,
   HoverRing,
@@ -12,7 +12,7 @@ import {
   SelectedRing,
 } from '../chrome'
 import type { CSSVars } from '../system'
-import type { GridChromeLabels, GridItem, TileRenderState } from './types'
+import type { GridItem, TileRenderState } from './types'
 
 /** A box in px as the --_x / --_y / --_w / --_h custom properties grid.css reads. */
 export const boxVars = (x: number, y: number, w?: number, h?: number): CSSVars => ({
@@ -61,8 +61,8 @@ interface GridTileProps<T extends GridItem> {
   live?: boolean
   onResizeHover: (box: Box | null) => void
   onResizeCommit: (box: Box) => void
-  /** The chrome's texts (i18n). */
-  labels?: GridChromeLabels
+  /** The chrome's texts. */
+  labels?: LabelsOf<'grid'>
 }
 
 // The DOM grid is always editable: hover (or keyboard focus, or selection — a touch screen's
@@ -92,7 +92,7 @@ export function GridTile<T extends GridItem>({
   live,
   onResizeHover,
   onResizeCommit,
-  labels = {},
+  labels,
 }: GridTileProps<T>) {
   const [hoverEdge, setHoverEdge] = useState<Edge | null>(null)
   const W = span(item.w)
@@ -122,14 +122,14 @@ export function GridTile<T extends GridItem>({
         <div className="vsl-grid-canvas__content">{renderTile(item, { hover, selected, width: W, height: H })}</div>
       )}
       {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
-      {active && item.locked ? <LockBadge title={labels.locked} /> : null}
+      {active && item.locked ? <LockBadge title={labels?.locked} /> : null}
       {active && !held && onRemove && !item.locked ? (
-        <RemoveBadge title={labels.remove} onPress={() => onRemove(item.key)} />
+        <RemoveBadge title={labels?.remove} onPress={() => onRemove(item.key)} />
       ) : null}
       {active && !held && !item.locked && rotate !== undefined ? (
         <RotateBadge
           disabled={!rotate}
-          labels={{ rotate: labels.rotate, noRoom: labels.noRoomToRotate }}
+          labels={labels}
           onHover={(on) => onResizeHover(on ? rotate : null)}
           onPress={() => {
             onResizeHover(null)
@@ -151,7 +151,7 @@ export function GridTile<T extends GridItem>({
                     outsideFirst={pos.outsideFirst}
                     canGrow={!!grow}
                     canShrink={!!shrink}
-                    labels={{ grow: labels.grow, shrink: labels.shrink }}
+                    labels={labels}
                     onHover={(g) => onResizeHover(g === null ? null : g ? grow : shrink)}
                     onPick={(g) => {
                       const box = g ? grow : shrink

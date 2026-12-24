@@ -3,13 +3,13 @@
 // Parts: .vsl-empty-state · __icon · __title · __text. Tokens: --vsl-empty-radius 22 · --vsl-empty-bg ·
 // --vsl-empty-title-font-size 15 · --vsl-empty-font-size 12.5.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type Size, type StyleProps } from '../system'
 import { Button } from './buttons'
 import './emptystate.css'
 
 export interface EmptyStateProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
-  icon?: string
+  icon?: IconSource
   title: ReactNode
   text?: ReactNode
   /** A small tonal button. */

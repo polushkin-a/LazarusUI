@@ -1,7 +1,10 @@
 // RN twin of web/components/toastregion — ToastRegion.
+import type { IconSource } from '../icons/Icon'
+import type { LabelsOf } from '@vessel-ui/core'
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native'
-import { TOAST_EXIT_MS, type Theme, type Toaster, type ToastItem } from '@vessel-ui/core'
+import type { Theme, Toaster, ToastItem } from '@vessel-ui/core'
+import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { InToastRegion } from './base'
 import { useReducedMotion } from './motion'
 import { Toast } from './toast'
@@ -54,12 +57,12 @@ function Slot({ up, leaving, children }: { up: boolean; leaving: boolean; childr
 /**
  * ToastRegion: draws the toasts of a `createToaster()` queue over the screen. Put it once, last in the app's root view,
  * and call `toaster.show(…)` from anywhere. `inset` keeps it off the edges, on top of the
- * `insets` of the ThemeProvider.
+ * `insets` of the VesselProvider.
  */
 export function ToastRegion({
   toaster,
   placement = 'bottom',
-  closeLabel,
+  labels,
   inset = 16,
   t,
   ...box
@@ -68,8 +71,8 @@ export function ToastRegion({
   toaster: Toaster
   /** Where on the screen. Default `bottom`. */
   placement?: ToastPlacement
-  /** Accessible name of each toast's ✕ (i18n). */
-  closeLabel?: string
+  /** `close` names each toast's ✕. */
+  labels?: LabelsOf<'toast'>
   /** Distance to the edges of the screen, inside the safe area. Default 16. */
   inset?: number
   t?: Theme
@@ -92,10 +95,10 @@ export function ToastRegion({
     <Toast
       // A replaced toast starts its countdown over.
       key={i.version}
-      level={i.level}
+      tone={i.tone}
       title={i.title}
       text={i.text}
-      icon={i.icon}
+      icon={i.icon as IconSource | undefined}
       auto={i.duration !== null && !i.leaving}
       duration={i.duration ?? undefined}
       hideProgress={i.duration === null}
@@ -110,14 +113,14 @@ export function ToastRegion({
         }
       }
       onClose={() => toaster.close(i.id)}
-      closeLabel={closeLabel}
+      labels={labels}
       t={t}
     />
   )
   return (
     // On the page from the start, so a message that arrives is announced (Android, the web).
     <View
-      accessibilityLiveRegion={toasts.some((i) => i.level === 'crit' || i.level === 'warn') ? 'assertive' : 'polite'}
+      accessibilityLiveRegion={toasts.some((i) => i.tone === 'crit' || i.tone === 'warn') ? 'assertive' : 'polite'}
       {...handleProps(box)}
       style={[
         {
