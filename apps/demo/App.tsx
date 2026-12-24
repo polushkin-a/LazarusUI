@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Text, useColorScheme, useWindowDimensions, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts } from 'expo-font'
 import {
@@ -16,7 +17,16 @@ import {
   Onest_700Bold,
   Onest_800ExtraBold,
 } from '@expo-google-fonts/onest'
-import { DEFAULT_PALETTE, FONT, getTheme, Icon, injectWebStyles, type Palette, type Scheme } from '@vessel-ui/native'
+import {
+  DEFAULT_PALETTE,
+  FONT,
+  getTheme,
+  Icon,
+  injectWebStyles,
+  type Palette,
+  type Scheme,
+  ThemeProvider,
+} from '@vessel-ui/native'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
 
 const PAGES = [
@@ -36,6 +46,15 @@ const pageFromUrl = (): PageId => {
 }
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Demo />
+    </SafeAreaProvider>
+  )
+}
+
+function Demo() {
+  const insets = useSafeAreaInsets()
   const system = useColorScheme()
   const [scheme, setScheme] = useState<Scheme>(system === 'light' ? 'light' : 'dark')
   const [palette, setPalette] = useState<Palette>(DEFAULT_PALETTE)
@@ -89,67 +108,76 @@ export default function App() {
   )
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
-        <View
-          role="navigation"
-          style={{
-            padding: 20,
-            gap: 20,
-            backgroundColor: t.s1,
-            ...(wide ? { borderRightWidth: 1, borderRightColor: t.outline } : null),
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 12,
-                backgroundColor: t.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="bolt" size={20} color={t.onPrimary} />
-            </View>
-            <Text style={{ fontFamily: FONT.uiExtra, fontSize: 18, fontWeight: '800', color: t.on }}>VesselUI</Text>
-          </View>
-          {nav}
-          <Pressable
-            role="button"
-            onPress={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+    <ThemeProvider theme={t} insets={insets}>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
+          <View
+            role="navigation"
             style={{
-              height: 40,
-              borderRadius: 20,
-              paddingHorizontal: 14,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              backgroundColor: t.s2,
+              padding: 20,
+              paddingTop: 20 + insets.top,
+              paddingLeft: 20 + insets.left,
+              gap: 20,
+              backgroundColor: t.s1,
+              ...(wide ? { borderRightWidth: 1, borderRightColor: t.outline } : null),
             }}
           >
-            <Icon name={scheme === 'dark' ? 'light_mode' : 'dark_mode'} size={18} color={t.on} />
-            <Text style={{ fontFamily: FONT.uiSemi, fontSize: 13.5, color: t.on }}>
-              {scheme === 'dark' ? 'Light' : 'Dark'} scheme
-            </Text>
-          </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: t.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon name="bolt" size={20} color={t.onPrimary} />
+              </View>
+              <Text style={{ fontFamily: FONT.uiExtra, fontSize: 18, fontWeight: '800', color: t.on }}>VesselUI</Text>
+            </View>
+            {nav}
+            <Pressable
+              role="button"
+              onPress={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+              style={{
+                height: 40,
+                borderRadius: 20,
+                paddingHorizontal: 14,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: t.s2,
+              }}
+            >
+              <Icon name={scheme === 'dark' ? 'light_mode' : 'dark_mode'} size={18} color={t.on} />
+              <Text style={{ fontFamily: FONT.uiSemi, fontSize: 13.5, color: t.on }}>
+                {scheme === 'dark' ? 'Light' : 'Dark'} scheme
+              </Text>
+            </Pressable>
+          </View>
+          <ScrollView
+            role="main"
+            tabIndex={0}
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              padding: wide ? 40 : 18,
+              paddingBottom: 120,
+              paddingLeft: (wide ? 40 : 18) + (wide ? 0 : insets.left),
+              paddingRight: (wide ? 40 : 18) + insets.right,
+            }}
+          >
+            {page === 'overview' ? <Overview t={t} /> : null}
+            {page === 'theme' ? <ThemeSection t={t} palette={palette} scheme={scheme} onPalette={setPalette} /> : null}
+            {page === 'states' ? <StatesSection t={t} /> : null}
+            {page === 'grid' ? <GridSection t={t} /> : null}
+            {page === 'controls' ? <ControlsSection t={t} palette={palette} scheme={scheme} /> : null}
+            {page === 'icons' ? <IconsSection t={t} /> : null}
+          </ScrollView>
         </View>
-        <ScrollView
-          role="main"
-          tabIndex={0}
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: wide ? 40 : 18, paddingBottom: 120 }}
-        >
-          {page === 'overview' ? <Overview t={t} /> : null}
-          {page === 'theme' ? <ThemeSection t={t} palette={palette} scheme={scheme} onPalette={setPalette} /> : null}
-          {page === 'states' ? <StatesSection t={t} /> : null}
-          {page === 'grid' ? <GridSection t={t} /> : null}
-          {page === 'controls' ? <ControlsSection t={t} palette={palette} scheme={scheme} /> : null}
-          {page === 'icons' ? <IconsSection t={t} /> : null}
-        </ScrollView>
-      </View>
-    </GestureHandlerRootView>
+      </GestureHandlerRootView>
+    </ThemeProvider>
   )
 }

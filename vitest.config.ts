@@ -40,7 +40,6 @@ export default defineConfig({
             },
             { find: /^react-native-svg$/, replacement: mock('reactNativeSvgMock.js') },
             { find: /^@react-native\/assets-registry\/registry$/, replacement: mock('assetsRegistryStub.js') },
-            { find: /^expo-linear-gradient$/, replacement: mock('expoLinearGradientMock.js') },
             { find: /^react-native-gesture-handler$/, replacement: mock('gestureHandlerMock.js') },
           ],
           extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'],
@@ -50,10 +49,9 @@ export default defineConfig({
           name: 'native',
           environment: 'happy-dom',
           include: ['packages/native/src/**/*.test.tsx', 'apps/demo/src/**/*.test.tsx'],
-          // It also points styled-components' own `require('react-native')` at react-native-web.
           setupFiles: ['./packages/native/vite/testSetup.js'],
           // Through Vite, so the aliases above apply to these packages' imports too.
-          server: { deps: { inline: [/react-native/, /expo/] } },
+          server: { deps: { inline: [/react-native/] } },
         },
       },
     ],

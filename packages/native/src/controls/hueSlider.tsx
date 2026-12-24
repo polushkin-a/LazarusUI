@@ -2,9 +2,9 @@
 // oklch lightness and chroma, in-gamut sRGB stops) under a 14×48 handle painted the picked hue and ringed in --vsl-on;
 // the value text stays --vsl-on (the swatch is too faint for text on a light surface).
 import { hueStops, oklch, type Theme } from '@vessel-ui/core'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
+import { Gradient } from '../components/Gradient'
 import { mono, ui, useT, useTrack, NO_SELECT } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
@@ -56,13 +56,12 @@ export function HueSlider({
         </View>
       ) : null}
       <View {...track} {...a11y} style={{ ...NO_SELECT, height: 48, justifyContent: 'center' }}>
-        <LinearGradient
+        <View
           pointerEvents="none"
-          colors={stops as [string, string, ...string[]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={{ position: 'absolute', left: 0, right: 0, top: 8, height: 32, borderRadius: 16 }}
-        />
+          style={{ position: 'absolute', left: 0, right: 0, top: 8, height: 32, borderRadius: 16, overflow: 'hidden' }}
+        >
+          <Gradient to="right" colors={stops} />
+        </View>
         <View
           pointerEvents="none"
           style={{

@@ -4,11 +4,13 @@
 // 1. TypeScript finds the types of every entry, with the resolution of bundlers and with that of Node.
 // 2. Vite builds an app with all of @vessel-ui/web, and one with a single component from either of its entries, which
 //    takes in little else.
-// 3. Node runs @vessel-ui/core as it is.
+// 3. Every package a build imports is one it asks for, and it asks for no other.
+// 4. Node runs @vessel-ui/core as it is.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 import { build } from 'vite'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -21,6 +23,21 @@ rmSync(APP, { recursive: true, force: true })
 mkdirSync(APP, { recursive: true })
 writeFileSync(path.join(APP, 'package.json'), '{ "name": "app", "private": true, "type": "module" }\n')
 
+// Asked for without an import: what react-native-reanimated needs, and what stands in for react-native on the web.
+const UNSEEN = ['react-native-worklets', 'react-native-web', 'react-dom']
+function checkDependencies(name, dir) {
+  const { dependencies, peerDependencies } = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'))
+  const asked = Object.keys({ ...dependencies, ...peerDependencies })
+  const used = new Set()
+  for (const file of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('vite')))
+    for (const { fileName } of ts.preProcessFile(readFileSync(path.join(dir, file), 'utf8'), true, true).importedFiles)
+      if (!fileName.startsWith('.')) used.add(fileName.split('/', fileName.startsWith('@') ? 2 : 1).join('/'))
+  const missing = [...used].filter((d) => !asked.includes(d))
+  const idle = asked.filter((d) => !used.has(d) && !UNSEEN.includes(d))
+  if (missing.length || idle.length)
+    throw new Error(`@vessel-ui/${name}: imports [${missing}] without asking for it, asks for [${idle}] without a use`)
+}
+
 const entries = []
 for (const name of ['core', 'web', 'native']) {
   const dist = path.join(ROOT, 'packages', name, 'dist')
@@ -29,6 +46,7 @@ for (const name of ['core', 'web', 'native']) {
   mkdirSync(at, { recursive: true })
   run('tar', ['-xzf', filename, '-C', at, '--strip-components=1'])
   console.log(`@vessel-ui/${name}: ${entryCount} files, ${Math.round(size / 1024)} kB packed`)
+  checkDependencies(name, at)
 
   const { exports } = JSON.parse(readFileSync(path.join(at, 'package.json'), 'utf8'))
   for (const [key, target] of Object.entries(exports)) {

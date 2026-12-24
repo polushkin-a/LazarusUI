@@ -7,7 +7,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './fieldbox'
-import { OptionRows, OptionSheet, type SelectOption } from './options'
+import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type { SelectOption } from './options'
@@ -145,7 +145,7 @@ export function Select({
               />
             </View>
           ) : null}
-          <OptionRows t={t} options={shown} value={value} onPick={pick} empty={labels.empty ?? 'No matches'} />
+          <OptionList t={t} options={shown} value={value} onPick={pick} empty={labels.empty ?? 'No matches'} />
         </OptionSheet>
       ) : null}
       {error ? (

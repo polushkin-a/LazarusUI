@@ -4,6 +4,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 import { Button } from './buttons'
+import { useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
@@ -183,6 +184,13 @@ export function Dialog({
 } & StyleProps) {
   const t = useT(tp)
   const crit = tone === 'crit'
+  const safe = useInsets()
+  const clear = {
+    paddingTop: Math.max(24, safe.top),
+    paddingBottom: Math.max(24, safe.bottom),
+    paddingLeft: Math.max(24, safe.left),
+    paddingRight: Math.max(24, safe.right),
+  }
   const card = (
     // Swallows taps so they don't reach the scrim; the card itself is a container, not a control.
     <Pressable
@@ -247,7 +255,7 @@ export function Dialog({
         backgroundColor: t.scrim,
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 24,
+        ...(inline ? { padding: 24 } : clear),
         alignSelf: inline ? 'stretch' : undefined,
       }}
     >

@@ -16,6 +16,7 @@ import { clamp, type Theme } from '@vessel-ui/core'
 import { isRtl, isText, NO_SELECT, ui, useT } from './base'
 import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
+import { insetPadding, useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
@@ -61,12 +62,13 @@ export function Drawer({
   const t = useT(tp)
   const still = useReducedMotion()
   const { width, height } = useWindowDimensions()
+  const safe = useInsets()
   // 0 — out of the window · 1 — in its place.
   const v = useRef(new Animated.Value(0)).current
   const [mounted, setMounted] = useState(open)
   if (open && !mounted) setMounted(true)
   const sheet = side === 'bottom'
-  const [size, setSize] = useState(sheet ? height : 360)
+  const [size, setSize] = useState(sheet ? height : 360 + safe.left + safe.right) // measured below: until then, enough to be out
   useEffect(() => {
     // In on the canon's spring; out quickly, since whatever comes next waits for it.
     const a =
@@ -121,6 +123,24 @@ export function Drawer({
   const close = () => {
     if (open) onClose()
   }
+  // The panel reaches the edges of the screen, its content keeps clear of the notch and the home indicator.
+  const { top, bottom } = safe
+  const beside = right ? { right: safe.right } : { left: safe.left }
+  const start = Math.max(0, (width - 640) / 2) // of a sheet, centred on a wide screen
+  const shape = sheet
+    ? {
+        start,
+        width: Math.min(width, 640),
+        maxHeight: height - Math.max(48, top + 8),
+        ...insetPadding({ bottom, left: safe.left - start, right: safe.right - start }),
+      }
+    : {
+        top: 0,
+        ...(side === 'end' ? { end: 0 } : { start: 0 }),
+        width: 360 + (right ? safe.right : safe.left),
+        maxWidth: '100%' as const,
+        ...insetPadding({ top, bottom, ...beside }),
+      }
   const corner = sheet
     ? { borderTopLeftRadius: 28, borderTopRightRadius: 28 }
     : side === 'end'
@@ -158,9 +178,7 @@ export function Drawer({
             shadowRadius: 22,
             elevation: 16,
           },
-          sheet
-            ? { width: Math.min(width, 640), start: Math.max(0, (width - 640) / 2), maxHeight: height - 48 }
-            : { top: 0, width: 360, maxWidth: '100%', ...(side === 'end' ? { end: 0 } : { start: 0 }) },
+          shape,
           corner,
           paint,
           { transform: [sheet ? { translateY: out } : { translateX: out }] },

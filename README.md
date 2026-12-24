@@ -61,7 +61,7 @@ const t = getTheme('palenight', 'dark')
 <Button t={t} icon="check">Save</Button>
 ```
 
-Peer dependencies: `react`, `react-native`, `react-native-svg`, `expo-linear-gradient`. The grid
+Peer dependencies: `react`, `react-native`, `react-native-svg`. The grid
 (`@vessel-ui/native/grid`) also needs `react-native-gesture-handler` and `react-native-reanimated`
 (+ `react-native-worklets`, its babel plugin last); an app that only draws controls does not pull them in.
 Load the Onest / Geist Mono fonts with `@expo-google-fonts/*` (`useFonts`): Onest 400–800 and Geist Mono 400–700, under
@@ -71,7 +71,7 @@ On the web (react-native-web) call `injectWebStyles(theme)` once — it adds the
 …) and the font aliases.
 
 **Vite + react-native-web.** For a DOM app that draws the native components through Vite, `packages/native/vite/` holds
-stubs (`react-native` → RNW, `react-native-svg`, `expo-linear-gradient`, `react-native-gesture-handler`, assets-registry,
+stubs (`react-native` → RNW, `react-native-svg`, `react-native-gesture-handler`, assets-registry,
 codegen): add `react-native-web` and alias those modules to the stubs in your `vite.config.ts` (the root
 `vitest.config.ts` does exactly that for the native test suite).
 

@@ -3,6 +3,7 @@ import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef, use
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native'
 import { type FloatAlign, type FloatRect, type FloatSide, placeFloating } from '@vessel-ui/core'
 import { isRtl, useControlled } from './base'
+import { useInsets } from '../theme/insets'
 
 /** Where and when a popup opens. */
 export interface PopupProps {
@@ -36,6 +37,7 @@ export function Popup({
 }: PopupProps & { children: (close: () => void, room: number) => ReactNode }) {
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
   const { width, height } = useWindowDimensions()
+  const safe = useInsets()
   const anchor = useRef<ViewInstance>(null)
   const [at, setAt] = useState<FloatRect>()
   const [size, setSize] = useState<{ width: number; height: number }>()
@@ -53,8 +55,16 @@ export function Popup({
     }
   }, [open, width, height])
   const close = () => setOpen(false)
+  // Placed inside the safe area, whose corner the numbers count from.
+  const area = { width: width - safe.left - safe.right, height: height - safe.top - safe.bottom }
   const spot =
-    at && placeFloating(at, size ?? { width: 0, height: 0 }, { width, height }, { side, align, offset, rtl: isRtl() })
+    at &&
+    placeFloating({ ...at, x: at.x - safe.left, y: at.y - safe.top }, size ?? { width: 0, height: 0 }, area, {
+      side,
+      align,
+      offset,
+      rtl: isRtl(),
+    })
   const own = trigger.props as { onClick?: (...a: unknown[]) => void }
   return (
     <View ref={anchor} collapsable={false}>
@@ -82,7 +92,13 @@ export function Popup({
               onAccessibilityEscape={close}
               onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
               // Unseen until its own size is known, and with it its place.
-              style={{ position: 'absolute', left: spot.x, top: spot.y, maxWidth: width - 16, opacity: size ? 1 : 0 }}
+              style={{
+                position: 'absolute',
+                left: spot.x + safe.left,
+                top: spot.y + safe.top,
+                maxWidth: area.width - 16,
+                opacity: size ? 1 : 0,
+              }}
             >
               {children(close, Math.max(spot.room, 160))}
             </View>

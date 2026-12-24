@@ -280,16 +280,31 @@ describe('GridView', () => {
     expect(screen.queryByText('No room')).toBeNull()
   })
 
+  it('the edge cue fades away from the edge it stands at', () => {
+    const line = (edgeSide: 1 | -1, landscape: boolean) => {
+      const pager = { edgeSide, landscape, edgeFillStyle: {} } as unknown as Parameters<typeof EdgeCue>[0]['pager']
+      const g = render(<EdgeCue t={t} pager={pager} />).container.querySelector('linearGradient') as Element
+      return ['x1', 'y1', 'x2', 'y2'].map((k) => g.getAttribute(k)).join(' ')
+    }
+    expect([line(-1, false), line(1, false)]).toEqual(['0% 0% 100% 0%', '100% 0% 0% 0%'])
+    expect([line(-1, true), line(1, true)]).toEqual(['0% 0% 0% 100%', '0% 100% 0% 0%'])
+  })
+
   it('the edge cue glows in any colour a theme takes (rgb(), #rgb), fading to a clear version of it', () => {
     const pager = { edgeSide: 1, landscape: false, edgeFillStyle: {} } as unknown as Parameters<
       typeof EdgeCue
     >[0]['pager']
     const glow = (primary: string) =>
-      [...render(<EdgeCue t={{ ...t, primary }} pager={pager} />).container.querySelectorAll('div')]
-        .map((d) => d.style.backgroundImage)
-        .join(' ')
-    expect(glow('rgb(120, 90, 255)')).toContain('rgba(120, 90, 255, 0)')
-    expect(glow('#abc')).toContain('rgba(170, 187, 204, 0)')
+      [...render(<EdgeCue t={{ ...t, primary }} pager={pager} />).container.querySelectorAll('stop')].map((s) => [
+        s.getAttribute('stop-color'),
+        Number(s.getAttribute('stop-opacity')).toFixed(1),
+      ])
+    // a phone takes no opacity from the colour of a stop, so it stands apart from it
+    expect(glow('rgb(120, 90, 255)')).toEqual([
+      ['rgba(120, 90, 255, 1)', '0.5'],
+      ['rgba(120, 90, 255, 1)', '0.0'],
+    ])
+    expect(glow('#abc')[1]).toEqual(['rgba(170, 187, 204, 1)', '0.0'])
   })
 })
 

@@ -45,6 +45,27 @@ describe('Tile', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
+  it('has the surface of the theme, pressable or not; a style of yours comes after it', () => {
+    const at = (tile: ReactNode) => {
+      const { container, unmount } = render(tile)
+      const s = getComputedStyle(container.firstElementChild as HTMLElement)
+      const got = [s.borderTopLeftRadius, s.overflow || s.overflowX, s.backgroundColor]
+      unmount()
+      return got
+    }
+    const plain = at(<Tile t={t}>{null}</Tile>)
+    expect(plain.slice(0, 2)).toEqual(['24px', 'hidden'])
+    expect(at(<Tile t={{ ...t, s1: 'rgb(1, 2, 3)' }}>{null}</Tile>)[2]).toBe('rgba(1, 2, 3, 1.00)')
+    const pressable = (style?: { borderRadius: number }) =>
+      at(
+        <Tile t={t} label="x" onPress={() => {}} style={style}>
+          {null}
+        </Tile>,
+      )
+    expect(pressable()).toEqual(plain)
+    expect(pressable({ borderRadius: 8 })[0]).toBe('8px')
+  })
+
   it('a crit tint rings it (pulsing, steady or not at all); hover lifts the surface', () => {
     for (const ring of ['pulse', 'static', 'none'] as const) {
       const { container, unmount } = render(
@@ -173,6 +194,25 @@ describe('grid pieces', () => {
       <PageDots t={t} totalPages={2} page={0} landscape goToPage={goToPage} pageLabel={(i) => `Seite ${i + 1}`} />,
     )
     expect(screen.getByRole('button', { name: 'Seite 1' })).toBeTruthy()
+  })
+
+  it('page dots: a row under the grid, stood up beside it in landscape; the long dot is the current page', () => {
+    const shape = (landscape: boolean) => {
+      const { container, unmount } = render(
+        <PageDots t={t} totalPages={2} page={1} landscape={landscape} goToPage={() => {}} />,
+      )
+      const pill = container.firstElementChild as HTMLElement
+      const dots = screen.getAllByRole('button').map((b) => (b.firstElementChild as HTMLElement).style)
+      const got = [getComputedStyle(pill).flexDirection, ...dots.map((d) => `${d.width}×${d.height} ${d.opacity}`)]
+      unmount()
+      return got
+    }
+    const [row, dot, long] = shape(false)
+    expect([row, dot]).toEqual(['row', '6px×6px 0.5'])
+    expect(long).toMatch(/^(?!6px)\d+px×6px 1$/)
+    const [column, , tall] = shape(true)
+    expect(column).toBe('column')
+    expect(tall).toMatch(/^6px×(?!6px)\d+px 1$/)
   })
 
   it('edit mode: guides, the wiggle (on and off) and the scrim draw', () => {
