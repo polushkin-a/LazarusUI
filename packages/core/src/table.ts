@@ -46,6 +46,13 @@ export function selectionOf(keys: readonly string[], selected: readonly string[]
   return n === keys.length ? 'all' : 'some'
 }
 
+/** What tells the rows apart without a `rowKey`: the `id` of a row, or its place in the table (`#0`) if it has none.
+ * `rows` start at place `from`: a table whose pages come from a server has only those of one page. */
+export function keysOf<Row>(rows: readonly Row[], from = 0): (row: Row) => string {
+  const at = new Map(rows.map((row, i) => [row, from + i]))
+  return (row) => String((row as { id?: unknown }).id ?? `#${at.get(row)}`)
+}
+
 /** The selection with `keys` put in or taken out; the rest of it stays. */
 export function withKeys(selected: readonly string[], keys: readonly string[], on: boolean): string[] {
   const set = new Set(keys)

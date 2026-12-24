@@ -1,7 +1,17 @@
 // Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
 // props, same canon geometry; colours come from the Theme (explicit `t` → nearest ThemeProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
-import { Children, createContext, type ReactNode, useRef, useState } from 'react'
+import {
+  Children,
+  createContext,
+  type ReactNode,
+  type Ref,
+  type RefCallback,
+  type RefObject,
+  useCallback,
+  useRef,
+  useState,
+} from 'react'
 import {
   type AccessibilityRole,
   type AccessibilityState,
@@ -18,7 +28,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { clamp, FONT, getTheme, snapToStep, type Theme } from '@vessel-ui/core'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 import { springTo, useReducedMotion, useSprungShape } from './motion'
 import { useOptionalTheme } from '../theme/ThemeProvider'
 
@@ -174,6 +184,7 @@ export function Squish({
   const shape = useSprungShape(look)
   return (
     <AnimatedPressable
+      {...handleProps(box)}
       {...a11yProps(a11y, disabled)}
       disabled={disabled}
       hitSlop={hitSlop}
@@ -183,6 +194,30 @@ export function Squish({
     >
       {typeof children === 'function' ? children(s) : children}
     </AnimatedPressable>
+  )
+}
+
+/** One ref callback that feeds a control's own ref and the caller's, so neither takes the other's place. A callback
+ * ref that returns a cleanup gets that on detach, not a `null` call. */
+export function useMergedRef<T>(own: RefObject<T | null>, given: Ref<T> | undefined): RefCallback<T> {
+  const undo = useRef<() => void>(undefined)
+  return useCallback(
+    (el: T | null) => {
+      undo.current?.()
+      undo.current = undefined
+      own.current = el
+      if (!el || !given) return
+      if (typeof given === 'function') {
+        const cleanup = given(el)
+        undo.current = typeof cleanup === 'function' ? cleanup : () => void given(null)
+      } else {
+        given.current = el
+        undo.current = () => {
+          given.current = null
+        }
+      }
+    },
+    [own, given],
   )
 }
 

@@ -1,10 +1,17 @@
 // RN twin of web/components/link — Link.
-import { type GestureResponderEvent, type StyleProp, Text, type TextStyle, type ViewStyle } from 'react-native'
+import {
+  type GestureResponderEvent,
+  type StyleProp,
+  Text,
+  type TextInstance,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { ui, useT } from './base'
 import { linkProps } from './linking'
-import { boxStyle, type LayoutProps } from '../system'
+import { boxStyle, type HandleProps, handleProps, type LayoutProps } from '../system'
 
 /** Link: an underlined text link. Inside a `<Text>` it takes that text's font; on its own, give it a `size`. */
 export function Link({
@@ -39,11 +46,13 @@ export function Link({
   /** Merged over the control's own style and the layout props. */
   style?: StyleProp<TextStyle>
   t?: Theme
-} & LayoutProps) {
+} & LayoutProps &
+  HandleProps<TextInstance>) {
   const t = useT(tp)
   const ink = tone === 'primary' ? t.primary : undefined
   return (
     <Text
+      {...handleProps(box)}
       accessibilityRole="link"
       accessibilityLabel={external ? `${children} ${externalLabel}` : undefined}
       {...linkProps(href, external, onClick)}

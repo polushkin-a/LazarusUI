@@ -16,7 +16,7 @@ import { clamp, type Theme } from '@vessel-ui/core'
 import { isRtl, isText, NO_SELECT, ui, useT } from './base'
 import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -141,6 +141,7 @@ export function Drawer({
         ]}
       />
       <Animated.View
+        {...handleProps(box)}
         accessibilityViewIsModal
         onAccessibilityEscape={close}
         role="group"

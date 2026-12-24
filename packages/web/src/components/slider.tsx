@@ -10,7 +10,7 @@
 // --vsl-label-font-size.
 import { hueStops, oklch } from '@vessel-ui/core'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
-import { FormValue } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
@@ -43,8 +43,8 @@ export interface SliderProps
   label?: string
   /** Accessible name without a visible title (the slider itself gets it). Default: `label`, else `'Value'`. */
   'aria-label'?: string
-  /** Fill colour — any CSS colour or theme var (`--vsl-slider-fill`). */
-  tone?: string
+  /** Fill colour — any CSS colour or theme var (`--vsl-slider-fill`), or a function that picks it for the value. */
+  tone?: string | ((v: number) => string)
   /** Width (px or CSS, `--vsl-slider-width`). Default 100%. */
   w?: Size
   /** Show the value to the right of the track. */
@@ -78,7 +78,7 @@ export function Slider({
   'aria-label': ariaLabel,
   ...props
 }: SliderProps) {
-  const [value, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  const [value, onChange, reset] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
   const display = displayProp ?? format(value)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   const { dragging: drag, handlers: track } = useRangeTrack({ value, min, max, step, onChange, inert: disabled })
@@ -94,7 +94,11 @@ export function Slider({
     'aria-disabled': disabled || undefined,
     ...track,
   }
-  const vars: CSSVars = { '--_pct': `${pct}%`, '--vsl-slider-fill': tone, '--vsl-slider-width': toCss(w) }
+  const vars: CSSVars = {
+    '--_pct': `${pct}%`,
+    '--vsl-slider-fill': typeof tone === 'function' ? tone(value) : tone,
+    '--vsl-slider-width': toCss(w),
+  }
   const { className, style, rest } = rootProps('vsl-slider', props, vars)
   const root = {
     'data-variant': compact ? 'compact' : inline ? 'inline' : 'default',
@@ -116,7 +120,7 @@ export function Slider({
           {bubble}
         </div>
         {(compact || showReadout) && <span className="vsl-slider__readout">{display}</span>}
-        <FormValue name={name} value={value} disabled={disabled} />
+        <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
       </div>
     )
   }
@@ -153,7 +157,7 @@ export function Slider({
           ))}
         </div>
       )}
-      <FormValue name={name} value={value} disabled={disabled} />
+      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
     </div>
   )
 }
@@ -181,17 +185,14 @@ export function HueSlider({
 }: HueSliderProps) {
   const swatch = (h: number) => oklch(lightness, chroma, h)
   const track = `linear-gradient(to right, ${hueStops(chroma, lightness).join(', ')})`
-  const [h, setH] = useControlled(props.value, props.defaultValue ?? 0, props.onChange)
   return (
     <Slider
       {...props}
       data-hue=""
       min={0}
       max={360}
-      value={h}
-      onChange={setH}
       format={format}
-      tone={swatch(h)}
+      tone={swatch}
       style={{ '--vsl-hue-track': track, ...style } as CSSProperties}
     />
   )

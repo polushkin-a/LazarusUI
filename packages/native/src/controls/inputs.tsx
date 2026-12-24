@@ -1,12 +1,12 @@
-// RN twin of web/components/inputs + stepper — TextField, TextArea, SecretField, SearchBar, Stepper
-//. h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
-import { useRef, useState } from 'react'
+// RN twin of web/components/textfield, secret and search — TextField, TextArea, SecretField, SearchBar.
+// h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
+import { type Ref, useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
-import { clamp, maskSecret, stepBy, type Theme } from '@vessel-ui/core'
+import { maskSecret, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, ariaValue, mono, pstate, Squish, ui, useT } from './base'
-import { Caption, FieldBox, Helper, NO_OUTLINE, ring } from './fieldbox'
-import { boxStyle, type StyleProps } from '../system'
+import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT } from './base'
+import { Caption, FieldBox, Helper, type InputAccess, type InputProps, inputWith, NO_OUTLINE, ring } from './fieldbox'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export function TextField({
   label,
@@ -21,6 +21,8 @@ export function TextField({
   maxLength,
   disabled,
   onChange,
+  inputProps,
+  inputRef,
   t: tp,
   ...box
 }: {
@@ -38,7 +40,8 @@ export function TextField({
   disabled?: boolean
   onChange: (v: string) => void
   t?: Theme
-} & StyleProps) {
+} & InputAccess &
+  StyleProps) {
   const t = useT(tp)
   const ref = useRef<TextInputInstance>(null)
   const [focus, setFocus] = useState(false)
@@ -49,22 +52,35 @@ export function TextField({
       onPress={() => ref.current?.focus()}
       end={suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
       box={boxStyle(box)}
+      handle={handleProps(box)}
     >
       <TextInput
-        ref={ref}
-        value={value}
-        placeholder={placeholder}
-        placeholderTextColor={t.onVar}
-        maxLength={maxLength}
-        accessibilityLabel={ariaLabel ?? label ?? placeholder}
-        accessibilityHint={error ?? helper}
-        {...ariaState({ disabled: !!disabled })}
-        editable={!disabled}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        onChangeText={onChange}
-        // a value with a unit reads in mono
-        style={{ flex: 1, minWidth: 0, ...(suffix ? mono(400) : ui(400)), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+        ref={useMergedRef(ref, inputRef)}
+        {...inputWith(
+          {
+            value,
+            placeholder,
+            placeholderTextColor: t.onVar,
+            maxLength,
+            accessibilityLabel: ariaLabel ?? label ?? placeholder,
+            accessibilityHint: error ?? helper,
+            ...ariaState({ disabled: !!disabled }),
+            editable: !disabled,
+            onFocus: () => setFocus(true),
+            onBlur: () => setFocus(false),
+            onChangeText: onChange,
+            // a value with a unit reads in mono
+            style: {
+              flex: 1,
+              minWidth: 0,
+              ...(suffix ? mono(400) : ui(400)),
+              fontSize: 14,
+              color: t.on,
+              ...NO_OUTLINE,
+            },
+          },
+          inputProps,
+        )}
       />
     </FieldBox>
   )
@@ -79,6 +95,8 @@ export function TextArea({
   max,
   error,
   onChange,
+  textareaProps,
+  textareaRef,
   t: tp,
   ...box
 }: {
@@ -90,36 +108,46 @@ export function TextArea({
   max?: number
   error?: string
   onChange: (v: string) => void
+  /** Everything else for the text input itself. Handlers run besides the field's own. */
+  textareaProps?: InputProps
+  /** The text input: to focus it, to clear it. */
+  textareaRef?: Ref<TextInputInstance>
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   return (
-    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {label ? <Caption t={t} label={label} /> : null}
       <TextInput
-        multiline
-        value={value}
-        accessibilityLabel={ariaLabel ?? label ?? placeholder}
-        accessibilityHint={error}
-        placeholder={placeholder}
-        placeholderTextColor={t.onVar}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        onChangeText={onChange}
-        textAlignVertical="top"
-        style={{
-          minHeight: 104,
-          borderRadius: 14,
-          backgroundColor: t.s2,
-          padding: 12,
-          ...ui(400),
-          fontSize: 14,
-          lineHeight: 21,
-          color: t.on,
-          ...ring(error ? t.crit : focus && t.primary),
-          ...NO_OUTLINE,
-        }}
+        ref={textareaRef}
+        {...inputWith(
+          {
+            multiline: true,
+            value,
+            accessibilityLabel: ariaLabel ?? label ?? placeholder,
+            accessibilityHint: error,
+            placeholder,
+            placeholderTextColor: t.onVar,
+            onFocus: () => setFocus(true),
+            onBlur: () => setFocus(false),
+            onChangeText: onChange,
+            textAlignVertical: 'top',
+            style: {
+              minHeight: 104,
+              borderRadius: 14,
+              backgroundColor: t.s2,
+              padding: 12,
+              ...ui(400),
+              fontSize: 14,
+              lineHeight: 21,
+              color: t.on,
+              ...ring(error ? t.crit : focus && t.primary),
+              ...NO_OUTLINE,
+            },
+          },
+          textareaProps,
+        )}
       />
       {error ? (
         <Helper t={t} err>
@@ -160,6 +188,8 @@ export function SecretField({
   helper,
   defaultEditing,
   labels,
+  inputProps,
+  inputRef,
   t: tp,
   ...box
 }: {
@@ -172,7 +202,8 @@ export function SecretField({
   /** Button labels (i18n), as on the DOM field. */
   labels?: { edit?: string; remove?: string; show?: string; hide?: string }
   t?: Theme
-} & StyleProps) {
+} & InputAccess &
+  StyleProps) {
   const t = useT(tp)
   const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
@@ -194,32 +225,38 @@ export function SecretField({
     paddingRight: 6,
   }
   return (
-    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {label ? <Caption t={t} label={label} /> : null}
       {editing ? (
         <View style={{ ...pill, ...ring(focus && t.primary) }}>
           <TextInput
-            value={value}
-            accessibilityLabel={label ?? placeholder}
-            secureTextEntry={!reveal}
-            placeholder={placeholder}
-            placeholderTextColor={t.onVar}
-            onChangeText={onChange}
-            onFocus={() => setFocus(true)}
-            onBlur={() => {
-              setFocus(false)
-              if (value) setEditing(false)
-            }}
-            // the placeholder reads in the UI face, a typed secret in mono (as the DOM's ::placeholder)
-            style={{
-              flex: 1,
-              minWidth: 0,
-              ...(value ? mono(400) : ui(400)),
-              fontSize: 14,
-              letterSpacing: value ? 0.5 : 0,
-              color: t.on,
-              ...NO_OUTLINE,
-            }}
+            ref={inputRef}
+            {...inputWith(
+              {
+                value,
+                accessibilityLabel: label ?? placeholder,
+                secureTextEntry: !reveal,
+                placeholder,
+                placeholderTextColor: t.onVar,
+                onChangeText: onChange,
+                onFocus: () => setFocus(true),
+                onBlur: () => {
+                  setFocus(false)
+                  if (value) setEditing(false)
+                },
+                // the placeholder reads in the UI face, a typed secret in mono (as the DOM's ::placeholder)
+                style: {
+                  flex: 1,
+                  minWidth: 0,
+                  ...(value ? mono(400) : ui(400)),
+                  fontSize: 14,
+                  letterSpacing: value ? 0.5 : 0,
+                  color: t.on,
+                  ...NO_OUTLINE,
+                },
+              },
+              inputProps,
+            )}
           />
           {value ? (
             <Pressable
@@ -271,6 +308,8 @@ export function SearchBar({
   matches,
   onChange,
   clearLabel = 'Clear',
+  inputProps,
+  inputRef,
   t: tp,
   ...box
 }: {
@@ -281,7 +320,8 @@ export function SearchBar({
   /** Accessible name for the clear button. */
   clearLabel?: string
   t?: Theme
-} & StyleProps) {
+} & InputAccess &
+  StyleProps) {
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   const ref = useRef<TextInputInstance>(null)
@@ -291,6 +331,7 @@ export function SearchBar({
       accessible={false}
       tabIndex={-1}
       onPress={() => ref.current?.focus()}
+      {...handleProps(box)}
       style={(s) => [
         {
           height: 42,
@@ -308,17 +349,22 @@ export function SearchBar({
     >
       <Icon name="search" size={20} color={t.onVar} />
       <TextInput
-        ref={ref}
-        value={value}
-        // In a browser the role is that of the box around, as in the DOM component.
-        accessibilityRole={Platform.OS === 'web' ? undefined : 'search'}
-        accessibilityLabel={placeholder}
-        placeholder={placeholder}
-        placeholderTextColor={t.onVar}
-        onChangeText={onChange}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+        ref={useMergedRef(ref, inputRef)}
+        {...inputWith(
+          {
+            value,
+            // In a browser the role is that of the box around, as in the DOM component.
+            accessibilityRole: Platform.OS === 'web' ? undefined : 'search',
+            accessibilityLabel: placeholder,
+            placeholder,
+            placeholderTextColor: t.onVar,
+            onChangeText: onChange,
+            onFocus: () => setFocus(true),
+            onBlur: () => setFocus(false),
+            style: { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE },
+          },
+          inputProps,
+        )}
       />
       {value && matches != null ? <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{matches}</Text> : null}
       {value ? (
@@ -335,129 +381,5 @@ export function SearchBar({
         </Pressable>
       ) : null}
     </Pressable>
-  )
-}
-
-/** Numeric stepper: − value + on a pill; buttons dim at the limits; tap the value to type a number. */
-export function Stepper({
-  value,
-  min = 0,
-  max = 100,
-  step = 1,
-  suffix = '',
-  disabled,
-  onChange,
-  label = 'Value',
-  labels = {},
-  t: tp,
-  ...box
-}: {
-  value: number
-  min?: number
-  max?: number
-  step?: number
-  suffix?: string
-  disabled?: boolean
-  onChange: (v: number) => void
-  /** Accessible name of the value. */
-  label?: string
-  /** The buttons' accessible names (i18n), as on the DOM stepper. */
-  labels?: { decrease?: string; increase?: string }
-  t?: Theme
-} & StyleProps) {
-  const t = useT(tp)
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
-  const fit = (v: number) => clamp(v, min, max)
-  // canon: 84 wide with a unit, 64 without
-  const w = suffix ? 84 : 64
-  const btn = (icon: string, off: boolean, d: number, name: string) => (
-    <Squish
-      scale={0.88}
-      disabled={off || disabled}
-      a11y={{ label: name }}
-      onPress={() => onChange(stepBy(value, d, min, max))}
-      style={() => ({
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        backgroundColor: t.s3,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: off ? 0.35 : 1,
-      })}
-    >
-      <Icon name={icon} size={20} color={t.on} />
-    </Squish>
-  )
-  return (
-    <View
-      pointerEvents={disabled ? 'none' : 'auto'}
-      style={[
-        {
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 4,
-          paddingHorizontal: 2,
-          alignSelf: 'flex-start',
-          opacity: disabled ? 0.45 : 1,
-          ...ring(editing && t.primary),
-        },
-        boxStyle(box),
-      ]}
-    >
-      {btn('remove_bold', value <= min, -step, labels.decrease ?? 'Decrease')}
-      {editing ? (
-        <TextInput
-          autoFocus
-          accessibilityLabel={label}
-          keyboardType="numeric"
-          value={draft}
-          onChangeText={setDraft}
-          onBlur={() => {
-            const n = Number(draft)
-            if (draft !== '' && !Number.isNaN(n)) onChange(fit(n))
-            setEditing(false)
-          }}
-          style={{
-            width: w,
-            textAlign: 'center',
-            ...mono(700),
-            fontSize: 17,
-            letterSpacing: -0.68,
-            color: t.on,
-            ...NO_OUTLINE,
-          }}
-        />
-      ) : (
-        <Pressable
-          // The value reads as a slider-like control: swipe up / down steps it, a tap types a number.
-          accessibilityRole="adjustable"
-          accessibilityLabel={label}
-          disabled={disabled}
-          aria-disabled={disabled || undefined}
-          {...ariaValue({ min, max, now: value, text: `${value}${suffix}` })}
-          // Disabled: no swipes either — `pointerEvents` stops fingers, not a screen reader's actions.
-          accessibilityActions={disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]}
-          onAccessibilityAction={(e) => {
-            if (!disabled) onChange(stepBy(value, e.nativeEvent.actionName === 'increment' ? step : -step, min, max))
-          }}
-          onPress={() => {
-            setDraft(String(value))
-            setEditing(true)
-          }}
-          style={{ minWidth: w, alignItems: 'center' }}
-        >
-          <Text style={{ ...mono(700), fontSize: 17, letterSpacing: -0.68, color: t.on }}>
-            {value}
-            {suffix ? <Text style={{ fontSize: 12, color: t.onVar }}> {suffix.trim()}</Text> : null}
-          </Text>
-        </Pressable>
-      )}
-      {btn('add_bold', value >= max, step, labels.increase ?? 'Increase')}
-    </View>
   )
 }

@@ -4,9 +4,10 @@
 // Tokens: --vsl-stepper-height 44 · --vsl-stepper-radius 22 · --vsl-stepper-button 36 · --vsl-stepper-font-size 17 ·
 // --vsl-stepper-value-width (64, 84 with a unit). Parts: .vsl-stepper[data-unit][data-editing][data-disabled] ·
 // __button · __icon · __value · __unit · __input.
-import { clamp as clampTo, stepBy } from '@vessel-ui/core'
+import { clamp as clampTo, numberOf, stepBy } from '@vessel-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
-import { composing, FormValue } from '../a11y'
+import { composing } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import './stepper.css'
@@ -27,7 +28,7 @@ export interface StepperProps
   /** Width of the value slot (px or CSS). Default 84 with a unit, 64 without (the `--vsl-stepper-value-width`
    * token). */
   valueWidth?: Size
-  /** Turn a typed string into a number (default `Number`). */
+  /** Turn a typed string into a number (default: a number, with a decimal point or comma). */
   parse?: (s: string) => number
   /** How the value reads (default as-is). */
   format?: (v: number) => string
@@ -50,14 +51,14 @@ export function Stepper({
   suffix = '',
   disabled,
   valueWidth,
-  parse = Number,
+  parse = (s) => numberOf(s) ?? Number.NaN,
   format = String,
   labels = {},
   'aria-label': label = 'Value',
   name: fieldName,
   ...props
 }: StepperProps) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [editing, setEditing] = useState(false)
   const clamp = (v: number) => clampTo(v, min, max)
   const dec = labels.decrease ?? 'Decrease'
@@ -171,7 +172,7 @@ export function Stepper({
       >
         <Icon className="vsl-stepper__icon" name="add_bold" />
       </button>
-      <FormValue name={fieldName} value={value} disabled={disabled} />
+      <FormValue name={fieldName} value={value} disabled={disabled} onReset={reset} />
     </div>
   )
 }

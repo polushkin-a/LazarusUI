@@ -1,0 +1,213 @@
+// Our controls in a <form>: what they submit, what a reset puts back, what stops an unfinished one.
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Check } from './components/check'
+import { Combobox } from './components/combobox'
+import { ConnectedGroup } from './components/connectedgroup'
+import { DatePicker } from './components/datepicker'
+import { IconGrid } from './components/icongrid'
+import { MultiSelect } from './components/multiselect'
+import { NumberField } from './components/numberfield'
+import { RadioGroup } from './components/radio'
+import { RangeSlider } from './components/rangeslider'
+import { SearchBar } from './components/search'
+import { Segmented } from './components/segmented'
+import { Select } from './components/select'
+import { HueSlider, Slider } from './components/slider'
+import { Stepper } from './components/stepper'
+import { TextArea, TextField } from './components/textfield'
+import { Toggle } from './components/toggle'
+import { TreeSelect } from './components/tree'
+import { FormValue } from './form'
+
+const options = [
+  { value: 'a', label: 'Alpha' },
+  { value: 'b', label: 'Beta' },
+]
+const sections = [{ id: 's', name: 'Section', icon: 'folder', total: 1, rows: [{ path: 'r', name: 'Row' }] }]
+const press = (role: string, name?: string | RegExp) => fireEvent.click(screen.getByRole(role, { name }))
+const key = (role: string, k: string, at = 0) =>
+  fireEvent.keyDown(screen.getAllByRole(role)[at] as HTMLElement, { key: k })
+const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } })
+
+const data = () => [...new FormData(document.querySelector('form') as HTMLFormElement)].map(([, v]) => v).join()
+const reset = () => {
+  act(() => (document.querySelector('form') as HTMLFormElement).reset())
+  act(() => vi.runAllTimers())
+}
+
+beforeEach(() => void vi.useFakeTimers())
+afterEach(() => void vi.useRealTimers())
+
+/** name · the control · a change by the user · what it submits before and after it */
+const CONTROLS: [string, ReactElement, () => void, string, string][] = [
+  ['Toggle', <Toggle key="" name="x" title="T" />, () => press('switch'), '', 'on'],
+  ['Check', <Check key="" name="x" label="C" defaultOn />, () => press('checkbox'), 'on', ''],
+  ['Segmented', <Segmented key="" name="x" options={options} />, () => press('radio', 'Beta'), 'a', 'b'],
+  ['RadioGroup', <RadioGroup key="" name="x" options={options} />, () => press('radio', 'Beta'), '', 'b'],
+  ['ConnectedGroup', <ConnectedGroup key="" name="x" options={options} />, () => press('radio', 'Beta'), 'a', 'b'],
+  [
+    'IconGrid',
+    <IconGrid key="" name="x" icons={['add', 'close']} defaultValue="add" />,
+    () => press('radio', 'close'),
+    'add',
+    'close',
+  ],
+  ['MultiSelect', <MultiSelect key="" name="x" options={options} />, () => press('checkbox', /Beta/), '', 'b'],
+  [
+    'TreeSelect',
+    <TreeSelect key="" name="x" sections={sections} />,
+    () => fireEvent.click(document.querySelector('.vsl-tree-select__box') as HTMLElement),
+    '',
+    'r',
+  ],
+  ['Slider', <Slider key="" name="x" defaultValue={3} />, () => key('slider', 'ArrowRight'), '3', '4'],
+  ['HueSlider', <HueSlider key="" name="x" defaultValue={3} />, () => key('slider', 'ArrowRight'), '3', '4'],
+  ['RangeSlider', <RangeSlider key="" name="x" defaultValue={[2, 8]} />, () => key('slider', 'End', 1), '2,8', '2,100'],
+  ['Stepper', <Stepper key="" name="x" defaultValue={3} />, () => press('button', 'Increase'), '3', '4'],
+  [
+    'Select',
+    <Select key="" name="x" options={options} defaultValue="a" placeholder="p" />,
+    () => {
+      press('button', 'Alpha')
+      press('option', 'Beta')
+    },
+    'a',
+    'b',
+  ],
+  [
+    'Combobox',
+    <Combobox key="" name="x" options={options} defaultValue="a" />,
+    () => {
+      fireEvent.click(screen.getByRole('combobox'))
+      press('option', 'Beta')
+    },
+    'a',
+    'b',
+  ],
+  [
+    'NumberField (a number not yet taken)',
+    <NumberField key="" name="x" defaultValue={3} locale="en" />,
+    () => type(screen.getByRole('spinbutton'), '1,5'),
+    '3',
+    '1.5',
+  ],
+  ['TextField', <TextField key="" name="x" defaultValue="a" />, () => type(screen.getByRole('textbox'), 'b'), 'a', 'b'],
+  ['TextArea', <TextArea key="" name="x" defaultValue="a" />, () => type(screen.getByRole('textbox'), 'b'), 'a', 'b'],
+  [
+    'SearchBar',
+    <SearchBar key="" defaultValue="a" inputProps={{ name: 'x' }} />,
+    () => type(screen.getByRole('searchbox'), 'b'),
+    'a',
+    'b',
+  ],
+]
+
+describe('a form reset', () => {
+  it.each(CONTROLS)('%s goes back to its start value', (_, control, change, before, after) => {
+    render(<form>{control}</form>)
+    expect(data()).toBe(before)
+    change()
+    expect(data()).toBe(after)
+    reset()
+    expect(data()).toBe(before)
+  })
+
+  it('the hidden inputs stay inside the control: it is one element in the layout of an app', () => {
+    // A required Check is the one that has to put its native checkbox next to the button.
+    for (const [name, control] of CONTROLS) {
+      const { container, unmount } = render(control)
+      expect(container.children.length, name).toBe(1)
+      unmount()
+    }
+    const { container } = render(<DatePicker name="x" />)
+    expect(container.children.length).toBe(1)
+  })
+
+  it('DatePicker drops a text that was no date, and its message', () => {
+    render(
+      <form>
+        <DatePicker name="x" label="Day" defaultValue="2026-03-05" locale="en" />
+      </form>,
+    )
+    const input = screen.getByRole('textbox') as HTMLInputElement
+    const shown = input.value
+    type(input, 'soon')
+    fireEvent.blur(input)
+    expect([data(), screen.queryByText('Not a date') !== null]).toEqual(['', true])
+    reset()
+    expect([data(), input.value, screen.queryByText('Not a date')]).toEqual(['2026-03-05', shown, null])
+  })
+
+  it('a controlled value stays with its owner; a prevented reset and that of another form change nothing', () => {
+    const onChange = vi.fn()
+    render(
+      <>
+        <form>
+          <Toggle name="x" title="Mine" on onChange={onChange} />
+          <Toggle name="x" title="Own" value="own" />
+        </form>
+        <form id="other" />
+      </>,
+    )
+    press('switch', 'Own')
+    act(() => (document.getElementById('other') as HTMLFormElement).reset())
+    act(() => vi.runAllTimers())
+    expect(data()).toBe('on,own')
+    const stop = (e: Event) => e.preventDefault()
+    window.addEventListener('reset', stop)
+    reset()
+    window.removeEventListener('reset', stop)
+    expect(data()).toBe('on,own')
+    reset()
+    expect(data()).toBe('on')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe('a required Check', () => {
+  const valid = () => (document.querySelector('form') as HTMLFormElement).checkValidity()
+
+  it('holds the form until it is on; a reset puts that back', () => {
+    render(
+      <form>
+        <Check name="x" label="I agree" required />
+      </form>,
+    )
+    expect(valid()).toBe(false)
+    press('checkbox', 'I agree')
+    expect([valid(), data()]).toEqual([true, 'on'])
+    reset()
+    expect([valid(), data()]).toEqual([false, ''])
+  })
+
+  it('a controlled one stays in step through a reset; disabled, it holds nothing', () => {
+    const form = (on: boolean, disabled = false) => (
+      <form>
+        <Check label="I agree" required on={on} disabled={disabled} onChange={() => {}} />
+      </form>
+    )
+    const { rerender } = render(form(false))
+    rerender(form(true))
+    reset()
+    expect(valid()).toBe(true)
+    rerender(form(false, true))
+    expect(valid()).toBe(true)
+  })
+
+  it('the browser sends the focus to the button it stands for', () => {
+    const { container } = render(<Check label="I agree" required />)
+    ;(container.querySelector('.vsl-required-check') as HTMLElement).focus()
+    expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: 'I agree' }))
+  })
+})
+
+it('FormValue: repeated values each submit', () => {
+  render(
+    <form>
+      <FormValue name="v" value={['a', 'a']} />
+    </form>,
+  )
+  expect(data()).toBe('a,a')
+})

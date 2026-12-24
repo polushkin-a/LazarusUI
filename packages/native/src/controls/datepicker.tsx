@@ -2,12 +2,12 @@
 import { useRef, useState } from 'react'
 import { Keyboard, TextInput, type TextInputInstance } from 'react-native'
 import { dayOrder, formatDay, readDay } from '@vessel-ui/core'
-import { ariaState, ui, useControlled, useT } from './base'
+import { ariaState, ui, useControlled, useMergedRef, useT } from './base'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarOptions } from './calendar'
-import { FieldBox, type FieldProps, NO_OUTLINE } from './fieldbox'
+import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { Popover } from './popover'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /**
  * DatePicker: a date typed into a field the way the locale writes it, or picked from a Calendar that opens at its end.
@@ -31,6 +31,8 @@ export function DatePicker({
   helper,
   error,
   icon,
+  inputProps,
+  inputRef,
   t: tp,
   ...box
 }: FieldProps &
@@ -83,6 +85,7 @@ export function DatePicker({
       onPress={() => input.current?.focus()}
       endPad={4}
       box={boxStyle(box)}
+      handle={handleProps(box)}
       end={
         <Popover
           align="end"
@@ -107,34 +110,39 @@ export function DatePicker({
       }
     >
       <TextInput
-        ref={input}
-        value={draft ?? (value ? formatDay(value, locale) : '')}
-        placeholder={placeholder}
-        placeholderTextColor={t.onVar}
-        keyboardType="numbers-and-punctuation"
-        accessibilityLabel={label ?? title}
-        accessibilityHint={wrong ?? helper}
-        {...ariaState({ disabled: !!disabled })}
-        editable={!disabled}
-        onFocus={() => setFocus(true)}
-        onBlur={() => {
-          setFocus(false)
-          read()
-        }}
-        onSubmitEditing={read}
-        onChangeText={(text) => {
-          setDraft(text)
-          setProblem(undefined)
-        }}
-        style={{
-          flex: 1,
-          minWidth: 0,
-          ...ui(400),
-          fontSize: 14,
-          fontVariant: ['tabular-nums'],
-          color: t.on,
-          ...NO_OUTLINE,
-        }}
+        ref={useMergedRef(input, inputRef)}
+        {...inputWith(
+          {
+            value: draft ?? (value ? formatDay(value, locale) : ''),
+            placeholder,
+            placeholderTextColor: t.onVar,
+            keyboardType: 'numbers-and-punctuation',
+            accessibilityLabel: label ?? title,
+            accessibilityHint: wrong ?? helper,
+            ...ariaState({ disabled: !!disabled }),
+            editable: !disabled,
+            onFocus: () => setFocus(true),
+            onBlur: () => {
+              setFocus(false)
+              read()
+            },
+            onSubmitEditing: read,
+            onChangeText: (text) => {
+              setDraft(text)
+              setProblem(undefined)
+            },
+            style: {
+              flex: 1,
+              minWidth: 0,
+              ...ui(400),
+              fontSize: 14,
+              fontVariant: ['tabular-nums'],
+              color: t.on,
+              ...NO_OUTLINE,
+            },
+          },
+          inputProps,
+        )}
       />
     </FieldBox>
   )

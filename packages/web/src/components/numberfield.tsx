@@ -5,7 +5,8 @@
 // Parts: TextField's, under .vsl-field.vsl-number-field · __buttons · __button · __icon. Tokens: see ./field.
 import { type NumberFormat, readNumber, stepNumber, writeNumber } from '@vessel-ui/core'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { composing, FormValue } from '../a11y'
+import { composing } from '../a11y'
+import { FormValue } from '../form'
 import { Icon } from '../Icon'
 import { cx, useControlled } from '../system'
 import { TextField, type TextFieldProps } from './textfield'
@@ -49,7 +50,7 @@ export function NumberField({
   className,
   ...field
 }: NumberFieldProps) {
-  const [value, setValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
+  const [value, setValue, reset] = useControlled<number | null>(valueProp, defaultValue, onChange)
   // What is being typed; `null` while the field shows its value.
   const [draft, setDraft] = useState<string | null>(null)
   const write = (v: number | null) => writeNumber(v, { locale, format })
@@ -124,42 +125,48 @@ export function NumberField({
     )
   }
   return (
-    <>
-      <TextField
-        {...field}
-        className={cx('vsl-number-field', className)}
-        disabled={disabled}
-        suffix={suffix}
-        value={draft ?? write(value)}
-        onChange={setDraft}
-        endAdornment={
-          <>
-            {suffix && <span className="vsl-text-field__adornment">{suffix}</span>}
-            {!hideButtons && (
-              <span className="vsl-number-field__buttons">
-                {button(-step, 'remove', labels.decrease ?? 'Decrease')}
-                {button(step, 'add', labels.increase ?? 'Increase')}
-              </span>
-            )}
-          </>
-        }
-        inputProps={{
-          inputMode: 'decimal',
-          autoComplete: 'off',
-          ...inputProps,
-          role: 'spinbutton',
-          'aria-valuenow': now ?? undefined,
-          'aria-valuetext': now === null ? undefined : `${write(now)}${suffix ? ` ${suffix}` : ''}`,
-          'aria-valuemin': Number.isFinite(min) ? min : undefined,
-          'aria-valuemax': Number.isFinite(max) ? max : undefined,
-          onKeyDown: onKey,
-          onBlur: (e) => {
-            inputProps?.onBlur?.(e)
-            if (draft !== null) put(now)
-          },
-        }}
-      />
-      <FormValue name={name} value={now} disabled={disabled} />
-    </>
+    <TextField
+      {...field}
+      className={cx('vsl-number-field', className)}
+      disabled={disabled}
+      suffix={suffix}
+      value={draft ?? write(value)}
+      onChange={setDraft}
+      endAdornment={
+        <>
+          {suffix && <span className="vsl-text-field__adornment">{suffix}</span>}
+          {!hideButtons && (
+            <span className="vsl-number-field__buttons">
+              {button(-step, 'remove', labels.decrease ?? 'Decrease')}
+              {button(step, 'add', labels.increase ?? 'Increase')}
+            </span>
+          )}
+          <FormValue
+            name={name}
+            value={now}
+            disabled={disabled}
+            onReset={() => {
+              setDraft(null)
+              reset()
+            }}
+          />
+        </>
+      }
+      inputProps={{
+        inputMode: 'decimal',
+        autoComplete: 'off',
+        ...inputProps,
+        role: 'spinbutton',
+        'aria-valuenow': now ?? undefined,
+        'aria-valuetext': now === null ? undefined : `${write(now)}${suffix ? ` ${suffix}` : ''}`,
+        'aria-valuemin': Number.isFinite(min) ? min : undefined,
+        'aria-valuemax': Number.isFinite(max) ? max : undefined,
+        onKeyDown: onKey,
+        onBlur: (e) => {
+          inputProps?.onBlur?.(e)
+          if (draft !== null) put(now)
+        },
+      }}
+    />
   )
 }

@@ -78,6 +78,14 @@ describe('icon registry', () => {
     expect(warn).not.toHaveBeenCalled()
   })
 
+  it('takes a path for the icon it is, and no name of the set for a path', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    for (const d of [...Object.values(ICON_PATHS), 'M12 2 L22 22 L2 22 Z', 'm-5.5,3h2', 'M5-3h2'])
+      expect(resolveIcon(d, true)).toBe(d)
+    for (const name of Object.keys(ICON_PATHS)) expect(iconPath(name, false, ICON_PATHS)).not.toBe(name)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
   it('resolves unknown names to the fallback and warns once per name', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     expect(resolveIcon('zz_missing')).toBe(UI_ICONS.extension)

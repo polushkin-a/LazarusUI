@@ -44,7 +44,7 @@ function Grid(props: {
   )
 }
 
-const tile = (key: string) => screen.getByRole('button', { name: new RegExp(`^${key},`) })
+const tile = (key: string) => screen.getByRole('group', { name: new RegExp(`^${key},`) })
 const key = (el: Element, k: string, o: object = {}) => act(() => void fireEvent.keyDown(el, { key: k, ...o }))
 
 describe('GridCanvas keyboard', () => {
@@ -66,7 +66,7 @@ describe('GridCanvas keyboard', () => {
     a.focus()
     key(a, ' ')
     expect(screen.getByText('a, 1×1 picked up.')).toBeTruthy()
-    expect(a.getAttribute('aria-pressed')).toBe('true')
+    expect(a.dataset.held).toBe('true')
     key(a, 'ArrowRight')
     key(a, 'ArrowRight')
     expect(screen.getByText('Column 3, row 1, page 1.')).toBeTruthy()

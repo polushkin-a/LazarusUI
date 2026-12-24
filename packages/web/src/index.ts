@@ -2,9 +2,8 @@
 // one static CSS file per component (BEM classes inside `@layer vessel`; see docs/STYLING.md). Re-exports
 // @vessel-ui/core, so an app imports everything from one place. Colours come from the theme's CSS vars — call
 // `useThemeVars(theme)` (or wrap in `<ThemeScope>`) and render `<VesselGlobalStyle fonts />` to load the fonts from
-// Google Fonts. The root entry draws every icon by name; per-component imports register only what they use (see
-// Icon.tsx).
-import './all-icons'
+// Google Fonts. Importing it does nothing by itself, so a bundler drops what an app doesn't use; icons by name are
+// registered by the app (see Icon.tsx).
 
 export * from '@vessel-ui/core'
 export * from './system'

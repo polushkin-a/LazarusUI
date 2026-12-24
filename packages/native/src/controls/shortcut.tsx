@@ -6,7 +6,7 @@ import { keyName, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 import { useLoop } from './motion'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const PRETTY: Record<string, string> = {
   Control: 'Ctrl',
@@ -161,7 +161,7 @@ export function ShortcutRecorder({
     opacity: disabled ? 0.4 : 1,
   }
   return (
-    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       {rec || combo.length ? (
         // Not a button: it holds some.
         <View role="group" accessibilityLabel={combo.length ? combo.join('+') : L.listening} style={pad}>

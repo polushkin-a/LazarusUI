@@ -11,10 +11,10 @@ import {
 } from 'react-native'
 import { matchesText } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, ui, useControlled, useT } from './base'
-import { FieldBox, type FieldProps, NO_OUTLINE } from './fieldbox'
+import { a11yProps, ariaState, ui, useControlled, useMergedRef, useT } from './base'
+import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { OptionRows, OptionSheet, type SelectOption } from './options'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const byText = (o: SelectOption, q: string) => matchesText(`${o.label} ${o.sub ?? ''}`, q)
 
@@ -46,6 +46,8 @@ export function Combobox({
   required,
   helper,
   error,
+  inputProps,
+  inputRef,
   t: tp,
   ...box
 }: FieldProps & {
@@ -122,6 +124,7 @@ export function Combobox({
       onPress={() => input.current?.focus()}
       endPad={6}
       box={boxStyle(box)}
+      handle={handleProps(box)}
       end={
         <View style={{ flexDirection: 'row' }} {...KEEP_FOCUS}>
           {!hideClear && !disabled && text
@@ -161,39 +164,44 @@ export function Combobox({
       }
     >
       <TextInput
-        ref={input}
-        role="combobox"
-        value={text}
-        placeholder={placeholder}
-        placeholderTextColor={t.onVar}
-        autoCorrect={false}
-        autoCapitalize="none"
-        accessibilityLabel={label ?? placeholder}
-        accessibilityHint={error ?? helper}
-        {...ariaState({ disabled: !!disabled, expanded: isOpen })}
-        editable={!disabled}
-        onFocus={() => {
-          setFocus(true)
-          setOpen(true)
-        }}
-        onBlur={() => {
-          setFocus(false)
-          settle()
-        }}
-        // The list is closed after a pick, with focus still here: a press opens it again.
-        onPressIn={() => setOpen(true)}
-        {...({ onClick: () => setOpen(true) } as TextInputProps)}
-        // Enter: the option typed in full, or the only one left (the text itself where that can be the value).
-        onSubmitEditing={() => {
-          const only = shown.length === 1 && query?.trim() && !allowCustom ? shown[0] : undefined
-          if (only && !only.disabled) choose(only.value)
-          else settle()
-        }}
-        onChangeText={(q) => {
-          search(q)
-          setOpen(true)
-        }}
-        style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+        ref={useMergedRef(input, inputRef)}
+        {...inputWith(
+          {
+            role: 'combobox',
+            value: text,
+            placeholder,
+            placeholderTextColor: t.onVar,
+            autoCorrect: false,
+            autoCapitalize: 'none',
+            accessibilityLabel: label ?? placeholder,
+            accessibilityHint: error ?? helper,
+            ...ariaState({ disabled: !!disabled, expanded: isOpen }),
+            editable: !disabled,
+            onFocus: () => {
+              setFocus(true)
+              setOpen(true)
+            },
+            onBlur: () => {
+              setFocus(false)
+              settle()
+            },
+            // The list is closed after a pick, with focus still here: a press opens it again.
+            onPressIn: () => setOpen(true),
+            ...({ onClick: () => setOpen(true) } as TextInputProps),
+            // Enter: the option typed in full, or the only one left (the text itself where that can be the value).
+            onSubmitEditing: () => {
+              const only = shown.length === 1 && query?.trim() && !allowCustom ? shown[0] : undefined
+              if (only && !only.disabled) choose(only.value)
+              else settle()
+            },
+            onChangeText: (q) => {
+              search(q)
+              setOpen(true)
+            },
+            style: { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE },
+          },
+          inputProps,
+        )}
       />
     </FieldBox>
   )

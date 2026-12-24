@@ -108,6 +108,26 @@ function Panel({ children, ...box }: { children: ReactNode } & StyleProps) {
 }
 ```
 
+## Refs, tests and the text input
+
+Every control passes `ref`, `testID` and `id` to its root view. For `Dialog`, `Drawer`, `Popover` and `MenuButton` that
+is the panel they open.
+
+Text fields take `inputProps`, everything else for the `TextInput` inside (`keyboardType`, `autoComplete`,
+`onSubmitEditing`, …), and `inputRef` to focus it; for `TextArea` they are `textareaProps` and `textareaRef`. Your
+handlers run besides the field's own. `FieldText` is a bare `TextInput`: its `ref` is the input.
+
+```tsx
+;<TextField
+  label="E-mail"
+  value={email}
+  onChange={setEmail}
+  testID="email"
+  inputRef={emailRef}
+  inputProps={{ keyboardType: 'email-address', autoComplete: 'email', onSubmitEditing: next }}
+/>
+```
+
 ## The grid
 
 `GridView` is the touch twin of the web `GridCanvas`: pages you swipe, tiles you hold to drag. See

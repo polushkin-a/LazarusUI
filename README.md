@@ -105,11 +105,13 @@ Everything is customizable at four levels — details in [docs/customization.md]
   `height`, `min/max*`, `flex`, `grow`, `shrink`, `basis`, `alignSelf`, `margin`; a number is px, a string is any CSS
   value), colour props (a theme role or any CSS colour), texts / i18n through `labels`, controlled and uncontrolled
   modes.
+- **Forms** — controls with a `name` submit with the `<form>`, a form reset puts back their `defaultValue`, and a
+  required `Check` holds the form until it is on.
 - **Layout** — `View`, `Stack`, `Row`, `Grid`, `Text`, `Divider` instead of hand-written CSS.
 
 Subpaths: `@vessel-ui/web/<module>` (`buttons`, `select`, `textfield`, `slider`, …), `/system`, `/theme`, `/icon`,
-`/all-icons`, `/chrome`, `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Everything is tree-shakable;
-the root entry also registers the whole icon set (see [Icons](#icons)).
+`/all-icons`, `/chrome`, `/grid`; `@vessel-ui/core/<module>`, `@vessel-ui/core/icons`. Everything is tree-shakable,
+from the root entry too; icons are yours to pass or register (see [Icons](#icons)).
 Peer dependencies: `react`, `react-dom`. Styles are plain CSS files that each component imports (inside
 `@layer vessel`, so your own unlayered CSS always wins) — any bundler that handles CSS imports works (Vite, Next.js,
 webpack, Parcel). See [docs/STYLING.md](docs/STYLING.md).
@@ -287,13 +289,13 @@ side by side, is on the demo's Controls page.
 
 247 icons (Material Symbols Rounded) — inline 24×24 paths in `core`, no icon font. A plain name is the outlined glyph,
 `<name>_fill` the filled one where it differs (`<Icon name="bolt" filled />`). Each icon is a named export (`iconBolt`,
-`iconBoltFill`) and `ICON_PATHS` maps every name to its path. `Icon` exists in both renderers and draws by
-name from a registry:
+`iconBoltFill`) and `ICON_PATHS` maps every name to its path. An `icon` prop, and `Icon`'s `name`, takes either:
 
-- the root entry `@vessel-ui/web` registers the whole set, so any name works;
-- per-component imports carry only the glyphs the components draw themselves; register the rest with
-  `registerIcons({ bolt: iconBolt })` (or your own 24×24 paths), draw one directly with `<Icon path={iconBolt} />`,
-  or `import '@vessel-ui/web/all-icons'`;
+- the icon itself, `<Button icon={iconBolt}>`, or any 24×24 SVG path of yours: only that icon is bundled, and it
+  works in a server component as it is;
+- a name, `icon="bolt"`, from a registry. On the web it holds the glyphs the components draw themselves; add yours
+  with `registerIcons({ bolt: iconBolt })`, or the whole set (60 KB gzipped) with `import '@vessel-ui/web/all-icons'`.
+  In Next.js do either in the client component around your app. The native package registers the whole set by itself;
 - an unregistered name draws a generic glyph and warns once.
 
 To add an icon to the set, add its name in `packages/core/src/icons/generate.mjs` and run `npm run icons`.

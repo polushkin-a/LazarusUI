@@ -1,5 +1,6 @@
 // The style and layout props every control takes on its root element — the React Native side of the web's `system.ts`.
-import { type DimensionValue, type StyleProp, StyleSheet, type ViewStyle } from 'react-native'
+import type { Ref } from 'react'
+import { type DimensionValue, type StyleProp, StyleSheet, type ViewInstance, type ViewStyle } from 'react-native'
 
 /** Layout props every control accepts — sizing, flex-item behaviour and outer spacing. */
 export interface LayoutProps {
@@ -22,11 +23,24 @@ export interface LayoutProps {
   margin?: DimensionValue
 }
 
+/** How an app or a test gets at the root element of a control. */
+export interface HandleProps<Instance = ViewInstance> {
+  /** The root element: to measure it, to scroll to it. The text input of a field has its own `inputRef`. */
+  ref?: Ref<Instance>
+  /** Finds the control in a test. */
+  testID?: string
+  /** The native id (`nativeID`). */
+  id?: string
+}
+
 /** What every control accepts on its root element, on top of its own props. */
-export interface StyleProps extends LayoutProps {
+export interface StyleProps extends LayoutProps, HandleProps {
   /** Merged over the control's own style and the layout props. */
   style?: StyleProp<ViewStyle>
 }
+
+/** The `HandleProps` among the rest of a control's props, for its root element. Next to `boxStyle`, for its style. */
+export const handleProps = <I>({ ref, testID, id }: HandleProps<I>): HandleProps<I> => ({ ref, testID, id })
 
 const flexNum = (v: boolean | number | undefined) => (typeof v === 'boolean' ? Number(v) : v)
 
@@ -53,7 +67,7 @@ export function layoutStyle(p: LayoutProps): ViewStyle {
 const isSize = (v: DimensionValue | undefined) => v != null && v !== 'auto'
 
 /** What the caller asked of a control's root: the layout props, then `style` over them. Goes last in its style list. */
-export function boxStyle({ style, ...layout }: StyleProps): ViewStyle {
+export function boxStyle({ style, ...layout }: Omit<StyleProps, keyof HandleProps>): ViewStyle {
   const s: ViewStyle = { ...layoutStyle(layout), ...StyleSheet.flatten(style) }
   return {
     // An exact size wins over the control's own minimum.

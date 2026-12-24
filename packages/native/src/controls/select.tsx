@@ -8,7 +8,7 @@ import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
 import { NO_OUTLINE } from './fieldbox'
 import { OptionRows, OptionSheet, type SelectOption } from './options'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type { SelectOption } from './options'
 
@@ -61,7 +61,7 @@ export function Select({
     close()
   }
   return (
-    <View style={[{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }, root]}>
+    <View {...handleProps(box)} style={[{ opacity: disabled ? 0.45 : 1, alignSelf: 'stretch' }, root]}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable
           {...a11yProps(

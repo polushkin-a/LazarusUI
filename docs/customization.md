@@ -185,6 +185,12 @@ Inputs work both ways — pass `value` + `onChange` to control them, or only `de
 their own state: `TextField`, `TextArea`, `SearchBar`, `Select`, `Stepper`, `Slider`, `VolumeFader`, `Toggle`
 (`on` / `defaultOn`), `Segmented`, `Tabs`, `ScrollableTabs`, `ConnectedGroup`, `RadioGroup`.
 
+## In a form
+
+Every control with a `name` submits its value with the `<form>` around it. A reset (`<button type="reset">`,
+`form.reset()`) puts the uncontrolled ones back to their `defaultValue`, without an `onChange`; a value you control is
+yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
+
 ## Texts and i18n
 
 User-facing words that a component writes itself are props: `labels` on `Select`, `SecretField`, `Stepper`,

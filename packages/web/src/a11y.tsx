@@ -3,7 +3,6 @@
 // (https://www.w3.org/WAI/ARIA/apg/) the reference libraries (Radix, React Aria, Base UI) implement:
 // - roving focus: a composite widget is ONE tab stop; arrows / Home / End (and typeahead) move inside it,
 //   mirrored in right-to-left layouts;
-// - form values: custom controls submit with a `<form>` through hidden inputs, like native ones;
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
@@ -142,13 +141,14 @@ function useSingleChoice<O extends { value: string; disabled?: boolean }>(
   /** A tab list's `id`: the tabs get ids, and the selected one points at its `TabPanel`. */
   base?: string,
 ) {
-  const [value, setValue] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChange)
   const tab = kind === 'tab'
   const roving = useRovingKeys({ items: `[role="${kind}"]`, select: true, orientation: tab ? 'horizontal' : 'both' })
   const off = (o: O) => !!(disabled || o.disabled)
   const stop = tabStop(options, (o) => o.value === value, off)
   return {
     value,
+    reset,
     group: {
       role: tab ? 'tablist' : 'radiogroup',
       'aria-orientation': tab ? 'horizontal' : undefined,
@@ -183,30 +183,6 @@ export const useRadioGroup = <O extends { value: string; disabled?: boolean }>(o
 /** The APG tab list behind Tabs, ScrollableTabs and FloatingTabBar; give `id` to link the tabs to a `TabPanel`. */
 export const useTabList = <O extends { value: string; disabled?: boolean }>(opts: ChoiceOptions<O>, id?: string) =>
   useSingleChoice('tab', opts, id)
-
-/** Hidden inputs that carry a custom control's value into a `<form>` submission. One input per array item. */
-export function FormValue({
-  name,
-  value,
-  form,
-  disabled,
-}: {
-  name?: string
-  value: string | number | boolean | readonly string[] | null | undefined
-  form?: string
-  disabled?: boolean
-}) {
-  if (!name || value == null || value === false) return null
-  const values = Array.isArray(value) ? value : [value === true ? 'on' : String(value)]
-  return (
-    <>
-      {values.map((v, i) => (
-        // Position keys: a list may repeat a value, and each copy is one more field in the submission.
-        <input key={i} type="hidden" name={name} value={v} form={form} disabled={disabled} />
-      ))}
-    </>
-  )
-}
 
 /** A layout effect in the browser, a plain effect on the server (where layout effects warn). */
 export const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect

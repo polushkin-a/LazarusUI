@@ -1,5 +1,6 @@
 // Web build: the real React DOM renderers (@vessel-ui/web). The native build resolves ./index.tsx instead,
 // which stubs every export — a phone has no DOM.
+import '@vessel-ui/web/all-icons'
 import type { ReactNode } from 'react'
 import type { Theme } from '@vessel-ui/native'
 import { ICON_PATHS, Icon, VesselGlobalStyle, ThemeScope, themeCssVars } from '@vessel-ui/web'

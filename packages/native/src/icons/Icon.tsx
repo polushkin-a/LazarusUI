@@ -3,8 +3,8 @@ import Svg, { Path } from 'react-native-svg'
 import { ICON_FALLBACK, ICON_PATHS, iconPath } from '@vessel-ui/core'
 
 export interface IconProps {
-  /** Icon name from the VesselUI set (see `ICON_PATHS`) or one added with `registerIcons`; unknown names fall back
-   * to a generic glyph. */
+  /** Icon name from the VesselUI set (see `ICON_PATHS`), one added with `registerIcons`, or a 24×24 SVG path; unknown
+   * names fall back to a generic glyph. */
   name: string
   size?: number
   color?: string

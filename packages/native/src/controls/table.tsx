@@ -2,14 +2,24 @@
 // a `width`, and the table scrolls sideways once they don't fit.
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View, type ViewProps } from 'react-native'
-import { clamp, nextSort, pageCount, type SortBy, selectionOf, sortRows, type Theme, withKeys } from '@vessel-ui/core'
+import {
+  clamp,
+  keysOf,
+  nextSort,
+  pageCount,
+  type SortBy,
+  selectionOf,
+  sortRows,
+  type Theme,
+  withKeys,
+} from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useControlled, useT } from './base'
 import { Skeleton } from './feedback'
 import { Check } from './fields'
 import { Pagination, type PaginationLabels } from './pagination'
-import { byId, type TableColumn, textOf, valueIn } from './tableColumn'
-import { boxStyle, type StyleProps } from '../system'
+import { type TableColumn, textOf, valueIn } from './tableColumn'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type { TableColumn } from './tableColumn'
 
@@ -23,7 +33,7 @@ const JUSTIFY = { start: 'flex-start', center: 'center', end: 'flex-end' } as co
 export function Table<Row>({
   columns,
   rows,
-  rowKey = byId,
+  rowKey,
   caption,
   'aria-label': ariaLabel,
   sort: sortProp,
@@ -51,7 +61,7 @@ export function Table<Row>({
 }: {
   columns: TableColumn<Row>[]
   rows: readonly Row[]
-  /** What tells a row from the others. Default: its `id`. */
+  /** What tells a row from the others. Default: its `id`, or its place in the table (`#0`) if it has none. */
   rowKey?: (row: Row) => string
   /** A title above, which also names the table. */
   caption?: string
@@ -119,7 +129,9 @@ export function Table<Row>({
   const page = clamp(at, 0, pages - 1)
   const from = pageSize ? page * pageSize : 0
   const shown = pageSize && total === undefined ? sorted.slice(from, from + pageSize) : sorted
-  const keys = shown.map(rowKey)
+  const start = total === undefined ? 0 : from
+  const keyOf = useMemo(() => rowKey ?? keysOf(rows, start), [rowKey, rows, start])
+  const keys = shown.map(keyOf)
   const chosen = new Set(selected)
 
   const scroll = useRef<ScrollViewInstance>(null)
@@ -313,6 +325,7 @@ export function Table<Row>({
   )
   return (
     <View
+      {...handleProps(box)}
       style={[
         { borderWidth: 1, borderColor: t.outline, borderRadius: 18, backgroundColor: t.s1, overflow: 'hidden' },
         boxStyle(box),

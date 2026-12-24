@@ -69,13 +69,14 @@ function App() {
 ## Use a component
 
 ```tsx
+import { iconArrowForward } from '@vessel-ui/core/icons'
 import { Button, Stack, TextField } from '@vessel-ui/web'
 
 export function SignIn() {
   return (
     <Stack gap={16} width={360}>
       <TextField label="Email" type="email" />
-      <Button block icon="arrow_forward">
+      <Button block icon={iconArrowForward}>
         Continue
       </Button>
     </Stack>
@@ -93,14 +94,20 @@ import { Select } from '@vessel-ui/web/select'
 import { Toggle } from '@vessel-ui/web/toggle'
 ```
 
-The root import (`@vessel-ui/web`) is tree-shakable too: components you don't import are dropped. The one thing it
-adds is the **whole icon set** (about 180 KB, 60 KB gzipped), so that any `icon="…"` name draws. The module names are
-listed at the top of every component page.
+The root import (`@vessel-ui/web`) is tree-shakable too: a bundler drops the components you don't import, so a `Button`
+costs the same from either. The module names are listed at the top of every component page.
 
-## Icons with per-component imports
+## Icons
 
-With per-component imports only the glyphs the components draw by themselves (close, chevrons, check, the status icons
-…) are bundled. Register the other icons you use once, at startup — each icon is its own export:
+Pass an icon itself: each one is its own export, and only those you import are bundled. Any 24×24 SVG path works too.
+
+```tsx
+import { iconBolt } from '@vessel-ui/core/icons'
+;<Button icon={iconBolt}>Run</Button>
+```
+
+To write names instead, `icon="bolt"`, register the icons once, at startup. The glyphs the components draw by
+themselves (close, chevrons, check, the status icons …) are registered already:
 
 ```tsx
 import { iconBolt, iconRocketLaunch, registerIcons } from '@vessel-ui/core/icons'
@@ -112,8 +119,22 @@ A plain name is the outlined glyph; its filled form is `<name>_fill` (`iconBoltF
 buttons and icon cells, badges, alerts and toasts draw the filled one. Register both for an icon you use there
 (`registerIcons({ home: iconHome, home_fill: iconHomeFill })`); without it the outlined glyph stays.
 
-`<Icon path={iconBolt} />` draws a path without registering it, and `import '@vessel-ui/web/all-icons'` registers the
-whole set. A name that is not registered draws a generic glyph and logs a warning that says how to register it.
+`import '@vessel-ui/web/all-icons'` registers the whole set (about 180 KB, 60 KB gzipped). A name that is not registered
+draws a generic glyph and logs a warning that says how to register it. The code samples on this site use names.
+
+**Next.js (App Router):** components draw in the browser as well as on the server, so the registry has to be filled in
+both. Register names in the client component around your app; an import in a server layout alone does nothing. An icon
+passed itself needs none of this.
+
+```tsx
+// app/providers.tsx, rendered by app/layout.tsx around its children
+'use client'
+import '@vessel-ui/web/all-icons' // or registerIcons({ … })
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <VesselProvider theme={theme}>{children}</VesselProvider>
+}
+```
 
 ## Fonts
 

@@ -14,7 +14,7 @@
   .vsl-floating-tab-bar__indicator {
     position: absolute;
     top: 6px;
-    left: var(--_x);
+    inset-inline-start: var(--_x);
     width: var(--_w);
     height: calc(52px * var(--vsl-scale, 1));
     border-radius: 26px;

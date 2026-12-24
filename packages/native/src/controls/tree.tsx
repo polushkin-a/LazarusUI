@@ -7,7 +7,7 @@ import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-nati
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useControlled, useT } from './base'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface TreeRow {
   path: string
@@ -198,6 +198,7 @@ export function TreeSelect({
   }
   return (
     <View
+      {...handleProps(box)}
       style={[{ borderRadius: 22, backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' }, boxStyle(box)]}
     >
       {sections.map((s) => {

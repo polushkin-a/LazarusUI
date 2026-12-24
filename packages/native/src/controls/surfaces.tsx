@@ -4,7 +4,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 import { Button } from './buttons'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
 export function ListRow({
@@ -96,6 +96,7 @@ export function Menu({
   return (
     <View
       accessibilityRole="menu"
+      {...handleProps(box)}
       style={[
         {
           minWidth: 240,
@@ -189,6 +190,7 @@ export function Dialog({
       tabIndex={-1}
       accessibilityViewIsModal
       onPress={() => {}}
+      {...handleProps(box)}
       style={[
         {
           width: 320,
@@ -278,6 +280,7 @@ export function EmptyState({
   const t = useT(tp)
   return (
     <View
+      {...handleProps(box)}
       style={[
         {
           borderRadius: 22,

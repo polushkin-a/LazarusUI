@@ -9,7 +9,7 @@ import { Icon } from '../icons/Icon'
 import { mono, NO_SELECT, ui, useT, useTrack } from './base'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** Two halves of a track that each stop `gap` px short of the handle at `pct` (fill left, rest right). */
 function Halves({
@@ -130,6 +130,7 @@ export function Slider({
   if (compact) {
     return (
       <View
+        {...handleProps(box)}
         style={[
           {
             ...off,
@@ -171,6 +172,7 @@ export function Slider({
   if (inline) {
     return (
       <View
+        {...handleProps(box)}
         style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12, width: w ?? '100%' }, boxStyle(box)]}
       >
         <View {...track} {...a11y} style={{ ...NO_SELECT, flex: 1, height: 40 }}>
@@ -196,7 +198,7 @@ export function Slider({
     )
   }
   return (
-    <View style={[{ ...off, gap: 6, width: w ?? '100%' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ ...off, gap: 6, width: w ?? '100%' }, boxStyle(box)]}>
       {label ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>
@@ -315,7 +317,7 @@ export function VolumeFader({
     />
   )
   return (
-    <View style={[{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ gap: 8, opacity: readOnly ? 0.45 : 1, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>
           {title}

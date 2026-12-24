@@ -7,7 +7,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
 import { springTo, useReducedMotion } from './motion'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const PAD = 6
 const GAP = 4
@@ -49,6 +49,7 @@ export function FloatingTabBar({
   return (
     <View
       accessibilityRole="tablist"
+      {...handleProps(box)}
       style={[
         { borderRadius: 32, backgroundColor: t.s3, flexDirection: 'row', alignSelf: 'flex-start' },
         boxStyle(box),

@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import { type NumberFormat, readNumber, stepNumber, writeNumber } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useControlled, useT } from './base'
-import { FieldBox, type FieldProps, NO_OUTLINE } from './fieldbox'
-import { boxStyle, type StyleProps } from '../system'
+import { a11yProps, ariaState, mono, pstate, ui, useControlled, useMergedRef, useT } from './base'
+import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /**
  * NumberField: a number typed into a field, written the way the locale writes it, with − and + at the end (held down,
@@ -27,6 +27,8 @@ export function NumberField({
   label,
   placeholder,
   disabled,
+  inputProps,
+  inputRef,
   t: tp,
   required,
   helper,
@@ -112,6 +114,7 @@ export function NumberField({
       onPress={() => input.current?.focus()}
       endPad={hideButtons ? 12 : 4}
       box={boxStyle(box)}
+      handle={handleProps(box)}
       end={
         <>
           {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
@@ -125,23 +128,35 @@ export function NumberField({
       }
     >
       <TextInput
-        ref={input}
-        value={draft ?? writeNumber(value, { locale, format })}
-        placeholder={placeholder}
-        placeholderTextColor={t.onVar}
-        // The decimal pad of iOS has no minus.
-        keyboardType={min >= 0 ? 'decimal-pad' : Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
-        accessibilityLabel={label ?? placeholder}
-        accessibilityHint={error ?? helper}
-        {...ariaState({ disabled: !!disabled })}
-        editable={!disabled}
-        onFocus={() => setFocus(true)}
-        onBlur={() => {
-          setFocus(false)
-          if (draft !== null) put(now)
-        }}
-        onChangeText={setDraft}
-        style={{ flex: 1, minWidth: 0, ...(suffix ? mono(400) : ui(400)), fontSize: 14, color: t.on, ...NO_OUTLINE }}
+        ref={useMergedRef(input, inputRef)}
+        {...inputWith(
+          {
+            value: draft ?? writeNumber(value, { locale, format }),
+            placeholder,
+            placeholderTextColor: t.onVar,
+            // The decimal pad of iOS has no minus.
+            keyboardType: min >= 0 ? 'decimal-pad' : Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric',
+            accessibilityLabel: label ?? placeholder,
+            accessibilityHint: error ?? helper,
+            ...ariaState({ disabled: !!disabled }),
+            editable: !disabled,
+            onFocus: () => setFocus(true),
+            onBlur: () => {
+              setFocus(false)
+              if (draft !== null) put(now)
+            },
+            onChangeText: setDraft,
+            style: {
+              flex: 1,
+              minWidth: 0,
+              ...(suffix ? mono(400) : ui(400)),
+              fontSize: 14,
+              color: t.on,
+              ...NO_OUTLINE,
+            },
+          },
+          inputProps,
+        )}
       />
     </FieldBox>
   )

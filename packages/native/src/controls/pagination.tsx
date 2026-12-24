@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native'
 import { clamp, pageItems, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isRtl, pstate, ui, useControlled, useT } from './base'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface PaginationLabels {
   nav?: string
@@ -79,6 +79,7 @@ export function Pagination({
     <View
       role="navigation"
       accessibilityLabel={labels.nav ?? 'Pages'}
+      {...handleProps(box)}
       style={[{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 2 }, boxStyle(box)]}
     >
       {arrow(-1, labels.previous ?? 'Previous page')}

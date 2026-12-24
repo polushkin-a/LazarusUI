@@ -7,7 +7,7 @@
 // Tokens: --vsl-toggle-on (--vsl-primary) · --vsl-toggle-off (--vsl-s3) · --vsl-toggle-card-bg (--vsl-s2) ·
 // --vsl-toggle-font-size 14 · --vsl-card-radius 18 · sizes follow --vsl-scale.
 import { type ButtonHTMLAttributes, type ReactNode, type Ref, useId } from 'react'
-import { FormValue } from '../a11y'
+import { FormValue } from '../form'
 import { cx, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './toggle.css'
 
@@ -46,7 +46,7 @@ export function Toggle({
   ...props
 }: ToggleProps) {
   const id = useId()
-  const [on, setOn] = useControlled(onProp, defaultOn, onChange)
+  const [on, setOn, reset] = useControlled(onProp, defaultOn, onChange)
   const { className, style, rest } = rootProps('vsl-toggle', props)
   return (
     <button
@@ -85,7 +85,7 @@ export function Toggle({
       <span className="vsl-toggle__track">
         <span className="vsl-toggle__knob" />
       </span>
-      <FormValue name={name} value={on ? value : undefined} disabled={disabled} />
+      <FormValue name={name} value={on ? value : undefined} disabled={disabled} onReset={reset} />
     </button>
   )
 }

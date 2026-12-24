@@ -37,7 +37,8 @@
     border-start-start-radius: var(--_r);
     border-end-start-radius: var(--_r);
   }
-  .vsl-connected-group__item:last-child:where(:not(:first-child)) {
+  /* The last button, not the last child: a hidden input for the form follows. */
+  .vsl-connected-group__item:last-of-type:where(:not(:first-child)) {
     border-start-end-radius: var(--_r);
     border-end-end-radius: var(--_r);
   }

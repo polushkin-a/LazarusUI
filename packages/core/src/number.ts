@@ -12,9 +12,16 @@ export function latinDigits(text: string, locale?: string): string {
 const decimalMark = (locale?: string) =>
   latinDigits(new Intl.NumberFormat(locale, { minimumFractionDigits: 1 }).format(1.5), locale).replace(/\d/g, '')
 
+/** Thousands set apart: a group of one to three digits, not a zero, and then groups of three. */
+const GROUPED = {
+  '.': /(^|\D)[1-9]\d{0,2}(\.\d{3})+(?!\d)/,
+  ',': /(^|\D)[1-9]\d{0,2}(,\d{3})+(?!\d)/,
+}
+
 /**
  * The number in a typed text, written the locale's way or with a decimal point: "1 234,5" and "1.234,5" are 1234.5 in
- * German, and so is "1234.5". Letters around it (a unit) don't matter. `null` when there is no number.
+ * German, and so is "1234.5"; in English "1,234.5" is, and "1,5" is 1.5. Letters around it (a unit) don't matter.
+ * `null` when there is no number.
  */
 export function parseNumber(text: string, locale?: string): number | null {
   const mark = decimalMark(locale)
@@ -22,14 +29,24 @@ export function parseNumber(text: string, locale?: string): number | null {
   let s = latinDigits(text, locale)
     .replace(/[\u2212\u2013\uFF0D]/g, '-')
     .replace(/(\d)[\s\u00a0\u202f'’](?=\d{3}(?!\d))/g, '$1')
-  if (mark !== '.') {
-    // "." sets thousands apart here ("1.234") unless it can't ("1.5", "0.125"): then it was meant as a decimal point.
-    const grouped = /\d{1,3}(\.\d{3})+(?!\d)/
-    if (s.includes(mark) || (grouped.test(s) && !/(^|\D)0\.\d/.test(s))) s = s.replace(/\./g, '')
+  // The other mark sets thousands apart ("1.234" in German, "1,234" in English) unless it can't ("1.5", "0,125",
+  // "1234.567"): then a lone one was meant as the decimal mark.
+  if (mark === '.') {
+    if (/^[^.,]*,\d[^.,]*$/.test(s) && !GROUPED[','].test(s)) s = s.replace(',', '.')
+    s = s.replace(/,/g, '')
+  } else {
+    if (s.includes(mark) || GROUPED['.'].test(s)) s = s.replace(/\./g, '')
     s = s.replace(mark, '.')
-  } else s = s.replace(/,/g, '')
+  }
   const m = /(-\s*)?(\d+\.?\d*|\.\d+)/.exec(s)
   return m ? Number(`${m[1] ? '-' : ''}${m[2]}`) : null
+}
+
+/** A number typed over one that `String` wrote, as a stepper's is: "1.234" is that number in every locale, and the rest
+ * ("1,5", "7 px") reads as `parseNumber` does. */
+export function numberOf(text: string, locale?: string): number | null {
+  const n = Number(text)
+  return text.trim() === '' || Number.isNaN(n) ? parseNumber(text, locale) : n
 }
 
 export interface NumberFormat {

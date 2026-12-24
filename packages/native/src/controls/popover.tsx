@@ -1,11 +1,11 @@
 // RN twins of web/components/popover and menubutton — Popover, MenuButton.
 import type { ReactNode } from 'react'
-import { ScrollView, Text } from 'react-native'
+import { ScrollView, type ScrollViewInstance, Text } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { isText, ui, useT } from './base'
 import { type PopupProps, Popup } from './overlay'
 import { Menu, type MenuEntry } from './surfaces'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
 
 const shadow = {
   shadowColor: '#000',
@@ -47,6 +47,7 @@ export function Popover({
         const { padding = 16, ...own } = boxStyle(box)
         return (
           <ScrollView
+            {...(handleProps(box) as HandleProps<ScrollViewInstance>)}
             role="group"
             aria-label={label ?? title}
             keyboardShouldPersistTaps="handled"

@@ -4,7 +4,7 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { ui, useT } from './base'
 import { Button, IconButton } from './buttons'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type AlertTone = 'info' | 'ok' | 'warn' | 'crit'
 
@@ -47,6 +47,7 @@ export function Alert({
     <View
       accessibilityRole={urgent ? 'alert' : undefined}
       accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
+      {...handleProps(box)}
       style={[
         {
           alignSelf: 'stretch',

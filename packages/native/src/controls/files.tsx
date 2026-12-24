@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native'
 import { clamp, type Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
-import { boxStyle, type StyleProps } from '../system'
+import { boxStyle, handleProps, type StyleProps } from '../system'
 
 function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
   return (
@@ -44,7 +44,7 @@ export function PathField({
   const over = !!dragOver
   const browseLabel = labels.browse ?? 'Browse'
   return (
-    <View style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View
           style={{
@@ -150,6 +150,7 @@ export function DropArea({
       {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, s === 'disabled')}
       disabled={s === 'disabled'}
       onPress={onClick}
+      {...handleProps(box)}
       style={[
         {
           height: 150,

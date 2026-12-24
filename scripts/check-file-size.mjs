@@ -11,7 +11,6 @@ const MAX = 400
 // limit and drop it here. Never add an entry; write the new module small instead.
 const GRANDFATHERED = new Set([
   'packages/native/src/controls/fields.tsx',
-  'packages/native/src/controls/inputs.tsx',
   'apps/demo/src/dom/parity.web.tsx',
   'apps/demo/src/sections/parityNative.tsx',
 ])
