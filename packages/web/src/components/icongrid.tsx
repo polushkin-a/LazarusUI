@@ -3,6 +3,8 @@
 // 2px --vsl-primary ring). Tokens: --vsl-icon-grid-columns 6 · --vsl-icon-grid-gap 8 · --vsl-icon-grid-glyph 22 ·
 // --vsl-icon-cell-radius 12 · --vsl-icon-cell-radius-selected 14. Parts: .vsl-icon-grid · __cell[data-selected] ·
 // __icon · __image · __upload. A radio group: one tab stop; ←/→ (mirrored in RTL) step a cell, ↑/↓ a row, Home / End.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
 import type { HTMLAttributes, Ref } from 'react'
 import { useRovingKeys } from '../a11y'
 import { FormValue } from '../form'
@@ -37,9 +39,9 @@ export interface IconGridProps
   /** Cells per row (default 6). */
   columns?: number
   /** Glyph size (px or CSS). Default 22 (scaled), or the `--vsl-icon-grid-glyph` token. */
-  glyph?: Size
-  /** Accessible name / tooltip of the upload cell. */
-  uploadLabel?: string
+  iconSize?: Size
+  /** `upload` names the upload cell. */
+  labels?: LabelsOf<'iconGrid'>
   ref?: Ref<HTMLDivElement>
 }
 
@@ -53,10 +55,11 @@ export function IconGrid({
   disabledIcons,
   image,
   columns,
-  glyph,
-  uploadLabel = 'Custom image or emoji',
+  iconSize,
+  labels: own,
   ...props
 }: IconGridProps) {
+  const labels = useLabels('iconGrid', own)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const onKey = useRovingKeys({ items: '[role="radio"]', select: true, grid: true })
   const off = (n: string) => !!disabledIcons?.includes(n)
@@ -66,7 +69,7 @@ export function IconGrid({
   const stop = image?.selected
     ? 'image'
     : (icons.find((n) => n === value && !off(n)) ?? (image ? 'image' : icons.find((n) => !off(n))))
-  const vars: CSSVars = { '--vsl-icon-grid-columns': columns, '--vsl-icon-grid-glyph': toCss(glyph) }
+  const vars: CSSVars = { '--vsl-icon-grid-columns': columns, '--vsl-icon-grid-glyph': toCss(iconSize) }
   const { className, style, rest } = rootProps('vsl-icon-grid', props, vars)
   return (
     <div
@@ -122,8 +125,8 @@ export function IconGrid({
           type="button"
           className="vsl-icon-grid__upload"
           onClick={onUpload}
-          title={uploadLabel}
-          aria-label={uploadLabel}
+          title={labels.upload}
+          aria-label={labels.upload}
         >
           <Icon className="vsl-icon-grid__icon" name="add_photo_alternate" />
         </button>

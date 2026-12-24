@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import customization from '../../../docs/customization.md?raw'
 import gettingStarted from '../../../docs/getting-started.md?raw'
 import native from '../../../docs/native.md?raw'
+import props from '../../../docs/props.md?raw'
 import theming from '../../../docs/theming.md?raw'
 import { pageBySlug } from './content'
 import { ComponentPage } from './pages/ComponentPage'
@@ -19,6 +20,7 @@ import './site.css'
 
 const GUIDE_MD: Record<string, string> = {
   'getting-started': gettingStarted,
+  props,
   customization,
   theming,
   native,

@@ -12,6 +12,7 @@
   },
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./grid": "./src/grid/index.ts",

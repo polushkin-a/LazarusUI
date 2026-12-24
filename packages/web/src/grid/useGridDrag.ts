@@ -2,15 +2,8 @@
 // activates it. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
 // re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip
 // zone's edge turns the page. Every decision is @vessel-ui/core, as for the keyboard (./useGridKeyboard).
-import {
-  type CollisionRules,
-  clamp,
-  EDGE_DWELL_MS,
-  nextFlipPage,
-  previewMove,
-  sizeLabel,
-  snapMove,
-} from '@vessel-ui/core'
+import { type CollisionRules, EDGE_DWELL_MS, nextFlipPage, previewMove, sizeLabel, snapMove } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -44,7 +37,7 @@ interface Options<T extends GridItem> {
   onSelect?: (key: string | null) => void
   onActivate?: (item: T) => void
   onDragActiveChange?: (active: boolean, key?: string) => void
-  /** The ghost's text where the drop won't land (i18n). Default `No room`. */
+  /** The ghost's text where the drop won't land. Default `No room`. */
   noRoomLabel?: string
   /** The collision rules a drop follows (core `previewMove`). */
   rules?: CollisionRules<T>

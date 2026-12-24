@@ -1,7 +1,7 @@
 // RN twin of web/components/card — Card.
 import { Animated, type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, isText, ui, usePressScale, useT } from './base'
 import { linkProps } from './linking'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -38,7 +38,7 @@ export function Card({
   title?: string
   sub?: string
   /** Icon in the leading chip. */
-  icon?: string
+  icon?: IconSource
   /** Any leading node (an avatar) — wins over `icon`. */
   leading?: React.ReactNode
   /** Any trailing node in the heading row (a menu button, a badge). Stays pressable on a pressable card. */

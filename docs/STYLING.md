@@ -62,7 +62,7 @@ explosions, and read like the props that set them:
 | ------------------------------- | ------------------------------------------------------ |
 | `data-variant="tonal"`          | `variant` prop                                         |
 | `data-size="small"`             | `size` prop                                            |
-| `data-tone="crit"`              | `tone` prop                                            |
+| `data-tone="crit"`              | `tone` prop (`data-color` for a `color` role)          |
 | `data-selected`, `data-checked` | selection (`data-checked="mixed"` for a tri-state box) |
 | `data-disabled`, `data-invalid` | `disabled`, `error`                                    |
 | `data-open`, `data-active`      | an open popup, the current item                        |
@@ -90,7 +90,7 @@ const fill = <div className="vsl-progress__fill" style={{ '--_pct': '42%' }} />
 A component's internal variables start with `--_` (`--_bg`, `--_pct`) and are not API. They are declared on the element
 that reads them, or on the component's root when several of its own parts read the same value (Slider's `--_pct`),
 and never read outside the component. Public tokens (`--vsl-button-height`, `--vsl-chip-selected-bg`, …) are documented
-on each component page; a prop that has a token (`color`, `tone`, `width`, `radius`) sets that token inline.
+on each component page; a prop that has a token (`color`, `width`, `radius`) sets that token inline.
 
 The one deliberate exception is the **style-shorthand props**, which exist to write an inline style for you: the layout
 props every root takes (`width`, `flex`, `margin`, …), the box props of `View` / `Stack` / `Grid` (`padding`, `bg`,

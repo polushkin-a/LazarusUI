@@ -6,4 +6,14 @@
     width: var(--vsl-icon-size, 24px);
     height: var(--vsl-icon-size, 24px);
   }
+  /* An element of the app's own: centred, and a picture fills the box. */
+  :where(span.vsl-icon) {
+    display: grid;
+    place-items: center;
+  }
+  :where(span.vsl-icon > svg, span.vsl-icon > img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 }

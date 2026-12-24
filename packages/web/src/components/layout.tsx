@@ -3,7 +3,7 @@
 // container), Grid (a CSS grid) and Text (the type scale). Spacing numbers are pixels scaled by `--vsl-scale`; strings
 // are any CSS value. View / Stack / Grid props are style shorthands (inline, like `style`); their defaults and Text's
 // scale live in layout.css. Parts: .vsl-view · .vsl-stack[data-inline] · .vsl-grid ·
-// .vsl-text[data-variant][data-tone][data-mono] [data-truncate][data-clamp] · .vsl-divider[data-vertical]. Tokens:
+// .vsl-text[data-variant][data-color][data-mono] [data-truncate][data-clamp] · .vsl-divider[data-vertical]. Tokens:
 // --vsl-divider (--vsl-outline).
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
 import { fs, type NativeProps, rootProps, sc, type Size, type StyleProps, toCss } from '../system'
@@ -211,8 +211,8 @@ const TEXT_TAG: Record<TextVariant, Tag> = {
   code: 'code',
 }
 /** Text colour roles. */
-export type TextTone = 'default' | 'muted' | 'primary' | 'tertiary' | 'ok' | 'warn' | 'crit' | (string & {})
-const TONES = new Set(['default', 'muted', 'primary', 'tertiary', 'ok', 'warn', 'crit'])
+export type TextColor = 'default' | 'muted' | 'primary' | 'tertiary' | 'ok' | 'warn' | 'crit' | (string & {})
+const ROLES = new Set(['default', 'muted', 'primary', 'tertiary', 'ok', 'warn', 'crit'])
 
 export interface TextProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>> {
   variant?: TextVariant
@@ -222,7 +222,7 @@ export interface TextProps extends StyleProps, NativeProps<HTMLAttributes<HTMLEl
   size?: Size
   weight?: CSSProperties['fontWeight']
   /** A colour role (`muted`, `primary`, `crit`…) or any CSS colour. */
-  tone?: TextTone
+  color?: TextColor
   /** Force the mono / UI face. */
   mono?: boolean
   align?: CSSProperties['textAlign']
@@ -241,7 +241,7 @@ export function Text({
   as,
   size,
   weight,
-  tone = 'default',
+  color = 'default',
   mono,
   align,
   tracking,
@@ -251,14 +251,14 @@ export function Text({
   ...props
 }: TextProps) {
   const clamp = typeof truncate === 'number' && truncate > 1
-  const role = TONES.has(tone)
+  const role = ROLES.has(color)
   // Overrides are style shorthands: they land inline, only when given.
   const over: CSSProperties = {
     fontSize: size == null ? undefined : typeof size === 'number' ? fs(size) : size,
     fontWeight: weight,
     letterSpacing: tracking,
     lineHeight,
-    color: role ? undefined : tone,
+    color: role ? undefined : color,
     textAlign: align,
     WebkitLineClamp: clamp ? (truncate as number) : undefined,
   }
@@ -267,7 +267,7 @@ export function Text({
   return (
     <El
       data-variant={variant}
-      data-tone={role && tone !== 'default' ? tone : undefined}
+      data-color={role && color !== 'default' ? color : undefined}
       data-mono={mono == null ? undefined : String(mono)}
       data-truncate={truncate && !clamp ? '' : undefined}
       data-clamp={clamp ? '' : undefined}

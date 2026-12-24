@@ -4,7 +4,7 @@
 // --vsl-note-font-size 12.5. A static `role="note"`; pass `role="alert"` for a message that appears in response to an
 // action.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './note.css'
 
@@ -13,15 +13,15 @@ const NOTE_ICON: Record<NoteTone, string> = { info: 'info', warn: 'warning', ok:
 export interface NoteProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   tone?: NoteTone
   /** Leading icon (default per tone); `null` hides it. */
-  icon?: string | null
+  icon?: IconSource | null
   /** Background / text colour overrides (any CSS colour) — same as `--vsl-note-bg` / `--vsl-note-fg`. */
-  bg?: string
-  fg?: string
+  color?: string
+  textColor?: string
   children: ReactNode
   ref?: Ref<HTMLDivElement>
 }
-export function Note({ tone = 'info', icon, bg, fg, children, ...props }: NoteProps) {
-  const vars: CSSVars = { '--vsl-note-bg': bg, '--vsl-note-fg': fg }
+export function Note({ tone = 'info', icon, color, textColor, children, ...props }: NoteProps) {
+  const vars: CSSVars = { '--vsl-note-bg': color, '--vsl-note-fg': textColor }
   const { className, style, rest } = rootProps('vsl-note', props, vars)
   return (
     <div role="note" data-tone={tone} {...rest} className={className} style={style}>

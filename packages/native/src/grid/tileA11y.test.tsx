@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { AccessibilityInfo } from 'react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Box, type CollisionRules, getTheme, maxSize, previewMove } from '@vessel-ui/core'
+import { PSEUDO } from '../../../core/test/pseudo'
+import { VesselProvider } from '../theme/VesselProvider'
 import { GridView, type GridViewProps } from './GridView'
 import type { GridItem } from './types'
 import { usePager } from './usePager'
@@ -199,6 +201,27 @@ describe('a tile without gestures, editing', () => {
     expect(box('a')).toEqual([0, 1, 2, 1])
     key('Delete')
     expect(layout.map((i) => i.key)).toEqual(['b', 'c'])
+  })
+
+  it('speaks the language of the provider, every action of it', () => {
+    const view = (editing: boolean) => (
+      <VesselProvider theme={t} labels={PSEUDO}>
+        <Host editing={editing} canRotate={() => true} onActivate={() => {}} canDouble={() => true} />
+      </VesselProvider>
+    )
+    const actions = () => (given.get('a') as TileProps).accessibilityActions ?? []
+    const { rerender } = render(view(true))
+    expect(tile('[grid.tile a 1×1]')).toBeTruthy()
+    const spoken = actions().filter((a) => a.name !== 'activate')
+    expect(spoken).toHaveLength(12)
+    act1('[grid.tile a 1×1]', 'moveUp')
+    expect(said).toHaveBeenLastCalledWith('[grid.noRoom]')
+    act1('[grid.tile a 1×1]', 'moveDown')
+    expect(said).toHaveBeenLastCalledWith('[grid.at 1 2 1]')
+    rerender(view(false))
+    spoken.push(...actions().filter((a) => a.name !== 'activate'))
+    expect(spoken.map((a) => a.name)).toEqual(expect.arrayContaining(['longPress', 'doubleTap']))
+    for (const a of spoken) expect(a.label).toBe(`[grid.${a.name}]`)
   })
 
   it('speaks the given language', () => {

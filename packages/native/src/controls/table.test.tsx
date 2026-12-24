@@ -11,7 +11,7 @@ describe('Pagination', () => {
   it('goes to a page, stops at the ends, and names its buttons', () => {
     const onChange = vi.fn()
     const labels = { previous: '[Þŕév]', next: '[Ñéxţ]', page: (n: number) => `[Þ ${n}]` }
-    render(<Pagination count={10} defaultPage={8} onChange={onChange} labels={labels} />)
+    render(<Pagination count={10} defaultPage={8} onPageChange={onChange} labels={labels} />)
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['', '1', '6', '7', '8', '9', '10', ''])
     fireEvent.click(button('[Þ 9]'))
     fireEvent.click(button('[Ñéxţ]'))
@@ -23,9 +23,9 @@ describe('Pagination', () => {
 
   it('compact and disabled', () => {
     const onChange = vi.fn()
-    const { rerender } = render(<Pagination compact count={3} page={7} onChange={onChange} />)
+    const { rerender } = render(<Pagination compact count={3} page={7} onPageChange={onChange} />)
     expect(screen.getByRole('navigation', { name: 'Pages' }).textContent).toBe('3 / 3')
-    rerender(<Pagination disabled count={3} page={0} onChange={onChange} />)
+    rerender(<Pagination disabled count={3} page={0} onPageChange={onChange} />)
     fireEvent.click(button('Page 2'))
     expect(onChange).not.toHaveBeenCalled()
   })
@@ -67,7 +67,16 @@ describe('Table', () => {
 
   it('selects a row and the page; pages keep the selection', () => {
     const onSelect = vi.fn()
-    render(<Table columns={columns} rows={rows} pageSize={2} selectable defaultSelected={['c']} onSelect={onSelect} />)
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        pageSize={2}
+        selectable
+        defaultSelected={['c']}
+        onSelectedChange={onSelect}
+      />,
+    )
     fireEvent.click(box('Select File 2'))
     expect(box('Select all').getAttribute('aria-checked')).toBe('mixed')
     fireEvent.click(box('Select all'))
@@ -120,7 +129,15 @@ describe('Table', () => {
 it('rows without an id are told apart by their place: a tick takes one of them', () => {
   const onSelect = vi.fn()
   const rows = [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }]
-  render(<Table caption="Rows" columns={[{ key: 'name', title: 'Name' }]} rows={rows} selectable onSelect={onSelect} />)
+  render(
+    <Table
+      caption="Rows"
+      columns={[{ key: 'name', title: 'Name' }]}
+      rows={rows}
+      selectable
+      onSelectedChange={onSelect}
+    />,
+  )
   fireEvent.click(screen.getAllByRole('checkbox')[2] as HTMLElement)
   expect(onSelect).toHaveBeenCalledWith(['#1'])
   expect(screen.getAllByRole('checkbox').map((c) => c.getAttribute('aria-checked'))).toEqual([

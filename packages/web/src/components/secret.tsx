@@ -3,8 +3,10 @@
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
 // --vsl-field-radius-inner 10 · --vsl-field-action-font-size 13. Parts: .vsl-field.vsl-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
-import { maskSecret } from '@vessel-ui/core'
+import type { LabelsOf } from '@vessel-ui/core'
+import { maskSecret } from '@vessel-ui/core/internal'
 import { type InputHTMLAttributes, useEffect, useRef, useState } from 'react'
+import { useLabels } from '../config'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
 import { FieldFrame, type FieldFrameProps } from './field'
@@ -21,8 +23,8 @@ export interface SecretFieldProps
   defaultEditing?: boolean
   /** How many leading characters stay visible when masked (only on a secret at least 3× as long). Default 4. */
   visibleChars?: number
-  /** Button labels (i18n). */
-  labels?: { edit?: string; remove?: string; show?: string; hide?: string }
+  /** Button labels. */
+  labels?: LabelsOf<'secretField'>
   name?: string
   inputProps?: NativeProps<InputHTMLAttributes<HTMLInputElement>>
 }
@@ -33,7 +35,7 @@ export function SecretField({
   placeholder,
   defaultEditing,
   visibleChars = 4,
-  labels = {},
+  labels: own,
   name,
   inputProps,
   className,
@@ -43,6 +45,7 @@ export function SecretField({
   'aria-label': ariaLabel,
   ...frame
 }: SecretFieldProps) {
+  const labels = useLabels('secretField', own)
   const ids = useFieldIds(inputProps?.id, required, error, helper)
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
   // Nothing to mask once the secret is cleared — by Remove or by the app: an empty value opens the input, and it
@@ -63,7 +66,6 @@ export function SecretField({
     setEditing(true)
   }
   const masked = maskSecret(value, visibleChars)
-  const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
   return (
     <FieldFrame
       {...frame}
@@ -109,8 +111,8 @@ export function SecretField({
               className="vsl-secret-field__eye"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setReveal((r) => !r)}
-              title={reveal ? L.hide : L.show}
-              aria-label={reveal ? L.hide : L.show}
+              title={reveal ? labels.hide : labels.show}
+              aria-label={reveal ? labels.hide : labels.show}
             >
               <Icon className="vsl-secret-field__eye-icon" name={reveal ? 'visibility_off' : 'visibility'} />
             </button>
@@ -125,7 +127,7 @@ export function SecretField({
         >
           <span className="vsl-secret-field__masked">{masked}</span>
           <button type="button" className="vsl-secret-field__action" onClick={open}>
-            {L.edit}
+            {labels.edit}
           </button>
           <button
             type="button"
@@ -137,7 +139,7 @@ export function SecretField({
               onChange('')
             }}
           >
-            {L.remove}
+            {labels.remove}
           </button>
         </div>
       )}

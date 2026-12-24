@@ -1,4 +1,6 @@
 // RN twin of web/components/link — Link.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import {
   type GestureResponderEvent,
   type StyleProp,
@@ -20,7 +22,7 @@ export function Link({
   tone = 'primary',
   underline = 'always',
   external,
-  externalLabel = '(opens in the browser)',
+  labels: own,
   size,
   onClick,
   style,
@@ -37,8 +39,8 @@ export function Link({
   underline?: 'always' | 'hover'
   /** Marks a link that leaves the app with an icon; in the browser it opens a new tab. */
   external?: boolean
-  /** Read after an `external` link's text (i18n). */
-  externalLabel?: string
+  /** `browser` is read after an `external` link's text. */
+  labels?: LabelsOf<'link'>
   /** Font size of a link that stands on its own: also sets the UI font. */
   size?: number
   /** Runs before the link opens; `event.preventDefault()` keeps it closed (to navigate inside the app). */
@@ -48,13 +50,14 @@ export function Link({
   t?: Theme
 } & LayoutProps &
   HandleProps<TextInstance>) {
+  const labels = useLabels('link', own)
   const t = useT(tp)
   const ink = tone === 'primary' ? t.primary : undefined
   return (
     <Text
       {...handleProps(box)}
       accessibilityRole="link"
-      accessibilityLabel={external ? `${children} ${externalLabel}` : undefined}
+      accessibilityLabel={external ? `${children} ${labels.browser}` : undefined}
       {...linkProps(href, external, onClick)}
       style={[
         size ? { ...ui(500), fontSize: size } : null,

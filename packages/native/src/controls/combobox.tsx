@@ -1,9 +1,11 @@
 // RN twin of web/components/combobox — Combobox. As with Select, its list opens in the flow, under the field.
 import { useRef, useState } from 'react'
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View, type ViewProps } from 'react-native'
-import { matchesText } from '@vessel-ui/core'
+import type { LabelsOf } from '@vessel-ui/core'
+import { matchesText } from '@vessel-ui/core/internal'
+import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, ui, useControlled, useMergedRef, useT } from './base'
+import { a11yProps, ariaState, ui, useControlled, useMergedRef, useOpen, useT } from './base'
 import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -30,7 +32,10 @@ export function Combobox({
   loading,
   allowCustom,
   hideClear,
-  labels = {},
+  labels: own,
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   label,
   placeholder,
   disabled,
@@ -60,14 +65,19 @@ export function Combobox({
   allowCustom?: boolean
   /** Leave out ✕, which clears the value. */
   hideClear?: boolean
-  /** Texts (i18n). */
-  labels?: { empty?: string; loading?: string; clear?: string; open?: string }
+  /** Whether the list is open (controlled); leave out and the field keeps it itself. */
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Its texts. */
+  labels?: LabelsOf<'combobox'>
 } & StyleProps) {
+  const labels = useLabels('combobox', own)
   const t = useT(tp)
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   // The typed text; `null` while the field shows the chosen label.
   const [query, setQuery] = useState<string | null>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
   // Options that come from a server change with every search: the chosen one is remembered.
@@ -120,7 +130,7 @@ export function Combobox({
       end={
         <View style={{ flexDirection: 'row' }} {...KEEP_FOCUS}>
           {!hideClear && !disabled && text
-            ? small('close', 18, labels.clear ?? 'Clear', () => {
+            ? small('close', 18, labels.clear, () => {
                 choose('')
                 input.current?.focus()
               })
@@ -128,7 +138,7 @@ export function Combobox({
           {small(
             'expand_more',
             22,
-            labels.open ?? 'Show options',
+            labels.open,
             () => {
               if (isOpen) settle()
               else setOpen(true)
@@ -146,7 +156,7 @@ export function Combobox({
                 options={shown}
                 value={value}
                 onPick={(o) => choose(o.value)}
-                empty={loading ? (labels.loading ?? 'Loading…') : (labels.empty ?? 'No matches')}
+                empty={loading ? labels.loading : labels.empty}
               />
             </OptionSheet>
           </View>

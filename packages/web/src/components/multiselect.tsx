@@ -2,9 +2,11 @@
 // MultiSelect: an --vsl-s2 card with a "Select all" header row + checkbox item rows.
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .vsl-multi-select · __row[data-all] · __all · __count ·
 // __icon · __meta · __name · __sub · __in-use. Tokens: --vsl-card-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
+import type { LabelsOf } from '@vessel-ui/core'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { useLabels } from '../config'
 import { FormValue } from '../form'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import { Check } from './check'
 import './multiselect.css'
@@ -15,20 +17,20 @@ export interface MultiOption {
   sub?: string
   current?: boolean
   /** A glyph before the label (e.g. a device type). */
-  icon?: string
+  icon?: IconSource
 }
-export interface MultiSelectProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+export interface MultiSelectProps
+  extends StyleProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   options: MultiOption[]
-  /** Selected values (controlled). Leave out, optionally with `defaultSelected`, for an uncontrolled list. */
-  selected?: string[]
-  defaultSelected?: string[]
+  /** Selected values (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled list. */
+  value?: string[]
+  defaultValue?: string[]
   /** Fires with the whole new selection — after a row flips, or after "Select all" selects every item (clears them all
    * when all are on). */
-  onChange?: (selected: string[]) => void
-  /** Right side of the header row (`3 of 5`). Default `n / total`. */
-  countLabel?: ReactNode
-  /** Texts (i18n). */
-  labels?: { all?: string; inUse?: string }
+  onChange?: (value: string[]) => void
+  /** `count` is the right side of the header row. */
+  labels?: LabelsOf<'multiSelect'>
   /** Submits each selected value with a `<form>` under this name. */
   name?: string
   ref?: Ref<HTMLDivElement>
@@ -37,15 +39,15 @@ const NONE: string[] = []
 
 export function MultiSelect({
   options,
-  selected: selectedProp,
-  defaultSelected = NONE,
+  value,
+  defaultValue = NONE,
   onChange,
-  countLabel,
-  labels = {},
+  labels: own,
   name,
   ...props
 }: MultiSelectProps) {
-  const [selected, setSelected, reset] = useControlled(selectedProp, defaultSelected, onChange)
+  const labels = useLabels('multiSelect', own)
+  const [selected, setSelected, reset] = useControlled(value, defaultValue, onChange)
   const all = options.length > 0 && options.every((i) => selected.includes(i.value))
   const some = options.some((i) => selected.includes(i.value))
   const all_ = () => setSelected(all ? [] : options.map((i) => i.value))
@@ -64,9 +66,9 @@ export function MultiSelect({
         onClick={all_}
       >
         <Check on={all} mixed={some && !all} aria-hidden />
-        <span className="vsl-multi-select__all">{labels.all ?? 'Select all'}</span>
+        <span className="vsl-multi-select__all">{labels.all}</span>
         <span className="vsl-multi-select__count">
-          {countLabel ?? `${options.filter((i) => selected.includes(i.value)).length} / ${options.length}`}
+          {labels.count(options.filter((i) => selected.includes(i.value)).length, options.length)}
         </span>
       </button>
       {options.map((i) => (
@@ -85,7 +87,7 @@ export function MultiSelect({
             <span className="vsl-multi-select__name">{i.label}</span>
             {i.sub && <span className="vsl-multi-select__sub">{i.sub}</span>}
           </span>
-          {i.current && <span className="vsl-multi-select__in-use">{labels.inUse ?? 'In use'}</span>}
+          {i.current && <span className="vsl-multi-select__in-use">{labels.inUse}</span>}
         </button>
       ))}
       <FormValue name={name} value={selected} onReset={reset} />

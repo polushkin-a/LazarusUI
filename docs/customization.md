@@ -57,7 +57,7 @@ For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **
   {' '}
   {/* responsive auto-fill grid */}
   <Stack gap={4} padding={16} bg="s1" radius={18}>
-    <Text variant="overline" tone="muted">
+    <Text variant="overline" color="muted">
       CPU
     </Text>
     <Text variant="metricNum">62°</Text>
@@ -129,13 +129,13 @@ Each component page lists its tokens. Families shared by several components:
 
 - Global: `--vsl-font-ui`, `--vsl-font-mono`, `--vsl-font-scale`.
 - Per component: the `--vsl-<component>-font-size` tokens, or a `fontSize` prop where it exists (`Button`).
-- In your layouts: `Text` with a `variant` and overrides for `size`, `weight`, `tone`, `mono`, `align`, `tracking`,
+- In your layouts: `Text` with a `variant` and overrides for `size`, `weight`, `color`, `mono`, `align`, `tracking`,
   `lineHeight`, `truncate`. Numbers: `displayNum`, `metricNum`, `barNum`, `microNum`. UI text: `display`, `headline`,
   `title`, `subtitle`, `body`, `label`, `tileLabel`, `button`, `caption`, `overline`. And `code`:
 
 ```tsx
-<Text variant="title" size="clamp(1.5rem, 4vw, 3rem)" tone="primary">Fluid headline</Text>
-<Text variant="caption" tone="muted" truncate>One line with an ellipsis</Text>
+<Text variant="title" size="clamp(1.5rem, 4vw, 3rem)" color="primary">Fluid headline</Text>
+<Text variant="caption" color="muted" truncate>One line with an ellipsis</Text>
 ```
 
 ## Colours on one instance
@@ -145,8 +145,8 @@ Most components take colour props that accept a theme role or any CSS colour:
 ```tsx
 <Button color="ok">Ok</Button>
 <Button variant="outlined" color="#e11d48">Hex</Button>
-<Badge bg="#1e293b" color="#7dd3fc">Custom</Badge>
-<Slider tone="var(--vsl-tertiary)" />
+<Badge color="#1e293b" textColor="#7dd3fc">Custom</Badge>
+<Slider color="var(--vsl-tertiary)" />
 <Progress color="oklch(75% 0.15 150)" />
 ```
 
@@ -154,7 +154,7 @@ Most components take colour props that accept a theme role or any CSS colour:
 
 - **`className`** and **`style`** are merged onto the root element.
 - Every part has a **stable BEM class** — `vsl-button`, `vsl-text-field__input`, `vsl-select__sheet`, … — and states and
-  variants are **data attributes**: `[data-variant='outlined']`, `[data-selected]`, `[data-level='crit']`,
+  variants are **data attributes**: `[data-variant='outlined']`, `[data-selected]`, `[data-tone='crit']`,
   `[data-disabled]`. Each component's source lists its parts and tokens at the top.
 - The library's CSS sits in **`@layer vessel`**, so any rule of yours outside a layer wins without `!important` or
   extra specificity.
@@ -174,7 +174,7 @@ Most components take colour props that accept a theme role or any CSS colour:
 .vsl-select__sheet {
   backdrop-filter: blur(12px);
 }
-.vsl-toast[data-level="crit"] {
+.vsl-toast[data-tone="crit"] {
   border-inline-start: 4px solid var(--vsl-crit);
 }
 ```
@@ -191,25 +191,14 @@ Every control with a `name` submits its value with the `<form>` around it. A res
 `form.reset()`) puts the uncontrolled ones back to their `defaultValue`, without an `onChange`; a value you control is
 yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
 
-## Texts and i18n
+## Texts and language
 
-User-facing words that a component writes itself are props: `labels` on `Select`, `SecretField`, `Stepper`,
-`MultiSelect`, `Breadcrumbs`, `TreeSelect`, `DropArea`, `PathField`; `closeLabel` on `Toast`; `uploadLabel` on
-`IconGrid`; `clearLabel` on `SearchBar`; `cancelLabel` / `confirmLabel` on `Dialog`.
-
-The tile grid has two sets: `keyboardLabels` (what the keyboard control announces) and `labels` (the tile chrome —
-✕, padlock, ↻, the resize arrows — and the drag ghost's "No room"):
+Every word a component writes itself is in `labels`, on the provider for the whole app or on one component: see
+[Props, texts and links](#/docs/props). On the tile grid they are also what the keyboard control announces:
 
 ```tsx
-<GridCanvas
-  keyboardLabels={{ noRoom: 'Здесь нет места.' }}
-  labels={{ remove: 'Убрать', locked: 'Закреплено', rotate: 'Повернуть', grow: 'Больше', shrink: 'Меньше', noRoom: 'Нет места' }}
-  …
-/>
+<GridCanvas labels={{ remove: 'Убрать', locked: 'Закреплено', noRoom: 'Нет места', noRoomHere: 'Здесь нет места.' }} … />
 ```
-
-The React Native `GridView` takes the same `labels` (`remove`, `rotate`, `noRoom`, `notSupported(size)`), and its
-`TreeSelect` takes `warn`, `selectAll` and `count(ticked, total)`.
 
 Text fields leave Enter to an input method while it is composing (Japanese, Chinese, Korean): confirming a
 conversion never submits a `SearchBar`, picks a `Select` option or commits a `Stepper` value.

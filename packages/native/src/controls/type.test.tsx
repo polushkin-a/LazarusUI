@@ -18,7 +18,7 @@ it('ui() and mono() name a family of exactly the weight asked for', () => {
 it('a dialog title is 800; menu rows and their shortcuts are 500, the dangerous one 600', () => {
   render(
     <>
-      <Dialog t={t} title="Delete it?" confirmLabel="Delete" />
+      <Dialog open t={t} title="Delete it?" confirmLabel="Delete" />
       <Menu
         t={t}
         items={[

@@ -113,7 +113,7 @@ export function GridControls({
           {s.perPage > 0 ? (
             <Stepper
               t={t}
-              label="Tiles per page"
+              aria-label="Tiles per page"
               value={s.perPage}
               min={1}
               max={20}

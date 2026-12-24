@@ -115,22 +115,22 @@
   .vsl-text[data-mono="false"] {
     font-family: var(--vsl-font-ui);
   }
-  .vsl-text[data-tone="muted"] {
+  .vsl-text[data-color="muted"] {
     color: var(--vsl-on-var);
   }
-  .vsl-text[data-tone="primary"] {
+  .vsl-text[data-color="primary"] {
     color: var(--vsl-primary);
   }
-  .vsl-text[data-tone="tertiary"] {
+  .vsl-text[data-color="tertiary"] {
     color: var(--vsl-tertiary);
   }
-  .vsl-text[data-tone="ok"] {
+  .vsl-text[data-color="ok"] {
     color: var(--vsl-ok);
   }
-  .vsl-text[data-tone="warn"] {
+  .vsl-text[data-color="warn"] {
     color: var(--vsl-warn);
   }
-  .vsl-text[data-tone="crit"] {
+  .vsl-text[data-color="crit"] {
     color: var(--vsl-crit);
   }
   .vsl-text[data-truncate] {

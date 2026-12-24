@@ -2,7 +2,7 @@
 // Generates src/api.json — every `export interface <Name>Props` in @vessel-ui/web with its own members (name, type,
 // required, JSDoc) and the defaults from the component's parameter destructuring — and src/api-native.json, the same
 // for every component @vessel-ui/native exports. The docs' API tables read them, so they can never drift from the code.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -19,12 +19,18 @@ const files = [
 ]
 
 const native = join(here, '../../../packages/native/src')
-const index = readFileSync(join(native, 'controls/index.ts'), 'utf8')
+/** Source files an entry exports from, those of `folder` only. */
+const exportedFrom = (index, folder) =>
+  [...readFileSync(index, 'utf8').matchAll(/ from '\.\/([\w/]+)'/g)]
+    .map((m) => m[1])
+    .filter((f) => f.startsWith(folder))
+    .map((f) => join(dirname(index), `${f}.tsx`))
+    .filter(existsSync)
 const nativeFiles = [
   // what the package exports, not the parts its controls share
-  ...[...index.matchAll(/^export \* from '\.\/(\w+)'/gm)].map((m) => join(native, 'controls', `${m[1]}.tsx`)),
-  ...['Tile', 'TileChrome'].map((f) => join(native, 'components', `${f}.tsx`)),
-  ...['GridView', 'EdgeCue', 'PageDots'].map((f) => join(native, 'grid', `${f}.tsx`)),
+  ...exportedFrom(join(native, 'index.ts'), 'controls/').filter((f) => !/\/(base|fieldbox|options)\.tsx$/.test(f)),
+  ...exportedFrom(join(native, 'index.ts'), 'components/'),
+  ...exportedFrom(join(native, 'grid/index.ts'), ''),
 ]
 
 /** The props a type literal or an interface declares: name, type, required and the JSDoc of each. */

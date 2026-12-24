@@ -5,6 +5,8 @@
 // the value when a finger drifts off; values land on the step grid from `min`.
 // Parts: .vsl-volume-fader[data-level][data-readonly][data-dragging] · __header · __name · __readonly · __value ·
 // __percent · __track · __fill · __rest · __tick[data-over][data-detent] · __handle · __scale · __default.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
@@ -16,41 +18,39 @@ export interface VolumeFaderProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   /** Title above the track (also the accessible name). */
-  title: string
+  label: string
   /** Controlled value (percent); leave out (with `defaultValue`) for an uncontrolled fader. */
   value?: number
   defaultValue?: number
   min?: number
   max?: number
   step?: number
-  /** Middle label of the scale row. */
-  defaultLabel?: string
   /** Above this the value turns --vsl-warn (default 150). */
   warnAbove?: number
   /** The long tick (unity gain). Default 100; `null` for none. */
   detent?: number | null
   readOnly?: boolean
-  /** Shown after the title when read-only. Default `read-only`. */
-  readOnlyLabel?: string
+  /** `default` stands in the middle of the scale, `readOnly` after the title. */
+  labels?: LabelsOf<'volumeFader'>
   onChange?: (v: number) => void
   ref?: Ref<HTMLDivElement>
 }
 
 export function VolumeFader({
-  title,
+  label,
   value: valueProp,
   defaultValue = 100,
   min = 0,
   max = 200,
   step = 5,
-  defaultLabel = '100 · default',
   warnAbove = 150,
   detent = 100,
   readOnly,
-  readOnlyLabel = 'read-only',
+  labels: own,
   onChange: onChangeProp,
   ...props
 }: VolumeFaderProps) {
+  const labels = useLabels('volumeFader', own)
   const [value, set] = useControlled(valueProp, defaultValue, onChangeProp)
   const { dragging: drag, handlers } = useRangeTrack({ value, min, max, step, onChange: set, inert: readOnly })
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
@@ -79,8 +79,8 @@ export function VolumeFader({
     >
       <div className="vsl-volume-fader__header">
         <span className="vsl-volume-fader__name">
-          {title}
-          {readOnly && <span className="vsl-volume-fader__readonly"> · {readOnlyLabel}</span>}
+          {label}
+          {readOnly && <span className="vsl-volume-fader__readonly"> · {labels.readOnly}</span>}
         </span>
         <span className="vsl-volume-fader__value">
           {value}
@@ -91,7 +91,7 @@ export function VolumeFader({
         className="vsl-volume-fader__track"
         role="slider"
         tabIndex={readOnly ? -1 : 0}
-        aria-label={title}
+        aria-label={label}
         aria-readonly={readOnly || undefined}
         aria-valuemin={min}
         aria-valuemax={max}
@@ -107,7 +107,7 @@ export function VolumeFader({
       </div>
       <div className="vsl-volume-fader__scale">
         <span>{min}</span>
-        <span className="vsl-volume-fader__default">{defaultLabel}</span>
+        <span className="vsl-volume-fader__default">{labels.default}</span>
         <span>{max}</span>
       </div>
     </div>

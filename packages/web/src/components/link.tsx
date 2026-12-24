@@ -1,13 +1,18 @@
 'use client'
 // Link: an underlined text link that takes its size and weight from the text around it. `external` opens a new tab
 // and says so. Parts: .vsl-link[data-tone][data-underline] · __icon. Tokens: --vsl-link-color.
-import type { AnchorHTMLAttributes, ReactNode, Ref } from 'react'
+import { Slot } from '../render'
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
+import type { AnchorHTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './link.css'
 
 export interface LinkProps extends StyleProps, NativeProps<AnchorHTMLAttributes<HTMLAnchorElement>> {
-  href: string
+  href?: string
+  /** Your own link in place of the `<a>`: a router's `<Link to="/x" />`. */
+  render?: ReactElement
   children: ReactNode
   /** primary — the accent colour · inherit — the colour of the text around it. */
   tone?: 'primary' | 'inherit'
@@ -16,8 +21,8 @@ export interface LinkProps extends StyleProps, NativeProps<AnchorHTMLAttributes<
   underline?: 'always' | 'hover'
   /** Open in a new tab (`target="_blank"`, `rel="noreferrer"`), with an icon. */
   external?: boolean
-  /** Read after an `external` link's text (i18n). Default `(opens in a new tab)`. */
-  externalLabel?: string
+  /** `newTab` is read after an `external` link's text. */
+  labels?: LabelsOf<'link'>
   ref?: Ref<HTMLAnchorElement>
 }
 export function Link({
@@ -25,17 +30,21 @@ export function Link({
   tone = 'primary',
   underline = 'always',
   external,
-  externalLabel = '(opens in a new tab)',
+  labels: own,
+  render,
   ...props
 }: LinkProps) {
+  const labels = useLabels('link', own)
   const { className, style, rest } = rootProps('vsl-link', props)
   return (
-    <a
+    <Slot
+      as="a"
+      render={render}
       data-tone={tone}
       data-underline={underline}
       target={external ? '_blank' : undefined}
       rel={external ? 'noreferrer' : undefined}
-      {...rest}
+      {...(rest as object)}
       className={className}
       style={style}
     >
@@ -43,9 +52,9 @@ export function Link({
       {external && (
         <>
           <Icon className="vsl-link__icon" name="open_in_new" />
-          <span className="vsl-visually-hidden"> {externalLabel}</span>
+          <span className="vsl-visually-hidden"> {labels.newTab}</span>
         </>
       )}
-    </a>
+    </Slot>
   )
 }

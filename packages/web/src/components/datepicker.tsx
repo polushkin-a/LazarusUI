@@ -5,11 +5,14 @@
 // the value is empty until it is put right.
 // Parts: TextField's, under .vsl-field.vsl-date-picker · Popover's and Calendar's. Tokens: see ./field, ./popover and
 // ./calendar.
-import { type DayLimits, dayOrder, formatDay, readDay } from '@vessel-ui/core'
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels, useLocale } from '../config'
+import type { DayLimits } from '@vessel-ui/core'
+import { dayOrder, formatDay, readDay } from '@vessel-ui/core/internal'
 import { useState } from 'react'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
-import { cx, useControlled } from '../system'
+import { cx, useControlled, useOpen } from '../system'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarProps } from './calendar'
 import { Popover } from './popover'
@@ -25,8 +28,13 @@ export interface DatePickerProps
   defaultValue?: string
   /** Fires with the day as `YYYY-MM-DD`, or `''` when the field is emptied or holds no usable date. */
   onChange?: (day: string) => void
-  /** Texts (i18n). `format` is said of a text that is no date, `range` of a date that can't be picked. */
-  labels?: CalendarProps['labels'] & { open?: string; format?: string; range?: string }
+  /** Whether the calendar is open (controlled); leave out and the field keeps it itself. */
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** `open` names the button, `format` is said of a text that is no date, `range` of a date that can't be picked; the
+   * rest are the calendar's. */
+  labels?: LabelsOf<'datePicker'> & LabelsOf<'calendar'>
 }
 
 export function DatePicker({
@@ -36,9 +44,12 @@ export function DatePicker({
   min,
   max,
   isDayDisabled,
-  locale,
+  locale: ownLocale,
   weekStart,
-  labels = {},
+  labels: own,
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   placeholder,
   disabled,
   name,
@@ -47,11 +58,13 @@ export function DatePicker({
   className,
   ...field
 }: DatePickerProps) {
+  const labels = useLabels('datePicker', own)
+  const locale = useLocale(ownLocale)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   // The text while it isn't the value written out: being typed, or no date.
   const [draft, setDraft] = useState<string | null>(null)
   const [problem, setProblem] = useState<string>()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   // A day set from outside replaces what was typed.
   const [seen, setSeen] = useState(value)
   if (value !== seen) {
@@ -72,9 +85,7 @@ export function DatePicker({
     if (draft.trim() === '') return put('')
     const r = readDay(draft, { locale, min, max, isDayDisabled })
     if ('day' in r) return put(r.day)
-    setProblem(
-      r.problem === 'format' ? (labels.format ?? 'Not a date') : (labels.range ?? 'This date is not available'),
-    )
+    setProblem(r.problem === 'format' ? labels.format : labels.range)
     if (value) setValue('')
   }
   return (
@@ -83,7 +94,7 @@ export function DatePicker({
       className={cx('vsl-date-picker', className)}
       disabled={disabled}
       error={error ?? problem}
-      placeholder={placeholder ?? dayOrder(locale).pattern}
+      placeholder={placeholder ?? labels.pattern(dayOrder(locale).pattern)}
       value={draft ?? (value ? formatDay(value, locale) : '')}
       onChange={(text) => {
         setDraft(text)
@@ -115,11 +126,9 @@ export function DatePicker({
             onOpenChange={setOpen}
             align="end"
             offset={12}
-            aria-label={labels.open ?? 'Choose a date'}
+            aria-label={labels.open}
             className="vsl-date-picker__popover"
-            trigger={
-              <IconButton icon="calendar_month" size={34} title={labels.open ?? 'Choose a date'} disabled={locked} />
-            }
+            trigger={<IconButton icon="calendar_month" size={34} title={labels.open} disabled={locked} />}
           >
             {(close) => (
               <Calendar
@@ -128,7 +137,7 @@ export function DatePicker({
                   put(day)
                   close()
                 }}
-                {...{ min, max, isDayDisabled, locale, weekStart, labels }}
+                {...{ min, max, isDayDisabled, locale, weekStart, labels: own }}
               />
             )}
           </Popover>

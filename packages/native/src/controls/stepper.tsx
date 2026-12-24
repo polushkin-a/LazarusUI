@@ -1,7 +1,9 @@
 // RN twin of web/components/stepper — Stepper.
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
-import { clamp, numberOf, stepBy, type Theme } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { clamp, numberOf, stepBy } from '@vessel-ui/core/internal'
+import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
 import { ariaValue, mono, Squish, useT } from './base'
 import { NO_OUTLINE, ring } from './fieldbox'
@@ -16,8 +18,8 @@ export function Stepper({
   suffix = '',
   disabled,
   onChange,
-  label = 'Value',
-  labels = {},
+  'aria-label': ariaLabel,
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -28,12 +30,14 @@ export function Stepper({
   suffix?: string
   disabled?: boolean
   onChange: (v: number) => void
-  /** Accessible name of the value. */
-  label?: string
-  /** The buttons' accessible names (i18n), as on the DOM stepper. */
-  labels?: { decrease?: string; increase?: string }
+  /** Accessible name of the value. Default: `labels.name`. */
+  'aria-label'?: string
+  /** The buttons' accessible names, as on the DOM stepper. */
+  labels?: LabelsOf<'stepper'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('stepper', own)
+  const label = ariaLabel ?? labels.name
   const t = useT(tp)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -79,7 +83,7 @@ export function Stepper({
         boxStyle(box),
       ]}
     >
-      {btn('remove_bold', value <= min, -step, labels.decrease ?? 'Decrease')}
+      {btn('remove_bold', value <= min, -step, labels.decrease)}
       {editing ? (
         <TextInput
           autoFocus
@@ -127,7 +131,7 @@ export function Stepper({
           </Text>
         </Pressable>
       )}
-      {btn('add_bold', value >= max, step, labels.increase ?? 'Increase')}
+      {btn('add_bold', value >= max, step, labels.increase)}
     </View>
   )
 }

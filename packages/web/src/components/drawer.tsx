@@ -5,6 +5,8 @@
 // Parts: .vsl-drawer-scrim[data-closing] · .vsl-drawer[data-side] · __head · __title · __close · __body · __footer.
 // Tokens: --vsl-drawer-size 360 (width, or height of a sheet: auto) · --vsl-drawer-radius 28 · --vsl-drawer-bg ·
 // --vsl-drawer-padding 20 · --vsl-drawer-shadow · --vsl-z-dialog.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { useExit, useModal, useScrim } from '../overlay'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
@@ -27,8 +29,8 @@ export interface DrawerProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   dismissible?: boolean
   /** Hide ✕, when the content closes the drawer itself. */
   hideClose?: boolean
-  /** Accessible name of ✕ (i18n). */
-  closeLabel?: string
+  /** `close` names ✕. */
+  labels?: LabelsOf<'drawer'>
   ref?: Ref<HTMLDivElement>
 }
 export function Drawer({ open, ...props }: DrawerProps) {
@@ -45,11 +47,12 @@ function Panel({
   footer,
   dismissible = true,
   hideClose,
-  closeLabel = 'Close',
+  labels: own,
   'aria-label': label,
   'aria-labelledby': labelledby,
   ...props
 }: Omit<DrawerProps, 'open'> & { closing: boolean }) {
+  const labels = useLabels('drawer', own)
   const id = useId()
   const ref = useRef<HTMLDialogElement>(null)
   const close = closing ? undefined : onClose
@@ -74,7 +77,7 @@ function Panel({
               </h2>
             )}
             {!hideClose && (
-              <IconButton className="vsl-drawer__close" icon="close" size={40} title={closeLabel} onClick={close} />
+              <IconButton className="vsl-drawer__close" icon="close" size={40} title={labels.close} onClick={close} />
             )}
           </div>
         )}

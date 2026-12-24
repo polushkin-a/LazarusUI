@@ -5,7 +5,6 @@ export const POPOVER: DocPage = {
   title: 'Popover',
   group: 'Surfaces',
   summary: 'A card that opens next to its trigger, for a small form, a filter or details.',
-  module: 'popover',
   imports: ['Popover'],
   api: ['Popover'],
   demos: [
@@ -51,7 +50,6 @@ export const MENU_BUTTON: DocPage = {
   title: 'MenuButton',
   group: 'Surfaces',
   summary: 'A button that opens a Menu next to it.',
-  module: 'menubutton',
   imports: ['MenuButton'],
   api: ['MenuButton'],
   demos: [
@@ -87,7 +85,6 @@ export const DRAWER: DocPage = {
   title: 'Drawer',
   group: 'Surfaces',
   summary: 'A modal panel that slides in from an edge: a menu, filters, details. From the bottom it is a sheet.',
-  module: 'drawer',
   imports: ['Drawer'],
   api: ['Drawer'],
   demos: [
@@ -144,7 +141,6 @@ export const TOAST_REGION: DocPage = {
   title: 'ToastRegion',
   group: 'Feedback',
   summary: 'Shows the toasts of a queue in a corner of the window. Add one from anywhere in the code.',
-  module: 'toastregion',
   imports: ['ToastRegion'],
   api: ['ToastRegion'],
   demos: [
@@ -156,14 +152,14 @@ export const TOAST_REGION: DocPage = {
 function Demo() {
   return (
     <Row gap={12} wrap>
-      <Button variant="tonal" onClick={() => toaster.show({ level: 'ok', title: 'Saved' })}>Saved</Button>
+      <Button variant="tonal" onClick={() => toaster.show({ tone: 'ok', title: 'Saved' })}>Saved</Button>
       <Button
         variant="tonal"
         onClick={() => toaster.show({ title: 'Message deleted', action: { label: 'Undo', onClick: () => toaster.show('Restored') } })}
       >
         With an action
       </Button>
-      <Button variant="tonal" onClick={() => toaster.show({ level: 'crit', title: 'Could not sync', text: 'It stays until you close it.' })}>
+      <Button variant="tonal" onClick={() => toaster.show({ tone: 'crit', title: 'Could not sync', text: 'It stays until you close it.' })}>
         An error
       </Button>
       <ToastRegion toaster={toaster} />
@@ -179,7 +175,7 @@ function Demo() {
 function Demo() {
   const upload = () => {
     uploads.show({ id: 'upload', title: 'Uploading…', duration: null })
-    setTimeout(() => uploads.show({ id: 'upload', level: 'ok', title: 'Uploaded' }), 1500)
+    setTimeout(() => uploads.show({ id: 'upload', tone: 'ok', title: 'Uploaded' }), 1500)
   }
   return (
     <>

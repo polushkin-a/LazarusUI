@@ -100,7 +100,7 @@ it('radio cards and page cards leave the outline to the browser: it is the keybo
   render(
     <>
       <RadioGroup t={t} cards options={options} value="a" onChange={none} />
-      <PageStrip t={t} pages={2} page={0} onPage={none} />
+      <PageStrip t={t} count={2} page={0} onPageChange={none} />
     </>,
   )
   const cards = [...screen.getAllByRole('radio'), ...screen.getAllByRole('button')]

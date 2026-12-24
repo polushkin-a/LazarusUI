@@ -13,7 +13,9 @@ import {
   useRef,
   useState,
 } from 'react'
-import { keyName } from '@vessel-ui/core'
+import type { LabelsOf } from '@vessel-ui/core'
+import { keyName, metaName } from '@vessel-ui/core/internal'
+import { useLabels } from '../config'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './shortcut.css'
@@ -28,39 +30,17 @@ const PRETTY: Record<string, string> = {
 }
 const MODIFIERS = ['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS']
 
-/** What the Meta key is called where the page runs: Cmd on Apple, Win on Windows, Meta elsewhere. */
-function metaName(): string {
-  if (typeof navigator === 'undefined') return 'Meta'
-  const p =
-    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform
-  return /mac|iphone|ipad/i.test(p) ? 'Cmd' : /win/i.test(p) ? 'Win' : 'Meta'
-}
+/** Where the page runs. */
+const platform = () =>
+  (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform
 
-export interface ShortcutRecorderLabels {
-  /** Empty pad. Default `Click, then press keys`. */
-  idle?: string
-  /** The call to action in an empty pad. Default `Record`. */
-  record?: string
-  /** Armed, nothing held yet. Default `Listening… press a combo`. */
-  listening?: string
-  /** Armed with modifiers held. Default `+ press a key…`. */
-  pressKey?: string
-  cancel?: string
-  rerecord?: string
-  clear?: string
-}
-
-export interface ShortcutRecorderProps
-  extends StyleProps,
-    NativeProps<HTMLAttributes<HTMLDivElement>, 'combo' | 'conflict' | 'disabled' | 'onChange'> {
+export interface ShortcutRecorderProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   combo: string[]
   conflict?: string
   disabled?: boolean
   onChange: (combo: string[]) => void
-  /** Texts (i18n). */
-  labels?: ShortcutRecorderLabels
-  /** The Meta key's name in a combo. Default by platform: `Cmd` (Apple), `Win` (Windows), else `Meta`. */
-  metaLabel?: string
+  /** Its texts; `meta` is the Meta key's name in a combo, by default that of the platform (`Cmd`, `Win`, `Meta`). */
+  labels?: LabelsOf<'shortcutRecorder'>
   ref?: Ref<HTMLDivElement>
 }
 
@@ -73,21 +53,11 @@ export function ShortcutRecorder({
   conflict,
   disabled,
   onChange,
-  labels,
-  metaLabel,
+  labels: own,
   ...props
 }: ShortcutRecorderProps) {
+  const labels = useLabels('shortcutRecorder', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-shortcut-recorder', props)
-  const L = {
-    idle: 'Click, then press keys',
-    record: 'Record',
-    listening: 'Listening… press a combo',
-    pressKey: '+ press a key…',
-    cancel: 'Cancel',
-    rerecord: 'Re-record',
-    clear: 'Clear',
-    ...labels,
-  }
   const hintId = useId()
   const pad = useRef<HTMLDivElement>(null)
   const [rec, setRec] = useState(false)
@@ -105,7 +75,7 @@ export function ShortcutRecorder({
     if (e.ctrlKey) m.push('Ctrl')
     if (e.altKey) m.push('Alt')
     if (e.shiftKey) m.push('Shift')
-    if (e.metaKey) m.push(metaLabel ?? metaName())
+    if (e.metaKey) m.push(labels.meta ?? metaName(platform()))
     return m
   }
   const stop = (keepFocus = true) => {
@@ -179,22 +149,22 @@ export function ShortcutRecorder({
             <span className="vsl-shortcut-recorder__keys">
               {caps(mods)}
               <span className="vsl-shortcut-recorder__hint" id={hintId} aria-live="polite">
-                {mods.length ? L.pressKey : L.listening}
+                {mods.length ? labels.pressKey : labels.listening}
               </span>
             </span>
-            {iconButton('close', L.cancel, () => stop())}
+            {iconButton('close', labels.cancel, () => stop())}
           </>
         ) : combo.length ? (
           <>
             <span className="vsl-shortcut-recorder__keys">{caps(combo)}</span>
-            {iconButton('refresh', L.rerecord, start)}
-            {iconButton('close', L.clear, () => onChange([]))}
+            {iconButton('refresh', labels.rerecord, start)}
+            {iconButton('close', labels.clear, () => onChange([]))}
           </>
         ) : (
           <button type="button" className="vsl-shortcut-recorder__start" onClick={start} disabled={disabled}>
             <Icon className="vsl-shortcut-recorder__lead" name="keyboard" />
-            <span className="vsl-shortcut-recorder__hint">{L.idle}</span>
-            {!disabled && <span className="vsl-shortcut-recorder__record">{L.record}</span>}
+            <span className="vsl-shortcut-recorder__hint">{labels.idle}</span>
+            {!disabled && <span className="vsl-shortcut-recorder__record">{labels.record}</span>}
           </button>
         )}
       </div>

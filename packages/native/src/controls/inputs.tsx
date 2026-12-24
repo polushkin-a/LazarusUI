@@ -1,9 +1,12 @@
 // RN twin of web/components/textfield, secret and search — TextField, TextArea, SecretField, SearchBar.
 // h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { type Ref, useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
-import { maskSecret, type Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme } from '@vessel-ui/core'
+import { maskSecret } from '@vessel-ui/core/internal'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT } from './base'
 import { Caption, FieldBox, Helper, type InputAccess, type InputProps, inputWith, NO_OUTLINE, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -34,7 +37,7 @@ export function TextField({
   error?: string
   value: string
   placeholder?: string
-  icon?: string
+  icon?: IconSource
   suffix?: string
   maxLength?: number
   disabled?: boolean
@@ -92,7 +95,7 @@ export function TextArea({
   'aria-label': ariaLabel,
   value,
   placeholder,
-  max,
+  maxLength,
   error,
   onChange,
   textareaProps,
@@ -105,7 +108,8 @@ export function TextArea({
   'aria-label'?: string
   value: string
   placeholder?: string
-  max?: number
+  /** Shows a `n / max` counter while focused and caps the length. */
+  maxLength?: number
   error?: string
   onChange: (v: string) => void
   /** Everything else for the text input itself. Handlers run besides the field's own. */
@@ -125,6 +129,7 @@ export function TextArea({
           {
             multiline: true,
             value,
+            maxLength,
             accessibilityLabel: ariaLabel ?? label ?? placeholder,
             accessibilityHint: error,
             placeholder,
@@ -154,7 +159,7 @@ export function TextArea({
           {error}
         </Helper>
       ) : focus ? (
-        <Helper t={t}>{`${value.length}${max ? ` / ${max}` : ''}`}</Helper>
+        <Helper t={t}>{`${value.length}${maxLength ? ` / ${maxLength}` : ''}`}</Helper>
       ) : null}
     </View>
   )
@@ -187,7 +192,7 @@ export function SecretField({
   placeholder,
   helper,
   defaultEditing,
-  labels,
+  labels: own,
   inputProps,
   inputRef,
   t: tp,
@@ -199,13 +204,13 @@ export function SecretField({
   placeholder?: string
   helper?: string
   defaultEditing?: boolean
-  /** Button labels (i18n), as on the DOM field. */
-  labels?: { edit?: string; remove?: string; show?: string; hide?: string }
+  /** Button labels, as on the DOM field. */
+  labels?: LabelsOf<'secretField'>
   t?: Theme
 } & InputAccess &
   StyleProps) {
   const t = useT(tp)
-  const L = { edit: 'Edit', remove: 'Remove', show: 'Show', hide: 'Hide', ...labels }
+  const labels = useLabels('secretField', own)
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
   // Nothing to mask once the secret is cleared — by Remove or by the app: an empty value opens the input, and it
   // stays open while the new secret is typed (until the field loses focus), not only while it is empty.
@@ -260,7 +265,7 @@ export function SecretField({
           />
           {value ? (
             <Pressable
-              {...a11yProps({ label: reveal ? L.hide : L.show })}
+              {...a11yProps({ label: reveal ? labels.hide : labels.show })}
               onPress={() => setReveal((r) => !r)}
               style={(s) => ({
                 width: 36,
@@ -284,11 +289,11 @@ export function SecretField({
           >
             {masked}
           </Text>
-          <InlineText t={t} label={L.edit} onPress={() => setEditing(true)} />
+          <InlineText t={t} label={labels.edit} onPress={() => setEditing(true)} />
           <InlineText
             t={t}
             crit
-            label={L.remove}
+            label={labels.remove}
             onPress={() => {
               setEditing(true) // the new secret is typed here: its first key must not mask it again
               onChange('')
@@ -304,10 +309,10 @@ export function SecretField({
 /** Search bar: an h42 pill; a live match count + clear while typing. */
 export function SearchBar({
   value,
-  placeholder = 'Search',
+  placeholder: placeholderProp,
   matches,
   onChange,
-  clearLabel = 'Clear',
+  labels: own,
   inputProps,
   inputRef,
   t: tp,
@@ -317,11 +322,13 @@ export function SearchBar({
   placeholder?: string
   matches?: number
   onChange: (v: string) => void
-  /** Accessible name for the clear button. */
-  clearLabel?: string
+  /** `clear` names the ✕ button; `placeholder` stands in for the prop. */
+  labels?: LabelsOf<'searchBar'>
   t?: Theme
 } & InputAccess &
   StyleProps) {
+  const labels = useLabels('searchBar', own)
+  const placeholder = placeholderProp ?? labels.placeholder
   const t = useT(tp)
   const [focus, setFocus] = useState(false)
   const ref = useRef<TextInputInstance>(null)
@@ -369,7 +376,7 @@ export function SearchBar({
       {value && matches != null ? <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{matches}</Text> : null}
       {value ? (
         <Pressable
-          {...a11yProps({ label: clearLabel })}
+          {...a11yProps({ label: labels.clear })}
           onPress={() => {
             onChange('')
             // the button goes away with the query; keep the focus in the field

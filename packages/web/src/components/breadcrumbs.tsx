@@ -4,7 +4,10 @@
 // APG breadcrumb: a labelled <nav> around an ordered list; crumbs are buttons, the current one and the "…" are text.
 // Tokens: --vsl-crumb-font-size 14 · --vsl-helper-font-size 12. Parts: .vsl-breadcrumbs · __back[aria-disabled] ·
 // __back-icon · __list · __item · __separator · __crumb[aria-current][data-ellipsis] · __next.
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { elsewhere, Slot } from '../render'
+import type { LabelsOf } from '@vessel-ui/core'
+import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
+import { useLabels } from '../config'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './breadcrumbs.css'
@@ -14,6 +17,8 @@ export interface BreadcrumbsProps extends StyleProps, NativeProps<HTMLAttributes
   path: string[]
   /** A crumb was clicked (its index). */
   onNavigate?: (i: number) => void
+  /** Makes the crumbs links: the link of a crumb by its index, a router's `<Link to={…} />` or an `<a href>`. */
+  renderLink?: (i: number) => ReactElement
   onBack?: () => void
   /** Dim the back square at the root. */
   canBack?: boolean
@@ -25,22 +30,24 @@ export interface BreadcrumbsProps extends StyleProps, NativeProps<HTMLAttributes
   onDeeper?: () => void
   /** Separator between crumbs (default `/`). */
   separator?: ReactNode
-  /** Texts (i18n). */
-  labels?: { nav?: string; back?: string; deeper?: string }
+  /** Its texts. */
+  labels?: LabelsOf<'breadcrumbs'>
   ref?: Ref<HTMLElement>
 }
 export function Breadcrumbs({
   path,
   onNavigate,
+  renderLink,
   onBack,
   canBack = true,
   hideBack,
   collapse,
   onDeeper,
   separator = '/',
-  labels = {},
+  labels: own,
   ...props
 }: BreadcrumbsProps) {
+  const labels = useLabels('breadcrumbs', own)
   // Collapse the middle to "…" when the trail is long.
   const parts: { label: string; i: number; ellipsis?: boolean }[] =
     collapse && path.length > 3
@@ -51,9 +58,9 @@ export function Breadcrumbs({
         ]
       : path.map((label, i) => ({ label, i }))
   const { className, style, rest } = rootProps('vsl-breadcrumbs', props)
-  const back = labels.back ?? 'Back'
+  const back = labels.back
   return (
-    <nav aria-label={labels.nav ?? 'Breadcrumb'} {...(rest as object)} className={className} style={style}>
+    <nav aria-label={labels.nav} {...(rest as object)} className={className} style={style}>
       {!hideBack && (
         <button
           type="button"
@@ -85,9 +92,14 @@ export function Breadcrumbs({
                   {p.label}
                 </span>
               ) : (
-                <button type="button" className="vsl-breadcrumbs__crumb" onClick={() => onNavigate?.(p.i)}>
+                <Slot
+                  as="button"
+                  render={renderLink?.(p.i)}
+                  className="vsl-breadcrumbs__crumb"
+                  onClick={(e) => (renderLink && elsewhere(e)) || onNavigate?.(p.i)}
+                >
                   {p.label}
-                </button>
+                </Slot>
               )}
             </li>
           )
@@ -95,7 +107,7 @@ export function Breadcrumbs({
       </ol>
       {onDeeper && (
         <button type="button" className="vsl-breadcrumbs__next" onClick={onDeeper}>
-          {labels.deeper ?? 'open next ›'}
+          {labels.deeper}
         </button>
       )}
     </nav>

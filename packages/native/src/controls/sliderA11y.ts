@@ -1,4 +1,4 @@
-import { snapToStep } from '@vessel-ui/core'
+import { snapToStep } from '@vessel-ui/core/internal'
 
 /** For TalkBack / VoiceOver (Slider, VolumeFader): an adjustable named by its label, read as its display, swiped a
  * step at a time. No `onChange` = read-only. */

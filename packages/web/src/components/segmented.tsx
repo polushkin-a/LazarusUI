@@ -9,14 +9,14 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useRadioGroup } from '../a11y'
 import { FormValue } from '../form'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc } from '../system'
 import './segmented.css'
 
 export interface SegOption {
   value: string
   label?: ReactNode
-  icon?: string
+  icon?: IconSource
   disabled?: boolean
   /** Accessible name for an icon-only option. */
   title?: string

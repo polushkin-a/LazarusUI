@@ -6,7 +6,7 @@
 // Parts: .vsl-floating-tab-bar · __indicator · __tab[data-selected] · __glyph · __icon · __measure.
 import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react'
 import { useTabList } from '../a11y'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './floatbar.css'
 
@@ -19,7 +19,7 @@ const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
 export interface FloatingTabBarProps
   extends StyleProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'value' | 'onChange'> {
-  options: { value: string; label: string; icon: string; disabled?: boolean }[]
+  options: { value: string; label: string; icon: IconSource; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
 }

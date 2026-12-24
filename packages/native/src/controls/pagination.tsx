@@ -1,27 +1,22 @@
 // RN twin of web/components/pagination — Pagination.
 import { Pressable, Text, View } from 'react-native'
-import { clamp, pageItems, type Theme } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { clamp, pageItems } from '@vessel-ui/core/internal'
+import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isRtl, pstate, ui, useControlled, useT } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
-
-export interface PaginationLabels {
-  nav?: string
-  previous?: string
-  next?: string
-  page?: (n: number) => string
-}
 
 /** Pagination: the numbers of the pages, with ‹ and › around them. The first and the last page are always there. */
 export function Pagination({
   count,
   page: pageProp,
   defaultPage = 0,
-  onChange,
+  onPageChange,
   siblings = 1,
   compact,
   disabled,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -31,18 +26,19 @@ export function Pagination({
   page?: number
   defaultPage?: number
   /** Fires with the index of the page, from 0. */
-  onChange?: (page: number) => void
+  onPageChange?: (page: number) => void
   /** Pages shown on either side of the current one. Default 1. */
   siblings?: number
   /** "3 / 12" in place of the numbers, for a narrow place. */
   compact?: boolean
   disabled?: boolean
-  /** Texts (i18n). `page` names a button by its number, from 1. */
-  labels?: PaginationLabels
+  /** Its texts. */
+  labels?: LabelsOf<'pagination'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('pagination', own)
   const t = useT(tp)
-  const [value, setPage] = useControlled(pageProp, defaultPage, onChange)
+  const [value, setPage] = useControlled(pageProp, defaultPage, onPageChange)
   const last = Math.max(0, count - 1)
   const page = clamp(value, 0, last)
   const go = (to: number) => {
@@ -78,11 +74,11 @@ export function Pagination({
   return (
     <View
       role="navigation"
-      accessibilityLabel={labels.nav ?? 'Pages'}
+      accessibilityLabel={labels.nav}
       {...handleProps(box)}
       style={[{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 2 }, boxStyle(box)]}
     >
-      {arrow(-1, labels.previous ?? 'Previous page')}
+      {arrow(-1, labels.previous)}
       {compact ? (
         <Text accessibilityLiveRegion="polite" style={{ ...ui(600), ...text, color: t.on, paddingHorizontal: 8 }}>
           {page + 1} / {last + 1}
@@ -99,7 +95,7 @@ export function Pagination({
           return (
             <Pressable
               key={p}
-              {...a11yProps({ label: labels.page?.(p + 1) ?? `Page ${p + 1}`, current: on }, disabled)}
+              {...a11yProps({ label: labels.page(p + 1), current: on }, disabled)}
               disabled={disabled}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => go(p)}
@@ -115,7 +111,7 @@ export function Pagination({
           )
         })
       )}
-      {arrow(1, labels.next ?? 'Next page')}
+      {arrow(1, labels.next)}
     </View>
   )
 }

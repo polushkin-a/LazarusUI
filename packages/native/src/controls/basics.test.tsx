@@ -21,7 +21,7 @@ describe('Avatar', () => {
   it('is an image named by the person and the presence; decorative without a name', () => {
     const { container, rerender } = render(<Avatar name="Ada Lovelace" status="online" />)
     expect(screen.getByRole('img', { name: 'Ada Lovelace, Online' }).textContent).toBe('AL')
-    rerender(<Avatar status="online" statusLabel="[öñļîñé]" />)
+    rerender(<Avatar status="online" labels={{ online: '[öñļîñé]' }} />)
     expect(screen.getByRole('img', { name: '[öñļîñé]' })).toBeTruthy()
     for (const el of [<Avatar key="1" />, <Avatar key="2" name="Ada" aria-hidden />]) {
       rerender(el)
@@ -45,7 +45,7 @@ describe('Avatar', () => {
 
   it('a group shows `max`, counts the rest and sizes its avatars', () => {
     render(
-      <AvatarGroup max={2} total={9} size="large" moreLabel={(n) => `ещё ${n}`}>
+      <AvatarGroup max={2} total={9} size="large" labels={{ more: (n) => `ещё ${n}` }}>
         <Avatar name="Ada" />
         <Avatar name="Grace" size="small" />
         <Avatar name="Alan" />
@@ -137,7 +137,7 @@ describe('Link', () => {
     const { rerender } = render(<Link href="/a">Guide</Link>)
     expect(screen.getByRole('link', { name: 'Guide' }).getAttribute('href')).toBe('/a')
     rerender(
-      <Link href="/a" external externalLabel="[ñéŵ]">
+      <Link href="/a" external labels={{ browser: '[ñéŵ]' }}>
         Guide
       </Link>,
     )
@@ -182,7 +182,13 @@ describe('Alert', () => {
     const go = vi.fn()
     const close = vi.fn()
     const { container, rerender } = render(
-      <Alert tone="crit" title="x" action={{ label: 'Retry', onClick: go }} onClose={close} closeLabel="[Çļöšé]">
+      <Alert
+        tone="crit"
+        title="x"
+        action={{ label: 'Retry', onClick: go }}
+        onClose={close}
+        labels={{ close: '[Çļöšé]' }}
+      >
         Text
       </Alert>,
     )
@@ -266,7 +272,7 @@ it('wrappers that only take touches are no tab stops', () => {
       <Tooltip label="x">
         <Text>x</Text>
       </Tooltip>
-      <Dialog inline title="x" />
+      <Dialog open inline title="x" />
     </>,
   )
   const stops = [...container.querySelectorAll<HTMLElement>('[tabindex="0"]')]

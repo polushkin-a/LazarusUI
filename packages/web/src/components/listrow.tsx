@@ -5,14 +5,15 @@
 // Tokens: --vsl-row-height 60 · --vsl-row-radius 18 · --vsl-row-bg · --vsl-row-bg-hover ·
 // --vsl-row-title-font-size 14 · --vsl-row-chip-radius 12. Parts: .vsl-list-row[data-disabled] · __chip · __icon ·
 // __meta · __action · __title · __sub · __value · __right · __chevron.
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Slot } from '../render'
+import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
+import { Icon, type IconSource } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import './listrow.css'
 
 export interface ListRowProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onClick'> {
   /** Icon in the leading chip; leave out for no chip. */
-  icon?: string
+  icon?: IconSource
   /** Any leading node (an avatar) — wins over `icon`. */
   leading?: ReactNode
   title: ReactNode
@@ -25,7 +26,11 @@ export interface ListRowProps extends StyleProps, NativeProps<HTMLAttributes<HTM
   right?: ReactNode
   disabled?: boolean
   /** Makes the row pressable: its title becomes a button that covers the row. */
-  onClick?: () => void
+  onClick?: (e: MouseEvent<HTMLElement>) => void
+  /** Makes the row a link. */
+  href?: string
+  /** Makes the row your own link: a router's `<Link to="/x" />`. */
+  render?: ReactElement
   ref?: Ref<HTMLDivElement>
 }
 export function ListRow({
@@ -38,9 +43,12 @@ export function ListRow({
   right,
   disabled,
   onClick,
+  href,
+  render,
   ...props
 }: ListRowProps) {
   const { className, style, rest } = rootProps('vsl-list-row', props)
+  const pressable = !!(onClick || href !== undefined || render)
   const meta = (
     <span className="vsl-list-row__meta">
       <span className="vsl-list-row__title">{title}</span>
@@ -50,7 +58,7 @@ export function ListRow({
   return (
     <div
       data-disabled={disabled || undefined}
-      data-action={onClick ? '' : undefined}
+      data-action={pressable ? '' : undefined}
       {...rest}
       className={className}
       style={style}
@@ -61,15 +69,17 @@ export function ListRow({
             <Icon className="vsl-list-row__icon" name={icon} />
           </span>
         ))}
-      {onClick ? (
-        <button
-          type="button"
+      {pressable ? (
+        <Slot
+          as={href === undefined ? 'button' : 'a'}
+          render={render}
+          href={href}
           className={cx('vsl-list-row__action', 'vsl-unbutton')}
           disabled={disabled}
           onClick={onClick}
         >
           {meta}
-        </button>
+        </Slot>
       ) : (
         meta
       )}

@@ -8,10 +8,12 @@
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
 // Tokens: --vsl-slider-fill (--vsl-primary) · --vsl-slider-rest (--vsl-pc) · --vsl-slider-width (100%) ·
 // --vsl-label-font-size.
-import { hueStops, oklch } from '@vessel-ui/core'
+import { useLabels } from '../config'
+import { oklch } from '@vessel-ui/core'
+import { hueStops } from '@vessel-ui/core/internal'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
 import { FormValue } from '../form'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useControlled } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
 import './slider.css'
@@ -34,7 +36,7 @@ export interface SliderProps
   compact?: boolean
   /** The settings-row form: track 16, handle 4×32, no end dot . */
   inline?: boolean
-  icon?: string
+  icon?: IconSource
   /** Tick marks at fractions 0–1. */
   ticks?: number[]
   /** Labels under the track, spread evenly. */
@@ -44,9 +46,9 @@ export interface SliderProps
   /** Accessible name without a visible title (the slider itself gets it). Default: `label`, else `'Value'`. */
   'aria-label'?: string
   /** Fill colour — any CSS colour or theme var (`--vsl-slider-fill`), or a function that picks it for the value. */
-  tone?: string | ((v: number) => string)
-  /** Width (px or CSS, `--vsl-slider-width`). Default 100%. */
-  w?: Size
+  color?: string | ((v: number) => string)
+  /** Of the control. Default 100% (`--vsl-slider-width`). */
+  width?: Size
   /** Show the value to the right of the track. */
   readout?: boolean
   disabled?: boolean
@@ -70,14 +72,15 @@ export function Slider({
   ticks,
   scale,
   label,
-  tone,
-  w,
+  color,
+  width,
   readout,
   disabled,
   name,
   'aria-label': ariaLabel,
   ...props
 }: SliderProps) {
+  const labels = useLabels('slider')
   const [value, onChange, reset] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
   const display = displayProp ?? format(value)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
@@ -86,7 +89,7 @@ export function Slider({
   const handlers = {
     role: 'slider',
     tabIndex: disabled ? -1 : 0,
-    'aria-label': ariaLabel ?? label ?? 'Value',
+    'aria-label': ariaLabel ?? label ?? labels.name,
     'aria-valuemin': min,
     'aria-valuemax': max,
     'aria-valuenow': value,
@@ -96,8 +99,8 @@ export function Slider({
   }
   const vars: CSSVars = {
     '--_pct': `${pct}%`,
-    '--vsl-slider-fill': typeof tone === 'function' ? tone(value) : tone,
-    '--vsl-slider-width': toCss(w),
+    '--vsl-slider-fill': typeof color === 'function' ? color(value) : color,
+    '--vsl-slider-width': toCss(width),
   }
   const { className, style, rest } = rootProps('vsl-slider', props, vars)
   const root = {
@@ -163,7 +166,7 @@ export function Slider({
 }
 
 export interface HueSliderProps
-  extends Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'ticks' | 'tone'> {
+  extends Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'ticks' | 'color'> {
   /** Chroma of the track and the swatch (oklch, 0–0.37). Default 0.15. */
   chroma?: number
   /** Lightness of the track and the swatch (oklch, 0–1). Default 0.7. */
@@ -192,7 +195,7 @@ export function HueSlider({
       min={0}
       max={360}
       format={format}
-      tone={swatch}
+      color={swatch}
       style={{ '--vsl-hue-track': track, ...style } as CSSProperties}
     />
   )

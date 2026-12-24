@@ -18,8 +18,8 @@ export interface DocPage {
   summary: string
   /** Which package the page is about (default `web`). A native page shows its examples as code, not live. */
   platform?: 'native'
-  /** The module to import it from on its own: `@vessel-ui/web/<module>`. */
-  module: string
+  /** The entry its import line names. Default `@vessel-ui/web`. */
+  entry?: string
   /** Names exported for the import line. */
   imports: string[]
   /** api.json keys whose props tables to show. */

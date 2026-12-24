@@ -5,17 +5,15 @@ import {
   genTokensFromSeed,
   hueTones,
   PALETTE_ORDER,
-  type PaletteV2,
+  type Palette,
   SEEDS,
   type Seed,
-  type TokensV2,
+  type Scheme,
+  type Tokens,
 } from './palettes'
 
 // Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
 // `Theme` from those tokens and adds what the generator doesn't carry (shadows).
-
-export type Palette = PaletteV2
-export type Scheme = 'dark' | 'light'
 
 export interface Shadow {
   shadowColor: string
@@ -25,7 +23,7 @@ export interface Shadow {
   elevation: number
 }
 
-export interface Theme extends TokensV2 {
+export interface Theme extends Tokens {
   /** A dark scheme (some tokens derive differently: the fader handle). */
   dark: boolean
   // shadows (RN elevation — not expressible as an oklch token)
@@ -42,7 +40,7 @@ const shadow = (color: string, h: number, r: number, o: number, e: number): Shad
 })
 
 /** Wrap a v2 token set into a full Theme (adds the shadows). */
-function buildTheme(t: TokensV2, dark: boolean, shadowColor?: string): Theme {
+function buildTheme(t: Tokens, dark: boolean, shadowColor?: string): Theme {
   const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
   return {
     ...t,
@@ -76,7 +74,7 @@ export interface CreateThemeOptions {
   scheme?: Scheme
   /** Pin any token to an exact colour: hex, `rgb()` / `rgba()` or `oklch()` everywhere; on the web also any other CSS
    * colour (derived translucent tokens then use `color-mix()`). Applied last. */
-  tokens?: Partial<TokensV2>
+  tokens?: Partial<Tokens>
   /** Colour of both shadows (defaults to black on dark, slate on light). */
   shadowColor?: string
 }
@@ -110,7 +108,7 @@ export function createTheme(opts: CreateThemeOptions = {}): Theme {
 
 /** An `oklch()` colour as the `rgba()` React Native can paint (the browser takes either); others as given. */
 const toPaint = (c: string): string => (/^\s*oklch\(/i.test(c) && parseColor(c) ? withAlpha(c, 1) : c)
-const paintable = (tokens: Partial<TokensV2> | undefined): Partial<TokensV2> =>
+const paintable = (tokens: Partial<Tokens> | undefined): Partial<Tokens> =>
   Object.fromEntries(Object.entries(tokens ?? {}).map(([k, v]) => [k, toPaint(v as string)]))
 
 /** The active Theme as CSS custom properties for DOM surfaces (applied inline on the root element), so the

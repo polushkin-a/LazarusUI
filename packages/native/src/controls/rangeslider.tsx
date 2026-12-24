@@ -1,7 +1,9 @@
 // RN twin of web/components/rangeslider — RangeSlider.
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
-import { endLimits, moveEnd, nearestEnd, type RangeValue, type Theme } from '@vessel-ui/core'
+import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
+import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
+import { useLabels } from '../theme/config'
 import { mono, NO_SELECT, ui, useControlled, useT, useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
@@ -23,10 +25,10 @@ export function RangeSlider({
   label,
   'aria-label': ariaLabel,
   scale,
-  tone,
+  color,
   readout = !label,
   disabled,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -49,21 +51,22 @@ export function RangeSlider({
   /** Labels under the track, spread evenly. */
   scale?: string[]
   /** Fill colour. Default primary. */
-  tone?: string
+  color?: string
   /** Show the range to the right of the track. Default: when there is no `label`. */
   readout?: boolean
   disabled?: boolean
-  /** Accessible names of the handles (i18n), said after the slider's own. Default `Minimum` and `Maximum`. */
-  labels?: { min?: string; max?: string }
+  /** Accessible names of the handles, said after the slider's own. Default `Minimum` and `Maximum`. */
+  labels?: LabelsOf<'rangeSlider'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('rangeSlider', own)
   const t = useT(tp)
   const [value, setValue] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
   const [drag, setDrag] = useState(false)
   // The end being dragged; none while both are at one spot and the first move has yet to pick one.
   const [end, setEnd] = useState<0 | 1 | null>(null)
   const held = useRef<0 | 1 | null>(null)
-  const fill = tone ?? t.primary
+  const fill = color ?? t.primary
   const pct = (v: number) => (max > min ? ((v - min) / (max - min)) * 100 : 0)
   const a = pct(value[0])
   const b = pct(value[1])
@@ -115,7 +118,7 @@ export function RangeSlider({
     </View>
   )
   const handle = (i: 0 | 1) => {
-    const own = i ? (labels.max ?? 'Maximum') : (labels.min ?? 'Minimum')
+    const own = i ? labels.max : labels.min
     const name = [ariaLabel ?? label, own].filter(Boolean).join(', ')
     const [lo, hi] = endLimits(value, i, { min, max, gap: minGap })
     return (

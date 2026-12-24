@@ -1,11 +1,12 @@
 // RN twin of web/components/select — Select. A 44px --vsl-s2 pill that opens an --vsl-s1
 // options sheet below it (in flow, like the DOM): primary text + check on the selected row, group headers,
-// icons, hints, disabled rows, an in-sheet search, an error / note line and an optional Browse square.
+// icons, hints, disabled rows, an in-sheet search, an error / helper line and an optional Browse square.
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, pstate, ui, useT } from './base'
+import { a11yProps, pstate, ui, useOpen, useT } from './base'
 import { NO_OUTLINE } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -19,11 +20,14 @@ export function Select({
   onChange,
   disabled,
   error,
-  note,
+  helper,
   searchable,
   onBrowse,
-  label,
-  labels = {},
+  'aria-label': label,
+  labels: own,
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   t: tp,
   ...box
 }: {
@@ -33,29 +37,34 @@ export function Select({
   onChange: (v: string) => void
   disabled?: boolean
   error?: string
-  note?: string
+  /** Grey hint below. */
+  helper?: string
   searchable?: boolean
   onBrowse?: () => void
   /** Accessible name of the field (else the placeholder). */
-  label?: string
-  /** Texts (i18n), as on the DOM select. */
-  labels?: { search?: string; empty?: string; browse?: string }
+  'aria-label'?: string
+  /** Whether the list is open (controlled); leave out and the field keeps it itself. */
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Its texts. */
+  labels?: LabelsOf<'select'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('select', own)
   const t = useT(tp)
   // A height sizes the field, not the root: the sheet and the error line below it are inside the root too.
   const { height, ...rest } = boxStyle(box)
   const h = typeof height === 'number' ? height : 44
   const root = h === height ? rest : { ...rest, height }
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const [q, setQ] = useState('')
   const current = options.find((o) => o.value === value)
   const shown = searchable && q ? options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())) : options
   const isOpen = open && !disabled
-  const close = () => {
-    setOpen(false)
-    setQ('')
-  }
+  // Closed, by a press or by the app, the list forgets what was searched.
+  if (!isOpen && q) setQ('')
+  const close = () => setOpen(false)
   const pick = (o: SelectOption) => {
     onChange(o.value)
     close()
@@ -72,9 +81,9 @@ export function Select({
             },
             disabled,
           )}
-          accessibilityHint={error ?? note}
+          accessibilityHint={error ?? helper}
           disabled={disabled}
-          onPress={() => setOpen((o) => !o)}
+          onPress={() => setOpen(!open)}
           style={(s) => ({
             flex: 1,
             minWidth: 0,
@@ -102,7 +111,7 @@ export function Select({
         </Pressable>
         {onBrowse ? (
           <Pressable
-            {...a11yProps({ label: labels.browse ?? 'Browse' })}
+            {...a11yProps({ label: labels.browse })}
             onPress={onBrowse}
             style={(s) => ({
               width: 44,
@@ -137,15 +146,15 @@ export function Select({
               <TextInput
                 autoFocus
                 value={q}
-                placeholder={labels.search ?? 'Search…'}
-                accessibilityLabel={labels.search ?? 'Search…'}
+                placeholder={labels.search}
+                accessibilityLabel={labels.search}
                 placeholderTextColor={t.onVar}
                 onChangeText={setQ}
                 style={{ flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE }}
               />
             </View>
           ) : null}
-          <OptionList t={t} options={shown} value={value} onPick={pick} empty={labels.empty ?? 'No matches'} />
+          <OptionList t={t} options={shown} value={value} onPick={pick} empty={labels.empty} />
         </OptionSheet>
       ) : null}
       {error ? (
@@ -153,8 +162,8 @@ export function Select({
           <Icon name="error" filled size={15} color={t.crit} />
           <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{error}</Text>
         </View>
-      ) : note ? (
-        <Text style={{ marginTop: 7, ...ui(400), fontSize: 12, color: t.onVar }}>{note}</Text>
+      ) : helper ? (
+        <Text style={{ marginTop: 7, ...ui(400), fontSize: 12, color: t.onVar }}>{helper}</Text>
       ) : null}
     </View>
   )

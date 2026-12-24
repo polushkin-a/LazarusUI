@@ -2,8 +2,10 @@
 // drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
 // picker.
 import { Pressable, Text, View } from 'react-native'
-import { clamp, type Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import type { Theme, LabelsOf } from '@vessel-ui/core'
+import { clamp } from '@vessel-ui/core/internal'
+import { useLabels } from '../theme/config'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -19,30 +21,32 @@ function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
 /** Path field: a 44px pill (folder glyph + path) + a 44px Browse square. */
 export function PathField({
   value,
-  placeholder = 'Choose a folder',
-  glyph = 'folder',
+  placeholder,
+  icon = 'folder',
   error,
   dragOver,
   onBrowse,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
   value: string
   placeholder?: string
-  glyph?: string
+  /** Default `folder`. */
+  icon?: IconSource
   error?: string
   dragOver?: boolean
   onBrowse?: () => void
-  /** Texts (i18n), as on the DOM field. */
-  labels?: { browse?: string; drop?: string }
+  /** Its texts. */
+  labels?: LabelsOf<'pathField'>
   /** Web DOM only — accepted for API parity, unused on RN (no file drag-and-drop). */
   onDropPath?: (path: string) => void
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('pathField', own)
   const t = useT(tp)
   const over = !!dragOver
-  const browseLabel = labels.browse ?? 'Browse'
+  const browseLabel = labels.browse
   return (
     <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -63,7 +67,7 @@ export function PathField({
             borderColor: over ? t.primary : error ? t.crit : 'transparent',
           }}
         >
-          <Icon name={glyph} filled size={20} color={error ? t.crit : t.onVar} />
+          <Icon name={icon} filled size={20} color={error ? t.crit : t.onVar} />
           <Text
             numberOfLines={1}
             style={{
@@ -74,7 +78,7 @@ export function PathField({
               color: value ? t.on : t.onVar,
             }}
           >
-            {over ? (labels.drop ?? 'Drop it here') : value || placeholder}
+            {over ? labels.drop : value || (placeholder ?? labels.placeholder)}
           </Text>
         </View>
         <Pressable
@@ -116,7 +120,7 @@ export function DropArea({
   sub,
   progress = 0,
   onClick,
-  labels = {},
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -127,10 +131,11 @@ export function DropArea({
   /** Web DOM only — accepted for API parity, unused on RN. */
   onFiles?: (files: FileList) => void
   onClick?: () => void
-  /** Texts (i18n), as on the DOM drop area. */
-  labels?: { title?: string; over?: string; browse?: string }
+  /** Its texts. */
+  labels?: LabelsOf<'dropArea'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('dropArea', own)
   const t = useT(tp)
   const s: DropState = state ?? 'idle'
   const c = {
@@ -142,9 +147,8 @@ export function DropArea({
     disabled: { bd: t.outline, bg: 'transparent', fg: t.on },
   }[s]
   const ic = DROP_ICON[s]
-  const head = title ?? (s === 'over' ? (labels.over ?? 'Release to drop') : (labels.title ?? 'Drop files here'))
-  const subText =
-    sub ?? (s === 'idle' ? <Text style={{ ...ui(700), color: t.primary }}>{labels.browse ?? 'or browse'}</Text> : null)
+  const head = title ?? (s === 'over' ? labels.over : labels.title)
+  const subText = sub ?? (s === 'idle' ? <Text style={{ ...ui(700), color: t.primary }}>{labels.browse}</Text> : null)
   return (
     <Pressable
       {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, s === 'disabled')}

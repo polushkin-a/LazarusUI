@@ -4,11 +4,11 @@
 export interface ToastOptions {
   /** Showing a toast with the `id` of one that is up replaces it in place ("Uploading…" → "Done"). */
   id?: string
-  level?: 'info' | 'ok' | 'warn' | 'crit'
+  tone?: 'info' | 'ok' | 'warn' | 'crit'
   title: string
   text?: string
-  /** Leading icon (default per level). */
-  icon?: string
+  /** Leading icon (default per tone): a name, a path or an element. */
+  icon?: string | object
   /** A button; pressing it also closes the toast. */
   action?: { label: string; onClick: () => void }
   /** Seconds before it closes itself; `null` keeps it until it is closed. Default 5, and `null` for `crit`: an error
@@ -65,7 +65,7 @@ export function createToaster({ max = 3 }: { max?: number } = {}): Toaster {
       const item: ToastItem = {
         ...o,
         id,
-        duration: o.duration === undefined ? (o.level === 'crit' ? null : 5) : o.duration,
+        duration: o.duration === undefined ? (o.tone === 'crit' ? null : 5) : o.duration,
         version: old ? old.version + 1 : 0,
         leaving: false,
       }

@@ -1,8 +1,10 @@
 // Which form of a glyph a component draws, as on the web: filled for what is selected and for statuses.
 import { render } from '@testing-library/react'
 import { getTheme, ICON_PATHS } from '@vessel-ui/core'
+import { Text } from 'react-native'
 import { expect, it } from 'vitest'
 import { layout } from '../../vite/layout'
+import { Icon } from '../icons/Icon'
 import { Button, IconButton } from './buttons'
 import { Badge } from './feedback'
 import { Check, IconGrid, Note } from './fields'
@@ -57,4 +59,29 @@ it('statuses are filled, actions outlined', () => {
 it('the marks of a checkbox and a stepper are bold', () => {
   expect(drawn(<Check t={t} on />)).toEqual(['check_bold'])
   expect(drawn(<Stepper t={t} value={2} onChange={none} />)).toEqual(['remove_bold', 'add_bold'])
+})
+
+it('an icon can be an element, or a function that gets the size and the colour the component gives its own', () => {
+  const Mine = (p: { size?: number; color?: string; filled?: boolean }) => (
+    <Text testID="mine">{`${p.size} ${p.color} ${p.filled}`}</Text>
+  )
+  const draw = (p: { size: number; color: string; filled: boolean }) => <Mine {...p} />
+  const { getAllByTestId } = render(
+    <>
+      <Button t={t} icon={<Mine size={1} />}>
+        Go
+      </Button>
+      <Button t={t} icon={draw}>
+        Go
+      </Button>
+      <IconButton t={t} icon={draw} title="Go" selected />
+      <Icon name={draw} size={32} color="red" />
+    </>,
+  )
+  expect(getAllByTestId('mine').map((m) => m.textContent)).toEqual([
+    '1 undefined undefined',
+    `18 ${t.onPrimary} false`,
+    `18 ${t.onPc} true`,
+    '32 red false',
+  ])
 })

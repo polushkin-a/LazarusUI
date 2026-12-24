@@ -1,6 +1,7 @@
 // Popover, MenuButton, Drawer, ToastRegion.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { createToaster, TOAST_EXIT_MS } from '@vessel-ui/core'
+import { createToaster } from '@vessel-ui/core'
+import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from './buttons'
@@ -167,7 +168,7 @@ describe('Drawer', () => {
     return (
       <>
         <Button onClick={() => setOpen(true)}>Open</Button>
-        <Drawer {...p} open={open} onClose={() => setOpen(false)} title="Filters" closeLabel="[Çļöšé]">
+        <Drawer {...p} open={open} onClose={() => setOpen(false)} title="Filters" labels={{ close: '[Çļöšé]' }}>
           Text
         </Drawer>
       </>
@@ -250,7 +251,7 @@ describe('ToastRegion', () => {
     render(<ToastRegion toaster={toaster} />)
     act(() => {
       toaster.show({ title: 'First', duration: 2 })
-      toaster.show({ title: 'Second', level: 'crit' })
+      toaster.show({ title: 'Second', tone: 'crit' })
     })
     expect(titles()).toEqual(['First'])
     wait(2000)
@@ -268,7 +269,7 @@ describe('ToastRegion', () => {
     expect(said()).toEqual(['', ''])
     act(() => {
       toaster.show({ id: 'a', title: 'Saving', text: 'Two files' })
-      toaster.show({ title: 'Offline', level: 'crit' })
+      toaster.show({ title: 'Offline', tone: 'crit' })
     })
     expect(said()).toEqual(['Saving. Two files', 'Offline'])
     wait(1000)
@@ -294,7 +295,7 @@ describe('ToastRegion', () => {
   it('the action runs and closes the toast', () => {
     const undo = vi.fn()
     const toaster = createToaster()
-    render(<ToastRegion toaster={toaster} closeLabel="[Çļöšé]" />)
+    render(<ToastRegion toaster={toaster} labels={{ close: '[Çļöšé]' }} />)
     act(() => void toaster.show({ title: 'Deleted', action: { label: 'Undo', onClick: undo } }))
     expect(button('[Çļöšé]')).toBeTruthy()
     fireEvent.click(button('Undo'))
@@ -306,9 +307,7 @@ describe('ToastRegion', () => {
     const toaster = createToaster()
     const retry = () => void toaster.show({ id: 'a', title: 'Sending', duration: null })
     render(<ToastRegion toaster={toaster} />)
-    act(
-      () => void toaster.show({ id: 'a', title: 'Failed', level: 'crit', action: { label: 'Retry', onClick: retry } }),
-    )
+    act(() => void toaster.show({ id: 'a', title: 'Failed', tone: 'crit', action: { label: 'Retry', onClick: retry } }))
     fireEvent.click(button('Retry'))
     wait(1000)
     expect(titles()).toEqual(['Sending'])
@@ -341,7 +340,7 @@ describe('ToastRegion', () => {
     render(
       <>
         <button type="button">Page</button>
-        <ToastRegion toaster={toaster} label="Toasts" />
+        <ToastRegion toaster={toaster} aria-label="Toasts" />
       </>,
     )
     act(() => button('Page').focus())

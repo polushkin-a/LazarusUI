@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT } from './base'
 import { springTo, useReducedMotion } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -21,7 +21,7 @@ export function FloatingTabBar({
   t: tp,
   ...box
 }: {
-  options: { value: string; label: string; icon: string; disabled?: boolean }[]
+  options: { value: string; label: string; icon: IconSource; disabled?: boolean }[]
   value: string
   onChange: (v: string) => void
   t?: Theme

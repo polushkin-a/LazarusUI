@@ -20,8 +20,8 @@ describe('createToaster', () => {
   it('an error stays until it is closed; the rest go after 5 s, or as asked', () => {
     const t = createToaster({ max: 9 })
     t.show('a')
-    t.show({ title: 'b', level: 'crit' })
-    t.show({ title: 'c', level: 'crit', duration: 9 })
+    t.show({ title: 'b', tone: 'crit' })
+    t.show({ title: 'c', tone: 'crit', duration: 9 })
     t.show({ title: 'd', duration: null })
     expect(t.get().map((i) => i.duration)).toEqual([5, null, 9, null])
   })

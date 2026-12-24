@@ -94,7 +94,7 @@ it('a callback ref gets the input and is told when it goes, with or without a cl
 
 it('Stepper: a decimal comma is a decimal point', () => {
   const onChange = vi.fn()
-  render(<Stepper value={5} label="Gap" onChange={onChange} />)
+  render(<Stepper value={5} aria-label="Gap" onChange={onChange} />)
   const typeIn = (text: string) => {
     fireEvent.click(screen.getByLabelText('Gap'))
     const input = screen.getByLabelText('Gap')

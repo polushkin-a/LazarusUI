@@ -4,7 +4,7 @@
 // Tokens: --vsl-badge-height 24 (compact 20) · --vsl-badge-radius · --vsl-badge-font-size 12 · --vsl-badge-bg ·
 // --vsl-badge-fg · --vsl-dot-size 8 · --vsl-dot-color · --vsl-dot-ring · --vsl-dot-font-size 13.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './badge.css'
 
@@ -13,18 +13,18 @@ export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertia
 export interface BadgeProps extends StyleProps, NativeProps<HTMLAttributes<HTMLSpanElement>> {
   children?: ReactNode
   tone?: Tone
-  icon?: string
+  icon?: IconSource
   /** The 20px count form. */
   compact?: boolean
   /** Mono digits. */
   mono?: boolean
   /** Background / text colour overrides (any CSS colour) — same as `--vsl-badge-bg` / `--vsl-badge-fg`. */
-  bg?: string
   color?: string
+  textColor?: string
   ref?: Ref<HTMLSpanElement>
 }
-export function Badge({ children, tone = 'neutral', icon, compact, mono, bg, color, ...props }: BadgeProps) {
-  const vars: CSSVars = { '--vsl-badge-bg': bg, '--vsl-badge-fg': color }
+export function Badge({ children, tone = 'neutral', icon, compact, mono, color, textColor, ...props }: BadgeProps) {
+  const vars: CSSVars = { '--vsl-badge-bg': color, '--vsl-badge-fg': textColor }
   const { className, style, rest } = rootProps('vsl-badge', props, vars)
   return (
     <span

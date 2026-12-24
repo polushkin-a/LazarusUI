@@ -1,7 +1,8 @@
 // A layer that opens next to its trigger, shared by Popover and MenuButton. Not part of the public API.
 import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native'
-import { type FloatAlign, type FloatRect, type FloatSide, placeFloating } from '@vessel-ui/core'
+import type { FloatAlign, FloatSide } from '@vessel-ui/core'
+import { type FloatRect, placeFloating } from '@vessel-ui/core/internal'
 import { isRtl, useControlled } from './base'
 import { useInsets } from '../theme/insets'
 

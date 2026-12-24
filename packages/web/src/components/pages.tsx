@@ -4,6 +4,8 @@
 // card. The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
 // drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -18,23 +20,18 @@ import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './pages.css'
 
-export interface PageStripProps
-  extends StyleProps,
-    NativeProps<
-      HTMLAttributes<HTMLDivElement>,
-      'pages' | 'page' | 'onPage' | 'onAdd' | 'hot' | 'label' | 'title' | 'onMove' | 'movable' | 'addLabel'
-    > {
-  pages: number
+export interface PageStripProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** How many pages there are. */
+  count: number
+  /** The current page, from 0. */
   page: number
-  onPage: (i: number) => void
+  onPageChange: (page: number) => void
   onAdd?: () => void
   /** The page a dragged tile would land on (lights --vsl-primary). */
   hot?: number | null
-  label?: (i: number) => string
-  /** A card's tooltip and accessible name. */
-  title?: (i: number) => string
-  /** The add card's accessible name. */
-  addLabel?: string
+  /** `page` names a card and is its tooltip, `number` stands on it; both get the page's number, from 1. `add` names the
+   * add card. */
+  labels?: LabelsOf<'pageStrip'>
   /** Drag a card along the strip to reorder pages: page `from` takes `to`'s place. Absent = no dragging. */
   onMove?: (from: number, to: number) => void
   /** Only the first `movable` pages drag and take a dragged one (the rest — an empty page — stay put). */
@@ -43,19 +40,18 @@ export interface PageStripProps
 }
 
 export function PageStrip({
-  pages,
+  count,
   page,
-  onPage,
+  onPageChange,
   onAdd,
   hot,
-  label = (i) => String(i + 1),
-  title = (i) => `Page ${i + 1}`,
-  addLabel = 'Add page',
+  labels: own,
   onMove,
-  movable = pages,
+  movable = count,
   ref,
   ...props
 }: PageStripProps) {
+  const labels = useLabels('pageStrip', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-page-strip', props)
   const strip = useRef<HTMLDivElement>(null)
   const stripRef = useMergedRef(strip, ref)
@@ -113,7 +109,7 @@ export function PageStrip({
     onMove(from, to)
   }
   // While dragging, the cards already stand in the new order (each keeps its own number and key).
-  const order = Array.from({ length: pages }, (_, i) => i)
+  const order = Array.from({ length: count }, (_, i) => i)
   if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
   return (
     <div data-dragging={drag ? '' : undefined} {...vslRest} className={vslClass} style={vslStyle} ref={stripRef}>
@@ -123,24 +119,30 @@ export function PageStrip({
           type="button"
           className="vsl-page-strip__page"
           aria-current={i === page ? 'page' : undefined}
-          aria-label={title(i)}
+          aria-label={labels.page(i + 1)}
           aria-keyshortcuts={canMove && i < movable ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined}
           data-current={i === page || undefined}
           data-hot={i === hot || i === drag?.from || undefined}
           data-movable={(canMove && i < movable) || undefined}
-          title={title(i)}
+          title={labels.page(i + 1)}
           onPointerDown={(e) => down(e, i)}
           onKeyDown={(e) => key(e, i)}
           onClick={() => {
             if (dragged.current) dragged.current = false
-            else onPage(i)
+            else onPageChange(i)
           }}
         >
-          {label(i)}
+          {labels.number(i + 1)}
         </button>
       ))}
       {onAdd && (
-        <button type="button" className="vsl-page-strip__add" title={addLabel} aria-label={addLabel} onClick={onAdd}>
+        <button
+          type="button"
+          className="vsl-page-strip__add"
+          title={labels.add}
+          aria-label={labels.add}
+          onClick={onAdd}
+        >
           <Icon className="vsl-page-strip__add-icon" name="add" />
         </button>
       )}

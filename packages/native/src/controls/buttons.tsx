@@ -1,7 +1,7 @@
 // RN twin of web/components/buttons — Button, IconButton, Fab.
 import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { type PState, Squish, ui, useT } from './base'
 import { useLoop } from './motion'
 import type { StyleProps } from '../system'
@@ -61,14 +61,14 @@ export function Button({
   children: React.ReactNode
   variant?: BtnVariant
   size?: BtnSize
-  icon?: string
+  icon?: IconSource
   loading?: boolean
   block?: boolean
   disabled?: boolean
   onClick?: () => void
   /** Whether what the button opens is open. `Popover` and `MenuButton` set it. */
   'aria-expanded'?: boolean
-  /** RN only: an explicit theme (else the nearest ThemeProvider). */
+  /** RN only: an explicit theme (else the nearest VesselProvider). */
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
@@ -120,7 +120,7 @@ export function Button({
 export function IconButton({
   icon,
   size = 48,
-  glyph = 18,
+  iconSize = 18,
   selected,
   tonal,
   disabled,
@@ -130,9 +130,10 @@ export function IconButton({
   t: tp,
   ...box
 }: {
-  icon: string
+  icon: IconSource
   size?: number
-  glyph?: number
+  /** Default 18. */
+  iconSize?: number
   selected?: boolean
   tonal?: boolean
   disabled?: boolean
@@ -164,7 +165,7 @@ export function IconButton({
       {({ pressed, hovered }) => (
         <Icon
           name={icon}
-          size={glyph}
+          size={iconSize}
           filled={selected}
           color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar}
         />
@@ -181,7 +182,7 @@ export function Fab({
   t: tp,
   ...box
 }: {
-  icon?: string
+  icon?: IconSource
   /** Accessible name — a FAB has no visible text. */
   title?: string
   onClick?: () => void

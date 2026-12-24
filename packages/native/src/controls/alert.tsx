@@ -1,7 +1,9 @@
 // RN twin of web/components/alert — Alert.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../theme/config'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { ui, useT } from './base'
 import { Button, IconButton } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -17,7 +19,7 @@ export function Alert({
   icon,
   action,
   onClose,
-  closeLabel = 'Dismiss',
+  labels: own,
   t: tp,
   ...box
 }: {
@@ -26,15 +28,16 @@ export function Alert({
   /** The text under the title. */
   children?: React.ReactNode
   /** Icon in the chip (default per tone); `null` hides it. */
-  icon?: string | null
+  icon?: IconSource | null
   /** A small text button under the text. */
   action?: { label: string; onClick: () => void }
   /** Shows ✕ when given. */
   onClose?: () => void
-  /** Accessible name of ✕ (i18n). */
-  closeLabel?: string
+  /** `close` names ✕. */
+  labels?: LabelsOf<'alert'>
   t?: Theme
 } & StyleProps) {
+  const labels = useLabels('alert', own)
   const t = useT(tp)
   const l = {
     info: { bg: t.pc, chip: t.primary, fg: t.onPrimary, ink: t.onPc, icon: 'info' },
@@ -90,7 +93,7 @@ export function Alert({
         ) : null}
       </View>
       {onClose ? (
-        <IconButton icon="close" size={32} title={closeLabel} onClick={onClose} t={{ ...t, onVar: t.on }} />
+        <IconButton icon="close" size={32} title={labels.close} onClick={onClose} t={{ ...t, onVar: t.on }} />
       ) : null}
     </View>
   )

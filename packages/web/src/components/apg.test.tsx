@@ -221,7 +221,7 @@ describe('Select', () => {
         <Select
           label="Pick"
           name="letter"
-          note="Any will do"
+          helper="Any will do"
           defaultValue="x"
           options={[{ value: 'x', label: 'Loose' }, ...ABC.map((o) => ({ ...o, group: 'Greek' }))]}
         />
@@ -243,13 +243,15 @@ describe('Dialog', () => {
         <button type="button" onClick={() => setOpen(true)}>
           Open
         </button>
-        {open && <Dialog tone={tone} title="Sure?" onCancel={() => setOpen(false)} onConfirm={() => setOpen(false)} />}
+        {open && (
+          <Dialog open tone={tone} title="Sure?" onClose={() => setOpen(false)} onConfirm={() => setOpen(false)} />
+        )}
       </>
     )
   }
 
   it('a destructive dialog focuses Cancel; focus returns to the trigger; the scroll lock lifts', () => {
-    render(<Harness />)
+    render(<Harness tone="crit" />)
     const trigger = screen.getByRole('button', { name: 'Open' })
     trigger.focus()
     fireEvent.click(trigger)
@@ -261,10 +263,11 @@ describe('Dialog', () => {
     expect(document.documentElement.style.overflow).toBe('')
   })
 
-  it('a neutral dialog focuses the confirm button; a scrim press cancels', () => {
-    render(<Harness tone="primary" />)
+  it('a dialog is neutral unless told otherwise and focuses the confirm button; a scrim press cancels', () => {
+    render(<Harness />)
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    expect(active().textContent).toBe('Remove')
+    expect(active().textContent).toBe('OK')
+    expect(document.querySelector('.vsl-dialog .vsl-icon')).toBeNull()
     const scrim = screen.getByRole('dialog', { name: 'Sure?' })
     fireEvent.pointerDown(scrim)
     fireEvent.click(scrim)
@@ -285,7 +288,7 @@ describe('Dialog', () => {
 
   it('leaves the Esc key to the browser: a search field clears first, a popover inside closes first', () => {
     const onCancel = vi.fn()
-    render(<Dialog title="Sure?" onCancel={onCancel} />)
+    render(<Dialog open tone="crit" title="Sure?" onClose={onCancel} />)
     expect(fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })).toBe(true) // not prevented
     expect(onCancel).not.toHaveBeenCalled()
   })
@@ -298,9 +301,9 @@ describe('Dialog', () => {
     const before = proto.showModal
     proto.showModal = show
     try {
-      render(<Dialog title="Sure?" />)
-      const d = screen.getByRole('alertdialog')
-      const confirm = screen.getByRole('button', { name: 'Remove' })
+      render(<Dialog open title="Sure?" />)
+      const d = screen.getByRole('dialog')
+      const confirm = screen.getByRole('button', { name: 'OK' })
       confirm.focus()
       d.removeAttribute('open')
       confirm.blur()
@@ -451,7 +454,7 @@ describe('forms and uncontrolled state', () => {
             { value: 'h', label: 'Headphones' },
             { value: 's', label: 'Speakers' },
           ]}
-          defaultSelected={['s']}
+          defaultValue={['s']}
         />
       </form>,
     )

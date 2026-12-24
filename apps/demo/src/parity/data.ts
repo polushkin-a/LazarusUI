@@ -1,6 +1,7 @@
 // Shared specimen data for the React DOM ↔ React Native parity table: both columns render the same component
 // with these exact props, so any visual difference is the renderer's, not the demo's.
-import type { AccordionItem, MenuEntry, MultiOption, SelectOption, TreeSection } from '@vessel-ui/native'
+// The web's types: what fits them fits the native twins too (whose icons can also be functions).
+import type { MenuEntry, SelectOption, TreeSection } from '@vessel-ui/web'
 
 /** Table rows: key → component name + what the specimens show. Both spec files implement every key. */
 export const ROWS: { key: string; name: string; cap: string }[] = [
@@ -123,7 +124,7 @@ export const SELECT: SelectOption[] = [
   { value: 'video', label: 'Launch video', icon: 'videocam', group: 'Archived', hint: 'mp4' },
   { value: 'chat', label: 'Support chat', icon: 'forum', group: 'Archived', disabled: true },
 ]
-export const MULTI: MultiOption[] = [
+export const MULTI = [
   { value: 'd1', label: 'Headset', sub: 'USB', current: true },
   { value: 'd2', label: 'Speakers', sub: 'Built-in' },
   { value: 'd3', label: 'Display audio', sub: 'HDMI' },
@@ -184,7 +185,7 @@ export const SECRET = 'demo4f8a91c2d7e6b0'
 /** A picture that needs no network: two soft hills. */
 export const PICTURE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='320' height='160' fill='%23f3b07a'/%3E%3Ccircle cx='160' cy='70' r='30' fill='%23fff1d6'/%3E%3Cpath d='M0 120Q80 60 170 110T320 90V160H0Z' fill='%23b0578d'/%3E%3Cpath d='M0 140Q110 100 210 135T320 125V160H0Z' fill='%235b3a78'/%3E%3C/svg%3E"
-export const FAQ: AccordionItem[] = [
+export const FAQ = [
   {
     value: 'sync',
     icon: 'sync',

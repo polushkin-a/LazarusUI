@@ -75,11 +75,7 @@ import {
   iconCalendarMonthFill, iconWaterDropFill, iconHelpFill,
 } from './paths-fill'
 
-/**
- * Every icon by name — the whole set (≈182 KB). Import it only where you want all of them. A plain name is the
- * outlined glyph; `<name>_fill` is the filled one, where it differs.
- */
-export const ICON_PATHS: Record<string, string> = {
+const ICONS = {
   play_arrow: iconPlayArrow, pause: iconPause, skip_next: iconSkipNext, skip_previous: iconSkipPrevious,
   music_note: iconMusicNote, album: iconAlbum, mic: iconMic, mic_off: iconMicOff, headset: iconHeadset,
   headset_off: iconHeadsetOff, person_off: iconPersonOff, person: iconPerson, graphic_eq: iconGraphicEq,
@@ -214,6 +210,14 @@ export const ICON_PATHS: Record<string, string> = {
   location_on_fill: iconLocationOnFill, calendar_month_fill: iconCalendarMonthFill,
   water_drop_fill: iconWaterDropFill, help_fill: iconHelpFill,
 }
+
+/**
+ * Every icon by name — the whole set (≈182 KB). Import it only where you want all of them. A plain name is the
+ * outlined glyph; `<name>_fill` is the filled one, where it differs.
+ */
+export const ICON_PATHS: Readonly<Record<string, string>> = ICONS
+/** The names of the set. */
+export type IconName = keyof typeof ICONS
 
 /** The name drawn when an unknown icon is requested. */
 export const ICON_FALLBACK = 'extension'

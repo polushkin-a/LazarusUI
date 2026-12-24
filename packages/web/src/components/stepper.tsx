@@ -4,8 +4,10 @@
 // Tokens: --vsl-stepper-height 44 · --vsl-stepper-radius 22 · --vsl-stepper-button 36 · --vsl-stepper-font-size 17 ·
 // --vsl-stepper-value-width (64, 84 with a unit). Parts: .vsl-stepper[data-unit][data-editing][data-disabled] ·
 // __button · __icon · __value · __unit · __input.
-import { clamp as clampTo, numberOf, stepBy } from '@vessel-ui/core'
+import type { LabelsOf } from '@vessel-ui/core'
+import { clamp as clampTo, numberOf, stepBy } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
+import { useLabels } from '../config'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
@@ -33,8 +35,8 @@ export interface StepperProps
   /** How the value reads (default as-is). */
   format?: (v: number) => string
   /** Accessible names of the buttons. */
-  labels?: { decrease?: string; increase?: string }
-  /** Accessible name of the value (and the group). Default `'Value'`. */
+  labels?: LabelsOf<'stepper'>
+  /** Accessible name of the value (and the group). Default: `labels.name`. */
   'aria-label'?: string
   /** Submits the value with a `<form>` under this name. */
   name?: string
@@ -53,16 +55,18 @@ export function Stepper({
   valueWidth,
   parse = (s) => numberOf(s) ?? Number.NaN,
   format = String,
-  labels = {},
-  'aria-label': label = 'Value',
+  labels: own,
+  'aria-label': ariaLabel,
   name: fieldName,
   ...props
 }: StepperProps) {
+  const labels = useLabels('stepper', own)
+  const label = ariaLabel ?? labels.name
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [editing, setEditing] = useState(false)
   const clamp = (v: number) => clampTo(v, min, max)
-  const dec = labels.decrease ?? 'Decrease'
-  const inc = labels.increase ?? 'Increase'
+  const dec = labels.decrease
+  const inc = labels.increase
   // Typing ends with Enter (commit) or Esc (cancel): focus goes back to the value, not to <body>.
   const valueEl = useRef<HTMLSpanElement>(null)
   const refocus = useRef(false)

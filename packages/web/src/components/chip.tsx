@@ -4,8 +4,10 @@
 // --vsl-chip-selected-bg (--vsl-pc) · --vsl-chip-selected-fg (--vsl-on-pc) · --vsl-chip-padding-x 14.
 // Parts: .vsl-chip[data-selected][data-removable][data-disabled] · __icon · __main · __count · __remove ·
 // __remove-icon.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './chip.css'
 
@@ -13,7 +15,7 @@ export interface ChipProps
   extends StyleProps,
     NativeProps<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'type'> {
   label: ReactNode
-  icon?: string
+  icon?: IconSource
   /** A count after the label. */
   count?: number
   /** On: filled, toggled (`aria-pressed`). Controlled; leave out (with `defaultSelected`) for a chip that toggles
@@ -26,8 +28,8 @@ export interface ChipProps
   onClick?: (e: MouseEvent<HTMLButtonElement>) => void
   /** Adds a trailing ✕ button that calls this (an input chip). The chip then renders as a group of two buttons. */
   onRemove?: () => void
-  /** Accessible name of the ✕ button. Default `Remove <label>` (or `Remove` when the label is not text). */
-  removeLabel?: string
+  /** `remove` names the ✕ button. */
+  labels?: LabelsOf<'chip'>
   /** The chip's root: the `<button>`, or the `<span role="group">` of a removable chip. */
   ref?: Ref<HTMLElement>
 }
@@ -42,9 +44,10 @@ export function Chip({
   disabled,
   onClick: onClickProp,
   onRemove,
-  removeLabel,
+  labels: own,
   ...props
 }: ChipProps) {
+  const labels = useLabels('chip', own)
   const { className, style, rest } = rootProps('vsl-chip', props)
   // A toggle chip when either `selected` or `defaultSelected` is given; otherwise a plain action chip.
   const toggles = selectedProp !== undefined || defaultSelected !== undefined
@@ -82,7 +85,7 @@ export function Chip({
     )
   }
   // Two buttons side by side (never one inside the other): the chip's action, if any, and the ✕.
-  const removeName = removeLabel ?? (typeof label === 'string' ? `Remove ${label}` : 'Remove')
+  const removeName = labels.remove(typeof label === 'string' ? label : undefined)
   return (
     // biome-ignore lint/a11y/useSemanticElements: a <fieldset> can't sit inline in a row of chips; role=group is equivalent
     <span

@@ -2,8 +2,7 @@
 // and imports every entry from there.
 //   node scripts/check-packages.mjs [--keep]
 // 1. TypeScript finds the types of every entry, with the resolution of bundlers and with that of Node.
-// 2. Vite builds an app with all of @vessel-ui/web, and one with a single component from either of its entries, which
-//    takes in little else.
+// 2. Vite builds an app with all of @vessel-ui/web, and one with a single component, which takes in little else.
 // 3. Every package a build imports is one it asks for, and it asks for no other.
 // 4. Node runs @vessel-ui/core as it is.
 import { execFileSync } from 'node:child_process'
@@ -51,14 +50,7 @@ for (const name of ['core', 'web', 'native']) {
   const { exports } = JSON.parse(readFileSync(path.join(at, 'package.json'), 'utf8'))
   for (const [key, target] of Object.entries(exports)) {
     if (!target?.types) continue
-    const id = (sub) => `@vessel-ui/${name}${sub.slice(1)}`
-    if (!key.includes('*')) entries.push(id(key))
-    else
-      for (const file of readdirSync(path.join(at, path.dirname(target.default)))) {
-        const sub = key.replace('*', file.replace(/\.js$/, ''))
-        // An entry of its own, a hidden one or no module.
-        if (file.endsWith('.js') && !(sub in exports) && file !== 'index.js') entries.push(id(sub))
-      }
+    entries.push(`@vessel-ui/${name}${key.slice(1)}`)
   }
 }
 
@@ -66,7 +58,11 @@ const importAll = (ids) =>
   `${ids.map((id, i) => `import * as m${i} from '${id}'`).join('\n')}\nexport const all = [${ids.map((_, i) => `m${i}`)}]\n`
 writeFileSync(path.join(APP, 'all.ts'), importAll(entries))
 writeFileSync(path.join(APP, 'web.ts'), importAll(entries.filter((id) => id.startsWith('@vessel-ui/web'))))
-writeFileSync(path.join(APP, 'one.ts'), "export { Button } from '@vessel-ui/web/buttons'\n")
+// By its file, which no app can import: what a component weighs on its own.
+writeFileSync(
+  path.join(APP, 'one.ts'),
+  "export { Button } from './node_modules/@vessel-ui/web/components/buttons.js'\n",
+)
 writeFileSync(path.join(APP, 'root.ts'), "export { Button } from '@vessel-ui/web'\n")
 writeFileSync(
   path.join(APP, 'use.tsx'),

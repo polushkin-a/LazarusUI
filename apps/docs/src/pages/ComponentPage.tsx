@@ -91,7 +91,7 @@ function PropsTable({ name, native }: { name: string; native?: boolean }) {
 
 export function ComponentPage({ page }: { page: DocPage }) {
   const native = page.platform === 'native'
-  const from = `@vessel-ui/${native ? 'native' : 'web'}`
+  const from = page.entry ?? '@vessel-ui/web'
   const names = page.imports.join(', ')
   // The React Native twins of a web page's components.
   const twins = native ? [] : page.api.filter((n) => NATIVE[n])
@@ -100,9 +100,7 @@ export function ComponentPage({ page }: { page: DocPage }) {
       <Stack gap={8}>
         <Row gap={8}>
           <Badge tone="pc">{page.group}</Badge>
-          <Badge mono>
-            {from}/{page.module}
-          </Badge>
+          <Badge mono>{from}</Badge>
         </Row>
         <Text as="h1" variant="title" size="clamp(2rem, 4vw, 2.75rem)" style={{ margin: '8px 0 0' }}>
           {page.title}
@@ -110,14 +108,7 @@ export function ComponentPage({ page }: { page: DocPage }) {
         <P style={{ fontSize: 18 }}>{md(page.summary)}</P>
       </Stack>
       <H2 id="import">Import</H2>
-      {native ? (
-        <Code lang="tsx">{`import { ${names} } from '${from}/${page.module}'`}</Code>
-      ) : (
-        <>
-          <P>From the package root, or from the component's own module — it pulls in nothing else.</P>
-          <Code lang="tsx">{`import { ${names} } from '${from}/${page.module}'\n// or\nimport { ${names} } from '${from}'`}</Code>
-        </>
-      )}
+      <Code lang="tsx">{`import { ${names} } from '${from}'`}</Code>
       {page.demos.map((d) => (
         <section key={d.title}>
           <H2 id={d.title.toLowerCase().replace(/\W+/g, '-')}>{d.title}</H2>

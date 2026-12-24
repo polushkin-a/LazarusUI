@@ -133,9 +133,9 @@ describe('GridCanvas keyboard', () => {
   it('keyboard focus shows the tile’s edit affordances, as hover does', () => {
     render(<Grid onRemove={() => {}} />)
     const a = tile('a')
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Remove tile' })).toBeNull()
     act(() => a.focus())
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Remove tile' })).toBeTruthy()
   })
 })
 
@@ -246,7 +246,7 @@ describe('GridCanvas texts', () => {
     act(() => tile('a').focus())
     expect(screen.getByRole('button', { name: 'Убрать' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Повернуть' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Remove tile' })).toBeNull()
     act(() => tile('c').focus())
     expect(screen.getByRole('img', { name: 'Закреплено' })).toBeTruthy()
   })
@@ -254,8 +254,8 @@ describe('GridCanvas texts', () => {
   it('…and English without labels', () => {
     render(canvas())
     act(() => tile('a').focus())
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Rotate' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Remove tile' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Rotate tile' })).toBeTruthy()
   })
 
   it('a pointer drag onto a locked tile labels its ghost with the given “no room”, and the drop changes nothing', () => {

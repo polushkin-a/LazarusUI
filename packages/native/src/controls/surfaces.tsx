@@ -1,7 +1,8 @@
 // RN twin of web/components/surfaces — ListRow, Menu, Dialog, EmptyState.
+import { useLabels } from '../theme/config'
 import { Modal, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { Icon } from '../icons/Icon'
+import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
 import { Button } from './buttons'
 import { useInsets } from '../theme/insets'
@@ -20,7 +21,8 @@ export function ListRow({
   t: tp,
   ...box
 }: {
-  icon: string
+  /** Icon in the leading chip; leave out for no chip. */
+  icon?: IconSource
   title: string
   sub?: string
   value?: string
@@ -52,18 +54,20 @@ export function ListRow({
         paddingRight: 14,
       })}
     >
-      <View
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 12,
-          backgroundColor: t.s3,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name={icon} size={20} color={t.on} />
-      </View>
+      {icon ? (
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 12,
+            backgroundColor: t.s3,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name={icon} size={20} color={t.on} />
+        </View>
+      ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{title}</Text>
         {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
@@ -76,7 +80,7 @@ export function ListRow({
 }
 
 export interface MenuEntry {
-  icon?: string
+  icon?: IconSource
   label: string
   shortcut?: string
   danger?: boolean
@@ -157,32 +161,44 @@ export function Menu({
   )
 }
 
-/** Dialog: a confirm modal — scrim + r28 card, icon chip, title, body, Cancel / confirm. `inline` draws it in place. */
+/** Dialog: a modal with a question — scrim + r28 card, icon chip, title, text, Cancel / confirm. `inline` draws it in
+ * place. */
 export function Dialog({
-  icon = 'delete',
-  tone = 'crit',
+  open,
+  icon,
+  tone = 'primary',
   title,
-  body,
-  cancelLabel = 'Cancel',
-  confirmLabel = 'Remove',
+  text,
+  children,
+  cancelLabel,
+  confirmLabel,
   inline,
-  onCancel,
+  onClose,
   onConfirm,
   t: tp,
   ...box
 }: {
-  icon?: string
+  open: boolean
+  /** Cancel, Android's back and a press on the scrim ask for this; set `open` to false in it. */
+  onClose?: () => void
+  /** The confirm button. */
+  onConfirm?: () => void
+  /** Icon in a chip above the title. */
+  icon?: IconSource
+  /** `crit`: it destroys something (a red confirm button). Default `primary`. */
   tone?: 'crit' | 'primary'
   title: string
-  body?: React.ReactNode
+  text?: React.ReactNode
+  /** Free content between the text and the buttons. */
+  children?: React.ReactNode
+  /** Default: `labels.dialog` of the VesselProvider, "Cancel" and "OK". Say what happens: "Delete", "Send". */
   cancelLabel?: string
   confirmLabel?: string
   inline?: boolean
-  onCancel?: () => void
-  onConfirm?: () => void
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
+  const labels = useLabels('dialog')
   const crit = tone === 'crit'
   const safe = useInsets()
   const clear = {
@@ -218,28 +234,31 @@ export function Dialog({
         boxStyle(box),
       ]}
     >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 14,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: crit ? t.critC : t.pc,
-        }}
-      >
-        <Icon name={icon} size={21} filled color={crit ? t.crit : t.onPc} />
-      </View>
+      {icon ? (
+        <View
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 14,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: crit ? t.critC : t.pc,
+          }}
+        >
+          <Icon name={icon} size={21} filled color={crit ? t.crit : t.onPc} />
+        </View>
+      ) : null}
       <Text accessibilityRole="header" style={{ ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on }}>
         {title}
       </Text>
-      {body ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar }}>{body}</Text> : null}
+      {text ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar }}>{text}</Text> : null}
+      {children}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 6 }}>
-        <Button variant="text" onClick={onCancel} t={t}>
-          {cancelLabel}
+        <Button variant="text" onClick={onClose} t={t}>
+          {cancelLabel ?? labels.cancel}
         </Button>
         <Button variant={crit ? 'danger' : 'filled'} onClick={onConfirm} t={t}>
-          {confirmLabel}
+          {confirmLabel ?? labels.confirm}
         </Button>
       </View>
     </Pressable>
@@ -248,7 +267,7 @@ export function Dialog({
     <Pressable
       accessible={false}
       tabIndex={-1}
-      onPress={inline ? undefined : onCancel}
+      onPress={inline ? undefined : onClose}
       style={{
         flex: inline ? undefined : 1,
         borderRadius: inline ? 24 : 0,
@@ -262,9 +281,9 @@ export function Dialog({
       {card}
     </Pressable>
   )
-  if (inline) return scrim
+  if (inline) return open ? scrim : null
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onCancel}>
+    <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
       {scrim}
     </Modal>
   )
@@ -279,7 +298,7 @@ export function EmptyState({
   t: tp,
   ...box
 }: {
-  icon: string
+  icon?: IconSource
   title: string
   text?: string
   action?: { label: string; onClick: () => void }
@@ -303,7 +322,7 @@ export function EmptyState({
         boxStyle(box),
       ]}
     >
-      <Icon name={icon} size={32} color={t.onVar} />
+      {icon ? <Icon name={icon} size={32} color={t.onVar} /> : null}
       <Text style={{ ...ui(700), fontSize: 15, color: t.on, textAlign: 'center' }}>{title}</Text>
       {text ? <Text style={{ ...ui(400), fontSize: 12.5, color: t.onVar, textAlign: 'center' }}>{text}</Text> : null}
       {action ? (

@@ -9,10 +9,12 @@
 // Parts: .vsl-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron
 // · __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
+import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
+import { useLabels } from '../config'
 import { isRtl, useRovingKeys } from '../a11y'
 import { FormValue } from '../form'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
 import './tree.css'
 
@@ -29,7 +31,7 @@ export interface TreeRow {
 export interface TreeSection {
   id: string
   name: string
-  icon: string
+  icon: IconSource
   total: number
   rows: TreeRow[]
   disabled?: boolean
@@ -56,8 +58,8 @@ export interface TreeSelectProps
   defaultExpanded?: string[]
   /** Submits each ticked path with a `<form>` under this name. */
   name?: string
-  /** Texts (i18n): `warn` reads under a `warn` row (default `Needs attention`). */
-  labels?: { warn?: string }
+  /** `warn` stands under a `warn` row. */
+  labels?: LabelsOf<'treeSelect'>
   ref?: Ref<HTMLDivElement>
 }
 
@@ -70,9 +72,10 @@ export function TreeSelect({
   onChange,
   defaultExpanded,
   name,
-  labels = {},
+  labels: own,
   ...props
 }: TreeSelectProps) {
+  const labels = useLabels('treeSelect', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-tree-select', props)
   const base = useId()
   const [checked, setChecked, reset] = useControlled(valueProp, defaultValue, onChange)
@@ -212,7 +215,7 @@ export function TreeSelect({
             {r.warn && <Icon className="vsl-tree-select__warn-icon" name="warning" filled />}
           </span>
           <span className="vsl-tree-select__path" id={domId(`${key}-d`)}>
-            {r.warn ? (labels.warn ?? 'Needs attention') : r.path}
+            {r.warn ? labels.warn : r.path}
           </span>
         </span>
         {r.value && (

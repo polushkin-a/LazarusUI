@@ -3,22 +3,25 @@
 // dividers. Tokens: --vsl-menu-min-width 240 · --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow ·
 // --vsl-option-height 40 · --vsl-option-radius 12. Parts: .vsl-menu · __item[data-danger] · __icon · __label ·
 // __shortcut · __divider.
-import { type HTMLAttributes, type KeyboardEvent, type Ref, useState } from 'react'
+import { Slot } from '../render'
+import { type HTMLAttributes, type KeyboardEvent, type ReactElement, type Ref, useState } from 'react'
 import { useRovingKeys } from '../a11y'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './menu.css'
 
 export interface MenuEntry {
   /** Stable key (defaults to the position and label). */
   id?: string
-  icon?: string
+  icon?: IconSource
   label: string
   shortcut?: string
   danger?: boolean
   divider?: boolean
   disabled?: boolean
   onClick?: () => void
+  /** Makes the item your own link: a router's `<Link to="/x" />`, or an `<a href>`. */
+  render?: ReactElement
 }
 export interface MenuProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   items: MenuEntry[]
@@ -45,7 +48,14 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
     if (e.key === 'Escape' && onClose && !e.defaultPrevented) {
       e.preventDefault()
       onClose()
-    } else roving(e)
+      return
+    }
+    roving(e)
+    // A button takes Space by itself, a link (`render`) doesn't.
+    if (e.key === ' ' && !e.defaultPrevented && e.target instanceof HTMLAnchorElement) {
+      e.preventDefault()
+      e.target.click()
+    }
   }
   return (
     <div role="menu" aria-orientation="vertical" {...rest} onKeyDown={onKey} className={className} style={style}>
@@ -54,9 +64,10 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
           // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
           <div key={it.id ?? `d-${i}`} className="vsl-menu__divider" role="separator" />
         ) : (
-          <button
+          <Slot
             key={it.id ?? `${i}-${it.label}`}
-            type="button"
+            as="button"
+            render={it.render}
             role="menuitem"
             tabIndex={i === stop ? 0 : -1}
             className="vsl-menu__item"
@@ -72,7 +83,7 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
             {it.icon && <Icon className="vsl-menu__icon" name={it.icon} />}
             <span className="vsl-menu__label">{it.label}</span>
             {it.shortcut && <span className="vsl-menu__shortcut">{it.shortcut}</span>}
-          </button>
+          </Slot>
         ),
       )}
     </div>

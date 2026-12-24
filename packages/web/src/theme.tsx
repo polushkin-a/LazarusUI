@@ -1,7 +1,9 @@
 'use client'
+import { ConfigProvider } from './config'
 import { type ReactNode, type Ref, useEffect } from 'react'
 import { useIsoLayoutEffect } from './a11y'
-import { FONTS_URL, type Theme, themeCssVars } from '@vessel-ui/core'
+import { type AppLabels, type Theme, themeCssVars } from '@vessel-ui/core'
+import { FONTS_URL } from '@vessel-ui/core/internal'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
 import './theme.css'
 
@@ -106,16 +108,22 @@ export function ThemeScope({
 }
 
 export interface VesselProviderProps extends ThemeScopeProps {
+  /** Your own words for the texts the components write themselves, in place of English: `{ dialog: { cancel: 'Abbrechen' }
+   * }`, see `LABELS`. Some are functions, so give them in a client component. */
+  labels?: AppLabels
+  /** The language of dates, numbers and text order (`'de-DE'`). Default: the browser's. */
+  locale?: string
   /** Load Onest and Geist Mono from Google Fonts (default false: no third-party request unless asked). */
   fonts?: boolean
 }
 
-/** One wrapper for an app: global styles + a themed scope. Nest more `<ThemeScope>`s to re-theme parts of the tree. */
-export function VesselProvider({ fonts = false, className, ...props }: VesselProviderProps) {
+/** One wrapper for an app: its fonts, a themed scope, its words and its language. Nest more `<ThemeScope>`s to re-theme
+ * parts of the tree, or a `<ConfigProvider>` to give a part another language. */
+export function VesselProvider({ fonts = false, labels, locale, className, ...props }: VesselProviderProps) {
   return (
-    <>
+    <ConfigProvider labels={labels} locale={locale}>
       <VesselGlobalStyle fonts={fonts} />
       <ThemeScope {...props} className={cx('vsl-provider', className)} />
-    </>
+    </ConfigProvider>
   )
 }

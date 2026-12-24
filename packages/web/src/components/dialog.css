@@ -71,7 +71,7 @@
     letter-spacing: -0.02em;
     color: var(--vsl-on);
   }
-  .vsl-dialog__body {
+  .vsl-dialog__text {
     font-size: var(--vsl-dialog-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     color: var(--vsl-on-var);
     line-height: 1.45;

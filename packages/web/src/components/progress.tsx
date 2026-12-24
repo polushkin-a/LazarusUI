@@ -5,7 +5,8 @@
 // -height / -radius; --vsl-wave-width 150 · --vsl-wave-color; --vsl-loader-size 20 (26 on the tile) ·
 // --vsl-loader-color. Parts: .vsl-progress · __fill · __indeterminate; .vsl-skeleton;
 // .vsl-wave-progress · __wave · __line; .vsl-loader[data-container] · __shape · __morph · __still.
-import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@vessel-ui/core'
+import { useLabels } from '../config'
+import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@vessel-ui/core/internal'
 import type { HTMLAttributes, Ref } from 'react'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
 import './progress.css'
@@ -19,11 +20,12 @@ export interface ProgressProps extends StyleProps, NativeProps<HTMLAttributes<HT
   thickness?: Size
   /** Fill colour (any CSS colour). */
   color?: string
-  /** Accessible name for screen readers. Default `'Progress'`; `aria-labelledby` wins when you pass it. */
-  label?: string
+  /** Names it for screen readers. Default: `labels.progress.name` of the VesselProvider. */
+  'aria-label'?: string
   ref?: Ref<HTMLDivElement>
 }
-export function Progress({ value, width, thickness, color, label = 'Progress', ...props }: ProgressProps) {
+export function Progress({ value, width, thickness, color, ...props }: ProgressProps) {
+  const { name } = useLabels('progress')
   const vars: CSSVars = {
     '--vsl-progress-width': toCss(width),
     '--vsl-progress-height': toCss(thickness),
@@ -33,7 +35,7 @@ export function Progress({ value, width, thickness, color, label = 'Progress', .
   return (
     <div
       role="progressbar"
-      aria-label={label}
+      aria-label={name}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value == null ? undefined : Math.round(value * 100)}
@@ -80,15 +82,16 @@ export interface WaveProgressProps extends StyleProps, NativeProps<HTMLAttribute
   width?: Size
   /** Line colour (any CSS colour). Default `--vsl-primary` (`--vsl-wave-color`). */
   color?: string
-  /** Accessible name for screen readers. Default `'Loading'`. */
-  label?: string
+  /** Names it for screen readers. Default: `labels.loader.name` of the VesselProvider. */
+  'aria-label'?: string
   ref?: Ref<HTMLDivElement>
 }
-export function WaveProgress({ width, color, label = 'Loading', ...props }: WaveProgressProps) {
+export function WaveProgress({ width, color, ...props }: WaveProgressProps) {
+  const { name } = useLabels('loader')
   const vars: CSSVars = { '--vsl-wave-width': toCss(width), '--vsl-wave-color': color }
   const { className, style, rest } = rootProps('vsl-wave-progress', props, vars)
   return (
-    <div role="progressbar" aria-label={label} {...rest} className={className} style={style}>
+    <div role="progressbar" aria-label={name} {...rest} className={className} style={style}>
       <svg className="vsl-wave-progress__wave" viewBox={`0 0 ${WAVELEN} 10`} aria-hidden="true">
         <path className="vsl-wave-progress__line" d={WAVE} />
       </svg>
@@ -109,11 +112,12 @@ export interface LoaderProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   container?: boolean
   /** Shape colour (any CSS colour, `--vsl-loader-color`). Default `--vsl-primary`. */
   color?: string
-  /** Accessible name. Default `Loading`. */
-  label?: string
+  /** Names it for screen readers. Default: `labels.loader.name` of the VesselProvider. */
+  'aria-label'?: string
   ref?: Ref<HTMLSpanElement>
 }
-export function Loader({ size, container, color, label = 'Loading', ...props }: LoaderProps) {
+export function Loader({ size, container, color, ...props }: LoaderProps) {
+  const { name } = useLabels('loader')
   const vars: CSSVars = {
     '--vsl-loader-size': typeof size === 'number' ? sc(size) : size,
     '--vsl-loader-color': color,
@@ -138,7 +142,7 @@ export function Loader({ size, container, color, label = 'Loading', ...props }: 
   return (
     <span
       role="status"
-      aria-label={label}
+      aria-label={name}
       data-container={container || undefined}
       {...rest}
       className={className}

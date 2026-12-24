@@ -13,17 +13,17 @@
     box-shadow: var(--vsl-toast-shadow, 0 12px 32px rgba(0, 0, 0, 0.22));
     overflow: hidden;
   }
-  .vsl-toast[data-level="ok"] {
+  .vsl-toast[data-tone="ok"] {
     --_c: var(--vsl-ok);
     --_chip-bg: var(--vsl-ok-c);
     --_chip-fg: var(--vsl-ok);
   }
-  .vsl-toast[data-level="warn"] {
+  .vsl-toast[data-tone="warn"] {
     --_c: var(--vsl-warn);
     --_chip-bg: var(--vsl-warn-c);
     --_chip-fg: var(--vsl-warn);
   }
-  .vsl-toast[data-level="crit"] {
+  .vsl-toast[data-tone="crit"] {
     --_c: var(--vsl-crit);
     --_chip-bg: var(--vsl-crit-c);
     --_chip-fg: var(--vsl-crit);

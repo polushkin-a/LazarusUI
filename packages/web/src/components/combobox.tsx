@@ -7,12 +7,14 @@
 // Options can come from a server: turn the built-in filter off (`filter={false}`), load on `onQuery` and set `loading`.
 // Parts: TextField's, under .vsl-field.vsl-combobox[data-open] · __button · __icon · __sheet[data-side] · __status, and
 // Select's option parts. Tokens: see ./field and ./select.
-import { matchesText } from '@vessel-ui/core'
+import type { LabelsOf } from '@vessel-ui/core'
+import { matchesText } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
+import { useLabels } from '../config'
 import { composing, useFloating } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, cx, useControlled, useMergedRef } from '../system'
+import { type CSSVars, cx, useControlled, useMergedRef, useOpen } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
 import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
 import { focusInside, type TextFieldProps, useFieldIds } from './textfield'
@@ -52,14 +54,20 @@ export interface ComboboxProps
   allowCustom?: boolean
   /** Leave out ✕, which clears the value. */
   hideClear?: boolean
-  /** Texts (i18n). */
-  labels?: { empty?: string; loading?: string; clear?: string; open?: string }
+  /** Whether the list is open (controlled); leave out and the field keeps it itself. */
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Its texts. */
+  labels?: LabelsOf<'combobox'>
 }
 
 const byText = (o: SelectOption, q: string) => matchesText(`${o.label} ${o.sub ?? ''}`, q)
 
 /** Marks the first match, whichever it is once the options are there. */
 const BEST = -2
+/** Marks none: an emptied field that Enter clears. */
+const NONE = -3
 
 export function Combobox({
   options,
@@ -71,7 +79,10 @@ export function Combobox({
   loading,
   allowCustom,
   hideClear,
-  labels = {},
+  labels: own,
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   placeholder,
   icon,
   disabled,
@@ -88,10 +99,11 @@ export function Combobox({
   'aria-label': ariaLabel,
   ...frame
 }: ComboboxProps) {
+  const labels = useLabels('combobox', own)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   // The typed text; `null` while the field shows the chosen label.
   const [query, setQuery] = useState<string | null>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const [mark, setActive] = useState(-1)
   const pill = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -108,8 +120,19 @@ export function Combobox({
   const shown = arrange(query && filter ? options.filter((o) => filter(o, query)) : options)
   const active = mark === BEST ? firstEnabled(shown) : mark
   const isOpen = open && !locked
+  // Opened by a press, a key or the app: on the chosen option.
+  const [was, setWas] = useState(false)
+  if (isOpen !== was) {
+    setWas(isOpen)
+    if (!isOpen) setActive(-1)
+    else if (mark === -1) setActive(shown.findIndex((o) => o.value === value && !o.disabled))
+  }
   const optId = (i: number) => `${id}-opt-${i}`
   useFloating(pill, sheet, isOpen, { matchWidth: true })
+  // The keys work in the field, and leaving it closes the list: so it has the focus, whoever opened it.
+  useEffect(() => {
+    if (isOpen) input.current?.focus()
+  }, [isOpen])
   // The active option stays in view.
   useEffect(() => {
     if (isOpen && active >= 0) document.getElementById(optId(active))?.scrollIntoView?.({ block: 'nearest' })
@@ -121,13 +144,9 @@ export function Combobox({
   }
   const show = () => {
     if (isOpen || locked) return
-    setActive(shown.findIndex((o) => o.value === value && !o.disabled))
     setOpen(true)
   }
-  const close = () => {
-    setOpen(false)
-    setActive(-1)
-  }
+  const close = () => setOpen(false)
   const choose = (v: string) => {
     close()
     search(null)
@@ -151,7 +170,7 @@ export function Combobox({
     if (e.defaultPrevented || composing(e) || locked) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      const at = isOpen ? active : -1
+      const at = isOpen ? Math.max(active, -1) : -1
       if (!isOpen) show()
       // Opened on the chosen option: it is the first stop.
       if (!isOpen && current && query === null) return
@@ -236,7 +255,7 @@ export function Combobox({
             setOpen(true)
             // The best match is ready for Enter; not in an emptied field, which Enter clears, nor where the text itself
             // can be the value.
-            setActive(q.trim() && !allowCustom ? BEST : -1)
+            setActive(q.trim() && !allowCustom ? BEST : NONE)
           }}
           onBlur={(e) => {
             inputProps?.onBlur?.(e)
@@ -247,8 +266,8 @@ export function Combobox({
           <button
             type="button"
             className="vsl-combobox__button"
-            aria-label={labels.clear ?? 'Clear'}
-            title={labels.clear ?? 'Clear'}
+            aria-label={labels.clear}
+            title={labels.clear}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               choose('')
@@ -265,7 +284,7 @@ export function Combobox({
           // ↓ in the field does the same, so Tab passes it by (APG).
           tabIndex={-1}
           disabled={locked}
-          aria-label={labels.open ?? 'Show options'}
+          aria-label={labels.open}
           aria-expanded={isOpen}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
@@ -292,7 +311,7 @@ export function Combobox({
             </div>
           ) : (
             <div className="vsl-select__empty" role="status">
-              {loading ? (labels.loading ?? 'Loading…') : (labels.empty ?? 'No matches')}
+              {loading ? labels.loading : labels.empty}
             </div>
           )}
         </div>

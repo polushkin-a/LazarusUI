@@ -2,7 +2,7 @@ import { render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { HueSlider } from './hueSlider'
 import { Slider, VolumeFader } from './slider'
-import { hueStops } from '@vessel-ui/core'
+import { hueStops } from '@vessel-ui/core/internal'
 import { useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
 
@@ -22,7 +22,7 @@ describe('Slider (native)', () => {
   })
 
   it('the Volume fader too, read as a percentage', () => {
-    render(<VolumeFader title="Mic" value={120} onChange={() => {}} />)
+    render(<VolumeFader label="Mic" value={120} onChange={() => {}} />)
     expect(screen.getByRole('slider', { name: 'Mic' }).getAttribute('aria-valuetext')).toBe('120 %')
   })
 

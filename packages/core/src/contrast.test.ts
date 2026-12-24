@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contrastRatio, luminance } from './contrast'
-import { genTokens, PALETTE_ORDER, type TokensV2 } from './palettes'
+import { genTokens, PALETTE_ORDER, type Tokens } from './palettes'
 
 describe('contrastRatio', () => {
   it('matches the WCAG reference points', () => {
@@ -16,7 +16,7 @@ describe('contrastRatio', () => {
 })
 
 /** Text / surface pairs every palette must keep at WCAG AA (4.5:1) in both schemes. */
-const PAIRS: [keyof TokensV2, keyof TokensV2][] = [
+const PAIRS: [keyof Tokens, keyof Tokens][] = [
   ['on', 'bg'],
   ['on', 's1'],
   ['on', 's2'],

@@ -5,8 +5,9 @@
 // Parts: .vsl-card[data-variant][data-action][data-disabled] · __media · __head · __chip · __icon · __meta · __title ·
 // __action · __sub · __right · __body · __footer. Tokens: --vsl-card-padding 16 · --vsl-card-radius 22 ·
 // --vsl-card-bg · --vsl-card-bg-hover · --vsl-card-gap 12 · --vsl-card-shadow · --vsl-card-title-font-size 16.
-import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Slot } from '../render'
+import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
+import { Icon, type IconSource } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import './card.css'
 
@@ -21,7 +22,7 @@ export interface CardProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDi
   headingLevel?: HeadingLevel
   sub?: ReactNode
   /** Icon in the leading chip. */
-  icon?: string
+  icon?: IconSource
   /** Any leading node (an avatar) — wins over `icon`. */
   leading?: ReactNode
   /** Any trailing node in the heading row (a menu button, a badge). Stays pressable on a pressable card. */
@@ -36,6 +37,8 @@ export interface CardProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDi
   onClick?: (e: MouseEvent<HTMLElement>) => void
   /** Makes the whole card one link. */
   href?: string
+  /** Makes the whole card your own link: a router's `<Link to="/x" />`. */
+  render?: ReactElement
   disabled?: boolean
   ref?: Ref<HTMLDivElement>
 }
@@ -52,32 +55,27 @@ export function Card({
   children,
   onClick,
   href,
+  render,
   disabled,
   'aria-label': label,
   ...props
 }: CardProps) {
   const { className, style, rest } = rootProps('vsl-card', props)
-  const pressable = !!(onClick || href !== undefined)
+  const pressable = !!(onClick || href !== undefined || render)
   const Title = headingLevel ? (`h${headingLevel}` as const) : 'div'
-  const cls = cx('vsl-card__action', 'vsl-unbutton')
-  const action = (text: ReactNode) =>
-    href !== undefined ? (
-      // A disabled link has no `href`: it can't be followed or focused.
-      <a
-        className={cls}
-        href={disabled ? undefined : href}
-        role={disabled ? 'link' : undefined}
-        aria-disabled={disabled || undefined}
-        aria-label={label}
-        onClick={disabled ? undefined : onClick}
-      >
-        {text}
-      </a>
-    ) : (
-      <button type="button" className={cls} disabled={disabled} aria-label={label} onClick={onClick}>
-        {text}
-      </button>
-    )
+  const action = (text: ReactNode) => (
+    <Slot
+      as={href === undefined ? 'button' : 'a'}
+      render={render}
+      className={cx('vsl-card__action', 'vsl-unbutton')}
+      href={href}
+      disabled={disabled}
+      aria-label={label}
+      onClick={onClick}
+    >
+      {text}
+    </Slot>
+  )
   const lead =
     leading ??
     (icon && (

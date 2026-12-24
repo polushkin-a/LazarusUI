@@ -14,6 +14,7 @@
 // · __thumb · __name · __text · __sub · __hint · __check · __empty · __note[data-error]. Tokens: the field family
 // (./field) + --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow · --vsl-option-height 40 · --vsl-option-radius
 // 12 · --vsl-select-max-height 320 · --vsl-thumb-radius 6 · --vsl-z-popover 1000.
+import type { LabelsOf } from '@vessel-ui/core'
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -24,10 +25,11 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useLabels } from '../config'
 import { composing, useFloating, useRovingKeys } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useControlled, useMergedRef, useOpen } from '../system'
 import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
 import './field.css'
 import './select.css'
@@ -46,17 +48,22 @@ export interface SelectProps
   /** Text above the pill. */
   label?: ReactNode
   disabled?: boolean
-  error?: string
-  /** A quiet note below (hidden while there's an error). */
-  note?: string
+  /** Red message below the pill: replaces the helper. */
+  error?: ReactNode
+  /** Grey hint below the pill. */
+  helper?: ReactNode
   /** Show a filter box inside the sheet. */
   searchable?: boolean
   /** Adds a Browse square that calls this. */
   onBrowse?: () => void
   /** Float the sheet over what's below instead of pushing it down. */
   floating?: boolean
-  /** Texts (i18n). */
-  labels?: { search?: string; empty?: string; browse?: string }
+  /** Whether the list is open (controlled); leave out and the field keeps it itself. */
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Its texts. */
+  labels?: LabelsOf<'select'>
   /** Submits the value with a `<form>` under this name. */
   name?: string
   ref?: Ref<HTMLDivElement>
@@ -71,17 +78,21 @@ export function Select({
   label,
   disabled,
   error,
-  note,
+  helper,
   searchable,
   onBrowse,
   floating,
-  labels = {},
+  labels: own,
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   name,
   'aria-label': ariaLabel,
   ...props
 }: SelectProps) {
+  const labels = useLabels('select', own)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(-1)
   const wrap = useRef<HTMLDivElement>(null)
@@ -101,16 +112,18 @@ export function Select({
   const shownOpen = open && !disabled
   useFloating(row, sheet, shownOpen && !!floating, { matchWidth: true })
 
+  // Opened by a press, a key or the app: whole, and on the chosen option.
+  const [was, setWas] = useState(false)
+  if (shownOpen !== was) {
+    setWas(shownOpen)
+    setQ('')
+    const all = arrange(options)
+    const at = all.findIndex((o) => o.value === value && !o.disabled)
+    setActive(!shownOpen ? -1 : at >= 0 ? at : firstEnabled(all))
+  }
   const close = (refocus: boolean) => {
     setOpen(false)
-    setQ('')
-    setActive(-1)
     if (refocus) head.current?.focus()
-  }
-  const openSheet = () => {
-    const at = ordered.findIndex((o) => o.value === value && !o.disabled)
-    setActive(at >= 0 ? at : firstEnabled(ordered))
-    setOpen(true)
   }
   // A click outside closes the sheet (focus stays where the click put it).
   useEffect(() => {
@@ -130,6 +143,13 @@ export function Select({
       l?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])')
     target?.focus()
   }, [shownOpen, searchable])
+  // Closed by the app with the focus inside: the pill takes it, not <body>.
+  useEffect(() => {
+    if (!shownOpen) return
+    return () => {
+      if (document.activeElement === document.body) head.current?.focus()
+    }
+  }, [shownOpen])
   // The combobox's active option stays in view.
   useEffect(() => {
     if (shownOpen && searchable && active >= 0)
@@ -148,7 +168,7 @@ export function Select({
       close(true)
     } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target === head.current) {
       e.preventDefault()
-      if (!shownOpen) openSheet()
+      if (!shownOpen) setOpen(true)
       else list.current?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])')?.focus()
     }
   }
@@ -219,11 +239,11 @@ export function Select({
           // The name reads the label and then the current value, as a native <select> does.
           aria-labelledby={label != null ? `${labelId} ${valueId}` : undefined}
           aria-label={ariaLabel && `${ariaLabel}, ${current?.label ?? placeholder}`}
-          aria-describedby={error || note ? noteId : undefined}
+          aria-describedby={error || helper ? noteId : undefined}
           aria-invalid={error ? true : undefined}
           disabled={disabled}
           // Closing forgets the query too — reopened, the list starts whole, not on a stale "No matches".
-          onClick={() => !disabled && (open ? close(true) : openSheet())}
+          onClick={() => !disabled && (open ? close(true) : setOpen(true))}
         >
           <OptionLead o={current} />
           <span className="vsl-select__value" id={valueId} data-set={current ? '' : undefined}>
@@ -238,8 +258,8 @@ export function Select({
             type="button"
             className="vsl-select__browse"
             onClick={onBrowse}
-            title={labels.browse ?? 'Browse'}
-            aria-label={labels.browse ?? 'Browse'}
+            title={labels.browse}
+            aria-label={labels.browse}
           >
             <Icon className="vsl-select__browse-icon" name="folder_open" />
           </button>
@@ -264,8 +284,8 @@ export function Select({
                 aria-activedescendant={active >= 0 && ordered[active] ? optId(active) : undefined}
                 autoFocus
                 value={q}
-                placeholder={labels.search ?? 'Search…'}
-                aria-label={labels.search ?? 'Search…'}
+                placeholder={labels.search}
+                aria-label={labels.search}
                 onKeyDown={onSearchKey}
                 onChange={(e) => {
                   setQ(e.target.value)
@@ -276,7 +296,7 @@ export function Select({
           )}
           {shown.length === 0 ? (
             <div className="vsl-select__empty" role="status">
-              {labels.empty ?? 'No matches'}
+              {labels.empty}
             </div>
           ) : (
             <div
@@ -299,9 +319,9 @@ export function Select({
           {error}
         </div>
       ) : (
-        note && (
+        helper && (
           <div className="vsl-select__note" id={noteId}>
-            {note}
+            {helper}
           </div>
         )
       )}

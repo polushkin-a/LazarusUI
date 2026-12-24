@@ -6,7 +6,6 @@ export const NAVIGATION: DocPage[] = [
     title: 'Tabs & ScrollableTabs',
     group: 'Navigation',
     summary: 'A pill tab track with count badges, and a category strip that scrolls sideways with fade arrows.',
-    module: 'tabs',
     imports: ['Tabs', 'ScrollableTabs'],
     api: ['Tabs', 'TabPanel', 'ScrollableTabs'],
     demos: [
@@ -40,7 +39,6 @@ export const NAVIGATION: DocPage[] = [
     title: 'Breadcrumbs',
     group: 'Navigation',
     summary: 'A back square, muted crumbs, the current one bold, and an optional collapsed middle.',
-    module: 'breadcrumbs',
     imports: ['Breadcrumbs'],
     api: ['Breadcrumbs'],
     demos: [
@@ -64,7 +62,6 @@ export const FEEDBACK: DocPage[] = [
     title: 'Badge & StatusDot',
     group: 'Feedback',
     summary: 'Count and label pills in eight tones, and a status dot with a soft ring.',
-    module: 'badge',
     imports: ['Badge', 'StatusDot'],
     api: ['Badge', 'StatusDot'],
     demos: [
@@ -77,7 +74,7 @@ export const FEEDBACK: DocPage[] = [
   <Row gap={8} wrap>
     <Badge tone="ok" icon="check_circle">Connected</Badge>
     <Badge compact mono tone="alert">12</Badge>
-    <Badge bg="#1e293b" color="#7dd3fc" icon="bolt">Custom</Badge>
+    <Badge color="#1e293b" textColor="#7dd3fc" icon="bolt">Custom</Badge>
   </Row>
   <Row gap={20} wrap>
     <StatusDot>Online</StatusDot><StatusDot tone="warn">Degraded</StatusDot>
@@ -96,18 +93,17 @@ export const FEEDBACK: DocPage[] = [
     slug: 'toast',
     title: 'Toast',
     group: 'Feedback',
-    summary: 'A card bordered by its level: icon chip, title, text, an action, close and a countdown bar.',
-    module: 'toast',
+    summary: 'A card bordered by its tone: icon chip, title, text, an action, close and a countdown bar.',
     imports: ['Toast'],
     api: ['Toast'],
     demos: [
       {
         title: 'Levels',
         code: `<Stack gap={12}>
-  <Toast level="info" title="Update ready" text="Restart to apply 2.4.1" action={{ label: 'Restart', onClick: () => {} }} onClose={() => {}} />
-  <Toast level="ok" title="Saved" text="Changes synced to all devices" auto duration={6} onClose={() => {}} />
-  <Toast level="warn" title="Storage almost full" text="84 of 100 GB used" progress={0.4} />
-  <Toast level="crit" title="Disconnected" hideProgress width="100%" />
+  <Toast tone="info" title="Update ready" text="Restart to apply 2.4.1" action={{ label: 'Restart', onClick: () => {} }} onClose={() => {}} />
+  <Toast tone="ok" title="Saved" text="Changes synced to all devices" auto duration={6} onClose={() => {}} />
+  <Toast tone="warn" title="Storage almost full" text="84 of 100 GB used" progress={0.4} />
+  <Toast tone="crit" title="Disconnected" hideProgress width="100%" />
 </Stack>`,
       },
     ],
@@ -124,7 +120,6 @@ export const FEEDBACK: DocPage[] = [
     title: 'Tooltip',
     group: 'Feedback',
     summary: 'A hint bubble with an optional keycap — on hover and on keyboard focus.',
-    module: 'tooltip',
     imports: ['Tooltip'],
     api: ['Tooltip'],
     demos: [
@@ -156,7 +151,6 @@ export const FEEDBACK: DocPage[] = [
     title: 'Progress, Loader & Skeleton',
     group: 'Feedback',
     summary: 'A determinate or indeterminate bar, a streaming wave, a morphing loader and shimmering placeholders.',
-    module: 'progress',
     imports: ['Progress', 'WaveProgress', 'Loader', 'Skeleton'],
     api: ['Progress', 'WaveProgress', 'Loader', 'Skeleton'],
     demos: [
@@ -195,7 +189,6 @@ export const FEEDBACK: DocPage[] = [
     title: 'Note',
     group: 'Feedback',
     summary: 'A tinted info / warn / ok / crit row with a leading icon.',
-    module: 'note',
     imports: ['Note'],
     api: ['Note'],
     demos: [

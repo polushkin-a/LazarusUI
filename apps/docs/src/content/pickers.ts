@@ -5,7 +5,6 @@ export const COMBOBOX: DocPage = {
   title: 'Combobox',
   group: 'Selection',
   summary: 'A field that filters its options as you type, for a list too long to scroll.',
-  module: 'combobox',
   imports: ['Combobox'],
   api: ['Combobox'],
   demos: [
@@ -76,7 +75,6 @@ export const NUMBER_FIELD: DocPage = {
   title: 'NumberField',
   group: 'Inputs',
   summary: 'A number typed into a field, written the way the reader’s language writes it, with − and + at the end.',
-  module: 'numberfield',
   imports: ['NumberField'],
   api: ['NumberField'],
   demos: [
@@ -110,7 +108,6 @@ export const CALENDAR: DocPage = {
   title: 'Calendar',
   group: 'Inputs',
   summary: 'A month of days to pick one from, in the language and with the week of the reader.',
-  module: 'calendar',
   imports: ['Calendar'],
   api: ['Calendar'],
   demos: [
@@ -122,7 +119,7 @@ export const CALENDAR: DocPage = {
   return (
     <Stack gap={12}>
       <Calendar value={day} onChange={setDay} />
-      <Text tone="muted">{day}</Text>
+      <Text color="muted">{day}</Text>
     </Stack>
   )
 }`,
@@ -161,7 +158,6 @@ export const DATE_PICKER: DocPage = {
   title: 'DatePicker',
   group: 'Inputs',
   summary: 'A date typed into a field, or picked from a Calendar that opens at its end.',
-  module: 'datepicker',
   imports: ['DatePicker'],
   api: ['DatePicker'],
   demos: [
@@ -197,7 +193,6 @@ export const RANGE_SLIDER: DocPage = {
   title: 'RangeSlider',
   group: 'Selection',
   summary: 'A slider with two handles, for a price or a period.',
-  module: 'rangeslider',
   imports: ['RangeSlider'],
   api: ['RangeSlider'],
   demos: [

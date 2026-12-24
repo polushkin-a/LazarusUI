@@ -4,8 +4,10 @@
 // crit and warn are `role="alert"` (read at once when they appear), ok and info `role="status"`; pass `role` to change.
 // Parts: .vsl-alert[data-tone] · __chip · __icon · __content · __title · __text · __actions · __action · __close.
 // Tokens: --vsl-alert-bg · --vsl-alert-radius 20 · --vsl-alert-title-font-size 14.5 · --vsl-alert-font-size 13.
+import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '../config'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { Button, IconButton } from './buttons'
 import './alert.css'
@@ -19,25 +21,17 @@ export interface AlertProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
   /** The text under the title. */
   children?: ReactNode
   /** Icon in the chip (default per tone); `null` hides it. */
-  icon?: string | null
+  icon?: IconSource | null
   /** A small text button under the text. */
   action?: { label: string; onClick: () => void }
   /** Shows ✕ when given. */
   onClose?: () => void
-  /** Accessible name of ✕ (i18n). */
-  closeLabel?: string
+  /** `close` names ✕. */
+  labels?: LabelsOf<'alert'>
   ref?: Ref<HTMLDivElement>
 }
-export function Alert({
-  tone = 'info',
-  title,
-  children,
-  icon,
-  action,
-  onClose,
-  closeLabel = 'Dismiss',
-  ...props
-}: AlertProps) {
+export function Alert({ tone = 'info', title, children, icon, action, onClose, labels: own, ...props }: AlertProps) {
+  const labels = useLabels('alert', own)
   const { className, style, rest } = rootProps('vsl-alert', props)
   return (
     <div
@@ -64,7 +58,7 @@ export function Alert({
         )}
       </div>
       {onClose && (
-        <IconButton className="vsl-alert__close" icon="close" size={32} title={closeLabel} onClick={onClose} />
+        <IconButton className="vsl-alert__close" icon="close" size={32} title={labels.close} onClick={onClose} />
       )}
     </div>
   )

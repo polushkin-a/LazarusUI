@@ -1,9 +1,10 @@
 import type React from 'react'
 import { createContext, useContext } from 'react'
 import { Animated, Platform, Pressable, type StyleProp, type ViewStyle } from 'react-native'
-import { parseColor, withAlpha } from '@vessel-ui/core'
+import { withAlpha } from '@vessel-ui/core'
+import { parseColor } from '@vessel-ui/core/internal'
 import { useLoop, useReducedMotion } from '../controls/motion'
-import { RADII, type Theme } from '../theme'
+import { RADII, type Theme } from '@vessel-ui/core'
 
 export interface TileProps {
   t: Theme

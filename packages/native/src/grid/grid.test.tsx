@@ -1,12 +1,12 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { AccessibilityInfo } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
-import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme } from '@vessel-ui/core'
+import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme, LABELS, type LabelsOf } from '@vessel-ui/core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'
 import { Wiggle } from './editMode'
-import type { GridChromeLabels, GridItem } from './types'
+import type { GridItem } from './types'
 import { usePager } from './usePager'
 import { useTileGestures } from './useTileGestures'
 
@@ -180,7 +180,7 @@ describe('GridView', () => {
     busy?: boolean
     onRemove?: (k: string) => void
     onSelect?: () => void
-    labels?: GridChromeLabels
+    labels?: LabelsOf<'grid'>
     rules?: CollisionRules<GridItem>
     sizes?: [number, number][]
   }) => {
@@ -272,10 +272,11 @@ describe('GridView', () => {
       onDrag: () => {},
       onEdge: () => {},
       renderContent: () => null,
+      labels: LABELS.grid,
     }
     const { rerender } = render(<DraggableTile {...tileProps} />)
     expect(screen.getByText('No room')).toBeTruthy()
-    rerender(<DraggableTile {...tileProps} labels={{ noRoom: 'Нет места' }} />)
+    rerender(<DraggableTile {...tileProps} labels={{ ...LABELS.grid, noRoom: 'Нет места' }} />)
     expect(screen.getByText('Нет места')).toBeTruthy()
     expect(screen.queryByText('No room')).toBeNull()
   })

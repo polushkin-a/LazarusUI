@@ -11,6 +11,7 @@ const REPO_URL = 'https://github.com/polushkin-a/LazarusUI'
 
 export const GUIDES: { slug: string; title: string }[] = [
   { slug: 'getting-started', title: 'Getting started' },
+  { slug: 'props', title: 'Props, texts and links' },
   { slug: 'customization', title: 'Customization' },
   { slug: 'theming', title: 'Theming' },
   { slug: 'native', title: 'React Native' },
@@ -132,7 +133,7 @@ export function DocsLayout({ route, children }: { route: string; children: React
 export function Footer() {
   return (
     <footer style={{ padding: '40px 24px 56px', textAlign: 'center' }}>
-      <Text variant="caption" tone="muted">
+      <Text variant="caption" color="muted">
         VesselUI · React 19 · DOM + Native ·{' '}
         <a href={REPO_URL} style={{ color: 'var(--vsl-primary)' }}>
           GitHub

@@ -127,7 +127,7 @@ export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
         </Button>
       </div>
       {/* the big page selector: cards per page, plus one that opens an empty page */}
-      <PageStrip pages={total} page={page} onPage={setPage} onAdd={() => setPage(pages)} />
+      <PageStrip count={total} page={page} onPageChange={setPage} onAdd={() => setPage(pages)} />
       {removed ? (
         <UndoBar
           label={`${removed.label} removed`}

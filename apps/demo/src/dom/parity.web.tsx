@@ -147,15 +147,15 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     return (
       <Row>
         <PageStrip
-          pages={n}
+          count={n}
           page={p}
-          onPage={setP}
+          onPageChange={setP}
           onAdd={() => {
             setN(n + 1)
             setP(n)
           }}
         />
-        <PageStrip pages={3} page={0} hot={1} onPage={() => {}} />
+        <PageStrip count={3} page={0} hot={1} onPageChange={() => {}} />
       </Row>
     )
   },
@@ -194,7 +194,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     const [a, setA] = useState('gg wp, see you next round')
     return (
       <Row col>
-        <TextArea label="Message" max={200} value={a} onChange={setA} />
+        <TextArea label="Message" maxLength={200} value={a} onChange={setA} />
         <TextArea aria-label="Reply" value="" placeholder="Required" error="Can't be empty" onChange={() => {}} />
       </Row>
     )
@@ -244,7 +244,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
           options={[]}
           onChange={() => {}}
           disabled
-          note="Depends on Project"
+          helper="Depends on Project"
         />
       </Row>
     )
@@ -270,12 +270,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   multi: function Mu() {
     const [sel, setSel] = useState<string[]>(['d1'])
     return (
-      <MultiSelect
-        options={D.MULTI}
-        selected={sel}
-        onChange={setSel}
-        countLabel={`${sel.length} of ${D.MULTI.length}`}
-      />
+      <MultiSelect options={D.MULTI} value={sel} onChange={setSel} labels={{ count: (on, of) => `${on} of ${of}` }} />
     )
   },
   note: () => (
@@ -337,9 +332,9 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     const [b, setB] = useState(175)
     return (
       <Row col>
-        <VolumeFader title="Sasha" value={a} onChange={setA} />
-        <VolumeFader title="Dmitri" value={b} onChange={setB} />
-        <VolumeFader title="You" value={100} readOnly />
+        <VolumeFader label="Sasha" value={a} onChange={setA} />
+        <VolumeFader label="Dmitri" value={b} onChange={setB} />
+        <VolumeFader label="You" value={100} readOnly />
       </Row>
     )
   },
@@ -405,8 +400,8 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
         action={{ label: 'Open', onClick: () => {} }}
         progress={0.7}
       />
-      <Toast level="crit" title="Storage almost full" text="96 of 100 GB used." progress={0.4} />
-      <Toast level="ok" title="Paired" text="Headphones connected." auto />
+      <Toast tone="crit" title="Storage almost full" text="96 of 100 GB used." progress={0.4} />
+      <Toast tone="ok" title="Paired" text="Headphones connected." auto />
     </Row>
   ),
   tooltip: () => (
@@ -437,7 +432,17 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     </Row>
   ),
   menu: () => <Menu items={D.MENU} />,
-  dialog: () => <Dialog inline title="Remove this tile?" body="Storage leaves page 1. You can undo for 5 seconds." />,
+  dialog: () => (
+    <Dialog
+      open
+      inline
+      icon="delete"
+      tone="crit"
+      confirmLabel="Remove"
+      title="Remove this tile?"
+      text="Storage leaves page 1. You can undo for 5 seconds."
+    />
+  ),
   empty: () => (
     <EmptyState
       icon="extension_off"

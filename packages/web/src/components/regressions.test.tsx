@@ -94,7 +94,7 @@ describe('Slider and VolumeFader step grid', () => {
   it('the fader snaps keys to its step, labels its scale from min and moves its detent', () => {
     const onChange = vi.fn()
     const { container } = render(
-      <VolumeFader title="Mic" min={10} max={200} step={5} defaultValue={12} detent={null} onChange={onChange} />,
+      <VolumeFader label="Mic" min={10} max={200} step={5} defaultValue={12} detent={null} onChange={onChange} />,
     )
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenLastCalledWith(15)
@@ -125,7 +125,7 @@ describe('SecretField keyboard', () => {
 describe('ShortcutRecorder keyboard', () => {
   it('arms from the keyboard; Esc cancels and Tab passes without being recorded', () => {
     const onChange = vi.fn()
-    render(<ShortcutRecorder combo={[]} onChange={onChange} metaLabel="Cmd" />)
+    render(<ShortcutRecorder combo={[]} onChange={onChange} labels={{ meta: 'Cmd' }} />)
     fireEvent.click(screen.getByRole('button', { name: /Record/ }))
     const pad = document.activeElement as HTMLElement
     expect(pad.classList.contains('vsl-shortcut-recorder__pad')).toBe(true)
@@ -361,7 +361,7 @@ describe('Skeleton in a flex row', () => {
 
 describe('Loader', () => {
   it('spins and morphs circle → diamond → star → circle: one SMIL animation over same-shaped paths', () => {
-    const { container } = render(<Loader label="Saving" />)
+    const { container } = render(<Loader aria-label="Saving" />)
     expect(screen.getByRole('status', { name: 'Saving' })).toBeTruthy()
     const anim = container.querySelector('animate') as SVGElement
     expect(anim.getAttribute('attributeName')).toBe('d')
