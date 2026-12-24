@@ -7,7 +7,7 @@
 // (focus can't leave it), and turns Esc into a `cancel`. Focus starts on `[autofocus]` / `[data-autofocus]` inside, or
 // else on Cancel for a destructive (crit) dialog and on the confirm button otherwise (APG alert dialog); it returns to
 // where it was when the dialog unmounts. Page scrolling is locked while it's open.
-import { useLabels } from '../config'
+import { useLabels } from '@vessel-ui/core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { Icon, type IconSource } from '../Icon'
 import { useModal, useScrim } from '../overlay'

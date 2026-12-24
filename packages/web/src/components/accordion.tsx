@@ -5,10 +5,11 @@
 // Parts: .vsl-accordion · __item[data-open][data-disabled] · __heading · __trigger · __icon · __title · __sub ·
 // __chevron · __panel · __content. Tokens: --vsl-accordion-gap 8 · --vsl-accordion-radius 18 · --vsl-accordion-bg ·
 // --vsl-accordion-bg-hover · --vsl-accordion-title-font-size 14 · --vsl-accordion-font-size 13.
+import { useControlled } from '@vessel-ui/core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId } from 'react'
 import { panelId, tabId } from '../a11y'
 import { Icon, type IconSource } from '../Icon'
-import { cx, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import type { HeadingLevel } from './card'
 import './accordion.css'
 

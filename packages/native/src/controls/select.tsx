@@ -1,12 +1,12 @@
 // RN twin of web/components/select — Select. A 44px --vsl-s2 pill that opens an --vsl-s1
 // options sheet below it (in flow, like the DOM): primary text + check on the selected row, group headers,
 // icons, hints, disabled rows, an in-sheet search, an error / helper line and an optional Browse square.
+import { useLabels, useOpen } from '@vessel-ui/core/react'
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, pstate, ui, useOpen, useT } from './base'
+import { a11yProps, pstate, ui, useT, rad } from './base'
 import { NO_OUTLINE } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -88,7 +88,7 @@ export function Select({
             flex: 1,
             minWidth: 0,
             height: h,
-            borderRadius: 14,
+            borderRadius: rad(t, 14),
             backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
             borderWidth: 2,
             borderColor: error ? t.crit : isOpen ? t.primary : 'transparent',
@@ -116,7 +116,7 @@ export function Select({
             style={(s) => ({
               width: 44,
               height: h,
-              borderRadius: 14,
+              borderRadius: rad(t, 14),
               backgroundColor: pstate(s).hovered ? t.primary : t.s3,
               alignItems: 'center',
               justifyContent: 'center',
@@ -134,7 +134,7 @@ export function Select({
                 margin: 4,
                 marginBottom: 6,
                 height: 36,
-                borderRadius: 12,
+                borderRadius: rad(t, 12),
                 backgroundColor: t.s2,
                 flexDirection: 'row',
                 alignItems: 'center',

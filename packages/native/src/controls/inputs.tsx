@@ -1,13 +1,13 @@
 // RN twin of web/components/textfield, secret and search — TextField, TextArea, SecretField, SearchBar.
 // h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { type Ref, useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { maskSecret } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT } from './base'
+import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad } from './base'
 import { Caption, FieldBox, Helper, type InputAccess, type InputProps, inputWith, NO_OUTLINE, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -140,7 +140,7 @@ export function TextArea({
             textAlignVertical: 'top',
             style: {
               minHeight: 104,
-              borderRadius: 14,
+              borderRadius: rad(t, 14),
               backgroundColor: t.s2,
               padding: 12,
               ...ui(400),
@@ -173,7 +173,7 @@ function InlineText({ t, crit, label, onPress }: { t: Theme; crit?: boolean; lab
       style={(s) => ({
         height: 32,
         paddingHorizontal: 6,
-        borderRadius: 10,
+        borderRadius: rad(t, 10),
         justifyContent: 'center',
         backgroundColor: pstate(s).hovered ? (crit ? t.critC : t.s3) : 'transparent',
       })}
@@ -221,7 +221,7 @@ export function SecretField({
   const masked = maskSecret(value)
   const pill = {
     height: 44,
-    borderRadius: 14,
+    borderRadius: rad(t, 14),
     backgroundColor: t.s2,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -270,7 +270,7 @@ export function SecretField({
               style={(s) => ({
                 width: 36,
                 height: 36,
-                borderRadius: 18,
+                borderRadius: rad(t, 18),
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
@@ -342,7 +342,7 @@ export function SearchBar({
       style={(s) => [
         {
           height: 42,
-          borderRadius: 21,
+          borderRadius: rad(t, 21),
           backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
           flexDirection: 'row',
           alignItems: 'center',

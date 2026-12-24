@@ -60,7 +60,7 @@
     min-width: calc(18px * var(--vsl-scale, 1));
     box-sizing: border-box;
     padding: 0 calc(5px * var(--vsl-scale, 1));
-    border-radius: calc(9px * var(--vsl-scale, 1));
+    border-radius: calc(9px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-crit);
     color: var(--vsl-on-status);
     font-size: var(--vsl-badge-font-size, calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));

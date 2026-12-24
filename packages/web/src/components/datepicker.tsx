@@ -5,14 +5,13 @@
 // the value is empty until it is put right.
 // Parts: TextField's, under .vsl-field.vsl-date-picker · Popover's and Calendar's. Tokens: see ./field, ./popover and
 // ./calendar.
+import { useLabels, useLocale, useOpen, useDateField } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels, useLocale } from '../config'
 import type { DayLimits } from '@vessel-ui/core'
-import { dayOrder, formatDay, readDay } from '@vessel-ui/core/internal'
-import { useState } from 'react'
+import { dayOrder } from '@vessel-ui/core/internal'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
-import { cx, useControlled, useOpen } from '../system'
+import { cx } from '../system'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarProps } from './calendar'
 import { Popover } from './popover'
@@ -60,34 +59,10 @@ export function DatePicker({
 }: DatePickerProps) {
   const labels = useLabels('datePicker', own)
   const locale = useLocale(ownLocale)
-  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
-  // The text while it isn't the value written out: being typed, or no date.
-  const [draft, setDraft] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string>()
+  const day = useDateField({ value: valueProp, defaultValue, onChange, locale, min, max, isDayDisabled })
+  const problem = day.problem && (day.problem === 'format' ? labels.format : labels.range)
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
-  // A day set from outside replaces what was typed.
-  const [seen, setSeen] = useState(value)
-  if (value !== seen) {
-    setSeen(value)
-    if (value) {
-      setDraft(null)
-      setProblem(undefined)
-    }
-  }
   const locked = disabled || inputProps?.readOnly
-  const put = (day: string) => {
-    setDraft(null)
-    setProblem(undefined)
-    if (day !== value) setValue(day)
-  }
-  const read = () => {
-    if (draft === null) return
-    if (draft.trim() === '') return put('')
-    const r = readDay(draft, { locale, min, max, isDayDisabled })
-    if ('day' in r) return put(r.day)
-    setProblem(r.problem === 'format' ? labels.format : labels.range)
-    if (value) setValue('')
-  }
   return (
     <TextField
       {...field}
@@ -95,11 +70,8 @@ export function DatePicker({
       disabled={disabled}
       error={error ?? problem}
       placeholder={placeholder ?? labels.pattern(dayOrder(locale).pattern)}
-      value={draft ?? (value ? formatDay(value, locale) : '')}
-      onChange={(text) => {
-        setDraft(text)
-        setProblem(undefined)
-      }}
+      value={day.text}
+      onChange={day.type}
       inputProps={{
         inputMode: 'numeric',
         autoComplete: 'off',
@@ -107,16 +79,16 @@ export function DatePicker({
         onKeyDown: (e) => {
           inputProps?.onKeyDown?.(e)
           if (e.defaultPrevented || composing(e) || locked) return
-          if (e.key === 'Enter') read()
+          if (e.key === 'Enter') day.read()
           else if (e.key === 'ArrowDown') {
             e.preventDefault()
-            read()
+            day.read()
             setOpen(true)
           }
         },
         onBlur: (e) => {
           inputProps?.onBlur?.(e)
-          read()
+          day.read()
         },
       }}
       endAdornment={
@@ -132,25 +104,16 @@ export function DatePicker({
           >
             {(close) => (
               <Calendar
-                value={value}
-                onChange={(day) => {
-                  put(day)
+                value={day.value}
+                onChange={(picked) => {
+                  day.put(picked)
                   close()
                 }}
                 {...{ min, max, isDayDisabled, locale, weekStart, labels: own }}
               />
             )}
           </Popover>
-          <FormValue
-            name={name}
-            value={value || undefined}
-            disabled={disabled}
-            onReset={() => {
-              setDraft(null)
-              setProblem(undefined)
-              reset()
-            }}
-          />
+          <FormValue name={name} value={day.value || undefined} disabled={disabled} onReset={day.reset} />
         </>
       }
     />

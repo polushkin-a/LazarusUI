@@ -1,10 +1,15 @@
 import { render, renderHook, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { I18nManager } from 'react-native'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HueSlider } from './hueSlider'
 import { Slider, VolumeFader } from './slider'
 import { hueStops } from '@vessel-ui/core/internal'
 import { useTrack } from './base'
 import { sliderA11y } from './sliderA11y'
+
+/** Right to left; the native platforms mirror `left` themselves. */
+const rtl = (on: boolean) => Object.assign(I18nManager, { isRTL: on })
+afterEach(() => void rtl(false))
 
 // The phone's Slider, through react-native-web: `adjustable` + accessibilityValue come out as a named ARIA slider.
 describe('Slider (native)', () => {
@@ -77,6 +82,15 @@ describe('useTrack', () => {
     tr.onResponderTerminate()
     expect(tr.onResponderTerminationRequest()).toBe(false)
   })
+
+  it('right to left, the low end is on the right', () => {
+    rtl(true)
+    const onChange = vi.fn()
+    const { result } = renderHook(() => useTrack(0, 100, 1, onChange, () => {}))
+    result.current.onLayout({ nativeEvent: { layout: { width: 200 } } } as never)
+    result.current.onResponderGrant({ nativeEvent: { pageX: 50, locationX: 50 } } as never)
+    expect(onChange).toHaveBeenLastCalledWith(75)
+  })
 })
 
 describe('HueSlider (native)', () => {
@@ -128,5 +142,16 @@ describe('HueSlider (native)', () => {
     expect(s.getAttribute('aria-disabled')).toBe('true')
     fiberAction(s)?.({ nativeEvent: { actionName: 'increment' } })
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('right to left, the colours run the other way too, under the handle they belong to', () => {
+    const stops = () => [...document.querySelectorAll('stop')].map((e) => e.getAttribute('stop-color'))
+    const { unmount } = render(<HueSlider value={0} onChange={() => {}} />)
+    const ltr = stops()
+    unmount()
+    rtl(true)
+    render(<HueSlider value={0} onChange={() => {}} />)
+    expect(ltr.length).toBeGreaterThan(5)
+    expect(stops()).toEqual(ltr.reverse())
   })
 })

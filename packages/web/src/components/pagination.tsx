@@ -4,13 +4,13 @@
 // A <nav> with a list of buttons; the current one is aria-current="page". ‹ and › stay focusable at the ends.
 // Parts: .vsl-pagination · __list · __button[aria-current][aria-disabled] · __gap · __icon · __compact.
 // Tokens: --vsl-pagination-size 36 · --vsl-pagination-radius 12.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { elsewhere, Slot } from '../render'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp, pageItems } from '@vessel-ui/core/internal'
 import type { HTMLAttributes, MouseEvent, ReactElement, Ref } from 'react'
-import { useLabels } from '../config'
 import { Icon } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './pagination.css'
 
 export interface PaginationProps

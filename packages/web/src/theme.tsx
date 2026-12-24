@@ -1,5 +1,5 @@
 'use client'
-import { ConfigProvider } from './config'
+import { ConfigProvider } from '@vessel-ui/core/react'
 import { type ReactNode, type Ref, useEffect } from 'react'
 import { useIsoLayoutEffect } from './a11y'
 import { type AppLabels, type Theme, themeCssVars } from '@vessel-ui/core'

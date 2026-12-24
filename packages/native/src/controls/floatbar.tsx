@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, pstate, ui, useT } from './base'
+import { a11yProps, pstate, ui, useT, rad } from './base'
 import { springTo, useReducedMotion } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -51,7 +51,7 @@ export function FloatingTabBar({
       accessibilityRole="tablist"
       {...handleProps(box)}
       style={[
-        { borderRadius: 32, backgroundColor: t.s3, flexDirection: 'row', alignSelf: 'flex-start' },
+        { borderRadius: rad(t, 32), backgroundColor: t.s3, flexDirection: 'row', alignSelf: 'flex-start' },
         boxStyle(box),
       ]}
     >
@@ -79,7 +79,7 @@ export function FloatingTabBar({
               position: 'absolute',
               top: PAD,
               height: 52,
-              borderRadius: 26,
+              borderRadius: rad(t, 26),
               backgroundColor: t.pc,
               left: ind.left,
               width: ind.width,
@@ -96,7 +96,7 @@ export function FloatingTabBar({
                 onPress={() => onChange(it.value)}
                 style={(s) => ({
                   flex: 1,
-                  borderRadius: 26,
+                  borderRadius: rad(t, 26),
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: sel ? 'flex-start' : 'center',

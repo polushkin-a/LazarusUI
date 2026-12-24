@@ -1,10 +1,10 @@
 // RN twin of web/components/alert — Alert.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { ui, useT } from './base'
+import { ui, useT, rad } from './base'
 import { Button, IconButton } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -58,7 +58,7 @@ export function Alert({
           alignItems: 'flex-start',
           gap: 12,
           padding: 12,
-          borderRadius: 20,
+          borderRadius: rad(t, 20),
           backgroundColor: l.bg,
         },
         boxStyle(box),
@@ -69,7 +69,7 @@ export function Alert({
           style={{
             width: 36,
             height: 36,
-            borderRadius: 12,
+            borderRadius: rad(t, 12),
             backgroundColor: l.chip,
             alignItems: 'center',
             justifyContent: 'center',

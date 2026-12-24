@@ -3,10 +3,10 @@
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
 // --vsl-field-radius-inner 10 · --vsl-field-action-font-size 13. Parts: .vsl-field.vsl-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { maskSecret } from '@vessel-ui/core/internal'
 import { type InputHTMLAttributes, useEffect, useRef, useState } from 'react'
-import { useLabels } from '../config'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
 import { FieldFrame, type FieldFrameProps } from './field'

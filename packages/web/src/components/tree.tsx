@@ -9,13 +9,13 @@
 // Parts: .vsl-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron
 // · __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
-import { useLabels } from '../config'
 import { isRtl, useRovingKeys } from '../a11y'
 import { FormValue } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './tree.css'
 
 export interface TreeRow {

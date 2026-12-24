@@ -25,6 +25,7 @@ import {
   SelectedRing,
   SizeChip,
 } from '../components/TileChrome'
+import { rad } from '../controls/base'
 import { Wiggle } from './editMode'
 import type { GridFeedback, GridItem } from './types'
 import { useTileGestures } from './useTileGestures'
@@ -73,7 +74,7 @@ export interface DraggableTileProps {
   onEdge: (dir: -1 | 0 | 1) => void
   /** The page strip's distance from rest (usePager) — a lifted tile cancels it to stay under the finger. */
   drift?: SharedValue<number>
-  renderContent: (w: number, h: number) => React.ReactNode
+  renderContent: () => React.ReactNode
   labels: Labels['grid']
   /** What a screen reader and a keyboard get on the tile (./tileA11y). */
   a11y?: ViewProps
@@ -255,18 +256,18 @@ export function DraggableTile({
             index={index}
             enabled={editing && !lifted}
             // the browser's focus outline (react-native-web) follows the tile's corners, in the theme's colour
-            style={[FILL, { borderRadius: 24, outlineColor: t.primary }]}
+            style={[FILL, { borderRadius: rad(t, 24), outlineColor: t.primary }]}
           >
             {/* Editing: the tile's own controls are inert — a tap selects the tile, never fires what's in it (the web
                 grid's pointer-events: none). The tile gesture above still gets every touch. */}
             <View pointerEvents={editing && !live ? 'none' : 'auto'} style={FILL}>
-              {renderContent(p.w, p.h)}
+              {renderContent()}
             </View>
             <Animated.View
               pointerEvents="none"
               style={[
                 ABS,
-                { left: 0, top: 0, right: 0, bottom: 0, borderRadius: 24, backgroundColor: t.on },
+                { left: 0, top: 0, right: 0, bottom: 0, borderRadius: rad(t, 24), backgroundColor: t.on },
                 veilStyle,
               ]}
             />

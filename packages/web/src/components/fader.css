@@ -8,6 +8,7 @@
     display: flex;
     flex-direction: column;
     gap: calc(8px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
   }
   .vsl-volume-fader[data-level="warn"] {
     --_tone: var(--vsl-warn);
@@ -56,7 +57,7 @@
   .vsl-volume-fader__track:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 4px;
-    border-radius: 22px;
+    border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
   }
   .vsl-volume-fader[data-readonly] .vsl-volume-fader__track {
     cursor: default;
@@ -67,20 +68,20 @@
     top: 0;
     bottom: 0;
     width: max(0px, var(--_pct) - calc(8px * var(--vsl-scale, 1)));
-    border-start-start-radius: 22px;
-    border-start-end-radius: 8px;
-    border-end-end-radius: 8px;
-    border-end-start-radius: 22px;
+    border-start-start-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-start-end-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-end-end-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-end-start-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--_tone);
   }
   .vsl-volume-fader__rest {
     position: absolute;
     inset-block: 0;
     inset-inline: calc(var(--_pct) + calc(8px * var(--vsl-scale, 1))) 0;
-    border-start-start-radius: 8px;
-    border-start-end-radius: 22px;
-    border-end-end-radius: 22px;
-    border-end-start-radius: 8px;
+    border-start-start-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-start-end-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-end-end-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-end-start-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-track);
   }
   /* Ticks 2×12 at .5; the 100% detent is a longer 3×24 at .9 (hidden while the handle sits on it). */
@@ -88,9 +89,9 @@
     position: absolute;
     inset-inline-start: var(--_t);
     top: 50%;
-    width: 2px;
-    height: 12px;
-    border-radius: 2px;
+    width: calc(2px * var(--vsl-scale, 1));
+    height: calc(12px * var(--vsl-scale, 1));
+    border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-on-var);
     opacity: 0.5;
     transform: translate(-50%, -50%);
@@ -99,17 +100,17 @@
     background: var(--vsl-on-primary);
   }
   .vsl-volume-fader__tick[data-detent] {
-    width: 3px;
-    height: 24px;
+    width: calc(3px * var(--vsl-scale, 1));
+    height: calc(24px * var(--vsl-scale, 1));
     opacity: 0.9;
   }
   .vsl-volume-fader__handle {
     position: absolute;
     inset-inline-start: var(--_pct);
-    top: -4px;
-    bottom: -4px;
-    width: 6px;
-    border-radius: 3px;
+    top: calc(-4px * var(--vsl-scale, 1));
+    bottom: calc(-4px * var(--vsl-scale, 1));
+    width: calc(6px * var(--vsl-scale, 1));
+    border-radius: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-on);
     transform: translateX(-50%);
     transition: width 0.12s var(--vsl-fx, ease);
@@ -119,7 +120,7 @@
   }
 
   .vsl-volume-fader[data-dragging] .vsl-volume-fader__handle {
-    width: 4px;
+    width: calc(4px * var(--vsl-scale, 1));
   }
   .vsl-volume-fader__scale {
     display: flex;

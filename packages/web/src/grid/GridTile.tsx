@@ -1,6 +1,7 @@
 'use client'
-import { type HTMLAttributes, type ReactNode, useEffect, useState } from 'react'
+import { type HTMLAttributes, memo, type ReactNode, useEffect, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, type LabelsOf, padPos } from '@vessel-ui/core'
+import { sameFields } from '@vessel-ui/core/internal'
 import {
   FocusRing,
   HoverRing,
@@ -21,6 +22,20 @@ export const boxVars = (x: number, y: number, w?: number, h?: number): CSSVars =
   '--_w': w == null ? undefined : `${w}px`,
   '--_h': h == null ? undefined : `${h}px`,
 })
+
+interface TileContentProps<T extends GridItem> extends TileRenderState {
+  item: T
+  renderTile: (item: T, state: TileRenderState) => ReactNode
+}
+
+/** What the app draws in a tile. The grid renders on every hover, drag step and parent render; a tile is drawn again only
+ * when its own item, state or size changes, or the app gives another `renderTile`. */
+export const TileContent = memo(
+  function TileContent<T extends GridItem>({ item, renderTile, ...state }: TileContentProps<T>) {
+    return renderTile(item, state)
+  },
+  ({ item: a, ...prev }, { item: b, ...next }) => sameFields(a, b) && sameFields(prev, next),
+) as <T extends GridItem>(props: TileContentProps<T>) => ReactNode
 
 // Mouse pads draw 30% smaller than the phone's finger-sized ones.
 const PAD_SCALE = 0.7
@@ -98,6 +113,9 @@ export function GridTile<T extends GridItem>({
   const W = span(item.w)
   const H = span(item.h)
   const stop = (e: React.PointerEvent) => e.stopPropagation()
+  const content = (
+    <TileContent item={item} renderTile={renderTile} hover={hover} selected={selected} width={W} height={H} />
+  )
   // Losing the affordances closes the open arrow pill and its landing ghost.
   useEffect(() => {
     if (active) return
@@ -116,11 +134,7 @@ export function GridTile<T extends GridItem>({
       onPointerDown={(e) => onPointerDown(e, item)}
       style={boxVars(item.x * step, (item.y - pageBase) * step, W, H)}
     >
-      {live ? (
-        renderTile(item, { hover, selected, width: W, height: H })
-      ) : (
-        <div className="vsl-grid-canvas__content">{renderTile(item, { hover, selected, width: W, height: H })}</div>
-      )}
+      {live ? content : <div className="vsl-grid-canvas__content">{content}</div>}
       {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {active && item.locked ? <LockBadge title={labels?.locked} /> : null}
       {active && !held && onRemove && !item.locked ? (

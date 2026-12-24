@@ -2,13 +2,13 @@
 // flavour lives in @vessel-ui/web; both place their parts with the same @vessel-ui/core geometry
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
 // OUTSIDE the tile, as canon draws them with box-shadow.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { ARROW_ICON, type Edge } from '@vessel-ui/core'
+import { ARROW_ICON, type Edge, FONT, type Theme } from '@vessel-ui/core'
+import { rad } from '../controls/base'
 import { Icon } from '../icons/Icon'
-import { FONT, type Theme } from '@vessel-ui/core'
 
 const ABS = { position: 'absolute' } as const
 
@@ -46,9 +46,11 @@ export function ChromeRing({
 }
 
 /** Selected: 3px --vsl-primary ring. */
-export const SelectedRing = ({ t }: { t: Theme }) => <ChromeRing color={t.primary} width={3} />
+export const SelectedRing = ({ t }: { t: Theme }) => <ChromeRing color={t.primary} width={3} radius={rad(t, 24)} />
 /** Keyboard focus: 3px --vsl-tertiary ring, 3px off the tile. */
-export const FocusRing = ({ t }: { t: Theme }) => <ChromeRing color={t.tertiary} width={3} gap={3} />
+export const FocusRing = ({ t }: { t: Theme }) => (
+  <ChromeRing color={t.tertiary} width={3} gap={3} radius={rad(t, 24)} />
+)
 /** Edit mode, idle: a 1.5px --vsl-outline hairline 8px out (r 32). */
 export function EditOutline({ t }: { t: Theme }) {
   return (
@@ -60,7 +62,7 @@ export function EditOutline({ t }: { t: Theme }) {
         top: -8,
         right: -8,
         bottom: -8,
-        borderRadius: 32,
+        borderRadius: rad(t, 24) + 8,
         borderWidth: 1.5,
         borderColor: t.outline,
       }}
@@ -72,7 +74,16 @@ export function PressVeil({ t }: { t: Theme }) {
   return (
     <View
       pointerEvents="none"
-      style={{ ...ABS, left: 0, top: 0, right: 0, bottom: 0, borderRadius: 24, backgroundColor: t.on, opacity: 0.06 }}
+      style={{
+        ...ABS,
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        borderRadius: rad(t, 24),
+        backgroundColor: t.on,
+        opacity: 0.06,
+      }}
     />
   )
 }
@@ -295,7 +306,7 @@ export function DropGhost({
       style={{
         width,
         height,
-        borderRadius: 24,
+        borderRadius: rad(t, 24),
         backgroundColor: ok ? t.okC : t.critC,
         borderWidth: 2.5,
         borderColor: ok ? t.ok : t.crit,
@@ -355,7 +366,7 @@ export function UndoBar({
     <View
       style={{
         height: 48,
-        borderRadius: 24,
+        borderRadius: rad(t, 24),
         backgroundColor: t.s3,
         flexDirection: 'row',
         alignItems: 'center',
@@ -378,7 +389,7 @@ export function UndoBar({
         onPress={onUndo}
         accessibilityRole="button"
         hitSlop={6}
-        style={{ height: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center' }}
+        style={{ height: 36, paddingHorizontal: 12, borderRadius: rad(t, 18), justifyContent: 'center' }}
       >
         <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.primary }}>
           {labels.undo}

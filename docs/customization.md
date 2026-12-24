@@ -83,6 +83,9 @@ As props on `VesselProvider` / `ThemeScope`:
 <VesselProvider theme={theme} scale={0.9} fontScale={1.05} radiusScale={0.5} fontFamily="Inter, sans-serif">
 ```
 
+The knobs reach every component. Three things keep their size: hairlines and focus rings, circles (a radio, an avatar, a
+status dot), and the tile grid, which is as big as its `cell`.
+
 Or in plain CSS — for example, a compact sidebar:
 
 ```css
@@ -118,12 +121,13 @@ size, its colours). Unset, they fall back to the canon value × the global knobs
 
 Each component page lists its tokens. Families shared by several components:
 
-| Family                                                                     | Components                                                              |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText |
-| `--vsl-label-font-size`, `--vsl-helper-font-size`                          | every field's label and helper                                          |
-| `--vsl-menu-*`, `--vsl-option-*`                                           | Select's sheet, Menu                                                    |
-| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`    | stacking order                                                          |
+| Family                                                                     | Components                                                                         |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText            |
+| `--vsl-label-font-size`, `--vsl-helper-font-size`                          | every field's label and helper                                                     |
+| `--vsl-menu-*`, `--vsl-option-*`                                           | Select's sheet, Menu                                                               |
+| `--vsl-tile-radius` (24)                                                   | a grid tile's rings, ghosts and guides: set it to the corner of the tiles you draw |
+| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`    | stacking order                                                                     |
 
 ## Text and typography
 

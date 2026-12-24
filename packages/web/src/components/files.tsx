@@ -4,6 +4,7 @@
 // Parts: .vsl-path-field · __row · __pill[data-over][data-invalid] · __icon · __text[data-set] · __browse ·
 // __browse-icon · __error · __error-icon; .vsl-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
 // __browse · __bar · __fill.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import {
@@ -15,7 +16,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useLabels } from '../config'
 import { Icon, type IconSource } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import './files.css'

@@ -2,7 +2,7 @@
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, ariaState, mono, pstate, Squish, ui, useT, rad } from './base'
 import { useSprung } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -45,7 +45,7 @@ export function Segmented({
           opacity: disabled ? 0.4 : 1,
           height: size,
           padding: 3,
-          borderRadius: Math.round(size / 2),
+          borderRadius: rad(t, Math.round(size / 2)),
           backgroundColor: t.s2,
           flexDirection: 'row',
           gap: 2,
@@ -70,7 +70,7 @@ export function Segmented({
               height: '100%',
               paddingHorizontal: o.label ? 14 : 0,
               width: o.label ? undefined : 30,
-              borderRadius: (size - 6) / 2,
+              borderRadius: rad(t, (size - 6) / 2),
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
@@ -126,7 +126,7 @@ export function Tabs({
         {
           height: 36,
           padding: 3,
-          borderRadius: 18,
+          borderRadius: rad(t, 18),
           backgroundColor: t.s2,
           flexDirection: 'row',
           alignItems: 'center',
@@ -147,7 +147,7 @@ export function Tabs({
             style={{
               height: 30,
               paddingHorizontal: 14,
-              borderRadius: 15,
+              borderRadius: rad(t, 15),
               flexDirection: 'row',
               alignItems: 'center',
               gap: 6,
@@ -166,7 +166,7 @@ export function Tabs({
                       height: 18,
                       minWidth: 18,
                       paddingHorizontal: 5,
-                      borderRadius: 9,
+                      borderRadius: rad(t, 9),
                       backgroundColor: t.crit,
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -218,7 +218,7 @@ export function Chip({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        borderRadius: selected ? 10 : 18,
+        borderRadius: rad(t, selected ? 10 : 18),
         backgroundColor: selected ? t.pc : hovered ? t.s2 : 'transparent',
         borderWidth: selected ? 0 : 1.5,
         borderColor: t.outline,
@@ -308,7 +308,7 @@ export function RadioGroup({
               ...(cards
                 ? {
                     height: 56,
-                    borderRadius: 16,
+                    borderRadius: rad(t, 16),
                     paddingLeft: 12,
                     paddingRight: 14,
                     backgroundColor: pstate(s).hovered ? t.s3 : t.s2,

@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 // Three suites:
 // - `core` — the pure engine, held to 100%: @vessel-ui/core (both renderers trust it for every drop, resize and
 //   page decision).
-// - `web` — the DOM controls (@vessel-ui/web) in happy-dom with Testing Library.
+// - `web` — the DOM controls (@vessel-ui/web), and the hooks core shares with native, in happy-dom with Testing Library.
 // - `native` — the React Native controls and grid (@vessel-ui/native, the demo) through react-native-web in happy-dom,
 //   with the same stand-ins the web build renders them with (packages/native/vite/*).
 //   Gestures (gesture-handler / reanimated) stay with the demo app and the device.
@@ -25,7 +25,7 @@ export default defineConfig({
         test: {
           name: 'web',
           environment: 'happy-dom',
-          include: ['packages/web/src/**/*.test.tsx'],
+          include: ['packages/{core,web}/src/**/*.test.tsx'],
           setupFiles: ['./packages/web/src/test-setup.ts'],
         },
       },
@@ -57,7 +57,11 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/core/src/**/*.ts', 'packages/web/src/**/*.{ts,tsx}', 'packages/native/src/**/*.{ts,tsx}'],
+      include: [
+        'packages/core/src/**/*.{ts,tsx}',
+        'packages/web/src/**/*.{ts,tsx}',
+        'packages/native/src/**/*.{ts,tsx}',
+      ],
       exclude: [
         '**/*.test.{ts,tsx}',
         'packages/core/src/index.ts',

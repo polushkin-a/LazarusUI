@@ -1,11 +1,11 @@
 // RN twin of web/components/groups — ConnectedGroup, ScrollableTabs, Breadcrumbs, FloatingTabBar
 //.
+import { useLabels } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, pstate, Squish, ui, useT } from './base'
+import { a11yProps, pstate, Squish, ui, useT, rad } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface GroupOption {
@@ -54,10 +54,10 @@ export function ConnectedGroup({
               flex: sel ? 1.45 : 1,
               minWidth: 0,
               height: 52,
-              borderTopLeftRadius: sel ? 26 : pressed ? 12 : outerL,
-              borderBottomLeftRadius: sel ? 26 : pressed ? 12 : outerL,
-              borderTopRightRadius: sel ? 26 : pressed ? 12 : outerR,
-              borderBottomRightRadius: sel ? 26 : pressed ? 12 : outerR,
+              borderTopLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
+              borderBottomLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
+              borderTopRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
+              borderBottomRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
               backgroundColor: sel ? t.primary : hovered ? t.s3 : t.s2,
               flexDirection: 'row',
               alignItems: 'center',
@@ -105,7 +105,7 @@ function ArrowBtn({
         zIndex: 2,
         width: 32,
         height: 32,
-        borderRadius: 16,
+        borderRadius: rad(t, 16),
         backgroundColor: t.s3,
         alignItems: 'center',
         justifyContent: 'center',
@@ -150,7 +150,10 @@ export function ScrollableTabs({
   return (
     <View
       {...handleProps(box)}
-      style={[{ position: 'relative', borderRadius: 20, backgroundColor: t.s2, alignSelf: 'stretch' }, boxStyle(box)]}
+      style={[
+        { position: 'relative', borderRadius: rad(t, 20), backgroundColor: t.s2, alignSelf: 'stretch' },
+        boxStyle(box),
+      ]}
     >
       {ends.l ? <ArrowBtn t={t} side="left" label={labels.scrollBack} onPress={() => nudge(-160)} /> : null}
       <ScrollView
@@ -183,7 +186,7 @@ export function ScrollableTabs({
               style={(s) => ({
                 height: 32,
                 paddingHorizontal: 12,
-                borderRadius: 16,
+                borderRadius: rad(t, 16),
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 5,
@@ -249,7 +252,7 @@ export function Breadcrumbs({
         style={(s) => ({
           width: 32,
           height: 32,
-          borderRadius: 16,
+          borderRadius: rad(t, 16),
           backgroundColor: canBack && pstate(s).hovered ? t.s3 : t.s2,
           alignItems: 'center',
           justifyContent: 'center',

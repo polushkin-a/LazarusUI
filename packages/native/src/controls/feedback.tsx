@@ -1,13 +1,13 @@
 // RN twin of the web feedback components — Badge, StatusDot, Progress, Skeleton, WaveProgress,
 // Loader. The DOM's CSS keyframes become Animated loops.
-import { useLabels } from '../theme/config'
+import { useLabels } from '@vessel-ui/core/react'
 import { useMemo, useState } from 'react'
 import { Animated, type DimensionValue, Easing, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import type { Theme } from '@vessel-ui/core'
 import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { ariaValue, mono, ui, useT } from './base'
+import { ariaValue, mono, ui, useT, rad } from './base'
 import { useLoop } from './motion'
 import { type Tone, tones } from './tones'
 import { boxStyle, handleProps, splitBox, type StyleProps } from '../system'
@@ -47,7 +47,7 @@ export function Badge({
             flexShrink: shrink,
             height: place.height == null && place.minHeight == null ? (compact ? 20 : 24) : 'auto',
             paddingHorizontal: compact || isMono ? 10 : 9,
-            borderRadius: compact ? 10 : 12,
+            borderRadius: rad(t, compact ? 10 : 12),
             backgroundColor: c.bg,
             flexDirection: 'row',
             alignItems: 'center',
@@ -87,7 +87,7 @@ export function StatusDot({
         style={{
           width: 14,
           height: 14,
-          borderRadius: 7,
+          borderRadius: rad(t, 7),
           backgroundColor: c[1],
           alignItems: 'center',
           justifyContent: 'center',
@@ -129,7 +129,7 @@ export function Progress({
       {...ariaValue(value == null ? undefined : { min: 0, max: 100, now: Math.round(value * 100) })}
       {...handleProps(box)}
       style={[
-        { width, maxWidth: '100%', height: 6, borderRadius: 3, backgroundColor: t.track, overflow: 'hidden' },
+        { width, maxWidth: '100%', height: 6, borderRadius: rad(t, 3), backgroundColor: t.track, overflow: 'hidden' },
         boxStyle(box),
       ]}
     >
@@ -140,7 +140,7 @@ export function Progress({
             top: 0,
             bottom: 0,
             width: '35%',
-            borderRadius: 3,
+            borderRadius: rad(t, 3),
             backgroundColor: t.primary,
             left: v.interpolate({ inputRange: [0, 1], outputRange: ['-35%', '100%'] }),
           }}
@@ -150,7 +150,7 @@ export function Progress({
           style={{
             height: '100%',
             width: `${clamp(value * 100, 0, 100)}%`,
-            borderRadius: 3,
+            borderRadius: rad(t, 3),
             backgroundColor: t.primary,
           }}
         />
@@ -163,7 +163,7 @@ export function Progress({
 export function Skeleton({
   width = '100%',
   height = 16,
-  radius = 8,
+  radius,
   t: tp,
   ...box
 }: {
@@ -171,6 +171,7 @@ export function Skeleton({
   width?: DimensionValue
   /** Default 16. */
   height?: DimensionValue
+  /** Default 8 (times the `radiusScale` of the VesselProvider). */
   radius?: number
   t?: Theme
 } & StyleProps) {
@@ -183,7 +184,7 @@ export function Skeleton({
         {
           width,
           height,
-          borderRadius: radius,
+          borderRadius: radius ?? rad(t, 8),
           backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: [t.s2, t.s3] }),
         },
         boxStyle(box),
@@ -229,7 +230,7 @@ export function WaveProgress({
       aria-busy
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       {...handleProps(box)}
-      style={[{ width, maxWidth: '100%', height: 10, borderRadius: 999, overflow: 'hidden' }, boxStyle(box)]}
+      style={[{ width, maxWidth: '100%', height: 10, borderRadius: rad(t, 999), overflow: 'hidden' }, boxStyle(box)]}
     >
       <Animated.View
         style={{
@@ -302,7 +303,7 @@ export function Loader({
           {
             width: 44,
             height: 44,
-            borderRadius: 14,
+            borderRadius: rad(t, 14),
             backgroundColor: t.pc,
             alignItems: 'center',
             justifyContent: 'center',

@@ -4,8 +4,8 @@
 // crit and warn are `role="alert"` (read at once when they appear), ok and info `role="status"`; pass `role` to change.
 // Parts: .vsl-alert[data-tone] · __chip · __icon · __content · __title · __text · __actions · __action · __close.
 // Tokens: --vsl-alert-bg · --vsl-alert-radius 20 · --vsl-alert-title-font-size 14.5 · --vsl-alert-font-size 13.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'

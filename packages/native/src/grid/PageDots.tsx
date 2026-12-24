@@ -1,8 +1,8 @@
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Pressable, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { a11yProps } from '../controls/base'
+import { a11yProps, rad } from '../controls/base'
 
 export interface PageDotsProps {
   t: Theme
@@ -27,7 +27,7 @@ export function PageDots({ t, count, page, onPageChange, landscape = false, labe
         justifyContent: 'center',
         alignItems: 'center',
         gap: 6,
-        borderRadius: 14,
+        borderRadius: rad(t, 14),
         backgroundColor: t.s1,
         ...(landscape ? { width: 28, paddingVertical: 12 } : { height: 28, paddingHorizontal: 12 }),
       }}

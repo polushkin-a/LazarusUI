@@ -1,10 +1,10 @@
 // RN twin of web/components/rangeslider — RangeSlider.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
 import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
-import { useLabels } from '../theme/config'
-import { mono, NO_SELECT, ui, useControlled, useT, useTrack } from './base'
+import { mono, NO_SELECT, ui, useT, useTrack, rad } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -109,10 +109,10 @@ export function RangeSlider({
         style={{
           flex: 1,
           backgroundColor: color,
-          borderTopLeftRadius: first ? 16 : 6,
-          borderBottomLeftRadius: first ? 16 : 6,
-          borderTopRightRadius: last ? 16 : 6,
-          borderBottomRightRadius: last ? 16 : 6,
+          borderTopLeftRadius: rad(t, first ? 16 : 6),
+          borderBottomLeftRadius: rad(t, first ? 16 : 6),
+          borderTopRightRadius: rad(t, last ? 16 : 6),
+          borderBottomRightRadius: rad(t, last ? 16 : 6),
         }}
       />
     </View>
@@ -136,7 +136,9 @@ export function RangeSlider({
           alignItems: 'center',
         }}
       >
-        <View style={{ width: drag && end === i ? 3 : 5, height: 48, borderRadius: 3, backgroundColor: fill }} />
+        <View
+          style={{ width: drag && end === i ? 3 : 5, height: 48, borderRadius: rad(t, 3), backgroundColor: fill }}
+        />
       </View>
     )
   }

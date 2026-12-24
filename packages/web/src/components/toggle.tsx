@@ -5,10 +5,11 @@
 // described by its sub line; `name` submits it with a form (as `value`, default "on", while on).
 // Parts: .vsl-toggle[data-checked][data-card][data-disabled] · __meta · __title · __sub · __track · __knob.
 // Tokens: --vsl-toggle-on (--vsl-primary) · --vsl-toggle-off (--vsl-s3) · --vsl-toggle-card-bg (--vsl-s2) ·
-// --vsl-toggle-font-size 14 · --vsl-card-radius 18 · sizes follow --vsl-scale.
+// --vsl-toggle-font-size 14 · --vsl-toggle-radius 18 (the card) · sizes follow --vsl-scale.
+import { useControlled } from '@vessel-ui/core/react'
 import { type ButtonHTMLAttributes, type ReactNode, type Ref, useId } from 'react'
 import { FormValue } from '../form'
-import { cx, type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
 import './toggle.css'
 
 export interface ToggleProps

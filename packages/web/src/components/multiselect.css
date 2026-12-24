@@ -1,7 +1,7 @@
 /* MultiSelect — an --vsl-s2 card with a "Select all" header row and checkbox item rows. */
 @layer vessel {
   .vsl-multi-select {
-    border-radius: var(--vsl-card-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(--vsl-multi-select-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-field-bg, var(--vsl-s2));
     padding: calc(4px * var(--vsl-scale, 1)) 0;
     font-family: var(--vsl-font-ui);

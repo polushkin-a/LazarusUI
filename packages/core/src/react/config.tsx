@@ -1,7 +1,6 @@
 // What an app sets once for every component below: its words and its language. VesselProvider holds it.
 import { createContext, type ReactNode, useContext, useMemo } from 'react'
-import type { AppLabels, Labels, LabelsOf } from '@vessel-ui/core'
-import { labelsFor, mergeLabels } from '@vessel-ui/core/internal'
+import { type AppLabels, type Labels, type LabelsOf, labelsFor, mergeLabels } from '../labels'
 
 interface Config {
   labels: AppLabels
@@ -27,8 +26,10 @@ export function ConfigProvider({
 }
 
 /** The words of a component: from its own `labels`, else from the VesselProvider, else in English. */
-export const useLabels = <K extends keyof Labels>(name: K, own?: LabelsOf<K>): Labels[K] =>
-  labelsFor(name, useContext(ConfigContext).labels[name] as LabelsOf<K> | undefined, own)
+export const useLabels = <K extends keyof Labels>(name: K, own?: LabelsOf<K>): Labels[K] => {
+  const app = useContext(ConfigContext).labels[name] as LabelsOf<K> | undefined
+  return useMemo(() => labelsFor(name, app, own), [name, app, own])
+}
 
 /** The language of dates, numbers and text order: a component's own `locale`, else that of the VesselProvider;
  * `undefined` leaves it to the platform. */

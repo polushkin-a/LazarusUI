@@ -9,7 +9,7 @@ export * from '@vessel-ui/core'
 // the app: theme, texts, icons
 export { boxStyle, type HandleProps, type LayoutProps, type StyleProps } from './system'
 export type { InputAccess, InputProps } from './controls/fieldbox'
-export { ConfigProvider } from './theme/config'
+export { ConfigProvider } from '@vessel-ui/core/react'
 export { VesselProvider, useVesselTheme, type VesselProviderProps } from './theme/VesselProvider'
 export { Icon, type IconSource, type IconProps } from './icons/Icon'
 export { injectWebStyles } from './webStyles'

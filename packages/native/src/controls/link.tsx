@@ -1,6 +1,6 @@
 // RN twin of web/components/link — Link.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import {
   type GestureResponderEvent,
   type StyleProp,

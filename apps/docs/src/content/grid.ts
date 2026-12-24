@@ -18,7 +18,7 @@ export const GRID: DocPage[] = [
     demos: [
       {
         title: 'Basics',
-        text: 'Drag a tile, or hold it for half a second. Click one to select it, then use the pads on its edges to resize it. Items are `{ key, x, y, w, h }` in whole cells; `onChange` gets the whole layout with every collision already resolved. A `locked` tile stays where it is.',
+        text: 'Drag a tile, or hold it for half a second. Click one to select it, then use the pads on its edges to resize it. Items are `{ key, x, y, w, h }` in whole cells; `onChange` gets the whole layout with every collision already resolved. A `locked` tile stays where it is. A tile is drawn again only when its item, state or size changes; if the grid’s parent renders often, keep `renderTile` stable with `useCallback`.',
         code: `${TILE}
 
 function Demo() {
@@ -155,7 +155,7 @@ function Demo() {
     demos: [
       {
         title: 'Basics',
-        text: '`usePager` holds the page and goes to `GridView`, `EdgeCue` (the glow while a tile waits at the edge) and `PageDots`, which you place yourself. `onCommit` gets one move or resize: resolve it with core `previewMove`, or ask your backend and return false to refuse. The demo app has it running.',
+        text: '`usePager` holds the page and goes to `GridView`, `EdgeCue` (the glow while a tile waits at the edge) and `PageDots`, which you place yourself. `onCommit` gets one move or resize: resolve it with core `previewMove`, or ask your backend and return false to refuse. Keep `renderTile` stable with `useCallback` if the parent renders often: then only the tiles that changed are drawn again. The demo app has it running.',
         code: `import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { previewMove } from '@vessel-ui/core'

@@ -14,7 +14,7 @@
     gap: calc(14px * var(--vsl-scale, 1));
     min-height: calc(60px * var(--vsl-scale, 1));
     background: var(--vsl-toggle-card-bg, var(--vsl-s2));
-    border-radius: var(--vsl-card-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(--vsl-toggle-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     padding-block: calc(10px * var(--vsl-scale, 1));
     padding-inline: calc(16px * var(--vsl-scale, 1)) calc(12px * var(--vsl-scale, 1));
     box-sizing: border-box;
@@ -47,7 +47,7 @@
     width: calc(52px * var(--vsl-scale, 1));
     height: calc(32px * var(--vsl-scale, 1));
     flex: none;
-    border-radius: calc(16px * var(--vsl-scale, 1));
+    border-radius: calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     position: relative;
     background: var(--vsl-toggle-off, var(--vsl-s3));
     box-shadow: inset 0 0 0 2px var(--vsl-outline);
@@ -70,7 +70,7 @@
     inset-inline-start: var(--_at);
     width: var(--_d);
     height: var(--_d);
-    border-radius: 50%;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
     background: var(--vsl-on-var);
     transition:
       inset-inline-start 0.36s var(--vsl-sp-fast, ease),

@@ -6,10 +6,10 @@
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
+import { useControlled } from '@vessel-ui/core/react'
 import type { FloatAlign, FloatSide } from '@vessel-ui/core'
 import { clamp, placeFloating } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
-import { useControlled } from './system'
 
 /** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
 export const composing = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229

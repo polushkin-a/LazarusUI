@@ -103,4 +103,4 @@ import { Link as RouterLink } from 'react-router'
 
 Import from the package itself: `@vessel-ui/web`, `@vessel-ui/native`, `@vessel-ui/native/grid`, `@vessel-ui/core`. The other
 entries are `@vessel-ui/web/all-icons` and `@vessel-ui/core/icons`. A bundler takes in only what you use. Names that these
-don't export, `@vessel-ui/core/internal` and CSS variables that start with `--_` can change in any release.
+don't export, `@vessel-ui/core/internal`, `@vessel-ui/core/react` and CSS variables that start with `--_` can change in any release.

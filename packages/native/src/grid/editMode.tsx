@@ -2,6 +2,7 @@ import type React from 'react'
 import { useEffect, useRef } from 'react'
 import { View, Animated, Easing, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
 import { GRID, gapFor, RADII, type Theme } from '@vessel-ui/core'
+import { rad } from '../controls/base'
 import { useReducedMotion } from '../controls/motion'
 
 /**
@@ -41,7 +42,7 @@ export function Guides({
             height: cell,
             borderWidth: 1.5,
             borderColor: t.outline,
-            borderRadius: RADII.widget,
+            borderRadius: rad(t, RADII.widget),
           }}
         />,
       )

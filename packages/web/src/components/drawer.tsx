@@ -5,8 +5,8 @@
 // Parts: .vsl-drawer-scrim[data-closing] · .vsl-drawer[data-side] · __head · __title · __close · __body · __footer.
 // Tokens: --vsl-drawer-size 360 (width, or height of a sheet: auto) · --vsl-drawer-radius 28 · --vsl-drawer-bg ·
 // --vsl-drawer-padding 20 · --vsl-drawer-shadow · --vsl-z-dialog.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { useExit, useModal, useScrim } from '../overlay'
 import { type NativeProps, rootProps, type StyleProps } from '../system'

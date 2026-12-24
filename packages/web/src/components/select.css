@@ -3,6 +3,7 @@
   .vsl-select {
     position: relative;
     min-width: 0;
+    font-family: var(--vsl-font-ui);
   }
   .vsl-select[data-disabled] {
     opacity: 0.45;

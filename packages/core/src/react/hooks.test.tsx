@@ -1,0 +1,323 @@
+import { act, cleanup, renderHook } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  ConfigProvider,
+  useCalendar,
+  useCombobox,
+  useControlled,
+  useDateField,
+  useLabels,
+  useLocale,
+  useNumberField,
+  useOpen,
+  useTable,
+} from '../react'
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+describe('controlled state', () => {
+  it('is the parent’s when given, else its own, and can go back to the default', () => {
+    const onChange = vi.fn()
+    const own = renderHook(() => useControlled<string>(undefined, 'a', onChange)).result
+    act(() => own.current[1]('b'))
+    expect(own.current[0]).toBe('b')
+    act(() => own.current[2]())
+    expect(own.current[0]).toBe('a')
+    const given = renderHook(() => useControlled<string>('x', 'a', onChange)).result
+    act(() => given.current[1]('y'))
+    expect(given.current[0]).toBe('x')
+    expect(onChange.mock.calls).toEqual([['b'], ['y']])
+  })
+
+  it('a layer says that it opened, once', () => {
+    const onOpenChange = vi.fn()
+    const { result } = renderHook(() => useOpen(undefined, undefined, onOpenChange))
+    act(() => result.current[1](false))
+    act(() => result.current[1](true))
+    act(() => result.current[1](true))
+    expect(onOpenChange.mock.calls).toEqual([[true]])
+  })
+})
+
+describe('config', () => {
+  it('words and language: from the component, else the nearest provider, else those above', () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ConfigProvider locale="de" labels={{ calendar: { next: 'Weiter', previous: 'Zurück' } }}>
+        <ConfigProvider labels={{ calendar: { next: 'Vor' } }}>{children}</ConfigProvider>
+      </ConfigProvider>
+    )
+    const { result } = renderHook(
+      () => ({
+        words: useLabels('calendar'),
+        own: useLabels('calendar', { next: '→' }),
+        at: useLocale(),
+        fr: useLocale('fr'),
+      }),
+      { wrapper },
+    )
+    expect(result.current.words).toMatchObject({ next: 'Vor', previous: 'Zurück' })
+    expect(result.current.own.next).toBe('→')
+    expect([result.current.at, result.current.fr]).toEqual(['de', 'fr'])
+  })
+})
+
+describe('useCalendar', () => {
+  it('stays within its limits and picks only a day that is free', () => {
+    const onChange = vi.fn()
+    const { result } = renderHook(() =>
+      useCalendar({
+        ...{ defaultValue: '2026-03-10', min: '2026-03-05', max: '2026-04-20', onChange, weekStart: 1 },
+        isDayDisabled: (d) => d === '2026-03-12',
+      }),
+    )
+    expect(result.current.month).toBe('2026-03')
+    expect([result.current.hasMonth(-1), result.current.hasMonth(1), result.current.hasMonth(2)]).toEqual([
+      false,
+      true,
+      false,
+    ])
+    let to = ''
+    act(() => void (to = result.current.goTo('2026-05-10')))
+    expect([to, result.current.on, result.current.value]).toEqual(['2026-04-20', '2026-04-20', '2026-03-10'])
+    act(() => void result.current.goTo('2026-01-01'))
+    expect(result.current.on).toBe('2026-03-05')
+    act(() => result.current.pick('2026-03-12'))
+    act(() => result.current.pick('2026-03-13'))
+    expect(onChange.mock.calls).toEqual([['2026-03-13']])
+    expect([result.current.value, result.current.on]).toEqual(['2026-03-13', '2026-03-13'])
+  })
+
+  it('shows the month of a value set from outside, today’s without one, and keeps it when the value goes', () => {
+    const { result, rerender } = renderHook(({ value }) => useCalendar({ value, locale: 'en-US' }), {
+      initialProps: { value: '' },
+    })
+    expect(result.current.on).toBe(result.current.now)
+    expect(result.current.weekStart).toBe(0)
+    rerender({ value: '2020-02-03' })
+    expect(result.current.month).toBe('2020-02')
+    rerender({ value: '' })
+    expect(result.current.month).toBe('2020-02')
+  })
+})
+
+describe('useCalendar whose limits move', () => {
+  it('can go back to them', () => {
+    const { result, rerender } = renderHook(({ min }) => useCalendar({ value: '2026-01-10', min }), {
+      initialProps: { min: '2026-01-01' },
+    })
+    rerender({ min: '2026-06-05' })
+    expect([result.current.hasMonth(-1), result.current.hasMonth(1)]).toEqual([false, true])
+    act(() => void result.current.goTo('2026-02-10'))
+    expect(result.current.on).toBe('2026-06-05')
+  })
+})
+
+describe('useDateField', () => {
+  it('makes a day of the text, or says what is wrong with it', () => {
+    const onChange = vi.fn()
+    const { result } = renderHook(() => useDateField({ onChange, locale: 'en-US', max: '2026-12-31' }))
+    const enter = (text: string) => {
+      act(() => result.current.type(text))
+      act(() => result.current.read())
+      return [result.current.value, result.current.problem]
+    }
+    act(() => result.current.read())
+    expect(onChange).not.toHaveBeenCalled()
+    expect(enter('3/1/2026')).toEqual(['2026-03-01', undefined])
+    expect(enter('soon')).toEqual(['', 'format'])
+    expect(result.current.text).toBe('soon')
+    expect(enter('3/1/2027')).toEqual(['', 'range'])
+    act(() => result.current.type('3/1/202'))
+    expect(result.current.problem).toBeUndefined()
+    act(() => result.current.put('2026-05-05'))
+    expect(result.current.text).toBe('05/05/2026')
+    act(() => result.current.put('2026-05-05'))
+    expect(enter(' ')).toEqual(['', undefined])
+    expect(onChange.mock.calls.flat()).toEqual(['2026-03-01', '', '2026-05-05', ''])
+    enter('soon')
+    act(() => result.current.reset())
+    expect([result.current.text, result.current.problem]).toEqual(['', undefined])
+  })
+
+  it('a day set from outside replaces what was typed; an emptied value leaves it', () => {
+    const { result, rerender } = renderHook(({ value }) => useDateField({ value, locale: 'en-US' }), {
+      initialProps: { value: '2026-01-01' },
+    })
+    act(() => result.current.type('so'))
+    rerender({ value: '' })
+    expect(result.current.text).toBe('so')
+    rerender({ value: '2026-02-02' })
+    expect(result.current.text).toBe('02/02/2026')
+  })
+})
+
+describe('useNumberField', () => {
+  it('types, steps, cancels and resets', () => {
+    const onChange = vi.fn()
+    const { result } = renderHook(() => useNumberField({ defaultValue: 5, max: 10, locale: 'en-US', onChange }))
+    act(() => result.current.type('8'))
+    expect([result.current.typing, result.current.now, result.current.text]).toEqual([true, 8, '8'])
+    act(() => result.current.cancel())
+    expect(result.current.text).toBe('5')
+    act(() => result.current.type('99'))
+    act(() => result.current.settle())
+    expect([result.current.now, result.current.atEnd(1), result.current.atEnd(-1)]).toEqual([10, true, false])
+    act(() => result.current.stepTo(1))
+    act(() => result.current.stepTo(-1))
+    act(() => result.current.reset())
+    expect(result.current.now).toBe(5)
+    expect(onChange.mock.calls.flat()).toEqual([10, 9])
+  })
+
+  it('held down it goes on, and stops when let go, at a limit and with the field', () => {
+    vi.useFakeTimers()
+    const { result, rerender, unmount } = renderHook(
+      ({ disabled }) => useNumberField({ defaultValue: 0, min: 0, max: 5, disabled }),
+      { initialProps: { disabled: false } },
+    )
+    // A render between any two ticks, as in a browser.
+    const wait = (ms: number) => {
+      for (let left = ms; left > 0; left -= 20) act(() => void vi.advanceTimersByTime(Math.min(left, 20)))
+    }
+    act(() => result.current.hold(1))
+    wait(399)
+    expect(result.current.now).toBe(1)
+    wait(1 + 60)
+    expect(result.current.now).toBe(3)
+    act(() => result.current.release())
+    wait(1000)
+    expect(result.current.now).toBe(3)
+    act(() => result.current.hold(1, 60))
+    wait(1000)
+    expect(result.current.now).toBe(5)
+    expect(vi.getTimerCount()).toBe(0)
+    act(() => result.current.hold(-1))
+    rerender({ disabled: true })
+    expect(vi.getTimerCount()).toBe(0)
+    rerender({ disabled: false })
+    act(() => result.current.hold(-1))
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('from one end to the other in one step, the button still stops', () => {
+    vi.useFakeTimers()
+    const { result } = renderHook(() => useNumberField({ defaultValue: 1, min: 0, max: 1 }))
+    act(() => result.current.hold(-1))
+    act(() => result.current.hold(1))
+    expect(result.current.now).toBe(1)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('useCombobox', () => {
+  const options = [
+    { value: 'fr', label: 'France', sub: 'Paris' },
+    { value: 'de', label: 'Germany' },
+    { value: 'xx', label: 'Nowhere', disabled: true },
+  ]
+
+  it('finds by the label and the sub, and settles on an option of that name', () => {
+    const onChange = vi.fn()
+    const onQuery = vi.fn()
+    const { result } = renderHook(() =>
+      useCombobox({ options, onChange, onQuery, defaultValue: 'de', defaultOpen: true }),
+    )
+    expect(result.current.text).toBe('Germany')
+    act(() => result.current.search('paris'))
+    expect(result.current.found.map((o) => o.value)).toEqual(['fr'])
+    act(() => result.current.settle())
+    expect([result.current.value, result.current.text, result.current.open]).toEqual(['de', 'Germany', false])
+    for (const [typed, value] of [
+      [' france', 'fr'],
+      ['nowhere', 'fr'],
+      ['', ''],
+    ] as const) {
+      act(() => result.current.search(typed))
+      act(() => result.current.settle())
+      expect(result.current.value).toBe(value)
+    }
+    expect(onChange.mock.calls.flat()).toEqual(['fr', ''])
+    act(() => result.current.setOpen(true))
+    act(() => result.current.settle())
+    expect(result.current.open).toBe(false)
+    act(() => result.current.search('x'))
+    act(() => result.current.reset())
+    expect([result.current.value, result.current.query]).toEqual(['de', null])
+    expect(onQuery.mock.calls.flat()).toEqual(['paris', '', ' france', '', 'nowhere', '', 'x', ''])
+  })
+
+  it('remembers the chosen option while a server sends others; the text can be a value', () => {
+    const { result, rerender } = renderHook(
+      ({ list }) => useCombobox({ options: list, defaultValue: 'fr', filter: false, allowCustom: true }),
+      { initialProps: { list: options } },
+    )
+    act(() => result.current.search('zzz'))
+    expect(result.current.found).toHaveLength(3)
+    rerender({ list: [] })
+    expect(result.current.current?.label).toBe('France')
+    act(() => result.current.settle())
+    expect([result.current.value, result.current.text, result.current.current]).toEqual(['zzz', 'zzz', undefined])
+  })
+})
+
+describe('useTable', () => {
+  const rows = [
+    { id: 'a', name: 'Item 10', at: new Date(2026, 0, 2) },
+    { id: 'b', name: 'Item 2', at: null },
+    { id: 'c', name: '', at: null },
+  ]
+  const columns = [
+    { key: 'name' },
+    { key: 'at' },
+    { key: 'id', value: (r: (typeof rows)[number]) => r.id.toUpperCase() },
+  ]
+
+  it('sorts, pages and selects', () => {
+    const { result } = renderHook(() => useTable({ columns, rows, pageSize: 2, locale: 'en-US' }))
+    expect([result.current.keys, result.current.from, result.current.to, result.current.pages]).toEqual([
+      ['a', 'b'],
+      0,
+      2,
+      2,
+    ])
+    act(() => result.current.select('b', true))
+    expect([result.current.state, result.current.isSelected('b')]).toEqual(['some', true])
+    act(() => result.current.selectPage())
+    expect(result.current.state).toBe('all')
+    act(() => result.current.setPage(1))
+    expect([result.current.keys, result.current.state, result.current.to]).toEqual([['c'], 'none', 3])
+    // another order starts from its first page
+    act(() => result.current.sortBy('name'))
+    expect([result.current.keys, result.current.page]).toEqual([['b', 'a'], 0])
+    act(() => result.current.selectPage())
+    expect(result.current.state).toBe('none')
+  })
+
+  it('writes a cell, and names a row by its first column or its key', () => {
+    const { result } = renderHook(() => useTable({ columns, rows, locale: 'en-US' }))
+    const { textIn, nameOf } = result.current
+    expect(columns.map((c) => textIn(c, rows[0] as (typeof rows)[number]))).toEqual(['Item 10', '1/2/2026', 'A'])
+    expect(textIn({ key: 'at' }, rows[1] as (typeof rows)[number])).toBe('')
+    expect(rows.map((r) => nameOf(r, r.id))).toEqual(['Item 10', 'Item 2', 'c'])
+    expect(result.current.to).toBe(3)
+    const bare = renderHook(() => useTable({ columns: [], rows })).result
+    expect(bare.current.nameOf(rows[0] as (typeof rows)[number], 'a')).toBe('a')
+  })
+
+  it('leaves the order and the page of rows from a server alone', () => {
+    const { result } = renderHook(() =>
+      useTable({
+        ...{ columns: [{ key: 'name' }], rows: [{ name: 'x' }], total: 11, pageSize: 5, page: 9, manualSort: true },
+        ...{ sort: { key: 'name', dir: 'desc' as const }, rowKey: undefined },
+      }),
+    )
+    // past the end is the last page
+    expect([result.current.page, result.current.from, result.current.to, result.current.all]).toEqual([2, 10, 11, 11])
+    expect(result.current.keys).toEqual(['#10'])
+  })
+})

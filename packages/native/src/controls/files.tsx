@@ -1,12 +1,12 @@
 // RN twin of web/components/files — PathField, DropArea. A phone has no file
 // drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
 // picker.
+import { useLabels } from '@vessel-ui/core/react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { useLabels } from '../theme/config'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT, rad } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
@@ -55,7 +55,7 @@ export function PathField({
             flex: 1,
             minWidth: 0,
             height: 44,
-            borderRadius: 14,
+            borderRadius: rad(t, 14),
             flexDirection: 'row',
             alignItems: 'center',
             gap: 10,
@@ -87,7 +87,7 @@ export function PathField({
           style={(s) => ({
             width: 44,
             height: 44,
-            borderRadius: 14,
+            borderRadius: rad(t, 14),
             backgroundColor: pstate(s).hovered ? t.primary : t.s3,
             alignItems: 'center',
             justifyContent: 'center',
@@ -158,7 +158,7 @@ export function DropArea({
       style={[
         {
           height: 150,
-          borderRadius: 22,
+          borderRadius: rad(t, 22),
           paddingHorizontal: 20,
           alignItems: 'center',
           justifyContent: 'center',
@@ -191,7 +191,7 @@ export function DropArea({
             style={{
               alignSelf: 'stretch',
               height: 6,
-              borderRadius: 3,
+              borderRadius: rad(t, 3),
               backgroundColor: t.track,
               overflow: 'hidden',
               marginTop: 6,
@@ -201,7 +201,7 @@ export function DropArea({
               style={{
                 height: '100%',
                 width: `${clamp(progress * 100, 0, 100)}%`,
-                borderRadius: 3,
+                borderRadius: rad(t, 3),
                 backgroundColor: t.primary,
               }}
             />

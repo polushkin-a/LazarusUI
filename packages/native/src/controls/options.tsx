@@ -4,7 +4,7 @@ import { type ReactNode, useRef } from 'react'
 import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui } from './base'
+import { a11yProps, mono, pstate, ui, rad } from './base'
 
 export interface SelectOption {
   value: string
@@ -22,7 +22,7 @@ export function OptionSheet({ t, children }: { t: Theme; children: ReactNode }) 
     <View
       style={{
         marginTop: 6,
-        borderRadius: 18,
+        borderRadius: rad(t, 18),
         backgroundColor: t.s1,
         borderWidth: 1,
         borderColor: t.outline,
@@ -81,7 +81,7 @@ export function OptionList({
         onLayout={o === chosen ? (e: LayoutChangeEvent) => laidOut({ row: e.nativeEvent.layout }) : undefined}
         style={(s) => ({
           minHeight: 40,
-          borderRadius: 12,
+          borderRadius: rad(t, 12),
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,

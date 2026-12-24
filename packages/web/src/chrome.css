@@ -1,34 +1,35 @@
 /* Tile chrome — the edit / interaction parts that wrap any tile: rings, badges, the size chip, resize pads and
-   arrows, the landing ghost and the undo bar. Sizes are px, matching the @vessel-ui/core geometry that places them. */
+   arrows, the landing ghost and the undo bar. Sizes are px, matching the @vessel-ui/core geometry that places them, so
+   they ignore --vsl-scale (all but the undo bar): a grid is as big as its `cell`. Corners that follow the tile read --vsl-tile-radius (24). */
 @layer vessel {
   .vsl-tile-ring {
     position: absolute;
     inset: -3px;
-    border-radius: 27px;
+    border-radius: calc(var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1))) + 3px);
     border: 3px solid var(--vsl-primary);
     pointer-events: none;
   }
   .vsl-tile-ring[data-kind="hover"] {
     inset: -2px;
-    border-radius: 26px;
+    border-radius: calc(var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1))) + 2px);
     border: 2px solid var(--vsl-outline);
   }
   .vsl-tile-ring[data-kind="focus"] {
     inset: -6px;
-    border-radius: 30px;
+    border-radius: calc(var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1))) + 6px);
     border-color: var(--vsl-tertiary);
   }
   .vsl-tile-edit-outline {
     position: absolute;
     inset: -8px;
-    border-radius: 32px;
+    border-radius: calc(var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1))) + 8px);
     border: 1.5px solid var(--vsl-outline);
     pointer-events: none;
   }
   .vsl-tile-press-veil {
     position: absolute;
     inset: 0;
-    border-radius: 24px;
+    border-radius: var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1)));
     background: var(--vsl-on);
     opacity: 0.06;
     pointer-events: none;
@@ -231,7 +232,7 @@
   .vsl-drop-ghost {
     width: var(--_w);
     height: var(--_h);
-    border-radius: 24px;
+    border-radius: var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1)));
     background: var(--vsl-ok-c);
     box-shadow: inset 0 0 0 2.5px var(--vsl-ok);
     display: flex;
@@ -262,31 +263,31 @@
 
   /* "<Tile> removed · Undo" — --vsl-s3, r24, 48 tall. */
   .vsl-undo-bar {
-    height: 48px;
-    border-radius: 24px;
+    height: calc(48px * var(--vsl-scale, 1));
+    border-radius: calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-s3);
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding-inline: 14px 6px;
+    gap: calc(8px * var(--vsl-scale, 1));
+    padding-inline: calc(14px * var(--vsl-scale, 1)) calc(6px * var(--vsl-scale, 1));
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    font: 600 13px var(--vsl-font-ui);
+    font: 600 calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)) var(--vsl-font-ui);
     color: var(--vsl-on);
     white-space: nowrap;
   }
   .vsl-undo-bar__icon {
-    width: 18px;
-    height: 18px;
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
     color: var(--vsl-on-var);
   }
   .vsl-undo-bar__button {
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 18px;
+    height: calc(36px * var(--vsl-scale, 1));
+    padding: 0 calc(12px * var(--vsl-scale, 1));
+    border-radius: calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     border: none;
     background: transparent;
     cursor: pointer;
-    font: 800 13.5px var(--vsl-font-ui);
+    font: 800 calc(13.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)) var(--vsl-font-ui);
     color: var(--vsl-primary);
   }
   .vsl-undo-bar__button:focus-visible {

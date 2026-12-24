@@ -5,7 +5,7 @@
 // .vsl-avatar-group · __more. Tokens: --vsl-avatar-size 40 (small 28, large 56) · --vsl-avatar-radius ·
 // --vsl-avatar-bg · --vsl-avatar-fg · --vsl-avatar-ring (the gap around the dot and between stacked avatars) ·
 // --vsl-avatar-overlap 8.
-import { useLabels } from '../config'
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { initials } from '@vessel-ui/core/internal'
 import {

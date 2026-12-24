@@ -5,19 +5,19 @@
     position: relative;
     height: calc(64px * var(--vsl-scale, 1));
     box-sizing: border-box;
-    padding: 6px;
-    border-radius: 32px;
+    padding: calc(6px * var(--vsl-scale, 1));
+    border-radius: calc(32px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-s3);
     display: inline-flex;
-    gap: 4px;
+    gap: calc(4px * var(--vsl-scale, 1));
   }
   .vsl-floating-tab-bar__indicator {
     position: absolute;
-    top: 6px;
+    top: calc(6px * var(--vsl-scale, 1));
     inset-inline-start: var(--_x);
     width: var(--_w);
     height: calc(52px * var(--vsl-scale, 1));
-    border-radius: 26px;
+    border-radius: calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-pc);
     transition:
       left 0.43s var(--vsl-sp-def),
@@ -30,9 +30,9 @@
     flex: none;
     box-sizing: border-box;
     border: none;
-    border-radius: 26px;
+    border-radius: calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     /* 56 at rest = 16.5 + 23 icon + 16.5 */
-    padding: 0 16.5px;
+    padding: 0 calc(16.5px * var(--vsl-scale, 1));
     overflow: hidden;
     white-space: nowrap;
     display: flex;
@@ -59,7 +59,7 @@
     cursor: default;
   }
   .vsl-floating-tab-bar__tab[data-selected] {
-    padding: 0 18px;
+    padding: 0 calc(18px * var(--vsl-scale, 1));
     justify-content: flex-start;
     color: var(--vsl-on-pc);
   }
@@ -73,8 +73,8 @@
     flex: none;
   }
   .vsl-floating-tab-bar__icon {
-    width: 23px;
-    height: 23px;
+    width: calc(23px * var(--vsl-scale, 1));
+    height: calc(23px * var(--vsl-scale, 1));
   }
   .vsl-floating-tab-bar__measure {
     position: absolute;

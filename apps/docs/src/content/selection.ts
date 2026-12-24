@@ -99,6 +99,7 @@ export const SELECTION: DocPage[] = [
     tokens: [
       ['--vsl-toggle-on / -off', 'var(--vsl-primary) / var(--vsl-s3)'],
       ['--vsl-toggle-font-size', '14'],
+      ['--vsl-toggle-radius', '18 (as a card)'],
       ['--vsl-check-size', '22'],
       ['--vsl-check-radius', '6'],
       ['--vsl-check-on', 'var(--vsl-primary)'],
@@ -134,7 +135,7 @@ export const SELECTION: DocPage[] = [
     ],
     tokens: [
       ['--vsl-radio-size', '22'],
-      ['--vsl-card-radius', '16'],
+      ['--vsl-radio-radius', '16 (as a card)'],
     ],
   },
   {
@@ -286,6 +287,7 @@ export const SELECTION: DocPage[] = [
       ['--vsl-icon-grid-columns', '6'],
       ['--vsl-icon-grid-gap', '8'],
       ['--vsl-icon-cell-radius', '12'],
+      ['--vsl-multi-select-radius', '16'],
     ],
   },
 ]

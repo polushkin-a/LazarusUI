@@ -4,11 +4,11 @@
 // --vsl-chip-selected-bg (--vsl-pc) · --vsl-chip-selected-fg (--vsl-on-pc) · --vsl-chip-padding-x 14.
 // Parts: .vsl-chip[data-selected][data-removable][data-disabled] · __icon · __main · __count · __remove ·
 // __remove-icon.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './chip.css'
 
 export interface ChipProps

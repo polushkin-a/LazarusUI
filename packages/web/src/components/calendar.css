@@ -48,7 +48,7 @@
     display: grid;
     place-items: center;
     width: 100%;
-    height: calc(var(--_day) - 2px);
+    height: calc(var(--_day) - 2px * var(--vsl-scale, 1));
     border: none;
     padding: 0;
     border-radius: var(--vsl-calendar-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));

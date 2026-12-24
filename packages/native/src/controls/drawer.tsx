@@ -1,10 +1,11 @@
 // RN twin of web/components/drawer — Drawer.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Animated,
   Easing,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
   Pressable,
@@ -16,7 +17,7 @@ import {
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { isRtl, isText, NO_SELECT, ui, useT } from './base'
+import { isRtl, isText, NO_SELECT, ui, useT, rad } from './base'
 import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
 import { insetPadding, useInsets } from '../theme/insets'
@@ -135,7 +136,7 @@ export function Drawer({
     ? {
         start,
         width: Math.min(width, 640),
-        maxHeight: height - Math.max(48, top + 8),
+        maxHeight: '100%' as const,
         ...insetPadding({ bottom, left: safe.left - start, right: safe.right - start }),
       }
     : {
@@ -146,10 +147,10 @@ export function Drawer({
         ...insetPadding({ top, bottom, ...beside }),
       }
   const corner = sheet
-    ? { borderTopLeftRadius: 28, borderTopRightRadius: 28 }
+    ? { borderTopLeftRadius: rad(t, 28), borderTopRightRadius: rad(t, 28) }
     : side === 'end'
-      ? { borderTopStartRadius: 28, borderBottomStartRadius: 28 }
-      : { borderTopEndRadius: 28, borderBottomEndRadius: 28 }
+      ? { borderTopStartRadius: rad(t, 28), borderBottomStartRadius: rad(t, 28) }
+      : { borderTopEndRadius: rad(t, 28), borderBottomEndRadius: rad(t, 28) }
   return (
     <Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={close}>
       <AnimatedPressable
@@ -164,111 +165,116 @@ export function Drawer({
           },
         ]}
       />
-      <Animated.View
-        {...handleProps(box)}
-        accessibilityViewIsModal
-        onAccessibilityEscape={close}
-        role="group"
-        aria-label={label ?? title}
-        onLayout={(e) => setSize(sheet ? e.nativeEvent.layout.height : e.nativeEvent.layout.width)}
-        style={[
-          {
-            position: 'absolute',
-            bottom: 0,
-            backgroundColor: t.s1,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 18 },
-            shadowOpacity: 0.3,
-            shadowRadius: 22,
-            elevation: 16,
-          },
-          shape,
-          corner,
-          paint,
-          { transform: [sheet ? { translateY: out } : { translateX: out }] },
-        ]}
-      >
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            { position: 'absolute', backgroundColor: StyleSheet.flatten(paint)?.backgroundColor ?? t.s1 },
-            sheet
-              ? { top: '100%', left: 0, right: 0, height: past }
-              : { top: 0, bottom: 0, width: past, [right ? 'left' : 'right']: '100%' },
-          ]}
-        />
-        <View {...pan.panHandlers} style={NO_SELECT}>
-          {sheet ? (
-            <View
-              style={{
-                alignSelf: 'center',
-                marginTop: 8,
-                width: 36,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: t.outline,
-              }}
+      {/* The panel lies in what a keyboard leaves of the screen. */}
+      <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+        <View pointerEvents="box-none" style={{ flex: 1, marginTop: sheet ? Math.max(48, top + 8) : 0 }}>
+          <Animated.View
+            {...handleProps(box)}
+            accessibilityViewIsModal
+            onAccessibilityEscape={close}
+            role="group"
+            aria-label={label ?? title}
+            onLayout={(e) => setSize(sheet ? e.nativeEvent.layout.height : e.nativeEvent.layout.width)}
+            style={[
+              {
+                position: 'absolute',
+                bottom: 0,
+                backgroundColor: t.s1,
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 18 },
+                shadowOpacity: 0.3,
+                shadowRadius: 22,
+                elevation: 16,
+              },
+              shape,
+              corner,
+              paint,
+              { transform: [sheet ? { translateY: out } : { translateX: out }] },
+            ]}
+          >
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                { position: 'absolute', backgroundColor: StyleSheet.flatten(paint)?.backgroundColor ?? t.s1 },
+                sheet
+                  ? { top: '100%', left: 0, right: 0, height: past }
+                  : { top: 0, bottom: 0, width: past, [right ? 'left' : 'right']: '100%' },
+              ]}
             />
-          ) : null}
-          {title || !hideClose ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 8,
-                minHeight: 40,
-                paddingTop: sheet ? 6 : 14,
-                paddingBottom: 8,
-                paddingStart: 20,
-                paddingEnd: 12,
-              }}
+            <View {...pan.panHandlers} style={NO_SELECT}>
+              {sheet ? (
+                <View
+                  style={{
+                    alignSelf: 'center',
+                    marginTop: 8,
+                    width: 36,
+                    height: 4,
+                    borderRadius: rad(t, 2),
+                    backgroundColor: t.outline,
+                  }}
+                />
+              ) : null}
+              {title || !hideClose ? (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                    minHeight: 40,
+                    paddingTop: sheet ? 6 : 14,
+                    paddingBottom: 8,
+                    paddingStart: 20,
+                    paddingEnd: 12,
+                  }}
+                >
+                  <Text
+                    accessibilityRole={title ? 'header' : undefined}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      ...ui(800),
+                      fontSize: 18,
+                      lineHeight: 23,
+                      letterSpacing: -0.36,
+                      color: t.on,
+                    }}
+                  >
+                    {title}
+                  </Text>
+                  {hideClose ? null : <IconButton icon="close" size={40} title={labels.close} onClick={close} t={t} />}
+                </View>
+              ) : null}
+            </View>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              style={{ flexGrow: sheet ? 0 : 1, flexShrink: 1 }}
+              contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 20, paddingBottom: 20 }}
             >
-              <Text
-                accessibilityRole={title ? 'header' : undefined}
+              {isText(children) ? (
+                <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.on }}>{children}</Text>
+              ) : (
+                children
+              )}
+            </ScrollView>
+            {footer ? (
+              <View
                 style={{
-                  flex: 1,
-                  minWidth: 0,
-                  ...ui(800),
-                  fontSize: 18,
-                  lineHeight: 23,
-                  letterSpacing: -0.36,
-                  color: t.on,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'flex-end',
+                  gap: 8,
+                  paddingVertical: 12,
+                  paddingHorizontal: 20,
+                  borderTopWidth: 1,
+                  borderTopColor: t.outline,
                 }}
               >
-                {title}
-              </Text>
-              {hideClose ? null : <IconButton icon="close" size={40} title={labels.close} onClick={close} t={t} />}
-            </View>
-          ) : null}
+                {footer}
+              </View>
+            ) : null}
+          </Animated.View>
         </View>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          style={{ flexGrow: sheet ? 0 : 1, flexShrink: 1 }}
-          contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 20, paddingBottom: 20 }}
-        >
-          {isText(children) ? (
-            <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.on }}>{children}</Text>
-          ) : (
-            children
-          )}
-        </ScrollView>
-        {footer ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              justifyContent: 'flex-end',
-              gap: 8,
-              paddingVertical: 12,
-              paddingHorizontal: 20,
-              borderTopWidth: 1,
-              borderTopColor: t.outline,
-            }}
-          >
-            {footer}
-          </View>
-        ) : null}
-      </Animated.View>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }

@@ -1,12 +1,12 @@
 // RN twin of the web Toast.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, InToastRegion, pstate, ui, useT } from './base'
+import { a11yProps, InToastRegion, pstate, ui, useT, rad } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
@@ -109,7 +109,7 @@ export function Toast({
         {
           width: 340,
           maxWidth: '100%',
-          borderRadius: 20,
+          borderRadius: rad(t, 20),
           backgroundColor: t.s3,
           borderWidth: 1.5,
           borderColor: l.ring,
@@ -138,7 +138,7 @@ export function Toast({
           style={{
             width: 34,
             height: 34,
-            borderRadius: 12,
+            borderRadius: rad(t, 12),
             backgroundColor: l.chipBg,
             alignItems: 'center',
             justifyContent: 'center',
@@ -160,7 +160,7 @@ export function Toast({
               height: 30,
               alignSelf: 'center',
               paddingHorizontal: 10,
-              borderRadius: 15,
+              borderRadius: rad(t, 15),
               justifyContent: 'center',
               backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
             })}
@@ -175,7 +175,7 @@ export function Toast({
             style={(s) => ({
               width: 30,
               height: 30,
-              borderRadius: 15,
+              borderRadius: rad(t, 15),
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
@@ -191,12 +191,12 @@ export function Toast({
             height: 3,
             marginHorizontal: 14,
             marginBottom: 10,
-            borderRadius: 2,
+            borderRadius: rad(t, 2),
             backgroundColor: t.track,
             overflow: 'hidden',
           }}
         >
-          <Animated.View style={{ height: 3, width, borderRadius: 2, backgroundColor: l.ring }} />
+          <Animated.View style={{ height: 3, width, borderRadius: rad(t, 2), backgroundColor: l.ring }} />
         </View>
       )}
     </View>

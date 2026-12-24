@@ -1,13 +1,13 @@
 // RN twin of web HueSlider: a 0–360° hue picker — Slider's labelled form on a rainbow track (the hue circle at one
 // oklch lightness and chroma, in-gamut sRGB stops) under a 14×48 handle painted the picked hue and ringed in --vsl-on;
 // the value text stays --vsl-on (the swatch is too faint for text on a light surface).
-import { useLabels } from '../theme/config'
+import { useLabels } from '@vessel-ui/core/react'
 import { oklch, type Theme } from '@vessel-ui/core'
 import { hueStops } from '@vessel-ui/core/internal'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Gradient } from '../components/Gradient'
-import { mono, ui, useT, useTrack, NO_SELECT } from './base'
+import { isRtl, mono, ui, useT, useTrack, NO_SELECT, rad } from './base'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -62,9 +62,17 @@ export function HueSlider({
       <View {...track} {...a11y} style={{ ...NO_SELECT, height: 48, justifyContent: 'center' }}>
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, right: 0, top: 8, height: 32, borderRadius: 16, overflow: 'hidden' }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 8,
+            height: 32,
+            borderRadius: rad(t, 16),
+            overflow: 'hidden',
+          }}
         >
-          <Gradient to="right" colors={stops} />
+          <Gradient to="right" colors={isRtl() ? [...stops].reverse() : stops} />
         </View>
         <View
           pointerEvents="none"
@@ -74,7 +82,7 @@ export function HueSlider({
             marginLeft: -7,
             width: 14,
             height: 48,
-            borderRadius: 7,
+            borderRadius: rad(t, 7),
             borderWidth: 3,
             borderColor: t.on,
             backgroundColor: swatch,

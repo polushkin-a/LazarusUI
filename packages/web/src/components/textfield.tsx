@@ -3,6 +3,7 @@
 // focus/error draw a 2px inner ring. Tokens: see ./field + --vsl-text-area-min-height 104.
 // Parts: .vsl-field.vsl-text-field · __pill[data-icon][data-invalid][data-disabled] · __icon · __input[data-mono] ·
 // __adornment; .vsl-field.vsl-text-area · __input[data-resize].
+import { useControlled } from '@vessel-ui/core/react'
 import {
   type InputHTMLAttributes,
   type PointerEvent,
@@ -15,7 +16,7 @@ import {
 } from 'react'
 import { useFormReset } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, cx, type NativeProps, type Size, toCss, useControlled, useMergedRef } from '../system'
+import { type CSSVars, cx, type NativeProps, type Size, toCss, useMergedRef } from '../system'
 import { FieldFrame, type FieldFrameProps, type FieldSize, fieldSizeVars } from './field'
 import './textfield.css'
 

@@ -38,7 +38,7 @@ export const FONTS_URL =
 // Every keyframe the components name. The alert ring fades between a quarter and full; under Reduce Motion it is a double
 // ring that holds still (it is the alert, so it stays).
 const KEYFRAMES = `@keyframes vslAlert { 0%, 100% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--vsl-crit) 25%, transparent); } 50% { box-shadow: 0 0 0 2.5px var(--vsl-crit); } }
-@keyframes vslWave { from { transform: translateX(0); } to { transform: translateX(-28px); } }
+@keyframes vslWave { from { transform: translateX(0); } to { transform: translateX(calc(-28px * var(--vsl-scale, 1))); } }
 @keyframes vslPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes vslIndet { 0% { left: -35%; } 100% { left: 100%; } }
 @keyframes vslShimmer { to { background-position: 200% 0; } }

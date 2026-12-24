@@ -9,7 +9,7 @@
 export * from '@vessel-ui/core'
 
 // the app: theme, texts, icons
-export { ConfigProvider } from './config'
+export { ConfigProvider } from '@vessel-ui/core/react'
 export type { Size, LayoutProps, StyleProps } from './system'
 export {
   VesselGlobalStyle,

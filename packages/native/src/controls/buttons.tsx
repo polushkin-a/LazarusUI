@@ -2,7 +2,7 @@
 import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { type PState, Squish, ui, useT } from './base'
+import { type PState, Squish, ui, useT, rad } from './base'
 import { useLoop } from './motion'
 import type { StyleProps } from '../system'
 
@@ -89,7 +89,7 @@ export function Button({
           height: s.h,
           ...(block ? { alignSelf: 'stretch' } : null),
           paddingHorizontal: s.pad - edge,
-          borderRadius: st.pressed ? s.pr : s.r,
+          borderRadius: rad(t, st.pressed ? s.pr : s.r),
           backgroundColor: off ? (variant === 'text' ? 'transparent' : t.s2) : c.bg,
           borderWidth: edge,
           borderColor: c.ring,
@@ -155,7 +155,10 @@ export function IconButton({
       style={({ pressed, hovered }) => ({
         width: size,
         height: size,
-        borderRadius: pressed ? Math.round(size * 0.29) : selected ? Math.round(size / 3) : Math.round(size / 2),
+        borderRadius: rad(
+          t,
+          pressed ? Math.round(size * 0.29) : selected ? Math.round(size / 3) : Math.round(size / 2),
+        ),
         backgroundColor: pressed ? t.s3 : selected ? t.pc : tonal || hovered ? t.s2 : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
@@ -198,7 +201,7 @@ export function Fab({
       style={({ pressed }) => ({
         width: 56,
         height: 56,
-        borderRadius: pressed ? 28 : 18,
+        borderRadius: rad(t, pressed ? 28 : 18),
         backgroundColor: t.tc,
         alignItems: 'center',
         justifyContent: 'center',

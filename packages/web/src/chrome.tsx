@@ -7,8 +7,8 @@
 // __dot · .vsl-resize-arrow[data-grow] · __icon · .vsl-resize-arrows[data-vertical] ·
 // __half[data-grow][data-lead][data-off] · __icon · .vsl-drop-ghost[data-invalid] · .vsl-ghost-chip[data-invalid] ·
 // .vsl-undo-bar · __icon · __button.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from './config'
 import type { CSSProperties, ReactNode } from 'react'
 import { ARROW_ICON, type Edge, padSize } from '@vessel-ui/core'
 import { Icon } from './Icon'

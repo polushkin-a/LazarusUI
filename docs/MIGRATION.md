@@ -33,24 +33,25 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 
 ## Web
 
-| Component          | Was                                                                                                  | Is                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| imports            | `@vessel-ui/web/buttons`, `/theme`, `/grid` …                                                        | `@vessel-ui/web`                                  |
-| `Text`             | `tone`                                                                                               | `color`                                           |
-| `Badge`            | `bg`, `color`                                                                                        | `color`, `textColor`                              |
-| `Note`             | `bg`, `fg`                                                                                           | `color`, `textColor`                              |
-| `Fab`              | `glyph`                                                                                              | `iconSize`                                        |
-| `Icon`             | `path`                                                                                               | `name`                                            |
-| `Link`             | `externalLabel`                                                                                      | `labels.newTab`                                   |
-| `Chip`             | `removeLabel`                                                                                        | `labels.remove(name)`                             |
-| `VolumeFader`      | `readOnlyLabel`                                                                                      | `labels.readOnly`                                 |
-| `ShortcutRecorder` | `metaLabel`                                                                                          | `labels.meta`                                     |
-| `ToastRegion`      | `label`                                                                                              | `aria-label`                                      |
-| `ListRow`          | `onClick()`                                                                                          | `onClick(event)`                                  |
-| `GridCanvas`       | `keyboardLabels`                                                                                     | in `labels`; its `at` has no full stop at the end |
-| CSS                | `[data-level]` on a toast, `[data-tone]` on `Text`                                                   | `[data-tone]`, `[data-color]`                     |
-| CSS                | `vsl-dialog__body`, `vsl-path-field__glyph`                                                          | `vsl-dialog__text`, `vsl-path-field__icon`        |
-| no longer exported | `cx`, `sc`, `fs`, `toCss`, `rootProps`, `useControlled`, `useMergedRef`, `layoutStyle`, `GridTile` … | internal                                          |
+| Component          | Was                                                                                                  | Is                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| imports            | `@vessel-ui/web/buttons`, `/theme`, `/grid` …                                                        | `@vessel-ui/web`                                                         |
+| `Text`             | `tone`                                                                                               | `color`                                                                  |
+| `Badge`            | `bg`, `color`                                                                                        | `color`, `textColor`                                                     |
+| `Note`             | `bg`, `fg`                                                                                           | `color`, `textColor`                                                     |
+| `Fab`              | `glyph`                                                                                              | `iconSize`                                                               |
+| `Icon`             | `path`                                                                                               | `name`                                                                   |
+| `Link`             | `externalLabel`                                                                                      | `labels.newTab`                                                          |
+| `Chip`             | `removeLabel`                                                                                        | `labels.remove(name)`                                                    |
+| `VolumeFader`      | `readOnlyLabel`                                                                                      | `labels.readOnly`                                                        |
+| `ShortcutRecorder` | `metaLabel`                                                                                          | `labels.meta`                                                            |
+| `ToastRegion`      | `label`                                                                                              | `aria-label`                                                             |
+| `ListRow`          | `onClick()`                                                                                          | `onClick(event)`                                                         |
+| `GridCanvas`       | `keyboardLabels`                                                                                     | in `labels`; its `at` has no full stop at the end                        |
+| CSS                | `[data-level]` on a toast, `[data-tone]` on `Text`                                                   | `[data-tone]`, `[data-color]`                                            |
+| CSS                | `vsl-dialog__body`, `vsl-path-field__glyph`                                                          | `vsl-dialog__text`, `vsl-path-field__icon`                               |
+| CSS                | `--vsl-card-radius` on `Toggle` and `Radio` cards, `MultiSelect`                                     | `--vsl-toggle-radius`, `--vsl-radio-radius`, `--vsl-multi-select-radius` |
+| no longer exported | `cx`, `sc`, `fs`, `toCss`, `rootProps`, `useControlled`, `useMergedRef`, `layoutStyle`, `GridTile` … | internal                                                                 |
 
 ## React Native
 

@@ -1,10 +1,10 @@
 // RN twin of web/components/pagination — Pagination.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp, pageItems } from '@vessel-ui/core/internal'
-import { useLabels } from '../theme/config'
 import { Icon } from '../icons/Icon'
-import { a11yProps, isRtl, pstate, ui, useControlled, useT } from './base'
+import { a11yProps, isRtl, pstate, ui, useT, rad } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** Pagination: the numbers of the pages, with ‹ and › around them. The first and the last page are always there. */
@@ -62,7 +62,7 @@ export function Pagination({
         onPress={() => go(page + d)}
         style={(s) => ({
           ...cell,
-          borderRadius: 12,
+          borderRadius: rad(t, 12),
           opacity: off ? 0.4 : 1,
           backgroundColor: !off && pstate(s).hovered ? t.s3 : 'transparent',
         })}
@@ -101,7 +101,7 @@ export function Pagination({
               onPress={() => go(p)}
               style={(s) => ({
                 ...cell,
-                borderRadius: 12,
+                borderRadius: rad(t, 12),
                 opacity: disabled ? 0.4 : 1,
                 backgroundColor: on ? t.pc : !disabled && pstate(s).hovered ? t.s3 : 'transparent',
               })}

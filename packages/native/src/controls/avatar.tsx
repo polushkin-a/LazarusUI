@@ -1,12 +1,12 @@
 // RN twin of web/components/avatar — Avatar, AvatarGroup.
+import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Children, createContext, isValidElement, type ReactNode, useContext, useState } from 'react'
 import { Image, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { initials } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { mono, ui, useT } from './base'
+import { mono, rad, ui, useT } from './base'
 import { type Tone, tones } from './tones'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -19,9 +19,9 @@ const SIZE = { small: 28, default: 40, large: 56 }
 /** What a group sets for the avatars inside it. */
 const Group = createContext<{ size?: AvatarSize; shape?: AvatarShape; ring?: string; stacked?: boolean }>({})
 
-const frame = (size: AvatarSize, shape: AvatarShape) => {
+const frame = (t: Theme, size: AvatarSize, shape: AvatarShape) => {
   const d = typeof size === 'number' ? size : SIZE[size]
-  return { d, radius: shape === 'circle' ? d / 2 : d * 0.3 }
+  return { d, radius: shape === 'circle' ? d / 2 : rad(t, d * 0.3) }
 }
 
 /** Avatar: a person's picture, or their initials, or a person glyph — with an optional presence dot. */
@@ -63,7 +63,7 @@ export function Avatar({
   const labels = useLabels('avatar', own)
   const t = useT(tp)
   const group = useContext(Group)
-  const { d, radius } = frame(sizeProp ?? group.size ?? 'default', shapeProp ?? group.shape ?? 'circle')
+  const { d, radius } = frame(t, sizeProp ?? group.size ?? 'default', shapeProp ?? group.shape ?? 'circle')
   // The URL that failed, not a flag: a new `src` gets its own try.
   const [failed, setFailed] = useState<string>()
   const c = tones(t)[tone]
@@ -155,7 +155,7 @@ export function AvatarGroup({
   const all = Children.toArray(children).filter(isValidElement)
   const shown = max === undefined ? all : all.slice(0, Math.max(0, max))
   const more = Math.max(all.length, total ?? 0) - shown.length
-  const { d, radius } = frame(size, shape)
+  const { d, radius } = frame(t, size, shape)
   return (
     <Group.Provider value={{ size, shape, ring, stacked: true }}>
       <View

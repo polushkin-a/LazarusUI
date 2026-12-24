@@ -26,6 +26,8 @@ export interface Shadow {
 export interface Theme extends Tokens {
   /** A dark scheme (some tokens derive differently: the fader handle). */
   dark: boolean
+  /** React Native: multiplies the corner radii (the `radiusScale` of its VesselProvider). Default 1. */
+  radiusScale?: number
   // shadows (RN elevation — not expressible as an oklch token)
   shadowCard: Shadow
   shadowButton: Shadow

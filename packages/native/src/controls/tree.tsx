@@ -2,12 +2,12 @@
 // items with tri-state checkboxes that roll up; counts show ticked/total; rows flagged `warn` carry a
 // warning. Rows with a `group` nest under an expandable group row. The ticked item paths are the value (`value` /
 // `defaultValue` / `onChange`), as on the web.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../theme/config'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useControlled, useT } from './base'
+import { a11yProps, mono, pstate, ui, useT, rad } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface TreeRow {
@@ -36,7 +36,7 @@ function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
       style={{
         width: 22,
         height: 22,
-        borderRadius: 6,
+        borderRadius: rad(t, 6),
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: fill ? t.primary : 'transparent',
@@ -101,7 +101,7 @@ export function TreeSelect({
   }
   const rowStyle = (pl: number, off?: boolean) => (s: Parameters<typeof pstate>[0]) => ({
     height: 40,
-    borderRadius: 12,
+    borderRadius: rad(t, 12),
     paddingLeft: pl,
     paddingRight: 10,
     flexDirection: 'row' as const,
@@ -186,7 +186,10 @@ export function TreeSelect({
   return (
     <View
       {...handleProps(box)}
-      style={[{ borderRadius: 22, backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' }, boxStyle(box)]}
+      style={[
+        { borderRadius: rad(t, 22), backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' },
+        boxStyle(box),
+      ]}
     >
       {sections.map((s) => {
         const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]

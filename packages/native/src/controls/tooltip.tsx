@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { mono, ui, useT } from './base'
+import { mono, ui, useT, rad } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const HOLD_MS = 500 // a long press, as Pressable times it
@@ -72,7 +72,7 @@ export function Tooltip({
             style={{
               height: 30,
               paddingHorizontal: 10,
-              borderRadius: 10,
+              borderRadius: rad(t, 10),
               backgroundColor: t.s3,
               borderWidth: 1,
               borderColor: t.outline,

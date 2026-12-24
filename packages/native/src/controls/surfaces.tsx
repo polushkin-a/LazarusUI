@@ -1,9 +1,9 @@
 // RN twin of web/components/surfaces — ListRow, Menu, Dialog, EmptyState.
-import { useLabels } from '../theme/config'
-import { Modal, Pressable, Text, View } from 'react-native'
+import { useLabels } from '@vessel-ui/core/react'
+import { KeyboardAvoidingView, Modal, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, Squish, ui, useT } from './base'
+import { a11yProps, mono, pstate, Squish, ui, useT, rad } from './base'
 import { Button } from './buttons'
 import { useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -45,7 +45,7 @@ export function ListRow({
         alignSelf: 'stretch',
         opacity: disabled ? 0.45 : 1,
         minHeight: 60,
-        borderRadius: 18,
+        borderRadius: rad(t, 18),
         backgroundColor: !disabled && (hovered || pressed) ? t.s3 : t.s2,
         flexDirection: 'row',
         alignItems: 'center',
@@ -59,7 +59,7 @@ export function ListRow({
           style={{
             width: 36,
             height: 36,
-            borderRadius: 12,
+            borderRadius: rad(t, 12),
             backgroundColor: t.s3,
             alignItems: 'center',
             justifyContent: 'center',
@@ -106,7 +106,7 @@ export function Menu({
         {
           minWidth: 240,
           alignSelf: 'flex-start',
-          borderRadius: 18,
+          borderRadius: rad(t, 18),
           backgroundColor: t.s1,
           borderWidth: 1,
           borderColor: t.outline,
@@ -139,7 +139,7 @@ export function Menu({
             style={(s) => ({
               opacity: it.disabled ? 0.45 : 1,
               height: 40,
-              borderRadius: 12,
+              borderRadius: rad(t, 12),
               flexDirection: 'row',
               alignItems: 'center',
               gap: 10,
@@ -219,7 +219,7 @@ export function Dialog({
         {
           width: 320,
           maxWidth: '100%',
-          borderRadius: 28,
+          borderRadius: rad(t, 28),
           backgroundColor: t.s1,
           paddingTop: 22,
           paddingHorizontal: 22,
@@ -239,7 +239,7 @@ export function Dialog({
           style={{
             width: 40,
             height: 40,
-            borderRadius: 14,
+            borderRadius: rad(t, 14),
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: crit ? t.critC : t.pc,
@@ -270,8 +270,8 @@ export function Dialog({
       onPress={inline ? undefined : onClose}
       style={{
         flex: inline ? undefined : 1,
-        borderRadius: inline ? 24 : 0,
-        backgroundColor: t.scrim,
+        borderRadius: rad(t, inline ? 24 : 0),
+        backgroundColor: inline ? t.scrim : undefined,
         alignItems: 'center',
         justifyContent: 'center',
         ...(inline ? { padding: 24 } : clear),
@@ -284,7 +284,10 @@ export function Dialog({
   if (inline) return open ? scrim : null
   return (
     <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
-      {scrim}
+      {/* The scrim covers the screen; the card is centred in what a keyboard leaves of it. */}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: t.scrim }}>
+        {scrim}
+      </KeyboardAvoidingView>
     </Modal>
   )
 }
@@ -310,7 +313,7 @@ export function EmptyState({
       {...handleProps(box)}
       style={[
         {
-          borderRadius: 22,
+          borderRadius: rad(t, 22),
           backgroundColor: t.s2,
           paddingVertical: 28,
           paddingHorizontal: 20,
@@ -331,7 +334,7 @@ export function EmptyState({
           style={({ pressed }) => ({
             height: 32,
             paddingHorizontal: 14,
-            borderRadius: pressed ? 10 : 16,
+            borderRadius: rad(t, pressed ? 10 : 16),
             backgroundColor: t.pc,
             justifyContent: 'center',
           })}

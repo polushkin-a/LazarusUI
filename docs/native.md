@@ -56,6 +56,21 @@ export function App() {
 your app's words and language, see [Props, texts and links](#/docs/props). In your own components,
 `useT()` returns the current theme with its colours as plain strings: `t.bg`, `t.primary`, `t.onVar`.
 
+### Corners and fonts of your own
+
+`radiusScale` on the `VesselProvider` multiplies the corners of every control and of the grid, as `--vsl-radius-scale`
+does on the web: `0` is square, `0.5` subtle. A corner you set yourself (`style={{ borderRadius: 6 }}`) stays as it is.
+
+```tsx
+<VesselProvider palette="palenight" scheme="dark" radiusScale={0.5}>
+```
+
+To draw the controls in another font, load it under the names above. On a device:
+
+```tsx
+useFonts({ Onest_400Regular: Inter_400Regular, Onest_600SemiBold: Inter_600SemiBold /* …the rest */ })
+```
+
 ### The notch and the home indicator
 
 React Native does not tell a component where they are, so give the `VesselProvider` around the app the `insets` of the
@@ -162,6 +177,9 @@ handlers run besides the field's own. `FieldText` is a bare `TextInput`: its `re
 
 `GridView` is the touch twin of the web `GridCanvas`: pages you swipe, tiles you hold to drag. See
 [GridView](#/components/grid-view) for a full example, its props and how it works with a screen reader.
+
+A tile is drawn again only when something about it changes. Keep `renderTile` stable (`useCallback`) in a screen that
+renders often, and let a tile read its live values itself: a new `renderTile` draws every tile.
 
 ## Accessibility
 

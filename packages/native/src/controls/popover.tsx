@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { ScrollView, type ScrollViewInstance, Text } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { isText, ui, useT } from './base'
+import { isText, ui, useT, rad } from './base'
 import { type PopupProps, Popup } from './overlay'
 import { Menu, type MenuEntry } from './surfaces'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
@@ -56,7 +56,7 @@ export function Popover({
                 flexGrow: 0,
                 maxWidth: 360,
                 maxHeight: room,
-                borderRadius: 20,
+                borderRadius: rad(t, 20),
                 borderWidth: 1,
                 borderColor: t.outline,
                 backgroundColor: t.s1,
@@ -97,13 +97,14 @@ export function MenuButton({
   align,
   offset,
   items,
-  t,
+  t: tp,
   ...box
 }: PopupProps & { items: MenuEntry[]; t?: Theme } & StyleProps) {
+  const t = useT(tp)
   return (
     <Popup {...{ trigger, open, defaultOpen, onOpenChange, side, align, offset }}>
       {(close, room) => (
-        <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: 18, overflow: 'visible' }}>
+        <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: rad(t, 18), overflow: 'visible' }}>
           <Menu items={items} onClose={close} t={t} {...box} />
         </ScrollView>
       )}

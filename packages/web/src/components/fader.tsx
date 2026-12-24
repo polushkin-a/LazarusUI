@@ -5,10 +5,10 @@
 // the value when a finger drifts off; values land on the step grid from `min`.
 // Parts: .vsl-volume-fader[data-level][data-readonly][data-dragging] · __header · __name · __readonly · __value ·
 // __percent · __track · __fill · __rest · __tick[data-over][data-detent] · __handle · __scale · __default.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '../config'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
-import { type NativeProps, rootProps, type StyleProps, useControlled } from '../system'
+import { type NativeProps, rootProps, type StyleProps } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
 import './fader.css'
 
