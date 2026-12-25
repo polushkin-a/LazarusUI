@@ -101,6 +101,7 @@ export const TABLE: DocPage = {
     'A real `<table>`, named by `caption` or `aria-label`. The first column holds the row headers, so put the name of the thing there.',
     'A sortable head is a button, and its column says the order with `aria-sort`.',
     'With `onRowClick` the content of the first cell is a button that covers the row; a tick or a link in another cell stays its own control.',
+    'Every row shown is drawn: 2000 are fine, 10 000 are slow to sort and to tick. Give a long list a `pageSize`.',
     'A table wider or higher than its place can be reached with Tab and scrolled with the arrow keys.',
   ],
 }

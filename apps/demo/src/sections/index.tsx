@@ -205,7 +205,7 @@ export function GridSection({ t }: { t: Theme }) {
     <Section
       t={t}
       title="Grid · drag & drop · pages"
-      intro="A paged dashboard on both grids, driven by one engine. Moves snap to whole cells; a drop onto other tiles swaps or shifts them under the collision rules below; resize steps one cell along an edge, only to footprints the tile allows; hold a dragged tile at the edge to flip pages, or page with the arrows and the strip; removing a tile leaves an Undo for 5 s. Every switch below changes both grids at once."
+      intro="A paged board on both grids, driven by one engine. Moves snap to whole cells; a drop onto other tiles swaps or shifts them under the collision rules below; resize steps one cell along an edge, only to footprints the tile allows; hold a dragged tile at the edge to flip pages, or page with the arrows and the strip; removing a tile leaves an Undo for 5 s. Every switch below changes both grids at once."
     >
       <GridControls t={t} s={s} onChange={setS} />
       {/* the landscape phone is too wide to share a row */}

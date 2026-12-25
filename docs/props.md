@@ -11,16 +11,35 @@ One idea has one name in every component, on the web and on React Native. Know t
 | `open` `defaultOpen` `onOpenChange`                      | A popup a control opens: `Popover`, `MenuButton`, `Select`, `Combobox`, `DatePicker`                     |
 | `open` `onClose`                                         | A layer you open yourself: `Dialog`, `Drawer`. `onClose` asks to close it; set `open` to `false` there   |
 | `page` `defaultPage` `onPageChange`, `sort` `selected` … | Any other state X: `x`, `defaultX`, `onXChange`                                                          |
-| `options`                                                | The choices: `{ value, label, … }`                                                                       |
-| `label`                                                  | The visible name of a field or a slider                                                                  |
+| `selected` `defaultSelected` `onSelectedChange`          | The same for one of many that can be marked: `Chip`                                                      |
+| `options`                                                | The choices of a control that has a value: `{ value, label, … }`                                         |
+| `items`                                                  | Things that are shown or done, with no value: the entries of a `Menu`, the parts of an `Accordion`       |
+| `label`                                                  | The visible name of a control, and of an option                                                          |
 | `aria-label`                                             | A name for screen readers only                                                                           |
 | `title`                                                  | The heading of a card, a dialog, a row, an alert. On an icon button: its tooltip and its name            |
-| `helper` `error`                                         | The hint under a field, and the message that takes its place                                             |
+| `helper` `error`                                         | The hint under a control, and the message that takes its place                                           |
+| `required` `disabled` `readOnly`                         | Has to be filled; can't be used; can be read and copied, but not changed                                 |
+| `onChangeEnd`                                            | The value a drag or a key press ended on: the time to save it (`Slider`, `RangeSlider`, `VolumeFader` …) |
+| `format`                                                 | Turns the value into its text                                                                            |
 | `tone`                                                   | What it means: `ok`, `warn`, `crit`, `info` …                                                            |
 | `color`                                                  | A colour: a theme role (`tertiary`) or, on the web, any CSS colour. `textColor` is the text on top of it |
 | `size`                                                   | A step (`small`, `medium`, `large`), or pixels where a component has no steps                            |
 | `icon` `iconEnd` `iconSize`                              | See [Icons](#icons)                                                                                      |
 | `labels`                                                 | The words the component writes itself, see [Texts and language](#texts-and-language)                     |
+
+## A label, a hint and an error
+
+Every control that holds a value takes `label`, `helper` and `error`, and draws them as a text field does. The label
+names the control, the hint and the error describe it for a screen reader:
+
+```tsx
+<RadioGroup label="Delivery" required options={options} error={tried && !choice ? 'Pick one' : undefined} />
+<Slider label="Volume" helper="Applies to this device" onChange={setVolume} onChangeEnd={save} />
+```
+
+A `Slider`, a `Toggle` and a `Check` have their label beside or over them already; the hint and the error go under it.
+Without a visible label, name the control with `aria-label`. A control of your own gets the same frame from `FieldFrame`
+(web).
 
 ## Opening a dialog
 
@@ -62,6 +81,9 @@ provider, with the language for dates, numbers and sorting:
 - The `labels` prop of one component wins over the provider: `<Drawer labels={{ close: 'Hide filters' }}>`.
 - A provider inside another adds to it. `ConfigProvider` takes `labels` and `locale` alone, without a theme: for a part of
   the page in another language, or around an app that sets its theme with `useThemeVars`.
+- **Give `locale` when a server draws the page.** The server can't know the language of the browser. Without `locale` the
+  first render is in English (`en-US`), so that the two match, and turns to the browser's language right after: dates and
+  numbers change before the reader's eyes.
 - In Next.js, give functions in a client component.
 
 ## Icons

@@ -11,7 +11,7 @@ export interface StateSpec {
 }
 
 export const STATES: StateSpec[] = [
-  { id: 'rest', name: 'Rest', desc: 'Default on the dashboard.', spec: 'bg --vsl-s1 · r 24' },
+  { id: 'rest', name: 'Rest', desc: 'Default on the board.', spec: 'bg --vsl-s1 · r 24' },
   { id: 'hover', name: 'Hover · pointer', desc: 'Pointer over a tile (DOM grid).', spec: 'bg --vsl-s2 · 150ms fx' },
   {
     id: 'pressed',

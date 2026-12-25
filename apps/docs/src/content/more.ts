@@ -64,7 +64,7 @@ export const MORE: DocPage[] = [
     demos: [
       {
         title: 'PathField',
-        text: '`onBrowse` opens your picker; `onDropPath` gets a dropped file or folder (its full path where the platform gives one).',
+        text: '`onBrowse` opens your picker; `onDropPath(name, file)` gets a dropped file or folder. A web page is told only its name; in Electron the full path comes from `webUtils.getPathForFile(file)`.',
         code: `function Demo() {
   const [path, setPath] = useState('')
   return (
@@ -77,9 +77,9 @@ export const MORE: DocPage[] = [
       },
       {
         title: 'DropArea',
-        text: 'Idle, a click opens the file picker (`accept`, `multiple`); drive `state` and `progress` from your upload.',
+        text: 'Idle, a click opens the file picker. `accept` and `multiple` hold for dropped files too: `onFiles` gets those that fit, `onReject` the rest; drive `state` and `progress` from your upload.',
         code: `<Grid columns={2} gap={16} width={520}>
-  <DropArea onFiles={(files) => alert(files.length + ' file(s)')} accept="image/*" />
+  <DropArea accept="image/*" onFiles={([file]) => alert(file.name)} onReject={() => alert('Only one picture, please')} />
   <DropArea state="uploading" progress={0.6} title="Uploading…" />
   <DropArea state="success" title="Installed" sub="3 files" />
   <DropArea state="error" title="Not a valid package" />

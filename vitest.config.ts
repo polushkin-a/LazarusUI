@@ -7,7 +7,8 @@ import { defineConfig } from 'vitest/config'
 // - `web` — the DOM controls (@vessel-ui/web), and the hooks core shares with native, in happy-dom with Testing Library.
 // - `native` — the React Native controls and grid (@vessel-ui/native, the demo) through react-native-web in happy-dom,
 //   with the same stand-ins the web build renders them with (packages/native/vite/*).
-//   Gestures (gesture-handler / reanimated) stay with the demo app and the device.
+//   Gestures (gesture-handler / reanimated) are played through their handlers; how they feel stays with a device.
+// What only a browser can tell of the web controls (touch, scroll, the top layer) is in scripts/visual/gestures.mjs.
 const mock = (f: string) => path.resolve(__dirname, 'packages/native/vite', f)
 const rnw = (f: string) => path.resolve(__dirname, 'node_modules/react-native-web/dist/vendor/react-native', f)
 export default defineConfig({
@@ -68,13 +69,13 @@ export default defineConfig({
         'packages/core/src/icons/index.ts',
         'packages/core/src/icons/{all,paths,paths-fill}.ts',
       ],
-      reporter: ['text', 'text-summary'],
+      reporter: ['text', 'text-summary', 'json-summary'],
       // Coverage counts every source file of the packages, tested or not. The pure engine is held at 100%; the rest
       // are held at the level they have reached: a floor that only goes up — raise it when you add tests.
       thresholds: {
         'packages/core/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
-        'packages/web/src/**': { lines: 74, functions: 67, branches: 66, statements: 72 },
-        'packages/native/src/**': { lines: 82, functions: 78, branches: 81, statements: 81 },
+        'packages/web/src/**': { lines: 94, functions: 90, branches: 88, statements: 92 },
+        'packages/native/src/**': { lines: 96, functions: 94, branches: 90, statements: 95 },
       },
     },
   },

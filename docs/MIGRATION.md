@@ -5,31 +5,34 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 
 ## Both packages
 
-| Component                                 | Was                                                            | Is                                                                             |
-| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `Dialog`                                  | `{open && <Dialog … />}`                                       | `<Dialog open={open} … />` (`open` is required)                                |
-| `Dialog`                                  | `onCancel`, `body`                                             | `onClose`, `text`                                                              |
-| `Dialog`                                  | a red “Remove” with a bin by default                           | neutral, “OK”, no icon: give `tone="crit" icon="delete" confirmLabel="Remove"` |
-| `Toast`, `toaster.show()`                 | `level`                                                        | `tone`                                                                         |
-| `Toast`, `Alert`, `Drawer`, `ToastRegion` | `closeLabel`                                                   | `labels.close`                                                                 |
-| `MultiSelect`                             | `selected`, `defaultSelected`, `countLabel="3 of 5"`           | `value`, `defaultValue`, `labels.count(on, of)`                                |
-| `Select`                                  | `note`                                                         | `helper`                                                                       |
-| `Table`                                   | `onSort`, `onSelect`, `onPage`                                 | `onSortChange`, `onSelectedChange`, `onPageChange`                             |
-| `Pagination`                              | `onChange`                                                     | `onPageChange`                                                                 |
-| `PageStrip`                               | `pages`, `onPage`                                              | `count`, `onPageChange`                                                        |
-| `PageStrip`                               | `label(i)`, `title(i)` (from 0), `addLabel`                    | `labels.number(n)`, `labels.page(n)` (from 1), `labels.add`                    |
-| `VolumeFader`                             | `title`, `defaultLabel`                                        | `label`, `labels.default`                                                      |
-| `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                        |
-| `Slider`, `HueSlider`                     | `w`                                                            | `width`                                                                        |
-| `TextArea`                                | `max`                                                          | `maxLength` (typing stops there now)                                           |
-| `SearchBar`                               | `clearLabel`                                                   | `labels.clear`                                                                 |
-| `IconButton`, `IconGrid` (web)            | `glyph`                                                        | `iconSize`                                                                     |
-| `IconGrid`                                | `uploadLabel`                                                  | `labels.upload`                                                                |
-| `PathField`                               | `glyph`                                                        | `icon`                                                                         |
-| `Progress`, `WaveProgress`, `Loader`      | `label`                                                        | `aria-label`                                                                   |
-| `Avatar`, `AvatarGroup`                   | `statusLabel`, `moreLabel(n)`                                  | `labels.online` …, `labels.more(n)`                                            |
-| `UndoBar`                                 | `undoLabel`                                                    | `labels.undo`                                                                  |
-| the grid                                  | `RemoveBadge` is called “Remove”, `RotateBadge` “Rotate” (web) | “Remove tile”, “Rotate tile”                                                   |
+| Component                                 | Was                                                            | Is                                                                              |
+| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `Dialog`                                  | `{open && <Dialog … />}`                                       | `<Dialog open={open} … />` (`open` is required)                                 |
+| `Dialog`                                  | `onCancel`, `body`                                             | `onClose`, `text`                                                               |
+| `Dialog`                                  | a red “Remove” with a bin by default                           | neutral, “OK”, no icon: give `tone="crit" icon="delete" confirmLabel="Remove"`  |
+| `Toast`, `toaster.show()`                 | `level`                                                        | `tone`                                                                          |
+| `Toast`, `Alert`, `Drawer`, `ToastRegion` | `closeLabel`                                                   | `labels.close`                                                                  |
+| `MultiSelect`                             | `selected`, `defaultSelected`, `countLabel="3 of 5"`           | `value`, `defaultValue`, `labels.count(on, of)`                                 |
+| `Select`                                  | `note`                                                         | `helper`                                                                        |
+| `Table`                                   | `onSort`, `onSelect`, `onPage`                                 | `onSortChange`, `onSelectedChange`, `onPageChange`                              |
+| `Pagination`                              | `onChange`                                                     | `onPageChange`                                                                  |
+| `PageStrip`                               | `pages`, `onPage`                                              | `count`, `onPageChange`                                                         |
+| `PageStrip`                               | `label(i)`, `title(i)` (from 0), `addLabel`                    | `labels.number(n)`, `labels.page(n)` (from 1), `labels.add`                     |
+| `VolumeFader`                             | `title`, `defaultLabel`                                        | `label`, `labels.default`                                                       |
+| `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                         |
+| `Slider`, `HueSlider`                     | `w`                                                            | `width`                                                                         |
+| `TextArea`                                | `max`                                                          | `maxLength` (typing stops there now)                                            |
+| `SearchBar`                               | `clearLabel`                                                   | `labels.clear`                                                                  |
+| `IconButton`, `IconGrid` (web)            | `glyph`                                                        | `iconSize`                                                                      |
+| `IconGrid`                                | `uploadLabel`                                                  | `labels.upload`                                                                 |
+| `PathField`                               | `glyph`                                                        | `icon`                                                                          |
+| `Progress`, `WaveProgress`, `Loader`      | `label`                                                        | `aria-label`                                                                    |
+| `Avatar`, `AvatarGroup`                   | `statusLabel`, `moreLabel(n)`                                  | `labels.online` …, `labels.more(n)`                                             |
+| `UndoBar`                                 | `undoLabel`                                                    | `labels.undo`                                                                   |
+| `Toggle`                                  | `title`                                                        | `label`                                                                         |
+| `DropArea`                                | `onFiles(files: FileList)`, dropped files of any type          | `onFiles(files: File[])`, only those `accept` allows; the rest go to `onReject` |
+| `PathField`                               | `onDropPath(path)`                                             | `onDropPath(name, file)`                                                        |
+| the grid                                  | `RemoveBadge` is called “Remove”, `RotateBadge` “Rotate” (web) | “Remove tile”, “Rotate tile”                                                    |
 
 ## Web
 
@@ -49,7 +52,7 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 | `ListRow`          | `onClick()`                                                                                          | `onClick(event)`                                                         |
 | `GridCanvas`       | `keyboardLabels`                                                                                     | in `labels`; its `at` has no full stop at the end                        |
 | CSS                | `[data-level]` on a toast, `[data-tone]` on `Text`                                                   | `[data-tone]`, `[data-color]`                                            |
-| CSS                | `vsl-dialog__body`, `vsl-path-field__glyph`                                                          | `vsl-dialog__text`, `vsl-path-field__icon`                               |
+| CSS                | `vsl-dialog__body`, `vsl-path-field__glyph`, `vsl-toggle__title`                                     | `vsl-dialog__text`, `vsl-path-field__icon`, `vsl-toggle__label`          |
 | CSS                | `--vsl-card-radius` on `Toggle` and `Radio` cards, `MultiSelect`                                     | `--vsl-toggle-radius`, `--vsl-radio-radius`, `--vsl-multi-select-radius` |
 | no longer exported | `cx`, `sc`, `fs`, `toCss`, `rootProps`, `useControlled`, `useMergedRef`, `layoutStyle`, `GridTile` … | internal                                                                 |
 

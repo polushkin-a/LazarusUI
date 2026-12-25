@@ -177,7 +177,7 @@ export function useTileGestures({
     [],
   )
 
-  // Canon "Pressed": scale .95 under a 6% --vsl-on veil, springing back on release.
+  // Pressed: scale .95 under a 6% --vsl-on veil, springing back on release.
   const tapScale = useSharedValue(1)
   const tapOpacity = useSharedValue(0)
   const canActivate = !!onActivate

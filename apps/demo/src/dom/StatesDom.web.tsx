@@ -165,7 +165,7 @@ function Stage({ t, s }: { t: Theme; s: StateSpec }) {
   )
 }
 
-/** The 15 canon states drawn with the DOM chrome (around a tile rendered through react-native-web). */
+/** The 15 states of a tile, drawn with the DOM chrome (around a tile rendered through react-native-web). */
 export function StatesDom({ t }: { t: Theme }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 34px', padding: '22px 14px 6px' }}>

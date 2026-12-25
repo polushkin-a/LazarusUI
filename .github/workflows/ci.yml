@@ -50,9 +50,14 @@ jobs:
       - run: npm run pages:build
         env:
           DEMO_BASE_URL: /demo
+      # The demo for iOS and Android: Metro finds every module and Hermes compiles the code. It is not a build of the
+      # native projects, and nothing runs: a device check is still by hand.
+      - run: npm run export:native --workspace @vessel-ui/demo
       # Every page of the site and the demo through axe: names, roles, contrast, both schemes.
       - run: npm i --no-save --no-audit --no-fund playwright@$PLAYWRIGHT && npx playwright install --with-deps chromium
       - run: node scripts/visual/axe.mjs
+      # Touch, scroll, Esc and what lies over a dialog: real gestures in Chromium.
+      - run: node scripts/visual/gestures.mjs
   # The demo before and after a pull request, pixel by pixel. A change of looks is often what the pull request is for,
   # so it doesn't fail: it shows up as a warning, with strips (before | after | diff) to download.
   visual:

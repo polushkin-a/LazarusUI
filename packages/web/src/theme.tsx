@@ -29,7 +29,7 @@ export interface DesignKnobs {
   scale?: number
   /** Multiplies only text sizes. */
   fontScale?: number
-  /** Multiplies only corner radii. `0` = square corners, `0.5` = subtle, `1` = canon. */
+  /** Multiplies only corner radii. `0` = square corners, `0.5` = subtle, `1` = as designed. */
   radiusScale?: number
   /** UI font stack (labels, buttons, prose). */
   fontFamily?: string

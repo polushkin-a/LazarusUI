@@ -2,7 +2,7 @@ import { Children, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { FONT, type Theme, TYPE, sizeLabel, spanPx } from '@vessel-ui/native'
 
-/** The demo's cell: 74px (the canon reference size), 16px gap. */
+/** The demo's cell: 74px (the size the tiles were designed at), 16px gap. */
 const CELL = 74
 export const px = (n: number) => spanPx(n, CELL)
 export const box = (w: number, h: number) => ({ width: px(w), height: px(h) })

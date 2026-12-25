@@ -162,7 +162,7 @@ export function pagesUsed(boxes: Box[], rows: number): number {
 }
 
 /**
- * Pages a layout occupies for paging, never fewer than one — an empty dashboard is still a single blank
+ * Pages a layout occupies for paging, never fewer than one — an empty grid is still a single blank
  * page. Both grids (the native pager and the web canvas) size their dot strip / flip bounds from this,
  * so it lives in core instead of a `Math.max(1, Math.ceil(maxRow / rows))` re-derived on each side.
  */

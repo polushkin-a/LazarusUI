@@ -87,8 +87,8 @@ describe('the React Native controls', () => {
     // Circles: the radio ring and its dot, a status dot, a tick.
     expect(own.sort()).toEqual([
       'feedback.tsx: borderRadius: 4',
-      'nav.tsx: borderRadius: 11',
-      'nav.tsx: borderRadius: 5',
+      'radio.tsx: borderRadius: 11',
+      'radio.tsx: borderRadius: 5',
       'slider.tsx: borderRadius: 1.5',
     ])
   })

@@ -1,4 +1,4 @@
-// The one source of the CSS the components share on the web: font stacks, the canon spring easings and every
+// The one source of the CSS the components share on the web: font stacks, the spring easings and every
 // keyframe the tiles / controls animate with. React Native ignores it; on the web `@vessel-ui/native` injects
 // VESSEL_CSS once (`injectWebStyles`), and `@vessel-ui/web` ships MOTION_CSS as the static file
 // styles/motion.css (`npm run css` writes it; a test fails when it is stale).

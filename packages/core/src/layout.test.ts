@@ -28,7 +28,7 @@ const ALLOWED: [number, number][] = [
   [2, 2],
   [4, 2],
 ]
-// A 4-col grid, 8-row pages — the default portrait dashboard.
+// A 4-col grid, 8-row pages — the default portrait grid.
 const COLS = 4
 const ROWS = 8
 

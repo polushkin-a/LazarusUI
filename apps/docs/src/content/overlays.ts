@@ -194,7 +194,7 @@ function Demo() {
   a11y: [
     'Each message is announced from a live region that is on the page from the start: `crit` and `warn` at once, the rest politely.',
     'F8 moves focus to the toasts and back (`hotkey` changes the key). A toast with the pointer or focus on it does not close itself.',
-    'While a `Dialog` or `Drawer` is open, the browser makes the rest of the page inert, the toasts too: put messages about the dialog into the dialog.',
+    'While a `Dialog` or `Drawer` is open the toasts stand in it, so they can be read and pressed.',
     '`crit` toasts stay until they are closed. Give a toast with a long text a longer `duration`.',
   ],
 }

@@ -86,7 +86,7 @@ const matters = ({ code, category, messageText }, part) =>
   (!part && (code < 2000 || WHOLE.has(code)) && category === ts.DiagnosticCategory.Error)
 
 for (const md of globSync(['docs/*.md', 'README.md', 'packages/*/README.md'], { cwd: ROOT })) {
-  if (/MIGRATION|REVIEW/.test(md)) continue
+  if (/MIGRATION/.test(md)) continue
   const text = readFileSync(path.join(ROOT, md), 'utf8')
   for (const block of text.matchAll(/^```tsx\n([\s\S]*?)^```/gm)) {
     const line = text.slice(0, block.index).split('\n').length

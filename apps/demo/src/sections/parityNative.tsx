@@ -60,7 +60,7 @@ function Switchy() {
   return (
     <Row col>
       <Toggle label="Haptics" sub="Vibrate on tap" on={a} onChange={setA} />
-      <Toggle card label="Keep screen awake" sub="While the dashboard is open" on={b} onChange={setB} />
+      <Toggle card label="Keep screen awake" sub="While the app is open" on={b} onChange={setB} />
       <Toggle label="Start with Windows" sub="Not wired yet" on={false} onChange={() => {}} disabled />
     </Row>
   )
@@ -180,7 +180,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   textField: function Tf() {
     const [a, setA] = useState('Office desktop')
     const [b, setB] = useState('250')
-    const [c, setC] = useState('GG WP')
+    const [c, setC] = useState('On my way')
     return (
       <Row col>
         <TextField label="Device name" required helper="Shown to your other devices" value={a} onChange={setA} />
@@ -192,7 +192,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     )
   },
   textArea: function Ta() {
-    const [a, setA] = useState('gg wp, see you next round')
+    const [a, setA] = useState('Thanks, see you tomorrow')
     return (
       <Row col>
         <TextArea label="Message" maxLength={200} value={a} onChange={setA} />
@@ -251,7 +251,7 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
     )
   },
   fieldText: function Ft() {
-    const [v, setV] = useState('https://twitch.tv')
+    const [v, setV] = useState('https://example.com')
     return (
       <Row col>
         <FieldLabel label="URL" kind="isText" />

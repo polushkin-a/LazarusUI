@@ -183,7 +183,7 @@ function Stage({ t, s }: { t: Theme; s: StateSpec }) {
   )
 }
 
-/** The 15 canon states drawn with the React Native chrome. */
+/** The 15 states of a tile, drawn with the React Native chrome. */
 export function StatesNative({ t }: { t: Theme }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 34, padding: 14, paddingTop: 22 }}>

@@ -1,5 +1,5 @@
 /**
- * Grid geometry — the single source of truth for how a dashboard's cells are sized, shared by the web
+ * Grid geometry — the single source of truth for how the cells of a grid are sized, shared by the web
  * (mouse) and the native (touch) grids, and by any host that computes a fit ahead of time.
  *
  * The model: `cell` (px) is the one knob the user turns (a slider). Everything else is derived from
@@ -19,7 +19,7 @@ const GAP_MIN = 10
 export const GRID_PAD = 16
 
 /** Cell-size slider bounds (px): 5 tiles across the base phone (`DEFAULT_FRAME`, 308 px for cells) down to 1.
- * The auto-fit on device connect is clamped to this range too. */
+ * A cell fitted to a screen stays in this range too. */
 export const CELL_MIN = 52
 export const CELL_MAX = 308
 
@@ -43,7 +43,7 @@ export interface DeviceFrame {
   gridW: number
   gridH: number
   /** The device's safe-area insets (status bar, camera cutout, navigation bar) — lets a preview lay the
-   * phone's chrome out exactly as the phone does. Absent from older clients. */
+   * phone's chrome out exactly as the phone does. */
   safe?: SafeInsets
 }
 
@@ -56,7 +56,7 @@ export interface SafeInsets {
 
 /**
  * Default frame with no phone connected. gridW/gridH are tuned so the default cell (64) yields
- * exactly a 4×8 grid — the documented starting dashboard.
+ * exactly a 4×8 grid — the size a new grid starts with.
  */
 export const DEFAULT_FRAME: DeviceFrame = { screenW: 402, screenH: 874, gridW: 340, gridH: 664 }
 

@@ -162,7 +162,7 @@ import { previewMove } from '@vessel-ui/core'
 import { useT } from '@vessel-ui/native'
 import { EdgeCue, GridView, PageDots, usePager } from '@vessel-ui/native/grid'
 
-export function Dashboard() {
+export function Board() {
   const t = useT()
   const [items, setItems] = useState([
     { key: 'clock', x: 0, y: 0, w: 2, h: 1 },

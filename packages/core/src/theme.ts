@@ -118,8 +118,8 @@ const paintable = (tokens: Partial<Tokens> | undefined): Partial<Tokens> =>
   Object.fromEntries(Object.entries(tokens ?? {}).map(([k, v]) => [k, toPaint(v as string)]))
 
 /** The active Theme as CSS custom properties for DOM surfaces (applied inline on the root element), so the
- * hand-written HTML/CSS surfaces track the active palette from one source. Structural extras stay in
- * index.css keyed on [data-theme]. */
+ * hand-written HTML/CSS surfaces track the active palette from one source. Whatever else a scheme
+ * changes in your own CSS can be keyed on `[data-theme]`. */
 export function themeCssVars(t: Theme): Record<string, string> {
   const sc = t.shadowCard
   return {
@@ -312,8 +312,8 @@ export function zone(t: Theme, v: number, warn: number, crit: number): string {
   return l === 2 ? t.crit : l === 1 ? t.warn : t.ok
 }
 
-// Tile canon fill colour (bars, gauge arcs): the OK state fills with `primary`, not the green `ok`
-// status — `bc: var(--${st==='ok'?'primary':st})`. Green (`ok`) is reserved for voice/speaking accents.
+// The fill of a bar or a gauge: while all is well it is `primary`, not the green `ok`, which says that something has
+// just gone right.
 export function zoneFill(t: Theme, v: number, warn: number, crit: number): string {
   const l = level(v, warn, crit)
   return l === 2 ? t.crit : l === 1 ? t.warn : t.primary

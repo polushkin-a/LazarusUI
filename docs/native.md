@@ -56,13 +56,18 @@ export function App() {
 your app's words and language, see [Props, texts and links](#/docs/props). In your own components,
 `useT()` returns the current theme with its colours as plain strings: `t.bg`, `t.primary`, `t.onVar`.
 
-### Corners and fonts of your own
+### Sizes, corners and fonts of your own
+
+`scale` and `fontScale` on the `VesselProvider` are the web's `--vsl-scale` and `--vsl-font-scale`: `scale` multiplies every
+size of the controls (`0.875` is compact, `1.125` roomy), `fontScale` their text only. The text also follows the font size
+set on the phone, and buttons, tabs and badges grow with it. The grid is as big as its `cell`, so neither changes it, nor
+the widths you give yourself (`width`, a table's columns).
 
 `radiusScale` on the `VesselProvider` multiplies the corners of every control and of the grid, as `--vsl-radius-scale`
 does on the web: `0` is square, `0.5` subtle. A corner you set yourself (`style={{ borderRadius: 6 }}`) stays as it is.
 
 ```tsx
-<VesselProvider palette="palenight" scheme="dark" radiusScale={0.5}>
+<VesselProvider palette="palenight" scheme="dark" scale={1.1} fontScale={1.05} radiusScale={0.5}>
 ```
 
 To draw the controls in another font, load it under the names above. On a device:
@@ -109,14 +114,12 @@ the `native` project of this repository's `vitest.config.ts` lists the aliases.
 The controls keep the names, props and defaults of the DOM ones, so the component pages describe both. Each page lists
 the props the React Native twin takes. The differences:
 
-- **Controlled.** Pass the value and handle `onChange`. `TreeSelect`, `Accordion`, `Combobox`, `NumberField`,
-  `RangeSlider`, `Calendar`, `DatePicker`, `Table` and `Pagination` also run on their own from `defaultValue`.
 - **`style` and layout props, no `className` or CSS tokens.** See [Style and size](#style-and-size) below.
 - **`Combobox`** opens its list under the field, in the flow, as `Select` does. A long list scrolls on its own in both.
   Inside a `ScrollView` of yours, give
   that one `keyboardShouldPersistTaps="handled"`, or the first tap on an option only hides the keyboard.
 - **`Table`** gives the columns without a `width` equal shares, and scrolls sideways when they would get narrower than
-  their `minWidth` (96). It draws every row it shows: give a long list a `pageSize`.
+  their `minWidth` (96). It draws every row it shows, as on the web: give a long list a `pageSize`.
 - **`FieldText`** reports through `onChangeText`.
 - **`Tooltip`** shows on a long press, and on hover in the browser.
 - **`Dialog`** without `inline` is a `Modal`.
@@ -124,8 +127,8 @@ the props the React Native twin takes. The differences:
   it a `size`.
 - **`Avatar` and `AvatarGroup`** take the colour of the surface under them as `ring` (`--vsl-avatar-ring` on the web).
 - **`ToastRegion`** is drawn where you put it: last in the app's root view. Its `inset` counts from the `insets`
-  of the `VesselProvider`.
-  An open `Dialog`, `Drawer` or `Popover` lies over it, as every React Native modal does.
+  of the `VesselProvider`. While a `Dialog` or a `Drawer` is open the toasts stand in it. A `Popover`, a `MenuButton` and a
+  modal of your own lie over them.
 - **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **No `render`.** To open another screen, handle `onClick`.
@@ -187,7 +190,7 @@ Collision rules, speed and the engine are in [The grid](#/docs/grid).
 ## Accessibility
 
 - Controls carry their role, name and state for TalkBack and VoiceOver. A control with no visible text needs a name:
-  `title` on `IconButton` and `Fab`, `label` on `Progress` and `Loader`.
+  `title` on `IconButton` and `Fab`, `aria-label` on `Progress`, `Loader` and a field without a `label`.
 - With the system's "reduce motion" setting on, loops (loaders, progress, skeletons, the edit wiggle) stand still.
   `useReducedMotion` reads the same setting for your own animations.
 - Every text a control writes itself is a prop with an English default, mostly in `labels`.

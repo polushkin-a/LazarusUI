@@ -7,7 +7,7 @@ import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout }
 
 const mono = { font: '400 12px var(--vsl-font-mono)', color: 'var(--vsl-on-var)' }
 
-/** The same dashboard on the DOM grid: always editable. Click selects (pads → arrows resize one cell), press-and-
+/** The same board on the DOM grid: always editable. Click selects (pads → arrows resize one cell), press-and-
  * hold or drag moves, holding a dragged tile past the frame's side flips the page, Ctrl/⌘-click activates. The
  * page's controls set the phone's orientation, the cell size and the collision rules. */
 export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {

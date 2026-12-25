@@ -189,7 +189,7 @@ export function Landing() {
           Built to be bent
         </Text>
         <Text color="muted" align="center" size={17} style={{ margin: '12px auto 40px', maxWidth: '60ch' }}>
-          A design canon you can keep — or take apart, one token at a time.
+          A design you can keep — or take apart, one token at a time.
         </Text>
         <Grid minColumnWidth={300} gap={16}>
           {FEATURES.map(([icon, title, text]) => (
