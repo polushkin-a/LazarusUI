@@ -37,7 +37,7 @@ function SwitchTrack({
           backgroundColor: active ? t.primary : t.s3,
           // A constant 2px border (primary when on = invisible) keeps the knob's box fixed: x 8 → 24 visually.
           borderWidth: 2,
-          borderColor: active ? t.primary : t.outline,
+          borderColor: active ? t.primary : t.edge,
           justifyContent: 'center',
         }),
         paint,

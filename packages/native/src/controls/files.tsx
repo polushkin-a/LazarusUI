@@ -7,7 +7,7 @@ import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { percent } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
-import { ControlFrame, type ControlFrameProps } from './fieldbox'
+import { ControlFrame, type ControlFrameProps, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** Path field: a 44px pill (folder glyph + path) + a 44px Browse square. */
@@ -59,12 +59,9 @@ export function PathField({
               flexDirection: 'row',
               alignItems: 'center',
               gap: 10,
-              paddingLeft: 10,
-              paddingRight: 12,
               backgroundColor: over ? t.pc : t.s2,
-              borderWidth: over ? 1.5 : 2,
               borderStyle: over ? 'dashed' : 'solid',
-              borderColor: over ? t.primary : error ? t.crit : 'transparent',
+              ...ring(t, over ? t.primary : error && t.crit, 10, 12),
             })}
           >
             <Icon name={icon} filled size={px(t, 20)} color={error ? t.crit : t.onVar} />

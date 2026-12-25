@@ -13,6 +13,7 @@
     box-sizing: border-box;
     border-radius: calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-s2);
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     display: flex;
     align-items: center;
     gap: calc(8px * var(--vsl-scale, 1));

@@ -95,10 +95,9 @@ export function Stepper({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 4,
-                paddingHorizontal: 2,
                 alignSelf: 'flex-start',
                 opacity: disabled ? 0.45 : 1,
-                ...ring(editing ? t.primary : frame.error && t.crit),
+                ...ring(t, editing ? t.primary : frame.error && t.crit, 2),
               }),
               style,
             ]}

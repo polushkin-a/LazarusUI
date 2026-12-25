@@ -62,5 +62,12 @@ describe('palette contrast (WCAG AA)', () => {
       }
       expect(fails).toEqual([])
     })
+    it(`keeps the edge of a control at 3:1 on every surface it stands on, ${scheme}`, () => {
+      const fails = PALETTE_ORDER.flatMap((name) => {
+        const t = genTokens(name, scheme)
+        return (['bg', 's1', 's2'] as const).filter((k) => contrastRatio(t.edge, t[k]) < 3).map((k) => `${name}: ${k}`)
+      })
+      expect(fails).toEqual([])
+    })
   }
 })

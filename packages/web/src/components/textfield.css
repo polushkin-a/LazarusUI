@@ -5,6 +5,7 @@
     box-sizing: border-box;
     border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-field-bg, var(--vsl-s2));
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     display: flex;
     align-items: center;
     gap: calc(10px * var(--vsl-scale, 1));
@@ -78,6 +79,7 @@
     outline: none;
     border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-field-bg, var(--vsl-s2));
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     color: var(--vsl-on);
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));

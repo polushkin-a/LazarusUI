@@ -121,18 +121,18 @@ size, its colours). Unset, they fall back to the designed value × the global kn
 
 Each component page lists its tokens. Families shared by several components:
 
-| Family                                                                     | Components                                                                           |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText              |
-| `--vsl-label-font-size`, `--vsl-helper-font-size`                          | every field's label and helper                                                       |
-| `--vsl-menu-*`, `--vsl-option-*`                                           | Select's sheet, Menu                                                                 |
-| `--vsl-tile-radius` (24)                                                   | a grid tile's rings, ghosts and guides: set it to the corner of the tiles you draw   |
-| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`    | stacking order                                                                       |
-| `--vsl-focus-ring`                                                         | the outline of whatever has the keyboard focus: `2px solid var(--vsl-primary)`       |
-| `--vsl-fx`, `--vsl-sp-fast`, `--vsl-sp-def`                                | the easings: of colours and fades, of small moves, of larger ones                    |
-| `--vsl-hint-font-size` (11.5), `--vsl-overline-font-size` (11)             | the small second line of an option, a chip or a tooltip; a group's heading in a list |
-| `--vsl-option-radius` (12), `--vsl-thumb-radius` (6)                       | a row of a menu or a list; the picture in it                                         |
-| `--vsl-divider`, `--vsl-icon-size` (24)                                    | the line between things (`Divider`, `Stack`); an `Icon` with no `size`               |
+| Family                                                                           | Components                                                                           |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, edge, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText              |
+| `--vsl-label-font-size`, `--vsl-helper-font-size`                                | every field's label and helper                                                       |
+| `--vsl-menu-*`, `--vsl-option-*`                                                 | Select's sheet, Menu                                                                 |
+| `--vsl-tile-radius` (24)                                                         | a grid tile's rings, ghosts and guides: set it to the corner of the tiles you draw   |
+| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`          | stacking order                                                                       |
+| `--vsl-focus-ring`                                                               | the outline of whatever has the keyboard focus: `2px solid var(--vsl-primary)`       |
+| `--vsl-fx`, `--vsl-sp-fast`, `--vsl-sp-def`                                      | the easings: of colours and fades, of small moves, of larger ones                    |
+| `--vsl-hint-font-size` (11.5), `--vsl-overline-font-size` (11)                   | the small second line of an option, a chip or a tooltip; a group's heading in a list |
+| `--vsl-option-radius` (12), `--vsl-thumb-radius` (6)                             | a row of a menu or a list; the picture in it                                         |
+| `--vsl-divider`, `--vsl-icon-size` (24)                                          | the line between things (`Divider`, `Stack`); an `Icon` with no `size`               |
 
 ## Text and typography
 

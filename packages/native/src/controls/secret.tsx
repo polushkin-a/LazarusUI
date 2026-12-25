@@ -101,14 +101,12 @@ export function SecretField({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 8,
-    paddingLeft: 12,
-    paddingRight: 6,
   }
   return (
     <View {...handleProps(box)} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), boxStyle(box)]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       {editing ? (
-        <View style={sized(t, { ...pill, ...ring(error ? t.crit : focus && t.primary) })}>
+        <View style={sized(t, { ...pill, ...ring(t, error ? t.crit : focus && t.primary, 12, 6) })}>
           <TextInput
             ref={inputRef}
             {...inputWith(
@@ -166,7 +164,7 @@ export function SecretField({
           ) : null}
         </View>
       ) : (
-        <View style={sized(t, { ...pill, ...ring(error && t.crit) })}>
+        <View style={sized(t, { ...pill, ...ring(t, error && t.crit, 12, 6) })}>
           <Text
             numberOfLines={1}
             accessibilityLabel={label}

@@ -70,9 +70,8 @@ export function SearchBar({
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
-          paddingHorizontal: 12,
           alignSelf: 'stretch',
-          ...ring(focus && t.primary),
+          ...ring(t, focus && t.primary, 12),
         }),
         boxStyle(box),
       ]}

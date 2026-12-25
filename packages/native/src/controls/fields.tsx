@@ -5,7 +5,7 @@ import { Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { ariaState, mono, ui, useT, rad, px, sized } from './base'
-import { type InputProps, inputWith, BARE_INPUT } from './fieldbox'
+import { type InputProps, inputWith, BARE_INPUT, ring } from './fieldbox'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
 
 /** Section label (12.5/700 on-var) + an optional right-aligned kind tag. */
@@ -78,9 +78,7 @@ export function FieldText({
           borderRadius: rad(t, 14),
           opacity: disabled ? 0.45 : 1,
           backgroundColor: t.s2,
-          paddingHorizontal: 12,
-          borderWidth: 2,
-          borderColor: focus ? t.primary : 'transparent',
+          ...ring(t, focus && t.primary, 12),
           ...ui(500),
           fontSize: 14,
           color: t.on,

@@ -98,6 +98,7 @@ export const SELECTION: DocPage[] = [
     ],
     tokens: [
       ['--vsl-toggle-on / -off', 'var(--vsl-primary) / var(--vsl-s3)'],
+      ['--vsl-toggle-edge', 'var(--vsl-edge)'],
       ['--vsl-toggle-font-size', '14'],
       ['--vsl-toggle-radius', '18 (as a card)'],
       ['--vsl-check-size', '22'],

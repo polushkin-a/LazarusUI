@@ -129,6 +129,7 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--vsl-on': t.on,
     '--vsl-on-var': t.onVar,
     '--vsl-outline': t.outline,
+    '--vsl-edge': t.edge,
     '--vsl-track': t.track,
     '--vsl-primary': t.primary,
     '--vsl-on-primary': t.onPrimary,

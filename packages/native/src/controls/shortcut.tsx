@@ -8,6 +8,7 @@ import { keyName, metaName } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'
+import { ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const NONE: string[] = []
@@ -136,7 +137,6 @@ export function ShortcutRecorder({
     setRec(true)
     setMods([])
   }
-  const ringC = conflict ? t.warn : rec ? t.crit : 'transparent'
   const caps = (ks: string[]) =>
     ks.map((k, i) => (
       <View key={`${k}-${i}`} style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 5 })}>
@@ -151,10 +151,7 @@ export function ShortcutRecorder({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingLeft: 12,
-    paddingRight: 6,
-    borderWidth: 2,
-    borderColor: ringC,
+    ...ring(t, conflict ? t.warn : rec && t.crit, 12, 6),
     opacity: disabled ? 0.4 : 1,
   }
   return (

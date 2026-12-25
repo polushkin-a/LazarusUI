@@ -3,6 +3,7 @@
 // Field tokens (one family for TextField, TextArea, SecretField, SearchBar, Select, Stepper, PathField):
 //   --vsl-field-height 44 · --vsl-field-radius 14 · --vsl-field-padding-x 14 · --vsl-field-font-size 14
 //   --vsl-field-bg (--vsl-s2) · --vsl-field-bg-hover (--vsl-s3) · --vsl-field-ring (--vsl-primary)
+//   --vsl-field-edge (--vsl-edge): the 1px line around it at rest
 //   --vsl-label-font-size 13.5 · --vsl-label-color · --vsl-helper-font-size 12 · --vsl-field-gap 7
 // Parts: .vsl-field[data-inline] · __label · __required · __error · __error-icon · __meta · __helper.
 import {

@@ -146,6 +146,8 @@ export interface Tokens {
   on: string
   onVar: string
   outline: string
+  /** The edge of a control that has no other: a field, a switch that is off. 3:1 on `bg`, `s1` and `s2`. */
+  edge: string
   track: string
   primary: string
   onPrimary: string
@@ -192,6 +194,7 @@ export function genTokensFromSeed(seed: Seed, scheme: Scheme, opts: { critHue?: 
       on: oklch(0.965, c * 0.08, h),
       onVar: oklch(0.75, c * 0.2, h),
       outline: oklch(0.35, c * 0.24, h),
+      edge: oklch(0.56, c * 0.24, h),
       track: oklch(0.31, c * 0.26, h),
       primary: oklch(0.8, c, h),
       onPrimary: oklch(0.22, c * 0.7, h),
@@ -219,6 +222,7 @@ export function genTokensFromSeed(seed: Seed, scheme: Scheme, opts: { critHue?: 
     on: oklch(0.22, c * 0.25, h),
     onVar: oklch(0.47, c * 0.25, h),
     outline: oklch(0.87, c * 0.18, h),
+    edge: oklch(0.6, c * 0.24, h),
     track: oklch(0.9, c * 0.22, h),
     primary: oklch(0.5, c * 1.05, h),
     onPrimary: oklch(0.99, 0.01, h),

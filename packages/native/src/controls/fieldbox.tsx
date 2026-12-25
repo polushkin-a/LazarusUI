@@ -62,7 +62,12 @@ export function FieldNote({ t, error, helper }: { t: Theme; error?: string; help
   return helper ? <Helper t={t}>{helper}</Helper> : null
 }
 
-export const ring = (c: string | false | undefined) => ({ borderWidth: 2, borderColor: c || 'transparent' })
+/** The frame of a field: 1px of the theme's `edge`, or 2px of `c` while there is something to say (focus, an error).
+ * `left` and `right` are its paddings: they give way to the frame, so what is inside stays where it is. */
+export function ring(t: Theme, c: string | false | undefined, left: number, right = left) {
+  const w = c ? 2 : 1
+  return { borderWidth: w, borderColor: c || t.edge, paddingLeft: left + 2 - w, paddingRight: right + 2 - w }
+}
 
 /** What a control that is no text field takes from the frame of one. */
 export interface ControlFrameProps {
@@ -219,10 +224,8 @@ export function FieldBox({
             flexDirection: 'row',
             alignItems: 'center',
             gap: 10,
-            paddingLeft: icon || start ? 10 : 12,
-            paddingRight: endPad,
             opacity: disabled ? 0.45 : 1,
-            ...ring(error ? t.crit : focus && t.primary),
+            ...ring(t, error ? t.crit : focus && t.primary, icon || start ? 10 : 12, endPad),
           })
         }
       >

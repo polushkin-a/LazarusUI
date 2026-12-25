@@ -8,6 +8,7 @@ they become CSS variables, so every component (and your own CSS) reads the same 
 | `bg`                           | `--vsl-bg`                                              | Page background                            |
 | `s1` `s2` `s3`                 | `--vsl-s1` `--vsl-s2` `--vsl-s3`                        | Surfaces: cards, fields, hover             |
 | `on` `onVar`                   | `--vsl-on` `--vsl-on-var`                               | Text: primary and muted                    |
+| `edge`                         | `--vsl-edge`                                            | The line around a field and an off switch  |
 | `outline` `track`              | `--vsl-outline` `--vsl-track`                           | Hairlines, slider and progress tracks      |
 | `primary` `onPrimary`          | `--vsl-primary` `--vsl-on-primary`                      | The accent and the ink on it               |
 | `pc` `onPc`                    | `--vsl-pc` `--vsl-on-pc`                                | Primary container (tonal fills, selection) |

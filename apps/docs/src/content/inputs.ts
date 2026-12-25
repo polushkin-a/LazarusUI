@@ -182,6 +182,7 @@ export const INPUTS: DocPage[] = [
       ['--vsl-field-padding-x', '14'],
       ['--vsl-field-font-size', '14'],
       ['--vsl-field-bg / -bg-hover', 'var(--vsl-s2) / var(--vsl-s3)'],
+      ['--vsl-field-edge', 'var(--vsl-edge)'],
       ['--vsl-field-ring', 'var(--vsl-primary)'],
       ['--vsl-label-font-size', '13.5'],
       ['--vsl-helper-font-size', '12'],

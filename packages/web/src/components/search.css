@@ -9,6 +9,7 @@
     padding: 0 var(--vsl-field-padding-x, calc(14px * var(--vsl-scale, 1)));
     border-radius: var(--vsl-search-radius, calc(21px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-field-bg, var(--vsl-s2));
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     transition: background-color 0.15s var(--vsl-fx);
   }
   @media (hover: hover) {

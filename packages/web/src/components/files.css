@@ -22,6 +22,7 @@
     gap: calc(10px * var(--vsl-scale, 1));
     padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
     background: var(--vsl-field-bg, var(--vsl-s2));
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     color: var(--vsl-on-var);
   }
   .vsl-path-field__pill[data-invalid] {
@@ -31,6 +32,7 @@
   .vsl-path-field__pill[data-over] {
     background: var(--vsl-pc);
     border: 1.5px dashed var(--vsl-primary);
+    box-shadow: none;
   }
   .vsl-path-field__icon {
     width: calc(20px * var(--vsl-scale, 1));
