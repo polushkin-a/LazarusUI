@@ -157,6 +157,8 @@ describe('ScrollableTabs', () => {
       'rgba(1, 2, 3, 1.00)',
       '9px',
     ])
+    // The fade over the tabs, in the same colour.
+    expect(arrow.boxShadow).toBe('-8px 0px 6px rgba(1,2,3,1.00)')
   })
 })
 

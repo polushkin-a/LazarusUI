@@ -121,8 +121,8 @@ function ArrowBtn({
     <Pressable
       {...a11yProps({ label })}
       onPress={onPress}
-      style={[
-        sized(t, {
+      style={{
+        ...sized(t, {
           position: 'absolute',
           // A hair past the track, which cuts it off, and framed in its colour: no tab shows around the button.
           [side]: -1,
@@ -138,8 +138,11 @@ function ArrowBtn({
           shadowOpacity: 1,
           shadowRadius: 6,
         }),
-        { borderColor: track.backgroundColor, shadowColor: track.backgroundColor, borderRadius: track.borderRadius },
-      ]}
+        // In one object with the rest of the shadow: react-native-web drops a shadow spread over two.
+        shadowColor: track.backgroundColor,
+        borderColor: track.backgroundColor,
+        borderRadius: track.borderRadius,
+      }}
     >
       <Icon name={left ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.on} />
     </Pressable>
