@@ -4,6 +4,7 @@
 import {
   Children,
   createContext,
+  useContext,
   type ReactNode,
   type Ref,
   type RefCallback,
@@ -161,6 +162,10 @@ export const NO_SELECT = (Platform.OS === 'web' ? { userSelect: 'none' } : {}) a
 /** Set by ToastRegion, which announces its toasts itself: a live region inside another would be read twice. */
 export const InToastRegion = createContext(false)
 
+/** Set by ContextMenu: a long press there opens its menu, and must not end as a press of the control it began on. */
+export const InContextMenu = createContext(false)
+const nothing = () => {}
+
 /** Whether the app runs right to left (react-native-web keeps no `isRTL` of its own). */
 export const isRtl = () => !!I18nManager.isRTL
 
@@ -228,6 +233,7 @@ export function Squish({
   const all: StyleProp<ViewStyle> = [style(s), boxStyle(box)]
   const { transform, ...look } = StyleSheet.flatten(all) ?? {}
   const shape = useSprungShape(look)
+  const inMenu = useContext(InContextMenu)
   return (
     <AnimatedPressable
       {...handleProps(box)}
@@ -235,6 +241,7 @@ export function Squish({
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={onPress}
+      onLongPress={inMenu ? nothing : undefined}
       {...handlers}
       style={{ ...shape, transform: scaled(transform) }}
     >

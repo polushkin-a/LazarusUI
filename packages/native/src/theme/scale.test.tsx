@@ -100,6 +100,7 @@ const SCENES: Record<string, ReactElement> = {
       </v.Card>
       <v.ListRow icon="mic" title="x" sub="y" chevron />
       <v.Menu items={[{ label: 'x', icon: 'mic', shortcut: 'K' }, { divider: true }]} />
+      <v.Menu items={[{ heading: 'x' }, { label: 'x', checked: true }, { label: 'x', items: [] }]} />
       <v.EmptyState icon="mic" title="x" text="y" />
       <v.Alert title="x" action={{ label: 'x', onClick: () => {} }} onClose={() => {}}>
         Text

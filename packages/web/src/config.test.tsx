@@ -13,6 +13,7 @@ import {
   Chip,
   Combobox,
   ConfigProvider,
+  ContextMenu,
   DatePicker,
   Dialog,
   Drawer,
@@ -83,6 +84,8 @@ describe('the provider’s words', () => {
     expect(plain(<DropArea onClick={no} />)).toEqual([])
     expect(plain(<DropArea state="over" />)).toEqual([])
     expect(plain(<Select options={[]} searchable onBrowse={no} defaultOpen aria-label="[s]" />)).toEqual([])
+    const ask = () => void fireEvent.contextMenu(screen.getByText('[area]'))
+    expect(plain(<ContextMenu items={[{ label: '[A]' }]}>[area]</ContextMenu>, ask)).toEqual([])
     expect(plain(<Combobox options={[]} aria-label="[c]" defaultOpen />)).toEqual([])
     expect(plain(<Combobox options={[]} loading aria-label="[c]" defaultOpen />)).toEqual([])
     expect(plain(<Combobox options={opts} defaultValue="a" aria-label="[c]" />)).toEqual([])
@@ -214,7 +217,7 @@ describe('the provider’s words', () => {
     const sizes = ['wider', 'narrower', 'taller', 'shorter', 'longPress', 'doubleTap']
     const states = ['table.ascending', 'table.descending', 'treeSelect.selectAll', 'treeSelect.count']
     const phone = ['notSupported', ...actions, ...sizes].map((w) => `grid.${w}`)
-    const strip = ['pageStrip.moveBack', 'pageStrip.moveForward']
+    const strip = ['menu.back', 'pageStrip.moveBack', 'pageStrip.moveForward']
     expect(unseen()).toEqual(['calendar.today', ...phone, 'link.browser', ...strip, ...states])
   })
 })

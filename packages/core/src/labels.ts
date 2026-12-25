@@ -78,6 +78,10 @@ export const LABELS = {
   /** The accessible names of Loader and WaveProgress, and of Progress. */
   loader: { name: 'Loading' },
   progress: { name: 'Progress' },
+  /** `back` leads out of a submenu on a phone, where it takes the menu's place. */
+  menu: { back: 'Back' },
+  /** The accessible name of a ContextMenu's menu. */
+  contextMenu: { name: 'Actions' },
   /** `count` stands in the header row. */
   multiSelect: { all: 'Select all', count: (on: number, of: number) => `${on} / ${of}` },
   numberField: { decrease: 'Decrease', increase: 'Increase' },

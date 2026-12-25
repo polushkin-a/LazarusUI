@@ -2,7 +2,17 @@
 // the two in step.
 import { type ReactNode, useState } from 'react'
 import { createToaster } from '@vessel-ui/core'
-import { Button, Drawer, IconButton, MenuButton, Popover, ToastRegion, Toggle } from '@vessel-ui/native'
+import {
+  Button,
+  Card,
+  ContextMenu,
+  Drawer,
+  IconButton,
+  MenuButton,
+  Popover,
+  ToastRegion,
+  Toggle,
+} from '@vessel-ui/native'
 import * as D from '../parity/data'
 import { Row } from './Row'
 
@@ -45,6 +55,11 @@ export const OVERLAYS: Record<string, () => ReactNode> = {
       <MenuButton items={D.MENU} trigger={<IconButton icon="settings" title="Actions" tonal />} />
       <MenuButton items={D.MENU} align="end" trigger={<Button variant="outlined">Actions</Button>} />
     </Row>
+  ),
+  contextmenu: () => (
+    <ContextMenu items={D.VIEW_MENU}>
+      <Card title="Evening hills" sub="Right click, or press and hold" icon="image" onClick={() => {}} />
+    </ContextMenu>
   ),
   drawer: function Dr() {
     const [open, setOpen] = useState(false)

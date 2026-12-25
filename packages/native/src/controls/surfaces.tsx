@@ -1,8 +1,8 @@
-// RN twins of web/components/listrow, menu and emptystate — ListRow, Menu, EmptyState.
-import { Pressable, Text, View } from 'react-native'
+// RN twins of web/components/listrow and emptystate — ListRow, EmptyState.
+import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isRtl, mono, pstate, Squish, ui, useT, rad, px, sized } from './base'
+import { isRtl, mono, Squish, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
@@ -92,105 +92,6 @@ export function ListRow({
     >
       {content}
     </Squish>
-  )
-}
-
-/** A thing to do. */
-export interface MenuAction {
-  icon?: IconSource
-  label: string
-  shortcut?: string
-  danger?: boolean
-  disabled?: boolean
-  onClick?: () => void
-  divider?: never
-}
-/** A line between two groups of items. */
-export interface MenuDivider {
-  divider: true
-}
-export type MenuEntry = MenuAction | MenuDivider
-
-/** Menu: a floating --vsl-s1 card of items — icon + label + shortcut, danger rows, dividers. Picking an item calls
- * `onClose` first, then its `onClick`: what that opens finds the menu gone. */
-export function Menu({
-  items,
-  onClose,
-  t: tp,
-  ...box
-}: { items: MenuEntry[]; onClose?: () => void; t?: Theme } & StyleProps) {
-  const t = useT(tp)
-  return (
-    <View
-      accessibilityRole="menu"
-      {...handleProps(box)}
-      style={[
-        sized(t, {
-          minWidth: 240,
-          alignSelf: 'flex-start',
-          borderRadius: rad(t, 18),
-          backgroundColor: t.s1,
-          borderWidth: 1,
-          borderColor: t.outline,
-          padding: 5,
-          gap: 2,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 14 },
-          shadowOpacity: 0.28,
-          shadowRadius: 18,
-          elevation: 10,
-        }),
-        boxStyle(box),
-      ]}
-    >
-      {items.map((it, i) =>
-        it.divider ? (
-          <View
-            key={`d-${i}`}
-            style={sized(t, { borderTopWidth: 1, marginVertical: 4, marginHorizontal: 6, borderColor: t.outline })}
-          />
-        ) : (
-          <Pressable
-            key={i}
-            {...a11yProps({ role: 'menuitem' }, it.disabled)}
-            disabled={it.disabled}
-            onPress={() => {
-              onClose?.()
-              it.onClick?.()
-            }}
-            style={(s) =>
-              sized(t, {
-                opacity: it.disabled ? 0.45 : 1,
-                minHeight: 40,
-                borderRadius: rad(t, 12),
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                paddingHorizontal: 10,
-                backgroundColor: pstate(s).hovered ? (it.danger ? t.critC : t.s2) : 'transparent',
-              })
-            }
-          >
-            {it.icon ? <Icon name={it.icon} size={px(t, 19)} color={it.danger ? t.crit : t.on} /> : null}
-            <Text
-              style={sized(t, {
-                flex: 1,
-                ...ui(it.danger ? 600 : 500),
-                fontSize: 14,
-                color: it.danger ? t.crit : t.on,
-              })}
-            >
-              {it.label}
-            </Text>
-            {it.shortcut ? (
-              <Text style={sized(t, { ...mono(it.danger ? 600 : 500), fontSize: 11.5, color: t.onVar })}>
-                {it.shortcut}
-              </Text>
-            ) : null}
-          </Pressable>
-        ),
-      )}
-    </View>
   )
 }
 

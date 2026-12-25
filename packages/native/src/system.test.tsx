@@ -14,6 +14,7 @@ import {
   Check,
   Chip,
   ConnectedGroup,
+  ContextMenu,
   Dialog,
   Drawer,
   DropArea,
@@ -124,6 +125,11 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   ),
   ListRow: (p) => <ListRow icon="mic" title="x" {...p} />,
   Menu: (p) => <Menu items={[]} {...p} />,
+  ContextMenu: (p) => (
+    <ContextMenu items={[]} {...p}>
+      <Button>x</Button>
+    </ContextMenu>
+  ),
   EmptyState: (p) => <EmptyState icon="mic" title="x" {...p} />,
   Avatar: (p) => <Avatar name="x" {...p} />,
   AvatarGroup: (p) => (

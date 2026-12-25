@@ -61,9 +61,10 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   { key: 'pagination', name: 'Pagination', cap: 'numbers · compact · disabled' },
   { key: 'popover', name: 'Popover', cap: 'a small form · a short text, above' },
   { key: 'menubutton', name: 'MenuButton', cap: 'icon button · end edges in line' },
+  { key: 'contextmenu', name: 'ContextMenu', cap: 'right click · long press' },
   { key: 'drawer', name: 'Drawer', cap: 'start · end · bottom sheet' },
   { key: 'toastregion', name: 'ToastRegion', cap: 'a queue of toasts · an error stays' },
-  { key: 'menu', name: 'Menu', cap: 'icons · shortcuts · divider · danger' },
+  { key: 'menu', name: 'Menu', cap: 'icons · shortcuts · divider · danger · submenu · ticks' },
   { key: 'dialog', name: 'Dialog', cap: 'inline confirm (crit)' },
   { key: 'empty', name: 'EmptyState', cap: 'icon · text · action' },
 ]
@@ -179,6 +180,13 @@ export const MENU: MenuEntry[] = [
   { icon: 'content_copy', label: 'Duplicate', shortcut: 'Ctrl D' },
   { divider: true },
   { icon: 'delete', label: 'Delete page', danger: true },
+]
+export const VIEW_MENU: MenuEntry[] = [
+  { icon: 'folder', label: 'Move to', items: [{ label: 'Archive' }, { label: 'Trash', danger: true }] },
+  { label: 'Show the grid', checked: true, keepOpen: true, shortcut: 'G' },
+  { heading: 'Sort by' },
+  { label: 'Name', radio: true, checked: true },
+  { label: 'Date', radio: true, checked: false },
 ]
 export const SECRET = 'demo4f8a91c2d7e6b0'
 

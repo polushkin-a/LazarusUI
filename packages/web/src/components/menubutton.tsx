@@ -5,9 +5,8 @@
 import { type KeyboardEvent, useRef } from 'react'
 import { type PopupProps, usePopup } from '../overlay'
 import { useMergedRef } from '../system'
-import { Menu, type MenuProps } from './menu'
+import { Menu, MENU_ITEMS, type MenuProps } from './menu'
 import './popover.css'
-import './menubutton.css'
 
 export interface MenuButtonProps extends PopupProps, Omit<MenuProps, 'onClose' | 'popover' | 'id' | 'role'> {}
 /** A menu that opens from a button. Props other than the trigger's and the popup's own go on the `Menu`. */
@@ -26,7 +25,7 @@ export function MenuButton({
 }: MenuButtonProps) {
   const last = useRef(false)
   const p = usePopup({ trigger, open: openProp, defaultOpen, onOpenChange, side, align, offset }, 'menu', (l) => {
-    const items = l.querySelectorAll<HTMLElement>('[role="menuitem"]')
+    const items = l.querySelectorAll<HTMLElement>(MENU_ITEMS)
     return items[last.current ? items.length - 1 : 0]
   })
   const layer = useMergedRef(p.layerProps.ref, ref)

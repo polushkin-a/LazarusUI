@@ -25,6 +25,24 @@ export interface SelectOption {
   disabled?: boolean
 }
 
+/** The name over a group of rows, in a list of options or a menu. */
+export const GroupHead = ({ t, children }: { t: Theme; children: string }) => (
+  <Text
+    style={sized(t, {
+      ...ui(700),
+      fontSize: 11,
+      letterSpacing: 0.66,
+      textTransform: 'uppercase',
+      color: t.onVar,
+      paddingTop: 8,
+      paddingHorizontal: 10,
+      paddingBottom: 4,
+    })}
+  >
+    {children}
+  </Text>
+)
+
 export function OptionSheet({ t, children }: { t: Theme; children: ReactNode }) {
   return (
     <View
@@ -159,20 +177,7 @@ export function OptionList({
           aria-label={g}
           onLayout={g === chosen?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}
         >
-          <Text
-            style={sized(t, {
-              ...ui(700),
-              fontSize: 11,
-              letterSpacing: 0.66,
-              textTransform: 'uppercase',
-              color: t.onVar,
-              paddingTop: 8,
-              paddingHorizontal: 10,
-              paddingBottom: 4,
-            })}
-          >
-            {g}
-          </Text>
+          <GroupHead t={t}>{g}</GroupHead>
           {options.filter((o) => o.group === g).map(row)}
         </View>
       ))}

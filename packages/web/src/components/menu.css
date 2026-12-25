@@ -13,7 +13,36 @@
     padding: calc(6px * var(--vsl-scale, 1));
     gap: calc(2px * var(--vsl-scale, 1));
   }
+  /* Shown in the top layer: next to its button, beside the item it is of, or where it was asked for. */
+  .vsl-menu[popover] {
+    position: fixed;
+    inset: auto;
+    left: var(--_fx, 0);
+    top: var(--_fy, 0);
+    z-index: var(--vsl-z-popover, 1000);
+    margin: 0;
+    border: 0;
+    max-width: calc(100vw - 16px);
+    max-height: var(--_fh, none);
+    overflow: auto;
+    outline: none;
+    animation: vslPopIn 0.16s var(--vsl-fx);
+    transform-origin: top;
+  }
+  .vsl-menu[popover][data-side="top"] {
+    transform-origin: bottom;
+  }
+  .vsl-menu[popover][data-side="left"] {
+    transform-origin: top right;
+  }
+  .vsl-menu[popover][data-side="right"] {
+    transform-origin: top left;
+  }
+  .vsl-menu[popover]:not(:popover-open) {
+    display: none;
+  }
   .vsl-menu__item {
+    flex: none;
     --_hover: var(--vsl-s2);
     min-height: var(--vsl-option-height, calc(40px * var(--vsl-scale, 1)));
     border: none;
@@ -36,7 +65,8 @@
     font-weight: 600;
     color: var(--vsl-crit);
   }
-  .vsl-menu__item:focus-visible {
+  .vsl-menu__item:focus-visible,
+  .vsl-menu__item[aria-expanded="true"] {
     background: var(--_hover);
   }
   @media (hover: hover) {
@@ -61,13 +91,42 @@
     font-size: var(--vsl-hint-font-size, calc(11.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     color: var(--vsl-on-var);
   }
+  .vsl-menu__check,
+  .vsl-menu__check > *,
+  .vsl-menu__more {
+    flex: none;
+    width: calc(19px * var(--vsl-scale, 1));
+    height: calc(19px * var(--vsl-scale, 1));
+  }
+  .vsl-menu__check {
+    color: var(--vsl-primary);
+  }
+  .vsl-menu__more {
+    color: var(--vsl-on-var);
+    transform: scaleX(var(--vsl-dir, 1));
+  }
+  .vsl-menu__group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2px * var(--vsl-scale, 1));
+  }
+  .vsl-menu__heading {
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-overline-font-size, calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vsl-on-var);
+    padding: calc(8px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1)) calc(4px * var(--vsl-scale, 1));
+  }
   .vsl-menu__divider {
     height: 1px;
     margin: calc(4px * var(--vsl-scale, 1)) calc(6px * var(--vsl-scale, 1));
     background: var(--vsl-outline);
   }
   @media (forced-colors: active) {
-    .vsl-menu {
+    .vsl-menu,
+    .vsl-menu[popover] {
       border: 1px solid CanvasText;
     }
     .vsl-menu__item:focus-visible {

@@ -11,7 +11,8 @@ import { Tooltip } from './tooltip'
 import { useLoop, useReducedMotion } from './motion'
 import { PageStrip } from './pages'
 import { Dialog } from './dialog'
-import { EmptyState, ListRow, Menu } from './surfaces'
+import { Menu } from './menu'
+import { EmptyState, ListRow } from './surfaces'
 
 // A one-finger touch event as react-native-web's responder system reads it.
 const touch = (target: Element, pageX = 0) => {

@@ -32,7 +32,7 @@ export const SURFACES: DocPage[] = [
     slug: 'menu',
     title: 'Menu',
     group: 'Surfaces',
-    summary: 'A floating card of actions: icons, shortcuts, dividers and danger rows.',
+    summary: 'A floating card of actions: icons, shortcuts, ticks, submenus, headings and dividers.',
     imports: ['Menu'],
     api: ['Menu'],
     demos: [
@@ -46,6 +46,29 @@ export const SURFACES: DocPage[] = [
   { icon: 'delete', label: 'Delete', danger: true, onClick: () => alert('removed') },
 ]} />`,
       },
+      {
+        title: 'Submenus, ticks and headings',
+        code: `function Demo() {
+  const [grid, setGrid] = useState(true)
+  const [sort, setSort] = useState('name')
+  const by = (value, label) => ({
+    label, radio: true, checked: sort === value, onChange: () => setSort(value),
+  })
+  return (
+    <Menu items={[
+      { icon: 'download', label: 'Export', items: [
+        { label: 'PNG' },
+        { label: 'PDF' },
+        { label: 'More', items: [{ label: 'SVG' }, { label: 'WebP' }] },
+      ] },
+      { label: 'Show the grid', checked: grid, onChange: setGrid, keepOpen: true },
+      { heading: 'Sort by' },
+      by('name', 'Name'),
+      by('date', 'Date'),
+    ]} />
+  )
+}`,
+      },
     ],
     tokens: [
       ['--vsl-menu-min-width', '240'],
@@ -56,6 +79,8 @@ export const SURFACES: DocPage[] = [
     a11y: [
       '`menu` of `menuitem`s with one tab stop; ↑ ↓ Home End and typeahead move focus.',
       '`{ divider: true }` is a `separator`: the arrows step over it.',
+      'An item with `items` opens a submenu on →, Enter, Space, a press, or a mouse that rests on it; ← and Esc lead back. Right to left the arrows change places. In React Native the submenu takes the place of the menu, with a way back over it.',
+      'An item with `checked` is a `menuitemcheckbox`, with `radio` a `menuitemradio`. A `heading` names a `group` of the items under it.',
     ],
   },
   {

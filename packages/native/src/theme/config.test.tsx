@@ -14,6 +14,7 @@ import {
   Calendar,
   Chip,
   Combobox,
+  ContextMenu,
   DatePicker,
   Dialog,
   Drawer,
@@ -22,6 +23,7 @@ import {
   Link,
   Loader,
   LockBadge,
+  Menu,
   MultiSelect,
   NumberField,
   PageStrip,
@@ -140,6 +142,12 @@ describe('the provider’s words', () => {
       ),
     ).toEqual([])
     expect(plain(<Loader />)).toEqual([])
+    const more = [{ label: '[more]', items: [{ label: '[A]' }] }]
+    const into = () => void fireEvent.click(screen.getByRole('menuitem'))
+    expect(plain(<Menu items={more} />, into)).toEqual([])
+    const area = <span>[area]</span>
+    const ask = () => void fireEvent.contextMenu(screen.getByText('[area]'), { clientX: 9 })
+    expect(plain(<ContextMenu items={more}>{area}</ContextMenu>, ask)).toEqual([])
     expect(plain(<Progress value={1} />)).toEqual([])
   })
   it('the tile grid’s chrome', () => {

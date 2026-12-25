@@ -1,6 +1,7 @@
 // The page gestures.mjs opens: one case per `?case=`. What a case reports stands in #out, as JSON.
 import {
   Button,
+  ContextMenu,
   createToaster,
   Dialog,
   Drawer,
@@ -163,7 +164,24 @@ function Scrolled() {
   )
 }
 
-const CASES: Record<string, () => ReactNode> = { Scrolled, Sliders, Dialogs, Grid, Strip, Narrow }
+const MORE = [
+  { label: 'Copy' },
+  { label: 'Export', items: [{ label: 'PNG' }, { label: 'More', items: [{ label: 'SVG' }] }] },
+  { label: 'Paste' },
+]
+function Menus() {
+  const [pressed, setPressed] = useState(0)
+  return (
+    <Page out={{ pressed }}>
+      <ContextMenu items={MORE} id="area" width={300}>
+        <Button onClick={() => setPressed((n) => n + 1)}>Photo</Button>
+        <div style={{ height: 200 }}>text</div>
+      </ContextMenu>
+    </Page>
+  )
+}
+
+const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Strip, Narrow }
 const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
 createRoot(document.getElementById('root') as HTMLElement).render(
   <VesselProvider theme={getTheme('palenight', 'light')}>

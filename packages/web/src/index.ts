@@ -86,7 +86,17 @@ export { FloatingTabBar, type FloatingTabBarProps } from './components/floatbar'
 export { IconGrid, type IconGridImage, type IconGridOption, type IconGridProps } from './components/icongrid'
 export { Link, type LinkProps } from './components/link'
 export { ListRow, type ListRowProps } from './components/listrow'
-export { Menu, type MenuAction, type MenuDivider, type MenuEntry, type MenuProps } from './components/menu'
+export { ContextMenu, type ContextMenuProps } from './components/contextmenu'
+export { Menu, type MenuProps } from './components/menu'
+export type {
+  MenuAction,
+  MenuCheck,
+  MenuDivider,
+  MenuEntry,
+  MenuHeading,
+  MenuItem,
+  MenuSubmenu,
+} from './components/menuitems'
 export { MenuButton, type MenuButtonProps } from './components/menubutton'
 export { MultiSelect, type MultiOption, type MultiSelectProps } from './components/multiselect'
 export { Note, type NoteTone, type NoteProps } from './components/note'

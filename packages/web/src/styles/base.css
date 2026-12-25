@@ -91,8 +91,10 @@
     :where([class^="vsl-"], [class*=" vsl-"]):not(:where([data-motion="essential"], [data-motion="essential"] *)),
     :where([class^="vsl-"], [class*=" vsl-"])::before,
     :where([class^="vsl-"], [class*=" vsl-"])::after {
+      /* 0s, not a moment: `transition-property` is `all` where a rule names none, and what is put in its place after
+         it shows (a popup) would stand a frame in the old one. */
       /* biome-ignore lint/complexity/noImportantStyles: the user's motion preference must beat component rules */
-      transition-duration: 0.01ms !important;
+      transition-duration: 0s !important;
       /* biome-ignore lint/complexity/noImportantStyles: the user's motion preference must beat component rules */
       animation-duration: 0.01ms !important;
       /* biome-ignore lint/complexity/noImportantStyles: the user's motion preference must beat component rules */

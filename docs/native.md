@@ -79,7 +79,7 @@ useFonts({ Onest_400Regular: Inter_400Regular, Onest_600SemiBold: Inter_600SemiB
 ### The notch and the home indicator
 
 React Native does not tell a component where they are, so give the `VesselProvider` around the app the `insets` of the
-screen. `Drawer`, `Dialog`, `Popover`, `MenuButton` and `ToastRegion` then keep their content clear of them. With
+screen. `Drawer`, `Dialog`, `Popover`, `MenuButton`, `ContextMenu` and `ToastRegion` then keep their content clear of them. With
 `react-native-safe-area-context`:
 
 ```tsx
@@ -128,8 +128,11 @@ the props the React Native twin takes. The differences:
 - **`Link`** opens its `href` with the system on a phone. Inside a `<Text>` it takes that text's font; on its own, give
   it a `size`.
 - **`ToastRegion`** is drawn where you put it: last in the app's root view. Its `inset` counts from the `insets`
-  of the `VesselProvider`. While a `Dialog` or a `Drawer` is open the toasts stand in it. A `Popover`, a `MenuButton` and a
+  of the `VesselProvider`. While a `Dialog` or a `Drawer` is open the toasts stand in it. A `Popover`, a `MenuButton`, a `ContextMenu` and a
   modal of your own lie over them.
+- **`Menu`** opens a submenu in its own place, with a row over it that leads back: a phone has no room for two.
+- **`ContextMenu`** opens on a long press. A button of this library in it is then not pressed as the finger lifts; a
+  `Pressable` of your own needs an `onLongPress` for that, an empty one will do.
 - **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **No `render`.** To open another screen, handle `onClick`.

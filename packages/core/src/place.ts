@@ -21,6 +21,29 @@ export interface PlaceOptions {
   rtl?: boolean
 }
 
+/** The place of a `layer` beside an `anchor` (a submenu next to its item): on the side the writing goes to, or on the
+ * other one where it fits only there or there is more room. Its top lies `lift` above the anchor's, and it moves up as
+ * far as it has to; `room` is the height of the viewport. */
+export function placeBeside(
+  anchor: FloatRect,
+  layer: { width: number; height: number },
+  viewport: { width: number; height: number },
+  { offset = 0, lift = 0, margin = 8, rtl = false }: Omit<PlaceOptions, 'side' | 'align'> & { lift?: number } = {},
+): { x: number; y: number; side: 'left' | 'right'; room: number } {
+  const after = anchor.x + anchor.width + offset
+  const free = { right: viewport.width - after - margin, left: anchor.x - offset - margin }
+  const side = rtl ? 'left' : 'right'
+  const other = rtl ? 'right' : 'left'
+  const s = free[side] >= layer.width || free[side] >= free[other] ? side : other
+  const x = s === 'right' ? after : anchor.x - offset - layer.width
+  return {
+    x: Math.max(margin, Math.min(x, viewport.width - layer.width - margin)),
+    y: Math.max(margin, Math.min(anchor.y - lift, viewport.height - layer.height - margin)),
+    side: s,
+    room: Math.max(0, viewport.height - 2 * margin),
+  }
+}
+
 /** The place of a `layer` next to an `anchor` inside a `viewport`; `room` is the height free on the chosen side. */
 export function placeFloating(
   anchor: FloatRect,

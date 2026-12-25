@@ -6,7 +6,7 @@ import { mono, ui } from './base'
 import { Chip } from './chip'
 import { Select } from './select'
 import { Dialog } from './dialog'
-import { Menu } from './surfaces'
+import { Menu } from './menu'
 
 const t = getTheme('palenight', 'dark')
 const family = (text: string) => getComputedStyle(screen.getByText(text)).fontFamily

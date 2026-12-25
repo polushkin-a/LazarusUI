@@ -36,6 +36,12 @@ export interface PopupProps {
 /** Least distance of a layer to the edges, as `placeFloating` keeps it. */
 const EDGE = 8
 
+/** A place in the window. */
+export interface Point {
+  x: number
+  y: number
+}
+
 /** What `usePlaced` gives; written out, as React Native doesn't export every type that is in it. */
 interface Placed {
   anchor: RefObject<ViewInstance | null>
@@ -69,17 +75,19 @@ function useKeyboard(on: boolean, height: number): number {
   return top === undefined ? 0 : Math.max(0, height - top)
 }
 
-/** Measures an anchor and a layer while `open`, and places one next to the other inside the safe area. */
+/** Measures an anchor and a layer while `open`, and places one next to the other inside the safe area; with a `point`
+ * the layer goes there instead. */
 export function usePlaced(
   open: boolean,
-  { side, align, offset }: Pick<PopupProps, 'side' | 'align' | 'offset'>,
+  { side, align, offset, point }: Pick<PopupProps, 'side' | 'align' | 'offset'> & { point?: Point },
 ): Placed {
   const { width, height } = useWindowDimensions()
   const safe = useInsets()
   const anchor = useRef<ViewInstance>(null)
-  const [at, setAt] = useState<FloatRect>()
+  const [measured, setAt] = useState<FloatRect>()
+  const at = open && point ? { ...point, width: 0, height: 0 } : measured
   const [size, setSize] = useState<{ width: number; height: number }>()
-  if (!open && (at || size)) {
+  if (!open && (measured || size)) {
     setAt(undefined)
     setSize(undefined)
   }
@@ -139,7 +147,7 @@ export function Popup({
   children,
 }: PopupProps & { children: (close: () => void, room: number) => ReactNode }) {
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
-  const { anchor, spot, size, maxWidth, onLayout } = usePlaced(open, { side, align, offset })
+  const { anchor, ...placed } = usePlaced(open, { side, align, offset })
   const close = () => setOpen(false)
   const own = trigger.props as { onClick?: (...a: unknown[]) => void }
   return (
@@ -152,34 +160,44 @@ export function Popup({
         },
       })}
       {open ? (
-        // Its own window lies over the status bar too, as the measured position counts from the top of the screen.
-        // iOS opens no modal while another one fades out: without the fade, a menu item can open a Dialog.
-        <Modal
-          transparent
-          visible
-          statusBarTranslucent
-          animationType={Platform.OS === 'ios' ? 'none' : 'fade'}
-          onRequestClose={close}
-        >
-          <Pressable accessible={false} tabIndex={-1} onPress={close} style={StyleSheet.absoluteFill} />
-          {spot ? (
-            <View
-              accessibilityViewIsModal
-              onAccessibilityEscape={close}
-              onLayout={onLayout}
-              style={{
-                position: 'absolute',
-                ...fromLeft(spot.x),
-                top: spot.y,
-                maxWidth,
-                opacity: size ? 1 : 0,
-              }}
-            >
-              {children(close, Math.max(spot.room, 160))}
-            </View>
-          ) : null}
-        </Modal>
+        <PopupWindow {...placed} close={close}>
+          {children}
+        </PopupWindow>
       ) : null}
     </View>
+  )
+}
+
+/** The window of a layer that is open, with the layer where `usePlaced` puts it. */
+export function PopupWindow({
+  spot,
+  size,
+  maxWidth,
+  onLayout,
+  close,
+  children,
+}: Omit<Placed, 'anchor' | 'at'> & { close: () => void; children: (close: () => void, room: number) => ReactNode }) {
+  return (
+    // Its own window lies over the status bar too, as the measured position counts from the top of the screen.
+    // iOS opens no modal while another one fades out: without the fade, a menu item can open a Dialog.
+    <Modal
+      transparent
+      visible
+      statusBarTranslucent
+      animationType={Platform.OS === 'ios' ? 'none' : 'fade'}
+      onRequestClose={close}
+    >
+      <Pressable accessible={false} tabIndex={-1} onPress={close} style={StyleSheet.absoluteFill} />
+      {spot ? (
+        <View
+          accessibilityViewIsModal
+          onAccessibilityEscape={close}
+          onLayout={onLayout}
+          style={{ position: 'absolute', ...fromLeft(spot.x), top: spot.y, maxWidth, opacity: size ? 1 : 0 }}
+        >
+          {children(close, Math.max(spot.room, 160))}
+        </View>
+      ) : null}
+    </Modal>
   )
 }

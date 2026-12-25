@@ -447,7 +447,12 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
       <ListRow icon="extension" title="Extensions" sub="Coming soon" disabled chevron />
     </Row>
   ),
-  menu: () => <Menu items={D.MENU} />,
+  menu: () => (
+    <Row>
+      <Menu items={D.MENU} />
+      <Menu items={D.VIEW_MENU} />
+    </Row>
+  ),
   dialog: () => (
     <Dialog
       open

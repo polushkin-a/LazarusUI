@@ -8,7 +8,7 @@
 // Not part of the public API.
 import { useControlled, useIsoLayoutEffect } from '@vessel-ui/core/react'
 import type { FloatAlign, FloatSide } from '@vessel-ui/core'
-import { clamp, placeFloating } from '@vessel-ui/core/internal'
+import { clamp, placeBeside, placeFloating } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type RefObject, useRef } from 'react'
 
 /** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
@@ -36,6 +36,9 @@ export interface RovingOptions {
   grid?: boolean
   /** Let focus land on `aria-disabled` items (APG trees and menus keep them discoverable). Default false. */
   focusDisabled?: boolean
+  /** The root's own selector, where a widget of the same kind may stand inside it (a submenu): each one moves among its
+   * own items only. */
+  nested?: string
 }
 
 /** A keydown handler for a composite widget's root: moves focus between `items` the way the APG patterns do. */
@@ -47,13 +50,16 @@ export function useRovingKeys({
   select,
   grid,
   focusDisabled,
+  nested,
 }: RovingOptions) {
   const search = useRef({ text: '', at: 0 })
   return (e: KeyboardEvent<HTMLElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return
     const root = e.currentTarget
-    const list = [...root.querySelectorAll<HTMLElement>(items)].filter((el) =>
-      focusDisabled ? !el.matches(':disabled, [hidden]') : enabled(el),
+    const own = (el: Element) => !nested || el.closest(nested) === root
+    if (!own(e.target as Element)) return
+    const list = [...root.querySelectorAll<HTMLElement>(items)].filter(
+      (el) => own(el) && (focusDisabled ? !el.matches(':disabled, [hidden]') : enabled(el)),
     )
     const [first] = list
     if (!first) return
@@ -200,6 +206,10 @@ export interface FloatingOptions {
   offset?: number
   /** Make the layer at least as wide as the anchor. */
   matchWidth?: boolean
+  /** Stand beside the anchor (a submenu), its first row level with it, rather than above or below. */
+  beside?: boolean
+  /** Stand at this point of the viewport (a context menu) rather than at the anchor. */
+  at?: { x: number; y: number }
 }
 
 /** A ref for the chosen item of a row that scrolls: keeps it in sight as `value` changes, without scrolling the page. */
@@ -221,14 +231,15 @@ export function useInView(value: unknown): RefObject<HTMLButtonElement | null> {
  * Positions `layer` next to `anchor` while `open`: the layer is shown in the top layer (`popover="manual"`), placed
  * with `position: fixed` through `--_fx` / `--_fy` (and `--_fw` with `matchWidth`; `--_fh` is the height free there), flipped to the other side when
  * it would leave the viewport, clamped horizontally, and kept in place on scroll and resize. It sets
- * `data-side="top|bottom"` for styling.
+ * `data-side="top|bottom"` (`left|right` with `beside`) for styling.
  */
 export function useFloating(
   anchor: RefObject<HTMLElement | null>,
   layer: RefObject<HTMLElement | null>,
   open: boolean,
-  { side = 'bottom', align = 'start', offset = 6, matchWidth }: FloatingOptions = {},
+  { side = 'bottom', align = 'start', offset, matchWidth, beside, at }: FloatingOptions = {},
 ) {
+  const { x, y } = at ?? {}
   useIsoLayoutEffect(() => {
     const a = anchor.current
     const l = layer.current
@@ -242,17 +253,22 @@ export function useFloating(
     }
     const options = { side, align, offset, rtl: isRtl(a) }
     const place = () => {
-      const r = a.getBoundingClientRect()
+      const r = x === undefined || y === undefined ? a.getBoundingClientRect() : { x, y, width: 0, height: 0 }
       const { clientWidth: width, clientHeight: height } = document.documentElement
       if (matchWidth) l.style.setProperty('--_fw', `${r.width}px`)
       // The height it would like: a layer that scrolls (`max-height: var(--_fh)`) is measured whole.
       const tall = Math.max(l.offsetHeight, l.scrollHeight + l.offsetHeight - l.clientHeight)
-      const at = placeFloating(r, { width: l.offsetWidth, height: tall }, { width, height }, options)
+      const size = { width: l.offsetWidth, height: tall }
+      // Beside an item: past the edge of its card, the first row level with it. Both cards are padded alike.
+      const pad = beside ? l.clientTop + parseFloat(getComputedStyle(l).paddingTop) || 0 : 0
+      const spot = beside
+        ? placeBeside(r, size, { width, height }, { ...options, offset: offset ?? 4 + pad, lift: pad })
+        : placeFloating(r, size, { width, height }, options)
       // Above the anchor a layer cut to the room there starts at the top edge, so `y` needs no correction.
-      l.style.setProperty('--_fx', `${Math.round(at.x)}px`)
-      l.style.setProperty('--_fy', `${Math.round(at.y)}px`)
-      l.style.setProperty('--_fh', `${Math.floor(at.room)}px`)
-      l.dataset.side = at.side
+      l.style.setProperty('--_fx', `${Math.round(spot.x)}px`)
+      l.style.setProperty('--_fy', `${Math.round(spot.y)}px`)
+      l.style.setProperty('--_fh', `${Math.floor(spot.room)}px`)
+      l.dataset.side = spot.side
     }
     place()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
@@ -272,7 +288,7 @@ export function useFloating(
         }
       }
     }
-  }, [open, side, align, offset, matchWidth])
+  }, [open, side, align, offset, matchWidth, beside, x, y])
 }
 
 /**

@@ -44,14 +44,18 @@ export type { Tone } from './controls/tones'
 export { Toast, type ToastTone } from './controls/toast'
 export { Tooltip } from './controls/tooltip'
 export { Dialog } from './controls/dialog'
-export {
-  ListRow,
-  Menu,
-  EmptyState,
-  type MenuAction,
-  type MenuDivider,
-  type MenuEntry,
-} from './controls/surfaces'
+export { ListRow, EmptyState } from './controls/surfaces'
+export { Menu, type MenuProps } from './controls/menu'
+export type {
+  MenuAction,
+  MenuCheck,
+  MenuDivider,
+  MenuEntry,
+  MenuHeading,
+  MenuItem,
+  MenuSubmenu,
+} from './controls/menuitems'
+export { ContextMenu } from './controls/contextmenu'
 export { Card, type CardVariant } from './controls/card'
 export { Accordion, type AccordionItem } from './controls/accordion'
 export { Alert, type AlertTone } from './controls/alert'

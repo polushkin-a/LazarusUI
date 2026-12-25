@@ -1,4 +1,4 @@
-/* Popover — a card next to its trigger. The anchor and the way in are shared with MenuButton. */
+/* Popover — a card next to its trigger. The anchor and the way in are shared with Menu and MenuButton. */
 @layer vessel {
   .vsl-popover-anchor {
     display: inline-flex;

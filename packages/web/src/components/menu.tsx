@@ -1,58 +1,66 @@
 'use client'
-// Menu: a floating --vsl-s1 card of items — icon + label + shortcut, danger rows,
+// Menu: a floating --vsl-s1 card of items — icon + label + shortcut, danger rows, ticks, submenus, headings,
 // dividers. Tokens: --vsl-menu-min-width 240 · --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow ·
-// --vsl-option-height 40 · --vsl-option-radius 12. Parts: .vsl-menu · __item[data-danger] · __icon · __label ·
-// __shortcut · __divider.
+// --vsl-option-height 40 · --vsl-option-radius 12 · --vsl-z-popover. Parts: .vsl-menu[popover][data-side] ·
+// __item[data-danger] · __icon · __label · __shortcut · __check · __more · __group · __heading · __divider.
+import { menuRuns } from '@vessel-ui/core/internal'
+import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from 'react'
+import { composing, isRtl, useFloating, useIsoLayoutEffect, useRovingKeys } from '../a11y'
+import { Icon } from '../Icon'
 import { Slot } from '../render'
-import { type HTMLAttributes, type KeyboardEvent, type ReactElement, type Ref, useState } from 'react'
-import { useRovingKeys } from '../a11y'
-import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { isItem, type MenuCheck, type MenuEntry, type MenuItem, type MenuSubmenu } from './menuitems'
+import './popover.css'
 import './menu.css'
 
-/** A thing to do. */
-export interface MenuAction {
-  /** Stable key (defaults to the position). */
-  id?: string
-  icon?: IconSource
-  label: string
-  shortcut?: string
-  danger?: boolean
-  disabled?: boolean
-  onClick?: () => void
-  /** Makes the item your own link: a router's `<Link to="/x" />`, or an `<a href>`. */
-  render?: ReactElement
-  divider?: never
-}
-/** A line between two groups of items. */
-export interface MenuDivider {
-  divider: true
-  id?: string
-}
-export type MenuEntry = MenuAction | MenuDivider
 export interface MenuProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   items: MenuEntry[]
   /** Called on Escape, and when an item is activated, before its `onClick`, so what that opens finds the menu gone: the owner hides the menu and returns focus to its trigger. */
   onClose?: () => void
   ref?: Ref<HTMLDivElement>
 }
+
+/** Every kind of item: `menuitem`, `menuitemcheckbox`, `menuitemradio`. */
+export const MENU_ITEMS = '[role^="menuitem"]'
+/** How long the mouse rests on an item before its submenu opens, or another's closes: on the way to an open submenu
+ * it may cross other items. */
+const REST = 200
+
 /** A menu card (APG menu): one tab stop; ↑/↓ move between items, Home / End jump, typing a letter jumps to the next
- * item that starts with it, Escape calls `onClose`. Disabled items stay focusable (APG) but do nothing. The tab stop
- * stays on the last focused item. */
-export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
+ * item that starts with it, → opens a submenu and ← leaves it, Escape calls `onClose`. Disabled items stay focusable
+ * (APG) but do nothing. The tab stop stays on the last focused item. */
+export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props }: MenuProps) {
   const roving = useRovingKeys({
-    items: '[role="menuitem"]',
+    items: MENU_ITEMS,
     orientation: 'vertical',
     typeahead: true,
     focusDisabled: true,
+    nested: '[role="menu"]',
   })
-  const first = items.findIndex((it) => !it.divider)
+  const root = useRef<HTMLDivElement>(null)
+  const merged = useMergedRef(root, ref)
+  const first = items.findIndex(isItem)
   const [active, setActive] = useState(first)
-  const stop = items[active] && !items[active].divider ? active : first
-  const { className, style, rest } = rootProps('vsl-menu', props)
+  const stop = isItem(items[active]) ? active : first
+  /** The submenu that is open, and whether the focus goes into it. */
+  const [sub, setSub] = useState<{ at: number; focus: boolean } | null>(null)
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const wait = (then?: () => void) => {
+    clearTimeout(rest.current)
+    if (then) rest.current = setTimeout(then, REST)
+  }
+  useEffect(() => () => clearTimeout(rest.current), [])
+  const show = (next: typeof sub) => {
+    wait()
+    // The focus isn't lost with the submenu it is in.
+    const from = root.current?.querySelector<HTMLElement>('[aria-expanded="true"]')
+    if (from?.nextElementSibling?.contains(document.activeElement)) from.focus()
+    setSub(next)
+  }
+  const { className, style, rest: native } = rootProps('vsl-menu', props)
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
-    if (e.key === 'Escape' && onClose && !e.defaultPrevented) {
+    if (e.key === 'Escape' && onClose && !e.defaultPrevented && !composing(e)) {
       e.preventDefault()
       onClose()
       return
@@ -64,35 +72,169 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
       e.target.click()
     }
   }
+  const row = (it: MenuEntry, i: number) => {
+    const key = it.id ?? i
+    // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
+    if (!isItem(it)) return <div key={key} className="vsl-menu__divider" role="separator" />
+    const pick = () => {
+      if (it.disabled) return
+      const on = it.checked !== undefined
+      if (!(on && it.keepOpen)) {
+        // A menu that nobody closes keeps its submenus closed, at least.
+        show(null)
+        onClose?.()
+      }
+      if (on) {
+        if (!(it.radio && it.checked)) it.onChange?.(!it.checked)
+      } else if (!it.items) it.onClick?.()
+    }
+    const common = {
+      tabIndex: i === stop ? 0 : -1,
+      onFocus: () => {
+        setActive(i)
+        if (sub && sub.at !== i) show(null)
+        // Back on the item the submenu is of: → goes into it again.
+        else if (sub?.focus) setSub({ at: i, focus: false })
+      },
+    }
+    if (!it.items) {
+      const shut = sub ? () => wait(() => show(null)) : () => wait()
+      return <ItemRow key={key} item={it} {...common} onClick={pick} onPointerEnter={shut} />
+    }
+    return (
+      <Submenu
+        key={key}
+        item={it}
+        {...common}
+        open={sub?.at === i && !it.disabled}
+        focus={!!sub?.focus}
+        onOpen={(focus) => !it.disabled && show({ at: i, focus })}
+        onRest={() => sub?.at !== i && wait(() => show(it.disabled ? null : { at: i, focus: false }))}
+        onStay={() => wait()}
+        onBack={() => show(null)}
+        onPick={() => {
+          show(null)
+          onClose?.()
+        }}
+      />
+    )
+  }
   return (
-    <div role="menu" aria-orientation="vertical" {...rest} onKeyDown={onKey} className={className} style={style}>
-      {items.map((it, i) =>
-        it.divider ? (
-          // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
-          <div key={it.id ?? i} className="vsl-menu__divider" role="separator" />
+    <div
+      role="menu"
+      aria-orientation="vertical"
+      {...native}
+      ref={merged}
+      onKeyDown={onKey}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e)
+        wait()
+      }}
+      className={className}
+      style={style}
+    >
+      {menuRuns(items).map(({ heading: h, rows }, n) =>
+        h ? (
+          // biome-ignore lint/a11y/useSemanticElements: a menu groups its items with role="group", not <fieldset>
+          <div key={h.id ?? `g${n}`} className="vsl-menu__group" role="group" aria-label={h.heading}>
+            <div className="vsl-menu__heading" aria-hidden>
+              {h.heading}
+            </div>
+            {rows.map(([it, i]) => row(it, i))}
+          </div>
         ) : (
-          <Slot
-            key={it.id ?? i}
-            as="button"
-            render={it.render}
-            role="menuitem"
-            tabIndex={i === stop ? 0 : -1}
-            className="vsl-menu__item"
-            aria-disabled={it.disabled || undefined}
-            data-danger={it.danger || undefined}
-            onFocus={() => setActive(i)}
-            onClick={() => {
-              if (it.disabled) return
-              onClose?.()
-              it.onClick?.()
-            }}
-          >
-            {it.icon && <Icon className="vsl-menu__icon" name={it.icon} />}
-            <span className="vsl-menu__label">{it.label}</span>
-            {it.shortcut && <span className="vsl-menu__shortcut">{it.shortcut}</span>}
-          </Slot>
+          rows.map(([it, i]) => row(it, i))
         ),
       )}
     </div>
+  )
+}
+
+interface ItemRowProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick'> {
+  item: MenuItem
+  onClick: () => void
+  ref?: Ref<HTMLButtonElement>
+}
+function ItemRow({ item: it, ...props }: ItemRowProps) {
+  const check: MenuCheck | false = it.checked !== undefined && it
+  const act = it.checked === undefined && !it.items ? it : undefined
+  return (
+    <Slot
+      as="button"
+      render={act?.render}
+      role={check ? (check.radio ? 'menuitemradio' : 'menuitemcheckbox') : 'menuitem'}
+      aria-checked={check ? check.checked : undefined}
+      className="vsl-menu__item"
+      aria-disabled={it.disabled || undefined}
+      data-danger={act?.danger || undefined}
+      {...props}
+    >
+      {it.icon && <Icon className="vsl-menu__icon" name={it.icon} />}
+      <span className="vsl-menu__label">{it.label}</span>
+      {!it.items && it.shortcut && <span className="vsl-menu__shortcut">{it.shortcut}</span>}
+      {check && <span className="vsl-menu__check">{check.checked && <Icon name="check_bold" />}</span>}
+      {it.items && <Icon className="vsl-menu__more" name="chevron_right" />}
+    </Slot>
+  )
+}
+
+interface SubmenuProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick'> {
+  item: MenuSubmenu
+  open: boolean
+  /** Whether the focus goes into it when it opens. */
+  focus: boolean
+  onOpen: (focus: boolean) => void
+  /** The mouse came to rest on the item; it came to the submenu. */
+  onRest: () => void
+  onStay: () => void
+  /** Leave it, for the menu it belongs to; something in it was picked. */
+  onBack: () => void
+  onPick: () => void
+}
+function Submenu({ item, open, focus, onOpen, onRest, onStay, onBack, onPick, ...row }: SubmenuProps) {
+  const id = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
+  useFloating(trigger, layer, open, { beside: true })
+  useIsoLayoutEffect(() => {
+    if (open && focus) layer.current?.querySelector<HTMLElement>(MENU_ITEMS)?.focus({ preventScroll: true })
+  }, [open, focus])
+  const toward = (e: KeyboardEvent, way: 'in' | 'out') =>
+    e.key === (isRtl(e.currentTarget as HTMLElement) === (way === 'in') ? 'ArrowLeft' : 'ArrowRight')
+  return (
+    <>
+      <ItemRow
+        {...row}
+        item={item}
+        ref={trigger}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => onOpen(true)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && onRest()}
+        onKeyDown={(e) => {
+          if (!toward(e, 'in') || e.defaultPrevented) return
+          e.preventDefault()
+          onOpen(true)
+        }}
+      />
+      {open && (
+        <Menu
+          id={id}
+          ref={layer}
+          popover="manual"
+          aria-label={item.label}
+          items={item.items}
+          onPointerEnter={onStay}
+          onClose={onPick}
+          onKeyDown={(e) => {
+            // One of a submenu inside this one is its own.
+            if (e.defaultPrevented || composing(e) || (e.key !== 'Escape' && !toward(e, 'out'))) return
+            e.preventDefault()
+            onBack()
+          }}
+        />
+      )}
+    </>
   )
 }

@@ -4,7 +4,7 @@ import { ScrollView, type ScrollViewInstance, Text } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { isText, ui, useT, rad, px, sized } from './base'
 import { type PopupProps, Popup } from './overlay'
-import { Menu, type MenuEntry } from './surfaces'
+import { Menu, type MenuProps } from './menu'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
 
 const shadow = {
@@ -86,6 +86,13 @@ export function Popover({
   )
 }
 
+/** A menu that scrolls when it is taller than `room`. */
+export const ScrolledMenu = ({ room, t, ...menu }: MenuProps & { room: number; t: Theme }) => (
+  <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: px(t, rad(t, 18)), overflow: 'visible' }}>
+    <Menu t={t} {...menu} />
+  </ScrollView>
+)
+
 /** MenuButton: a button that opens a Menu next to it. Picking an item closes it. `style` and the layout props go on
  * the menu. */
 export function MenuButton({
@@ -99,15 +106,11 @@ export function MenuButton({
   items,
   t: tp,
   ...box
-}: PopupProps & { items: MenuEntry[]; t?: Theme } & StyleProps) {
+}: PopupProps & Omit<MenuProps, 'onClose'>) {
   const t = useT(tp)
   return (
     <Popup {...{ trigger, open, defaultOpen, onOpenChange, side, align, offset }}>
-      {(close, room) => (
-        <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: px(t, rad(t, 18)), overflow: 'visible' }}>
-          <Menu items={items} onClose={close} t={t} {...box} />
-        </ScrollView>
-      )}
+      {(close, room) => <ScrolledMenu items={items} room={room} onClose={close} t={t} {...box} />}
     </Popup>
   )
 }
