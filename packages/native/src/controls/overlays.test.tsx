@@ -156,7 +156,7 @@ describe('Drawer', () => {
     // In on the slow spring, out on a short curve; what the spring takes past the edge is filled, none at rest.
     expect(springs.mock.calls.every(([, c]) => c.stiffness === 200 && c.toValue === 1)).toBe(true)
     const tail = panel().firstElementChild as HTMLElement
-    expect([tail.style.left, tail.style.width, tail.style.backgroundColor]).toEqual(['100%', '0px', bgOf(panel())])
+    expect([tail.style.left, tail.style.width, tail.style.backgroundColor]).toEqual(['100%', '360px', bgOf(panel())])
     rerender(at(true, 'bottom'))
     expect(springs.mock.lastCall?.[1].stiffness).toBe(380)
     expect((panel().firstElementChild as HTMLElement).style.top).toBe('100%')

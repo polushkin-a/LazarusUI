@@ -6,7 +6,8 @@ import { Animated, AppState, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, InToastRegion, pstate, ui, useT, rad, px, sized } from './base'
+import { hasUiThread } from './motion'
+import { a11yProps, InToastRegion, isRtl, pstate, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
@@ -84,7 +85,7 @@ export function Toast({
     const from = left.current
     const t0 = Date.now()
     drain.setValue(from)
-    const run = { toValue: 0, duration: from * total, easing: Easing.linear, useNativeDriver: false }
+    const run = { toValue: 0, duration: from * total, easing: Easing.linear, useNativeDriver: hasUiThread() }
     const a = Animated.timing(drain, run)
     a.start()
     let up = false
@@ -103,9 +104,9 @@ export function Toast({
   const hold = (on: boolean) => () => setHeld(on)
   const urgent = tone === 'crit' || tone === 'warn'
   const quiet = useContext(InToastRegion)
-  const width = auto
-    ? drain.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] })
-    : (`${clamp(progress * 100, 0, 100)}%` as const)
+  const bar = auto
+    ? { transform: [{ scaleX: drain }], transformOrigin: isRtl() ? 'right' : 'left' }
+    : { width: `${clamp(progress * 100, 0, 100)}%` as const }
   return (
     <View
       accessibilityRole={urgent && !quiet ? 'alert' : undefined}
@@ -233,7 +234,7 @@ export function Toast({
             overflow: 'hidden',
           })}
         >
-          <Animated.View style={sized(t, { height: 3, width, borderRadius: rad(t, 2), backgroundColor: l.ring })} />
+          <Animated.View style={[sized(t, { height: 3, borderRadius: rad(t, 2), backgroundColor: l.ring }), bar]} />
         </View>
       )}
     </View>

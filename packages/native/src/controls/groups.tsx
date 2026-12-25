@@ -56,6 +56,7 @@ export function ConnectedGroup({
             const fg = sel ? t.onPrimary : t.on
             return (
               <Squish
+                grows
                 key={o.value}
                 scale={0.96}
                 disabled={disabled || o.disabled}

@@ -198,6 +198,9 @@ Collision rules, speed and the engine are in [The grid](#/docs/grid).
 
 - Controls carry their role, name and state for TalkBack and VoiceOver. A control with no visible text needs a name:
   `title` on `IconButton` and `Fab`, `aria-label` on `Progress`, `Loader` and a field without a `label`.
+- Presses, switches, drawers, toasts and most loops run on the UI thread, and stay smooth while the app is busy. What
+  changes a size can't: an `Accordion` that opens, the growing members of `ConnectedGroup` and `FloatingTabBar`; nor can
+  the outline of `Loader` and the ring of an alerting tile.
 - With the system's "reduce motion" setting on, loops (loaders, progress, skeletons, the edit wiggle) stand still.
   `useReducedMotion` reads the same setting for your own animations.
 - Every text a control writes itself is a prop with an English default, mostly in `labels`.

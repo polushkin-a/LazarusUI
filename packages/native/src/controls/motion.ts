@@ -1,16 +1,18 @@
 // How the controls move: springs, Animated values that follow a target on one, and the loops. With "reduce
 // motion" on nothing springs or loops: a value is at once where it was going.
+// A phone runs what needs no new layout (`transform`, `opacity`, corners) on its UI thread, so it stays smooth while the
+// app is busy. A width, a height or `flex` can't go there; nor can a value that shares a view with one.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, type EasingFunction, Platform, type ViewStyle } from 'react-native'
 
 /** The springs (mass 1; damping = 2·ratio·√stiffness), the twins of the DOM's `--vsl-sp-*` curves. */
 export const SPRING = {
   /** Press, toggles, chips: ratio .6, stiffness 800 (`--vsl-sp-fast`, 360 ms). */
-  fast: { stiffness: 800, damping: 33.9, mass: 1, useNativeDriver: false },
+  fast: { stiffness: 800, damping: 33.9, mass: 1 },
   /** Sheets, the tab indicator, a growing member: ratio .8, stiffness 380 (`--vsl-sp-def`, 430 ms). */
-  def: { stiffness: 380, damping: 31.2, mass: 1, useNativeDriver: false },
+  def: { stiffness: 380, damping: 31.2, mass: 1 },
   /** Drawers: ratio .8, stiffness 200 (`--vsl-sp-def`, 600 ms). */
-  slow: { stiffness: 200, damping: 22.6, mass: 1, useNativeDriver: false },
+  slow: { stiffness: 200, damping: 22.6, mass: 1 },
 } as const
 
 // One listener for the whole app, however many controls ask.
@@ -51,17 +53,27 @@ export const useReducedMotion = (): boolean =>
     () => false,
   )
 
-/** Sends a value to `toValue`: on a spring, or at once when `still`. */
-export function springTo(v: Animated.Value, toValue: number, spring: keyof typeof SPRING, still: boolean) {
+/** Whether there is a UI thread to run an animation on: a browser has none for these. */
+export const hasUiThread = () => Platform.OS !== 'web'
+
+/** Sends a value to `toValue`: on a spring, or at once when `still`. `layout` is for what moves other things about: a
+ * width, `flex`. A value is one or the other for as long as it lives. */
+export function springTo(
+  v: Animated.Value,
+  toValue: number,
+  spring: keyof typeof SPRING,
+  still: boolean,
+  layout = false,
+) {
   if (still) v.setValue(toValue)
-  else Animated.spring(v, { ...SPRING[spring], toValue }).start()
+  else Animated.spring(v, { ...SPRING[spring], toValue, useNativeDriver: !layout && hasUiThread() }).start()
 }
 
 /** A springing value where less than nothing makes no sense: a spring to 0 swings a little below it. */
 const atLeast0 = (v: Animated.Value) =>
   v.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: 'clamp' })
 
-/** An Animated value that springs to `target` whenever that changes. */
+/** An Animated value, for a `transform` or `opacity`, that springs to `target` whenever that changes. */
 export function useSprung(target: number, spring: keyof typeof SPRING = 'fast'): Animated.Value {
   const still = useReducedMotion()
   const v = useRef(new Animated.Value(target)).current
@@ -85,13 +97,14 @@ const SHAPE = {
 } as const
 const SHAPE_KEYS = Object.keys(SHAPE) as (keyof typeof SHAPE)[]
 
-/** A style whose corners and `flex` spring to their new numbers instead of jumping. One that never changes stays a
- * plain number. */
-export function useSprungShape(look: ViewStyle): ViewStyle {
+/** A style whose corners, and with `grows` its `flex`, spring to their new numbers instead of jumping. One that never
+ * changes stays a plain number. */
+export function useSprungShape(look: ViewStyle, grows = false): ViewStyle {
   const still = useReducedMotion()
   const parts = useRef<Partial<Record<keyof typeof SHAPE, { to: number; v?: Animated.Value }>>>({}).current
   const out: Record<string, unknown> = { ...look }
   for (const k of SHAPE_KEYS) {
+    if (k === 'flex' && !grows) continue
     const to = look[k]
     const part = parts[k]
     if (typeof to !== 'number') delete parts[k]
@@ -107,7 +120,7 @@ export function useSprungShape(look: ViewStyle): ViewStyle {
       const part = parts[k]
       if (!part?.v || typeof to !== 'number' || part.to === to) continue
       part.to = to
-      springTo(part.v, to, SHAPE[k], still)
+      springTo(part.v, to, SHAPE[k], still, grows)
     }
   })
   return out as ViewStyle
@@ -133,8 +146,7 @@ export function useLoop(
       v.setValue(rest)
       return () => v.setValue(0)
     }
-    // A browser has no UI thread to hand it to.
-    const how = { duration: ms, easing, useNativeDriver: native && Platform.OS !== 'web' }
+    const how = { duration: ms, easing, useNativeDriver: native && hasUiThread() }
     const a = Animated.timing(v, { ...how, toValue: 1 })
     const loop = yoyo
       ? Animated.loop(Animated.sequence([a, Animated.timing(v, { ...how, toValue: 0 })]))

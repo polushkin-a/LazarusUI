@@ -103,12 +103,9 @@ describe('shapes spring instead of jumping', () => {
     catchSprings()
     const { rerender } = render(<Switch t={t} on={false} onChange={() => {}} />)
     hold(screen.getByRole('switch'))
-    expect(took()).toEqual([
-      [800, 16, 24],
-      [800, 6, 2],
-    ])
+    expect(took()).toEqual([[800, 16 / 28, 24 / 28]])
     rerender(<Switch t={t} on onChange={() => {}} />)
-    expect(took().map(([, , to]) => to)).toEqual([28, 20])
+    expect(took().map(([, , to]) => to)).toEqual([1, 20])
   })
 })
 

@@ -18,7 +18,7 @@ import {
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { isRtl, isText, NO_SELECT, ui, useT, rad, px, sized } from './base'
-import { SPRING, springTo, useReducedMotion } from './motion'
+import { hasUiThread, SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
 import { ToastOutlet } from './toastOutlet'
 import { insetPadding, useInsets } from '../theme/insets'
@@ -79,12 +79,12 @@ export function Drawer({
     // In on a spring; out quickly, since whatever comes next waits for it.
     const a =
       open && !still
-        ? Animated.spring(v, { ...SPRING[sheet ? 'def' : 'slow'], toValue: 1 })
+        ? Animated.spring(v, { ...SPRING[sheet ? 'def' : 'slow'], toValue: 1, useNativeDriver: hasUiThread() })
         : Animated.timing(v, {
             toValue: open ? 1 : 0,
             duration: still ? 0 : 240,
             easing: Easing.out(Easing.cubic),
-            useNativeDriver: false,
+            useNativeDriver: hasUiThread(),
           })
     a.start(({ finished }) => finished && !open && setMounted(false))
     return () => a.stop()
@@ -123,8 +123,6 @@ export function Drawer({
   if (!mounted) return null
   const paint = boxStyle(box)
   const out = v.interpolate({ inputRange: [0, 1], outputRange: [size * sign, 0] })
-  // How far the spring takes it past its place: that much of its own colour fills the edge.
-  const past = v.interpolate({ inputRange: [1, 2], outputRange: [0, size], extrapolateLeft: 'clamp' })
   const close = () => {
     if (open) onClose()
   }
@@ -193,13 +191,14 @@ export function Drawer({
               { transform: [sheet ? { translateY: out } : { translateX: out }] },
             ]}
           >
-            <Animated.View
+            {/* The spring takes it past its place: more of its own colour, out of the window, comes in at the edge. */}
+            <View
               pointerEvents="none"
               style={[
                 { position: 'absolute', backgroundColor: StyleSheet.flatten(paint)?.backgroundColor ?? t.s1 },
                 sheet
-                  ? { top: '100%', left: 0, right: 0, height: past }
-                  : { top: 0, bottom: 0, width: past, [right ? 'left' : 'right']: '100%' },
+                  ? { top: '100%', left: 0, right: 0, height: size }
+                  : { top: 0, bottom: 0, width: size, [right ? 'left' : 'right']: '100%' },
               ]}
             />
             <View {...pan.panHandlers} style={NO_SELECT}>

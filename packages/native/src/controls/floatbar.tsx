@@ -46,10 +46,10 @@ export function FloatingTabBar({
   const key = widths.join(',')
   useEffect(() => {
     options.forEach((it, i) => {
-      springTo(widthOf(it, i), widths[i] ?? rest, 'def', still)
+      springTo(widthOf(it, i), widths[i] ?? rest, 'def', still, true)
     })
-    springTo(ind.left, left, 'def', still)
-    springTo(ind.width, widths[at] ?? rest, 'def', still)
+    springTo(ind.left, left, 'def', still, true)
+    springTo(ind.width, widths[at] ?? rest, 'def', still, true)
   }, [key, left])
 
   return (

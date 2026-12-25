@@ -6,7 +6,7 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 
 import type { Theme, Toaster, ToastItem } from '@vessel-ui/core'
 import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { InToastRegion, px, useT } from './base'
-import { useReducedMotion } from './motion'
+import { hasUiThread, useReducedMotion } from './motion'
 import { Toast } from './toast'
 import { useToastOutlet } from './toastOutlet'
 import { useInsets } from '../theme/insets'
@@ -21,37 +21,45 @@ const touch = StyleSheet.create({ through: { pointerEvents: 'box-none' } })
 function Slot({ t: tp, up, leaving, children }: { t?: Theme; up: boolean; leaving: boolean; children: ReactNode }) {
   const gap = px(useT(tp), 10)
   const v = useRef(new Animated.Value(0)).current
+  // Its height, which moves the others, on a value of its own: the rest runs on a phone's UI thread.
+  const fold = useRef(new Animated.Value(1)).current
   const h = useRef(0)
   const still = useReducedMotion()
   useEffect(() => {
-    const a = Animated.timing(v, {
+    const how = {
       toValue: leaving ? 0 : 1,
       duration: still ? 0 : leaving ? TOAST_EXIT_MS : 240,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    })
+    }
+    const a = Animated.parallel([
+      Animated.timing(v, { ...how, useNativeDriver: hasUiThread() }),
+      Animated.timing(fold, { ...how, useNativeDriver: false }),
+    ])
     a.start()
     return () => a.stop()
-  }, [leaving, still, v])
+  }, [leaving, still, v, fold])
   return (
     <Animated.View
-      onLayout={(e) => {
-        if (!leaving) h.current = e.nativeEvent.layout.height
+      style={{
+        maxWidth: '100%',
+        opacity: v,
+        transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [up ? -24 : 24, 0] }) }],
       }}
-      style={[
-        {
-          maxWidth: '100%',
-          opacity: v,
-          transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [up ? -24 : 24, 0] }) }],
-        },
-        leaving && {
-          height: v.interpolate({ inputRange: [0, 1], outputRange: [0, h.current] }),
-          overflow: 'hidden',
-          pointerEvents: 'none',
-        },
-      ]}
     >
-      <View style={up ? { paddingBottom: gap } : { paddingTop: gap }}>{children}</View>
+      <Animated.View
+        onLayout={(e) => {
+          if (!leaving) h.current = e.nativeEvent.layout.height
+        }}
+        style={
+          leaving && {
+            height: fold.interpolate({ inputRange: [0, 1], outputRange: [0, h.current] }),
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }
+        }
+      >
+        <View style={up ? { paddingBottom: gap } : { paddingTop: gap }}>{children}</View>
+      </Animated.View>
     </Animated.View>
   )
 }

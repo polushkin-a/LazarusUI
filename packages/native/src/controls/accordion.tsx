@@ -5,7 +5,7 @@ import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useT, rad, px, sized } from './base'
-import { useReducedMotion } from './motion'
+import { hasUiThread, useReducedMotion } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface AccordionItem {
@@ -57,7 +57,9 @@ function Panel({
 }
 
 function Item({ it, open, onToggle, t }: { it: AccordionItem; open: boolean; onToggle: () => void; t: Theme }) {
+  // The height, which moves what is under it, and the arrow, which a phone's UI thread turns.
   const v = useRef(new Animated.Value(open ? 1 : 0)).current
+  const turn = useRef(new Animated.Value(open ? 1 : 0)).current
   const still = useReducedMotion()
   // Closed content stays mounted (a form in it keeps its values); `display: none` keeps the keyboard out of it.
   const [shown, setShown] = useState(open)
@@ -66,19 +68,18 @@ function Item({ it, open, onToggle, t }: { it: AccordionItem; open: boolean; onT
   const [settled, setSettled] = useState(open)
   if (!open && settled) setSettled(false)
   useEffect(() => {
-    const a = Animated.timing(v, {
-      toValue: open ? 1 : 0,
-      duration: still ? 0 : 260,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    })
+    const how = { toValue: open ? 1 : 0, duration: still ? 0 : 260, easing: Easing.out(Easing.cubic) }
+    const a = Animated.parallel([
+      Animated.timing(v, { ...how, useNativeDriver: false }),
+      Animated.timing(turn, { ...how, useNativeDriver: hasUiThread() }),
+    ])
     a.start(({ finished }) => {
       if (!finished) return
       if (open) setSettled(true)
       else setShown(false)
     })
     return () => a.stop()
-  }, [open, still, v])
+  }, [open, still, v, turn])
   return (
     <View style={sized(t, { borderRadius: rad(t, 18), backgroundColor: t.s2, opacity: it.disabled ? 0.45 : 1 })}>
       <Pressable
@@ -104,7 +105,7 @@ function Item({ it, open, onToggle, t }: { it: AccordionItem; open: boolean; onT
           {it.sub ? <Text style={sized(t, { ...ui(400), fontSize: 12, color: t.onVar })}>{it.sub}</Text> : null}
         </View>
         <Animated.View
-          style={{ transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}
+          style={{ transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}
         >
           <Icon name="expand_more" size={px(t, 20)} color={t.onVar} />
         </Animated.View>
