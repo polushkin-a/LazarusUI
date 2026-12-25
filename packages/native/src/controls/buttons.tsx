@@ -2,7 +2,7 @@
 import { Animated, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { type PState, Squish, ui, useT, rad } from './base'
+import { type PState, Squish, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'
 import type { StyleProps } from '../system'
 
@@ -32,14 +32,20 @@ function colors(t: Theme, v: BtnVariant, { hovered, pressed }: PState): { bg: st
 }
 
 /** The loading glyph: a square that liquid-morphs its corners (vslMorphBtn). */
-function Spinner({ color }: { color: string }) {
+function Spinner({ t, color }: { t: Theme; color: string }) {
   const v = useLoop(1600)
-  const r = v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [3, 6.5, 3] })
+  const r = v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [px(t, 3), px(t, 6.5), px(t, 3)] })
   const rot = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] })
   return (
-    <View style={{ width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={sized(t, { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' })}>
       <Animated.View
-        style={{ width: 13, height: 13, backgroundColor: color, borderRadius: r, transform: [{ rotate: rot }] }}
+        style={sized(t, {
+          width: 13,
+          height: 13,
+          backgroundColor: color,
+          borderRadius: r,
+          transform: [{ rotate: rot }],
+        })}
       />
     </View>
   )
@@ -91,7 +97,7 @@ export function Button({
         const c = colors(t, variant, st)
         // the outline takes room of its own here: it comes out of the padding, as the DOM's inset ring does
         const edge = c.ring && !off ? 1.5 : 0
-        return {
+        return sized(t, {
           minHeight: s.h,
           maxWidth: '100%',
           ...(block ? { alignSelf: 'stretch' } : null),
@@ -105,21 +111,25 @@ export function Button({
           justifyContent: 'center',
           gap: 8,
           opacity: off ? 0.55 : 1,
-        }
+        })
       }}
     >
       {(st) => {
         const fg = off ? t.onVar : colors(t, variant, st).fg
         return (
           <>
-            {loading ? <Spinner color={fg} /> : icon ? <Icon name={icon} size={s.icon} color={fg} /> : null}
+            {loading ? (
+              <Spinner t={t} color={fg} />
+            ) : icon ? (
+              <Icon name={icon} size={px(t, s.icon)} color={fg} />
+            ) : null}
             <Text
               numberOfLines={1}
-              style={{ flexShrink: 1, ...ui(700), fontSize: s.fs, letterSpacing: -0.15, color: fg }}
+              style={sized(t, { flexShrink: 1, ...ui(700), fontSize: s.fs, letterSpacing: -0.15, color: fg })}
             >
               {children}
             </Text>
-            {iconEnd ? <Icon name={iconEnd} size={s.icon} color={fg} /> : null}
+            {iconEnd ? <Icon name={iconEnd} size={px(t, s.icon)} color={fg} /> : null}
           </>
         )
       }}
@@ -163,23 +173,25 @@ export function IconButton({
       disabled={disabled}
       a11y={{ label: title, state: { selected, expanded } }}
       onPress={onClick}
-      style={({ pressed, hovered }) => ({
-        width: size,
-        height: size,
-        borderRadius: rad(
-          t,
-          pressed ? Math.round(size * 0.29) : selected ? Math.round(size / 3) : Math.round(size / 2),
-        ),
-        backgroundColor: pressed ? t.s3 : selected ? t.pc : tonal || hovered ? t.s2 : 'transparent',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.4 : 1,
-      })}
+      style={({ pressed, hovered }) =>
+        sized(t, {
+          width: size,
+          height: size,
+          borderRadius: rad(
+            t,
+            pressed ? Math.round(size * 0.29) : selected ? Math.round(size / 3) : Math.round(size / 2),
+          ),
+          backgroundColor: pressed ? t.s3 : selected ? t.pc : tonal || hovered ? t.s2 : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: disabled ? 0.4 : 1,
+        })
+      }
     >
       {({ pressed, hovered }) => (
         <Icon
           name={icon}
-          size={iconSize}
+          size={px(t, iconSize)}
           filled={selected}
           color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar}
         />
@@ -212,17 +224,19 @@ export function Fab({
       disabled={disabled}
       a11y={{ label: title }}
       onPress={onClick}
-      style={({ pressed }) => ({
-        width: 56,
-        height: 56,
-        borderRadius: rad(t, pressed ? 28 : 18),
-        backgroundColor: t.tc,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.4 : 1,
-      })}
+      style={({ pressed }) =>
+        sized(t, {
+          width: 56,
+          height: 56,
+          borderRadius: rad(t, pressed ? 28 : 18),
+          backgroundColor: t.tc,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: disabled ? 0.4 : 1,
+        })
+      }
     >
-      <Icon name={icon} size={26} color={t.onTc} />
+      <Icon name={icon} size={px(t, 26)} color={t.onTc} />
     </Squish>
   )
 }

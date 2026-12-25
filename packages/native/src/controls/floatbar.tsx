@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, pstate, ui, useT, rad } from './base'
+import { a11yProps, pstate, ui, useT, rad, px, sized } from './base'
 import { springTo, useReducedMotion } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const PAD = 6
 const GAP = 4
 const REST = 56
-const expanded = (labelW: number) => 18 + 23 + 6 + labelW + 18
+/** An open tab without its label, whose width is measured. */
+const OPEN = 18 + 23 + 6 + 18
 
 export function FloatingTabBar({
   options,
@@ -28,21 +29,22 @@ export function FloatingTabBar({
   const t = useT(tp)
   const still = useReducedMotion()
   const [labelW, setLabelW] = useState<Record<string, number>>({})
-  const widths = options.map((it) => (it.value === value ? expanded(labelW[it.value] ?? 0) : REST))
+  const rest = px(t, REST)
+  const widths = options.map((it) => (it.value === value ? px(t, OPEN) + (labelW[it.value] ?? 0) : rest))
   const at = options.findIndex((it) => it.value === value)
-  const left = PAD + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + GAP, 0)
+  const left = px(t, PAD) + widths.slice(0, Math.max(0, at)).reduce((s, w) => s + w + px(t, GAP), 0)
 
   // one animated width per tab + the indicator's left/width, all springing to the targets above
   const anim = useRef<Record<string, Animated.Value>>({}).current
-  const ind = useRef({ left: new Animated.Value(left), width: new Animated.Value(widths[at] ?? REST) }).current
-  const widthOf = (it: { value: string }, i: number) => (anim[it.value] ??= new Animated.Value(widths[i] ?? REST))
+  const ind = useRef({ left: new Animated.Value(left), width: new Animated.Value(widths[at] ?? rest) }).current
+  const widthOf = (it: { value: string }, i: number) => (anim[it.value] ??= new Animated.Value(widths[i] ?? rest))
   const key = widths.join(',')
   useEffect(() => {
     options.forEach((it, i) => {
-      springTo(widthOf(it, i), widths[i] ?? REST, 'def', still)
+      springTo(widthOf(it, i), widths[i] ?? rest, 'def', still)
     })
     springTo(ind.left, left, 'def', still)
-    springTo(ind.width, widths[at] ?? REST, 'def', still)
+    springTo(ind.width, widths[at] ?? rest, 'def', still)
   }, [key, left])
 
   return (
@@ -50,12 +52,12 @@ export function FloatingTabBar({
       accessibilityRole="tablist"
       {...handleProps(box)}
       style={[
-        { borderRadius: rad(t, 32), backgroundColor: t.s3, flexDirection: 'row', alignSelf: 'flex-start' },
+        sized(t, { borderRadius: rad(t, 32), backgroundColor: t.s3, flexDirection: 'row', alignSelf: 'flex-start' }),
         boxStyle(box),
       ]}
     >
       {/* The indicator is placed by PAD and GAP, so the tabs keep both here, whatever the caller puts on the root. */}
-      <View style={{ height: 64, padding: PAD, flexDirection: 'row', gap: GAP }}>
+      <View style={sized(t, { height: 64, padding: PAD, flexDirection: 'row', gap: GAP })}>
         {/* off-screen label measures */}
         {options.map((it) => (
           <Text
@@ -66,7 +68,7 @@ export function FloatingTabBar({
               const w = e.nativeEvent.layout.width
               setLabelW((m) => (m[it.value] === w ? m : { ...m, [it.value]: w }))
             }}
-            style={{ position: 'absolute', opacity: 0, left: -9999, ...ui(700), fontSize: 14 }}
+            style={sized(t, { position: 'absolute', opacity: 0, left: -9999, ...ui(700), fontSize: 14 })}
           >
             {it.label}
           </Text>
@@ -74,7 +76,7 @@ export function FloatingTabBar({
         {at >= 0 ? (
           <Animated.View
             pointerEvents="none"
-            style={{
+            style={sized(t, {
               position: 'absolute',
               top: PAD,
               height: 52,
@@ -82,38 +84,40 @@ export function FloatingTabBar({
               backgroundColor: t.pc,
               left: ind.left,
               width: ind.width,
-            }}
+            })}
           />
         ) : null}
         {options.map((it, i) => {
           const sel = it.value === value
           return (
-            <Animated.View key={it.value} style={{ width: widthOf(it, i), height: 52 }}>
+            <Animated.View key={it.value} style={sized(t, { width: widthOf(it, i), height: 52 })}>
               <Pressable
                 {...a11yProps({ role: 'tab', label: it.label, state: { selected: sel } }, it.disabled)}
                 disabled={it.disabled}
                 onPress={() => onChange(it.value)}
-                style={(s) => ({
-                  flex: 1,
-                  borderRadius: rad(t, 26),
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: sel ? 'flex-start' : 'center',
-                  gap: 6,
-                  paddingHorizontal: sel ? 18 : 16.5,
-                  overflow: 'hidden',
-                  backgroundColor: !sel && pstate(s).hovered ? t.s2 : 'transparent',
-                  opacity: it.disabled ? 0.4 : 1,
-                })}
+                style={(s) =>
+                  sized(t, {
+                    flex: 1,
+                    borderRadius: rad(t, 26),
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: sel ? 'flex-start' : 'center',
+                    gap: 6,
+                    paddingHorizontal: sel ? 18 : 16.5,
+                    overflow: 'hidden',
+                    backgroundColor: !sel && pstate(s).hovered ? t.s2 : 'transparent',
+                    opacity: it.disabled ? 0.4 : 1,
+                  })
+                }
               >
                 {() => {
                   const fg = sel ? t.onPc : t.onVar
                   return (
                     <>
-                      <Icon name={it.icon} filled={sel} size={23} color={fg} />
+                      <Icon name={it.icon} filled={sel} size={px(t, 23)} color={fg} />
                       {sel ? (
                         // no shrink/wrap: the growing tab clips the label instead (like the DOM's nowrap)
-                        <Text style={{ ...ui(700), fontSize: 14, color: fg, flexShrink: 0 }}>{it.label}</Text>
+                        <Text style={sized(t, { ...ui(700), fontSize: 14, color: fg, flexShrink: 0 })}>{it.label}</Text>
                       ) : null}
                     </>
                   )

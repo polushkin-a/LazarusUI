@@ -3,7 +3,7 @@
 import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import type { LabelsOf, Theme } from '@vessel-ui/core'
 import { Text, View } from 'react-native'
-import { mono, ui, useT, rad } from './base'
+import { mono, ui, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { sliderA11y } from './sliderA11y'
 import { Halves, Track, useSlide } from './track'
@@ -69,7 +69,7 @@ export function VolumeFader({
     <View
       key={`${at}-${long ? 'l' : 's'}`}
       pointerEvents="none"
-      style={{
+      style={sized(t, {
         position: 'absolute',
         left: `${at}%`,
         top: 32 - (long ? 12 : 6),
@@ -79,35 +79,42 @@ export function VolumeFader({
         borderRadius: rad(t, 2),
         backgroundColor: at < pct ? t.onPrimary : t.onVar,
         opacity: long ? 0.9 : 0.5,
-      }}
+      })}
     />
   )
   return (
     <ControlFrame t={t} props={frame}>
       {({ handle, style }) => (
-        <View {...handle} style={[{ gap: 8, opacity: disabled || readOnly ? 0.45 : 1, alignSelf: 'stretch' }, style]}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-            <Text style={{ flexShrink: 1, ...ui(700), fontSize: 14, color: t.on }}>
+        <View
+          {...handle}
+          style={[sized(t, { gap: 8, opacity: disabled || readOnly ? 0.45 : 1, alignSelf: 'stretch' }), style]}
+        >
+          <View
+            style={sized(t, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 })}
+          >
+            <Text style={sized(t, { flexShrink: 1, ...ui(700), fontSize: 14, color: t.on })}>
               {label}
-              {readOnly ? <Text style={{ ...ui(600), fontSize: 12, color: t.onVar }}> · {labels.readOnly}</Text> : null}
+              {readOnly ? (
+                <Text style={sized(t, { ...ui(600), fontSize: 12, color: t.onVar })}> · {labels.readOnly}</Text>
+              ) : null}
             </Text>
-            <Text style={{ ...mono(700), fontSize: 24, letterSpacing: -1.2, color: level ?? t.on }}>
+            <Text style={sized(t, { ...mono(700), fontSize: 24, letterSpacing: -1.2, color: level ?? t.on })}>
               {write(value)}
-              <Text style={{ fontSize: 13, letterSpacing: 0, color: t.onVar }}>%</Text>
+              <Text style={sized(t, { fontSize: 13, letterSpacing: 0, color: t.onVar })}>%</Text>
             </Text>
           </View>
           <Track
             press={press}
             {...sliderA11y(frame['aria-label'] ?? label, min, max, step, value, `${write(value)} %`, nudge)}
             accessibilityHint={frame.error ?? frame.helper}
-            style={{ height: 64 }}
+            style={sized(t, { height: 64 })}
           >
             <Halves t={t} pct={pct} gap={8} top={0} outer={22} inner={8} fill={level ?? t.primary} rest={t.track} />
             {TICKS.map((k) => tick(k))}
             {detent !== null && detent > min && detent < max && value !== detent ? tick(place(detent), true) : null}
             <View
               pointerEvents="none"
-              style={{
+              style={sized(t, {
                 position: 'absolute',
                 left: `${pct}%`,
                 top: -4,
@@ -116,12 +123,12 @@ export function VolumeFader({
                 marginLeft: drag ? -2 : -3,
                 borderRadius: rad(t, 3),
                 backgroundColor: t.on,
-              }}
+              })}
             />
           </Track>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             {[write(min), labels.default, write(max)].map((s, i) => (
-              <Text key={s} style={{ ...mono(600), fontSize: 12, color: i === 1 ? t.on : t.onVar }}>
+              <Text key={s} style={sized(t, { ...mono(600), fontSize: 12, color: i === 1 ? t.on : t.onVar })}>
                 {s}
               </Text>
             ))}

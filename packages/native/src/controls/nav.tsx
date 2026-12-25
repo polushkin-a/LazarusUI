@@ -3,7 +3,7 @@ import { useControlled } from '@vessel-ui/core/react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useT, rad } from './base'
+import { a11yProps, ariaState, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { Strip, useStrip } from './strip'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -58,7 +58,7 @@ export function Segmented({
           {...a11y}
           {...handle}
           style={[
-            {
+            sized(t, {
               opacity: disabled ? 0.4 : 1,
               minHeight: size,
               borderRadius: rad(t, Math.round(size / 2)),
@@ -66,11 +66,11 @@ export function Segmented({
               overflow: 'hidden',
               alignSelf: fullWidth ? 'stretch' : 'flex-start',
               maxWidth: '100%',
-            },
+            }),
             style,
           ]}
         >
-          <Strip strip={strip} style={{ minHeight: size, padding: 3, gap: 2, flexGrow: 1 }}>
+          <Strip strip={strip} style={sized(t, { minHeight: size, padding: 3, gap: 2, flexGrow: 1 })}>
             {options.map((o) => {
               const sel = o.value === value
               const fg = sel ? t.on : t.onVar
@@ -84,31 +84,33 @@ export function Segmented({
                   )}
                   disabled={disabled || o.disabled}
                   onPress={() => onChange(o.value)}
-                  style={(s) => ({
-                    paddingHorizontal: o.label ? 14 : 0,
-                    minWidth: o.label ? undefined : 30,
-                    borderRadius: rad(t, (size - 6) / 2),
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 6,
-                    backgroundColor: sel ? t.s1 : pstate(s).hovered ? t.s3 : 'transparent',
-                    opacity: o.disabled ? 0.4 : 1,
-                    ...share(fullWidth),
-                    ...(sel
-                      ? {
-                          shadowColor: '#000',
-                          shadowOffset: { width: 0, height: 1 },
-                          shadowOpacity: 0.18,
-                          shadowRadius: 3,
-                          elevation: 1,
-                        }
-                      : null),
-                  })}
+                  style={(s) =>
+                    sized(t, {
+                      paddingHorizontal: o.label ? 14 : 0,
+                      minWidth: o.label ? undefined : 30,
+                      borderRadius: rad(t, (size - 6) / 2),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      backgroundColor: sel ? t.s1 : pstate(s).hovered ? t.s3 : 'transparent',
+                      opacity: o.disabled ? 0.4 : 1,
+                      ...share(fullWidth),
+                      ...(sel
+                        ? {
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 1 },
+                            shadowOpacity: 0.18,
+                            shadowRadius: 3,
+                            elevation: 1,
+                          }
+                        : null),
+                    })
+                  }
                 >
-                  {o.icon ? <Icon name={o.icon} filled={sel} size={18} color={fg} /> : null}
+                  {o.icon ? <Icon name={o.icon} filled={sel} size={px(t, 18)} color={fg} /> : null}
                   {o.label ? (
-                    <Text numberOfLines={1} style={{ ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg }}>
+                    <Text numberOfLines={1} style={sized(t, { ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg })}>
                       {o.label}
                     </Text>
                   ) : null}
@@ -156,18 +158,18 @@ export function Tabs({
       accessibilityRole="tablist"
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           minHeight: 36,
           borderRadius: rad(t, 18),
           backgroundColor: t.s2,
           overflow: 'hidden',
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
           maxWidth: '100%',
-        },
+        }),
         boxStyle(box),
       ]}
     >
-      <Strip strip={strip} style={{ minHeight: 36, padding: 3, gap: 2, flexGrow: 1 }}>
+      <Strip strip={strip} style={sized(t, { minHeight: 36, padding: 3, gap: 2, flexGrow: 1 })}>
         {options.map((o) => {
           const sel = o.value === value
           return (
@@ -177,7 +179,7 @@ export function Tabs({
               {...a11yProps({ role: 'tab', state: { selected: sel } }, o.disabled)}
               disabled={o.disabled}
               onPress={() => onChange(o.value)}
-              style={{
+              style={sized(t, {
                 paddingHorizontal: 14,
                 borderRadius: rad(t, 15),
                 flexDirection: 'row',
@@ -187,19 +189,19 @@ export function Tabs({
                 backgroundColor: sel ? t.s1 : 'transparent',
                 opacity: o.disabled ? 0.4 : 1,
                 ...share(fullWidth),
-              }}
+              })}
             >
               {(s) => (
                 <>
                   <Text
                     numberOfLines={1}
-                    style={{ ...ui(600), fontSize: 13, color: sel || pstate(s).hovered ? t.on : t.onVar }}
+                    style={sized(t, { ...ui(600), fontSize: 13, color: sel || pstate(s).hovered ? t.on : t.onVar })}
                   >
                     {o.label}
                   </Text>
                   {o.badge ? (
                     <View
-                      style={{
+                      style={sized(t, {
                         minHeight: 18,
                         minWidth: 18,
                         paddingHorizontal: 5,
@@ -207,9 +209,9 @@ export function Tabs({
                         backgroundColor: t.crit,
                         alignItems: 'center',
                         justifyContent: 'center',
-                      }}
+                      })}
                     >
-                      <Text style={{ ...mono(700), fontSize: 11, color: t.onStatus }}>{o.badge}</Text>
+                      <Text style={sized(t, { ...mono(700), fontSize: 11, color: t.onStatus })}>{o.badge}</Text>
                     </View>
                   ) : null}
                 </>

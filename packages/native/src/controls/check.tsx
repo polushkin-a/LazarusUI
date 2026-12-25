@@ -3,7 +3,7 @@ import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT, rad } from './base'
+import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -26,7 +26,7 @@ export function CheckBox({
     <View
       {...handleProps(root)}
       style={[
-        {
+        sized(t, {
           width: 22,
           height: 22,
           borderRadius: rad(t, 6),
@@ -35,11 +35,11 @@ export function CheckBox({
           backgroundColor: fill ? t.primary : 'transparent',
           borderWidth: fill ? 0 : 2,
           borderColor: required ? t.crit : t.onVar,
-        },
+        }),
         boxStyle(root),
       ]}
     >
-      {fill ? <Icon name={mixed ? 'remove_bold' : 'check_bold'} size={17} color={t.onPrimary} /> : null}
+      {fill ? <Icon name={mixed ? 'remove_bold' : 'check_bold'} size={px(t, 17)} color={t.onPrimary} /> : null}
     </View>
   )
 }
@@ -92,18 +92,20 @@ export function Check({
           onPress={() => setOn(!on)}
           {...handle}
           style={[
-            {
+            sized(t, {
               flexDirection: 'row',
               alignItems: 'center',
               gap: 10,
               alignSelf: 'flex-start',
               opacity: disabled ? 0.45 : 1,
-            },
+            }),
             style,
           ]}
         >
           <CheckBox {...{ t, on, mixed, required }} />
-          {label ? <Text style={{ flexShrink: 1, ...ui(400), fontSize: 14, color: t.on }}>{label}</Text> : null}
+          {label ? (
+            <Text style={sized(t, { flexShrink: 1, ...ui(400), fontSize: 14, color: t.on })}>{label}</Text>
+          ) : null}
         </Pressable>
       )}
     </ControlFrame>
@@ -174,13 +176,13 @@ export function MultiSelect({
           {...a11y}
           {...handle}
           style={[
-            {
+            sized(t, {
               borderRadius: rad(t, 16),
               backgroundColor: t.s2,
               paddingVertical: 4,
               alignSelf: 'stretch',
               opacity: disabled ? 0.45 : 1,
-            },
+            }),
             style,
           ]}
         >
@@ -191,11 +193,11 @@ export function MultiSelect({
             )}
             disabled={disabled || !free.length}
             onPress={flipAll}
-            style={{ ...row, minHeight: 44, borderBottomWidth: 1, borderBottomColor: t.outline }}
+            style={sized(t, { ...row, minHeight: 44, borderBottomWidth: 1, borderBottomColor: t.outline })}
           >
             <CheckBox t={t} on={all} mixed={some && !all} />
-            <Text style={{ flexShrink: 1, ...ui(700), fontSize: 14, color: t.on }}>{labels.all}</Text>
-            <Text style={{ marginStart: 'auto', ...mono(400), fontSize: 12, color: t.onVar }}>
+            <Text style={sized(t, { flexShrink: 1, ...ui(700), fontSize: 14, color: t.on })}>{labels.all}</Text>
+            <Text style={sized(t, { marginStart: 'auto', ...mono(400), fontSize: 12, color: t.onVar })}>
               {labels.count(options.filter(has).length, options.length)}
             </Text>
           </Pressable>
@@ -205,22 +207,24 @@ export function MultiSelect({
               {...a11yProps({ role: 'checkbox', state: { checked: has(i) } }, disabled || i.disabled)}
               disabled={disabled || i.disabled}
               onPress={() => flip(i.value)}
-              style={(s) => ({
-                ...row,
-                minHeight: 52,
-                opacity: i.disabled && !disabled ? 0.45 : 1,
-                backgroundColor: pstate(s).hovered && !disabled && !i.disabled ? t.s3 : 'transparent',
-              })}
+              style={(s) =>
+                sized(t, {
+                  ...row,
+                  minHeight: 52,
+                  opacity: i.disabled && !disabled ? 0.45 : 1,
+                  backgroundColor: pstate(s).hovered && !disabled && !i.disabled ? t.s3 : 'transparent',
+                })
+              }
             >
               <CheckBox t={t} on={has(i)} />
-              {i.icon ? <Icon name={i.icon} size={19} color={t.onVar} /> : null}
+              {i.icon ? <Icon name={i.icon} size={px(t, 19)} color={t.onVar} /> : null}
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ ...ui(600), fontSize: 14, color: t.on }}>{i.label}</Text>
-                {i.sub ? <Text style={{ ...ui(400), fontSize: 11.5, color: t.onVar }}>{i.sub}</Text> : null}
+                <Text style={sized(t, { ...ui(600), fontSize: 14, color: t.on })}>{i.label}</Text>
+                {i.sub ? <Text style={sized(t, { ...ui(400), fontSize: 11.5, color: t.onVar })}>{i.sub}</Text> : null}
               </View>
               {i.current ? (
                 <Text
-                  style={{
+                  style={sized(t, {
                     ...ui(700),
                     fontSize: 11,
                     color: t.ok,
@@ -229,7 +233,7 @@ export function MultiSelect({
                     paddingHorizontal: 8,
                     borderRadius: rad(t, 8),
                     overflow: 'hidden',
-                  }}
+                  })}
                 >
                   {labels.inUse}
                 </Text>

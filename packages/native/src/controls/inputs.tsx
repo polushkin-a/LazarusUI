@@ -5,7 +5,7 @@ import { type Ref, useRef, useState } from 'react'
 import { Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import type { IconSource } from '../icons/Icon'
-import { ariaState, mono, ui, useMergedRef, useT, rad } from './base'
+import { ariaState, mono, ui, useMergedRef, useT, rad, sized } from './base'
 import {
   BARE_INPUT,
   Caption,
@@ -70,7 +70,7 @@ export function TextField({
       {...{ t, label, required, error, icon, disabled, focus }}
       helper={maxLength ? `${value.length} / ${maxLength}` : helper}
       onPress={() => ref.current?.focus()}
-      end={suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
+      end={suffix ? <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar })}>{suffix}</Text> : null}
       box={boxStyle(box)}
       handle={handleProps(box)}
     >
@@ -90,14 +90,14 @@ export function TextField({
             onBlur: () => setFocus(false),
             onChangeText: onChange,
             // a value with a unit reads in mono
-            style: {
+            style: sized(t, {
               flex: 1,
               minWidth: 0,
               ...(suffix ? mono(400) : ui(400)),
               fontSize: 14,
               color: t.on,
               ...BARE_INPUT,
-            },
+            }),
           },
           inputProps,
         )}
@@ -154,7 +154,7 @@ export function TextArea({
   const [value, onChange] = useControlled(valueProp, defaultValue, onChangeProp)
   const [focus, setFocus] = useState(false)
   return (
-    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), boxStyle(box)]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       <TextInput
         ref={textareaRef}
@@ -173,7 +173,7 @@ export function TextArea({
             onBlur: () => setFocus(false),
             onChangeText: onChange,
             textAlignVertical: 'top',
-            style: {
+            style: sized(t, {
               minHeight: 104,
               borderRadius: rad(t, 14),
               backgroundColor: t.s2,
@@ -186,7 +186,7 @@ export function TextArea({
               ...ring(error ? t.crit : focus && t.primary),
               ...BARE_INPUT,
               paddingVertical: 12,
-            },
+            }),
           },
           textareaProps,
         )}

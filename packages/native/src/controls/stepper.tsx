@@ -5,7 +5,7 @@ import { Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp, numberOf, stepBy } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
-import { ariaValue, mono, Squish, useT, rad } from './base'
+import { ariaValue, mono, Squish, useT, rad, px, sized } from './base'
 import { BARE_INPUT, ControlFrame, type ControlFrameProps, ring } from './fieldbox'
 import type { StyleProps } from '../system'
 
@@ -64,17 +64,19 @@ export function Stepper({
       disabled={off || disabled}
       a11y={{ label: name }}
       onPress={() => set(stepBy(value, d, min, max))}
-      style={() => ({
-        width: 36,
-        height: 36,
-        borderRadius: rad(t, 18),
-        backgroundColor: t.s3,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: off ? 0.35 : 1,
-      })}
+      style={() =>
+        sized(t, {
+          width: 36,
+          height: 36,
+          borderRadius: rad(t, 18),
+          backgroundColor: t.s3,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: off ? 0.35 : 1,
+        })
+      }
     >
-      <Icon name={icon} size={20} color={t.on} />
+      <Icon name={icon} size={px(t, 20)} color={t.on} />
     </Squish>
   )
   return (
@@ -86,7 +88,7 @@ export function Stepper({
             pointerEvents={disabled ? 'none' : 'auto'}
             {...handle}
             style={[
-              {
+              sized(t, {
                 minHeight: 44,
                 borderRadius: rad(t, 22),
                 backgroundColor: t.s2,
@@ -97,7 +99,7 @@ export function Stepper({
                 alignSelf: 'flex-start',
                 opacity: disabled ? 0.45 : 1,
                 ...ring(editing ? t.primary : frame.error && t.crit),
-              },
+              }),
               style,
             ]}
           >
@@ -115,7 +117,7 @@ export function Stepper({
                   if (draft.trim() !== '' && !Number.isNaN(n)) set(clamp(n, min, max))
                   setEditing(false)
                 }}
-                style={{
+                style={sized(t, {
                   width: w,
                   textAlign: 'center',
                   ...mono(700),
@@ -123,7 +125,7 @@ export function Stepper({
                   letterSpacing: -0.68,
                   color: t.on,
                   ...BARE_INPUT,
-                }}
+                })}
               />
             ) : (
               <Pressable
@@ -143,11 +145,11 @@ export function Stepper({
                   setDraft(String(value))
                   setEditing(true)
                 }}
-                style={{ minWidth: w, alignItems: 'center' }}
+                style={sized(t, { minWidth: w, alignItems: 'center' })}
               >
-                <Text style={{ ...mono(700), fontSize: 17, letterSpacing: -0.68, color: t.on }}>
+                <Text style={sized(t, { ...mono(700), fontSize: 17, letterSpacing: -0.68, color: t.on })}>
                   {format(value)}
-                  {suffix ? <Text style={{ fontSize: 12, color: t.onVar }}> {suffix.trim()}</Text> : null}
+                  {suffix ? <Text style={sized(t, { fontSize: 12, color: t.onVar })}> {suffix.trim()}</Text> : null}
                 </Text>
               </Pressable>
             )}

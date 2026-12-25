@@ -2,7 +2,7 @@
 import { useControlled } from '@vessel-ui/core/react'
 import { Animated, Pressable, Text, View, type ViewStyle } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { a11yProps, type PState, pstate, ui, useT, rad } from './base'
+import { a11yProps, type PState, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { useSprung } from './motion'
 import { handleProps, splitBox, type StyleProps } from '../system'
@@ -24,13 +24,13 @@ function SwitchTrack({
   paint?: ViewStyle
 }) {
   const at = active ? 'on' : 'off'
-  const size = useSprung(KNOB[at][swell])
+  const size = useSprung(px(t, KNOB[at][swell]))
   // the 2px border sits inside the box, so the padding-box x is the visual x − 2
-  const left = useSprung(KNOB_X[at][swell] - 2)
+  const left = useSprung(px(t, KNOB_X[at][swell]) - 2)
   return (
     <View
       style={[
-        {
+        sized(t, {
           width: 52,
           height: 32,
           borderRadius: rad(t, 16),
@@ -39,19 +39,19 @@ function SwitchTrack({
           borderWidth: 2,
           borderColor: active ? t.primary : t.outline,
           justifyContent: 'center',
-        },
+        }),
         paint,
       ]}
     >
       <Animated.View
-        style={{
+        style={sized(t, {
           position: 'absolute',
           left,
           width: size,
           height: size,
           borderRadius: rad(t, 14),
           backgroundColor: active ? t.onPrimary : t.onVar,
-        }}
+        })}
       />
     </View>
   )
@@ -139,7 +139,7 @@ export function Toggle({
           onPress={() => setOn(!on)}
           {...handle}
           style={[
-            {
+            sized(t, {
               flexDirection: 'row',
               alignItems: 'center',
               gap: card ? 14 : 12,
@@ -155,15 +155,15 @@ export function Toggle({
                     paddingRight: 12,
                   }
                 : null),
-            },
+            }),
             style,
           ]}
         >
           {(s) => (
             <>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ ...ui(card ? 700 : 600), fontSize: 14, color: t.on }}>{label}</Text>
-                {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
+                <Text style={sized(t, { ...ui(card ? 700 : 600), fontSize: 14, color: t.on })}>{label}</Text>
+                {sub ? <Text style={sized(t, { ...ui(400), fontSize: 12, color: t.onVar })}>{sub}</Text> : null}
               </View>
               <SwitchTrack t={t} active={on} swell={disabled ? 0 : swellOf(pstate(s))} />
             </>

@@ -238,7 +238,7 @@ describe('style and layout props', () => {
     expect([row.style.width, row.style.height, row.style.backgroundColor]).toEqual(['90px', '40px', ''])
     expect([pill.style.flexGrow, pill.style.height, pill.style.backgroundColor]).toEqual([
       '1',
-      'auto',
+      '',
       'rgba(1, 2, 3, 1.00)',
     ])
   })

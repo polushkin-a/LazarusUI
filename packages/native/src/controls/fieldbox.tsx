@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { pstate, ui, rad } from './base'
+import { pstate, ui, rad, px, sized } from './base'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
 
 /** What every text input in a pill starts from: no room of its own above and below (Android adds some), so the pill
@@ -24,7 +24,7 @@ export const BARE_INPUT = {
 
 export function Caption({ t, label, required }: { t: Theme; label: string; required?: boolean }) {
   return (
-    <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>
+    <Text style={sized(t, { ...ui(600), fontSize: 13.5, color: t.on })}>
       {label}
       {required ? <Text style={{ color: t.crit }}> *</Text> : null}
     </Text>
@@ -33,11 +33,11 @@ export function Caption({ t, label, required }: { t: Theme; label: string; requi
 
 export function Helper({ t, err, children }: { t: Theme; err?: boolean; children: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      {err ? <Icon name="error" filled size={15} color={t.crit} /> : null}
+    <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 5 })}>
+      {err ? <Icon name="error" filled size={px(t, 15)} color={t.crit} /> : null}
       <Text
         accessibilityLiveRegion={err ? 'polite' : undefined}
-        style={{ flexShrink: 1, ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar }}
+        style={sized(t, { flexShrink: 1, ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar })}
       >
         {children}
       </Text>
@@ -102,7 +102,7 @@ export function ControlFrame({
   if (!('label' in props || 'error' in props || 'helper' in props))
     return children({ handle, style: boxStyle(box), a11y })
   return (
-    <View {...handle} style={[{ gap: 7, alignSelf: inline ? 'flex-start' : 'stretch' }, boxStyle(box)]}>
+    <View {...handle} style={[sized(t, { gap: 7, alignSelf: inline ? 'flex-start' : 'stretch' }), boxStyle(box)]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       {children({ handle: {}, style: {}, a11y })}
       <FieldNote t={t} error={error} helper={helper} />
@@ -189,27 +189,29 @@ export function FieldBox({
   children: ReactNode
 }) {
   return (
-    <View {...handle} style={[{ gap: 7, alignSelf: 'stretch' }, box]}>
+    <View {...handle} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), box]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       <Pressable
         accessible={false}
         tabIndex={-1}
         disabled={disabled}
         onPress={onPress}
-        style={(s) => ({
-          minHeight: 44,
-          borderRadius: rad(t, 14),
-          backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingLeft: icon ? 10 : 12,
-          paddingRight: endPad,
-          opacity: disabled ? 0.45 : 1,
-          ...ring(error ? t.crit : focus && t.primary),
-        })}
+        style={(s) =>
+          sized(t, {
+            minHeight: 44,
+            borderRadius: rad(t, 14),
+            backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingLeft: icon ? 10 : 12,
+            paddingRight: endPad,
+            opacity: disabled ? 0.45 : 1,
+            ...ring(error ? t.crit : focus && t.primary),
+          })
+        }
       >
-        {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
+        {icon ? <Icon name={icon} size={px(t, 19)} color={t.onVar} /> : null}
         {children}
         {end}
       </Pressable>

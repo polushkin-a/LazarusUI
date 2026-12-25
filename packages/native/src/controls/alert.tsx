@@ -4,7 +4,7 @@ import type { LabelsOf } from '@vessel-ui/core'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { ui, useT, rad } from './base'
+import { ui, useT, rad, px, sized } from './base'
 import { Button, IconButton } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -52,7 +52,7 @@ export function Alert({
       accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           alignSelf: 'stretch',
           flexDirection: 'row',
           alignItems: 'flex-start',
@@ -60,32 +60,36 @@ export function Alert({
           padding: 12,
           borderRadius: rad(t, 20),
           backgroundColor: l.bg,
-        },
+        }),
         boxStyle(box),
       ]}
     >
       {icon === null ? null : (
         <View
-          style={{
+          style={sized(t, {
             width: 36,
             height: 36,
             borderRadius: rad(t, 12),
             backgroundColor: l.chip,
             alignItems: 'center',
             justifyContent: 'center',
-          }}
+          })}
         >
-          <Icon name={icon ?? l.icon} filled size={20} color={l.fg} />
+          <Icon name={icon ?? l.icon} filled size={px(t, 20)} color={l.fg} />
         </View>
       )}
-      <View style={{ flex: 1, minWidth: 0, minHeight: 36, justifyContent: 'center', gap: 2 }}>
+      <View style={sized(t, { flex: 1, minWidth: 0, minHeight: 36, justifyContent: 'center', gap: 2 })}>
         {title ? (
-          <Text style={{ ...ui(700), fontSize: 14.5, lineHeight: 21, letterSpacing: -0.15, color: t.on }}>{title}</Text>
+          <Text style={sized(t, { ...ui(700), fontSize: 14.5, lineHeight: 21, letterSpacing: -0.15, color: t.on })}>
+            {title}
+          </Text>
         ) : null}
-        {children ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.on }}>{children}</Text> : null}
+        {children ? (
+          <Text style={sized(t, { ...ui(400), fontSize: 13, lineHeight: 19, color: t.on })}>{children}</Text>
+        ) : null}
         {action ? (
           // the button's text lines up with the text above it
-          <View style={{ flexDirection: 'row', marginTop: 4, marginStart: -14 }}>
+          <View style={sized(t, { flexDirection: 'row', marginTop: 4, marginStart: -14 })}>
             <Button size="small" variant="text" onClick={action.onClick} t={{ ...t, primary: l.ink }}>
               {action.label}
             </Button>

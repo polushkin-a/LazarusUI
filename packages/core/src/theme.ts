@@ -28,6 +28,10 @@ export interface Theme extends Tokens {
   dark: boolean
   /** React Native: multiplies the corner radii (the `radiusScale` of its VesselProvider). Default 1. */
   radiusScale?: number
+  /** React Native: multiplies the sizes of the controls (the `scale` of its VesselProvider). Default 1. */
+  scale?: number
+  /** React Native: multiplies the text of the controls (the `fontScale` of its VesselProvider). Default 1. */
+  fontScale?: number
   // shadows (RN elevation — not expressible as an oklch token)
   shadowCard: Shadow
   shadowButton: Shadow

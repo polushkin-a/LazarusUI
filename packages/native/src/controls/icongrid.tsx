@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, type PState, pstate, useT, rad } from './base'
+import { a11yProps, ariaState, type PState, pstate, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import type { StyleProps } from '../system'
 
@@ -56,7 +56,7 @@ export function IconGrid({
   const t = useT(tp)
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [w, setW] = useState(0)
-  const cell = w ? (w - GAP * (columns - 1)) / columns : 0
+  const cell = w ? (w - px(t, GAP) * (columns - 1)) / columns : 0
   // One choice in the group: a selected image cell outranks the value, so no glyph shows as checked beside it.
   const picked = image?.selected ? undefined : value
   const look =
@@ -65,7 +65,7 @@ export function IconGrid({
       ({
         width: cell,
         height: cell,
-        borderRadius: rad(t, sel ? 14 : 12),
+        borderRadius: px(t, rad(t, sel ? 14 : 12)),
         backgroundColor: sel ? t.pc : !off && hovered ? t.s3 : t.s2,
         borderWidth: sel ? 2 : 0,
         borderColor: t.primary,
@@ -86,7 +86,7 @@ export function IconGrid({
           {/* the cells fill this row, whatever padding or border the caller puts on the root */}
           <View
             onLayout={(e) => setW(e.nativeEvent.layout.width)}
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}
+            style={sized(t, { flexDirection: 'row', flexWrap: 'wrap', gap: GAP })}
           >
             {cell > 0 && image ? (
               <Pressable
@@ -98,7 +98,7 @@ export function IconGrid({
                 <Image
                   source={{ uri: image.src }}
                   resizeMode="contain"
-                  style={{ width: 30, height: 30, borderRadius: rad(t, 8) }}
+                  style={sized(t, { width: 30, height: 30, borderRadius: rad(t, 8) })}
                 />
               </Pressable>
             ) : null}
@@ -115,7 +115,7 @@ export function IconGrid({
                     onPress={() => setValue(name)}
                     style={(s) => look(sel, off)(pstate(s))}
                   >
-                    <Icon name={name} filled={sel} size={22} color={sel ? t.onPc : off ? t.onVar : t.on} />
+                    <Icon name={name} filled={sel} size={px(t, 22)} color={sel ? t.onPc : off ? t.onVar : t.on} />
                   </Pressable>
                 )
               })}
@@ -127,7 +127,7 @@ export function IconGrid({
                 style={(s) => ({
                   width: cell,
                   height: cell,
-                  borderRadius: rad(t, 12),
+                  borderRadius: px(t, rad(t, 12)),
                   borderWidth: 1.5,
                   borderStyle: 'dashed',
                   borderColor: pstate(s).hovered ? t.primary : t.outline,
@@ -135,7 +135,7 @@ export function IconGrid({
                   justifyContent: 'center',
                 })}
               >
-                {(s) => <Icon name="add_photo_alternate" size={22} color={pstate(s).hovered ? t.on : t.onVar} />}
+                {(s) => <Icon name="add_photo_alternate" size={px(t, 22)} color={pstate(s).hovered ? t.on : t.onVar} />}
               </Pressable>
             ) : null}
           </View>

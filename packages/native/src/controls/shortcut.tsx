@@ -6,7 +6,7 @@ import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { keyName, metaName } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT, rad } from './base'
+import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -22,8 +22,8 @@ const PRETTY: Record<string, string> = {
 function Keycap({ t, k }: { t: Theme; k: string }) {
   return (
     <View
-      style={{
-        height: 30,
+      style={sized(t, {
+        minHeight: 30,
         minWidth: 30,
         paddingHorizontal: 9,
         borderRadius: rad(t, 9),
@@ -32,9 +32,9 @@ function Keycap({ t, k }: { t: Theme; k: string }) {
         borderBottomColor: t.outline,
         alignItems: 'center',
         justifyContent: 'center',
-      }}
+      })}
     >
-      <Text style={{ ...mono(700), fontSize: 13, color: t.on }}>{k}</Text>
+      <Text style={sized(t, { ...mono(700), fontSize: 13, color: t.on })}>{k}</Text>
     </View>
   )
 }
@@ -57,16 +57,18 @@ function PadBtn({
       {...a11yProps({ label }, disabled)}
       disabled={disabled}
       onPress={onPress}
-      style={(s) => ({
-        width: 36,
-        height: 36,
-        borderRadius: rad(t, 18),
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: pstate(s).hovered && !disabled ? t.s3 : 'transparent',
-      })}
+      style={(s) =>
+        sized(t, {
+          width: 36,
+          height: 36,
+          borderRadius: rad(t, 18),
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: pstate(s).hovered && !disabled ? t.s3 : 'transparent',
+        })
+      }
     >
-      {(s) => <Icon name={icon} size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
+      {(s) => <Icon name={icon} size={px(t, 19)} color={pstate(s).hovered ? t.on : t.onVar} />}
     </Pressable>
   )
 }
@@ -128,13 +130,13 @@ export function ShortcutRecorder({
   const ringC = conflict ? t.warn : rec ? t.crit : 'transparent'
   const caps = (ks: string[]) =>
     ks.map((k, i) => (
-      <View key={`${k}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        {i > 0 ? <Text style={{ ...ui(400), fontSize: 13, color: t.onVar }}>+</Text> : null}
+      <View key={`${k}-${i}`} style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 5 })}>
+        {i > 0 ? <Text style={sized(t, { ...ui(400), fontSize: 13, color: t.onVar })}>+</Text> : null}
         <Keycap t={t} k={k} />
       </View>
     ))
   const pad: ViewStyle = {
-    height: 52,
+    minHeight: 52,
     borderRadius: rad(t, 16),
     backgroundColor: t.s2,
     flexDirection: 'row',
@@ -147,26 +149,33 @@ export function ShortcutRecorder({
     opacity: disabled ? 0.4 : 1,
   }
   return (
-    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), boxStyle(box)]}>
       {rec || combo.length ? (
         // Not a button: it holds some.
-        <View role="group" accessibilityLabel={combo.length ? combo.join('+') : labels.listening} style={pad}>
+        <View role="group" accessibilityLabel={combo.length ? combo.join('+') : labels.listening} style={sized(t, pad)}>
           {rec ? (
             <>
               <Animated.View
-                style={{
+                style={sized(t, {
                   width: 10,
                   height: 10,
                   borderRadius: rad(t, 5),
                   backgroundColor: t.crit,
                   opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
-                }}
+                })}
               />
               <View
-                style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
+                style={sized(t, {
+                  flex: 1,
+                  minWidth: 0,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  overflow: 'hidden',
+                })}
               >
                 {caps(mods)}
-                <Text numberOfLines={1} style={{ ...ui(400), fontSize: 14, color: t.onVar }}>
+                <Text numberOfLines={1} style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar })}>
                   {mods.length ? labels.pressKey : labels.listening}
                 </Text>
               </View>
@@ -183,7 +192,14 @@ export function ShortcutRecorder({
           ) : combo.length ? (
             <>
               <View
-                style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' }}
+                style={sized(t, {
+                  flex: 1,
+                  minWidth: 0,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  overflow: 'hidden',
+                })}
               >
                 {caps(combo)}
               </View>
@@ -193,16 +209,23 @@ export function ShortcutRecorder({
           ) : null}
         </View>
       ) : (
-        <Pressable {...a11yProps({ label: labels.record }, disabled)} disabled={disabled} onPress={start} style={pad}>
-          <Icon name="keyboard" size={20} color={t.onVar} />
-          <Text style={{ flex: 1, ...ui(400), fontSize: 14, color: t.onVar }}>{labels.idle}</Text>
-          {!disabled ? <Text style={{ ...ui(700), fontSize: 13, color: t.primary }}>{labels.record}</Text> : null}
+        <Pressable
+          {...a11yProps({ label: labels.record }, disabled)}
+          disabled={disabled}
+          onPress={start}
+          style={sized(t, pad)}
+        >
+          <Icon name="keyboard" size={px(t, 20)} color={t.onVar} />
+          <Text style={sized(t, { flex: 1, ...ui(400), fontSize: 14, color: t.onVar })}>{labels.idle}</Text>
+          {!disabled ? (
+            <Text style={sized(t, { ...ui(700), fontSize: 13, color: t.primary })}>{labels.record}</Text>
+          ) : null}
         </Pressable>
       )}
       {conflict ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Icon name="warning" filled size={15} color={t.warn} />
-          <Text style={{ ...ui(400), fontSize: 12, color: t.warn }}>{conflict}</Text>
+        <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 5 })}>
+          <Icon name="warning" filled size={px(t, 15)} color={t.warn} />
+          <Text style={sized(t, { ...ui(400), fontSize: 12, color: t.warn })}>{conflict}</Text>
         </View>
       ) : null}
     </View>

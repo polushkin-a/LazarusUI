@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { ui, useT, rad } from './base'
+import { ui, useT, rad, px, sized } from './base'
 import { Button } from './buttons'
 import { ToastOutlet } from './toastOutlet'
 import { useInsets } from '../theme/insets'
@@ -62,7 +62,9 @@ export function Dialog({
     paddingLeft: Math.max(24, safe.left),
     paddingRight: Math.max(24, safe.right),
   }
-  const words = text ? <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar }}>{text}</Text> : null
+  const words = text ? (
+    <Text style={sized(t, { ...ui(400), fontSize: 13, lineHeight: 19, color: t.onVar })}>{text}</Text>
+  ) : null
   const card = (
     // Swallows taps so they don't reach the scrim; the card itself is a container, not a control.
     <Pressable
@@ -72,7 +74,7 @@ export function Dialog({
       onPress={() => {}}
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           width: 320,
           maxWidth: '100%',
           ...(inline ? null : { flexShrink: 1 }),
@@ -87,25 +89,28 @@ export function Dialog({
           shadowOpacity: 0.3,
           shadowRadius: 22,
           elevation: 12,
-        },
+        }),
         boxStyle(box),
       ]}
     >
       {icon ? (
         <View
-          style={{
+          style={sized(t, {
             width: 40,
             height: 40,
             borderRadius: rad(t, 14),
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: crit ? t.critC : t.pc,
-          }}
+          })}
         >
-          <Icon name={icon} size={21} filled color={crit ? t.crit : t.onPc} />
+          <Icon name={icon} size={px(t, 21)} filled color={crit ? t.crit : t.onPc} />
         </View>
       ) : null}
-      <Text accessibilityRole="header" style={{ ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on }}>
+      <Text
+        accessibilityRole="header"
+        style={sized(t, { ...ui(800), fontSize: 18, letterSpacing: -0.36, color: t.on })}
+      >
         {title}
       </Text>
       {inline ? (
@@ -117,22 +122,22 @@ export function Dialog({
         // Wider than the text by what a focus ring or a border of the content needs.
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          style={{ flexGrow: 0, flexShrink: 1, marginHorizontal: -4 }}
-          contentContainerStyle={{ gap: 10, paddingHorizontal: 4 }}
+          style={sized(t, { flexGrow: 0, flexShrink: 1, marginHorizontal: -4 })}
+          contentContainerStyle={sized(t, { gap: 10, paddingHorizontal: 4 })}
         >
           {words}
           {children}
         </ScrollView>
       ) : null}
       <View
-        style={{
+        style={sized(t, {
           flexDirection: 'row',
           flexWrap: 'wrap',
           justifyContent: 'flex-end',
           alignItems: 'center',
           gap: 8,
           marginTop: 6,
-        }}
+        })}
       >
         {actions ?? (
           <>
@@ -154,11 +159,11 @@ export function Dialog({
       onPress={inline || !dismissible ? undefined : onClose}
       style={{
         flex: inline ? undefined : 1,
-        borderRadius: rad(t, inline ? 24 : 0),
+        borderRadius: px(t, rad(t, inline ? 24 : 0)),
         backgroundColor: inline ? t.scrim : undefined,
         alignItems: 'center',
         justifyContent: 'center',
-        ...(inline ? { padding: 24 } : clear),
+        ...(inline ? { padding: px(t, 24) } : clear),
         alignSelf: inline ? 'stretch' : undefined,
       }}
     >

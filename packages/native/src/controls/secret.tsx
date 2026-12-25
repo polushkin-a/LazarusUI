@@ -6,7 +6,7 @@ import { Pressable, Text, TextInput, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { maskSecret } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useT, rad } from './base'
+import { a11yProps, ariaState, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { BARE_INPUT, Caption, FieldNote, type InputAccess, inputWith, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -28,15 +28,17 @@ function InlineText({
       {...a11yProps({}, disabled)}
       disabled={disabled}
       onPress={onPress}
-      style={(s) => ({
-        minHeight: 32,
-        paddingHorizontal: 6,
-        borderRadius: rad(t, 10),
-        justifyContent: 'center',
-        backgroundColor: pstate(s).hovered ? (crit ? t.critC : t.s3) : 'transparent',
-      })}
+      style={(s) =>
+        sized(t, {
+          minHeight: 32,
+          paddingHorizontal: 6,
+          borderRadius: rad(t, 10),
+          justifyContent: 'center',
+          backgroundColor: pstate(s).hovered ? (crit ? t.critC : t.s3) : 'transparent',
+        })
+      }
     >
-      <Text style={{ ...ui(700), fontSize: 13, color: crit ? t.crit : t.primary }}>{label}</Text>
+      <Text style={sized(t, { ...ui(700), fontSize: 13, color: crit ? t.crit : t.primary })}>{label}</Text>
     </Pressable>
   )
 }
@@ -103,10 +105,10 @@ export function SecretField({
     paddingRight: 6,
   }
   return (
-    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), boxStyle(box)]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       {editing ? (
-        <View style={{ ...pill, ...ring(error ? t.crit : focus && t.primary) }}>
+        <View style={sized(t, { ...pill, ...ring(error ? t.crit : focus && t.primary) })}>
           <TextInput
             ref={inputRef}
             {...inputWith(
@@ -126,7 +128,7 @@ export function SecretField({
                   if (value) setEditing(false)
                 },
                 // the placeholder reads in the UI face, a typed secret in mono (as the DOM's ::placeholder)
-                style: {
+                style: sized(t, {
                   flex: 1,
                   minWidth: 0,
                   ...(value ? mono(400) : ui(400)),
@@ -134,7 +136,7 @@ export function SecretField({
                   letterSpacing: value ? 0.5 : 0,
                   color: t.on,
                   ...BARE_INPUT,
-                },
+                }),
               },
               inputProps,
             )}
@@ -143,26 +145,28 @@ export function SecretField({
             <Pressable
               {...a11yProps({ label: reveal ? labels.hide : labels.show })}
               onPress={() => setReveal((r) => !r)}
-              style={(s) => ({
-                width: 36,
-                height: 36,
-                borderRadius: rad(t, 18),
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
-              })}
+              style={(s) =>
+                sized(t, {
+                  width: 36,
+                  height: 36,
+                  borderRadius: rad(t, 18),
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+                })
+              }
             >
-              <Icon name={reveal ? 'visibility_off' : 'visibility'} size={19} color={t.onVar} />
+              <Icon name={reveal ? 'visibility_off' : 'visibility'} size={px(t, 19)} color={t.onVar} />
             </Pressable>
           ) : null}
         </View>
       ) : (
-        <View style={{ ...pill, ...ring(error && t.crit) }}>
+        <View style={sized(t, { ...pill, ...ring(error && t.crit) })}>
           <Text
             numberOfLines={1}
             accessibilityLabel={label}
             accessibilityHint={error ?? helper}
-            style={{ flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 0.56, color: t.on }}
+            style={sized(t, { flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 0.56, color: t.on })}
           >
             {masked}
           </Text>

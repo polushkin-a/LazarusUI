@@ -4,7 +4,7 @@ import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { mono, ui, useT, rad } from './base'
+import { mono, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
@@ -95,13 +95,13 @@ export function Slider({
   const read = (
     <Text
       numberOfLines={1}
-      style={{
+      style={sized(t, {
         ...mono(700),
         fontSize: compact ? 13 : 15,
         minWidth: compact ? 44 : 48,
         textAlign: 'right',
         color: t.on,
-      }}
+      })}
     >
       {display}
     </Text>
@@ -110,7 +110,7 @@ export function Slider({
   const handle = (w: number, h: number, held: { w: number; h: number }, middle: number, fill: string) => (
     <View
       pointerEvents="none"
-      style={{
+      style={sized(t, {
         position: 'absolute',
         left: `${pct}%`,
         top: middle - (drag ? held.h : h) / 2,
@@ -119,7 +119,7 @@ export function Slider({
         marginLeft: -w / 2,
         borderRadius: rad(t, 2),
         backgroundColor: fill,
-      }}
+      })}
     />
   )
   const small = drag ? <Bubble t={t} pct={pct} bottom={36} h={24} fs={12} px={8} text={display} /> : null
@@ -131,7 +131,7 @@ export function Slider({
             <View
               {...root}
               style={[
-                {
+                sized(t, {
                   ...off,
                   minHeight: 40,
                   borderRadius: rad(t, 20),
@@ -140,12 +140,12 @@ export function Slider({
                   alignItems: 'center',
                   gap: 12,
                   paddingHorizontal: 14,
-                },
+                }),
                 style,
               ]}
             >
-              {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
-              <Track {...track} style={{ flex: 1, height: 32 }}>
+              {icon ? <Icon name={icon} size={px(t, 19)} color={t.onVar} /> : null}
+              <Track {...track} style={sized(t, { flex: 1, height: 32 })}>
                 <Halves t={t} pct={pct} gap={5} h={8} top={12} outer={4} inner={2} fill={c} rest={t.pc} />
                 {handle(3, 24, { w: 2, h: 28 }, 16, c)}
                 {small}
@@ -155,8 +155,8 @@ export function Slider({
           )
         if (inline)
           return (
-            <View {...root} style={[{ ...off, flexDirection: 'row', alignItems: 'center', gap: 12 }, style]}>
-              <Track {...track} style={{ flex: 1, height: 40 }}>
+            <View {...root} style={[sized(t, { ...off, flexDirection: 'row', alignItems: 'center', gap: 12 }), style]}>
+              <Track {...track} style={sized(t, { flex: 1, height: 40 })}>
                 <Halves t={t} pct={pct} gap={5} h={16} top={12} outer={8} inner={3} fill={c} rest={t.pc} />
                 {handle(4, 32, { w: 3, h: 36 }, 20, c)}
                 {small}
@@ -165,28 +165,28 @@ export function Slider({
             </View>
           )
         return (
-          <View {...root} style={[{ ...off, gap: 6 }, style]}>
+          <View {...root} style={[sized(t, { ...off, gap: 6 }), style]}>
             {label ? <SliderHead t={t} label={label} value={display} color={c} /> : null}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Track {...track} style={{ flex: 1, height: 48, justifyContent: 'center' }}>
+            <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}>
+              <Track {...track} style={sized(t, { flex: 1, height: 48, justifyContent: 'center' })}>
                 <Halves t={t} pct={pct} gap={7} h={32} top={8} outer={16} inner={6} fill={c} rest={t.pc} />
                 <View
                   pointerEvents="none"
-                  style={{
+                  style={sized(t, {
                     position: 'absolute',
                     end: 10,
                     width: 6,
                     height: 6,
                     borderRadius: rad(t, 3),
                     backgroundColor: t.primary,
-                  }}
+                  })}
                 />
                 {/* over the fill they take its ink */}
                 {ticks?.map((k) => (
                   <View
                     key={k}
                     pointerEvents="none"
-                    style={{
+                    style={sized(t, {
                       position: 'absolute',
                       left: `${k * 100}%`,
                       marginLeft: -1.5,
@@ -195,12 +195,12 @@ export function Slider({
                       borderRadius: 1.5,
                       backgroundColor: k * 100 < pct ? t.onPrimary : t.onVar,
                       opacity: 0.6,
-                    }}
+                    })}
                   />
                 ))}
                 <View
                   pointerEvents="none"
-                  style={{
+                  style={sized(t, {
                     position: 'absolute',
                     left: `${pct}%`,
                     marginLeft: -2.5,
@@ -208,7 +208,7 @@ export function Slider({
                     height: 48,
                     borderRadius: rad(t, 3),
                     backgroundColor: c,
-                  }}
+                  })}
                 />
                 {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={display} /> : null}
               </Track>
@@ -225,9 +225,9 @@ export function Slider({
 /** The title row of the sliders: the name, and the value big at the end. */
 export function SliderHead({ t, label, value, color }: { t: Theme; label: string; value: string; color: string }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-      <Text style={{ flexShrink: 1, ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>
-      <Text style={{ ...mono(700), fontSize: 20, letterSpacing: -1, color }}>{value}</Text>
+    <View style={sized(t, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 })}>
+      <Text style={sized(t, { flexShrink: 1, ...ui(600), fontSize: 13.5, color: t.on })}>{label}</Text>
+      <Text style={sized(t, { ...mono(700), fontSize: 20, letterSpacing: -1, color })}>{value}</Text>
     </View>
   )
 }
@@ -237,7 +237,7 @@ export function SliderScale({ t, marks }: { t: Theme; marks: string[] }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {marks.map((s, i) => (
-        <Text key={`${s}-${i}`} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
+        <Text key={`${s}-${i}`} style={sized(t, { ...mono(400), fontSize: 11, color: t.onVar })}>
           {s}
         </Text>
       ))}

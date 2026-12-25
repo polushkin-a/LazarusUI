@@ -7,6 +7,17 @@ import { InsetsContext } from './insets'
 
 const ThemeContext = createContext<Theme | undefined>(undefined)
 
+/** The sizes of a VesselProvider, which a Theme carries to the controls. */
+type Knobs = Pick<Theme, 'scale' | 'fontScale' | 'radiusScale'>
+
+/** `theme` with the knobs it doesn't set itself taken from `from`: the same object when there are none to take. */
+export function withKnobs(theme: Theme, from: Knobs | undefined): Theme {
+  const missing = (['scale', 'fontScale', 'radiusScale'] as const).filter(
+    (k) => theme[k] === undefined && from?.[k] !== undefined,
+  )
+  return missing.length ? { ...theme, ...Object.fromEntries(missing.map((k) => [k, from?.[k]])) } : theme
+}
+
 export type VesselProviderProps = {
   children?: React.ReactNode
   /** What the notch, the status bar and the home indicator take of the screen's edges: `useSafeAreaInsets()` of
@@ -18,6 +29,12 @@ export type VesselProviderProps = {
   labels?: AppLabels
   /** The language of dates, numbers and text order (`'de-DE'`). Default: the device's. */
   locale?: string
+  /** Multiplies every size of the controls: heights, paddings, gaps, icons, text. `0.875` = compact, `1.125` =
+   * comfortable. What you size yourself stays as it is, and so does a grid with its tiles. Default: as for `radiusScale`. */
+  scale?: number
+  /** Multiplies the text of the controls alone, on top of `scale` and of the system's font size. Default: as for
+   * `radiusScale`. */
+  fontScale?: number
   /** Multiplies the corner radii of every control: `0` = square corners, `0.5` = subtle. Default: that of the `theme`,
    * else of the VesselProvider above, else 1. */
   radiusScale?: number
@@ -40,15 +57,17 @@ export function VesselProvider({
   insets,
   labels,
   locale,
+  scale,
+  fontScale,
   radiusScale,
   children,
 }: VesselProviderProps) {
-  const outer = useContext(ThemeContext)?.radiusScale
+  const outer = useContext(ThemeContext)
   const theme = useMemo(() => {
     const base = given ?? getTheme(palette as Palette, scheme as Scheme)
-    const corners = radiusScale ?? base.radiusScale ?? outer
-    return corners === base.radiusScale ? base : { ...base, radiusScale: corners }
-  }, [given, palette, scheme, radiusScale, outer])
+    const own = Object.entries({ scale, fontScale, radiusScale }).filter(([, v]) => v !== undefined)
+    return withKnobs(own.length ? { ...base, ...Object.fromEntries(own) } : base, outer)
+  }, [given, palette, scheme, scale, fontScale, radiusScale, outer])
   const above = useContext(InsetsContext)
   return (
     <ConfigProvider labels={labels} locale={locale}>

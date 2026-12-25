@@ -6,7 +6,7 @@ import { oklch } from '@vessel-ui/core'
 import { hueStops } from '@vessel-ui/core/internal'
 import { View } from 'react-native'
 import { Gradient } from '../components/Gradient'
-import { isRtl, useT, rad } from './base'
+import { isRtl, useT, rad, sized } from './base'
 import { ControlFrame } from './fieldbox'
 import { SliderHead, type SliderProps, SliderScale } from './slider'
 import { sliderA11y } from './sliderA11y'
@@ -53,17 +53,17 @@ export function HueSlider({
   return (
     <ControlFrame t={t} props={frame}>
       {({ handle, style }) => (
-        <View {...handle} style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }, style]}>
+        <View {...handle} style={[sized(t, { opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }), style]}>
           {label ? <SliderHead t={t} label={label} value={said} color={t.on} /> : null}
           <Track
             press={press}
             {...sliderA11y(frame['aria-label'] ?? label ?? labels.name, 0, 360, step, value, said, nudge)}
             accessibilityHint={frame.error ?? frame.helper}
-            style={{ height: 48, justifyContent: 'center' }}
+            style={sized(t, { height: 48, justifyContent: 'center' })}
           >
             <View
               pointerEvents="none"
-              style={{
+              style={sized(t, {
                 position: 'absolute',
                 left: 0,
                 right: 0,
@@ -71,13 +71,13 @@ export function HueSlider({
                 height: 32,
                 borderRadius: rad(t, 16),
                 overflow: 'hidden',
-              }}
+              })}
             >
               <Gradient to="right" colors={isRtl() ? [...stops].reverse() : stops} />
             </View>
             <View
               pointerEvents="none"
-              style={{
+              style={sized(t, {
                 position: 'absolute',
                 left: `${pct}%`,
                 marginLeft: -7,
@@ -87,7 +87,7 @@ export function HueSlider({
                 borderWidth: 3,
                 borderColor: t.on,
                 backgroundColor: oklch(lightness, chroma, value),
-              }}
+              })}
             />
             {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={said} /> : null}
           </Track>

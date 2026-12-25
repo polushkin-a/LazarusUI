@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp, pageItems } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
-import { a11yProps, isRtl, pstate, ui, useT, rad } from './base'
+import { a11yProps, isRtl, pstate, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** Pagination: the numbers of the pages, with ‹ and › around them. The first and the last page are always there. */
@@ -46,7 +46,7 @@ export function Pagination({
   }
   const cell = {
     minWidth: 36,
-    height: 36,
+    minHeight: 36,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
@@ -60,14 +60,16 @@ export function Pagination({
         disabled={off}
         hitSlop={4}
         onPress={() => go(page + d)}
-        style={(s) => ({
-          ...cell,
-          borderRadius: rad(t, 12),
-          opacity: off ? 0.4 : 1,
-          backgroundColor: !off && pstate(s).hovered ? t.s3 : 'transparent',
-        })}
+        style={(s) =>
+          sized(t, {
+            ...cell,
+            borderRadius: rad(t, 12),
+            opacity: off ? 0.4 : 1,
+            backgroundColor: !off && pstate(s).hovered ? t.s3 : 'transparent',
+          })
+        }
       >
-        <Icon name={d > 0 !== isRtl() ? 'chevron_right' : 'chevron_left'} size={20} color={t.on} />
+        <Icon name={d > 0 !== isRtl() ? 'chevron_right' : 'chevron_left'} size={px(t, 20)} color={t.on} />
       </Pressable>
     )
   }
@@ -76,19 +78,22 @@ export function Pagination({
       role="navigation"
       accessibilityLabel={labels.nav}
       {...handleProps(box)}
-      style={[{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 2 }, boxStyle(box)]}
+      style={[sized(t, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 2 }), boxStyle(box)]}
     >
       {arrow(-1, labels.previous)}
       {compact ? (
-        <Text accessibilityLiveRegion="polite" style={{ ...ui(600), ...text, color: t.on, paddingHorizontal: 8 }}>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={sized(t, { ...ui(600), ...text, color: t.on, paddingHorizontal: 8 })}
+        >
           {page + 1} / {last + 1}
         </Text>
       ) : (
         pageItems(page, last + 1, siblings).map((p, i) => {
           if (p === null)
             return (
-              <View key={`gap-${i}`} aria-hidden style={cell}>
-                <Text style={{ ...ui(400), ...text, color: t.onVar }}>…</Text>
+              <View key={`gap-${i}`} aria-hidden style={sized(t, cell)}>
+                <Text style={sized(t, { ...ui(400), ...text, color: t.onVar })}>…</Text>
               </View>
             )
           const on = p === page
@@ -99,14 +104,16 @@ export function Pagination({
               disabled={disabled}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => go(p)}
-              style={(s) => ({
-                ...cell,
-                borderRadius: rad(t, 12),
-                opacity: disabled ? 0.4 : 1,
-                backgroundColor: on ? t.pc : !disabled && pstate(s).hovered ? t.s3 : 'transparent',
-              })}
+              style={(s) =>
+                sized(t, {
+                  ...cell,
+                  borderRadius: rad(t, 12),
+                  opacity: disabled ? 0.4 : 1,
+                  backgroundColor: on ? t.pc : !disabled && pstate(s).hovered ? t.s3 : 'transparent',
+                })
+              }
             >
-              <Text style={{ ...ui(on ? 700 : 600), ...text, color: on ? t.onPc : t.on }}>{p + 1}</Text>
+              <Text style={sized(t, { ...ui(on ? 700 : 600), ...text, color: on ? t.onPc : t.on })}>{p + 1}</Text>
             </Pressable>
           )
         })

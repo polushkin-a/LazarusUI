@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
 import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
-import { mono, useT, rad } from './base'
+import { mono, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { SliderHead, SliderScale } from './slider'
 import { sliderA11y } from './sliderA11y'
@@ -122,7 +122,7 @@ export function RangeSlider({
   }
   const bar = (left: number, right: number, color: string, first: boolean, last: boolean) => (
     <View
-      style={{
+      style={sized(t, {
         pointerEvents: 'none',
         position: 'absolute',
         top: 8,
@@ -131,17 +131,17 @@ export function RangeSlider({
         right: `${100 - right}%`,
         paddingLeft: first ? 0 : 7,
         paddingRight: last ? 0 : 7,
-      }}
+      })}
     >
       <View
-        style={{
+        style={sized(t, {
           flex: 1,
           backgroundColor: color,
           borderTopLeftRadius: rad(t, first ? 16 : 6),
           borderBottomLeftRadius: rad(t, first ? 16 : 6),
           borderTopRightRadius: rad(t, last ? 16 : 6),
           borderBottomRightRadius: rad(t, last ? 16 : 6),
-        }}
+        })}
       />
     </View>
   )
@@ -154,7 +154,7 @@ export function RangeSlider({
         {...sliderA11y(name, lo, hi, step, value[i], format(value[i]), inert ? undefined : swipe(i))}
         accessibilityHint={frame.error ?? frame.helper}
         // Wider than it looks, for the frame a screen reader draws around it.
-        style={{
+        style={sized(t, {
           pointerEvents: 'none',
           position: 'absolute',
           left: `${i ? b : a}%`,
@@ -163,19 +163,21 @@ export function RangeSlider({
           width: 24,
           marginLeft: -12,
           alignItems: 'center',
-        }}
+        })}
       >
-        <View style={{ width: drag === i ? 3 : 5, height: 48, borderRadius: rad(t, 3), backgroundColor: fill }} />
+        <View
+          style={sized(t, { width: drag === i ? 3 : 5, height: 48, borderRadius: rad(t, 3), backgroundColor: fill })}
+        />
       </View>
     )
   }
   return (
     <ControlFrame t={t} props={frame}>
       {({ handle: root, style }) => (
-        <View {...root} style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }, style]}>
+        <View {...root} style={[sized(t, { opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }), style]}>
           {label ? <SliderHead t={t} label={label} value={text} color={fill} /> : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Track press={press} style={{ flex: 1, height: 48 }}>
+          <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}>
+            <Track press={press} style={sized(t, { flex: 1, height: 48 })}>
               {bar(0, a, t.pc, true, false)}
               {bar(a, b, fill, false, false)}
               {bar(b, 100, t.pc, false, true)}
@@ -185,7 +187,7 @@ export function RangeSlider({
                 <Bubble t={t} pct={drag ? b : a} bottom={44} h={30} fs={13} px={10} text={format(value[drag])} />
               ) : null}
             </Track>
-            {readout ? <Text style={{ ...mono(700), fontSize: 15, color: t.on }}>{text}</Text> : null}
+            {readout ? <Text style={sized(t, { ...mono(700), fontSize: 15, color: t.on })}>{text}</Text> : null}
           </View>
           {scale ? <SliderScale t={t} marks={scale} /> : null}
         </View>

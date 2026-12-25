@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View, type ViewProps } from 'react-native'
 import type { LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, ui, useMergedRef, useT } from './base'
+import { a11yProps, ariaState, ui, useMergedRef, useT, px, sized } from './base'
 import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -102,10 +102,10 @@ export function Combobox({
       disabled={locked}
       hitSlop={6}
       onPress={onPress}
-      style={{ width: 26, height: 32, alignItems: 'center', justifyContent: 'center' }}
+      style={sized(t, { width: 26, height: 32, alignItems: 'center', justifyContent: 'center' })}
     >
       <View style={{ transform: [{ rotate: turned ? '180deg' : '0deg' }] }}>
-        <Icon name={name} size={size} color={t.onVar} />
+        <Icon name={name} size={px(t, size)} color={t.onVar} />
       </View>
     </Pressable>
   )
@@ -139,7 +139,7 @@ export function Combobox({
       }
       below={
         isOpen ? (
-          <View style={{ marginTop: -7 }} {...KEEP_FOCUS}>
+          <View style={sized(t, { marginTop: -7 })} {...KEEP_FOCUS}>
             <OptionSheet t={t}>
               <OptionList
                 t={t}
@@ -188,7 +188,7 @@ export function Combobox({
               search(q)
               setOpen(true)
             },
-            style: { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...BARE_INPUT },
+            style: sized(t, { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...BARE_INPUT }),
           },
           inputProps,
         )}

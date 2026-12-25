@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { fromLeft, isRtl, mono, ui, useMergedRef, useT, rad } from './base'
+import { fromLeft, isRtl, mono, ui, useMergedRef, useT, rad, sized } from './base'
 import { usePlaced } from './overlay'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -83,7 +83,7 @@ export function Tooltip({
         >
           <View
             onLayout={onLayout}
-            style={{
+            style={sized(t, {
               minHeight: 30,
               maxWidth: '100%',
               paddingHorizontal: 10,
@@ -98,11 +98,11 @@ export function Tooltip({
               shadowOpacity: 0.2,
               shadowRadius: 10,
               elevation: 6,
-            }}
+            })}
           >
-            <Text style={{ flexShrink: 1, ...ui(600), fontSize: 12.5, color: t.on }}>{label}</Text>
+            <Text style={sized(t, { flexShrink: 1, ...ui(600), fontSize: 12.5, color: t.on })}>{label}</Text>
             {shortcut ? (
-              <Text style={{ ...mono(600), fontSize: 11, color: t.onVar, marginStart: 8 }}>{shortcut}</Text>
+              <Text style={sized(t, { ...mono(600), fontSize: 11, color: t.onVar, marginStart: 8 })}>{shortcut}</Text>
             ) : null}
           </View>
         </View>

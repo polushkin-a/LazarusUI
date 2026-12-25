@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, ariaState, isRtl, mono, pstate, ui, useT, rad } from './base'
+import { a11yProps, ariaState, isRtl, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { CheckBox } from './check'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import type { StyleProps } from '../system'
@@ -86,26 +86,27 @@ export function TreeSelect({
     }
     setChecked([...next])
   }
-  const rowStyle = (pl: number, dim?: boolean) => (s: Parameters<typeof pstate>[0]) => ({
-    minHeight: 40,
-    borderRadius: rad(t, 12),
-    paddingLeft: pl,
-    paddingRight: 10,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 10,
-    opacity: dim ? 0.45 : 1,
-    backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
-  })
+  const rowStyle = (pl: number, dim?: boolean) => (s: Parameters<typeof pstate>[0]) =>
+    sized(t, {
+      minHeight: 40,
+      borderRadius: rad(t, 12),
+      paddingLeft: pl,
+      paddingRight: 10,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: 10,
+      opacity: dim ? 0.45 : 1,
+      backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+    })
   const chevron = (k: string) => (
     <View
-      style={{
+      style={sized(t, {
         width: 20,
         alignItems: 'center',
         transform: [{ rotate: open[k] ? '0deg' : isRtl() ? '90deg' : '-90deg' }],
-      }}
+      })}
     >
-      <Icon name="expand_more" size={20} color={t.onVar} />
+      <Icon name="expand_more" size={px(t, 20)} color={t.onVar} />
     </View>
   )
   // A header reads as one expandable button; its tri-state box is reached as a custom action ("Select all").
@@ -142,12 +143,12 @@ export function TreeSelect({
     )
   }
   const title = (label: string) => (
-    <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, ...ui(700), fontSize: 14, color: t.on }}>
+    <Text numberOfLines={1} style={sized(t, { flex: 1, minWidth: 0, ...ui(700), fontSize: 14, color: t.on })}>
       {label}
     </Text>
   )
   const countText = (n: number, of: number) => (
-    <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>
+    <Text style={sized(t, { ...mono(400), fontSize: 12, color: t.onVar })}>
       {n}/{of}
     </Text>
   )
@@ -162,20 +163,25 @@ export function TreeSelect({
         onPress={() => setAll([r])}
         style={rowStyle(pl)}
       >
-        <View style={{ width: 20 }} />
+        <View style={sized(t, { width: 20 })} />
         <CheckBox t={t} on={ron} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text numberOfLines={1} style={{ ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 }}>
+          <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 4 })}>
+            <Text
+              numberOfLines={1}
+              style={sized(t, { ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 })}
+            >
               {r.name}
             </Text>
-            {r.warn ? <Icon name="warning" filled size={15} color={t.warn} /> : null}
+            {r.warn ? <Icon name="warning" filled size={px(t, 15)} color={t.warn} /> : null}
           </View>
-          <Text numberOfLines={1} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
+          <Text numberOfLines={1} style={sized(t, { ...mono(400), fontSize: 11, color: t.onVar })}>
             {r.warn ? labels.warn : r.path}
           </Text>
         </View>
-        {r.value ? <Text style={{ ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on }}>{r.value}</Text> : null}
+        {r.value ? (
+          <Text style={sized(t, { ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on })}>{r.value}</Text>
+        ) : null}
       </Pressable>
     )
   }
@@ -188,14 +194,14 @@ export function TreeSelect({
           {...a11y}
           {...handle}
           style={[
-            {
+            sized(t, {
               borderRadius: rad(t, 22),
               backgroundColor: t.s2,
               padding: 6,
               gap: 1,
               alignSelf: 'stretch',
               opacity: off ? 0.45 : 1,
-            },
+            }),
             style,
           ]}
         >
@@ -203,7 +209,7 @@ export function TreeSelect({
             const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
             const loose = s.rows.filter((r) => !r.group)
             return (
-              <View key={s.id} style={{ gap: 1 }}>
+              <View key={s.id} style={sized(t, { gap: 1 })}>
                 <Pressable
                   {...header(s.id, s.name, s.rows, s.disabled)}
                   disabled={s.disabled}
@@ -212,7 +218,7 @@ export function TreeSelect({
                 >
                   {chevron(s.id)}
                   {triBox(s.rows, s.disabled)}
-                  <Icon name={s.icon} size={19} color={t.onVar} />
+                  <Icon name={s.icon} size={px(t, 19)} color={t.onVar} />
                   {title(s.name)}
                   {countText(count(s.rows), s.total)}
                 </Pressable>
@@ -221,7 +227,7 @@ export function TreeSelect({
                       const rows = s.rows.filter((r) => r.group === g)
                       const key = `${s.id}/${g}`
                       return (
-                        <View key={key} style={{ gap: 1 }}>
+                        <View key={key} style={sized(t, { gap: 1 })}>
                           <Pressable {...header(key, g, rows)} onPress={() => flip(key)} style={rowStyle(36)}>
                             {chevron(key)}
                             {triBox(rows)}

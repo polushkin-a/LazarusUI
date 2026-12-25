@@ -2,7 +2,7 @@
 import { Animated, type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isText, ui, usePressScale, useT, rad } from './base'
+import { a11yProps, isText, ui, usePressScale, useT, rad, px, sized } from './base'
 import { linkProps } from './linking'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -67,7 +67,7 @@ export function Card({
     outlined: lit ? t.s2 : 'transparent',
     elevated: lit ? t.s2 : t.s1,
   }[variant]
-  const { transform, borderRadius = rad(t, 22), padding = 16, ...own } = boxStyle(box)
+  const { transform, borderRadius = px(t, rad(t, 22)), padding = px(t, 16), ...own } = boxStyle(box)
   const corner = typeof borderRadius === 'number' ? Math.max(0, borderRadius - 1) : borderRadius
   // Presses on the content fall through to the pressable under it.
   const through = pressable ? touch.none : null
@@ -81,7 +81,7 @@ export function Card({
       style={[
         {
           alignSelf: 'stretch',
-          gap: 12,
+          gap: px(t, 12),
           padding,
           borderRadius,
           borderWidth: 1,
@@ -128,21 +128,21 @@ export function Card({
         </View>
       ) : null}
       {head ? (
-        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, touch.boxNone]}>
+        <View style={[sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 }), touch.boxNone]}>
           {leading || icon ? (
             <View style={through}>
               {leading ?? (
                 <View
-                  style={{
+                  style={sized(t, {
                     width: 36,
                     height: 36,
                     borderRadius: rad(t, 12),
                     backgroundColor: t.pc,
                     alignItems: 'center',
                     justifyContent: 'center',
-                  }}
+                  })}
                 >
-                  <Icon name={icon as string} filled size={20} color={t.onPc} />
+                  <Icon name={icon as string} filled size={px(t, 20)} color={t.onPc} />
                 </View>
               )}
             </View>
@@ -152,27 +152,31 @@ export function Card({
               // The pressable already says the title.
               <Text
                 aria-hidden={pressable && !label}
-                style={{ ...ui(700), fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: t.on }}
+                style={sized(t, { ...ui(700), fontSize: 16, lineHeight: 21, letterSpacing: -0.16, color: t.on })}
               >
                 {title}
               </Text>
             ) : null}
-            {sub ? <Text style={{ ...ui(400), fontSize: 12.5, lineHeight: 18, color: t.onVar }}>{sub}</Text> : null}
+            {sub ? (
+              <Text style={sized(t, { ...ui(400), fontSize: 12.5, lineHeight: 18, color: t.onVar })}>{sub}</Text>
+            ) : null}
           </View>
-          {right ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{right}</View> : null}
+          {right ? <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 8 })}>{right}</View> : null}
         </View>
       ) : null}
       {body ? (
         <View style={through}>
           {isText(children) ? (
-            <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.onVar }}>{children}</Text>
+            <Text style={sized(t, { ...ui(400), fontSize: 14, lineHeight: 20, color: t.onVar })}>{children}</Text>
           ) : (
             children
           )}
         </View>
       ) : null}
       {footer ? (
-        <View style={[{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }, touch.boxNone]}>
+        <View
+          style={[sized(t, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }), touch.boxNone]}
+        >
           {footer}
         </View>
       ) : null}

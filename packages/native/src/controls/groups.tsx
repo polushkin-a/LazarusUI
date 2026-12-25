@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, isRtl, pstate, Squish, ui, useT, rad } from './base'
+import { a11yProps, ariaState, isRtl, pstate, Squish, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { Strip, useStrip } from './strip'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -46,7 +46,7 @@ export function ConnectedGroup({
           {...ariaState({ disabled: !!disabled })}
           {...a11y}
           {...handle}
-          style={[{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }, style]}
+          style={[sized(t, { flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }), style]}
         >
           {options.map((o, i) => {
             const sel = o.value === value
@@ -60,24 +60,26 @@ export function ConnectedGroup({
                 disabled={disabled || o.disabled}
                 a11y={{ role: 'radio', state: { checked: sel } }}
                 onPress={() => onChange(o.value)}
-                style={({ pressed, hovered }) => ({
-                  flex: sel ? 1.45 : 1,
-                  minWidth: 0,
-                  minHeight: 52,
-                  borderTopLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
-                  borderBottomLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
-                  borderTopRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
-                  borderBottomRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
-                  backgroundColor: sel ? t.primary : hovered ? t.s3 : t.s2,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  opacity: o.disabled ? 0.4 : 1,
-                })}
+                style={({ pressed, hovered }) =>
+                  sized(t, {
+                    flex: sel ? 1.45 : 1,
+                    minWidth: 0,
+                    minHeight: 52,
+                    borderTopLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
+                    borderBottomLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
+                    borderTopRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
+                    borderBottomRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
+                    backgroundColor: sel ? t.primary : hovered ? t.s3 : t.s2,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    opacity: o.disabled ? 0.4 : 1,
+                  })
+                }
               >
-                {sel ? <Icon name="check" size={19} color={fg} /> : null}
-                <Text numberOfLines={1} style={{ flexShrink: 1, ...ui(700), fontSize: 14, color: fg }}>
+                {sel ? <Icon name="check" size={px(t, 19)} color={fg} /> : null}
+                <Text numberOfLines={1} style={sized(t, { flexShrink: 1, ...ui(700), fontSize: 14, color: fg })}>
                   {o.label}
                 </Text>
               </Squish>
@@ -113,7 +115,7 @@ function ArrowBtn({
     <Pressable
       {...a11yProps({ label })}
       onPress={onPress}
-      style={{
+      style={sized(t, {
         position: 'absolute',
         [side]: 3,
         top: '50%',
@@ -129,9 +131,9 @@ function ArrowBtn({
         shadowOffset: { width: left ? 8 : -8, height: 0 },
         shadowOpacity: 1,
         shadowRadius: 6,
-      }}
+      })}
     >
-      <Icon name={left ? 'chevron_left' : 'chevron_right'} size={20} color={t.on} />
+      <Icon name={left ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.on} />
     </Pressable>
   )
 }
@@ -174,13 +176,13 @@ export function ScrollableTabs({
     <View
       {...handleProps(box)}
       style={[
-        { position: 'relative', borderRadius: rad(t, 20), backgroundColor: t.s2, alignSelf: 'stretch' },
+        sized(t, { position: 'relative', borderRadius: rad(t, 20), backgroundColor: t.s2, alignSelf: 'stretch' }),
         boxStyle(box),
       ]}
     >
       {start ? <ArrowBtn t={t} side="start" label={labels.scrollBack} onPress={() => strip.scrollBy(-on)} /> : null}
       <View accessibilityRole="tablist">
-        <Strip strip={strip} style={{ padding: 3, gap: 4 }}>
+        <Strip strip={strip} style={sized(t, { padding: 3, gap: 4 })}>
           {options.map((o) => {
             const sel = o.value === value
             return (
@@ -190,23 +192,25 @@ export function ScrollableTabs({
                 {...a11yProps({ role: 'tab', state: { selected: sel } }, o.disabled)}
                 disabled={o.disabled}
                 onPress={() => onChange(o.value)}
-                style={(s) => ({
-                  minHeight: 32,
-                  paddingHorizontal: 12,
-                  borderRadius: rad(t, 16),
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 5,
-                  backgroundColor: sel ? t.pc : pstate(s).hovered ? t.s3 : 'transparent',
-                  opacity: o.disabled ? 0.4 : 1,
-                })}
+                style={(s) =>
+                  sized(t, {
+                    minHeight: 32,
+                    paddingHorizontal: 12,
+                    borderRadius: rad(t, 16),
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    backgroundColor: sel ? t.pc : pstate(s).hovered ? t.s3 : 'transparent',
+                    opacity: o.disabled ? 0.4 : 1,
+                  })
+                }
               >
                 {(s) => {
                   const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
                   return (
                     <>
-                      <Text style={{ ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg }}>{o.label}</Text>
-                      {o.off ? <Icon name="power_settings_new" size={14} color={fg} /> : null}
+                      <Text style={sized(t, { ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg })}>{o.label}</Text>
+                      {o.off ? <Icon name="power_settings_new" size={px(t, 14)} color={fg} /> : null}
                     </>
                   )
                 }}

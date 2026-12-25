@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useMergedRef, useT, rad } from './base'
+import { a11yProps, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
 import { BARE_INPUT, type InputAccess, inputWith, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -54,7 +54,7 @@ export function SearchBar({
       onPress={() => ref.current?.focus()}
       {...handleProps(box)}
       style={(s) => [
-        {
+        sized(t, {
           minHeight: 42,
           borderRadius: rad(t, 21),
           backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
@@ -64,11 +64,11 @@ export function SearchBar({
           paddingHorizontal: 12,
           alignSelf: 'stretch',
           ...ring(focus && t.primary),
-        },
+        }),
         boxStyle(box),
       ]}
     >
-      {icon ? <Icon name={icon} size={20} color={t.onVar} /> : null}
+      {icon ? <Icon name={icon} size={px(t, 20)} color={t.onVar} /> : null}
       <TextInput
         ref={useMergedRef(ref, inputRef)}
         {...inputWith(
@@ -84,12 +84,14 @@ export function SearchBar({
             onSubmitEditing: () => onSubmit?.(value),
             onFocus: () => setFocus(true),
             onBlur: () => setFocus(false),
-            style: { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...BARE_INPUT },
+            style: sized(t, { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...BARE_INPUT }),
           },
           inputProps,
         )}
       />
-      {value && matches != null ? <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{matches}</Text> : null}
+      {value && matches != null ? (
+        <Text style={sized(t, { ...mono(400), fontSize: 12, color: t.onVar })}>{matches}</Text>
+      ) : null}
       {value ? (
         <Pressable
           {...a11yProps({ label: labels.clear })}
@@ -100,7 +102,7 @@ export function SearchBar({
           }}
           hitSlop={6}
         >
-          {(s) => <Icon name="cancel" filled size={19} color={pstate(s).hovered ? t.on : t.onVar} />}
+          {(s) => <Icon name="cancel" filled size={px(t, 19)} color={pstate(s).hovered ? t.on : t.onVar} />}
         </Pressable>
       ) : null}
     </Pressable>

@@ -4,7 +4,7 @@ import type { LabelsOf } from '@vessel-ui/core'
 import { useRef, useState } from 'react'
 import { Keyboard, TextInput, type TextInputInstance } from 'react-native'
 import { dayOrder } from '@vessel-ui/core/internal'
-import { ariaState, ui, useMergedRef, useT } from './base'
+import { ariaState, ui, useMergedRef, useT, sized } from './base'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarOptions } from './calendar'
 import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
@@ -79,7 +79,7 @@ export function DatePicker({
           offset={12}
           aria-label={title}
           t={t}
-          style={{ padding: 12 }}
+          style={sized(t, { padding: 12 })}
           open={disabled || readOnly ? false : open}
           defaultOpen={defaultOpen}
           onOpenChange={(on) => {
@@ -120,7 +120,7 @@ export function DatePicker({
             },
             onSubmitEditing: day.read,
             onChangeText: day.type,
-            style: {
+            style: sized(t, {
               flex: 1,
               minWidth: 0,
               ...ui(400),
@@ -128,7 +128,7 @@ export function DatePicker({
               fontVariant: ['tabular-nums'],
               color: t.on,
               ...BARE_INPUT,
-            },
+            }),
           },
           inputProps,
         )}

@@ -9,6 +9,7 @@ import {
   type RefCallback,
   type RefObject,
   useCallback,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -29,12 +30,36 @@ import {
 import { FONT, getTheme, type Theme } from '@vessel-ui/core'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 import { springTo, useReducedMotion, useSprungShape } from './motion'
-import { useOptionalTheme } from '../theme/VesselProvider'
+import { useOptionalTheme, withKnobs } from '../theme/VesselProvider'
 
-/** The theme a control paints with: an explicit `t`, else the nearest VesselProvider, else palenight dark. */
+/** The theme a control paints with: an explicit `t` (with the sizes of the nearest VesselProvider), else the nearest VesselProvider, else palenight dark. */
 export function useT(t?: Theme): Theme {
   const ctx = useOptionalTheme()
-  return t ?? ctx ?? getTheme('palenight', 'dark')
+  return useMemo(() => (t ? withKnobs(t, ctx) : (ctx ?? getTheme('palenight', 'dark'))), [t, ctx])
+}
+
+const knob = (t: Theme, font: boolean) => (t.scale ?? 1) * (font ? (t.fontScale ?? 1) : 1)
+
+/** A size under the `scale` of the VesselProvider. */
+export const px = (t: Theme, n: number) => n * (t.scale ?? 1)
+
+const TEXT = /^(fontSize|lineHeight|letterSpacing)$/
+const SIZE =
+  /^((min|max)?(Width|Height)|width|height|padding.*|margin.*|gap|(row|column)Gap|top|left|right|bottom|start|end|border.*Radius)$/
+
+/**
+ * A control's own style under the `scale` and `fontScale` of the VesselProvider: every number that is a size grows, but
+ * lines, shadows and animated values. Not for what the app gives (`boxStyle`) or what was measured on the screen.
+ */
+export function sized<const S extends object>(t: Theme, style: S): S {
+  const [size, text] = [knob(t, false), knob(t, true)]
+  if (size === 1 && text === 1) return style
+  return Object.fromEntries(
+    Object.entries(style).map(([k, v]) => [
+      k,
+      typeof v !== 'number' ? v : TEXT.test(k) ? v * text : SIZE.test(k) ? v * size : v,
+    ]),
+  ) as S
 }
 
 /** A corner radius under the `radiusScale` of the VesselProvider. Circles (a radio, a status dot) stay as they are. */

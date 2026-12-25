@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { ariaState, mono, ui, useT, rad } from './base'
+import { ariaState, mono, ui, useT, rad, px, sized } from './base'
 import { type InputProps, inputWith, BARE_INPUT } from './fieldbox'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
 
@@ -12,9 +12,14 @@ import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../sys
 export function FieldLabel({ label, kind, t: tp, ...box }: { label: string; kind?: string; t?: Theme } & StyleProps) {
   const t = useT(tp)
   return (
-    <View {...handleProps(box)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
-      <Text style={{ ...ui(700), fontSize: 12.5, color: t.onVar }}>{label}</Text>
-      {kind ? <Text style={{ marginStart: 'auto', ...mono(400), fontSize: 11, color: t.onVar }}>{kind}</Text> : null}
+    <View
+      {...handleProps(box)}
+      style={[sized(t, { flexDirection: 'row', alignItems: 'center', gap: 6 }), boxStyle(box)]}
+    >
+      <Text style={sized(t, { ...ui(700), fontSize: 12.5, color: t.onVar })}>{label}</Text>
+      {kind ? (
+        <Text style={sized(t, { marginStart: 'auto', ...mono(400), fontSize: 11, color: t.onVar })}>{kind}</Text>
+      ) : null}
     </View>
   )
 }
@@ -68,7 +73,7 @@ export function FieldText({
         inputProps,
       )}
       style={[
-        {
+        sized(t, {
           minHeight: 44,
           borderRadius: rad(t, 14),
           opacity: disabled ? 0.45 : 1,
@@ -81,7 +86,7 @@ export function FieldText({
           color: t.on,
           alignSelf: 'stretch',
           ...BARE_INPUT,
-        },
+        }),
         boxStyle(box),
         inputProps?.style,
       ]}
@@ -115,7 +120,7 @@ export function Note({
     <View
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           flexDirection: 'row',
           gap: 8,
           alignItems: 'flex-start',
@@ -124,12 +129,12 @@ export function Note({
           borderRadius: rad(t, 14),
           backgroundColor: c.bg,
           alignSelf: 'stretch',
-        },
+        }),
         boxStyle(box),
       ]}
     >
-      <Icon name={icon ?? c.icon} filled size={17} color={c.fg} />
-      <Text style={{ flex: 1, ...ui(400), fontSize: 12.5, lineHeight: 18, color: c.fg }}>{children}</Text>
+      <Icon name={icon ?? c.icon} filled size={px(t, 17)} color={c.fg} />
+      <Text style={sized(t, { flex: 1, ...ui(400), fontSize: 12.5, lineHeight: 18, color: c.fg })}>{children}</Text>
     </View>
   )
 }

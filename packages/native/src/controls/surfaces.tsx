@@ -2,7 +2,7 @@
 import { Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isRtl, mono, pstate, Squish, ui, useT, rad } from './base'
+import { a11yProps, isRtl, mono, pstate, Squish, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
@@ -38,41 +38,43 @@ export function ListRow({
       // A clickable row reads as one button; a static one lets its `right` control be reached on its own.
       a11y={onClick ? { label: [title, sub, value].filter(Boolean).join(', ') } : { role: 'none', accessible: false }}
       onPress={onClick}
-      style={({ hovered, pressed }) => ({
-        alignSelf: 'stretch',
-        opacity: disabled ? 0.45 : 1,
-        minHeight: 60,
-        borderRadius: rad(t, 18),
-        backgroundColor: !disabled && (hovered || pressed) ? t.s3 : t.s2,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 8,
-        paddingLeft: 12,
-        paddingRight: 14,
-      })}
+      style={({ hovered, pressed }) =>
+        sized(t, {
+          alignSelf: 'stretch',
+          opacity: disabled ? 0.45 : 1,
+          minHeight: 60,
+          borderRadius: rad(t, 18),
+          backgroundColor: !disabled && (hovered || pressed) ? t.s3 : t.s2,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingVertical: 8,
+          paddingLeft: 12,
+          paddingRight: 14,
+        })
+      }
     >
       {icon ? (
         <View
-          style={{
+          style={sized(t, {
             width: 36,
             height: 36,
             borderRadius: rad(t, 12),
             backgroundColor: t.s3,
             alignItems: 'center',
             justifyContent: 'center',
-          }}
+          })}
         >
-          <Icon name={icon} size={20} color={t.on} />
+          <Icon name={icon} size={px(t, 20)} color={t.on} />
         </View>
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{title}</Text>
-        {sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{sub}</Text> : null}
+        <Text style={sized(t, { ...ui(700), fontSize: 14, color: t.on })}>{title}</Text>
+        {sub ? <Text style={sized(t, { ...ui(400), fontSize: 12, color: t.onVar })}>{sub}</Text> : null}
       </View>
-      {value ? <Text style={{ ...mono(700), fontSize: 14, color: t.on }}>{value}</Text> : null}
+      {value ? <Text style={sized(t, { ...mono(700), fontSize: 14, color: t.on })}>{value}</Text> : null}
       {right}
-      {chevron ? <Icon name={isRtl() ? 'chevron_left' : 'chevron_right'} size={20} color={t.onVar} /> : null}
+      {chevron ? <Icon name={isRtl() ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.onVar} /> : null}
     </Squish>
   )
 }
@@ -101,7 +103,7 @@ export function Menu({
       accessibilityRole="menu"
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           minWidth: 240,
           alignSelf: 'flex-start',
           borderRadius: rad(t, 18),
@@ -115,7 +117,7 @@ export function Menu({
           shadowOpacity: 0.28,
           shadowRadius: 18,
           elevation: 10,
-        },
+        }),
         boxStyle(box),
       ]}
     >
@@ -123,7 +125,7 @@ export function Menu({
         it.divider ? (
           <View
             key={`d-${i}`}
-            style={{ height: 1, marginVertical: 4, marginHorizontal: 6, backgroundColor: t.outline }}
+            style={sized(t, { borderTopWidth: 1, marginVertical: 4, marginHorizontal: 6, borderColor: t.outline })}
           />
         ) : (
           <Pressable
@@ -134,23 +136,34 @@ export function Menu({
               it.onClick?.()
               onClose?.()
             }}
-            style={(s) => ({
-              opacity: it.disabled ? 0.45 : 1,
-              minHeight: 40,
-              borderRadius: rad(t, 12),
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              paddingHorizontal: 10,
-              backgroundColor: pstate(s).hovered ? (it.danger ? t.critC : t.s2) : 'transparent',
-            })}
+            style={(s) =>
+              sized(t, {
+                opacity: it.disabled ? 0.45 : 1,
+                minHeight: 40,
+                borderRadius: rad(t, 12),
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                paddingHorizontal: 10,
+                backgroundColor: pstate(s).hovered ? (it.danger ? t.critC : t.s2) : 'transparent',
+              })
+            }
           >
-            {it.icon ? <Icon name={it.icon} size={19} color={it.danger ? t.crit : t.on} /> : null}
-            <Text style={{ flex: 1, ...ui(it.danger ? 600 : 500), fontSize: 14, color: it.danger ? t.crit : t.on }}>
+            {it.icon ? <Icon name={it.icon} size={px(t, 19)} color={it.danger ? t.crit : t.on} /> : null}
+            <Text
+              style={sized(t, {
+                flex: 1,
+                ...ui(it.danger ? 600 : 500),
+                fontSize: 14,
+                color: it.danger ? t.crit : t.on,
+              })}
+            >
               {it.label}
             </Text>
             {it.shortcut ? (
-              <Text style={{ ...mono(it.danger ? 600 : 500), fontSize: 11.5, color: t.onVar }}>{it.shortcut}</Text>
+              <Text style={sized(t, { ...mono(it.danger ? 600 : 500), fontSize: 11.5, color: t.onVar })}>
+                {it.shortcut}
+              </Text>
             ) : null}
           </Pressable>
         ),
@@ -179,7 +192,7 @@ export function EmptyState({
     <View
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           borderRadius: rad(t, 22),
           backgroundColor: t.s2,
           paddingVertical: 28,
@@ -188,25 +201,31 @@ export function EmptyState({
           justifyContent: 'center',
           gap: 8,
           alignSelf: 'stretch',
-        },
+        }),
         boxStyle(box),
       ]}
     >
-      {icon ? <Icon name={icon} size={32} color={t.onVar} /> : null}
-      <Text style={{ ...ui(700), fontSize: 15, color: t.on, textAlign: 'center' }}>{title}</Text>
-      {text ? <Text style={{ ...ui(400), fontSize: 12.5, color: t.onVar, textAlign: 'center' }}>{text}</Text> : null}
+      {icon ? <Icon name={icon} size={px(t, 32)} color={t.onVar} /> : null}
+      <Text style={sized(t, { ...ui(700), fontSize: 15, color: t.on, textAlign: 'center' })}>{title}</Text>
+      {text ? (
+        <Text style={sized(t, { ...ui(400), fontSize: 12.5, color: t.onVar, textAlign: 'center' })}>{text}</Text>
+      ) : null}
       {action ? (
         <Squish
           onPress={action.onClick}
-          style={({ pressed }) => ({
-            minHeight: 32,
-            paddingHorizontal: 14,
-            borderRadius: rad(t, pressed ? 10 : 16),
-            backgroundColor: t.pc,
-            justifyContent: 'center',
-          })}
+          style={({ pressed }) =>
+            sized(t, {
+              minHeight: 32,
+              paddingHorizontal: 14,
+              borderRadius: rad(t, pressed ? 10 : 16),
+              backgroundColor: t.pc,
+              justifyContent: 'center',
+            })
+          }
         >
-          <Text style={{ ...ui(700), fontSize: 13, letterSpacing: -0.13, color: t.onPc }}>{action.label}</Text>
+          <Text style={sized(t, { ...ui(700), fontSize: 13, letterSpacing: -0.13, color: t.onPc })}>
+            {action.label}
+          </Text>
         </Squish>
       ) : null}
     </View>

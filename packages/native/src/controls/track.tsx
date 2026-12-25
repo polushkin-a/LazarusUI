@@ -16,7 +16,7 @@ import {
 } from 'react-native'
 import { clamp, snapToStep } from '@vessel-ui/core/internal'
 import { useLatest } from '@vessel-ui/core/react'
-import { isRtl, NO_SELECT, rad } from './base'
+import { isRtl, NO_SELECT, rad, sized } from './base'
 import type { Theme } from '@vessel-ui/core'
 
 /** How far a finger moves along the track before it is a drag. */
@@ -221,11 +221,11 @@ export function Halves({
   })
   return (
     <>
-      <View pointerEvents="none" style={{ ...box, left: 0, width: `${pct}%`, paddingRight: gap }}>
-        <View style={{ flex: 1, ...corners(o, i), backgroundColor: fill }} />
+      <View pointerEvents="none" style={sized(t, { ...box, left: 0, width: `${pct}%`, paddingRight: gap })}>
+        <View style={sized(t, { flex: 1, ...corners(o, i), backgroundColor: fill })} />
       </View>
-      <View pointerEvents="none" style={{ ...box, right: 0, left: `${pct}%`, paddingLeft: gap }}>
-        <View style={{ flex: 1, ...corners(i, o), backgroundColor: rest }} />
+      <View pointerEvents="none" style={sized(t, { ...box, right: 0, left: `${pct}%`, paddingLeft: gap })}>
+        <View style={sized(t, { flex: 1, ...corners(i, o), backgroundColor: rest })} />
       </View>
     </>
   )

@@ -5,7 +5,7 @@ import type { LabelsOf } from '@vessel-ui/core'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { mono, Squish, useT, rad } from './base'
+import { mono, Squish, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export function PageStrip({
@@ -36,15 +36,15 @@ export function PageStrip({
     <View
       {...handleProps(box)}
       style={[
-        {
-          height: 64,
+        sized(t, {
+          minHeight: 64,
           padding: 6,
           borderRadius: rad(t, 24),
           backgroundColor: t.s1,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
-        },
+        }),
         boxStyle(box),
       ]}
     >
@@ -57,19 +57,21 @@ export function PageStrip({
             scale={0.92}
             a11y={{ label: labels.page(i + 1), current: on }}
             onPress={() => onPageChange(i)}
-            style={() => ({
-              width: 34,
-              height: 52,
-              padding: 5,
-              borderRadius: rad(t, 12),
-              backgroundColor: isHot ? t.primary : on ? t.pc : t.s2,
-              // outside the card; not an outline, which is the browser's focus ring
-              boxShadow: on ? `0 0 0 2px ${t.primary}` : 'none',
-              justifyContent: 'flex-end',
-              alignItems: 'center',
-            })}
+            style={() =>
+              sized(t, {
+                width: 34,
+                minHeight: 52,
+                padding: 5,
+                borderRadius: rad(t, 12),
+                backgroundColor: isHot ? t.primary : on ? t.pc : t.s2,
+                // outside the card; not an outline, which is the browser's focus ring
+                boxShadow: on ? `0 0 0 2px ${t.primary}` : 'none',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+              })
+            }
           >
-            <Text style={{ ...mono(700), fontSize: 11, color: isHot ? t.onPrimary : on ? t.onPc : t.onVar }}>
+            <Text style={sized(t, { ...mono(700), fontSize: 11, color: isHot ? t.onPrimary : on ? t.onPc : t.onVar })}>
               {labels.number(i + 1)}
             </Text>
           </Squish>
@@ -80,18 +82,20 @@ export function PageStrip({
           scale={0.92}
           a11y={{ label: labels.add }}
           onPress={onAdd}
-          style={({ hovered }) => ({
-            width: 34,
-            height: 52,
-            borderRadius: rad(t, 12),
-            borderWidth: 1.5,
-            borderColor: t.outline,
-            backgroundColor: hovered ? t.s2 : 'transparent',
-            alignItems: 'center',
-            justifyContent: 'center',
-          })}
+          style={({ hovered }) =>
+            sized(t, {
+              width: 34,
+              minHeight: 52,
+              borderRadius: rad(t, 12),
+              borderWidth: 1.5,
+              borderColor: t.outline,
+              backgroundColor: hovered ? t.s2 : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+            })
+          }
         >
-          {({ hovered }) => <Icon name="add" size={20} color={hovered ? t.on : t.onVar} />}
+          {({ hovered }) => <Icon name="add" size={px(t, 20)} color={hovered ? t.on : t.onVar} />}
         </Squish>
       ) : null}
     </View>

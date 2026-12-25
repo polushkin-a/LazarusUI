@@ -3,7 +3,7 @@ import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { Pressable, Text, View } from 'react-native'
 import type { LabelsOf, Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, Squish, ui, useT, rad } from './base'
+import { a11yProps, ariaState, mono, pstate, Squish, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** Chip: an outlined filter pill; fills --vsl-pc and squares a touch when selected. */
@@ -66,10 +66,10 @@ export function Chip({
     const fg = selected ? t.onPc : hovered ? t.on : t.onVar
     return (
       <>
-        {icon ? <Icon name={icon} size={17} color={fg} /> : null}
-        <Text style={{ flexShrink: 1, ...ui(selected ? 700 : 600), fontSize: 13.5, color: fg }}>{label}</Text>
+        {icon ? <Icon name={icon} size={px(t, 17)} color={fg} /> : null}
+        <Text style={sized(t, { flexShrink: 1, ...ui(selected ? 700 : 600), fontSize: 13.5, color: fg })}>{label}</Text>
         {count != null ? (
-          <Text style={{ ...mono(600), fontSize: 11.5, color: selected ? t.onPc : t.onVar }}>{count}</Text>
+          <Text style={sized(t, { ...mono(600), fontSize: 11.5, color: selected ? t.onPc : t.onVar })}>{count}</Text>
         ) : null}
       </>
     )
@@ -82,7 +82,7 @@ export function Chip({
         disabled={disabled}
         a11y={a11y}
         onPress={press}
-        style={({ hovered }) => look(hovered)}
+        style={({ hovered }) => sized(t, look(hovered))}
       >
         {({ hovered }) => content(hovered)}
       </Squish>
@@ -94,30 +94,32 @@ export function Chip({
       role="group"
       {...ariaState({ disabled: !!disabled })}
       {...handleProps(box)}
-      style={[look(false), { paddingEnd: selected ? 8 : 6.5 }, boxStyle(box)]}
+      style={[sized(t, look(false)), sized(t, { paddingEnd: selected ? 8 : 6.5 }), boxStyle(box)]}
     >
       {toggles || onClick ? (
-        <Pressable {...a11yProps(a11y, disabled)} disabled={disabled} onPress={press} style={main}>
+        <Pressable {...a11yProps(a11y, disabled)} disabled={disabled} onPress={press} style={sized(t, main)}>
           {(s) => content(pstate(s).hovered && !disabled)}
         </Pressable>
       ) : (
-        <View style={main}>{content(false)}</View>
+        <View style={sized(t, main)}>{content(false)}</View>
       )}
       <Pressable
         {...a11yProps({ label: labels.remove(label) }, disabled)}
         disabled={disabled}
         hitSlop={8}
         onPress={onRemove}
-        style={(s) => ({
-          width: 22,
-          height: 22,
-          borderRadius: rad(t, 11),
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: pstate(s).hovered && !disabled ? t.s3 : 'transparent',
-        })}
+        style={(s) =>
+          sized(t, {
+            width: 22,
+            height: 22,
+            borderRadius: rad(t, 11),
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: pstate(s).hovered && !disabled ? t.s3 : 'transparent',
+          })
+        }
       >
-        <Icon name="close" size={16} color={selected ? t.onPc : t.onVar} />
+        <Icon name="close" size={px(t, 16)} color={selected ? t.onPc : t.onVar} />
       </Pressable>
     </View>
   )
