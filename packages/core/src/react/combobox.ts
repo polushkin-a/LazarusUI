@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { matchesText } from '../search'
 import { useControlled, useOpen } from './controlled'
 
@@ -20,6 +20,7 @@ export function useCombobox<O extends Option>({
   filter = byText,
   onQuery,
   allowCustom,
+  loading,
   open: openProp,
   defaultOpen,
   onOpenChange,
@@ -31,6 +32,7 @@ export function useCombobox<O extends Option>({
   filter?: ((option: O, query: string) => boolean) | false
   onQuery?: (query: string) => void
   allowCustom?: boolean
+  loading?: boolean
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -39,9 +41,10 @@ export function useCombobox<O extends Option>({
   const [query, setQuery] = useState<string | null>(null)
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   // Options that come from a server change with every search: the chosen one is remembered.
-  const known = useRef<O>(undefined)
-  const current = options.find((o) => o.value === value) ?? (known.current?.value === value ? known.current : undefined)
-  known.current = current
+  const [known, setKnown] = useState<O>()
+  const listed = options.find((o) => o.value === value)
+  const current = listed ?? (known?.value === value ? known : undefined)
+  if (current !== known) setKnown(current)
 
   const search = (q: string | null) => {
     if ((q ?? '') !== (query ?? '')) onQuery?.(q ?? '')
@@ -58,7 +61,8 @@ export function useCombobox<O extends Option>({
     current,
     /** The typed text; `null` while the field shows the chosen label. */
     query,
-    text: query ?? current?.label ?? (allowCustom ? value : ''),
+    // A value that is no option shows as it is: the form submits it too. While options load it may still get a label.
+    text: query ?? current?.label ?? (loading && !allowCustom ? '' : value),
     /** The options the typed text finds. */
     found: query && filter ? options.filter((o) => filter(o, query)) : options,
     open,

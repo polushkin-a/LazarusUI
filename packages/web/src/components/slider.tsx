@@ -4,22 +4,24 @@
 // value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
 // `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
 // 4×32, no end dot) for settings rows — compact sliders that sit inside a settings row.
-// Parts: .vsl-slider[data-variant][data-dragging][data-disabled] · __header · __label · __value · __row · __icon ·
+// Parts: .vsl-slider[data-variant][data-dragging][data-disabled][data-readonly] · __header · __label · __value · __row · __icon ·
 // __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
 // Tokens: --vsl-slider-fill (--vsl-primary) · --vsl-slider-rest (--vsl-pc) · --vsl-slider-width (100%) ·
 // --vsl-label-font-size.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { oklch } from '@vessel-ui/core'
 import { hueStops } from '@vessel-ui/core/internal'
 import type { CSSProperties, HTMLAttributes, Ref } from 'react'
-import { FormValue } from '../form'
+import { FormValue, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
+import { type CSSVars, type NativeProps, type Size, type StyleProps, toCss } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './slider.css'
 
 export interface SliderProps
   extends StyleProps,
+    Pick<ControlFrameProps, 'error' | 'helper'>,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   min?: number
   max?: number
@@ -27,10 +29,14 @@ export interface SliderProps
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled slider. */
   value?: number
   defaultValue?: number
+  /** Fires with every step of a drag. */
   onChange?: (v: number) => void
+  /** Fires once with the value a drag or a key ended on: the time to save it. */
+  onChangeEnd?: (v: number) => void
   /** The value as text (bubble, read-out, screen readers). Default: `format(value)`. */
   display?: string
-  /** Turns the value into `display` when that isn't given. Default `String`. */
+  /** Turns the value into `display` when that isn't given. Default: a number as the VesselProvider's `locale` writes
+   * it. */
   format?: (v: number) => string
   /** The pill form: track 8, handle 3×24, leading icon. */
   compact?: boolean
@@ -52,6 +58,8 @@ export interface SliderProps
   /** Show the value to the right of the track. */
   readout?: boolean
   disabled?: boolean
+  /** Shows the value, and takes the focus, but can't be changed. */
+  readOnly?: boolean
   /** Submits the value with a `<form>` under this name. */
   name?: string
   ref?: Ref<HTMLDivElement>
@@ -64,8 +72,9 @@ export function Slider({
   value: valueProp,
   defaultValue,
   display: displayProp,
-  format = String,
+  format,
   onChange: onChangeProp,
+  onChangeEnd,
   compact,
   inline,
   icon,
@@ -75,16 +84,22 @@ export function Slider({
   color,
   width,
   readout,
-  disabled,
+  disabled: off,
+  readOnly,
   name,
   'aria-label': ariaLabel,
   ...props
 }: SliderProps) {
   const labels = useLabels('slider')
   const [value, onChange, reset] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
-  const display = displayProp ?? format(value)
+  const [disabled, probe] = useDisabled(off)
+  const write = useNumberText()
+  const display = displayProp ?? (format ?? write)(value)
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
-  const { dragging: drag, handlers: track } = useRangeTrack({ value, min, max, step, onChange, inert: disabled })
+  const { dragging: drag, handlers: track } = useRangeTrack({
+    ...{ value, min, max, step, onChange, onChangeEnd },
+    inert: disabled || readOnly,
+  })
   const showReadout = readout ?? (!compact && !label)
   const handlers = {
     role: 'slider',
@@ -95,6 +110,8 @@ export function Slider({
     'aria-valuenow': value,
     'aria-valuetext': display,
     'aria-disabled': disabled || undefined,
+    'aria-readonly': readOnly || undefined,
+    'aria-invalid': props.error ? true : undefined,
     ...track,
   }
   const vars: CSSVars = {
@@ -102,33 +119,22 @@ export function Slider({
     '--vsl-slider-fill': typeof color === 'function' ? color(value) : color,
     '--vsl-slider-width': toCss(width),
   }
-  const { className, style, rest } = rootProps('vsl-slider', props, vars)
-  const root = {
-    'data-variant': compact ? 'compact' : inline ? 'inline' : 'default',
-    'data-dragging': drag || undefined,
-    'data-disabled': disabled || undefined,
-    ...rest,
-    className,
-    style,
-  }
   const bubble = drag && <div className="vsl-slider__bubble">{display}</div>
-  if (compact || inline) {
-    return (
-      <div {...root}>
-        {compact && icon && <Icon className="vsl-slider__icon" name={icon} />}
-        <div className="vsl-slider__track" {...handlers}>
-          <div className="vsl-slider__fill" />
-          <div className="vsl-slider__rest" />
-          <div className="vsl-slider__handle" />
-          {bubble}
-        </div>
-        {(compact || showReadout) && <span className="vsl-slider__readout">{display}</span>}
-        <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
+  const field = <FormValue name={name} value={value} disabled={disabled} probe={probe} onReset={reset} />
+  const short = (a11y: { 'aria-labelledby'?: string; 'aria-describedby'?: string }) => (
+    <>
+      {compact && icon && <Icon className="vsl-slider__icon" name={icon} />}
+      <div className="vsl-slider__track" {...handlers} {...a11y}>
+        <div className="vsl-slider__fill" />
+        <div className="vsl-slider__rest" />
+        <div className="vsl-slider__handle" />
+        {bubble}
       </div>
-    )
-  }
-  return (
-    <div {...root}>
+      {(compact || showReadout) && <span className="vsl-slider__readout">{display}</span>}
+    </>
+  )
+  const full = (a11y: { 'aria-labelledby'?: string; 'aria-describedby'?: string }) => (
+    <>
       {label && (
         <div className="vsl-slider__header">
           <span className="vsl-slider__label">{label}</span>
@@ -136,7 +142,7 @@ export function Slider({
         </div>
       )}
       <div className="vsl-slider__row">
-        <div className="vsl-slider__track" {...handlers}>
+        <div className="vsl-slider__track" {...handlers} {...a11y}>
           {bubble}
           <div className="vsl-slider__fill" />
           <div className="vsl-slider__rest" />
@@ -160,8 +166,25 @@ export function Slider({
           ))}
         </div>
       )}
-      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
-    </div>
+    </>
+  )
+  return (
+    <ControlFrame name="vsl-slider" vars={vars} props={props}>
+      {({ className, style, rest, a11y: { 'aria-label': _, ...naming } }) => (
+        <div
+          data-variant={compact ? 'compact' : inline ? 'inline' : 'default'}
+          data-dragging={drag || undefined}
+          data-disabled={disabled || undefined}
+          data-readonly={readOnly || undefined}
+          {...rest}
+          className={className}
+          style={style}
+        >
+          {(compact || inline ? short : full)(naming)}
+          {field}
+        </div>
+      )}
+    </ControlFrame>
   )
 }
 
@@ -196,7 +219,7 @@ export function HueSlider({
       max={360}
       format={format}
       color={swatch}
-      style={{ '--vsl-hue-track': track, ...style } as CSSProperties}
+      style={{ '--vsl-hue-track': track, ...style }}
     />
   )
 }

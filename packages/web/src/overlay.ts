@@ -1,7 +1,7 @@
 'use client'
 // Behaviour shared by the layers that cover the page (Dialog, Drawer) and the ones that open next to a trigger
 // (Popover, MenuButton). Not part of the public API.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled, useLatest } from '@vessel-ui/core/react'
 import {
   cloneElement,
   type FocusEvent,
@@ -21,14 +21,28 @@ const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 const START = '[autofocus], [data-autofocus]'
 
+// The modal dialogs open now, the topmost last. All but that one are out of reach, whatever is drawn over them.
+let modals: HTMLElement[] = []
+const onModals = new Set<() => void>()
+const setModals = (next: HTMLElement[]) => {
+  modals = next
+  for (const heard of onModals) heard()
+}
+/** The topmost modal dialog: what has to be used while it is open has to stand in it. */
+export const topModal = (): HTMLElement | undefined => modals.at(-1)
+/** Calls `heard` when a modal dialog opens or closes; returns the undo. */
+export function watchModals(heard: () => void): () => void {
+  onModals.add(heard)
+  return () => onModals.delete(heard)
+}
+
 /**
  * Shows a native `<dialog>` as a modal while `active`: the browser puts it in the top layer, makes the page behind it
  * inert and turns Esc into `onCancel`. Focus starts on `[autofocus]` / `[data-autofocus]` inside and returns to where
  * it was; the page behind doesn't scroll. The dialog never closes itself: the parent does, by unmounting it.
  */
 export function useModal(ref: RefObject<HTMLDialogElement | null>, active: boolean, onCancel?: () => void) {
-  const cancel = useRef(onCancel)
-  cancel.current = onCancel
+  const cancel = useLatest(onCancel)
   useIsoLayoutEffect(() => {
     const d = ref.current
     if (!active || !d) return
@@ -58,7 +72,9 @@ export function useModal(ref: RefObject<HTMLDialogElement | null>, active: boole
     d.addEventListener('focusin', onFocus)
     d.addEventListener('close', onClosed)
     onFocus()
+    setModals([...modals, d])
     return () => {
+      setModals(modals.filter((m) => m !== d))
       d.removeEventListener('cancel', onCancelEvent)
       d.removeEventListener('focusin', onFocus)
       d.removeEventListener('close', onClosed)

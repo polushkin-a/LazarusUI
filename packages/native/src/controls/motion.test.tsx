@@ -5,7 +5,7 @@ import { AccessibilityInfo, Animated } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from './buttons'
 import { Squish } from './base'
-import { Switch } from './fields'
+import { Switch } from './switch'
 import { ConnectedGroup } from './groups'
 import { SPRING, useReducedMotion } from './motion'
 
@@ -33,7 +33,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('the springs are the canon ones: damping ratio .6 for shapes, .8 for sheets and drawers', () => {
+it('the springs: damping ratio .6 for shapes, .8 for sheets and drawers', () => {
   const ratio = (s: { stiffness: number; damping: number }) => s.damping / (2 * Math.sqrt(s.stiffness))
   expect(Object.values(SPRING).map((s) => Math.round(ratio(s) * 100) / 100)).toEqual([0.6, 0.8, 0.8])
 })

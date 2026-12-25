@@ -1,12 +1,12 @@
 // RN twin of the web Toast.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels, useLatest } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, InToastRegion, pstate, ui, useT, rad } from './base'
+import { a11yProps, InToastRegion, pstate, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
@@ -62,8 +62,7 @@ export function Toast({
   const [held, setHeld] = useState(false)
   // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
   const [round, setRound] = useState(0)
-  const close = useRef(onClose)
-  close.current = onClose
+  const close = useLatest(onClose)
   useEffect(() => {
     left.current = 1
   }, [duration])
@@ -88,7 +87,7 @@ export function Toast({
       clearTimeout(id)
       if (!up) left.current = Math.max(0, from - (Date.now() - t0) / total)
     }
-  }, [auto, duration, held, drain, round])
+  }, [auto, duration, held, drain, round, close])
   const hold = (on: boolean) => () => setHeld(on)
   const urgent = tone === 'crit' || tone === 'warn'
   const quiet = useContext(InToastRegion)
@@ -106,7 +105,7 @@ export function Toast({
       onPointerLeave={hold(false)}
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           width: 340,
           maxWidth: '100%',
           borderRadius: rad(t, 20),
@@ -119,12 +118,12 @@ export function Toast({
           shadowOpacity: 0.22,
           shadowRadius: 16,
           elevation: 8,
-        },
+        }),
         boxStyle(box),
       ]}
     >
       <View
-        style={{
+        style={sized(t, {
           flexDirection: 'row',
           alignItems: 'flex-start',
           gap: 12,
@@ -132,71 +131,77 @@ export function Toast({
           paddingRight: 8,
           paddingBottom: 10,
           paddingLeft: 12,
-        }}
+        })}
       >
         <View
-          style={{
+          style={sized(t, {
             width: 34,
             height: 34,
             borderRadius: rad(t, 12),
             backgroundColor: l.chipBg,
             alignItems: 'center',
             justifyContent: 'center',
-          }}
+          })}
         >
-          <Icon name={icon ?? l.icon} filled size={20} color={l.chipFg} />
+          <Icon name={icon ?? l.icon} filled size={px(t, 20)} color={l.chipFg} />
         </View>
-        <View style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
-          <Text style={{ ...ui(700), fontSize: 14.5, letterSpacing: -0.15, color: t.on }}>{title}</Text>
+        <View style={sized(t, { flex: 1, minWidth: 0, paddingTop: 1 })}>
+          <Text style={sized(t, { ...ui(700), fontSize: 14.5, letterSpacing: -0.15, color: t.on })}>{title}</Text>
           {text ? (
-            <Text style={{ ...ui(400), fontSize: 12.5, lineHeight: 17.5, color: t.onVar, marginTop: 2 }}>{text}</Text>
+            <Text style={sized(t, { ...ui(400), fontSize: 12.5, lineHeight: 17.5, color: t.onVar, marginTop: 2 })}>
+              {text}
+            </Text>
           ) : null}
         </View>
         {action ? (
           <Pressable
             {...a11yProps()}
             onPress={action.onClick}
-            style={(s) => ({
-              height: 30,
-              alignSelf: 'center',
-              paddingHorizontal: 10,
-              borderRadius: rad(t, 15),
-              justifyContent: 'center',
-              backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
-            })}
+            style={(s) =>
+              sized(t, {
+                minHeight: 30,
+                alignSelf: 'center',
+                paddingHorizontal: 10,
+                borderRadius: rad(t, 15),
+                justifyContent: 'center',
+                backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
+              })
+            }
           >
-            <Text style={{ ...ui(700), fontSize: 13, color: t.primary }}>{action.label}</Text>
+            <Text style={sized(t, { ...ui(700), fontSize: 13, color: t.primary })}>{action.label}</Text>
           </Pressable>
         ) : null}
         {onClose ? (
           <Pressable
             {...a11yProps({ label: labels.close })}
             onPress={onClose}
-            style={(s) => ({
-              width: 30,
-              height: 30,
-              borderRadius: rad(t, 15),
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
-            })}
+            style={(s) =>
+              sized(t, {
+                width: 30,
+                height: 30,
+                borderRadius: rad(t, 15),
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
+              })
+            }
           >
-            {(s) => <Icon name="close" size={18} color={pstate(s).hovered ? t.on : t.onVar} />}
+            {(s) => <Icon name="close" size={px(t, 18)} color={pstate(s).hovered ? t.on : t.onVar} />}
           </Pressable>
         ) : null}
       </View>
       {hideProgress ? null : (
         <View
-          style={{
+          style={sized(t, {
             height: 3,
             marginHorizontal: 14,
             marginBottom: 10,
             borderRadius: rad(t, 2),
             backgroundColor: t.track,
             overflow: 'hidden',
-          }}
+          })}
         >
-          <Animated.View style={{ height: 3, width, borderRadius: rad(t, 2), backgroundColor: l.ring }} />
+          <Animated.View style={sized(t, { height: 3, width, borderRadius: rad(t, 2), backgroundColor: l.ring })} />
         </View>
       )}
     </View>

@@ -17,7 +17,8 @@ import {
   useState,
 } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
+import { useDisabled } from '../form'
+import { cx, type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './files.css'
 
 /**
@@ -45,6 +46,21 @@ function useDropTarget(onDrop: (files: FileList) => void, off?: boolean) {
   return { over, handlers }
 }
 
+/** Whether a file is one of the types an `<input accept>` lists: `.png`, `image/*`, `application/pdf`. */
+function isAccepted(file: File, accept?: string): boolean {
+  const types = (accept ?? '').split(',').flatMap((t) => t.trim().toLowerCase() || [])
+  const name = file.name.toLowerCase()
+  const type = file.type.toLowerCase()
+  return (
+    !types.length ||
+    types.some((t) => {
+      if (t.startsWith('.')) return name.endsWith(t)
+      if (t.endsWith('/*')) return type.startsWith(t.slice(0, -1))
+      return t === type
+    })
+  )
+}
+
 export interface PathFieldProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, never> {
   value: string
   placeholder?: string
@@ -54,9 +70,9 @@ export interface PathFieldProps extends StyleProps, NativeProps<HTMLAttributes<H
   /** Show the drop state from outside (a window-level drag). Default: tracks drags over the field itself. */
   dragOver?: boolean
   onBrowse?: () => void
-  /** A file or folder dropped on the field: its full path where the platform gives one (Electron's `File.path`),
-   * else its name. */
-  onDropPath?: (path: string) => void
+  /** A file or folder dropped on the field: its name, and the file itself. A browser tells no more; in Electron
+   * `webUtils.getPathForFile(file)` gives the full path. */
+  onDropPath?: (name: string, file: File) => void
   /** Its texts. */
   labels?: LabelsOf<'pathField'>
   ref?: Ref<HTMLDivElement>
@@ -76,8 +92,8 @@ export function PathField({
   const labels = useLabels('pathField', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-path-field', props)
   const { over: hover, handlers } = useDropTarget((files) => {
-    const f = files[0] as File & { path?: string }
-    onDropPath?.(f.path || f.name)
+    const f = files[0] as File
+    onDropPath?.(f.name, f)
   }, !onDropPath)
   const over = dragOver ?? hover
   const browse = labels.browse
@@ -123,13 +139,15 @@ export interface DropAreaProps
   sub?: ReactNode
   /** 0–1 while `uploading`. */
   progress?: number
-  /** Files dropped, or picked with the browse button. */
-  onFiles?: (files: FileList) => void
+  /** Files dropped, or picked with the browse button: of the types in `accept`, one unless `multiple`. */
+  onFiles?: (files: File[]) => void
+  /** Dropped files it didn't take: of another type, or more than one without `multiple`. */
+  onReject?: (files: File[]) => void
   /** Replaces the built-in file picker (e.g. a native folder dialog). */
   onClick?: () => void
-  /** The picker's file types (`.zip,image/*`). */
+  /** File types it takes, as of an `<input>`: `.zip,image/*`. Default: any. */
   accept?: string
-  /** Let the picker take several files. */
+  /** Takes several files at once. */
   multiple?: boolean
   /** Its texts. */
   labels?: LabelsOf<'dropArea'>
@@ -146,10 +164,12 @@ export function DropArea({
   sub,
   progress = 0,
   onFiles,
+  onReject,
   onClick,
   accept,
   multiple,
   labels: own,
+  ref,
   ...props
 }: DropAreaProps) {
   const labels = useLabels('dropArea', own)
@@ -157,14 +177,27 @@ export function DropArea({
   const input = useRef<HTMLInputElement>(null)
   // An outside `state` drives the look; drops are refused only while the zone can't take one (disabled, uploading) —
   // elsewhere a refused drop would let the browser open the file itself.
-  const { over, handlers } = useDropTarget((files) => onFiles?.(files), state === 'disabled' || state === 'uploading')
-  const s: DropState = state === 'idle' || state === undefined ? (over ? 'over' : 'idle') : state
+  const [around, probe] = useDisabled()
+  const root = useMergedRef(ref, probe)
+  const given = around ? 'disabled' : state
+  const { over, handlers } = useDropTarget(
+    (list) => {
+      const files = [...list]
+      const fit = files.filter((f) => isAccepted(f, accept))
+      const taken = multiple ? fit : fit.slice(0, 1)
+      const refused = files.filter((f) => !taken.includes(f))
+      if (taken.length) onFiles?.(taken)
+      if (refused.length) onReject?.(refused)
+    },
+    given === 'disabled' || given === 'uploading',
+  )
+  const s: DropState = given === 'idle' || given === undefined ? (over ? 'over' : 'idle') : given
   const ic = DROP_ICON[s]
   const t = title ?? (s === 'over' ? labels.over : labels.title)
   const sb = sub ?? (s === 'idle' ? <span className="vsl-drop-area__browse">{labels.browse}</span> : null)
   const pct = Math.round(clamp(progress, 0, 1) * 100)
   return (
-    <div data-state={s} {...vslRest} className={vslClass} style={vslStyle} {...handlers}>
+    <div ref={root} data-state={s} {...vslRest} className={vslClass} style={vslStyle} {...handlers}>
       {ic && <Icon className="vsl-drop-area__icon" name={ic} filled={s === 'success' || s === 'error'} />}
       <button
         type="button"
@@ -203,7 +236,7 @@ export function DropArea({
           accept={accept}
           multiple={multiple}
           onChange={(e) => {
-            if (e.target.files?.length) onFiles?.(e.target.files)
+            if (e.target.files?.length) onFiles?.([...e.target.files])
             e.target.value = '' // the same file again still reports
           }}
         />

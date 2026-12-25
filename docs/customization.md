@@ -97,7 +97,7 @@ Or in plain CSS — for example, a compact sidebar:
 ## Component tokens
 
 Each component reads a handful of `--vsl-*` variables for the dimensions that matter (height, radius, padding, font
-size, its colours). Unset, they fall back to the canon value × the global knobs. Set them anywhere:
+size, its colours). Unset, they fall back to the designed value × the global knobs. Set them anywhere:
 
 ```tsx
 // One instance
@@ -185,15 +185,29 @@ Most components take colour props that accept a theme role or any CSS colour:
 
 ## Controlled or uncontrolled
 
-Inputs work both ways — pass `value` + `onChange` to control them, or only `defaultValue` (or nothing) and they keep
-their own state: `TextField`, `TextArea`, `SearchBar`, `Select`, `Stepper`, `Slider`, `VolumeFader`, `Toggle`
-(`on` / `defaultOn`), `Segmented`, `Tabs`, `ScrollableTabs`, `ConnectedGroup`, `RadioGroup`.
+Every control works both ways: pass `value` and `onChange` to control it, or only `defaultValue` (or nothing) and it keeps
+its own state. For `Toggle` and `Check` they are `on` and `defaultOn`, for `Chip` `selected` and `defaultSelected`.
 
 ## In a form
 
 Every control with a `name` submits its value with the `<form>` around it. A reset (`<button type="reset">`,
 `form.reset()`) puts the uncontrolled ones back to their `defaultValue`, without an `onChange`; a value you control is
 yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
+
+`<fieldset disabled>` turns off every control in it, the ones the browser knows nothing about too: sliders, `TreeSelect`,
+`Stepper`.
+
+## On a phone
+
+- On an iPhone and an iPad the text of a field is at least 16px: Safari zooms the page into a smaller one and stays there.
+- A swipe that starts on a slider and goes up or down scrolls the page. The slider moves once the finger goes sideways,
+  or on a tap.
+- Tabs and `Segmented` that don't fit scroll sideways.
+
+## Shadow DOM
+
+The floating layers (`Select`, `Tooltip`, `Dialog`, toasts …) are made for an ordinary page. In a shadow root they are
+not tested, and the CSS has to be loaded into the root by you.
 
 ## Texts and language
 

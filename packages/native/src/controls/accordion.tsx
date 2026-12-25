@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isText, pstate, ui, useT, rad } from './base'
+import { a11yProps, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { useReducedMotion } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -80,37 +80,46 @@ function Item({ it, open, onToggle, t }: { it: AccordionItem; open: boolean; onT
     return () => a.stop()
   }, [open, still, v])
   return (
-    <View style={{ borderRadius: rad(t, 18), backgroundColor: t.s2, opacity: it.disabled ? 0.45 : 1 }}>
+    <View style={sized(t, { borderRadius: rad(t, 18), backgroundColor: t.s2, opacity: it.disabled ? 0.45 : 1 })}>
       <Pressable
         {...a11yProps({ label: [it.title, it.sub].filter(Boolean).join(', '), state: { expanded: open } }, it.disabled)}
         disabled={it.disabled}
         onPress={onToggle}
-        style={(s) => ({
-          minHeight: 52,
-          paddingVertical: 10,
-          paddingHorizontal: 14,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          borderRadius: rad(t, 18),
-          backgroundColor: !it.disabled && (pstate(s).hovered || s.pressed) ? t.s3 : 'transparent',
-        })}
+        style={(s) =>
+          sized(t, {
+            minHeight: 52,
+            paddingVertical: 10,
+            paddingHorizontal: 14,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            borderRadius: rad(t, 18),
+            backgroundColor: !it.disabled && (pstate(s).hovered || s.pressed) ? t.s3 : 'transparent',
+          })
+        }
       >
-        {it.icon ? <Icon name={it.icon} size={20} color={t.onVar} /> : null}
+        {it.icon ? <Icon name={it.icon} size={px(t, 20)} color={t.onVar} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ ...ui(700), fontSize: 14, color: t.on }}>{it.title}</Text>
-          {it.sub ? <Text style={{ ...ui(400), fontSize: 12, color: t.onVar }}>{it.sub}</Text> : null}
+          <Text style={sized(t, { ...ui(700), fontSize: 14, color: t.on })}>{it.title}</Text>
+          {it.sub ? <Text style={sized(t, { ...ui(400), fontSize: 12, color: t.onVar })}>{it.sub}</Text> : null}
         </View>
         <Animated.View
           style={{ transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}
         >
-          <Icon name="expand_more" size={20} color={t.onVar} />
+          <Icon name="expand_more" size={px(t, 20)} color={t.onVar} />
         </Animated.View>
       </Pressable>
       <Panel open={open} settled={settled} v={v}>
-        <View style={{ display: shown ? 'flex' : 'none', paddingTop: 2, paddingHorizontal: 14, paddingBottom: 14 }}>
+        <View
+          style={sized(t, {
+            display: shown ? 'flex' : 'none',
+            paddingTop: 2,
+            paddingHorizontal: 14,
+            paddingBottom: 14,
+          })}
+        >
           {isText(it.content) ? (
-            <Text style={{ ...ui(400), fontSize: 13, lineHeight: 19.5, color: t.onVar }}>{it.content}</Text>
+            <Text style={sized(t, { ...ui(400), fontSize: 13, lineHeight: 19.5, color: t.onVar })}>{it.content}</Text>
           ) : (
             it.content
           )}
@@ -147,7 +156,7 @@ export function Accordion({
     else setOpen(multiple ? [...open, v] : [v])
   }
   return (
-    <View {...handleProps(box)} style={[{ alignSelf: 'stretch', gap: 8 }, boxStyle(box)]}>
+    <View {...handleProps(box)} style={[sized(t, { alignSelf: 'stretch', gap: 8 }), boxStyle(box)]}>
       {items.map((it) => (
         <Item key={it.value} it={it} t={t} open={open.includes(it.value)} onToggle={() => toggle(it.value)} />
       ))}

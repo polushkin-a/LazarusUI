@@ -78,7 +78,7 @@ property and used in the CSS — never as an inline declaration of the property 
 override the property:
 
 ```tsx
-const fill = <div className="vsl-progress__fill" style={{ '--_pct': '42%' }} />
+const fill = <div className="vsl-progress__fill" style={{ '--_pct': '42%' } as CSSProperties} />
 ```
 
 ```css

@@ -1,4 +1,4 @@
-/* Toggle — a title + sub on the left and a 52×32 switch track with a sliding knob on the right. */
+/* Toggle — a label + sub on the left and a 52×32 switch track with a sliding knob on the right. */
 @layer vessel {
   .vsl-toggle {
     width: 100%;
@@ -27,16 +27,16 @@
     flex: 1;
     min-width: 0;
   }
-  .vsl-toggle__title,
+  .vsl-toggle__label,
   .vsl-toggle__sub {
     display: block;
   }
-  .vsl-toggle__title {
+  .vsl-toggle__label {
     font-size: var(--vsl-toggle-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 600;
     color: var(--vsl-on);
   }
-  .vsl-toggle[data-card] .vsl-toggle__title {
+  .vsl-toggle[data-card] .vsl-toggle__label {
     font-weight: 700;
   }
   .vsl-toggle__sub {

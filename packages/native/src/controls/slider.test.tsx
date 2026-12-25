@@ -1,10 +1,13 @@
-import { render, renderHook, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { I18nManager } from 'react-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HueSlider } from './hueSlider'
-import { Slider, VolumeFader } from './slider'
+import { VolumeFader } from './fader'
+import { Slider } from './slider'
+import { getTheme } from '@vessel-ui/core'
 import { hueStops } from '@vessel-ui/core/internal'
-import { useTrack } from './base'
+import { layout } from '../../vite/layout'
+import { VesselProvider } from '../theme/VesselProvider'
 import { sliderA11y } from './sliderA11y'
 
 /** Right to left; the native platforms mirror `left` themselves. */
@@ -62,34 +65,132 @@ describe('Slider (native)', () => {
   })
 })
 
-describe('useTrack', () => {
-  it('a drag sets the value on the step grid from min, never past max; release ends the drag', () => {
+// Raw touch events, as a phone sends them, on a 100 wide track.
+const track = (name: string) => screen.getByRole('slider', { name })
+const drag = (el: HTMLElement) => {
+  layout(el, 100, 48)
+  const send = (fn: typeof fireEvent.touchStart, x: number, y: number, identifier: number, up?: boolean) => {
+    const touch = { identifier, target: el, clientX: x, clientY: y, pageX: x, pageY: y }
+    fn(el.firstElementChild as HTMLElement, { touches: up ? [] : [touch], changedTouches: [touch] })
+  }
+  return {
+    down: (x: number, y = 9, id = 0) => send(fireEvent.touchStart, x, y, id),
+    move: (x: number, y = 9, id = 0) => send(fireEvent.touchMove, x, y, id),
+    up: (x: number, y = 9, id = 0) => send(fireEvent.touchEnd, x, y, id, true),
+  }
+}
+
+describe('a finger on a slider', () => {
+  const setup = (props: Partial<Parameters<typeof Slider>[0]> = {}) => {
     const onChange = vi.fn()
-    const setDrag = vi.fn()
-    const { result } = renderHook(() => useTrack(1, 10, 2, onChange, setDrag))
-    const tr = result.current
-    const ev = (pageX: number, locationX = 0) => ({ nativeEvent: { pageX, locationX } }) as never
-    tr.onLayout({ nativeEvent: { layout: { width: 90, height: 10, x: 0, y: 0 } } } as never)
-    expect(tr.onStartShouldSetResponder()).toBe(true)
-    tr.onResponderGrant(ev(140, 40)) // the track starts at x 100: 40 of 90 → 5
-    expect(onChange).toHaveBeenLastCalledWith(5)
-    tr.onResponderMove(ev(178)) // 78 of 90 → 8.8 → 9
-    expect(onChange).toHaveBeenLastCalledWith(9)
-    tr.onResponderMove(ev(400)) // past the end: 10 is off the grid, 9 is the last step
-    expect(onChange).toHaveBeenLastCalledWith(9)
-    tr.onResponderRelease()
-    expect(setDrag.mock.calls).toEqual([[true], [false]])
-    tr.onResponderTerminate()
-    expect(tr.onResponderTerminationRequest()).toBe(false)
+    const onChangeEnd = vi.fn()
+    render(<Slider label="V" defaultValue={40} onChange={onChange} onChangeEnd={onChangeEnd} {...props} />)
+    return { onChange, onChangeEnd, ...drag(track('V')) }
+  }
+
+  it('a tap sets the value as the finger lifts, once', () => {
+    const { down, up, onChange, onChangeEnd } = setup()
+    down(70)
+    expect(onChange).not.toHaveBeenCalled()
+    up(71)
+    expect([onChange.mock.calls, onChangeEnd.mock.calls]).toEqual([[[70]], [[70]]])
+    expect(track('V').getAttribute('aria-valuenow')).toBe('70')
+  })
+
+  it('a finger that moves up or down scrolls the page and leaves the value alone', () => {
+    const { down, move, up, onChange, onChangeEnd } = setup()
+    down(70)
+    move(72, 40)
+    move(75, 90)
+    up(75, 90)
+    expect([onChange.mock.calls, onChangeEnd.mock.calls]).toEqual([[], []])
+  })
+
+  it('one that moves along drags it, on the step grid from min, never past max; one `onChangeEnd` as it ends', () => {
+    const { down, move, up, onChange, onChangeEnd } = setup({ min: 1, max: 10, step: 2, defaultValue: 1 })
+    down(10)
+    move(50) // half way: 5.5 → 5
+    move(88) // 8.92 → 9
+    move(400) // past the end: 10 is off the grid
+    expect(onChange.mock.calls).toEqual([[5], [9]])
+    expect(onChangeEnd).not.toHaveBeenCalled()
+    up(400)
+    expect(onChangeEnd.mock.calls).toEqual([[9]])
+  })
+
+  it('a drag back to where it began is no change to save', () => {
+    const { down, move, up, onChangeEnd } = setup()
+    down(40)
+    move(60)
+    move(40)
+    up(40)
+    expect(onChangeEnd).not.toHaveBeenCalled()
+  })
+
+  it('a mouse needs no such care: its press counts at once', () => {
+    const { onChange } = setup()
+    const at = { clientX: 80, clientY: 9, pageX: 80, pageY: 9, button: 0, buttons: 1 }
+    fireEvent.mouseDown(track('V').firstElementChild as HTMLElement, at)
+    expect(onChange).toHaveBeenLastCalledWith(80)
+  })
+
+  it('read-only and disabled take none; a disabled one lets go of the finger on it', () => {
+    for (const off of [{ readOnly: true }, { disabled: true }]) {
+      const { down, move, up, onChange } = setup({ ...off, label: 'V' })
+      down(10)
+      move(80)
+      up(80)
+      expect(onChange).not.toHaveBeenCalled()
+      cleanup()
+    }
+    const onChangeEnd = vi.fn()
+    const ui = (disabled: boolean) => (
+      <Slider label="V" defaultValue={40} disabled={disabled} onChangeEnd={onChangeEnd} />
+    )
+    const { rerender } = render(ui(false))
+    const { down, move } = drag(track('V'))
+    down(40)
+    move(60)
+    rerender(ui(true))
+    expect(onChangeEnd.mock.calls).toEqual([[60]])
   })
 
   it('right to left, the low end is on the right', () => {
     rtl(true)
-    const onChange = vi.fn()
-    const { result } = renderHook(() => useTrack(0, 100, 1, onChange, () => {}))
-    result.current.onLayout({ nativeEvent: { layout: { width: 200 } } } as never)
-    result.current.onResponderGrant({ nativeEvent: { pageX: 50, locationX: 50 } } as never)
+    const { down, up, onChange } = setup()
+    down(25)
+    up(25)
     expect(onChange).toHaveBeenLastCalledWith(75)
+  })
+
+  it('the fader and the hue slider keep their own value too, and take the same finger', () => {
+    const end = vi.fn()
+    render(
+      <>
+        <VolumeFader label="Mic" onChangeEnd={end} />
+        <HueSlider label="Hue" onChangeEnd={end} />
+      </>,
+    )
+    expect(track('Mic').getAttribute('aria-valuenow')).toBe('100')
+    for (const name of ['Mic', 'Hue']) {
+      const { down, up } = drag(track(name))
+      down(50)
+      up(50)
+      down(25)
+      up(25)
+    }
+    expect(end.mock.calls).toEqual([[50], [180], [90]])
+  })
+
+  it('a range from 0 to 100 and a value read by the locale are the defaults; an error stands below', () => {
+    render(
+      <VesselProvider theme={getTheme('palenight', 'dark')} locale="de-DE">
+        <Slider aria-label="Speed" defaultValue={12.5} error="Too fast" />
+      </VesselProvider>,
+    )
+    const s = track('Speed')
+    expect(['min', 'max', 'text'].map((k) => s.getAttribute(`aria-value${k}`))).toEqual(['0', '100', '12,5'])
+    expect(screen.getByText('Too fast')).toBeTruthy()
   })
 })
 

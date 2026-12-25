@@ -263,7 +263,7 @@ describe('RangeSlider', () => {
     expect(ends()[1].textContent).toBe('50')
     fireEvent.pointerMove(track(), at(5))
     expect(onChange.mock.lastCall).toEqual([[20, 20]])
-    fireEvent.pointerUp(track())
+    fireEvent.pointerUp(track(), at(5))
     fireEvent.pointerMove(track(), at(90))
     fireEvent.pointerDown(track(), at(20))
     expect(onChange).toHaveBeenCalledTimes(2)

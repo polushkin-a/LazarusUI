@@ -20,12 +20,19 @@
   .vsl-multi-select__row:focus-visible {
     box-shadow: inset 0 0 0 2px var(--vsl-primary);
   }
+  .vsl-multi-select__row:disabled {
+    cursor: default;
+  }
+  .vsl-multi-select[data-disabled],
+  .vsl-multi-select:not([data-disabled]) .vsl-multi-select__row:disabled {
+    opacity: 0.45;
+  }
   .vsl-multi-select__row[data-all] {
     min-height: calc(44px * var(--vsl-scale, 1));
     box-shadow: inset 0 -1px 0 var(--vsl-outline);
   }
   @media (hover: hover) {
-    .vsl-multi-select__row:not([data-all]):hover {
+    .vsl-multi-select__row:not([data-all], :disabled):hover {
       background: var(--vsl-s3);
     }
   }

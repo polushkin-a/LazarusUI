@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Generates src/api.json — every `export interface <Name>Props` in @vessel-ui/web with its own members (name, type,
-// required, JSDoc) and the defaults from the component's parameter destructuring — and src/api-native.json, the same
-// for every component @vessel-ui/native exports. The docs' API tables read them, so they can never drift from the code.
+// Generates src/api.json — the props of every component @vessel-ui/web exports, those it takes from a shared type (the
+// label and error of a field) included: name, type, required, JSDoc, and the default from the parameter destructuring —
+// and src/api-native.json, the same for @vessel-ui/native. The docs' API tables read them, so they can never drift from
+// the code.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,6 +31,7 @@ const nativeFiles = [
   // what the package exports, not the parts its controls share
   ...exportedFrom(join(native, 'index.ts'), 'controls/').filter((f) => !/\/(base|fieldbox|options)\.tsx$/.test(f)),
   ...exportedFrom(join(native, 'index.ts'), 'components/'),
+  ...exportedFrom(join(native, 'index.ts'), 'theme/'),
   ...exportedFrom(join(native, 'grid/index.ts'), ''),
 ]
 
@@ -48,60 +50,87 @@ const propsOf = (members, src) =>
         .trim(),
     }))
 
-/** Every component of `files` (paths under `root`) that declares its props: in `<Name>Props`, or inline (native). */
+const parse = (file) =>
+  ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+const sources = (dir) =>
+  readdirSync(dir, { recursive: true })
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.|icons\/|__/.test(f))
+    .map((f) => join(dir, f))
+
+/** What every control takes: the pages say it in a sentence, not in each table. */
+const SHARED = /^(StyleProps|LayoutProps|HandleProps|Native\w+|Canvas(Style|Native)|\w+HTMLAttributes)$/
+
+/** The props of a type spelled out: `{ props, extends }`, with `extends` the shared ones left in it. */
+function expand(node, types) {
+  if (!node) return { props: [], extends: [] }
+  if (ts.isParenthesizedTypeNode(node)) return expand(node.type, types)
+  if (ts.isTypeLiteralNode(node)) return { props: propsOf(node.members, node.getSourceFile()), extends: [] }
+  if (ts.isIntersectionTypeNode(node) || ts.isUnionTypeNode(node)) return join2(node.types.map((t) => expand(t, types)))
+  const name = (node.typeName ?? node.expression)?.getText()
+  if (!name) return { props: [], extends: [] }
+  const [of, keys] = node.typeArguments ?? []
+  if (name === 'Pick' || name === 'Omit') {
+    const named = new Set([...keys.getText().matchAll(/'([^']+)'/g)].map((m) => m[1]))
+    const all = expand(of, types)
+    return { ...all, props: all.props.filter((p) => named.has(p.name.replace(/'/g, '')) === (name === 'Pick')) }
+  }
+  if (SHARED.test(name)) return { props: [], extends: [name] }
+  const found = types[name]
+  if (!found) throw new Error(`gen-api: where is ${name}, of ${node.getSourceFile().fileName}?`)
+  if (ts.isTypeAliasDeclaration(found)) return expand(found.type, types)
+  const own = { props: propsOf(found.members, found.getSourceFile()), extends: [] }
+  return join2([own, ...(found.heritageClauses ?? []).flatMap((h) => h.types).map((t) => expand(t, types))])
+}
+/** Several into one; the first to name a prop has its say, unless it says `never`. */
+function join2(parts) {
+  const props = new Map()
+  for (const p of parts.flatMap((x) => x.props)) if (p.type !== 'never' && !props.has(p.name)) props.set(p.name, p)
+  return { props: [...props.values()], extends: [...new Set(parts.flatMap((x) => x.extends))] }
+}
+
+/** Every component of `files` (paths under `root`) that `root` exports: its props are in `<Name>Props`, or inline. */
 function read(files, root) {
   const out = {}
-  const aliases = {}
+  const types = {}
+  for (const file of [...sources(join(root, '../../core/src')), ...sources(root)])
+    ts.forEachChild(parse(file), (n) => {
+      if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) types[n.name.text] = n
+    })
+  const unions = Object.fromEntries(
+    Object.values(types)
+      .filter((n) => ts.isTypeAliasDeclaration(n) && ts.isUnionTypeNode(n.type))
+      .map((n) => [n.name.text, n.type.getText().replace(/\s+/g, ' ').replace(/^\| /, '')]),
+  )
+  const entry = sources(root)
+    .filter((f) => /\/index\.ts$/.test(f))
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n')
   for (const file of files) {
-    const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-    const defaults = {}
-    const ifaces = {}
-    const visit = (node) => {
-      if (ts.isInterfaceDeclaration(node) && node.name.text.endsWith('Props')) {
-        const ext = (node.heritageClauses ?? []).flatMap((h) => h.types.map((t) => t.expression.getText(src)))
-        ifaces[node.name.text.replace(/Props$/, '')] = { props: propsOf(node.members, src), extends: ext }
-      }
-      if (ts.isTypeAliasDeclaration(node) && ts.isUnionTypeNode(node.type)) {
-        aliases[node.name.text] = node.type.getText(src).replace(/\s+/g, ' ').replace(/^\| /, '')
-      }
-      if (ts.isFunctionDeclaration(node) && node.name && node.parameters[0]) {
-        const p = node.parameters[0]
-        const name = node.name.text
-        if (ts.isObjectBindingPattern(p.name)) {
-          const d = {}
-          for (const el of p.name.elements) {
-            if (el.initializer && el.name && ts.isIdentifier(el.name)) {
-              d[el.propertyName ? el.propertyName.getText(src) : el.name.text] = el.initializer.getText(src)
-            }
-          }
-          defaults[name] = d
-          const exported = node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
-          // `{ … }`, or `{ … } & StyleProps`
-          const parts = !p.type ? [] : ts.isIntersectionTypeNode(p.type) ? p.type.types : [p.type]
-          const own = parts.find(ts.isTypeLiteralNode)
-          if (exported && /^[A-Z]/.test(name) && own)
-            ifaces[name] = {
-              props: propsOf(own.members, src),
-              extends: parts.filter(ts.isTypeReferenceNode).map((t) => t.typeName.getText(src)),
-            }
-        }
-      }
-      ts.forEachChild(node, visit)
-    }
-    visit(src)
-    for (const [name, i] of Object.entries(ifaces)) {
-      const d = defaults[name] ?? {}
+    const src = parse(file)
+    ts.forEachChild(src, (node) => {
+      if (!ts.isFunctionDeclaration(node) || !node.name) return
+      const name = node.name.text
+      const param = node.parameters[0]
+      if (!/^[A-Z]/.test(name) || !new RegExp(`\\b${name}\\b`).test(entry)) return
+      const all = types[`${name}Props`] ? expand(own(types[`${name}Props`]), types) : expand(param?.type, types)
+      if (!all.props.length && !all.extends.length) return
+      const defaults = {}
+      if (param && ts.isObjectBindingPattern(param.name))
+        for (const el of param.name.elements)
+          if (el.initializer && ts.isIdentifier(el.name))
+            defaults[el.propertyName ? el.propertyName.getText(src) : el.name.text] = el.initializer.getText(src)
       out[name] = {
         file: file.slice(root.length + 1),
-        extends: i.extends,
-        props: i.props.map((p) => ({ ...p, default: d[p.name] })),
+        extends: all.extends,
+        // The library's own unions (`BtnVariant` → `'filled' | 'tonal' | …`) are spelled out too.
+        props: all.props.map((p) => ({ ...p, type: unions[p.type] ?? p.type, default: defaults[p.name] })),
       }
-    }
+    })
   }
-  // Spell out the library's own union aliases (`BtnVariant` → `'filled' | 'tonal' | …`) where a prop uses them.
-  for (const c of Object.values(out)) for (const p of c.props) if (aliases[p.type]) p.type = aliases[p.type]
   return out
 }
+/** A declaration as a type that names it. */
+const own = (d) => ({ typeName: d.name, getSourceFile: () => d.getSourceFile() })
 
 const write = (name, api) => {
   writeFileSync(join(here, '../src', name), `${JSON.stringify(api, null, 2)}\n`)

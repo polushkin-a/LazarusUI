@@ -6,17 +6,9 @@ import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT, rad } from './base'
+import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
+import { FieldNote } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
-
-function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      <Icon name="error" filled size={15} color={t.crit} />
-      <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{children}</Text>
-    </View>
-  )
-}
 
 /** Path field: a 44px pill (folder glyph + path) + a 44px Browse square. */
 export function PathField({
@@ -40,7 +32,7 @@ export function PathField({
   /** Its texts. */
   labels?: LabelsOf<'pathField'>
   /** Web DOM only — accepted for API parity, unused on RN (no file drag-and-drop). */
-  onDropPath?: (path: string) => void
+  onDropPath?: (name: string, file: File) => void
   t?: Theme
 } & StyleProps) {
   const labels = useLabels('pathField', own)
@@ -48,13 +40,13 @@ export function PathField({
   const over = !!dragOver
   const browseLabel = labels.browse
   return (
-    <View {...handleProps(box)} style={[{ gap: 7, alignSelf: 'stretch' }, boxStyle(box)]}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+    <View {...handleProps(box)} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), boxStyle(box)]}>
+      <View style={sized(t, { flexDirection: 'row', gap: 8 })}>
         <View
-          style={{
+          style={sized(t, {
             flex: 1,
             minWidth: 0,
-            height: 44,
+            minHeight: 44,
             borderRadius: rad(t, 14),
             flexDirection: 'row',
             alignItems: 'center',
@@ -65,18 +57,18 @@ export function PathField({
             borderWidth: over ? 1.5 : 2,
             borderStyle: over ? 'dashed' : 'solid',
             borderColor: over ? t.primary : error ? t.crit : 'transparent',
-          }}
+          })}
         >
-          <Icon name={icon} filled size={20} color={error ? t.crit : t.onVar} />
+          <Icon name={icon} filled size={px(t, 20)} color={error ? t.crit : t.onVar} />
           <Text
             numberOfLines={1}
-            style={{
+            style={sized(t, {
               flex: 1,
               minWidth: 0,
               ...(value ? mono(400) : ui(400)),
               fontSize: value ? 12.5 : 14,
               color: value ? t.on : t.onVar,
-            }}
+            })}
           >
             {over ? labels.drop : value || (placeholder ?? labels.placeholder)}
           </Text>
@@ -84,19 +76,21 @@ export function PathField({
         <Pressable
           {...a11yProps({ label: browseLabel })}
           onPress={onBrowse}
-          style={(s) => ({
-            width: 44,
-            height: 44,
-            borderRadius: rad(t, 14),
-            backgroundColor: pstate(s).hovered ? t.primary : t.s3,
-            alignItems: 'center',
-            justifyContent: 'center',
-          })}
+          style={(s) =>
+            sized(t, {
+              width: 44,
+              minHeight: 44,
+              borderRadius: rad(t, 14),
+              backgroundColor: pstate(s).hovered ? t.primary : t.s3,
+              alignItems: 'center',
+              justifyContent: 'center',
+            })
+          }
         >
-          {(s) => <Icon name="folder_open" size={21} color={pstate(s).hovered ? t.onPrimary : t.on} />}
+          {(s) => <Icon name="folder_open" size={px(t, 21)} color={pstate(s).hovered ? t.onPrimary : t.on} />}
         </Pressable>
       </View>
-      {error ? <ErrLine t={t}>{error}</ErrLine> : null}
+      <FieldNote t={t} error={error} />
     </View>
   )
 }
@@ -129,7 +123,9 @@ export function DropArea({
   sub?: React.ReactNode
   progress?: number
   /** Web DOM only — accepted for API parity, unused on RN. */
-  onFiles?: (files: FileList) => void
+  onFiles?: (files: File[]) => void
+  /** Web DOM only. */
+  onReject?: (files: File[]) => void
   onClick?: () => void
   /** Its texts. */
   labels?: LabelsOf<'dropArea'>
@@ -156,8 +152,9 @@ export function DropArea({
       onPress={onClick}
       {...handleProps(box)}
       style={[
-        {
-          height: 150,
+        sized(t, {
+          minHeight: 150,
+          paddingVertical: 12,
           borderRadius: rad(t, 22),
           paddingHorizontal: 20,
           alignItems: 'center',
@@ -170,7 +167,7 @@ export function DropArea({
           opacity: s === 'disabled' ? 0.4 : 1,
           transform: [{ scale: s === 'over' ? 1.02 : 1 }],
           alignSelf: 'stretch',
-        },
+        }),
         boxStyle(box),
       ]}
     >
@@ -178,38 +175,40 @@ export function DropArea({
         <Icon
           name={ic}
           filled={s === 'success' || s === 'error'}
-          size={s === 'over' ? 32 : 30}
+          size={px(t, s === 'over' ? 32 : 30)}
           color={dropIconColor(t, s)}
         />
       ) : null}
-      <Text style={{ ...ui(700), fontSize: s === 'uploading' ? 13.5 : 14.5, color: c.fg, textAlign: 'center' }}>
+      <Text
+        style={sized(t, { ...ui(700), fontSize: s === 'uploading' ? 13.5 : 14.5, color: c.fg, textAlign: 'center' })}
+      >
         {head}
       </Text>
       {s === 'uploading' ? (
         <>
           <View
-            style={{
+            style={sized(t, {
               alignSelf: 'stretch',
               height: 6,
               borderRadius: rad(t, 3),
               backgroundColor: t.track,
               overflow: 'hidden',
               marginTop: 6,
-            }}
+            })}
           >
             <View
-              style={{
+              style={sized(t, {
                 height: '100%',
                 width: `${clamp(progress * 100, 0, 100)}%`,
                 borderRadius: rad(t, 3),
                 backgroundColor: t.primary,
-              }}
+              })}
             />
           </View>
-          <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>{Math.round(progress * 100)}%</Text>
+          <Text style={sized(t, { ...mono(400), fontSize: 12, color: t.onVar })}>{Math.round(progress * 100)}%</Text>
         </>
       ) : subText ? (
-        <Text style={{ ...ui(400), fontSize: 12, color: s === 'over' ? c.fg : t.onVar, textAlign: 'center' }}>
+        <Text style={sized(t, { ...ui(400), fontSize: 12, color: s === 'over' ? c.fg : t.onVar, textAlign: 'center' })}>
           {subText}
         </Text>
       ) : null}

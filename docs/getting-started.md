@@ -8,27 +8,26 @@ This guide covers the DOM package; for the other one see [React Native](#/docs/n
 
 ## Install
 
-The packages ship as TypeScript sources and are not on npm yet. Add the repository to your project and let your bundler
-compile them:
+```bash
+npm install @vessel-ui/web      # React DOM
+npm install @vessel-ui/native   # React Native, with the peers of its guide
+```
+
+**Before the first release** the packages are not on npm yet. Build them and install the archives:
 
 ```bash
-git submodule add https://github.com/polushkin-a/LazarusUI vessel-ui
+git clone https://github.com/polushkin-a/LazarusUI vessel-ui && cd vessel-ui
+npm ci && npm run build
+npm pack ./packages/core/dist ./packages/web/dist ./packages/native/dist
+cd ../your-app
+npm install ../vessel-ui/vessel-ui-core-0.1.0.tgz ../vessel-ui/vessel-ui-web-0.1.0.tgz
 ```
 
-Then add `vessel-ui/packages/*` to your npm workspaces (or point a path alias at them):
+The packages hold ES modules, type declarations and CSS. Peer dependencies: `react` and `react-dom` 19+. There is no
+CSS-in-JS runtime: every component imports its own plain CSS file, so your bundler has to handle CSS imports. Vite,
+Next.js, webpack (with `css-loader`) and Parcel do. Only the CSS of the components you import ends up in your bundle.
 
-```json
-{
-  "workspaces": ["vessel-ui/packages/*"]
-}
-```
-
-Peer dependencies: `react` 19+ and `react-dom` 19+. There is no CSS-in-JS runtime: every component imports its own
-plain CSS file, so your bundler has to handle CSS imports — Vite, Next.js, webpack (with `css-loader`) and Parcel all do
-out of the box. Only the CSS of the components you import ends up in your bundle.
-
-> **Next.js:** add `transpilePackages: ['@vessel-ui/web', '@vessel-ui/core']` to `next.config.js` so the sources
-> are compiled like your own code. Component modules are marked `'use client'`, so they work from Server Components.
+In Next.js the components work from Server Components as they are: their modules are marked `'use client'`.
 
 ## Set up the theme
 

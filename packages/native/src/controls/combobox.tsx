@@ -4,8 +4,8 @@ import { useRef, useState } from 'react'
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View, type ViewProps } from 'react-native'
 import type { LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, ui, useMergedRef, useT } from './base'
-import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
+import { a11yProps, ariaState, ui, useMergedRef, useT, px, sized } from './base'
+import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -36,6 +36,7 @@ export function Combobox({
   label,
   placeholder,
   disabled,
+  readOnly,
   icon,
   required,
   helper,
@@ -83,23 +84,28 @@ export function Combobox({
     setOpen,
     open,
   } = useCombobox({
-    ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom },
+    ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, loading, allowCustom },
     ...{ open: openProp, defaultOpen, onOpenChange },
   })
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
-  const isOpen = open && !disabled
+  const locked = disabled || readOnly
+  const isOpen = open && !locked
+
+  const openList = () => {
+    if (!locked) setOpen(true)
+  }
 
   const small = (name: string, size: number, title: string, onPress: () => void, turned?: boolean) => (
     <Pressable
-      {...a11yProps({ label: title, state: turned === undefined ? undefined : { expanded: turned } }, disabled)}
-      disabled={disabled}
+      {...a11yProps({ label: title, state: turned === undefined ? undefined : { expanded: turned } }, locked)}
+      disabled={locked}
       hitSlop={6}
       onPress={onPress}
-      style={{ width: 26, height: 32, alignItems: 'center', justifyContent: 'center' }}
+      style={sized(t, { width: 26, height: 32, alignItems: 'center', justifyContent: 'center' })}
     >
       <View style={{ transform: [{ rotate: turned ? '180deg' : '0deg' }] }}>
-        <Icon name={name} size={size} color={t.onVar} />
+        <Icon name={name} size={px(t, size)} color={t.onVar} />
       </View>
     </Pressable>
   )
@@ -113,7 +119,7 @@ export function Combobox({
       handle={handleProps(box)}
       end={
         <View style={{ flexDirection: 'row' }} {...KEEP_FOCUS}>
-          {!hideClear && !disabled && text
+          {!hideClear && !locked && text
             ? small('close', 18, labels.clear, () => {
                 choose('')
                 input.current?.focus()
@@ -133,7 +139,7 @@ export function Combobox({
       }
       below={
         isOpen ? (
-          <View style={{ marginTop: -7 }} {...KEEP_FOCUS}>
+          <View style={sized(t, { marginTop: -7 })} {...KEEP_FOCUS}>
             <OptionSheet t={t}>
               <OptionList
                 t={t}
@@ -160,18 +166,18 @@ export function Combobox({
             accessibilityLabel: label ?? placeholder,
             accessibilityHint: error ?? helper,
             ...ariaState({ disabled: !!disabled, expanded: isOpen }),
-            editable: !disabled,
+            editable: !locked,
             onFocus: () => {
               setFocus(true)
-              setOpen(true)
+              openList()
             },
             onBlur: () => {
               setFocus(false)
               settle()
             },
             // The list is closed after a pick, with focus still here: a press opens it again.
-            onPressIn: () => setOpen(true),
-            ...({ onClick: () => setOpen(true) } as TextInputProps),
+            onPressIn: openList,
+            ...({ onClick: openList } as TextInputProps),
             // Enter: the option typed in full, or the only one left (the text itself where that can be the value).
             onSubmitEditing: () => {
               const only = shown.length === 1 && query?.trim() && !allowCustom ? shown[0] : undefined
@@ -182,7 +188,7 @@ export function Combobox({
               search(q)
               setOpen(true)
             },
-            style: { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...NO_OUTLINE },
+            style: sized(t, { flex: 1, minWidth: 0, ...ui(400), fontSize: 14, color: t.on, ...BARE_INPUT }),
           },
           inputProps,
         )}

@@ -4,8 +4,8 @@ import { useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad } from './base'
-import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
+import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
+import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /**
@@ -28,6 +28,7 @@ export function NumberField({
   label,
   placeholder,
   disabled,
+  readOnly,
   inputProps,
   inputRef,
   t: tp,
@@ -61,7 +62,7 @@ export function NumberField({
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
   const button = (d: number, name: string, title: string) => {
-    const off = disabled || num.atEnd(d)
+    const off = disabled || readOnly || num.atEnd(d)
     return (
       <Pressable
         {...a11yProps({ label: title }, off)}
@@ -72,17 +73,19 @@ export function NumberField({
         onLongPress={() => num.hold(d, 60)}
         delayLongPress={400}
         onPressOut={release}
-        style={(s) => ({
-          width: 32,
-          height: 32,
-          borderRadius: rad(t, 12),
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: off && !disabled ? 0.35 : 1,
-          backgroundColor: pstate(s).pressed ? t.pc : pstate(s).hovered && !off ? t.s1 : 'transparent',
-        })}
+        style={(s) =>
+          sized(t, {
+            width: 32,
+            height: 32,
+            borderRadius: rad(t, 12),
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: off && !disabled ? 0.35 : 1,
+            backgroundColor: pstate(s).pressed ? t.pc : pstate(s).hovered && !off ? t.s1 : 'transparent',
+          })
+        }
       >
-        {(s) => <Icon name={name} size={19} color={pstate(s).pressed ? t.onPc : t.on} />}
+        {(s) => <Icon name={name} size={px(t, 19)} color={pstate(s).pressed ? t.onPc : t.on} />}
       </Pressable>
     )
   }
@@ -95,9 +98,9 @@ export function NumberField({
       handle={handleProps(box)}
       end={
         <>
-          {suffix ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar }}>{suffix}</Text> : null}
+          {suffix ? <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar })}>{suffix}</Text> : null}
           {hideButtons ? null : (
-            <View style={{ flexDirection: 'row', gap: 2 }}>
+            <View style={sized(t, { flexDirection: 'row', gap: 2 })}>
               {button(-step, 'remove', labels.decrease)}
               {button(step, 'add', labels.increase)}
             </View>
@@ -117,21 +120,21 @@ export function NumberField({
             accessibilityLabel: label ?? placeholder,
             accessibilityHint: error ?? helper,
             ...ariaState({ disabled: !!disabled }),
-            editable: !disabled,
+            editable: !disabled && !readOnly,
             onFocus: () => setFocus(true),
             onBlur: () => {
               setFocus(false)
               if (num.typing) num.settle()
             },
             onChangeText: num.type,
-            style: {
+            style: sized(t, {
               flex: 1,
               minWidth: 0,
               ...(suffix ? mono(400) : ui(400)),
               fontSize: 14,
               color: t.on,
-              ...NO_OUTLINE,
-            },
+              ...BARE_INPUT,
+            }),
           },
           inputProps,
         )}

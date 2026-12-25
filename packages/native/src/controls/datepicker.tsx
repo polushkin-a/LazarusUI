@@ -4,10 +4,10 @@ import type { LabelsOf } from '@vessel-ui/core'
 import { useRef, useState } from 'react'
 import { Keyboard, TextInput, type TextInputInstance } from 'react-native'
 import { dayOrder } from '@vessel-ui/core/internal'
-import { ariaState, ui, useMergedRef, useT } from './base'
+import { ariaState, ui, useMergedRef, useT, sized } from './base'
 import { IconButton } from './buttons'
 import { Calendar, type CalendarOptions } from './calendar'
-import { FieldBox, type FieldProps, inputWith, NO_OUTLINE } from './fieldbox'
+import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
 import { Popover } from './popover'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -32,6 +32,7 @@ export function DatePicker({
   label,
   placeholder,
   disabled,
+  readOnly,
   required,
   helper,
   error,
@@ -78,14 +79,14 @@ export function DatePicker({
           offset={12}
           aria-label={title}
           t={t}
-          style={{ padding: 12 }}
-          open={disabled ? false : open}
+          style={sized(t, { padding: 12 })}
+          open={disabled || readOnly ? false : open}
           defaultOpen={defaultOpen}
           onOpenChange={(on) => {
             if (on) Keyboard.dismiss()
             onOpenChange?.(on)
           }}
-          trigger={<IconButton icon="calendar_month" size={34} title={title} disabled={disabled} t={t} />}
+          trigger={<IconButton icon="calendar_month" size={34} title={title} disabled={disabled || readOnly} t={t} />}
         >
           {(close) => (
             <Calendar
@@ -111,7 +112,7 @@ export function DatePicker({
             accessibilityLabel: label ?? title,
             accessibilityHint: wrong ?? helper,
             ...ariaState({ disabled: !!disabled }),
-            editable: !disabled,
+            editable: !disabled && !readOnly,
             onFocus: () => setFocus(true),
             onBlur: () => {
               setFocus(false)
@@ -119,15 +120,15 @@ export function DatePicker({
             },
             onSubmitEditing: day.read,
             onChangeText: day.type,
-            style: {
+            style: sized(t, {
               flex: 1,
               minWidth: 0,
               ...ui(400),
               fontSize: 14,
               fontVariant: ['tabular-nums'],
               color: t.on,
-              ...NO_OUTLINE,
-            },
+              ...BARE_INPUT,
+            }),
           },
           inputProps,
         )}

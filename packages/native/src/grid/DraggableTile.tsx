@@ -28,7 +28,7 @@ import {
 import { rad } from '../controls/base'
 import { Wiggle } from './editMode'
 import type { GridFeedback, GridItem } from './types'
-import { useTileGestures } from './useTileGestures'
+import { type Bounds, useTileGestures } from './useTileGestures'
 
 export interface DraggableTileProps {
   p: GridItem
@@ -45,6 +45,8 @@ export interface DraggableTileProps {
   others: Box[]
   screenW: number
   screenH: number
+  /** Where the grid stands in the window. */
+  bounds?: SharedValue<Bounds | null>
   landscape: boolean
   editing: boolean
   /** Its content keeps its touches in edit mode (a blocked tile's "Bigger tile" / "Bigger cells"). */
@@ -101,6 +103,7 @@ export function DraggableTile({
   others,
   screenW,
   screenH,
+  bounds,
   landscape,
   editing,
   live,
@@ -152,6 +155,7 @@ export function DraggableTile({
     landscape,
     screenW,
     screenH,
+    bounds,
     editing,
     locked: p.locked,
     onSelect,

@@ -46,7 +46,7 @@ const surface = (t: Theme, bg: string): ViewStyle => ({
 })
 
 /**
- * Canon "Alert": a value over its limit sits on --vsl-crit-c AND carries a 2.5px --vsl-crit ring outside the tile that
+ * The alert state: a value over its limit sits on --vsl-crit-c AND carries a 2.5px --vsl-crit ring outside the tile that
  * fades between a quarter and full, 1.2 s a round; with "reduce motion" on it is a double ring that holds still. A
  * box-shadow, so the tile's own clipping doesn't cut it off. The web runs the `vslAlert` keyframe, a phone a loop.
  */

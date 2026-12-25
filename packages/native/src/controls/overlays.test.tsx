@@ -16,7 +16,7 @@ import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { layout } from '../../vite/layout'
 import { Button, IconButton } from './buttons'
 import { Drawer } from './drawer'
-import { Dialog } from './surfaces'
+import { Dialog } from './dialog'
 import { MenuButton, Popover } from './popover'
 import { ToastRegion } from './toastregion'
 
@@ -193,6 +193,36 @@ describe('Drawer', () => {
   })
 })
 
+describe('Dialog', () => {
+  it('own buttons in place of the pair; the scrim closes it unless `dismissible` is off; the content scrolls', () => {
+    const onClose = vi.fn()
+    const ui = (dismissible?: boolean) => (
+      <Dialog
+        open
+        title="Sure?"
+        text="It is gone for good."
+        dismissible={dismissible}
+        onClose={onClose}
+        actions={<Button>Keep</Button>}
+      >
+        <Text>Row</Text>
+      </Dialog>
+    )
+    const { rerender } = render(ui())
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Keep'])
+    const card = screen.getByRole('heading', { name: 'Sure?' }).parentElement as HTMLElement
+    const list = screen.getByText('Row').parentElement?.parentElement as HTMLElement
+    expect([list.parentElement, getComputedStyle(list).overflowY]).toEqual([card, 'auto'])
+    fireEvent.click(card)
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(card.parentElement as HTMLElement)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    rerender(ui(false))
+    fireEvent.click(card.parentElement as HTMLElement)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('a keyboard', () => {
   it('pushes a drawer and a dialog up: they lie in what it leaves of the screen', () => {
     vi.spyOn(KeyboardAvoidingView.prototype, 'render').mockImplementation(function (this: KeyboardAvoidingView) {
@@ -253,6 +283,44 @@ describe('ToastRegion', () => {
     expect(live()).toEqual(['polite'])
     act(() => void toaster.show({ title: 'Offline', tone: 'crit' }))
     expect(live()).toEqual(['assertive'])
+  })
+
+  it('while a Dialog or a Drawer is open the toasts stand over it, in the one opened last', () => {
+    const toaster = createToaster()
+    const App = ({ dialog, drawer }: { dialog?: boolean; drawer?: boolean }) => (
+      <View testID="app">
+        <Drawer open={!!drawer} onClose={() => {}} title="Filters" testID="drawer" />
+        <Dialog open={!!dialog} title="Sure?" testID="dialog" />
+        <ToastRegion toaster={toaster} testID="toasts" />
+      </View>
+    )
+    const { rerender, unmount } = render(<App />)
+    const window = () => {
+      const toasts = screen.getByTestId('toasts')
+      if (screen.getByTestId('app').contains(toasts)) return 'app'
+      // Each modal is a child of <body> of its own.
+      const over = (id: string) =>
+        [...document.body.children].some((e) => e.contains(screen.queryByTestId(id)) && e.contains(toasts))
+      return over('dialog') ? 'dialog' : over('drawer') ? 'drawer' : 'nowhere'
+    }
+    act(() => void toaster.show({ title: 'Saved', duration: null }))
+    expect(window()).toBe('app')
+    rerender(<App drawer />)
+    expect(window()).toBe('drawer')
+    rerender(<App drawer dialog />)
+    expect(window()).toBe('dialog')
+    act(() => void toaster.show({ title: 'And more', duration: null }))
+    expect(screen.getByTestId('toasts').textContent).toContain('And more')
+    rerender(<App drawer />)
+    // happy-dom ends no animation: the dialog has faded out.
+    for (const e of document.body.children) if (e.firstElementChild) fireEvent.animationEnd(e.firstElementChild)
+    expect(window()).toBe('drawer')
+    rerender(<App />)
+    wait(1000)
+    expect(window()).toBe('app')
+    rerender(<App dialog />)
+    unmount()
+    expect(screen.queryByText('Saved')).toBeNull()
   })
 
   it('on iOS each message is announced once', () => {

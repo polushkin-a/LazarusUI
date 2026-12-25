@@ -36,6 +36,9 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: -2px;
   }
+  .vsl-tree-select[data-disabled] {
+    opacity: 0.45;
+  }
   .vsl-tree-select__row[data-disabled] {
     opacity: 0.45;
     cursor: not-allowed;

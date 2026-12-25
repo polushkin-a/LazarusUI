@@ -73,9 +73,14 @@ export function Tooltip({ label, shortcut, children, open: openProp, delay = 300
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (!open || openProp !== undefined) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && hide()
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    // Before anyone else: the first Esc is the hint's, the next one that of the dialog or menu it is in.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return
+      e.preventDefault()
+      hide()
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
   }, [open, openProp])
   useFloating(wrap, bubble, open, { side: 'top', offset: 8 })
   const trigger = isValidElement(children)

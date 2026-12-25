@@ -24,7 +24,7 @@ import { Code } from '../live/Live'
 import { useSite } from '../site'
 
 const FONTS: Record<string, string> = {
-  canon: '',
+  own: '',
   system: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   serif: 'Georgia, "Times New Roman", serif',
   mono: 'ui-monospace, "JetBrains Mono", monospace',
@@ -49,7 +49,7 @@ function Preview() {
           Synced
         </Badge>
       </Row>
-      <Toggle title="Start with system" sub="Launch minimized to tray" defaultOn card />
+      <Toggle label="Start with system" sub="Launch minimized to tray" defaultOn card />
       <Slider label="Volume" defaultValue={42} format={(v) => `${v}%`} />
       <Progress value={0.68} width="100%" />
       <Row gap={10}>
@@ -69,7 +69,7 @@ export function Playground() {
   const [scale, setScale] = useState(100)
   const [fontScale, setFontScale] = useState(100)
   const [radius, setRadius] = useState(100)
-  const [font, setFont] = useState('canon')
+  const [font, setFont] = useState('own')
   const [scheme, setScheme] = useState<'dark' | 'light'>(site.scheme)
 
   const theme = useMemo(() => createTheme({ seed: { h: hue, c: chroma / 100 }, scheme }), [hue, chroma, scheme])
@@ -170,7 +170,7 @@ export function Playground() {
             setScale(100)
             setFontScale(100)
             setRadius(100)
-            setFont('canon')
+            setFont('own')
           }}
         >
           Reset

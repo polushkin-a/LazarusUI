@@ -1,5 +1,5 @@
 // One tile of a GridView, between the grid and its DraggableTile: it draws again only when something about this tile
-// changed, not on every render of the grid (a live dashboard renders on each data tick, and a tile is gestures,
+// changed, not on every render of the grid (a screen of live data renders on each tick, and a tile is gestures,
 // animated styles and accessibility actions as well as its content).
 import { memo, type ReactNode, type RefObject, useRef } from 'react'
 import type { SharedValue } from 'react-native-reanimated'
@@ -8,6 +8,7 @@ import { sameFields } from '@vessel-ui/core/internal'
 import { DraggableTile } from './DraggableTile'
 import { tileA11y } from './tileA11y'
 import type { GridFeedback, GridItem } from './types'
+import type { Bounds } from './useTileGestures'
 
 /** What a tile calls, and reads when an action runs. */
 export interface GridHandlers<T extends GridItem> {
@@ -56,6 +57,8 @@ interface TileSlotProps<T extends GridItem> {
   pageBase: number
   screenW: number
   screenH: number
+  /** Where the grid stands in the window. */
+  bounds?: SharedValue<Bounds | null>
   landscape: boolean
   drift?: SharedValue<number>
   editing: boolean
@@ -100,12 +103,11 @@ function Slot<T extends GridItem>({
   const { cols, rows, editing, selected } = tile
   const committed = useRef(false)
   const others = items.filter((o) => o.key !== p.key)
-  // Do the rules allow a resize or turn to `b`?
-  const fits = (b: Box) => {
-    const g = grid.current
-    return !g.rules || previewMove(g.items, p.key, b, cols, rows, g.rules).valid
-  }
-  const ruled = (b: Box | null) => (b && fits(b) ? b : null)
+  // Do the rules allow a resize or turn to `b`? Drawn with this render's layout; asked by an action, with the latest.
+  const allow = (g: Pick<GridHandlers<T>, 'items' | 'rules'>, b: Box) =>
+    !g.rules || previewMove(g.items, p.key, b, cols, rows, g.rules).valid
+  const fits = (b: Box) => allow({ items, rules }, b)
+  const turn = editing && selected && canRotate ? rotateStep(p, allowed, others, cols, rows) : undefined
   const select = () => grid.current.onSelect?.(p.key)
   const activate = (hold: boolean) => grid.current.onActivate?.(p, hold)
   const twice = double ? () => grid.current.onActivate?.(p, false, true) : undefined
@@ -139,7 +141,7 @@ function Slot<T extends GridItem>({
         selected,
         allowed,
         canRotate,
-        ruled,
+        ruled: (b) => (b && allow(grid.current, b) ? b : null),
         onSelect: select,
         // a held key goes down and up again
         onTap: pressHold
@@ -157,7 +159,7 @@ function Slot<T extends GridItem>({
         goToPage: (page) => grid.current.goToPage(page),
         labels,
       })}
-      rotate={editing && selected && canRotate ? ruled(rotateStep(p, allowed, others, cols, rows)) : undefined}
+      rotate={turn && (fits(turn) ? turn : null)}
       onCommit={commit}
       onHover={(to) => grid.current.setHover(to.x === p.x && to.y === p.y ? null : { key: p.key, to })}
       fits={rules ? fits : undefined}

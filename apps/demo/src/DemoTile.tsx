@@ -96,7 +96,7 @@ export function SampleTile({
   )
 }
 
-/** One dashboard item of the grid demos as a sample tile. */
+/** One item of the grid demos as a sample tile. */
 export function DemoTile({ t, item, width, height }: { t: Theme; item: DemoItem; width: number; height: number }) {
   return <SampleTile t={t} width={width} height={height} label={item.label} icon={item.icon} value={item.value} />
 }

@@ -46,6 +46,7 @@ export function NumberField({
   hideButtons,
   labels: own,
   disabled,
+  readOnly: fixed,
   suffix,
   name,
   inputProps,
@@ -55,11 +56,12 @@ export function NumberField({
   const labels = useLabels('numberField', own)
   const locale = useLocale(ownLocale)
   const num = useNumberField({ value: valueProp, defaultValue, onChange, min, max, locale, format, disabled })
+  const readOnly = fixed ?? inputProps?.readOnly
   const { now, stepTo, release } = num
   const write = (v: number | null) => writeNumber(v, { locale, format })
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(e)
-    if (e.defaultPrevented || composing(e) || inputProps?.readOnly) return
+    if (e.defaultPrevented || composing(e) || readOnly) return
     const d = { ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key]
     if (d !== undefined) {
       e.preventDefault()
@@ -72,7 +74,7 @@ export function NumberField({
     }
   }
   const button = (d: number, icon: string, label: string) => {
-    const off = disabled || inputProps?.readOnly || num.atEnd(d)
+    const off = disabled || readOnly || num.atEnd(d)
     return (
       <button
         type="button"
@@ -104,6 +106,7 @@ export function NumberField({
       {...field}
       className={cx('vsl-number-field', className)}
       disabled={disabled}
+      readOnly={readOnly}
       suffix={suffix}
       value={num.text}
       onChange={num.type}

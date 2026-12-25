@@ -7,8 +7,10 @@ import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useT, rad } from './base'
-import { boxStyle, handleProps, type StyleProps } from '../system'
+import { a11yProps, ariaState, isRtl, mono, pstate, ui, useT, rad, px, sized } from './base'
+import { CheckBox } from './check'
+import { ControlFrame, type ControlFrameProps } from './fieldbox'
+import type { StyleProps } from '../system'
 
 export interface TreeRow {
   path: string
@@ -29,26 +31,6 @@ export interface TreeSection {
   disabled?: boolean
 }
 
-function Box({ t, on, mixed }: { t: Theme; on: boolean; mixed?: boolean }) {
-  const fill = on || !!mixed
-  return (
-    <View
-      style={{
-        width: 22,
-        height: 22,
-        borderRadius: rad(t, 6),
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: fill ? t.primary : 'transparent',
-        borderWidth: fill ? 0 : 2,
-        borderColor: t.onVar,
-      }}
-    >
-      {fill ? <Icon name={mixed ? 'remove_bold' : 'check_bold'} size={17} color={t.onPrimary} /> : null}
-    </View>
-  )
-}
-
 const EMPTY: string[] = []
 
 export function TreeSelect({
@@ -58,8 +40,9 @@ export function TreeSelect({
   onChange,
   defaultExpanded,
   labels: own,
+  disabled: off,
   t: tp,
-  ...box
+  ...frame
 }: {
   sections: TreeSection[]
   /** Ticked item paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
@@ -70,8 +53,11 @@ export function TreeSelect({
   /** Rows open at first: section ids and `section/group` keys. Default: the first section. */
   defaultExpanded?: string[]
   labels?: LabelsOf<'treeSelect'>
+  /** The rows still open and close, but can't be ticked. */
+  disabled?: boolean
   t?: Theme
-} & StyleProps) {
+} & ControlFrameProps &
+  StyleProps) {
   const labels = useLabels('treeSelect', own)
   const t = useT(tp)
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
@@ -91,6 +77,7 @@ export function TreeSelect({
   const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length
   // Ticks every row, or clears them when all are ticked already.
   const setAll = (rows: TreeRow[]) => {
+    if (off) return
     const all = count(rows) === rows.length
     const next = new Set(on)
     for (const r of rows) {
@@ -99,20 +86,27 @@ export function TreeSelect({
     }
     setChecked([...next])
   }
-  const rowStyle = (pl: number, off?: boolean) => (s: Parameters<typeof pstate>[0]) => ({
-    height: 40,
-    borderRadius: rad(t, 12),
-    paddingLeft: pl,
-    paddingRight: 10,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 10,
-    opacity: off ? 0.45 : 1,
-    backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
-  })
+  const rowStyle = (pl: number, dim?: boolean) => (s: Parameters<typeof pstate>[0]) =>
+    sized(t, {
+      minHeight: 40,
+      borderRadius: rad(t, 12),
+      paddingLeft: pl,
+      paddingRight: 10,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: 10,
+      opacity: dim ? 0.45 : 1,
+      backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
+    })
   const chevron = (k: string) => (
-    <View style={{ width: 20, alignItems: 'center', transform: [{ rotate: open[k] ? '0deg' : '-90deg' }] }}>
-      <Icon name="expand_more" size={20} color={t.onVar} />
+    <View
+      style={sized(t, {
+        width: 20,
+        alignItems: 'center',
+        transform: [{ rotate: open[k] ? '0deg' : isRtl() ? '90deg' : '-90deg' }],
+      })}
+    >
+      <Icon name="expand_more" size={px(t, 20)} color={t.onVar} />
     </View>
   )
   // A header reads as one expandable button; its tri-state box is reached as a custom action ("Select all").
@@ -130,7 +124,9 @@ export function TreeSelect({
         disabled,
       ),
       // A disabled section takes no screen-reader actions either (`disabled` only stops the press).
-      accessibilityActions: disabled ? [] : [{ name: 'activate' }, { name: 'selectAll', label: labels.selectAll }],
+      accessibilityActions: disabled
+        ? []
+        : [{ name: 'activate' }, ...(off ? [] : [{ name: 'selectAll', label: labels.selectAll }])],
       onAccessibilityAction: (e: AccessibilityActionEvent) => {
         if (disabled) return
         if (e.nativeEvent.actionName === 'selectAll') setAll(rows)
@@ -141,18 +137,18 @@ export function TreeSelect({
   const triBox = (rows: TreeRow[], disabled?: boolean) => {
     const n = count(rows)
     return (
-      <Pressable onPress={() => setAll(rows)} disabled={disabled} hitSlop={6}>
-        <Box t={t} on={n === rows.length && n > 0} mixed={n > 0 && n < rows.length} />
+      <Pressable onPress={() => setAll(rows)} disabled={disabled || off} hitSlop={6}>
+        <CheckBox t={t} on={n === rows.length && n > 0} mixed={n > 0 && n < rows.length} />
       </Pressable>
     )
   }
   const title = (label: string) => (
-    <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, ...ui(700), fontSize: 14, color: t.on }}>
+    <Text numberOfLines={1} style={sized(t, { flex: 1, minWidth: 0, ...ui(700), fontSize: 14, color: t.on })}>
       {label}
     </Text>
   )
   const countText = (n: number, of: number) => (
-    <Text style={{ ...mono(400), fontSize: 12, color: t.onVar }}>
+    <Text style={sized(t, { ...mono(400), fontSize: 12, color: t.onVar })}>
       {n}/{of}
     </Text>
   )
@@ -161,74 +157,94 @@ export function TreeSelect({
     return (
       <Pressable
         key={r.path}
-        {...a11yProps({ role: 'checkbox', label: r.name, state: { checked: ron } })}
+        {...a11yProps({ role: 'checkbox', label: r.name, state: { checked: ron } }, off)}
+        disabled={off}
         accessibilityHint={r.warn ? labels.warn : r.path}
         onPress={() => setAll([r])}
         style={rowStyle(pl)}
       >
-        <View style={{ width: 20 }} />
-        <Box t={t} on={ron} />
+        <View style={sized(t, { width: 20 })} />
+        <CheckBox t={t} on={ron} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text numberOfLines={1} style={{ ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 }}>
+          <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 4 })}>
+            <Text
+              numberOfLines={1}
+              style={sized(t, { ...ui(500), fontSize: 14, color: ron ? t.on : t.onVar, flexShrink: 1 })}
+            >
               {r.name}
             </Text>
-            {r.warn ? <Icon name="warning" filled size={15} color={t.warn} /> : null}
+            {r.warn ? <Icon name="warning" filled size={px(t, 15)} color={t.warn} /> : null}
           </View>
-          <Text numberOfLines={1} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
+          <Text numberOfLines={1} style={sized(t, { ...mono(400), fontSize: 11, color: t.onVar })}>
             {r.warn ? labels.warn : r.path}
           </Text>
         </View>
-        {r.value ? <Text style={{ ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on }}>{r.value}</Text> : null}
+        {r.value ? (
+          <Text style={sized(t, { ...mono(700), fontSize: 13, color: r.crit ? t.crit : t.on })}>{r.value}</Text>
+        ) : null}
       </Pressable>
     )
   }
   return (
-    <View
-      {...handleProps(box)}
-      style={[
-        { borderRadius: rad(t, 22), backgroundColor: t.s2, padding: 6, gap: 1, alignSelf: 'stretch' },
-        boxStyle(box),
-      ]}
-    >
-      {sections.map((s) => {
-        const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
-        const loose = s.rows.filter((r) => !r.group)
-        return (
-          <View key={s.id} style={{ gap: 1 }}>
-            <Pressable
-              {...header(s.id, s.name, s.rows, s.disabled)}
-              disabled={s.disabled}
-              onPress={() => flip(s.id)}
-              style={rowStyle(10, s.disabled)}
-            >
-              {chevron(s.id)}
-              {triBox(s.rows, s.disabled)}
-              <Icon name={s.icon} size={19} color={t.onVar} />
-              {title(s.name)}
-              {countText(count(s.rows), s.total)}
-            </Pressable>
-            {open[s.id] && !s.disabled
-              ? groups.map((g) => {
-                  const rows = s.rows.filter((r) => r.group === g)
-                  const key = `${s.id}/${g}`
-                  return (
-                    <View key={key} style={{ gap: 1 }}>
-                      <Pressable {...header(key, g, rows)} onPress={() => flip(key)} style={rowStyle(36)}>
-                        {chevron(key)}
-                        {triBox(rows)}
-                        {title(g)}
-                        {countText(count(rows), rows.length)}
-                      </Pressable>
-                      {open[key] ? rows.map((r) => leaf(r, 62)) : null}
-                    </View>
-                  )
-                })
-              : null}
-            {open[s.id] && !s.disabled ? loose.map((r) => leaf(r, 36)) : null}
-          </View>
-        )
-      })}
-    </View>
+    <ControlFrame t={t} props={frame}>
+      {({ handle, style, a11y }) => (
+        <View
+          role="group"
+          {...ariaState({ disabled: !!off })}
+          {...a11y}
+          {...handle}
+          style={[
+            sized(t, {
+              borderRadius: rad(t, 22),
+              backgroundColor: t.s2,
+              padding: 6,
+              gap: 1,
+              alignSelf: 'stretch',
+              opacity: off ? 0.45 : 1,
+            }),
+            style,
+          ]}
+        >
+          {sections.map((s) => {
+            const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
+            const loose = s.rows.filter((r) => !r.group)
+            return (
+              <View key={s.id} style={sized(t, { gap: 1 })}>
+                <Pressable
+                  {...header(s.id, s.name, s.rows, s.disabled)}
+                  disabled={s.disabled}
+                  onPress={() => flip(s.id)}
+                  style={rowStyle(10, s.disabled)}
+                >
+                  {chevron(s.id)}
+                  {triBox(s.rows, s.disabled)}
+                  <Icon name={s.icon} size={px(t, 19)} color={t.onVar} />
+                  {title(s.name)}
+                  {countText(count(s.rows), s.total)}
+                </Pressable>
+                {open[s.id] && !s.disabled
+                  ? groups.map((g) => {
+                      const rows = s.rows.filter((r) => r.group === g)
+                      const key = `${s.id}/${g}`
+                      return (
+                        <View key={key} style={sized(t, { gap: 1 })}>
+                          <Pressable {...header(key, g, rows)} onPress={() => flip(key)} style={rowStyle(36)}>
+                            {chevron(key)}
+                            {triBox(rows)}
+                            {title(g)}
+                            {countText(count(rows), rows.length)}
+                          </Pressable>
+                          {open[key] ? rows.map((r) => leaf(r, 62)) : null}
+                        </View>
+                      )
+                    })
+                  : null}
+                {open[s.id] && !s.disabled ? loose.map((r) => leaf(r, 36)) : null}
+              </View>
+            )
+          })}
+        </View>
+      )}
+    </ControlFrame>
   )
 }

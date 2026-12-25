@@ -1,4 +1,4 @@
-// The canon's motion, read from the stylesheets: what moves on which curve and for how long.
+// The motion of the design, read from the stylesheets: what moves on which curve and for how long.
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 

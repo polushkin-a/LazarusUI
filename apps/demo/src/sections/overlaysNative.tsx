@@ -12,8 +12,8 @@ function Filters() {
   const [unread, setUnread] = useState(true)
   return (
     <Row col>
-      <Toggle card title="Only unread" on={unread} onChange={setUnread} />
-      <Toggle card title="With attachments" on={!unread} onChange={(on) => setUnread(!on)} />
+      <Toggle card label="Only unread" on={unread} onChange={setUnread} />
+      <Toggle card label="With attachments" on={!unread} onChange={(on) => setUnread(!on)} />
     </Row>
   )
 }
@@ -21,7 +21,7 @@ function Reminder({ close }: { close: () => void }) {
   const [on, setOn] = useState(true)
   return (
     <Row col>
-      <Toggle title="Every day" on={on} onChange={setOn} />
+      <Toggle label="Every day" on={on} onChange={setOn} />
       <Button size="small" onClick={close}>
         Done
       </Button>

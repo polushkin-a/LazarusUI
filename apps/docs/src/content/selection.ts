@@ -67,16 +67,16 @@ export const SELECTION: DocPage[] = [
     slug: 'toggle',
     title: 'Toggle & Check',
     group: 'Selection',
-    summary: 'A switch row with a title and a second line, and a checkbox with a mixed state.',
+    summary: 'A switch row with a label and a second line, and a checkbox with a mixed state.',
     imports: ['Toggle', 'Check'],
     api: ['Toggle', 'Check'],
     demos: [
       {
         title: 'Toggle',
         code: `<Stack gap={8} width={360}>
-  <Toggle title="Launch at startup" sub="Start with Windows" defaultOn />
-  <Toggle title="Card form" sub="An --vsl-s2 panel around the row" card />
-  <Toggle title="Disabled" disabled />
+  <Toggle label="Launch at startup" sub="Start with Windows" defaultOn />
+  <Toggle label="Card form" sub="An --vsl-s2 panel around the row" card />
+  <Toggle label="Disabled" disabled />
   <Row gap={12}><Toggle aria-label="Bare switch" /><Text variant="label">A bare switch</Text></Row>
 </Stack>`,
       },
@@ -106,8 +106,8 @@ export const SELECTION: DocPage[] = [
     ],
     a11y: [
       'Toggle is a `switch`, Check a `checkbox` (`aria-checked="mixed"` too); both take focus and flip with Space.',
-      'Toggle is named by its title and described by its subtitle.',
-      'Both work controlled (`on`) or uncontrolled (`defaultOn` for Check); `name` submits them with a `<form>`.',
+      'Toggle is named by its label and described by its second line.',
+      'Both work controlled (`on`) or uncontrolled (`defaultOn`); `name` submits them with a `<form>`.',
     ],
   },
   {
@@ -130,6 +130,16 @@ export const SELECTION: DocPage[] = [
       { value: 'oled', label: 'OLED', sub: 'Pure black, saves power' },
     ]}
   />
+</Stack>`,
+      },
+      {
+        title: 'Label, hint and error',
+        text: 'The same three props as on a text field. `Segmented`, `ConnectedGroup`, `MultiSelect`, `IconGrid`, `TreeSelect` and `Stepper` take them too.',
+        code: `<Stack gap={24} width={360}>
+  <RadioGroup label="Delivery" required error="Pick one to go on"
+    options={[{ value: 'post', label: 'By post' }, { value: 'pick', label: 'Pick it up' }]} />
+  <Segmented label="View" helper="For this folder only" fullWidth defaultValue="grid"
+    options={[{ value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' }]} />
 </Stack>`,
       },
     ],
@@ -223,6 +233,15 @@ export const SELECTION: DocPage[] = [
 </Stack>`,
       },
       {
+        title: 'Save when the drag is over',
+        text: '`onChange` runs at every step, `onChangeEnd` once, with the value the drag or the key press ended on.',
+        code: `function Demo() {
+  const [v, setV] = useState(40)
+  const [saved, setSaved] = useState(40)
+  return <Slider label="Volume" width={380} value={v} onChange={setV} onChangeEnd={setSaved} helper={'Saved: ' + saved} />
+}`,
+      },
+      {
         title: 'Hue',
         code: `function Demo() {
   const [h, setH] = useState(265)
@@ -280,7 +299,8 @@ export const SELECTION: DocPage[] = [
       },
     ],
     a11y: [
-      'MultiSelect is a `group` of `checkbox` rows; it works controlled or with `defaultSelected`, and `name` submits every value.',
+      'MultiSelect is a `group` of `checkbox` rows; it works controlled or with `defaultValue`, and `name` submits every value.',
+      "Give an icon of an IconGrid a name in words with `{ name: 'bolt', label: 'Lightning' }`: without one its own name is read out.",
       'IconGrid is a `radiogroup` with one tab stop: the arrows move in two dimensions and pick the icon.',
     ],
     tokens: [

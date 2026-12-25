@@ -395,6 +395,7 @@ body {
   max-width: 72ch;
   & code {
     font: 500 0.9em var(--vsl-font-mono);
+    overflow-wrap: anywhere; /* a long name must not widen the page of a phone */
     color: var(--vsl-on);
     background: var(--vsl-s2);
     padding: 1px 6px;
@@ -437,6 +438,7 @@ body {
   }
   & :not(pre) > code {
     font: 500 0.88em var(--vsl-font-mono);
+    overflow-wrap: anywhere; /* a long name must not widen the page of a phone */
     color: var(--vsl-on);
     background: var(--vsl-s2);
     padding: 1px 6px;

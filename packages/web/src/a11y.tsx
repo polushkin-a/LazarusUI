@@ -6,10 +6,10 @@
 // - floating layers: popups go to the browser's top layer (`popover`) so no `overflow: hidden` ancestor clips them,
 //   while staying in the DOM tree, so they still inherit the theme's CSS variables.
 // Not part of the public API.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled, useIsoLayoutEffect } from '@vessel-ui/core/react'
 import type { FloatAlign, FloatSide } from '@vessel-ui/core'
 import { clamp, placeFloating } from '@vessel-ui/core/internal'
-import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
+import { type KeyboardEvent, type RefObject, useRef } from 'react'
 
 /** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
 export const composing = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
@@ -105,7 +105,7 @@ export function useRovingKeys({
 }
 
 /** The index that takes the tab stop: the selected item, or else the first enabled one. */
-export function tabStop<T>(items: T[], isSelected: (t: T) => boolean, isDisabled: (t: T) => boolean = () => false) {
+function tabStop<T>(items: T[], isSelected: (t: T) => boolean, isDisabled: (t: T) => boolean = () => false) {
   const sel = items.findIndex((t) => isSelected(t) && !isDisabled(t))
   return sel >= 0 ? sel : items.findIndex((t) => !isDisabled(t))
 }
@@ -119,13 +119,15 @@ export interface ChoiceOptions<O extends { value: string; disabled?: boolean }> 
   onChange?: (v: string) => void
   /** Disables every option. */
   disabled?: boolean
+  required?: boolean
+  invalid?: boolean
   /** The caller's own key handler: runs first, and `preventDefault()` there skips the arrow keys. */
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void
 }
 
 // Option values become id parts: anything but letters, digits and `-` is escaped (` ` → `_20`), so a value with
 // spaces still makes one id that aria-controls / aria-labelledby can name.
-const idPart = (v: string) => v.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)
+export const idPart = (v: string) => v.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)
 /** The id of tab `value` in the tab list `base`. */
 export const tabId = (base: string, v: string) => `${base}-tab-${idPart(v)}`
 /** The id of the panel for tab `value` in the tab list `base`. */
@@ -138,7 +140,7 @@ export const panelId = (base: string, v: string) => `${base}-panel-${idPart(v)}`
  */
 function useSingleChoice<O extends { value: string; disabled?: boolean }>(
   kind: 'radio' | 'tab',
-  { options, value: valueProp, defaultValue, onChange, disabled, onKeyDown }: ChoiceOptions<O>,
+  { options, value: valueProp, defaultValue, onChange, disabled, required, invalid, onKeyDown }: ChoiceOptions<O>,
   /** A tab list's `id`: the tabs get ids, and the selected one points at its `TabPanel`. */
   base?: string,
 ) {
@@ -154,6 +156,8 @@ function useSingleChoice<O extends { value: string; disabled?: boolean }>(
       role: tab ? 'tablist' : 'radiogroup',
       'aria-orientation': tab ? 'horizontal' : undefined,
       'aria-disabled': disabled || undefined,
+      'aria-required': tab ? undefined : required || undefined,
+      'aria-invalid': (!tab && invalid) || undefined,
       onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(e)
         roving(e)
@@ -185,8 +189,7 @@ export const useRadioGroup = <O extends { value: string; disabled?: boolean }>(o
 export const useTabList = <O extends { value: string; disabled?: boolean }>(opts: ChoiceOptions<O>, id?: string) =>
   useSingleChoice('tab', opts, id)
 
-/** A layout effect in the browser, a plain effect on the server (where layout effects warn). */
-export const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+export { useIsoLayoutEffect }
 
 export interface FloatingOptions {
   /** Preferred side; flips when there isn't room. Default `bottom`. */
@@ -197,6 +200,21 @@ export interface FloatingOptions {
   offset?: number
   /** Make the layer at least as wide as the anchor. */
   matchWidth?: boolean
+}
+
+/** A ref for the chosen item of a row that scrolls: keeps it in sight as `value` changes, without scrolling the page. */
+export function useInView(value: unknown): RefObject<HTMLButtonElement | null> {
+  const item = useRef<HTMLButtonElement>(null)
+  useIsoLayoutEffect(() => {
+    const el = item.current
+    const r = el?.parentElement
+    if (!r || !el || r.scrollWidth <= r.clientWidth) return
+    const box = r.getBoundingClientRect()
+    const at = el.getBoundingClientRect()
+    if (at.left < box.left) r.scrollLeft += at.left - box.left
+    else if (at.right > box.right) r.scrollLeft += at.right - box.right
+  }, [value])
+  return item
 }
 
 /**

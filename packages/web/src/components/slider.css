@@ -63,11 +63,14 @@
     display: flex;
     align-items: center;
     cursor: ew-resize;
-    touch-action: none;
+    touch-action: pan-y;
     border-radius: calc(999px * var(--vsl-radius-scale, 1));
   }
   .vsl-slider__track:focus-visible {
     outline: none;
+  }
+  .vsl-slider[data-readonly] .vsl-slider__track {
+    cursor: default;
   }
   .vsl-slider__fill {
     position: absolute;

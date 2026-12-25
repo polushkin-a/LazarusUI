@@ -97,6 +97,9 @@
     height: calc(20px * var(--vsl-scale, 1));
     color: var(--vsl-on-var);
   }
+  .vsl-list-row__chevron:dir(rtl) {
+    transform: scaleX(-1);
+  }
   @media (forced-colors: active) {
     .vsl-list-row {
       border: 1px solid CanvasText;

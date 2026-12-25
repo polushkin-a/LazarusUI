@@ -109,7 +109,7 @@ export const ACCORDION: DocPage = {
         value={open}
         onChange={setOpen}
         items={[
-          { value: 'a', title: 'Notifications', content: <Toggle title="Play a sound" defaultOn /> },
+          { value: 'a', title: 'Notifications', content: <Toggle label="Play a sound" defaultOn /> },
           { value: 'b', title: 'Storage', content: <Progress value={0.62} aria-label="Storage used" /> },
         ]}
       />

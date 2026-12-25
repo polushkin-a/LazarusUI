@@ -32,6 +32,9 @@
     width: calc(20px * var(--vsl-scale, 1));
     height: calc(20px * var(--vsl-scale, 1));
   }
+  .vsl-breadcrumbs__back-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
   .vsl-breadcrumbs__list {
     display: contents;
   }

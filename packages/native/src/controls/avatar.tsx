@@ -6,7 +6,7 @@ import { Image, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { initials } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
-import { mono, rad, ui, useT } from './base'
+import { mono, rad, ui, useT, px, sized } from './base'
 import { type Tone, tones } from './tones'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -80,14 +80,14 @@ export function Avatar({
       aria-hidden={!label}
       {...handleProps(box)}
       style={[
-        {
+        sized(t, {
           width: d,
           height: d,
           borderRadius: radius,
           backgroundColor: c.bg,
           alignItems: 'center',
           justifyContent: 'center',
-        },
+        }),
         group.stacked ? { boxShadow: `0 0 0 2px ${ring}` } : null,
         boxStyle(box),
       ]}
@@ -96,16 +96,18 @@ export function Avatar({
         <Image
           source={{ uri: src }}
           onError={() => setFailed(src)}
-          style={{ width: '100%', height: '100%', borderRadius: radius }}
+          style={sized(t, { width: '100%', height: '100%', borderRadius: radius })}
         />
       ) : letters ? (
-        <Text style={{ ...ui(700), fontSize: d * 0.38, color: c.fg }}>{letters}</Text>
+        <Text allowFontScaling={false} style={{ ...ui(700), fontSize: px(t, d * 0.38), color: c.fg }}>
+          {letters}
+        </Text>
       ) : (
-        <Icon name={icon} filled size={d * 0.58} color={c.fg} />
+        <Icon name={icon} filled size={px(t, d * 0.58)} color={c.fg} />
       )}
       {status ? (
         <View
-          style={{
+          style={sized(t, {
             position: 'absolute',
             end: out,
             bottom: out,
@@ -117,7 +119,7 @@ export function Avatar({
             borderWidth: status === 'offline' ? 2 : 0,
             borderColor: t.onVar,
             boxShadow: `0 0 0 2px ${ring}`,
-          }}
+          })}
         />
       ) : null}
     </View>
@@ -163,7 +165,7 @@ export function AvatarGroup({
         style={[{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' }, boxStyle(box)]}
       >
         {shown.map((c, i) => (
-          <View key={c.key} style={{ marginStart: i ? -8 : 0 }}>
+          <View key={c.key} style={sized(t, { marginStart: i ? -8 : 0 })}>
             {c}
           </View>
         ))}
@@ -172,7 +174,7 @@ export function AvatarGroup({
             accessible
             accessibilityRole="image"
             accessibilityLabel={labels.more(more)}
-            style={{
+            style={sized(t, {
               marginStart: shown.length ? -8 : 0,
               width: d,
               height: d,
@@ -181,10 +183,13 @@ export function AvatarGroup({
               alignItems: 'center',
               justifyContent: 'center',
               boxShadow: `0 0 0 2px ${ring ?? t.bg}`,
-            }}
+            })}
           >
             {/* the mark keeps the plus before the number in a right-to-left layout */}
-            <Text style={{ ...mono(700), fontSize: d * 0.32, color: t.onVar }}>{`\u200E+${more}`}</Text>
+            <Text
+              allowFontScaling={false}
+              style={{ ...mono(700), fontSize: px(t, d * 0.32), color: t.onVar }}
+            >{`\u200E+${more}`}</Text>
           </View>
         ) : null}
       </View>

@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { layout } from '../../vite/layout'
-import { Check, FieldLabel, FieldText, IconGrid, MultiSelect, Note, Switch, Toggle } from './fields'
+import { Check, MultiSelect } from './check'
+import { FieldLabel, FieldText, Note } from './fields'
+import { IconGrid } from './icongrid'
+import { Switch, Toggle } from './switch'
 
 describe('FieldLabel, FieldText, Note, Check', () => {
   it('a label with its kind; the text field types; notes in each tone; the check box in each state', () => {
@@ -38,8 +41,8 @@ describe('Switch and Toggle', () => {
     render(
       <>
         <Switch on={false} onChange={onValueChange} />
-        <Toggle title="Wi-Fi" sub="Home" on onChange={onChange} card />
-        <Toggle title="Off" on={false} disabled onChange={onChange} />
+        <Toggle label="Wi-Fi" sub="Home" on onChange={onChange} card />
+        <Toggle label="Off" on={false} disabled onChange={onChange} />
       </>,
     )
     const sw = screen.getAllByRole('switch')

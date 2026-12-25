@@ -12,7 +12,7 @@ import {
   type Tokens,
 } from './palettes'
 
-// Colours come from the v2 oklch generator (`./palettes`). This file assembles a full RN-ready
+// Colours come from the oklch generator (`./palettes`). This file assembles a full RN-ready
 // `Theme` from those tokens and adds what the generator doesn't carry (shadows).
 
 export interface Shadow {
@@ -28,6 +28,10 @@ export interface Theme extends Tokens {
   dark: boolean
   /** React Native: multiplies the corner radii (the `radiusScale` of its VesselProvider). Default 1. */
   radiusScale?: number
+  /** React Native: multiplies the sizes of the controls (the `scale` of its VesselProvider). Default 1. */
+  scale?: number
+  /** React Native: multiplies the text of the controls (the `fontScale` of its VesselProvider). Default 1. */
+  fontScale?: number
   // shadows (RN elevation — not expressible as an oklch token)
   shadowCard: Shadow
   shadowButton: Shadow
@@ -41,7 +45,7 @@ const shadow = (color: string, h: number, r: number, o: number, e: number): Shad
   elevation: e,
 })
 
-/** Wrap a v2 token set into a full Theme (adds the shadows). */
+/** Wrap a token set into a full Theme (adds the shadows). */
 function buildTheme(t: Tokens, dark: boolean, shadowColor?: string): Theme {
   const sh = shadowColor ?? (dark ? '#000000' : '#3a3a55')
   return {
@@ -114,8 +118,8 @@ const paintable = (tokens: Partial<Tokens> | undefined): Partial<Tokens> =>
   Object.fromEntries(Object.entries(tokens ?? {}).map(([k, v]) => [k, toPaint(v as string)]))
 
 /** The active Theme as CSS custom properties for DOM surfaces (applied inline on the root element), so the
- * hand-written HTML/CSS surfaces track the active palette from one source. Structural extras stay in
- * index.css keyed on [data-theme]. */
+ * hand-written HTML/CSS surfaces track the active palette from one source. Whatever else a scheme
+ * changes in your own CSS can be keyed on `[data-theme]`. */
 export function themeCssVars(t: Theme): Record<string, string> {
   const sc = t.shadowCard
   return {
@@ -308,8 +312,8 @@ export function zone(t: Theme, v: number, warn: number, crit: number): string {
   return l === 2 ? t.crit : l === 1 ? t.warn : t.ok
 }
 
-// Tile canon fill colour (bars, gauge arcs): the OK state fills with `primary`, not the green `ok`
-// status — `bc: var(--${st==='ok'?'primary':st})`. Green (`ok`) is reserved for voice/speaking accents.
+// The fill of a bar or a gauge: while all is well it is `primary`, not the green `ok`, which says that something has
+// just gone right.
 export function zoneFill(t: Theme, v: number, warn: number, crit: number): string {
   const l = level(v, warn, crit)
   return l === 2 ? t.crit : l === 1 ? t.warn : t.primary

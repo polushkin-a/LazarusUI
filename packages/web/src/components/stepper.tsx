@@ -4,18 +4,20 @@
 // Tokens: --vsl-stepper-height 44 · --vsl-stepper-radius 22 · --vsl-stepper-button 36 · --vsl-stepper-font-size 17 ·
 // --vsl-stepper-value-width (64, 84 with a unit). Parts: .vsl-stepper[data-unit][data-editing][data-disabled] ·
 // __button · __icon · __value · __unit · __input.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp as clampTo, numberOf, stepBy } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
 import { composing } from '../a11y'
-import { FormValue } from '../form'
+import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
+import { type CSSVars, type NativeProps, type Size, type StyleProps, toCss } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './stepper.css'
 
 export interface StepperProps
   extends StyleProps,
+    Omit<ControlFrameProps, 'required'>,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled stepper. */
   value?: number
@@ -32,11 +34,11 @@ export interface StepperProps
   valueWidth?: Size
   /** Turn a typed string into a number (default: a number, with a decimal point or comma). */
   parse?: (s: string) => number
-  /** How the value reads (default as-is). */
+  /** How the value reads. Default: as the VesselProvider's `locale` writes a number. */
   format?: (v: number) => string
   /** Accessible names of the buttons. */
   labels?: LabelsOf<'stepper'>
-  /** Accessible name of the value (and the group). Default: `labels.name`. */
+  /** Accessible name of the value (and the group). Default: the `label`, else `labels.name`. */
   'aria-label'?: string
   /** Submits the value with a `<form>` under this name. */
   name?: string
@@ -51,17 +53,18 @@ export function Stepper({
   max = 100,
   step = 1,
   suffix = '',
-  disabled,
+  disabled: off,
   valueWidth,
   parse = (s) => numberOf(s) ?? Number.NaN,
-  format = String,
+  format: ownFormat,
   labels: own,
-  'aria-label': ariaLabel,
   name: fieldName,
   ...props
 }: StepperProps) {
   const labels = useLabels('stepper', own)
-  const label = ariaLabel ?? labels.name
+  const write = useNumberText()
+  const format = ownFormat ?? write
+  const [disabled, probe] = useDisabled(off)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [editing, setEditing] = useState(false)
   const clamp = (v: number) => clampTo(v, min, max)
@@ -94,89 +97,99 @@ export function Stepper({
     if (v !== value) setValue(v)
   }
   const vars: CSSVars = { '--vsl-stepper-value-width': toCss(valueWidth) }
-  const { className, style, rest } = rootProps('vsl-stepper', props, vars)
   return (
-    // biome-ignore lint/a11y/useSemanticElements: an inline pill, not a form section — a <fieldset> brings UA borders
-    <div
-      role="group"
-      aria-label={label}
-      aria-disabled={disabled || undefined}
-      data-unit={suffix ? '' : undefined}
-      data-editing={editing || undefined}
-      data-disabled={disabled || undefined}
-      {...rest}
-      className={className}
-      style={style}
-    >
-      <button
-        type="button"
-        className="vsl-stepper__button"
-        // At a limit the button only reads as disabled (aria-disabled): a real `disabled` would drop the keyboard focus
-        // that pressed it to <body>.
-        disabled={disabled}
-        aria-disabled={(!disabled && value <= min) || undefined}
-        onClick={() => value > min && setValue(stepBy(value, -step, min, max))}
-        title={dec}
-        aria-label={dec}
-      >
-        <Icon className="vsl-stepper__icon" name="remove_bold" />
-      </button>
-      {editing ? (
-        <input
-          className="vsl-stepper__input"
-          // biome-ignore lint/a11y/noAutofocus: the input only mounts when the user taps the value to type
-          autoFocus
-          aria-label={label}
-          inputMode="decimal"
-          defaultValue={value}
-          onKeyDown={(e) => {
-            if ((e.key !== 'Enter' && e.key !== 'Escape') || composing(e)) return
-            e.preventDefault()
-            cancelled.current = e.key === 'Escape'
-            refocus.current = true
-            e.currentTarget.blur()
-          }}
-          onBlur={(e) => {
-            const n = parse(e.target.value)
-            if (!cancelled.current && e.target.value.trim() !== '' && !Number.isNaN(n)) {
-              const v = clamp(n)
-              if (v !== value) setValue(v)
-            }
-            cancelled.current = false
-            setEditing(false)
-          }}
-        />
-      ) : (
-        <span
-          className="vsl-stepper__value"
-          ref={valueEl}
-          role="spinbutton"
-          aria-label={label}
-          aria-valuetext={`${format(value)}${suffix}`}
-          tabIndex={disabled ? -1 : 0}
-          aria-disabled={disabled || undefined}
-          aria-valuenow={value}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          onClick={disabled ? undefined : () => setEditing(true)}
-          onKeyDown={onValueKey}
-        >
-          {format(value)}
-          {suffix && <span className="vsl-stepper__unit"> {suffix.trim()}</span>}
-        </span>
-      )}
-      <button
-        type="button"
-        className="vsl-stepper__button"
-        disabled={disabled}
-        aria-disabled={(!disabled && value >= max) || undefined}
-        onClick={() => value < max && setValue(stepBy(value, step, min, max))}
-        title={inc}
-        aria-label={inc}
-      >
-        <Icon className="vsl-stepper__icon" name="add_bold" />
-      </button>
-      <FormValue name={fieldName} value={value} disabled={disabled} onReset={reset} />
-    </div>
+    <ControlFrame name="vsl-stepper" vars={vars} props={props} inline>
+      {({ className, style, rest, a11y }) => {
+        const name = {
+          ...a11y,
+          'aria-label': a11y['aria-label'] ?? (a11y['aria-labelledby'] ? undefined : labels.name),
+        }
+        return (
+          // biome-ignore lint/a11y/useSemanticElements: an inline pill, not a form section — a <fieldset> brings UA borders
+          <div
+            role="group"
+            {...name}
+            aria-disabled={disabled || undefined}
+            data-unit={suffix ? '' : undefined}
+            data-editing={editing || undefined}
+            data-disabled={disabled || undefined}
+            {...rest}
+            className={className}
+            style={style}
+          >
+            <button
+              type="button"
+              className="vsl-stepper__button"
+              // At a limit the button only reads as disabled (aria-disabled): a real `disabled` would drop the keyboard focus
+              // that pressed it to <body>.
+              disabled={disabled}
+              aria-disabled={(!disabled && value <= min) || undefined}
+              onClick={() => value > min && setValue(stepBy(value, -step, min, max))}
+              title={dec}
+              aria-label={dec}
+            >
+              <Icon className="vsl-stepper__icon" name="remove_bold" />
+            </button>
+            {editing ? (
+              <input
+                className="vsl-stepper__input"
+                // biome-ignore lint/a11y/noAutofocus: the input only mounts when the user taps the value to type
+                autoFocus
+                {...name}
+                inputMode="decimal"
+                defaultValue={value}
+                onKeyDown={(e) => {
+                  if ((e.key !== 'Enter' && e.key !== 'Escape') || composing(e)) return
+                  e.preventDefault()
+                  cancelled.current = e.key === 'Escape'
+                  refocus.current = true
+                  e.currentTarget.blur()
+                }}
+                onBlur={(e) => {
+                  const n = parse(e.target.value)
+                  if (!cancelled.current && e.target.value.trim() !== '' && !Number.isNaN(n)) {
+                    const v = clamp(n)
+                    if (v !== value) setValue(v)
+                  }
+                  cancelled.current = false
+                  setEditing(false)
+                }}
+              />
+            ) : (
+              <span
+                className="vsl-stepper__value"
+                ref={valueEl}
+                role="spinbutton"
+                {...name}
+                aria-invalid={props.error ? true : undefined}
+                aria-valuetext={`${format(value)}${suffix}`}
+                tabIndex={disabled ? -1 : 0}
+                aria-disabled={disabled || undefined}
+                aria-valuenow={value}
+                aria-valuemin={min}
+                aria-valuemax={max}
+                onClick={disabled ? undefined : () => setEditing(true)}
+                onKeyDown={onValueKey}
+              >
+                {format(value)}
+                {suffix && <span className="vsl-stepper__unit"> {suffix.trim()}</span>}
+              </span>
+            )}
+            <button
+              type="button"
+              className="vsl-stepper__button"
+              disabled={disabled}
+              aria-disabled={(!disabled && value >= max) || undefined}
+              onClick={() => value < max && setValue(stepBy(value, step, min, max))}
+              title={inc}
+              aria-label={inc}
+            >
+              <Icon className="vsl-stepper__icon" name="add_bold" />
+            </button>
+            <FormValue name={fieldName} value={value} disabled={disabled} probe={probe} onReset={reset} />
+          </div>
+        )
+      }}
+    </ControlFrame>
   )
 }

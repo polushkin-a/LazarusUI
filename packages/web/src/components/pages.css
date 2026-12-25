@@ -48,6 +48,8 @@
   }
   .vsl-page-strip__page[data-movable] {
     cursor: grab;
+    /* A finger along the strip drags the card, not the page. */
+    touch-action: pan-y;
   }
   .vsl-page-strip[data-dragging] .vsl-page-strip__page[data-movable] {
     cursor: grabbing;

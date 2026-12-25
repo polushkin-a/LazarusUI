@@ -14,7 +14,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useFormReset } from '../form'
+import { useDisabled, useFormReset } from '../form'
 import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, cx, type NativeProps, type Size, toCss, useMergedRef } from '../system'
 import { FieldFrame, type FieldFrameProps, type FieldSize, fieldSizeVars } from './field'
@@ -69,6 +69,8 @@ export interface TextFieldProps extends FrameProps {
   /** Shows a `n / max` counter and caps the length. */
   maxLength?: number
   disabled?: boolean
+  /** Shows the text, and takes the focus, but can't be typed into. */
+  readOnly?: boolean
   type?: InputHTMLAttributes<HTMLInputElement>['type']
   name?: string
   autoFocus?: boolean
@@ -91,7 +93,8 @@ export function TextField({
   startAdornment,
   endAdornment,
   maxLength,
-  disabled,
+  disabled: off,
+  readOnly,
   type,
   name,
   autoFocus,
@@ -108,6 +111,7 @@ export function TextField({
   ...frame
 }: TextFieldProps) {
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
+  const [disabled, probe] = useDisabled(off)
   const own = useRef<HTMLInputElement>(null)
   useFormReset(own, reset)
   const meta = maxLength ? `${value.length} / ${maxLength}` : undefined
@@ -140,6 +144,7 @@ export function TextField({
           placeholder={placeholder}
           maxLength={maxLength}
           disabled={disabled}
+          readOnly={readOnly}
           type={type}
           name={name}
           // biome-ignore lint/a11y/noAutofocus: only when the caller asks for it
@@ -148,7 +153,7 @@ export function TextField({
           {...ids.control}
           {...inputProps}
           id={ids.control.id}
-          ref={useMergedRef(own, inputRef)}
+          ref={useMergedRef(own, inputRef, probe)}
           onChange={(e) => {
             inputProps?.onChange?.(e)
             setValue(e.target.value)
@@ -171,6 +176,8 @@ export interface TextAreaProps extends FrameProps {
   /** Visible rows. */
   rows?: number
   disabled?: boolean
+  /** Shows the text, and takes the focus, but can't be typed into. */
+  readOnly?: boolean
   name?: string
   /** `vertical` (default), `none`, `both`, `horizontal`. */
   resize?: 'vertical' | 'none' | 'both' | 'horizontal'
@@ -187,7 +194,8 @@ export function TextArea({
   placeholder,
   maxLength,
   rows,
-  disabled,
+  disabled: off,
+  readOnly,
   name,
   resize,
   areaHeight,
@@ -203,6 +211,7 @@ export function TextArea({
 }: TextAreaProps) {
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [focus, setFocus] = useState(false)
+  const [disabled, probe] = useDisabled(off)
   const own = useRef<HTMLTextAreaElement>(null)
   useFormReset(own, reset)
   const meta = focus ? `${value.length}${maxLength ? ` / ${maxLength}` : ''}` : undefined
@@ -226,12 +235,13 @@ export function TextArea({
         rows={rows}
         maxLength={maxLength}
         disabled={disabled}
+        readOnly={readOnly}
         name={name}
         aria-label={ariaLabel}
         {...ids.control}
         {...textareaProps}
         id={ids.control.id}
-        ref={useMergedRef(own, textareaRef)}
+        ref={useMergedRef(own, textareaRef, probe)}
         onFocus={(e) => {
           textareaProps?.onFocus?.(e)
           setFocus(true)

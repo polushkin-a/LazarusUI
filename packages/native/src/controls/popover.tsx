@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { ScrollView, type ScrollViewInstance, Text } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { isText, ui, useT, rad } from './base'
+import { isText, ui, useT, rad, px, sized } from './base'
 import { type PopupProps, Popup } from './overlay'
 import { Menu, type MenuEntry } from './surfaces'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
@@ -44,7 +44,7 @@ export function Popover({
     <Popup {...{ trigger, open, defaultOpen, onOpenChange, side, align, offset }}>
       {(close, room) => {
         const content = typeof children === 'function' ? children(close) : children
-        const { padding = 16, ...own } = boxStyle(box)
+        const { padding = px(t, 16), ...own } = boxStyle(box)
         return (
           <ScrollView
             {...(handleProps(box) as HandleProps<ScrollViewInstance>)}
@@ -54,9 +54,9 @@ export function Popover({
             style={[
               {
                 flexGrow: 0,
-                maxWidth: 360,
+                maxWidth: px(t, 360),
                 maxHeight: room,
-                borderRadius: rad(t, 20),
+                borderRadius: px(t, rad(t, 20)),
                 borderWidth: 1,
                 borderColor: t.outline,
                 backgroundColor: t.s1,
@@ -69,13 +69,13 @@ export function Popover({
             {title ? (
               <Text
                 accessibilityRole="header"
-                style={{ ...ui(700), fontSize: 15, letterSpacing: -0.15, color: t.on, marginBottom: 10 }}
+                style={sized(t, { ...ui(700), fontSize: 15, letterSpacing: -0.15, color: t.on, marginBottom: 10 })}
               >
                 {title}
               </Text>
             ) : null}
             {isText(content) ? (
-              <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.on }}>{content}</Text>
+              <Text style={sized(t, { ...ui(400), fontSize: 14, lineHeight: 20, color: t.on })}>{content}</Text>
             ) : (
               content
             )}
@@ -104,7 +104,7 @@ export function MenuButton({
   return (
     <Popup {...{ trigger, open, defaultOpen, onOpenChange, side, align, offset }}>
       {(close, room) => (
-        <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: rad(t, 18), overflow: 'visible' }}>
+        <ScrollView style={{ flexGrow: 0, maxHeight: room, borderRadius: px(t, rad(t, 18)), overflow: 'visible' }}>
           <Menu items={items} onClose={close} t={t} {...box} />
         </ScrollView>
       )}

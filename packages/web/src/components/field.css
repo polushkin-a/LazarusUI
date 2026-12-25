@@ -6,6 +6,12 @@
     gap: var(--vsl-field-gap, calc(7px * var(--vsl-scale, 1)));
     min-width: 0;
   }
+  /* Around a control as wide as its content. */
+  .vsl-field[data-inline] {
+    display: inline-flex;
+    align-items: flex-start;
+    max-width: 100%;
+  }
   .vsl-field__label {
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-label-font-size, calc(13.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));

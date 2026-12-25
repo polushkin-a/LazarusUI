@@ -1,5 +1,5 @@
 // Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
-// props, same canon geometry; colours come from the Theme (explicit `t` → nearest VesselProvider → palenight dark)
+// props, same geometry; colours come from the Theme (explicit `t` → nearest VesselProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
 import {
   Children,
@@ -9,6 +9,7 @@ import {
   type RefCallback,
   type RefObject,
   useCallback,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -18,7 +19,6 @@ import {
   Animated,
   type GestureResponderEvent,
   I18nManager,
-  type LayoutChangeEvent,
   Platform,
   Pressable,
   type PressableStateCallbackType,
@@ -28,15 +28,38 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { FONT, getTheme, type Theme } from '@vessel-ui/core'
-import { clamp, snapToStep } from '@vessel-ui/core/internal'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 import { springTo, useReducedMotion, useSprungShape } from './motion'
-import { useOptionalTheme } from '../theme/VesselProvider'
+import { useOptionalTheme, withKnobs } from '../theme/VesselProvider'
 
-/** The theme a control paints with: an explicit `t`, else the nearest VesselProvider, else palenight dark. */
+/** The theme a control paints with: an explicit `t` (with the sizes of the nearest VesselProvider), else the nearest VesselProvider, else palenight dark. */
 export function useT(t?: Theme): Theme {
   const ctx = useOptionalTheme()
-  return t ?? ctx ?? getTheme('palenight', 'dark')
+  return useMemo(() => (t ? withKnobs(t, ctx) : (ctx ?? getTheme('palenight', 'dark'))), [t, ctx])
+}
+
+const knob = (t: Theme, font: boolean) => (t.scale ?? 1) * (font ? (t.fontScale ?? 1) : 1)
+
+/** A size under the `scale` of the VesselProvider. */
+export const px = (t: Theme, n: number) => n * (t.scale ?? 1)
+
+const TEXT = /^(fontSize|lineHeight|letterSpacing)$/
+const SIZE =
+  /^((min|max)?(Width|Height)|width|height|padding.*|margin.*|gap|(row|column)Gap|top|left|right|bottom|start|end|border.*Radius)$/
+
+/**
+ * A control's own style under the `scale` and `fontScale` of the VesselProvider: every number that is a size grows, but
+ * lines, shadows and animated values. Not for what the app gives (`boxStyle`) or what was measured on the screen.
+ */
+export function sized<const S extends object>(t: Theme, style: S): S {
+  const [size, text] = [knob(t, false), knob(t, true)]
+  if (size === 1 && text === 1) return style
+  return Object.fromEntries(
+    Object.entries(style).map(([k, v]) => [
+      k,
+      typeof v !== 'number' ? v : TEXT.test(k) ? v * text : SIZE.test(k) ? v * size : v,
+    ]),
+  ) as S
 }
 
 /** A corner radius under the `radiusScale` of the VesselProvider. Circles (a radio, a status dot) stay as they are. */
@@ -125,6 +148,10 @@ export const InToastRegion = createContext(false)
 
 /** Whether the app runs right to left (react-native-web keeps no `isRTL` of its own). */
 export const isRtl = () => !!I18nManager.isRTL
+
+/** A place measured in the window, `x` from its left edge: right to left React Native takes `left` for the right one. */
+export const fromLeft = (x: number) =>
+  isRtl() && I18nManager.doLeftAndRightSwapInRTL !== false ? { right: x } : { left: x }
 
 /** Whether a node is nothing but text (`a string`, `{n} visits`): on a phone it must stand in a `<Text>`. */
 export const isText = (node: ReactNode) => {
@@ -223,41 +250,4 @@ export function useMergedRef<T>(own: RefObject<T | null>, given: Ref<T> | undefi
     },
     [own, given],
   )
-}
-
-/**
- * Horizontal drag along a track (Slider / VolumeFader): tap or drag sets the value; the responder keeps the drag
- * when the finger drifts off (the DOM's pointer capture). Right to left the low end is on the right, as
- * React Native mirrors the `left` of what is drawn on the track. Children must be `pointerEvents="none"`.
- */
-export function useTrack(
-  min: number,
-  max: number,
-  step: number,
-  onChange: ((v: number) => void) | undefined,
-  setDrag: (d: boolean) => void,
-) {
-  const w = useRef(1)
-  const origin = useRef(0)
-  const at = (pageX: number) => {
-    const f = clamp((pageX - origin.current) / w.current, 0, 1)
-    const way = isRtl() ? 1 - f : f
-    onChange?.(snapToStep(min + way * (max - min), min, max, step))
-  }
-  return {
-    onLayout: (e: LayoutChangeEvent) => {
-      w.current = Math.max(1, e.nativeEvent.layout.width)
-    },
-    onStartShouldSetResponder: () => !!onChange,
-    onMoveShouldSetResponder: () => !!onChange,
-    onResponderTerminationRequest: () => false,
-    onResponderGrant: (e: GestureResponderEvent) => {
-      origin.current = e.nativeEvent.pageX - e.nativeEvent.locationX
-      setDrag(true)
-      at(e.nativeEvent.pageX)
-    },
-    onResponderMove: (e: GestureResponderEvent) => at(e.nativeEvent.pageX),
-    onResponderRelease: () => setDrag(false),
-    onResponderTerminate: () => setDrag(false),
-  }
 }

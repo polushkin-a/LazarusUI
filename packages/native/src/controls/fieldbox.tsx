@@ -11,15 +11,20 @@ import {
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { pstate, ui, rad } from './base'
-import type { HandleProps } from '../system'
+import { pstate, ui, rad, px, sized } from './base'
+import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
 
-/** react-native-web draws a focus outline on inputs; the ring is ours. */
-export const NO_OUTLINE = { outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle
+/** What every text input in a pill starts from: no room of its own above and below (Android adds some), so the pill
+ * decides its height; and no focus outline of react-native-web: the ring is ours. */
+export const BARE_INPUT = {
+  paddingVertical: 0,
+  outlineStyle: 'none',
+  outlineWidth: 0,
+} as unknown as TextStyle
 
 export function Caption({ t, label, required }: { t: Theme; label: string; required?: boolean }) {
   return (
-    <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>
+    <Text style={sized(t, { ...ui(600), fontSize: 13.5, color: t.on })}>
       {label}
       {required ? <Text style={{ color: t.crit }}> *</Text> : null}
     </Text>
@@ -28,14 +33,82 @@ export function Caption({ t, label, required }: { t: Theme; label: string; requi
 
 export function Helper({ t, err, children }: { t: Theme; err?: boolean; children: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      {err ? <Icon name="error" filled size={15} color={t.crit} /> : null}
-      <Text style={{ ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar }}>{children}</Text>
+    <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 5 })}>
+      {err ? <Icon name="error" filled size={px(t, 15)} color={t.crit} /> : null}
+      <Text
+        accessibilityLiveRegion={err ? 'polite' : undefined}
+        style={sized(t, { flexShrink: 1, ...ui(400), fontSize: 12, color: err ? t.crit : t.onVar })}
+      >
+        {children}
+      </Text>
     </View>
   )
 }
 
+/** The line under a control: its error, else its hint. */
+export function FieldNote({ t, error, helper }: { t: Theme; error?: string; helper?: string }) {
+  if (error)
+    return (
+      <Helper t={t} err>
+        {error}
+      </Helper>
+    )
+  return helper ? <Helper t={t}>{helper}</Helper> : null
+}
+
 export const ring = (c: string | false | undefined) => ({ borderWidth: 2, borderColor: c || 'transparent' })
+
+/** What a control that is no text field takes from the frame of one. */
+export interface ControlFrameProps {
+  /** Text above the control, and its accessible name. */
+  label?: string
+  /** Names the control without a visible label. */
+  'aria-label'?: string
+  /** A red message below, in place of `helper`. */
+  error?: string
+  /** A quiet note below. */
+  helper?: string
+  /** Adds a red `*` after the label. */
+  required?: boolean
+}
+
+interface ControlRoot {
+  handle: HandleProps
+  style: ViewStyle
+  /** Names and describes the control: for the element with its role. */
+  a11y: { accessibilityLabel?: string; accessibilityHint?: string }
+}
+
+/**
+ * Draws a control in the frame of a field when its `props` have a `label`, `error` or `helper`, given a value or not:
+ * an error that comes and goes doesn't rebuild the control. The caller's style, layout props, `ref`, `testID` and `id`
+ * belong to whatever is outermost.
+ */
+export function ControlFrame({
+  t,
+  props,
+  inline,
+  children,
+}: {
+  t: Theme
+  props: ControlFrameProps & StyleProps
+  /** The control is as wide as its content. */
+  inline?: boolean
+  children: (root: ControlRoot) => ReactNode
+}) {
+  const { label, 'aria-label': name, error, helper, required, ...box } = props
+  const a11y = { accessibilityLabel: name ?? label, accessibilityHint: error ?? helper }
+  const handle = handleProps(box)
+  if (!('label' in props || 'error' in props || 'helper' in props))
+    return children({ handle, style: boxStyle(box), a11y })
+  return (
+    <View {...handle} style={[sized(t, { gap: 7, alignSelf: inline ? 'flex-start' : 'stretch' }), boxStyle(box)]}>
+      {label ? <Caption t={t} label={label} required={required} /> : null}
+      {children({ handle: {}, style: {}, a11y })}
+      <FieldNote t={t} error={error} helper={helper} />
+    </View>
+  )
+}
 
 /** What a caller may set on the text input inside a field: all but its value, which the field keeps. */
 export type InputProps = Omit<TextInputProps, 'value' | 'defaultValue' | 'ref'>
@@ -81,6 +154,8 @@ export interface FieldProps extends InputAccess {
   icon?: IconSource
   placeholder?: string
   disabled?: boolean
+  /** Shows its value, but can't be changed. */
+  readOnly?: boolean
   t?: Theme
 }
 
@@ -101,7 +176,7 @@ export function FieldBox({
   box,
   handle,
   children,
-}: Omit<FieldProps, 't' | 'placeholder' | keyof InputAccess> & {
+}: Omit<FieldProps, 't' | 'placeholder' | 'readOnly' | keyof InputAccess> & {
   t: Theme
   focus?: boolean
   onPress: () => void
@@ -114,38 +189,34 @@ export function FieldBox({
   children: ReactNode
 }) {
   return (
-    <View {...handle} style={[{ gap: 7, alignSelf: 'stretch' }, box]}>
+    <View {...handle} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), box]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       <Pressable
         accessible={false}
         tabIndex={-1}
         disabled={disabled}
         onPress={onPress}
-        style={(s) => ({
-          height: 44,
-          borderRadius: rad(t, 14),
-          backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingLeft: icon ? 10 : 12,
-          paddingRight: endPad,
-          opacity: disabled ? 0.45 : 1,
-          ...ring(error ? t.crit : focus && t.primary),
-        })}
+        style={(s) =>
+          sized(t, {
+            minHeight: 44,
+            borderRadius: rad(t, 14),
+            backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingLeft: icon ? 10 : 12,
+            paddingRight: endPad,
+            opacity: disabled ? 0.45 : 1,
+            ...ring(error ? t.crit : focus && t.primary),
+          })
+        }
       >
-        {icon ? <Icon name={icon} size={19} color={t.onVar} /> : null}
+        {icon ? <Icon name={icon} size={px(t, 19)} color={t.onVar} /> : null}
         {children}
         {end}
       </Pressable>
       {below}
-      {error ? (
-        <Helper t={t} err>
-          {error}
-        </Helper>
-      ) : helper ? (
-        <Helper t={t}>{helper}</Helper>
-      ) : null}
+      <FieldNote t={t} error={error} helper={helper} />
     </View>
   )
 }

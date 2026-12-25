@@ -2,7 +2,7 @@
 // page strip. The big page selector: a 64 --vsl-s1 pill of 34×52 page cards
 // (current = --vsl-pc + 2px --vsl-primary ring, a drop target while dragging = --vsl-primary) and a dashed "add page"
 // card. The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
-// drags along the strip to reorder pages, and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
+// drags along the strip to reorder pages (Esc puts it back), and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
 // Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
@@ -66,7 +66,8 @@ export function PageStrip({
   const canMove = !!onMove && movable > 1
   const down = (e: ReactPointerEvent, from: number) => {
     dragged.current = false
-    if (!onMove || !canMove || e.button !== 0 || from >= movable) return
+    if (!onMove || !canMove || drag || e.button !== 0 || from >= movable) return
+    const id = e.pointerId
     const x0 = e.clientX
     const rtl = isRtl(strip.current)
     // The slots as drawn (the cards scale with --vsl-scale): slot i starts halfway across the gap before it.
@@ -79,26 +80,38 @@ export function PageStrip({
     })
     let to = from
     const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== id) return
       if (!dragged.current && Math.abs(ev.clientX - x0) < 4) return
       dragged.current = true
       to = starts.filter((b) => (rtl ? ev.clientX <= b : ev.clientX >= b)).length
       setDrag({ from, to })
     }
-    const end = (commit: boolean) => () => {
+    const end = (commit: boolean) => (ev?: PointerEvent) => {
+      if (ev && ev.pointerId !== id) return
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('keydown', esc, true)
       setDrag(null)
       if (commit && dragged.current && to !== from) onMove(from, to)
-      if (!commit) dragged.current = false
+      if (ev && !commit) dragged.current = false
     }
     const up = end(true)
     const cancel = end(false)
+    const esc = (ev: globalThis.KeyboardEvent) => {
+      if (ev.key !== 'Escape' || !dragged.current) return
+      // The drag's own Esc: a dialog the strip is in stays open. The click that follows is still the drag's.
+      ev.preventDefault()
+      ev.stopPropagation()
+      cancel()
+    }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', cancel)
+    window.addEventListener('keydown', esc, true)
   }
   const key = (e: KeyboardEvent, from: number) => {
+    dragged.current = false // a click by a key is no drag's
     if (!onMove || !canMove || !e.altKey || from >= movable) return
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     const fwd = (e.key === 'ArrowRight') !== isRtl(e.currentTarget) ? 1 : -1

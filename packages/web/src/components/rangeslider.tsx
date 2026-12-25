@@ -3,20 +3,22 @@
 // the other one (or `minGap` before it). A press on the track moves the nearer handle.
 // Each handle is an APG slider of its own: arrows by a step (← / → mirrored in RTL), Page keys by a tenth, Home / End
 // to its limits. `name` submits both ends, the lower one first.
-// Parts: .vsl-range[data-dragging][data-disabled] · __header · __label · __value · __row · __track · __before · __fill ·
+// Parts: .vsl-range[data-dragging][data-disabled][data-readonly] · __header · __label · __value · __row · __track · __before · __fill ·
 // __after · __handle[data-active] · __bubble · __readout · __scale. Tokens: Slider's --vsl-slider-fill (--vsl-primary),
 // --vsl-slider-rest (--vsl-pc), --vsl-slider-width (100%), --vsl-label-font-size.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import type { RangeValue, LabelsOf } from '@vessel-ui/core'
 import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
-import { type HTMLAttributes, type KeyboardEvent, type PointerEvent, type Ref, useRef, useState } from 'react'
-import { isRtl } from '../a11y'
-import { FormValue } from '../form'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
+import { type HTMLAttributes, type KeyboardEvent, type Ref, useRef, useState } from 'react'
+import { FormValue, useDisabled } from '../form'
+import type { CSSVars, NativeProps, StyleProps } from '../system'
+import { keyStep, useTrackPress } from '../useRangeTrack'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './rangeslider.css'
 
 export interface RangeSliderProps
   extends StyleProps,
+    Pick<ControlFrameProps, 'error' | 'helper'>,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   min?: number
   max?: number
@@ -27,8 +29,12 @@ export interface RangeSliderProps
   value?: RangeValue
   /** Default `[min, max]`. */
   defaultValue?: RangeValue
+  /** Fires with every step of a drag. */
   onChange?: (v: RangeValue) => void
-  /** Turns an end into text (bubble, read-out, screen readers). Default `String`. */
+  /** Fires once with the range a drag or a key ended on: the time to save it. */
+  onChangeEnd?: (v: RangeValue) => void
+  /** Turns an end into text (bubble, read-out, screen readers). Default: a number as the VesselProvider's
+   * `locale` writes it. */
   format?: (v: number) => string
   /** A title row above with the range on the right. Also names the group. */
   label?: string
@@ -41,6 +47,8 @@ export interface RangeSliderProps
   /** Show the range to the right of the track. Default: when there is no `label`. */
   readout?: boolean
   disabled?: boolean
+  /** Shows the range, and takes the focus, but can't be changed. */
+  readOnly?: boolean
   /** Accessible names of the handles. Default `Minimum` and `Maximum`. */
   labels?: LabelsOf<'rangeSlider'>
   /** Submits both ends with a `<form>` under this name. */
@@ -56,18 +64,23 @@ export function RangeSlider({
   value: valueProp,
   defaultValue,
   onChange,
-  format = String,
+  onChangeEnd,
+  format: ownFormat,
   label,
-  'aria-label': ariaLabel,
   scale,
   color,
   readout = !label,
-  disabled,
+  disabled: off,
+  readOnly,
   labels: own,
   name,
   ...props
 }: RangeSliderProps) {
   const labels = useLabels('rangeSlider', own)
+  const write = useNumberText()
+  const format = ownFormat ?? write
+  const [disabled, probe] = useDisabled(off)
+  const inert = disabled || readOnly
   const [value, setValue, reset] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
   // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
   const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
@@ -75,63 +88,54 @@ export function RangeSlider({
   const pct = (v: number) => (max > min ? ((v - min) / (max - min)) * 100 : 0)
   const text = `${format(value[0])} – ${format(value[1])}`
 
+  // What a drag has asked for so far, and the range it began with: it may end before the last change is drawn.
+  const asked = useRef(value)
+  const from = useRef(value)
+  // The end it holds; read by a move that comes before `drag` is drawn.
+  const held = useRef<0 | 1 | null>(null)
+  const differ = (a: RangeValue, b: RangeValue) => a[0] !== b[0] || a[1] !== b[1]
   const move = (i: 0 | 1, v: number) => {
-    const next = moveEnd(value, i, v, { min, max, step, gap: minGap })
-    if (next[0] !== value[0] || next[1] !== value[1]) setValue(next)
+    const next = moveEnd(asked.current, i, v, { min, max, step, gap: minGap })
+    if (!differ(next, asked.current)) return
+    asked.current = next
+    setValue(next)
   }
-  const valueAt = (e: PointerEvent) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    // The track runs from the inline start: right-to-left layouts measure from the right edge.
-    const x = isRtl(e.currentTarget) ? r.right - e.clientX : e.clientX - r.left
-    return min + (x / r.width) * (max - min)
-  }
+  const ended = () => differ(asked.current, from.current) && onChangeEnd?.(asked.current)
   const take = (i: 0 | 1, v: number) => {
+    held.current = i
     setDrag(i)
     handles.current[i]?.focus()
     move(i, v)
   }
-  const stop = () => setDrag(null)
-  const pointer = disabled
-    ? {}
-    : {
-        onPointerDown: (e: PointerEvent) => {
-          if (e.button !== 0) return
-          // The handle takes focus, not whatever is under the pointer.
-          e.preventDefault()
-          e.currentTarget.setPointerCapture?.(e.pointerId)
-          const v = valueAt(e)
-          const i = nearestEnd(value, v)
-          if (i === null) setDrag('either')
-          else take(i, v)
-        },
-        onPointerMove: (e: PointerEvent) => {
-          if (drag === null) return
-          const v = valueAt(e)
-          if (drag !== 'either') return move(drag, v)
-          const i = nearestEnd(value, v)
-          if (i !== null) take(i, v)
-        },
-        onPointerUp: stop,
-        onPointerCancel: stop,
-        onLostPointerCapture: stop,
-      }
+  /** `down`: where the finger came down, which decides the end it takes; from one spot the way it goes does. */
+  const pick = (v: number, down = v) => {
+    const i = nearestEnd(asked.current, down)
+    if (i === null) setDrag('either')
+    else take(i, v)
+  }
+  const valueAt = (at: number) => min + at * (max - min)
+  const pointer = useTrackPress(
+    {
+      onStart: (at, down) => {
+        from.current = asked.current = value
+        held.current = null
+        pick(valueAt(at), valueAt(down))
+      },
+      onMove: (at) => (held.current === null ? pick(valueAt(at)) : move(held.current, valueAt(at))),
+      onEnd: () => {
+        setDrag(null)
+        ended()
+      },
+    },
+    inert,
+  )
   const onKey = (i: 0 | 1) => (e: KeyboardEvent) => {
-    const big = Math.max(step, (max - min) / 10)
-    const KEYS: Record<string, number> = {
-      ArrowRight: step,
-      ArrowUp: step,
-      ArrowLeft: -step,
-      ArrowDown: -step,
-      PageUp: big,
-      PageDown: -big,
-      Home: -Infinity,
-      End: Infinity,
-    }
-    const d = KEYS[e.key]
+    const d = keyStep(e, step, min, max)
     if (d === undefined) return
     e.preventDefault()
-    const flip = isRtl(e.currentTarget) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? -1 : 1
-    move(i, value[i] + d * flip)
+    from.current = asked.current = value
+    move(i, value[i] + d)
+    ended()
   }
   const handle = (i: 0 | 1) => {
     const [lo, hi] = endLimits(value, i, { min, max, gap: minGap })
@@ -149,51 +153,64 @@ export function RangeSlider({
         aria-valuenow={value[i]}
         aria-valuetext={format(value[i])}
         aria-disabled={disabled || undefined}
+        aria-readonly={readOnly || undefined}
+        aria-invalid={props.error ? true : undefined}
         data-active={drag === i || undefined}
         style={{ '--_at': i ? 'var(--_b)' : 'var(--_a)' } as CSSVars}
-        onKeyDown={disabled ? undefined : onKey(i)}
+        onKeyDown={inert ? undefined : onKey(i)}
       >
         {drag === i && <span className="vsl-range__bubble">{format(value[i])}</span>}
       </div>
     )
   }
   const vars: CSSVars = { '--_a': `${pct(value[0])}%`, '--_b': `${pct(value[1])}%`, '--vsl-slider-fill': color }
-  const { className, style, rest } = rootProps('vsl-range', props, vars)
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a pair of sliders, not a form section — a <fieldset> brings UA borders
-    <div
-      role="group"
-      aria-label={ariaLabel ?? label}
-      data-dragging={drag !== null || undefined}
-      data-disabled={disabled || undefined}
-      {...rest}
-      className={className}
-      style={style}
-    >
-      {label && (
-        <div className="vsl-range__header">
-          <span className="vsl-range__label">{label}</span>
-          <span className="vsl-range__value">{text}</span>
+    <ControlFrame name="vsl-range" vars={vars} props={props}>
+      {({ className, style, rest, a11y }) => (
+        // biome-ignore lint/a11y/useSemanticElements: a pair of sliders, not a form section — a <fieldset> brings UA borders
+        <div
+          role="group"
+          {...a11y}
+          aria-label={a11y['aria-label'] ?? label}
+          data-dragging={drag !== null || undefined}
+          data-disabled={disabled || undefined}
+          data-readonly={readOnly || undefined}
+          {...rest}
+          className={className}
+          style={style}
+        >
+          {label && (
+            <div className="vsl-range__header">
+              <span className="vsl-range__label">{label}</span>
+              <span className="vsl-range__value">{text}</span>
+            </div>
+          )}
+          <div className="vsl-range__row">
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: a press on the track moves the nearer handle, which is the slider */}
+            <div
+              className="vsl-range__track"
+              // The handle takes focus, not whatever is under the pointer.
+              onMouseDown={(e) => e.preventDefault()}
+              {...pointer}
+            >
+              <div className="vsl-range__before" />
+              <div className="vsl-range__fill" />
+              <div className="vsl-range__after" />
+              {handle(0)}
+              {handle(1)}
+            </div>
+            {readout && <span className="vsl-range__readout">{text}</span>}
+          </div>
+          {scale && (
+            <div className="vsl-range__scale">
+              {scale.map((s, i) => (
+                <span key={`${s}-${i}`}>{s}</span>
+              ))}
+            </div>
+          )}
+          <FormValue name={name} value={value.map(String)} disabled={disabled} probe={probe} onReset={reset} />
         </div>
       )}
-      <div className="vsl-range__row">
-        <div className="vsl-range__track" {...pointer}>
-          <div className="vsl-range__before" />
-          <div className="vsl-range__fill" />
-          <div className="vsl-range__after" />
-          {handle(0)}
-          {handle(1)}
-        </div>
-        {readout && <span className="vsl-range__readout">{text}</span>}
-      </div>
-      {scale && (
-        <div className="vsl-range__scale">
-          {scale.map((s, i) => (
-            <span key={`${s}-${i}`}>{s}</span>
-          ))}
-        </div>
-      )}
-      <FormValue name={name} value={value.map(String)} disabled={disabled} onReset={reset} />
-    </div>
+    </ControlFrame>
   )
 }

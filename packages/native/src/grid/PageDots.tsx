@@ -2,7 +2,7 @@ import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { Pressable, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { a11yProps, rad } from '../controls/base'
+import { a11yProps, rad, sized } from '../controls/base'
 
 export interface PageDotsProps {
   t: Theme
@@ -22,7 +22,7 @@ export function PageDots({ t, count, page, onPageChange, landscape = false, labe
     // A floating s1 pill (28 thick, 12px ends): under the grid in portrait; in landscape the same pill stood up on the
     // right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.
     <View
-      style={{
+      style={sized(t, {
         flexDirection: landscape ? 'column' : 'row',
         justifyContent: 'center',
         alignItems: 'center',
@@ -30,7 +30,7 @@ export function PageDots({ t, count, page, onPageChange, landscape = false, labe
         borderRadius: rad(t, 14),
         backgroundColor: t.s1,
         ...(landscape ? { width: 28, paddingVertical: 12 } : { height: 28, paddingHorizontal: 12 }),
-      }}
+      })}
     >
       {Array.from({ length: count }).map((_, i) => {
         const active = i === page
@@ -48,13 +48,13 @@ export function PageDots({ t, count, page, onPageChange, landscape = false, labe
             {...a11yProps({ label: labels.page(i + 1), current: active })}
           >
             <View
-              style={{
+              style={sized(t, {
                 width: landscape ? 6 : long,
                 height: landscape ? long : 6,
                 borderRadius: 3,
                 backgroundColor: active ? t.on : t.onVar,
                 opacity: active ? 1 : 0.5,
-              }}
+              })}
             />
           </Pressable>
         )

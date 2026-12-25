@@ -6,6 +6,11 @@
     padding: calc(3px * var(--vsl-scale, 1));
     border-radius: var(--vsl-tabs-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-tabs-bg, var(--vsl-s2));
+    /* Longer than its place: it scrolls sideways, not the page. */
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
     display: inline-flex;
     align-items: center;
     gap: calc(2px * var(--vsl-scale, 1));
@@ -43,7 +48,8 @@
     cursor: default;
   }
   .vsl-tabs[data-full-width] .vsl-tabs__tab {
-    flex: 1 1 0;
+    flex: 1 0 0;
+    min-width: max-content;
   }
   .vsl-tabs__tab[data-selected] {
     background: var(--vsl-tabs-selected, var(--vsl-s1));

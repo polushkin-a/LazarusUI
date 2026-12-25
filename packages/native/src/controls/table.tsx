@@ -6,9 +6,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View, type ViewProps } from 'react-native'
 import type { SortBy, Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, isText, pstate, ui, useT, rad } from './base'
+import { a11yProps, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { Skeleton } from './feedback'
-import { Check } from './fields'
+import { Check } from './check'
 import { Pagination } from './pagination'
 import type { TableColumn } from './tableColumn'
 import { boxStyle, handleProps, type StyleProps } from '../system'
@@ -114,18 +114,18 @@ export function Table<Row>({
     scroll.current?.scrollTo({ y: 0, animated: false })
   }, [page, sort?.key, sort?.dir])
 
-  const need = columns.reduce((sum, c) => sum + (c.width ?? c.minWidth ?? 96), selectable ? CHECK : 0)
+  const need = columns.reduce((sum, c) => sum + (c.width ?? c.minWidth ?? px(t, 96)), selectable ? px(t, CHECK) : 0)
   const wide = place > 0 && need > place
   const line = { flexDirection: 'row', alignItems: 'center', minHeight: dense ? 36 : 48 } as const
   const cellOf = (c: TableColumn<Row>) =>
     ({
       ...(c.width === undefined ? { flex: 1, minWidth: 0 } : { width: c.width }),
-      paddingHorizontal: 14,
-      paddingVertical: 6,
+      paddingHorizontal: px(t, 14),
+      paddingVertical: px(t, 6),
       alignItems: JUSTIFY[c.align ?? 'start'],
     }) as const
   const tick = (label: string, on: boolean, mixed: boolean, off: boolean, onPress: () => void) => (
-    <View role="cell" style={{ width: CHECK, alignItems: 'center' }}>
+    <View role="cell" style={sized(t, { width: CHECK, alignItems: 'center' })}>
       <Pressable
         {...a11yProps({ role: 'checkbox', label, state: { checked: mixed ? 'mixed' : on } }, off)}
         disabled={off}
@@ -140,7 +140,7 @@ export function Table<Row>({
     const own = sort?.key === c.key ? sort.dir : undefined
     const spoken = own === 'asc' ? labels.ascending : labels.descending
     const name = (
-      <Text numberOfLines={1} style={{ ...ui(600), fontSize: 12.5, color: own ? t.on : t.onVar }}>
+      <Text numberOfLines={1} style={sized(t, { ...ui(600), fontSize: 12.5, color: own ? t.on : t.onVar })}>
         {c.title}
       </Text>
     )
@@ -153,7 +153,7 @@ export function Table<Row>({
             {...a11yProps({ label: own ? `${c.title}, ${spoken}` : c.title })}
             hitSlop={10}
             onPress={() => model.sortBy(c.key)}
-            style={{ flexDirection: c.align === 'end' ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}
+            style={sized(t, { flexDirection: c.align === 'end' ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 })}
           >
             {(s) => (
               <>
@@ -161,7 +161,7 @@ export function Table<Row>({
                 <View style={{ opacity: own ? 1 : pstate(s).hovered ? 0.5 : 0 }}>
                   <Icon
                     name={own === 'desc' ? 'arrow_downward' : 'arrow_upward'}
-                    size={15}
+                    size={px(t, 15)}
                     color={own ? t.primary : t.onVar}
                   />
                 </View>
@@ -182,14 +182,14 @@ export function Table<Row>({
       const content = c.render ? c.render(row) : model.textIn(c, row)
       const drawn = isText(content) ? (
         <Text
-          style={{
+          style={sized(t, {
             ...ui(n ? 400 : 600),
             fontSize: 14,
             lineHeight: 19,
             color: on ? t.onPc : t.on,
             textAlign: c.align === 'center' ? 'center' : undefined,
-            fontVariant: c.align === 'end' ? ['tabular-nums'] : undefined,
-          }}
+            fontVariant: c.align === 'end' ? ['tabular-nums' as const] : undefined,
+          })}
         >
           {content}
         </Text>
@@ -228,29 +228,34 @@ export function Table<Row>({
         tabIndex={-1}
         role="row"
         onPress={() => onRowClick(row)}
-        style={(s) => ({
-          ...look,
-          backgroundColor: on ? t.pc : pstate(s).pressed || pstate(s).hovered ? t.s2 : 'transparent',
-        })}
+        style={(s) =>
+          sized(t, {
+            ...look,
+            backgroundColor: on ? t.pc : pstate(s).pressed || pstate(s).hovered ? t.s2 : 'transparent',
+          })
+        }
       >
         {cells}
       </Pressable>
     ) : (
-      <View key={key} role="row" style={{ ...look, backgroundColor: on ? t.pc : 'transparent' }}>
+      <View key={key} role="row" style={sized(t, { ...look, backgroundColor: on ? t.pc : 'transparent' })}>
         {cells}
       </View>
     )
   }
   const none = loading ? (
     Array.from({ length: Math.min(pageSize ?? 3, 5) }, (_, i) => (
-      <View key={i} style={{ ...line, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderColor: t.outline }}>
-        <Skeleton height={14} width={`${80 - ((i * 17) % 40)}%`} t={t} />
+      <View
+        key={i}
+        style={sized(t, { ...line, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderColor: t.outline })}
+      >
+        <Skeleton height={px(t, 14)} width={`${80 - ((i * 17) % 40)}%`} t={t} />
       </View>
     ))
   ) : (
-    <View style={{ paddingVertical: 32, paddingHorizontal: 14, alignItems: 'center' }}>
+    <View style={sized(t, { paddingVertical: 32, paddingHorizontal: 14, alignItems: 'center' })}>
       {isText(empty) ? (
-        <Text style={{ ...ui(400), fontSize: 14, textAlign: 'center', color: t.onVar }}>{empty}</Text>
+        <Text style={sized(t, { ...ui(400), fontSize: 14, textAlign: 'center', color: t.onVar })}>{empty}</Text>
       ) : (
         empty
       )}
@@ -265,7 +270,7 @@ export function Table<Row>({
       // Not left to the content: a long text would widen the table past its place in place of wrapping.
       style={place > 0 ? { width: Math.max(place, need) } : { flexGrow: 1 }}
     >
-      <View role="row" style={{ ...line, borderBottomWidth: 1, borderColor: t.outline }}>
+      <View role="row" style={sized(t, { ...line, borderBottomWidth: 1, borderColor: t.outline })}>
         {selectable ? tick(labels.selectAll, state === 'all', state === 'some', !keys.length, model.selectPage) : null}
         {columns.map(head)}
       </View>
@@ -275,7 +280,7 @@ export function Table<Row>({
           nestedScrollEnabled
           tabIndex={0}
           role="rowgroup"
-          style={{ maxHeight: Math.max(0, maxHeight - (dense ? 37 : 49)) }}
+          style={{ maxHeight: Math.max(0, maxHeight - px(t, dense ? 36 : 48) - 1) }}
         >
           {list}
         </ScrollView>
@@ -288,13 +293,26 @@ export function Table<Row>({
     <View
       {...handleProps(box)}
       style={[
-        { borderWidth: 1, borderColor: t.outline, borderRadius: rad(t, 18), backgroundColor: t.s1, overflow: 'hidden' },
+        sized(t, {
+          borderWidth: 1,
+          borderColor: t.outline,
+          borderRadius: rad(t, 18),
+          backgroundColor: t.s1,
+          overflow: 'hidden',
+        }),
         boxStyle(box),
       ]}
     >
       {caption ? (
         <Text
-          style={{ ...ui(700), fontSize: 15, color: t.on, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 6 }}
+          style={sized(t, {
+            ...ui(700),
+            fontSize: 15,
+            color: t.on,
+            paddingHorizontal: 14,
+            paddingTop: 14,
+            paddingBottom: 6,
+          })}
         >
           {caption}
         </Text>
@@ -311,7 +329,7 @@ export function Table<Row>({
       ) : null}
       {pageSize && all > 0 ? (
         <View
-          style={{
+          style={sized(t, {
             flexDirection: 'row',
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -324,14 +342,14 @@ export function Table<Row>({
             paddingEnd: 8,
             borderTopWidth: 1,
             borderColor: t.outline,
-          }}
+          })}
         >
-          <Text style={{ ...ui(400), fontSize: 12.5, fontVariant: ['tabular-nums'], color: t.onVar }}>
+          <Text style={sized(t, { ...ui(400), fontSize: 12.5, fontVariant: ['tabular-nums'], color: t.onVar })}>
             {labels.range(model.from + 1, model.to, all)}
           </Text>
           {pages > 1 ? (
             <Pagination
-              compact={place > 0 && place < 380}
+              compact={place > 0 && place < px(t, 380)}
               count={pages}
               page={page}
               onPageChange={model.setPage}

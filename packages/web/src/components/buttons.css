@@ -221,13 +221,17 @@
     align-items: center;
     font-weight: 700;
   }
-  .vsl-fab:active {
-    transform: scale(0.92);
-    border-radius: var(--vsl-fab-radius-pressed, calc(28px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
-  }
   .vsl-fab:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
+  }
+  .vsl-fab:is(:disabled, [data-disabled]) {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .vsl-fab:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.92);
+    border-radius: var(--vsl-fab-radius-pressed, calc(28px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
   }
   .vsl-fab__icon {
     width: var(--vsl-fab-glyph, calc(26px * var(--vsl-scale, 1)));

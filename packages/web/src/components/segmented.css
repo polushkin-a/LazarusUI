@@ -7,6 +7,11 @@
     padding: calc(3px * var(--vsl-scale, 1));
     border-radius: calc(var(--_h) / 2 * var(--vsl-radius-scale, 1));
     background: var(--vsl-segmented-bg, var(--vsl-s2));
+    /* Longer than its place: it scrolls sideways, not the page. */
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
     display: inline-flex;
     gap: calc(2px * var(--vsl-scale, 1));
   }
@@ -50,7 +55,8 @@
     cursor: default;
   }
   .vsl-segmented[data-full-width] .vsl-segmented__option {
-    flex: 1 1 0;
+    flex: 1 0 0;
+    min-width: max-content;
   }
   .vsl-segmented__option[data-icon-only] {
     padding: 0;

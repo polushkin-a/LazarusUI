@@ -1,9 +1,9 @@
-// How the controls move: the canon springs, Animated values that follow a target on one, and the loops. With "reduce
+// How the controls move: springs, Animated values that follow a target on one, and the loops. With "reduce
 // motion" on nothing springs or loops: a value is at once where it was going.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, type ViewStyle } from 'react-native'
 
-/** The canon springs (mass 1; damping = 2·ratio·√stiffness), the twins of the DOM's `--vsl-sp-*` curves. */
+/** The springs (mass 1; damping = 2·ratio·√stiffness), the twins of the DOM's `--vsl-sp-*` curves. */
 export const SPRING = {
   /** Press, toggles, chips: ratio .6, stiffness 800 (`--vsl-sp-fast`, 360 ms). */
   fast: { stiffness: 800, damping: 33.9, mass: 1, useNativeDriver: false },

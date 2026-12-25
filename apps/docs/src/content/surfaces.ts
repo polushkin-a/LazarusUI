@@ -240,7 +240,7 @@ export const LAYOUT: DocPage[] = [
   return (
     <Stack gap={12} width="100%">
       <SearchBar value={q} onChange={setQ} matches={names.length} placeholder="Filter icons" />
-      <Toggle on={filled} onChange={setFilled} title="Filled" />
+      <Toggle on={filled} onChange={setFilled} label="Filled" />
       <Grid minColumnWidth={96} gap={6} tabIndex={0} role="region" aria-label="Icons"
         style={{ maxHeight: 320, overflow: 'auto' }}>
         {names.map((n) => (

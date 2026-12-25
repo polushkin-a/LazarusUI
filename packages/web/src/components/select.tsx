@@ -26,12 +26,13 @@ import {
   useRef,
   useState,
 } from 'react'
+import { matchesText } from '@vessel-ui/core/internal'
 import { composing, useFloating, useRovingKeys } from '../a11y'
-import { FormValue } from '../form'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
-import './field.css'
+import { REQUIRED } from './field'
 import './select.css'
 
 export type { SelectOption } from './options'
@@ -48,11 +49,13 @@ export interface SelectProps
   /** Text above the pill. */
   label?: ReactNode
   disabled?: boolean
+  /** Adds a red `*` after the label; without a choice the form isn't submitted. */
+  required?: boolean
   /** Red message below the pill: replaces the helper. */
   error?: ReactNode
   /** Grey hint below the pill. */
   helper?: ReactNode
-  /** Show a filter box inside the sheet. */
+  /** Show a filter box inside the sheet: it finds every typed word in the label or `sub`, with or without accents. */
   searchable?: boolean
   /** Adds a Browse square that calls this. */
   onBrowse?: () => void
@@ -76,7 +79,8 @@ export function Select({
   placeholder = '',
   options,
   label,
-  disabled,
+  disabled: off,
+  required,
   error,
   helper,
   searchable,
@@ -91,6 +95,7 @@ export function Select({
   ...props
 }: SelectProps) {
   const labels = useLabels('select', own)
+  const [disabled, probe] = useDisabled(off)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const [q, setQ] = useState('')
@@ -104,7 +109,7 @@ export function Select({
   const id = useId()
   const current = options.find((o) => o.value === value)
   const matching = (query: string) =>
-    searchable && query ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())) : options
+    searchable && query ? options.filter((o) => matchesText(`${o.label} ${o.sub ?? ''}`, query)) : options
   const shown = matching(q)
   // In the order they're rendered, so the ids line up.
   const ordered = arrange(shown)
@@ -225,6 +230,7 @@ export function Select({
       {label != null && (
         <label className="vsl-field__label vsl-select__label" id={labelId} htmlFor={`${id}-head`}>
           {label}
+          {required && REQUIRED}
         </label>
       )}
       <div className="vsl-select__row" ref={row}>
@@ -325,7 +331,8 @@ export function Select({
           </div>
         )
       )}
-      <FormValue name={name} value={value || undefined} disabled={disabled} onReset={reset} />
+      <FormValue name={name} value={value || undefined} disabled={disabled} probe={probe} onReset={reset} />
+      {required && <RequiredCheck on={value !== ''} disabled={disabled} focus={() => head.current?.focus()} />}
     </div>
   )
 }

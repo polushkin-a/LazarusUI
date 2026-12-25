@@ -96,7 +96,7 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   Stepper: (p) => <Stepper value={1} onChange={no} {...p} />,
   FieldLabel: (p) => <FieldLabel label="x" {...p} />,
   FieldText: ({ ref, ...p }) => <FieldText value="" ref={ref as Ref<TextInputInstance>} {...p} />,
-  Toggle: (p) => <Toggle title="x" on onChange={no} {...p} />,
+  Toggle: (p) => <Toggle label="x" on onChange={no} {...p} />,
   Check: (p) => <Check on {...p} />,
   MultiSelect: (p) => <MultiSelect options={opts} value={[]} onChange={no} {...p} />,
   Note: (p) => <Note {...p}>x</Note>,
@@ -220,7 +220,11 @@ describe('style and layout props', () => {
   it('without them a control keeps its own size', () => {
     const { container } = render(<Button>x</Button>)
     const { style } = container.firstElementChild as HTMLElement
-    expect([style.height, style.width, style.borderTopLeftRadius || style.borderRadius]).toEqual(['48px', '', '24px'])
+    expect([style.minHeight, style.width, style.borderTopLeftRadius || style.borderRadius]).toEqual([
+      '48px',
+      '',
+      '24px',
+    ])
   })
 
   it('Badge: its row is placed, its pill is painted and fills a given size', () => {
@@ -234,7 +238,7 @@ describe('style and layout props', () => {
     expect([row.style.width, row.style.height, row.style.backgroundColor]).toEqual(['90px', '40px', ''])
     expect([pill.style.flexGrow, pill.style.height, pill.style.backgroundColor]).toEqual([
       '1',
-      'auto',
+      '',
       'rgba(1, 2, 3, 1.00)',
     ])
   })
@@ -268,8 +272,8 @@ describe('style and layout props', () => {
     )
     const root = container.firstElementChild as HTMLElement
     const field = screen.getByRole('combobox')
-    expect([root.style.width, root.style.height, field.style.height]).toEqual(['123px', '', '60px'])
-    expect(screen.getByRole('button', { name: 'Browse' }).style.height).toBe('60px')
+    expect([root.style.width, root.style.height, field.style.minHeight]).toEqual(['123px', '', '60px'])
+    expect(screen.getByRole('button', { name: 'Browse' }).style.minHeight).toBe('60px')
   })
 
   it('FloatingTabBar and IconGrid: a padding of the caller stays outside the box they measure', () => {
@@ -295,13 +299,14 @@ describe('style and layout props', () => {
   })
 
   it('Drawer and ToastRegion: they go on the panel and on the region', () => {
-    render(
+    const drawer = render(
       <Drawer open onClose={no} title="Filters" width={300} style={{ backgroundColor: '#010203' }}>
         x
       </Drawer>,
     )
     const { style } = screen.getByRole('group', { name: 'Filters' })
     expect([style.width, style.backgroundColor]).toEqual(['300px', 'rgba(1, 2, 3, 1.00)'])
+    drawer.unmount()
     const { container } = render(<ToastRegion toaster={createToaster()} width={200} />)
     expect((container.firstElementChild as HTMLElement).style.width).toBe('200px')
   })

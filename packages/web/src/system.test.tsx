@@ -148,7 +148,7 @@ describe('controlled or uncontrolled', () => {
 
   it('Toggle works uncontrolled; it is a native button, so the keyboard comes with it', () => {
     const onChange = vi.fn()
-    render(<Toggle title="Wi-Fi" onChange={onChange} />)
+    render(<Toggle label="Wi-Fi" onChange={onChange} />)
     const sw = screen.getByRole('switch', { name: 'Wi-Fi' })
     expect(sw.tagName).toBe('BUTTON')
     fireEvent.click(sw)

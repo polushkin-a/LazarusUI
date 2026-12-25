@@ -71,21 +71,21 @@ export function GridControls({
         <Group t={t} title="Built-in rules">
           <Toggle
             t={t}
-            title="Swap"
+            label="Swap"
             sub="one tile in the way trades places"
             on={s.swap}
             onChange={(swap) => set({ swap })}
           />
           <Toggle
             t={t}
-            title="Push"
+            label="Push"
             sub="tiles in the way step aside; off: a drop on a tile is refused"
             on={s.push}
             onChange={(push) => set({ push })}
           />
           <Toggle
             t={t}
-            title="Respect locked"
+            label="Respect locked"
             sub="no drop may shift the locked Time tile"
             on={s.respectLocked}
             onChange={(respectLocked) => set({ respectLocked })}
@@ -105,7 +105,7 @@ export function GridControls({
         <Group t={t} title="Custom rules">
           <Toggle
             t={t}
-            title="Tiles per page"
+            label="Tiles per page"
             sub={s.perPage > 0 ? `maxPerPage(${s.perPage})` : 'no limit'}
             on={s.perPage > 0}
             onChange={(on) => set({ perPage: on ? 6 : 0 })}
@@ -122,14 +122,14 @@ export function GridControls({
           ) : null}
           <Toggle
             t={t}
-            title="Keep the corner clear"
+            label="Keep the corner clear"
             sub="keepClear: no tile may come onto a page's top-left cell"
             on={s.clearCorner}
             onChange={(clearCorner) => set({ clearCorner })}
           />
           <Toggle
             t={t}
-            title="Small tiles only"
+            label="Small tiles only"
             sub="maxSize(2, 2): no move or resize past 2×2"
             on={s.small}
             onChange={(small) => set({ small })}

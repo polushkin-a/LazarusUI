@@ -444,8 +444,8 @@ describe('forms and uncontrolled state', () => {
     const { container } = render(
       <form>
         <Check label="Agree" name="agree" defaultOn />
-        <Toggle title="Wi-Fi" name="wifi" defaultOn />
-        <Toggle title="BT" name="bt" />
+        <Toggle label="Wi-Fi" name="wifi" defaultOn />
+        <Toggle label="BT" name="bt" />
         <Slider label="Vol" name="vol" defaultValue={40} />
         <Stepper name="n" defaultValue={3} />
         <MultiSelect
@@ -466,7 +466,7 @@ describe('forms and uncontrolled state', () => {
   })
 
   it('Toggle is named by its title and described by its sub line', () => {
-    render(<Toggle title={<b>Night mode</b>} sub="After sunset" />)
+    render(<Toggle label={<b>Night mode</b>} sub="After sunset" />)
     expect(screen.getByRole('switch', { name: 'Night mode', description: 'After sunset' })).toBeTruthy()
   })
 
@@ -495,7 +495,7 @@ describe('forms and uncontrolled state', () => {
 describe("a caller's own handlers run beside the control's", () => {
   it('Toggle and Check still flip when the caller listens to clicks too', () => {
     const seen = vi.fn()
-    render(<Toggle title="Wi-Fi" onClick={(e) => e.stopPropagation()} onChange={seen} />)
+    render(<Toggle label="Wi-Fi" onClick={(e) => e.stopPropagation()} onChange={seen} />)
     fireEvent.click(screen.getByRole('switch'))
     expect(seen).toHaveBeenCalledWith(true)
     const ticked = vi.fn()

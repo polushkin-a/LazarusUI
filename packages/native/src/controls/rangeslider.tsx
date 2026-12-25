@@ -1,13 +1,16 @@
 // RN twin of web/components/rangeslider — RangeSlider.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
 import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
-import { mono, NO_SELECT, ui, useT, useTrack, rad } from './base'
+import { mono, useT, rad, sized } from './base'
+import { ControlFrame, type ControlFrameProps } from './fieldbox'
+import { SliderHead, SliderScale } from './slider'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
-import { boxStyle, handleProps, type StyleProps } from '../system'
+import { Track, useTrackPress } from './track'
+import type { StyleProps } from '../system'
 
 /**
  * RangeSlider: a Slider with two handles, for a price or a period. A handle stops at the other one (or `minGap` before
@@ -21,16 +24,17 @@ export function RangeSlider({
   value: valueProp,
   defaultValue,
   onChange,
-  format = String,
+  onChangeEnd,
+  format: ownFormat,
   label,
-  'aria-label': ariaLabel,
   scale,
   color,
   readout = !label,
   disabled,
+  readOnly,
   labels: own,
   t: tp,
-  ...box
+  ...frame
 }: {
   min?: number
   max?: number
@@ -41,13 +45,15 @@ export function RangeSlider({
   value?: RangeValue
   /** Default `[min, max]`. */
   defaultValue?: RangeValue
+  /** Fires with every step of a drag. */
   onChange?: (v: RangeValue) => void
-  /** Turns an end into text (bubble, read-out, screen readers). Default `String`. */
+  /** Fires once with the range a drag or a screen reader's swipe ended on: the time to save it. */
+  onChangeEnd?: (v: RangeValue) => void
+  /** Turns an end into text (bubble, read-out, screen readers). Default: a number as the VesselProvider's `locale`
+   * writes it. */
   format?: (v: number) => string
   /** A title row above with the range on the right. */
   label?: string
-  /** Names the slider without a visible title. */
-  'aria-label'?: string
   /** Labels under the track, spread evenly. */
   scale?: string[]
   /** Fill colour. Default primary. */
@@ -55,46 +61,68 @@ export function RangeSlider({
   /** Show the range to the right of the track. Default: when there is no `label`. */
   readout?: boolean
   disabled?: boolean
+  /** Shows the range, but can't be changed. */
+  readOnly?: boolean
   /** Accessible names of the handles, said after the slider's own. Default `Minimum` and `Maximum`. */
   labels?: LabelsOf<'rangeSlider'>
   t?: Theme
-} & StyleProps) {
+} & Pick<ControlFrameProps, 'aria-label' | 'error' | 'helper'> &
+  StyleProps) {
   const labels = useLabels('rangeSlider', own)
+  const write = useNumberText()
+  const format = ownFormat ?? write
   const t = useT(tp)
+  const inert = disabled || readOnly
   const [value, setValue] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
-  const [drag, setDrag] = useState(false)
-  // The end being dragged; none while both are at one spot and the first move has yet to pick one.
-  const [end, setEnd] = useState<0 | 1 | null>(null)
-  const held = useRef<0 | 1 | null>(null)
+  // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
+  const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
   const fill = color ?? t.primary
   const pct = (v: number) => (max > min ? ((v - min) / (max - min)) * 100 : 0)
   const a = pct(value[0])
   const b = pct(value[1])
   const text = `${format(value[0])} – ${format(value[1])}`
+  // What a drag has asked for so far, and the range it began with: it may end before the last change is drawn.
+  const held = useRef<0 | 1 | null>(null)
+  const asked = useRef(value)
+  const from = useRef(value)
+  const differ = (a: RangeValue, b: RangeValue) => a[0] !== b[0] || a[1] !== b[1]
   const move = (i: 0 | 1, v: number) => {
-    const next = moveEnd(value, i, v, { min, max, step, gap: minGap })
-    if (next[0] !== value[0] || next[1] !== value[1]) setValue(next)
+    const next = moveEnd(asked.current, i, v, { min, max, step, gap: minGap })
+    if (!differ(next, asked.current)) return
+    asked.current = next
+    setValue(next)
   }
-  const track = useTrack(
-    min,
-    max,
-    step,
-    disabled
-      ? undefined
-      : (v) => {
-          held.current ??= nearestEnd(value, v)
-          setEnd(held.current)
-          if (held.current !== null) move(held.current, v)
-        },
-    (on) => {
-      setDrag(on)
-      held.current = null
-      setEnd(null)
+  const ended = () => differ(asked.current, from.current) && onChangeEnd?.(asked.current)
+  /** `down`: where the finger came down, which decides the end it takes; from one spot the way it goes does. */
+  const to = (at: number, down = at) => {
+    const [v, first] = [at, down].map((p) => min + p * (max - min)) as [number, number]
+    held.current ??= nearestEnd(asked.current, first)
+    setDrag(held.current ?? 'either')
+    if (held.current !== null) move(held.current, v)
+  }
+  const press = useTrackPress(
+    {
+      onStart: (at, down) => {
+        held.current = null
+        from.current = asked.current = value
+        to(at, down)
+      },
+      onMove: (at) => to(at),
+      onEnd: () => {
+        setDrag(null)
+        ended()
+      },
     },
+    inert,
   )
+  const swipe = (i: 0 | 1) => (v: number) => {
+    from.current = asked.current = value
+    move(i, v)
+    ended()
+  }
   const bar = (left: number, right: number, color: string, first: boolean, last: boolean) => (
     <View
-      style={{
+      style={sized(t, {
         pointerEvents: 'none',
         position: 'absolute',
         top: 8,
@@ -103,29 +131,30 @@ export function RangeSlider({
         right: `${100 - right}%`,
         paddingLeft: first ? 0 : 7,
         paddingRight: last ? 0 : 7,
-      }}
+      })}
     >
       <View
-        style={{
+        style={sized(t, {
           flex: 1,
           backgroundColor: color,
           borderTopLeftRadius: rad(t, first ? 16 : 6),
           borderBottomLeftRadius: rad(t, first ? 16 : 6),
           borderTopRightRadius: rad(t, last ? 16 : 6),
           borderBottomRightRadius: rad(t, last ? 16 : 6),
-        }}
+        })}
       />
     </View>
   )
   const handle = (i: 0 | 1) => {
     const own = i ? labels.max : labels.min
-    const name = [ariaLabel ?? label, own].filter(Boolean).join(', ')
+    const name = [frame['aria-label'] ?? label, own].filter(Boolean).join(', ')
     const [lo, hi] = endLimits(value, i, { min, max, gap: minGap })
     return (
       <View
-        {...sliderA11y(name, lo, hi, step, value[i], format(value[i]), disabled ? undefined : (v) => move(i, v))}
+        {...sliderA11y(name, lo, hi, step, value[i], format(value[i]), inert ? undefined : swipe(i))}
+        accessibilityHint={frame.error ?? frame.helper}
         // Wider than it looks, for the frame a screen reader draws around it.
-        style={{
+        style={sized(t, {
           pointerEvents: 'none',
           position: 'absolute',
           left: `${i ? b : a}%`,
@@ -134,44 +163,35 @@ export function RangeSlider({
           width: 24,
           marginLeft: -12,
           alignItems: 'center',
-        }}
+        })}
       >
         <View
-          style={{ width: drag && end === i ? 3 : 5, height: 48, borderRadius: rad(t, 3), backgroundColor: fill }}
+          style={sized(t, { width: drag === i ? 3 : 5, height: 48, borderRadius: rad(t, 3), backgroundColor: fill })}
         />
       </View>
     )
   }
   return (
-    <View {...handleProps(box)} style={[{ opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }, boxStyle(box)]}>
-      {label ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-          <Text style={{ ...ui(600), fontSize: 13.5, color: t.on }}>{label}</Text>
-          <Text style={{ ...mono(700), fontSize: 20, letterSpacing: -1, color: fill }}>{text}</Text>
+    <ControlFrame t={t} props={frame}>
+      {({ handle: root, style }) => (
+        <View {...root} style={[sized(t, { opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }), style]}>
+          {label ? <SliderHead t={t} label={label} value={text} color={fill} /> : null}
+          <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}>
+            <Track press={press} style={sized(t, { flex: 1, height: 48 })}>
+              {bar(0, a, t.pc, true, false)}
+              {bar(a, b, fill, false, false)}
+              {bar(b, 100, t.pc, false, true)}
+              {handle(0)}
+              {handle(1)}
+              {drag === 0 || drag === 1 ? (
+                <Bubble t={t} pct={drag ? b : a} bottom={44} h={30} fs={13} px={10} text={format(value[drag])} />
+              ) : null}
+            </Track>
+            {readout ? <Text style={sized(t, { ...mono(700), fontSize: 15, color: t.on })}>{text}</Text> : null}
+          </View>
+          {scale ? <SliderScale t={t} marks={scale} /> : null}
         </View>
-      ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View {...track} style={{ ...NO_SELECT, flex: 1, height: 48 }}>
-          {bar(0, a, t.pc, true, false)}
-          {bar(a, b, fill, false, false)}
-          {bar(b, 100, t.pc, false, true)}
-          {handle(0)}
-          {handle(1)}
-          {drag && end !== null ? (
-            <Bubble t={t} pct={end ? b : a} bottom={44} h={30} fs={13} px={10} text={format(value[end])} />
-          ) : null}
-        </View>
-        {readout ? <Text style={{ ...mono(700), fontSize: 15, color: t.on }}>{text}</Text> : null}
-      </View>
-      {scale ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          {scale.map((s, i) => (
-            <Text key={`${s}-${i}`} style={{ ...mono(400), fontSize: 11, color: t.onVar }}>
-              {s}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-    </View>
+      )}
+    </ControlFrame>
   )
 }

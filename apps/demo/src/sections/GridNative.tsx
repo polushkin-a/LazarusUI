@@ -18,7 +18,7 @@ import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout }
 
 const FRAME_PAD = 16
 
-/** A phone-sized React Native dashboard: view mode swipes pages and taps tiles; edit mode (long-press empty space
+/** A phone-sized React Native board: view mode swipes pages and taps tiles; edit mode (long-press empty space
  * or the button) wiggles, drags (long-press a tile, hold it at the screen edge to flip), and resizes from pads.
  * The page's controls set the phone's orientation, the cell size and the collision rules. */
 export function GridNative({ t, s }: { t: Theme; s: GridSettings }) {

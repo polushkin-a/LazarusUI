@@ -12,6 +12,7 @@ import { NumberField } from './components/numberfield'
 import { RadioGroup } from './components/radio'
 import { RangeSlider } from './components/rangeslider'
 import { SearchBar } from './components/search'
+import { SecretField } from './components/secret'
 import { Segmented } from './components/segmented'
 import { Select } from './components/select'
 import { HueSlider, Slider } from './components/slider'
@@ -42,7 +43,7 @@ afterEach(() => void vi.useRealTimers())
 
 /** name · the control · a change by the user · what it submits before and after it */
 const CONTROLS: [string, ReactElement, () => void, string, string][] = [
-  ['Toggle', <Toggle key="" name="x" title="T" />, () => press('switch'), '', 'on'],
+  ['Toggle', <Toggle key="" name="x" label="T" />, () => press('switch'), '', 'on'],
   ['Check', <Check key="" name="x" label="C" defaultOn />, () => press('checkbox'), 'on', ''],
   ['Segmented', <Segmented key="" name="x" options={options} />, () => press('radio', 'Beta'), 'a', 'b'],
   ['RadioGroup', <RadioGroup key="" name="x" options={options} />, () => press('radio', 'Beta'), '', 'b'],
@@ -140,13 +141,23 @@ describe('a form reset', () => {
     expect([data(), input.value, screen.queryByText('Not a date')]).toEqual(['2026-03-05', shown, null])
   })
 
+  it('a controlled secret stays masked: its value is the owner’s, and so not cleared', () => {
+    render(
+      <form>
+        <SecretField name="x" value="abcd1234567890" onChange={() => {}} />
+      </form>,
+    )
+    reset()
+    expect([data(), document.querySelector('.vsl-secret-field__input')]).toEqual(['abcd1234567890', null])
+  })
+
   it('a controlled value stays with its owner; a prevented reset and that of another form change nothing', () => {
     const onChange = vi.fn()
     render(
       <>
         <form>
-          <Toggle name="x" title="Mine" on onChange={onChange} />
-          <Toggle name="x" title="Own" value="own" />
+          <Toggle name="x" label="Mine" on onChange={onChange} />
+          <Toggle name="x" label="Own" value="own" />
         </form>
         <form id="other" />
       </>,

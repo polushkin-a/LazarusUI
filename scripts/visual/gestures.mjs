@@ -1,0 +1,231 @@
+#!/usr/bin/env node
+// What only a browser can tell: which gesture is a scroll and which a drag, what stands over a modal dialog, who gets
+// an Esc, what fits a narrow window. Real presses, touches and keys on a small page of the DOM components
+// (gestures/page.tsx), in Chromium.
+//
+//   node scripts/visual/gestures.mjs [part-of-a-name]
+//
+// Needs Playwright with Chromium, see shoot.mjs.
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { serve } from './serve.mjs'
+
+const root = resolve(import.meta.dirname, '../..')
+const { chromium } = createRequire(import.meta.url)('playwright')
+const docs = createRequire(join(root, 'apps/docs/package.json'))
+const { build } = await import(docs.resolve('vite'))
+const { default: react } = await import(docs.resolve('@vitejs/plugin-react'))
+
+const only = process.argv[2] ?? ''
+const outDir = mkdtempSync(join(tmpdir(), 'vessel-gestures-'))
+await build({
+  configFile: false,
+  logLevel: 'warn',
+  root: join(import.meta.dirname, 'gestures'),
+  base: './',
+  plugins: [react()],
+  build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 5000 },
+})
+const site = await serve(outDir)
+const browser = await chromium.launch()
+
+const PHONE = { viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true }
+let ran = 0
+let failed = 0
+
+/** Opens a case and runs `steps` with what it needs to press, touch and read. */
+async function check(name, which, options, steps) {
+  if (!name.includes(only)) return
+  const context = await browser.newContext({ reducedMotion: 'reduce', ...options })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  try {
+    await page.goto(`${site.url}/?case=${which}`)
+    await page.waitForSelector('#out')
+    const cdp = await context.newCDPSession(page)
+    /** Fingers on the screen now, as `[[x, y], …]`; `[]` lifts them all. */
+    const touch = (type, ...points) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) })
+    const swipe = async (from, to, steps = 8) => {
+      await touch('touchStart', from)
+      for (let i = 1; i <= steps; i++) {
+        await touch(
+          'touchMove',
+          [0, 1].map((k) => from[k] + ((to[k] - from[k]) * i) / steps),
+        )
+        await page.waitForTimeout(16)
+      }
+      await touch('touchEnd')
+      await page.waitForTimeout(250)
+    }
+    const out = async () => JSON.parse(await page.textContent('#out'))
+    const middle = async (selector, dx = 0) => {
+      const b = await page.locator(selector).first().boundingBox()
+      return [b.x + b.width / 2 + dx, b.y + b.height / 2]
+    }
+    const scrolled = () => page.evaluate(() => window.scrollY)
+    await steps({ page, touch, swipe, out, middle, scrolled })
+    assert.deepEqual(errors, [])
+    console.log(`ok    ${name}`)
+  } catch (e) {
+    failed++
+    console.log(`FAIL  ${name}\n      ${[...errors, e.message ?? e].join('\n').replaceAll('\n', '\n      ')}`)
+  }
+  ran++
+  await context.close()
+}
+
+try {
+  await check('a finger that scrolls over a slider leaves its value', 'Sliders', PHONE, async (t) => {
+    for (const track of ['#slider .vsl-slider__track', '#fader .vsl-volume-fader__track']) {
+      const [x, y] = await t.middle(track, 100)
+      await t.swipe([x, y + 0], [x, y - 60])
+    }
+    const { slider, fader } = await t.out()
+    assert.deepEqual([slider, fader], [50, 50])
+    assert.ok((await t.scrolled()) > 0, 'the page scrolled')
+  })
+
+  await check('a finger along a slider moves it, and the page stays', 'Sliders', PHONE, async (t) => {
+    const [x, y] = await t.middle('#slider .vsl-slider__track')
+    await t.swipe([x, y], [x + 80, y])
+    const { slider, ends } = await t.out()
+    assert.ok(slider > 60, `moved to ${slider}`)
+    assert.deepEqual([ends, await t.scrolled()], [1, 0])
+  })
+
+  await check('a second finger does not pull the slider', 'Sliders', PHONE, async (t) => {
+    const [x, y] = await t.middle('#slider .vsl-slider__track')
+    await t.touch('touchStart', [x, y])
+    await t.touch('touchMove', [x + 20, y])
+    await t.touch('touchMove', [x + 40, y])
+    await t.page.waitForTimeout(100)
+    const { slider } = await t.out()
+    await t.touch('touchStart', [x + 40, y], [x - 120, y])
+    await t.touch('touchMove', [x + 40, y], [x - 100, y])
+    await t.page.waitForTimeout(100)
+    assert.equal((await t.out()).slider, slider)
+    await t.touch('touchEnd')
+  })
+
+  await check('a toast over a dialog can be pressed, and outlives it', 'Dialogs', {}, async (t) => {
+    await t.page.getByRole('button', { name: 'Open' }).click()
+    await t.page.getByRole('button', { name: 'Toast' }).click()
+    await t.page.getByRole('button', { name: 'Undo' }).last().click()
+    assert.deepEqual(await t.out(), { dialog: true, drawer: false, undone: 1 })
+    await t.page.getByRole('button', { name: 'Toast' }).click()
+    // Opened over the dialog, a drawer takes the toasts with it.
+    await t.page.getByRole('button', { name: 'Drawer' }).click()
+    await t.page.getByRole('button', { name: 'Undo' }).last().click()
+    assert.equal((await t.out()).undone, 2)
+    await t.page.keyboard.press('Escape')
+    await t.page.getByRole('button', { name: 'Toast' }).click()
+    await t.page.keyboard.press('Escape')
+    assert.equal((await t.out()).dialog, false)
+    await t.page.getByRole('button', { name: 'Undo' }).last().click()
+    assert.equal((await t.out()).undone, 3)
+  })
+
+  await check(
+    'a toast that moves into a dialog keeps its countdown',
+    'Dialogs',
+    { reducedMotion: 'no-preference' },
+    async (t) => {
+      await t.page.getByRole('button', { name: 'Open' }).click()
+      await t.page.getByRole('button', { name: 'Toast' }).click()
+      await t.page.waitForTimeout(1200)
+      const time = () =>
+        t.page.evaluate(() =>
+          Math.max(
+            ...document
+              .querySelector('.vsl-toast')
+              .getAnimations({ subtree: true })
+              .map((a) => a.currentTime),
+          ),
+        )
+      const before = await time()
+      await t.page.keyboard.press('Escape')
+      const after = await time()
+      assert.ok(before > 1000 && after >= before, `${before} → ${after} ms`)
+    },
+  )
+
+  await check('Esc closes the tooltip first, then the dialog', 'Dialogs', {}, async (t) => {
+    await t.page.getByRole('button', { name: 'Open' }).click()
+    await t.page.getByRole('button', { name: 'Hinted' }).hover()
+    await t.page.getByRole('tooltip').waitFor()
+    await t.page.keyboard.press('Escape')
+    assert.deepEqual([await t.page.getByRole('tooltip').count(), (await t.out()).dialog], [0, true])
+    await t.page.keyboard.press('Escape')
+    assert.equal((await t.out()).dialog, false)
+  })
+
+  await check('a finger scrolls the page over a grid; held, it lifts the tile', 'Grid', PHONE, async (t) => {
+    const at = await t.middle('[data-key="a"]')
+    await t.swipe(at, [at[0], at[1] - 90])
+    assert.ok((await t.scrolled()) > 0, 'the page scrolled')
+    assert.deepEqual((await t.out()).a, [0, 0])
+    await t.page.evaluate(() => window.scrollTo(0, 0))
+    const from = await t.middle('[data-key="a"]')
+    await t.touch('touchStart', from)
+    await t.page.waitForTimeout(500)
+    for (let i = 1; i <= 10; i++) {
+      await t.touch('touchMove', [from[0], from[1] + i * 15])
+      await t.page.waitForTimeout(16)
+    }
+    await t.touch('touchEnd')
+    await t.page.waitForTimeout(400)
+    assert.deepEqual([(await t.out()).a, await t.scrolled()], [[0, 2], 0])
+  })
+
+  await check('Esc puts a dragged tile back, and leaves the dialog around it open', 'Grid', {}, async (t) => {
+    await t.page.getByRole('button', { name: 'Open' }).click()
+    const from = await t.middle('[data-key="a"]')
+    await t.page.mouse.move(...from)
+    await t.page.mouse.down()
+    await t.page.mouse.move(from[0] + 10, from[1] + 20)
+    await t.page.mouse.move(from[0], from[1] + 150, { steps: 5 })
+    await t.page.keyboard.press('Escape')
+    await t.page.mouse.up()
+    const { a, dialog } = await t.out()
+    assert.deepEqual([a, dialog], [[0, 0], true])
+  })
+
+  await check('a finger drags a page card', 'Strip', PHONE, async (t) => {
+    const from = await t.middle('.vsl-page-strip__page')
+    await t.swipe(from, [from[0] + 90, from[1]])
+    assert.deepEqual((await t.out()).order, [1, 2, 0, 3])
+  })
+
+  await check(
+    'long tabs scroll in their own row at 320 px',
+    'Narrow',
+    { viewport: { width: 320, height: 700 } },
+    async (t) => {
+      const page = () => t.page.evaluate(() => document.documentElement.scrollWidth)
+      assert.equal(await page(), 320)
+      const seen = (name) =>
+        t.page.evaluate((n) => {
+          const el = [...document.querySelectorAll('[role="tab"], [role="radio"]')].findLast((e) => e.textContent === n)
+          const [a, b] = [el.getBoundingClientRect(), el.parentElement.getBoundingClientRect()]
+          return a.left >= b.left - 1 && a.right <= b.right + 1
+        }, name)
+      assert.ok(await seen('Integrations'), 'the segment chosen from the start is in sight')
+      await t.page.getByRole('tab', { name: 'Overview' }).first().focus()
+      await t.page.keyboard.press('End')
+      assert.equal((await t.out()).tab, 'Integrations')
+      assert.deepEqual([await seen('Integrations'), await page(), await t.scrolled()], [true, 320, 0])
+    },
+  )
+} finally {
+  await browser.close()
+  site.close()
+  rmSync(outDir, { recursive: true, force: true })
+}
+console.log(`${ran - failed} of ${ran} passed`)
+if (failed || !ran) process.exitCode = 1

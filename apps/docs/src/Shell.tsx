@@ -14,6 +14,7 @@ export const GUIDES: { slug: string; title: string }[] = [
   { slug: 'props', title: 'Props, texts and links' },
   { slug: 'customization', title: 'Customization' },
   { slug: 'theming', title: 'Theming' },
+  { slug: 'grid', title: 'The grid' },
   { slug: 'native', title: 'React Native' },
 ]
 

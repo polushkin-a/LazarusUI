@@ -18,7 +18,7 @@
     --_tone: var(--vsl-crit);
     --_ink: var(--vsl-crit);
   }
-  .vsl-volume-fader[data-readonly] {
+  .vsl-volume-fader:is([data-readonly], [data-disabled]) {
     opacity: 0.45;
   }
   .vsl-volume-fader__header {
@@ -52,14 +52,14 @@
     position: relative;
     height: calc(64px * var(--vsl-scale, 1));
     cursor: ew-resize;
-    touch-action: none;
+    touch-action: pan-y;
   }
   .vsl-volume-fader__track:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 4px;
     border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
   }
-  .vsl-volume-fader[data-readonly] .vsl-volume-fader__track {
+  .vsl-volume-fader:is([data-readonly], [data-disabled]) .vsl-volume-fader__track {
     cursor: default;
   }
   .vsl-volume-fader__fill {

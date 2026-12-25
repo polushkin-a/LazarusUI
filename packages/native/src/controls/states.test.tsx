@@ -5,8 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Button, Fab, IconButton } from './buttons'
 import { Badge, Loader } from './feedback'
 import { FloatingTabBar } from './floatbar'
-import { Breadcrumbs } from './groups'
-import { Chip, RadioGroup, Segmented } from './nav'
+import { Breadcrumbs } from './breadcrumbs'
+import { Chip } from './chip'
+import { Segmented } from './nav'
+import { RadioGroup } from './radio'
 import { PageStrip } from './pages'
 
 const t = getTheme('palenight', 'dark')
@@ -149,7 +151,7 @@ it('a segmented control is 36 tall with icons alone, 40 with a label, or as told
     { value: 'b', icon: 'view_agenda', title: 'Agenda' },
   ]
   const { rerender } = render(<Segmented t={t} options={icons} value="a" onChange={none} />)
-  const h = () => css(screen.getByRole('radiogroup')).height
+  const h = () => css(screen.getByRole('radiogroup')).minHeight
   expect(h()).toBe('36px')
   rerender(<Segmented t={t} options={[...icons, { value: 'c', label: 'All' }]} value="a" onChange={none} />)
   expect(h()).toBe('40px')

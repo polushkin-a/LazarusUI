@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { ui, useT } from './base'
+import { ui, useT, px, sized } from './base'
 import { linkProps } from './linking'
 import { boxStyle, type HandleProps, handleProps, type LayoutProps } from '../system'
 
@@ -60,7 +60,7 @@ export function Link({
       accessibilityLabel={external ? `${children} ${labels.browser}` : undefined}
       {...linkProps(href, external, onClick)}
       style={[
-        size ? { ...ui(500), fontSize: size } : null,
+        size ? sized(t, { ...ui(500), fontSize: size }) : null,
         ink ? { color: ink } : null,
         { textDecorationLine: underline === 'always' ? 'underline' : 'none' },
         boxStyle({ ...box, style: style as StyleProp<ViewStyle> }),
@@ -71,9 +71,9 @@ export function Link({
       {external ? (
         <Icon
           name="open_in_new"
-          size={size ?? 13}
+          size={px(t, size ?? 13)}
           color={ink ?? t.on}
-          style={{ marginStart: 3, transform: [{ translateY: 2 }] }}
+          style={sized(t, { marginStart: 3, transform: [{ translateY: 2 }] })}
         />
       ) : null}
     </Text>

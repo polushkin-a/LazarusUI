@@ -5,9 +5,10 @@ import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native'
 import type { Theme, Toaster, ToastItem } from '@vessel-ui/core'
 import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
-import { InToastRegion } from './base'
+import { InToastRegion, px, useT } from './base'
 import { useReducedMotion } from './motion'
 import { Toast } from './toast'
+import { useToastOutlet } from './toastOutlet'
 import { useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -17,7 +18,8 @@ export type ToastPlacement = 'top-start' | 'top' | 'top-end' | 'bottom-start' | 
 const touch = StyleSheet.create({ through: { pointerEvents: 'box-none' } })
 
 /** One toast on its way in, in its place, or on its way out; the others move up as it folds. */
-function Slot({ up, leaving, children }: { up: boolean; leaving: boolean; children: ReactNode }) {
+function Slot({ t: tp, up, leaving, children }: { t?: Theme; up: boolean; leaving: boolean; children: ReactNode }) {
+  const gap = px(useT(tp), 10)
   const v = useRef(new Animated.Value(0)).current
   const h = useRef(0)
   const still = useReducedMotion()
@@ -49,15 +51,15 @@ function Slot({ up, leaving, children }: { up: boolean; leaving: boolean; childr
         },
       ]}
     >
-      <View style={up ? { paddingBottom: 10 } : { paddingTop: 10 }}>{children}</View>
+      <View style={up ? { paddingBottom: gap } : { paddingTop: gap }}>{children}</View>
     </Animated.View>
   )
 }
 
 /**
  * ToastRegion: draws the toasts of a `createToaster()` queue over the screen. Put it once, last in the app's root view,
- * and call `toaster.show(…)` from anywhere. `inset` keeps it off the edges, on top of the
- * `insets` of the VesselProvider.
+ * and call `toaster.show(…)` from anywhere. While a Dialog or a Drawer is open, the toasts stand over it. `inset`
+ * keeps it off the edges, on top of the `insets` of the VesselProvider.
  */
 export function ToastRegion({
   toaster,
@@ -117,7 +119,7 @@ export function ToastRegion({
       t={t}
     />
   )
-  return (
+  return useToastOutlet(
     // On the page from the start, so a message that arrives is announced (Android, the web).
     <View
       accessibilityLiveRegion={toasts.some((i) => i.tone === 'crit' || i.tone === 'warn') ? 'assertive' : 'polite'}
@@ -139,11 +141,11 @@ export function ToastRegion({
     >
       <InToastRegion.Provider value>
         {toasts.map((i) => (
-          <Slot key={i.id} up={up} leaving={i.leaving}>
+          <Slot key={i.id} t={t} up={up} leaving={i.leaving}>
             {toast(i)}
           </Slot>
         ))}
       </InToastRegion.Provider>
-    </View>
+    </View>,
   )
 }

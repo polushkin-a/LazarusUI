@@ -1,5 +1,5 @@
 // RN twin of web/components/drawer — Drawer.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels, useLatest } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
@@ -17,9 +17,10 @@ import {
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { isRtl, isText, NO_SELECT, ui, useT, rad } from './base'
+import { isRtl, isText, NO_SELECT, ui, useT, rad, px, sized } from './base'
 import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
+import { ToastOutlet } from './toastOutlet'
 import { insetPadding, useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -73,9 +74,9 @@ export function Drawer({
   const [mounted, setMounted] = useState(open)
   if (open && !mounted) setMounted(true)
   const sheet = side === 'bottom'
-  const [size, setSize] = useState(sheet ? height : 360 + safe.left + safe.right) // measured below: until then, enough to be out
+  const [size, setSize] = useState(sheet ? height : px(t, 360) + safe.left + safe.right) // measured below: until then, enough to be out
   useEffect(() => {
-    // In on the canon's spring; out quickly, since whatever comes next waits for it.
+    // In on a spring; out quickly, since whatever comes next waits for it.
     const a =
       open && !still
         ? Animated.spring(v, { ...SPRING[sheet ? 'def' : 'slow'], toValue: 1 })
@@ -92,8 +93,7 @@ export function Drawer({
   // Which way is out: down, or towards the edge it came from.
   const right = (side === 'end') !== isRtl()
   const sign = sheet || right ? 1 : -1
-  const live = useRef({ size, sign, sheet, still, dismissible, open, onClose })
-  live.current = { size, sign, sheet, still, dismissible, open, onClose }
+  const live = useLatest({ size, sign, sheet, still, dismissible, open, onClose })
   const back = () => springTo(v, 1, live.current.sheet ? 'def' : 'slow', live.current.still)
   const pan = useRef(
     PanResponder.create({
@@ -131,18 +131,19 @@ export function Drawer({
   // The panel reaches the edges of the screen, its content keeps clear of the notch and the home indicator.
   const { top, bottom } = safe
   const beside = right ? { right: safe.right } : { left: safe.left }
-  const start = Math.max(0, (width - 640) / 2) // of a sheet, centred on a wide screen
+  const widest = px(t, 640)
+  const start = Math.max(0, (width - widest) / 2) // of a sheet, centred on a wide screen
   const shape = sheet
     ? {
         start,
-        width: Math.min(width, 640),
+        width: Math.min(width, widest),
         maxHeight: '100%' as const,
         ...insetPadding({ bottom, left: safe.left - start, right: safe.right - start }),
       }
     : {
         top: 0,
         ...(side === 'end' ? { end: 0 } : { start: 0 }),
-        width: 360 + (right ? safe.right : safe.left),
+        width: px(t, 360) + (right ? safe.right : safe.left),
         maxWidth: '100%' as const,
         ...insetPadding({ top, bottom, ...beside }),
       }
@@ -187,7 +188,7 @@ export function Drawer({
                 elevation: 16,
               },
               shape,
-              corner,
+              sized(t, corner),
               paint,
               { transform: [sheet ? { translateY: out } : { translateX: out }] },
             ]}
@@ -204,19 +205,19 @@ export function Drawer({
             <View {...pan.panHandlers} style={NO_SELECT}>
               {sheet ? (
                 <View
-                  style={{
+                  style={sized(t, {
                     alignSelf: 'center',
                     marginTop: 8,
                     width: 36,
                     height: 4,
                     borderRadius: rad(t, 2),
                     backgroundColor: t.outline,
-                  }}
+                  })}
                 />
               ) : null}
               {title || !hideClose ? (
                 <View
-                  style={{
+                  style={sized(t, {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 8,
@@ -225,11 +226,11 @@ export function Drawer({
                     paddingBottom: 8,
                     paddingStart: 20,
                     paddingEnd: 12,
-                  }}
+                  })}
                 >
                   <Text
                     accessibilityRole={title ? 'header' : undefined}
-                    style={{
+                    style={sized(t, {
                       flex: 1,
                       minWidth: 0,
                       ...ui(800),
@@ -237,7 +238,7 @@ export function Drawer({
                       lineHeight: 23,
                       letterSpacing: -0.36,
                       color: t.on,
-                    }}
+                    })}
                   >
                     {title}
                   </Text>
@@ -248,17 +249,17 @@ export function Drawer({
             <ScrollView
               keyboardShouldPersistTaps="handled"
               style={{ flexGrow: sheet ? 0 : 1, flexShrink: 1 }}
-              contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 20, paddingBottom: 20 }}
+              contentContainerStyle={sized(t, { paddingTop: 4, paddingHorizontal: 20, paddingBottom: 20 })}
             >
               {isText(children) ? (
-                <Text style={{ ...ui(400), fontSize: 14, lineHeight: 20, color: t.on }}>{children}</Text>
+                <Text style={sized(t, { ...ui(400), fontSize: 14, lineHeight: 20, color: t.on })}>{children}</Text>
               ) : (
                 children
               )}
             </ScrollView>
             {footer ? (
               <View
-                style={{
+                style={sized(t, {
                   flexDirection: 'row',
                   flexWrap: 'wrap',
                   justifyContent: 'flex-end',
@@ -267,7 +268,7 @@ export function Drawer({
                   paddingHorizontal: 20,
                   borderTopWidth: 1,
                   borderTopColor: t.outline,
-                }}
+                })}
               >
                 {footer}
               </View>
@@ -275,6 +276,7 @@ export function Drawer({
           </Animated.View>
         </View>
       </KeyboardAvoidingView>
+      <ToastOutlet />
     </Modal>
   )
 }

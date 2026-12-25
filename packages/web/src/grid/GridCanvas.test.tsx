@@ -193,7 +193,7 @@ describe('GridCanvas pointer', () => {
       fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
       act(() => void vi.advanceTimersByTime(600))
       expect(onDragActiveChange).toHaveBeenCalledWith(true, 'a')
-      act(() => void window.dispatchEvent(new Event('pointercancel')))
+      act(() => void window.dispatchEvent(new PointerEvent('pointercancel')))
       expect(onDragActiveChange).toHaveBeenLastCalledWith(false)
     } finally {
       vi.useRealTimers()
@@ -263,11 +263,11 @@ describe('GridCanvas texts', () => {
     render(canvas(RU, undefined, onChange))
     fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
     // past the 5px slop: the tile lifts; then over the locked tile's row (cell 2,1 → covers 3,1)
-    act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 30, clientY: 10 })))
-    act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
+    act(() => void window.dispatchEvent(new PointerEvent('pointermove', { clientX: 30, clientY: 10 })))
+    act(() => void window.dispatchEvent(new PointerEvent('pointermove', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
     expect(screen.getByText('Нет места')).toBeTruthy()
     expect(screen.queryByText('No room')).toBeNull()
-    act(() => void window.dispatchEvent(new MouseEvent('pointerup', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
+    act(() => void window.dispatchEvent(new PointerEvent('pointerup', { clientX: 10 + 2 * 90, clientY: 10 + 90 })))
     expect(onChange).not.toHaveBeenCalled()
   })
 })
@@ -275,10 +275,10 @@ describe('GridCanvas texts', () => {
 describe('GridCanvas lifted tile', () => {
   const lift = () => {
     fireEvent.pointerDown(tile('a'), { button: 0, clientX: 10, clientY: 10 })
-    act(() => void window.dispatchEvent(new MouseEvent('pointermove', { clientX: 30, clientY: 10 })))
+    act(() => void window.dispatchEvent(new PointerEvent('pointermove', { clientX: 30, clientY: 10 })))
     const el = document.querySelector('.vsl-grid-drag') as HTMLElement
     const themed = !!el.closest('.vsl-theme-scope')
-    act(() => void window.dispatchEvent(new MouseEvent('pointercancel')))
+    act(() => void window.dispatchEvent(new PointerEvent('pointercancel')))
     return themed
   }
   const scoped = () =>

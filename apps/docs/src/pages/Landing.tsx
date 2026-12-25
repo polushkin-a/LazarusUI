@@ -63,7 +63,7 @@ const FEATURES: [string, string, string][] = [
   [
     'verified_user',
     'Tested engine',
-    '390+ tests; the core engine is held to 100% coverage — every drop, resize and page flip.',
+    'Over 900 tests; the core engine is held to 100% coverage — every drop, resize and page flip.',
   ],
 ]
 
@@ -107,7 +107,7 @@ function Showcase() {
           ]}
         />
         <Slider label="Usage alert" defaultValue={64} format={(v) => `${v}%`} />
-        <Toggle title="Weekly report" sub="Every Monday, 9:00" defaultOn card />
+        <Toggle label="Weekly report" sub="Every Monday, 9:00" defaultOn card />
         <Row gap={10}>
           <Button flex={1} icon="rocket_launch">
             Upgrade
@@ -189,7 +189,7 @@ export function Landing() {
           Built to be bent
         </Text>
         <Text color="muted" align="center" size={17} style={{ margin: '12px auto 40px', maxWidth: '60ch' }}>
-          A design canon you can keep — or take apart, one token at a time.
+          A design you can keep — or take apart, one token at a time.
         </Text>
         <Grid minColumnWidth={300} gap={16}>
           {FEATURES.map(([icon, title, text]) => (

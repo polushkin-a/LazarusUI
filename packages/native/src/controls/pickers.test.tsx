@@ -133,22 +133,31 @@ describe('RangeSlider', () => {
 
   it('a press takes the nearer end, a drag moves it; from one spot the way decides', () => {
     const onChange = vi.fn()
-    render(<RangeSlider defaultValue={[20, 60]} onChange={onChange} />)
+    const onChangeEnd = vi.fn()
+    render(<RangeSlider defaultValue={[20, 60]} onChange={onChange} onChangeEnd={onChangeEnd} />)
     layout(track(), 100, 48)
     const go = (fn: typeof fireEvent.touchStart, x: number) => {
       const touches = [{ identifier: 0, target: track(), clientX: x, clientY: 9, pageX: x, pageY: 9 }]
-      fn(track(), { touches: fn === fireEvent.touchEnd ? [] : touches, changedTouches: touches })
+      fn(track().firstElementChild as HTMLElement, {
+        touches: fn === fireEvent.touchEnd ? [] : touches,
+        changedTouches: touches,
+      })
     }
     go(fireEvent.touchStart, 50)
+    expect(onChange).not.toHaveBeenCalled() // it may as well be about to scroll the page
+    go(fireEvent.touchEnd, 50)
     expect(onChange.mock.lastCall).toEqual([[20, 50]])
+    expect(onChangeEnd.mock.calls).toEqual([[[20, 50]]])
+    go(fireEvent.touchStart, 50)
     go(fireEvent.touchMove, 5)
     expect(onChange.mock.lastCall).toEqual([[20, 20]])
     go(fireEvent.touchEnd, 5)
     go(fireEvent.touchStart, 20)
-    expect(onChange).toHaveBeenCalledTimes(2)
     go(fireEvent.touchMove, 10)
     expect(onChange.mock.lastCall).toEqual([[10, 20]])
     go(fireEvent.touchEnd, 10)
+    expect(onChange).toHaveBeenCalledTimes(3)
+    expect(onChangeEnd).toHaveBeenCalledTimes(3)
   })
 
   it('a drag with a mouse selects no text', () => {

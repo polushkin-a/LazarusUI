@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { type NumberFormat, readNumber, stepNumber, writeNumber } from '../number'
 import { useControlled } from './controlled'
+import { useLatest } from './latest'
 
 /** What a NumberField keeps: the number, the text being typed, and a button that is held down. */
 export function useNumberField({
@@ -32,8 +33,7 @@ export function useNumberField({
   const atEnd = (d: number) => now !== null && (d > 0 ? now >= max : now <= min)
 
   // The timer runs the newest `stepTo`.
-  const latest = useRef(stepTo)
-  latest.current = stepTo
+  const latest = useLatest(stepTo)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const way = useRef(0)
   const release = () => clearTimeout(timer.current)

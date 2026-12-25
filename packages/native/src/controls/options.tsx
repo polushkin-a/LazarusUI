@@ -4,7 +4,7 @@ import { type ReactNode, useRef } from 'react'
 import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, rad } from './base'
+import { a11yProps, mono, pstate, ui, rad, px, sized } from './base'
 
 export interface SelectOption {
   value: string
@@ -20,7 +20,7 @@ export interface SelectOption {
 export function OptionSheet({ t, children }: { t: Theme; children: ReactNode }) {
   return (
     <View
-      style={{
+      style={sized(t, {
         marginTop: 6,
         borderRadius: rad(t, 18),
         backgroundColor: t.s1,
@@ -33,7 +33,7 @@ export function OptionSheet({ t, children }: { t: Theme; children: ReactNode }) 
         shadowOpacity: 0.28,
         shadowRadius: 18,
         elevation: 10,
-      }}
+      })}
     >
       {children}
     </View>
@@ -58,6 +58,7 @@ export function OptionList({
   empty: string
 }) {
   const list = useRef<ScrollViewInstance>(null)
+  const maxHeight = px(t, MAX_HEIGHT)
   // Where the chosen row and its group are, as they are laid out; `null` once it has been brought into sight.
   const place = useRef<{ row?: { y: number; height: number }; group?: number } | null>({})
   const chosen = options.find((o) => o.value === value)
@@ -67,7 +68,7 @@ export function OptionList({
     if (!row || group === undefined) return
     place.current = null
     const y = group + row.y
-    if (y + row.height > MAX_HEIGHT) list.current?.scrollTo({ y: y - (MAX_HEIGHT - row.height) / 2, animated: false })
+    if (y + row.height > maxHeight) list.current?.scrollTo({ y: y - (maxHeight - row.height) / 2, animated: false })
   }
   const groups = [...new Set(options.map((o) => o.group).filter(Boolean))] as string[]
   const row = (o: SelectOption) => {
@@ -79,51 +80,53 @@ export function OptionList({
         disabled={o.disabled}
         onPress={() => onPick(o)}
         onLayout={o === chosen ? (e: LayoutChangeEvent) => laidOut({ row: e.nativeEvent.layout }) : undefined}
-        style={(s) => ({
-          minHeight: 40,
-          borderRadius: rad(t, 12),
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 10,
-          opacity: o.disabled ? 0.45 : 1,
-          backgroundColor: !o.disabled && pstate(s).hovered ? t.s2 : 'transparent',
-        })}
+        style={(s) =>
+          sized(t, {
+            minHeight: 40,
+            borderRadius: rad(t, 12),
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingHorizontal: 10,
+            opacity: o.disabled ? 0.45 : 1,
+            backgroundColor: !o.disabled && pstate(s).hovered ? t.s2 : 'transparent',
+          })
+        }
       >
-        {o.icon ? <Icon name={o.icon} size={18} color={t.onVar} /> : null}
-        <View style={{ flex: 1, minWidth: 0, gap: 1, paddingVertical: o.sub ? 5 : 0 }}>
+        {o.icon ? <Icon name={o.icon} size={px(t, 18)} color={t.onVar} /> : null}
+        <View style={sized(t, { flex: 1, minWidth: 0, gap: 1, paddingVertical: o.sub ? 5 : 0 })}>
           <Text
             numberOfLines={1}
-            style={{
+            style={sized(t, {
               ...ui(sel ? 700 : 500),
               fontSize: 14,
               color: sel ? t.primary : o.disabled ? t.onVar : t.on,
-            }}
+            })}
           >
             {o.label}
           </Text>
           {o.sub ? (
-            <Text numberOfLines={1} style={{ ...ui(500), fontSize: 11.5, color: t.onVar }}>
+            <Text numberOfLines={1} style={sized(t, { ...ui(500), fontSize: 11.5, color: t.onVar })}>
               {o.sub}
             </Text>
           ) : null}
         </View>
-        {o.hint ? <Text style={{ ...mono(500), fontSize: 11.5, color: t.onVar }}>{o.hint}</Text> : null}
-        {sel ? <Icon name="check_bold" size={19} color={t.primary} /> : null}
+        {o.hint ? <Text style={sized(t, { ...mono(500), fontSize: 11.5, color: t.onVar })}>{o.hint}</Text> : null}
+        {sel ? <Icon name="check_bold" size={px(t, 19)} color={t.primary} /> : null}
       </Pressable>
     )
   }
   if (!options.length)
     return (
       <Text
-        style={{
+        style={sized(t, {
           paddingVertical: 14,
           paddingHorizontal: 10,
           textAlign: 'center',
           ...ui(400),
           fontSize: 13,
           color: t.onVar,
-        }}
+        })}
       >
         {empty}
       </Text>
@@ -133,14 +136,14 @@ export function OptionList({
       ref={list}
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
-      style={{ maxHeight: MAX_HEIGHT }}
-      contentContainerStyle={{ gap: 2 }}
+      style={{ maxHeight }}
+      contentContainerStyle={sized(t, { gap: 2 })}
     >
       {options.filter((o) => !o.group).map(row)}
       {groups.map((g) => (
         <View key={g} onLayout={g === chosen?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}>
           <Text
-            style={{
+            style={sized(t, {
               ...ui(700),
               fontSize: 11,
               letterSpacing: 0.66,
@@ -149,7 +152,7 @@ export function OptionList({
               paddingTop: 8,
               paddingHorizontal: 10,
               paddingBottom: 4,
-            }}
+            })}
           >
             {g}
           </Text>
