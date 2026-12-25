@@ -76,6 +76,8 @@ export function Toast({
   // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
   const [round, setRound] = useState(0)
   const close = useLatest(onClose)
+  // With nobody to close it the bar runs down once.
+  const closes = !!onClose
   useEffect(() => {
     left.current = 1
   }, [duration])
@@ -89,18 +91,20 @@ export function Toast({
     const a = Animated.timing(drain, run)
     a.start()
     let up = false
-    const id = setTimeout(() => {
-      up = true
-      left.current = 1
-      setRound((n) => n + 1)
-      close.current?.()
-    }, from * total)
+    const id = closes
+      ? setTimeout(() => {
+          up = true
+          left.current = 1
+          setRound((n) => n + 1)
+          close.current?.()
+        }, from * total)
+      : undefined
     return () => {
       a.stop()
       clearTimeout(id)
       if (!up) left.current = Math.max(0, from - (Date.now() - t0) / total)
     }
-  }, [auto, duration, held, drain, round, close])
+  }, [auto, duration, held, drain, round, close, closes])
   const hold = (on: boolean) => () => setHeld(on)
   const urgent = tone === 'crit' || tone === 'warn'
   const quiet = useContext(InToastRegion)

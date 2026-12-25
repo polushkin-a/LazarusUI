@@ -1,12 +1,15 @@
 // One colour parser for the engine: theme tokens may be any of `#rgb` `#rgba` `#rrggbb` `#rrggbbaa`, `rgb()` /
 // `rgba()` (comma or space syntax, numbers or percents) and `oklch()` — what `createTheme({ tokens })` accepts and
 // what React Native can paint once turned into `rgba()`.
+import { clamp } from './math'
 import { oklch } from './palettes'
 
 /** Red, green, blue 0–255 and alpha 0–1. */
 export type RGBA = [number, number, number, number]
 
-const num = (s: string, full: number): number => (s.endsWith('%') ? (Number.parseFloat(s) / 100) * full : Number(s))
+/** A number, or a percentage of `full`, held to `0…max` as a browser does. */
+const num = (s: string, full: number, max = full): number =>
+  clamp(s.endsWith('%') ? (Number.parseFloat(s) / 100) * full : Number(s), 0, max)
 
 /** A colour's sRGB channels, or `null` for anything else (named colours, `hsl()`, `var(--…)`, `color-mix()`). */
 export function parseColor(colour: string): RGBA | null {
@@ -25,8 +28,8 @@ export function parseColor(colour: string): RGBA | null {
   const [p0, p1, p2, alpha] = parts as [string, string, string, string?]
   const a = alpha === undefined ? 1 : num(alpha, 1)
   if (c.startsWith('oklch')) {
-    const rgb = parseColor(oklch(num(p0, 1), num(p1, 0.4), Number.parseFloat(p2)))
-    return rgb && [rgb[0], rgb[1], rgb[2], a]
+    const rgb = parseColor(oklch(num(p0, 1), num(p1, 0.4, Number.POSITIVE_INFINITY), Number.parseFloat(p2)))
+    return rgb && !Number.isNaN(a) ? [rgb[0], rgb[1], rgb[2], a] : null
   }
   const [r, g, b] = [num(p0, 255), num(p1, 255), num(p2, 255)]
   return [r, g, b, a].some(Number.isNaN) ? null : [r, g, b, a]

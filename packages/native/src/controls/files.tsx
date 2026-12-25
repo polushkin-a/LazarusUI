@@ -28,6 +28,7 @@ export function PathField({
   /** Default `folder`. */
   icon?: IconSource
   dragOver?: boolean
+  /** Opens your picker. Omit to hide the button. */
   onBrowse?: () => void
   disabled?: boolean
   /** Its texts. */
@@ -78,25 +79,27 @@ export function PathField({
               {over ? labels.drop : value || (placeholder ?? labels.placeholder)}
             </Text>
           </View>
-          <Pressable
-            {...a11yProps({ label: name ? `${labels.browse}, ${name}` : labels.browse }, disabled)}
-            disabled={disabled}
-            onPress={onBrowse}
-            style={(s) =>
-              sized(t, {
-                width: 44,
-                minHeight: 44,
-                borderRadius: rad(t, 14),
-                backgroundColor: !disabled && pstate(s).hovered ? t.primary : t.s3,
-                alignItems: 'center',
-                justifyContent: 'center',
-              })
-            }
-          >
-            {(s) => (
-              <Icon name="folder_open" size={px(t, 21)} color={!disabled && pstate(s).hovered ? t.onPrimary : t.on} />
-            )}
-          </Pressable>
+          {onBrowse ? (
+            <Pressable
+              {...a11yProps({ label: name ? `${labels.browse}, ${name}` : labels.browse }, disabled)}
+              disabled={disabled}
+              onPress={onBrowse}
+              style={(s) =>
+                sized(t, {
+                  width: 44,
+                  minHeight: 44,
+                  borderRadius: rad(t, 14),
+                  backgroundColor: !disabled && pstate(s).hovered ? t.primary : t.s3,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                })
+              }
+            >
+              {(s) => (
+                <Icon name="folder_open" size={px(t, 21)} color={!disabled && pstate(s).hovered ? t.onPrimary : t.on} />
+              )}
+            </Pressable>
+          ) : null}
         </View>
       )}
     </ControlFrame>

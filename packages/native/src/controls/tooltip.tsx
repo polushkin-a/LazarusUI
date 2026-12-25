@@ -64,7 +64,10 @@ export function Tooltip({
       }}
       onTouchMove={(e) => {
         const { x, y } = finger(e)
-        if (!show && Math.hypot(x - start.current.x, y - start.current.y) > SLOP) stop()
+        if (Math.hypot(x - start.current.x, y - start.current.y) <= SLOP) return
+        // A scroll: nothing comes up, and what is up goes.
+        stop()
+        setShow(false)
       }}
       onTouchEnd={lift}
       onTouchCancel={lift}

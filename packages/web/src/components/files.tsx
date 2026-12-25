@@ -73,6 +73,7 @@ export interface PathFieldProps
   icon?: IconSource
   /** Show the drop state from outside (a window-level drag). Default: tracks drags over the field itself. */
   dragOver?: boolean
+  /** Opens your picker. Omit to hide the button (a field that only takes drops). */
   onBrowse?: () => void
   /** A file or folder dropped on the field: its name, and the file itself. A browser tells no more; in Electron
    * `webUtils.getPathForFile(file)` gives the full path. */
@@ -123,17 +124,19 @@ export function PathField({
                 {over ? labels.drop : value || (placeholder ?? labels.placeholder)}
               </span>
             </div>
-            <button
-              type="button"
-              className="vsl-path-field__browse"
-              onClick={onBrowse}
-              disabled={disabled}
-              title={browse}
-              aria-label={browse}
-              aria-describedby={[textId, a11y['aria-describedby']].filter(Boolean).join(' ')}
-            >
-              <Icon className="vsl-path-field__browse-icon" name="folder_open" />
-            </button>
+            {onBrowse && (
+              <button
+                type="button"
+                className="vsl-path-field__browse"
+                onClick={onBrowse}
+                disabled={disabled}
+                title={browse}
+                aria-label={browse}
+                aria-describedby={[textId, a11y['aria-describedby']].filter(Boolean).join(' ')}
+              >
+                <Icon className="vsl-path-field__browse-icon" name="folder_open" />
+              </button>
+            )}
           </div>
           <FormValue name={name} value={value || undefined} disabled={disabled} probe={probe} />
           {props.required && <RequiredCheck on={!!value} disabled={disabled} />}
@@ -164,7 +167,7 @@ export interface DropAreaProps
   progress?: number
   /** Files dropped, or picked with the browse button: of the types in `accept`, one unless `multiple`. */
   onFiles?: (files: File[]) => void
-  /** Dropped files it didn't take: of another type, or more than one without `multiple`. */
+  /** Files it didn't take: of another type, or more than one without `multiple`. */
   onReject?: (files: File[]) => void
   /** Replaces the built-in file picker (e.g. a native folder dialog). */
   onClick?: () => void
@@ -203,17 +206,16 @@ export function DropArea({
   const [around, probe] = useDisabled()
   const root = useMergedRef(ref, probe)
   const given = around ? 'disabled' : state
-  const { over, handlers } = useDropTarget(
-    (list) => {
-      const files = [...list]
-      const fit = files.filter((f) => isAccepted(f, accept))
-      const taken = multiple ? fit : fit.slice(0, 1)
-      const refused = files.filter((f) => !taken.includes(f))
-      if (taken.length) onFiles?.(taken)
-      if (refused.length) onReject?.(refused)
-    },
-    given === 'disabled' || given === 'uploading',
-  )
+  // Picked files, too: `accept` only filters what the system's dialog shows, and a user can turn that off.
+  const take = (list: FileList) => {
+    const files = [...list]
+    const fit = files.filter((f) => isAccepted(f, accept))
+    const taken = multiple ? fit : fit.slice(0, 1)
+    const refused = files.filter((f) => !taken.includes(f))
+    if (taken.length) onFiles?.(taken)
+    if (refused.length) onReject?.(refused)
+  }
+  const { over, handlers } = useDropTarget(take, given === 'disabled' || given === 'uploading')
   const s: DropState = given === 'idle' || given === undefined ? (over ? 'over' : 'idle') : given
   const ic = DROP_ICON[s]
   const t = title ?? (s === 'over' ? labels.over : labels.title)
@@ -259,7 +261,7 @@ export function DropArea({
           accept={accept}
           multiple={multiple}
           onChange={(e) => {
-            if (e.target.files?.length) onFiles?.([...e.target.files])
+            if (e.target.files) take(e.target.files)
             e.target.value = '' // the same file again still reports
           }}
         />

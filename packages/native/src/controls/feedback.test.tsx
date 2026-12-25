@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
-import { AccessibilityInfo } from 'react-native'
+import { AccessibilityInfo, Animated } from 'react-native'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button } from './buttons'
@@ -100,6 +100,18 @@ describe('Toast', () => {
       vi.useRealTimers()
     }
   })
+  it('auto with nobody to close it: the bar runs down once', () => {
+    vi.useFakeTimers()
+    const timing = vi.spyOn(Animated, 'timing')
+    try {
+      render(<Toast title="Saved" auto duration={1} />)
+      act(() => void vi.advanceTimersByTime(5000))
+      expect(timing).toHaveBeenCalledOnce()
+    } finally {
+      timing.mockRestore()
+      vi.useRealTimers()
+    }
+  })
   it('a toast a queue reuses gives each message its full time', () => {
     vi.useFakeTimers()
     try {
@@ -195,6 +207,14 @@ describe('Tooltip', () => {
       wait(1000)
       expect(screen.getByText('Settings')).toBeTruthy()
       wait(600)
+      expect(screen.queryByText('Settings')).toBeNull()
+      // a scroll takes it away once it shows, too; a finger that only trembles doesn't
+      fireEvent.touchStart(button, touch(button))
+      wait(600)
+      wait(1)
+      fireEvent.touchMove(button, touch(button, 5))
+      expect(screen.getByText('Settings')).toBeTruthy()
+      fireEvent.touchMove(button, touch(button, 40))
       expect(screen.queryByText('Settings')).toBeNull()
     } finally {
       vi.useRealTimers()
