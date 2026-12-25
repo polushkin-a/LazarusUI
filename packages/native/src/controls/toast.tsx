@@ -1,5 +1,5 @@
 // RN twin of the web Toast.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels, useLatest } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
@@ -62,8 +62,7 @@ export function Toast({
   const [held, setHeld] = useState(false)
   // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
   const [round, setRound] = useState(0)
-  const close = useRef(onClose)
-  close.current = onClose
+  const close = useLatest(onClose)
   useEffect(() => {
     left.current = 1
   }, [duration])
@@ -88,7 +87,7 @@ export function Toast({
       clearTimeout(id)
       if (!up) left.current = Math.max(0, from - (Date.now() - t0) / total)
     }
-  }, [auto, duration, held, drain, round])
+  }, [auto, duration, held, drain, round, close])
   const hold = (on: boolean) => () => setHeld(on)
   const urgent = tone === 'crit' || tone === 'warn'
   const quiet = useContext(InToastRegion)
@@ -157,7 +156,7 @@ export function Toast({
             {...a11yProps()}
             onPress={action.onClick}
             style={(s) => ({
-              height: 30,
+              minHeight: 30,
               alignSelf: 'center',
               paddingHorizontal: 10,
               borderRadius: rad(t, 15),

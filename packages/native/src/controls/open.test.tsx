@@ -8,7 +8,7 @@ import { VesselProvider } from '../theme/VesselProvider'
 import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
 import { Select } from './select'
-import { Dialog } from './surfaces'
+import { Dialog } from './dialog'
 
 type OpenProps = { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; disabled?: boolean }
 const t = getTheme('palenight', 'dark')

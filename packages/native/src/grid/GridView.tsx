@@ -1,7 +1,14 @@
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels, useLatest } from '@vessel-ui/core/react'
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native'
-import Animated from 'react-native-reanimated'
+import {
+  ActivityIndicator,
+  type StyleProp,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+  type ViewStyle,
+} from 'react-native'
+import Animated, { useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { type Box, type CollisionRules, gapFor, type LabelsOf, previewMove, RADII, type Theme } from '@vessel-ui/core'
 import { rad } from '../controls/base'
@@ -9,13 +16,14 @@ import { Guides } from './editMode'
 import { type GridHandlers, TileSlot } from './TileSlot'
 import type { Pager } from './usePager'
 import type { GridFeedback, GridItem } from './types'
+import type { Bounds } from './useTileGestures'
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
 
 /**
  * A neighbour page on the swipe strip — off screen until a swipe reveals it. It re-renders only when its layout
- * (`shape`) changes or a swipe starts (`version`), not on every parent render: a live dashboard re-renders on each
- * data tick, and redrawing two hidden pages with it tripled the JS work (and starved gestures like a
+ * (`shape`) changes or a swipe starts (`version`), not on every parent render: a screen of live data re-renders on each
+ * tick, and redrawing two hidden pages with it tripled the JS work (and starved gestures like a
  * slider's drag). Values are refreshed as the finger starts the swipe, so what slides in is current.
  */
 const SidePage = memo(
@@ -102,7 +110,7 @@ export interface GridViewProps<T extends GridItem> {
 
 /**
  * The paged, drag-and-drop tile grid for React Native (gesture-handler + reanimated). Tiles are absolutely
- * placed by cell; edit mode adds the canon tile chrome; move/resize decisions come from @vessel-ui/core so they
+ * placed by cell; edit mode adds the tile chrome; move/resize decisions come from @vessel-ui/core so they
  * match the DOM `GridCanvas` exactly.
  */
 export function GridView<T extends GridItem>({
@@ -135,6 +143,13 @@ export function GridView<T extends GridItem>({
   rules,
 }: GridViewProps<T>) {
   const labels = useLabels('grid', own)
+  // Where the grid stands in the window, measured as it is laid out and again as a tile is lifted (it may have scrolled).
+  const root = useRef<ViewInstance>(null)
+  const bounds = useSharedValue<Bounds | null>(null)
+  const measure = () =>
+    root.current?.measureInWindow((left, top, w, h) => {
+      bounds.value = w && h ? { left, top, right: left + w, bottom: top + h } : null
+    })
   const { width: screenW, height: screenH } = useWindowDimensions()
   const step = cell + gap
   const span = (n: number) => n * cell + (n - 1) * gap
@@ -168,8 +183,7 @@ export function GridView<T extends GridItem>({
 
   // What a tile calls and reads when something happens to it: always this render's, through one object that never
   // changes, so a new callback is no reason to draw the tile again.
-  const latest = useRef<GridHandlers<T>>(null as never)
-  latest.current = {
+  const latest = useLatest<GridHandlers<T>>({
     items,
     rules,
     onSelect,
@@ -179,10 +193,13 @@ export function GridView<T extends GridItem>({
     onPressHold,
     onFeedback,
     setHover,
-    onDrag: pager.setDraggingKey,
+    onDrag: (key) => {
+      if (key) measure()
+      pager.setDraggingKey(key)
+    },
     onEdge: pager.onEdge,
     goToPage: pager.goToPage,
-  }
+  })
 
   const emptyLongPress = Gesture.LongPress()
     .enabled(!editing && !!onLongPressEmpty)
@@ -191,7 +208,7 @@ export function GridView<T extends GridItem>({
     .onStart(() => onLongPressEmpty?.())
 
   const grid = (
-    <View style={{ width: span(cols), height: span(rows) }}>
+    <View ref={root} onLayout={measure} style={{ width: span(cols), height: span(rows) }}>
       {/* Behind the tiles: box-none on the tile layer lets empty-area touches fall through to this. */}
       {!editing && onLongPressEmpty ? (
         <GestureDetector gesture={emptyLongPress}>
@@ -238,6 +255,7 @@ export function GridView<T extends GridItem>({
                 pageBase={pager.pageBase}
                 screenW={screenW}
                 screenH={screenH}
+                bounds={bounds}
                 landscape={pager.landscape}
                 drift={pager.drift}
                 editing={editing}

@@ -14,6 +14,7 @@ import {
 import { Gesture } from 'react-native-gesture-handler'
 import { contentPages, EDGE_DWELL_MS, nextFlipPage } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
+import { useLatest } from '@vessel-ui/core/react'
 import type { GridItem } from './types'
 
 export interface PagerConfig<T extends GridItem> {
@@ -62,8 +63,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     if (!draggingKey && page > 0 && page >= pages) setPage(pages - 1)
   }, [layout, page, pages, draggingKey])
 
-  const flipRef = useRef({ page, maxPage: pages })
-  flipRef.current = { page, maxPage: pages }
+  const flipRef = useLatest({ page, maxPage: pages })
 
   const [edgeSide, setEdgeSide] = useState<number>(0)
   const edgeProgress = useSharedValue(0)
@@ -152,8 +152,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   // Built once per mode / shape, not per render — its worklets would otherwise pile up in the UI runtime holding
   // this render's closures (see useTileGestures). The JS side is reached through stable trampolines.
   const last = totalPages - 1
-  const jsRef = useRef({ bumpPeek, settleOn })
-  jsRef.current = { bumpPeek, settleOn }
+  const jsRef = useLatest({ bumpPeek, settleOn })
   const js = useMemo(
     () => ({ peek: () => jsRef.current.bumpPeek(), settle: (to: number) => jsRef.current.settleOn(to) }),
     [],

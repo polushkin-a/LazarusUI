@@ -8,6 +8,7 @@ import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { InToastRegion } from './base'
 import { useReducedMotion } from './motion'
 import { Toast } from './toast'
+import { useToastOutlet } from './toastOutlet'
 import { useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -56,7 +57,7 @@ function Slot({ up, leaving, children }: { up: boolean; leaving: boolean; childr
 
 /**
  * ToastRegion: draws the toasts of a `createToaster()` queue over the screen. Put it once, last in the app's root view,
- * and call `toaster.show(…)` from anywhere. `inset` keeps it off the edges, on top of the
+ * and call `toaster.show(…)` from anywhere. While a Dialog or a Drawer is open, the toasts stand over it. `inset` keeps it off the edges, on top of the
  * `insets` of the VesselProvider.
  */
 export function ToastRegion({
@@ -117,7 +118,7 @@ export function ToastRegion({
       t={t}
     />
   )
-  return (
+  return useToastOutlet(
     // On the page from the start, so a message that arrives is announced (Android, the web).
     <View
       accessibilityLiveRegion={toasts.some((i) => i.tone === 'crit' || i.tone === 'warn') ? 'assertive' : 'polite'}
@@ -144,6 +145,6 @@ export function ToastRegion({
           </Slot>
         ))}
       </InToastRegion.Provider>
-    </View>
+    </View>,
   )
 }

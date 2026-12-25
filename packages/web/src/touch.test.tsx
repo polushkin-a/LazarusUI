@@ -181,3 +181,12 @@ it('grid: takes className, style, a ref and attributes, and keeps its own size',
   fireEvent.pointerDown(el)
   expect(down).toHaveBeenCalled()
 })
+
+it('RangeSlider: a finger takes the handle it came down on, however far it is by the first move', () => {
+  const onChange = vi.fn()
+  render(<RangeSlider defaultValue={[20, 60]} onChange={onChange} />)
+  const el = track('.vsl-range__track')
+  fireEvent.pointerDown(el, finger(58))
+  fireEvent.pointerMove(el, finger(25))
+  expect(onChange.mock.calls).toEqual([[[20, 25]]])
+})

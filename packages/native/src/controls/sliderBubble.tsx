@@ -28,7 +28,7 @@ export function Bubble({
     >
       <View
         style={{
-          height: h,
+          minHeight: h,
           paddingHorizontal: px,
           borderRadius: rad(t, h / 2),
           backgroundColor: t.on,

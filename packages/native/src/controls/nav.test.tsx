@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Breadcrumbs, ConnectedGroup, ScrollableTabs } from './groups'
-import { Chip, RadioGroup, Segmented, Tabs } from './nav'
+import { Breadcrumbs } from './breadcrumbs'
+import { Chip } from './chip'
+import { ConnectedGroup, ScrollableTabs } from './groups'
+import { Segmented, Tabs } from './nav'
+import { RadioGroup } from './radio'
 
 const name = (el: HTMLElement) => el.getAttribute('aria-label') ?? el.textContent
 

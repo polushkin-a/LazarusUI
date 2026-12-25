@@ -7,16 +7,8 @@ import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad } from './base'
+import { FieldNote } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
-
-function ErrLine({ t, children }: { t: Theme; children: React.ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      <Icon name="error" filled size={15} color={t.crit} />
-      <Text style={{ ...ui(400), fontSize: 12, color: t.crit }}>{children}</Text>
-    </View>
-  )
-}
 
 /** Path field: a 44px pill (folder glyph + path) + a 44px Browse square. */
 export function PathField({
@@ -40,7 +32,7 @@ export function PathField({
   /** Its texts. */
   labels?: LabelsOf<'pathField'>
   /** Web DOM only — accepted for API parity, unused on RN (no file drag-and-drop). */
-  onDropPath?: (path: string) => void
+  onDropPath?: (name: string, file: File) => void
   t?: Theme
 } & StyleProps) {
   const labels = useLabels('pathField', own)
@@ -54,7 +46,7 @@ export function PathField({
           style={{
             flex: 1,
             minWidth: 0,
-            height: 44,
+            minHeight: 44,
             borderRadius: rad(t, 14),
             flexDirection: 'row',
             alignItems: 'center',
@@ -86,7 +78,7 @@ export function PathField({
           onPress={onBrowse}
           style={(s) => ({
             width: 44,
-            height: 44,
+            minHeight: 44,
             borderRadius: rad(t, 14),
             backgroundColor: pstate(s).hovered ? t.primary : t.s3,
             alignItems: 'center',
@@ -96,7 +88,7 @@ export function PathField({
           {(s) => <Icon name="folder_open" size={21} color={pstate(s).hovered ? t.onPrimary : t.on} />}
         </Pressable>
       </View>
-      {error ? <ErrLine t={t}>{error}</ErrLine> : null}
+      <FieldNote t={t} error={error} />
     </View>
   )
 }
@@ -129,7 +121,9 @@ export function DropArea({
   sub?: React.ReactNode
   progress?: number
   /** Web DOM only — accepted for API parity, unused on RN. */
-  onFiles?: (files: FileList) => void
+  onFiles?: (files: File[]) => void
+  /** Web DOM only. */
+  onReject?: (files: File[]) => void
   onClick?: () => void
   /** Its texts. */
   labels?: LabelsOf<'dropArea'>
@@ -157,7 +151,8 @@ export function DropArea({
       {...handleProps(box)}
       style={[
         {
-          height: 150,
+          minHeight: 150,
+          paddingVertical: 12,
           borderRadius: rad(t, 22),
           paddingHorizontal: 20,
           alignItems: 'center',

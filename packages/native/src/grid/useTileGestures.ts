@@ -1,16 +1,27 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated'
+import { type SharedValue, useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
+import { useLatest } from '@vessel-ui/core/react'
 import type { GridFeedback } from './types'
 
-// ≈ canon --vsl-sp-fast (360ms, a light overshoot) for tiles settling into new cells
+// As --vsl-sp-fast on the web (360ms, a light overshoot), for tiles settling into new cells
 const SPRING = { damping: 18, stiffness: 260, mass: 1 }
+
+/** A box in window px. */
+export interface Bounds {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
 
 export interface TileGesturesConfig {
   box: { left: number; top: number; width: number; height: number }
   landscape: boolean
   screenW: number
   screenH: number
+  /** Where the grid stands in the window: one that doesn't fill it flips its page at its own edge. */
+  bounds?: SharedValue<Bounds | null>
   editing: boolean
   /** A locked tile: edit mode selects it but never lifts it. */
   locked?: boolean
@@ -48,6 +59,7 @@ export function useTileGestures({
   landscape,
   screenW,
   screenH,
+  bounds,
   editing,
   locked = false,
   onSelect,
@@ -70,7 +82,7 @@ export function useTileGestures({
   const dragSV = useSharedValue(0)
   const cell = useSharedValue('')
 
-  // Glide to the model's cell on the canon spring — whenever the model (or the live-reflow preview) moves
+  // Glide to the model's cell on a spring — whenever the model (or the live-reflow preview) moves
   // the tile, and on demand (`settle`) after a drop that didn't commit.
   const settle = () => {
     px.value = withSpring(box.left, SPRING)
@@ -93,10 +105,10 @@ export function useTileGestures({
 
   // The gestures are built once (and again only when a primitive below changes), never per render. Their worklets
   // are copied to the UI runtime, and every copy kept the JS callbacks it closed over alive — this render's props,
-  // the host's whole state through `onActivate` — until the UI runtime's rare GC: a dashboard redrawing on every
+  // the host's whole state through `onActivate` — until the UI runtime's rare GC: a screen redrawn on every
   // data tick grew the JS heap by ~360 KB per render. So the worklets call these
   // stable trampolines, which read the latest callbacks from a ref.
-  const cb = useRef({
+  const cb = useLatest({
     editing,
     onSelect,
     onActivate,
@@ -108,18 +120,6 @@ export function useTileGestures({
     commitMove,
     onHoverCell,
   })
-  cb.current = {
-    editing,
-    onSelect,
-    onActivate,
-    onDouble,
-    onPressHold,
-    onFeedback,
-    setDragging,
-    onEdge,
-    commitMove,
-    onHoverCell,
-  }
   // Whether this touch reported a press — its release is sent once, and only then.
   const pressed = useRef(false)
   const js = useMemo(
@@ -209,17 +209,11 @@ export function useTileGestures({
           cell.value = c
           runOnJS(js.hover)(px.value, py.value)
         }
-        const dir = landscape
-          ? e.absoluteY < EDGE_ZONE
-            ? -1
-            : e.absoluteY > screenH - EDGE_ZONE
-              ? 1
-              : 0
-          : e.absoluteX < EDGE_ZONE
-            ? -1
-            : e.absoluteX > screenW - EDGE_ZONE
-              ? 1
-              : 0
+        const b = bounds?.value
+        const [at, from, to, end] = landscape
+          ? [e.absoluteY, b?.top, b?.bottom, screenH]
+          : [e.absoluteX, b?.left, b?.right, screenW]
+        const dir = at < Math.max(EDGE_ZONE, from ?? 0) ? -1 : at > Math.min(end - EDGE_ZONE, to ?? end) ? 1 : 0
         if (dir !== edgeDir.value) {
           edgeDir.value = dir
           runOnJS(js.edge)(dir as -1 | 0 | 1)
@@ -292,6 +286,7 @@ export function useTileGestures({
     landscape,
     screenW,
     screenH,
+    bounds,
     js,
     px,
     py,

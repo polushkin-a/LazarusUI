@@ -1,5 +1,5 @@
 // RN twin of web/components/drawer — Drawer.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels, useLatest } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
@@ -20,6 +20,7 @@ import { clamp } from '@vessel-ui/core/internal'
 import { isRtl, isText, NO_SELECT, ui, useT, rad } from './base'
 import { SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'
+import { ToastOutlet } from './toastOutlet'
 import { insetPadding, useInsets } from '../theme/insets'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -75,7 +76,7 @@ export function Drawer({
   const sheet = side === 'bottom'
   const [size, setSize] = useState(sheet ? height : 360 + safe.left + safe.right) // measured below: until then, enough to be out
   useEffect(() => {
-    // In on the canon's spring; out quickly, since whatever comes next waits for it.
+    // In on a spring; out quickly, since whatever comes next waits for it.
     const a =
       open && !still
         ? Animated.spring(v, { ...SPRING[sheet ? 'def' : 'slow'], toValue: 1 })
@@ -92,8 +93,7 @@ export function Drawer({
   // Which way is out: down, or towards the edge it came from.
   const right = (side === 'end') !== isRtl()
   const sign = sheet || right ? 1 : -1
-  const live = useRef({ size, sign, sheet, still, dismissible, open, onClose })
-  live.current = { size, sign, sheet, still, dismissible, open, onClose }
+  const live = useLatest({ size, sign, sheet, still, dismissible, open, onClose })
   const back = () => springTo(v, 1, live.current.sheet ? 'def' : 'slow', live.current.still)
   const pan = useRef(
     PanResponder.create({
@@ -275,6 +275,7 @@ export function Drawer({
           </Animated.View>
         </View>
       </KeyboardAvoidingView>
+      <ToastOutlet />
     </Modal>
   )
 }

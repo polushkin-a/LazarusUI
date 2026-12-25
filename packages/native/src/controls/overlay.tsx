@@ -1,10 +1,19 @@
-// A layer that opens next to its trigger, shared by Popover and MenuButton. Not part of the public API.
+// A layer that opens next to its trigger, shared by Popover, MenuButton and Tooltip. Not part of the public API.
 import { useControlled } from '@vessel-ui/core/react'
 import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
-import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native'
+import {
+  type LayoutChangeEvent,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from 'react-native'
 import type { FloatAlign, FloatSide } from '@vessel-ui/core'
 import { type FloatRect, placeFloating } from '@vessel-ui/core/internal'
-import { isRtl } from './base'
+import { fromLeft, isRtl } from './base'
 import { useInsets } from '../theme/insets'
 
 /** Where and when a popup opens. */
@@ -23,21 +32,8 @@ export interface PopupProps {
   offset?: number
 }
 
-/**
- * The trigger, and while it is open a transparent modal with `children(close, room)` placed next to it; a press
- * outside, Android's back and Esc close it. `room` is the height free there.
- */
-export function Popup({
-  trigger,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  side,
-  align,
-  offset,
-  children,
-}: PopupProps & { children: (close: () => void, room: number) => ReactNode }) {
-  const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
+/** Measures an anchor and a layer while `open`, and places one next to the other inside the safe area. */
+export function usePlaced(open: boolean, { side, align, offset }: Pick<PopupProps, 'side' | 'align' | 'offset'>) {
   const { width, height } = useWindowDimensions()
   const safe = useInsets()
   const anchor = useRef<ViewInstance>(null)
@@ -56,7 +52,6 @@ export function Popup({
       live = false
     }
   }, [open, width, height])
-  const close = () => setOpen(false)
   // Placed inside the safe area, whose corner the numbers count from.
   const area = { width: width - safe.left - safe.right, height: height - safe.top - safe.bottom }
   const spot =
@@ -67,6 +62,37 @@ export function Popup({
       offset,
       rtl: isRtl(),
     })
+  return {
+    anchor,
+    /** Where the anchor is in the window. */
+    at,
+    /** Where the layer goes in the window; unseen until its own `size` is known, and with it its place. */
+    spot: spot && { x: spot.x + safe.left, y: spot.y + safe.top, room: spot.room },
+    size,
+    /** The widest the layer may be. */
+    maxWidth: area.width - 16,
+    onLayout: (e: LayoutChangeEvent) =>
+      setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height }),
+  }
+}
+
+/**
+ * The trigger, and while it is open a transparent modal with `children(close, room)` placed next to it; a press
+ * outside, Android's back and Esc close it. `room` is the height free there.
+ */
+export function Popup({
+  trigger,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  side,
+  align,
+  offset,
+  children,
+}: PopupProps & { children: (close: () => void, room: number) => ReactNode }) {
+  const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
+  const { anchor, spot, size, maxWidth, onLayout } = usePlaced(open, { side, align, offset })
+  const close = () => setOpen(false)
   const own = trigger.props as { onClick?: (...a: unknown[]) => void }
   return (
     <View ref={anchor} collapsable={false}>
@@ -92,13 +118,12 @@ export function Popup({
             <View
               accessibilityViewIsModal
               onAccessibilityEscape={close}
-              onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-              // Unseen until its own size is known, and with it its place.
+              onLayout={onLayout}
               style={{
                 position: 'absolute',
-                left: spot.x + safe.left,
-                top: spot.y + safe.top,
-                maxWidth: area.width - 16,
+                ...fromLeft(spot.x),
+                top: spot.y,
+                maxWidth,
                 opacity: size ? 1 : 0,
               }}
             >

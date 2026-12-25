@@ -1,11 +1,12 @@
-// RN twin of web/components/groups — ConnectedGroup, ScrollableTabs, Breadcrumbs, FloatingTabBar
-//.
-import { useLabels } from '@vessel-ui/core/react'
-import { useRef, useState } from 'react'
-import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
+// RN twins of web/components/connectedgroup and scrolltabs — ConnectedGroup, ScrollableTabs.
+import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, pstate, Squish, ui, useT, rad } from './base'
+import { a11yProps, ariaState, isRtl, pstate, Squish, ui, useT, rad } from './base'
+import { ControlFrame, type ControlFrameProps } from './fieldbox'
+import { Strip, useStrip } from './strip'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export interface GroupOption {
@@ -18,69 +19,82 @@ export interface GroupOption {
  * rounds fully and shows a check. */
 export function ConnectedGroup({
   options,
-  value,
-  onChange,
+  value: valueProp,
+  defaultValue,
+  onChange: onChangeProp,
   disabled,
   t: tp,
-  ...box
+  ...frame
 }: {
   options: GroupOption[]
-  value: string
-  onChange: (v: string) => void
+  /** Controlled value; leave out (with `defaultValue`, else the first option) for an uncontrolled group. */
+  value?: string
+  defaultValue?: string
+  onChange?: (v: string) => void
   disabled?: boolean
   t?: Theme
-} & StyleProps) {
+} & ControlFrameProps &
+  StyleProps) {
   const t = useT(tp)
+  const [value, onChange] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChangeProp)
   const last = options.length - 1
   return (
-    <View
-      accessibilityRole="radiogroup"
-      {...handleProps(box)}
-      style={[{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }, boxStyle(box)]}
-    >
-      {options.map((o, i) => {
-        const sel = o.value === value
-        const outerL = i === 0 ? 26 : 8
-        const outerR = i === last ? 26 : 8
-        const fg = sel ? t.onPrimary : t.on
-        return (
-          <Squish
-            key={o.value}
-            scale={0.96}
-            disabled={disabled || o.disabled}
-            a11y={{ role: 'radio', state: { checked: sel } }}
-            onPress={() => onChange(o.value)}
-            style={({ pressed, hovered }) => ({
-              flex: sel ? 1.45 : 1,
-              minWidth: 0,
-              height: 52,
-              borderTopLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
-              borderBottomLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
-              borderTopRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
-              borderBottomRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
-              backgroundColor: sel ? t.primary : hovered ? t.s3 : t.s2,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              opacity: o.disabled ? 0.4 : 1,
-            })}
-          >
-            {sel ? <Icon name="check" size={19} color={fg} /> : null}
-            <Text numberOfLines={1} style={{ ...ui(700), fontSize: 14, color: fg }}>
-              {o.label}
-            </Text>
-          </Squish>
-        )
-      })}
-    </View>
+    <ControlFrame t={t} props={frame}>
+      {({ handle, style, a11y }) => (
+        <View
+          accessibilityRole="radiogroup"
+          {...ariaState({ disabled: !!disabled })}
+          {...a11y}
+          {...handle}
+          style={[{ flexDirection: 'row', gap: 3, alignSelf: 'stretch', opacity: disabled ? 0.4 : 1 }, style]}
+        >
+          {options.map((o, i) => {
+            const sel = o.value === value
+            const outerL = i === 0 ? 26 : 8
+            const outerR = i === last ? 26 : 8
+            const fg = sel ? t.onPrimary : t.on
+            return (
+              <Squish
+                key={o.value}
+                scale={0.96}
+                disabled={disabled || o.disabled}
+                a11y={{ role: 'radio', state: { checked: sel } }}
+                onPress={() => onChange(o.value)}
+                style={({ pressed, hovered }) => ({
+                  flex: sel ? 1.45 : 1,
+                  minWidth: 0,
+                  minHeight: 52,
+                  borderTopLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
+                  borderBottomLeftRadius: rad(t, sel ? 26 : pressed ? 12 : outerL),
+                  borderTopRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
+                  borderBottomRightRadius: rad(t, sel ? 26 : pressed ? 12 : outerR),
+                  backgroundColor: sel ? t.primary : hovered ? t.s3 : t.s2,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  opacity: o.disabled ? 0.4 : 1,
+                })}
+              >
+                {sel ? <Icon name="check" size={19} color={fg} /> : null}
+                <Text numberOfLines={1} style={{ flexShrink: 1, ...ui(700), fontSize: 14, color: fg }}>
+                  {o.label}
+                </Text>
+              </Squish>
+            )
+          })}
+        </View>
+      )}
+    </ControlFrame>
   )
 }
 
 export interface CatOption {
   value: string
   label: string
+  /** Shows a power glyph (something that's switched off). */
   off?: boolean
+  disabled?: boolean
 }
 
 function ArrowBtn({
@@ -90,10 +104,11 @@ function ArrowBtn({
   onPress,
 }: {
   t: Theme
-  side: 'left' | 'right'
+  side: 'start' | 'end'
   label: string
   onPress: () => void
 }) {
+  const left = (side === 'start') !== isRtl()
   return (
     <Pressable
       {...a11yProps({ label })}
@@ -101,7 +116,8 @@ function ArrowBtn({
       style={{
         position: 'absolute',
         [side]: 3,
-        top: 3,
+        top: '50%',
+        marginTop: -16,
         zIndex: 2,
         width: 32,
         height: 32,
@@ -110,12 +126,12 @@ function ArrowBtn({
         alignItems: 'center',
         justifyContent: 'center',
         shadowColor: t.s2,
-        shadowOffset: { width: side === 'left' ? 8 : -8, height: 0 },
+        shadowOffset: { width: left ? 8 : -8, height: 0 },
         shadowOpacity: 1,
         shadowRadius: 6,
       }}
     >
-      <Icon name={side === 'left' ? 'chevron_left' : 'chevron_right'} size={20} color={t.on} />
+      <Icon name={left ? 'chevron_left' : 'chevron_right'} size={20} color={t.on} />
     </Pressable>
   )
 }
@@ -123,30 +139,37 @@ function ArrowBtn({
 /** Scrollable category tabs: a pill track that scrolls sideways, arrows at the ends while there's more. */
 export function ScrollableTabs({
   options,
-  value,
-  onChange,
+  value: valueProp,
+  defaultValue,
+  onChange: onChangeProp,
+  step = 160,
   labels: own,
   t: tp,
   ...box
 }: {
   options: CatOption[]
-  value: string
-  onChange: (v: string) => void
+  /** Controlled value; leave out (with `defaultValue`, else the first tab) for uncontrolled tabs. */
+  value?: string
+  defaultValue?: string
+  onChange?: (v: string) => void
+  /** How far an arrow scrolls. Default 160. */
+  step?: number
   /** Its texts. */
   labels?: LabelsOf<'scrollableTabs'>
   t?: Theme
 } & StyleProps) {
   const labels = useLabels('scrollableTabs', own)
   const t = useT(tp)
-  const ref = useRef<ScrollViewInstance>(null)
-  const x = useRef(0)
-  const dims = useRef({ view: 0, content: 0 })
-  const [ends, setEnds] = useState({ l: false, r: false })
-  const sync = () => {
-    const { view, content } = dims.current
-    setEnds({ l: x.current > 4, r: x.current < content - view - 4 })
-  }
-  const nudge = (d: number) => ref.current?.scrollTo({ x: Math.max(0, x.current + d), animated: true })
+  const [value, onChange] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChangeProp)
+  // Which sides have more tabs past them, as seen: right to left the row starts on the right.
+  const [more, setMore] = useState({ left: false, right: false })
+  const strip = useStrip(value, ({ x, view, content }) => {
+    const [left, right] = [x > 4, x < content - view - 4]
+    setMore((m) => (m.left === left && m.right === right ? m : { left, right }))
+  })
+  const rtl = isRtl()
+  const [start, end] = rtl ? [more.right, more.left] : [more.left, more.right]
+  const on = rtl ? -step : step
   return (
     <View
       {...handleProps(box)}
@@ -155,146 +178,44 @@ export function ScrollableTabs({
         boxStyle(box),
       ]}
     >
-      {ends.l ? <ArrowBtn t={t} side="left" label={labels.scrollBack} onPress={() => nudge(-160)} /> : null}
-      <ScrollView
-        ref={ref}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onLayout={(e) => {
-          dims.current.view = e.nativeEvent.layout.width
-          sync()
-        }}
-        onContentSizeChange={(w) => {
-          dims.current.content = w
-          sync()
-        }}
-        onScroll={(e) => {
-          x.current = e.nativeEvent.contentOffset.x
-          sync()
-        }}
-        accessibilityRole="tablist"
-        contentContainerStyle={{ padding: 3, gap: 4 }}
-      >
-        {options.map((o) => {
-          const sel = o.value === value
-          return (
-            <Pressable
-              key={o.value}
-              {...a11yProps({ role: 'tab', state: { selected: sel } })}
-              onPress={() => onChange(o.value)}
-              style={(s) => ({
-                height: 32,
-                paddingHorizontal: 12,
-                borderRadius: rad(t, 16),
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 5,
-                backgroundColor: sel ? t.pc : pstate(s).hovered ? t.s3 : 'transparent',
-              })}
-            >
-              {(s) => {
-                const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
-                return (
-                  <>
-                    <Text style={{ ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg }}>{o.label}</Text>
-                    {o.off ? <Icon name="power_settings_new" size={14} color={fg} /> : null}
-                  </>
-                )
-              }}
-            </Pressable>
-          )
-        })}
-      </ScrollView>
-      {ends.r ? <ArrowBtn t={t} side="right" label={labels.scrollForward} onPress={() => nudge(160)} /> : null}
+      {start ? <ArrowBtn t={t} side="start" label={labels.scrollBack} onPress={() => strip.scrollBy(-on)} /> : null}
+      <View accessibilityRole="tablist">
+        <Strip strip={strip} style={{ padding: 3, gap: 4 }}>
+          {options.map((o) => {
+            const sel = o.value === value
+            return (
+              <Pressable
+                key={o.value}
+                {...strip.item(o.value)}
+                {...a11yProps({ role: 'tab', state: { selected: sel } }, o.disabled)}
+                disabled={o.disabled}
+                onPress={() => onChange(o.value)}
+                style={(s) => ({
+                  minHeight: 32,
+                  paddingHorizontal: 12,
+                  borderRadius: rad(t, 16),
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  backgroundColor: sel ? t.pc : pstate(s).hovered ? t.s3 : 'transparent',
+                  opacity: o.disabled ? 0.4 : 1,
+                })}
+              >
+                {(s) => {
+                  const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
+                  return (
+                    <>
+                      <Text style={{ ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg }}>{o.label}</Text>
+                      {o.off ? <Icon name="power_settings_new" size={14} color={fg} /> : null}
+                    </>
+                  )
+                }}
+              </Pressable>
+            )
+          })}
+        </Strip>
+      </View>
+      {end ? <ArrowBtn t={t} side="end" label={labels.scrollForward} onPress={() => strip.scrollBy(on)} /> : null}
     </View>
   )
 }
-
-/** Breadcrumbs: a 32 back square (dim at the root), muted crumbs, the current one bold, a collapsed middle "…". */
-export function Breadcrumbs({
-  path,
-  onNavigate,
-  onBack,
-  canBack = true,
-  collapse,
-  onDeeper,
-  labels: own,
-  t: tp,
-  ...box
-}: {
-  path: string[]
-  onNavigate?: (i: number) => void
-  onBack?: () => void
-  canBack?: boolean
-  collapse?: boolean
-  onDeeper?: () => void
-  /** Its texts. */
-  labels?: LabelsOf<'breadcrumbs'>
-  t?: Theme
-} & StyleProps) {
-  const labels = useLabels('breadcrumbs', own)
-  const t = useT(tp)
-  const parts: { label: string; i: number; ellipsis?: boolean }[] =
-    collapse && path.length > 3
-      ? [
-          { label: path[0] as string, i: 0 },
-          { label: '…', i: -1, ellipsis: true },
-          { label: path[path.length - 1] as string, i: path.length - 1 },
-        ]
-      : path.map((label, i) => ({ label, i }))
-  return (
-    <View {...handleProps(box)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6 }, boxStyle(box)]}>
-      <Pressable
-        {...a11yProps({ label: labels.back }, !canBack)}
-        disabled={!canBack}
-        onPress={onBack}
-        style={(s) => ({
-          width: 32,
-          height: 32,
-          borderRadius: rad(t, 16),
-          backgroundColor: canBack && pstate(s).hovered ? t.s3 : t.s2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: canBack ? 1 : 0.4,
-        })}
-      >
-        <Icon name="chevron_left" size={20} color={t.on} />
-      </Pressable>
-      {parts.map((p, k) => {
-        const cur = p.i === path.length - 1
-        return (
-          <View key={`${p.label}-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            {k > 0 ? <Text style={{ ...ui(400), fontSize: 14, color: t.onVar, opacity: 0.6 }}>/</Text> : null}
-            <Pressable
-              {...(cur || p.ellipsis ? { accessibilityRole: 'text' as const } : a11yProps({ role: 'link' }))}
-              disabled={cur || p.ellipsis}
-              onPress={() => onNavigate?.(p.i)}
-            >
-              {(s) => (
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    ...ui(cur ? 700 : 500),
-                    fontSize: 14,
-                    color: cur ? t.on : pstate(s).hovered ? t.primary : t.onVar,
-                    textDecorationLine: !cur && pstate(s).hovered ? 'underline' : 'none',
-                  }}
-                >
-                  {p.label}
-                </Text>
-              )}
-            </Pressable>
-          </View>
-        )
-      })}
-      {onDeeper ? (
-        <Pressable {...a11yProps()} onPress={onDeeper} style={{ marginLeft: 8 }}>
-          <Text style={{ ...ui(700), fontSize: 12, color: t.primary }}>{labels.deeper}</Text>
-        </Pressable>
-      ) : null}
-    </View>
-  )
-}
-
-// FloatingTabBar lives in ./floatbar.

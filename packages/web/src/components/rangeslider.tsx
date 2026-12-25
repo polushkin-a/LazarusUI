@@ -104,17 +104,18 @@ export function RangeSlider({
     handles.current[i]?.focus()
     move(i, v)
   }
-  const pick = (v: number) => {
-    const i = nearestEnd(asked.current, v)
+  /** `down`: where the finger came down, which decides the end it takes; from one spot the way it goes does. */
+  const pick = (v: number, down = v) => {
+    const i = nearestEnd(asked.current, down)
     if (i === null) setDrag('either')
     else take(i, v)
   }
   const valueAt = (at: number) => min + at * (max - min)
   const pointer = useTrackPress(
     {
-      onStart: (at) => {
+      onStart: (at, down) => {
         from.current = asked.current = value
-        pick(valueAt(at))
+        pick(valueAt(at), valueAt(down))
       },
       onMove: (at) => (drag === 0 || drag === 1 ? move(drag, valueAt(at)) : pick(valueAt(at))),
       onEnd: () => {

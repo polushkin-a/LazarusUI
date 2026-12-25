@@ -50,6 +50,7 @@ export function Button({
   variant = 'filled',
   size = 'default',
   icon,
+  iconEnd,
   loading,
   block,
   disabled,
@@ -61,8 +62,13 @@ export function Button({
   children: React.ReactNode
   variant?: BtnVariant
   size?: BtnSize
+  /** Leading icon: a name, a path or an element. */
   icon?: IconSource
+  /** Trailing icon. */
+  iconEnd?: IconSource
+  /** Swap the icon for a morphing spinner and stop taking presses. */
   loading?: boolean
+  /** Stretch to the container's width. */
   block?: boolean
   disabled?: boolean
   onClick?: () => void
@@ -73,7 +79,7 @@ export function Button({
 } & StyleProps) {
   const t = useT(tp)
   const s = SIZE[size]
-  // Loading keeps the variant's colours (canon) — it only stops taking presses.
+  // Loading keeps the variant's colours: it only stops taking presses.
   const off = !!disabled
   return (
     <Squish
@@ -86,7 +92,8 @@ export function Button({
         // the outline takes room of its own here: it comes out of the padding, as the DOM's inset ring does
         const edge = c.ring && !off ? 1.5 : 0
         return {
-          height: s.h,
+          minHeight: s.h,
+          maxWidth: '100%',
           ...(block ? { alignSelf: 'stretch' } : null),
           paddingHorizontal: s.pad - edge,
           borderRadius: rad(t, st.pressed ? s.pr : s.r),
@@ -106,9 +113,13 @@ export function Button({
         return (
           <>
             {loading ? <Spinner color={fg} /> : icon ? <Icon name={icon} size={s.icon} color={fg} /> : null}
-            <Text numberOfLines={1} style={{ ...ui(700), fontSize: s.fs, letterSpacing: -0.15, color: fg }}>
+            <Text
+              numberOfLines={1}
+              style={{ flexShrink: 1, ...ui(700), fontSize: s.fs, letterSpacing: -0.15, color: fg }}
+            >
               {children}
             </Text>
+            {iconEnd ? <Icon name={iconEnd} size={s.icon} color={fg} /> : null}
           </>
         )
       }}
@@ -181,6 +192,7 @@ export function IconButton({
 export function Fab({
   icon = 'add',
   title,
+  disabled,
   onClick,
   t: tp,
   ...box
@@ -188,6 +200,7 @@ export function Fab({
   icon?: IconSource
   /** Accessible name — a FAB has no visible text. */
   title?: string
+  disabled?: boolean
   onClick?: () => void
   t?: Theme
 } & StyleProps) {
@@ -196,6 +209,7 @@ export function Fab({
     <Squish
       box={box}
       scale={0.92}
+      disabled={disabled}
       a11y={{ label: title }}
       onPress={onClick}
       style={({ pressed }) => ({
@@ -205,6 +219,7 @@ export function Fab({
         backgroundColor: t.tc,
         alignItems: 'center',
         justifyContent: 'center',
+        opacity: disabled ? 0.4 : 1,
       })}
     >
       <Icon name={icon} size={26} color={t.onTc} />

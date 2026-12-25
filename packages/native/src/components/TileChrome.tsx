@@ -1,7 +1,7 @@
 // The edit / interaction chrome that wraps any tile, React Native flavour. The DOM
 // flavour lives in @vessel-ui/web; both place their parts with the same @vessel-ui/core geometry
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
-// OUTSIDE the tile, as canon draws them with box-shadow.
+// OUTSIDE the tile, as the DOM draws them with box-shadow.
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { useState } from 'react'
@@ -88,7 +88,7 @@ export function PressVeil({ t }: { t: Theme }) {
   )
 }
 
-/** A 2px page-coloured halo, so a badge reads as lifted off the tile (canon `0 0 0 2px var(--vsl-bg)`). */
+/** A 2px page-coloured halo, so a badge reads as lifted off the tile (the DOM's `0 0 0 2px var(--vsl-bg)`). */
 function halo(t: Theme, size: number, ring = 2) {
   return {
     width: size + ring * 2,

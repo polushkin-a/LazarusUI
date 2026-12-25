@@ -3,9 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { getTheme } from '@vessel-ui/core'
 import { expect, it } from 'vitest'
 import { mono, ui } from './base'
-import { Chip } from './nav'
+import { Chip } from './chip'
 import { Select } from './select'
-import { Dialog, Menu } from './surfaces'
+import { Dialog } from './dialog'
+import { Menu } from './surfaces'
 
 const t = getTheme('palenight', 'dark')
 const family = (text: string) => getComputedStyle(screen.getByText(text)).fontFamily

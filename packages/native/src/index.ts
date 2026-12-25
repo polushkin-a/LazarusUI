@@ -17,26 +17,24 @@ export { useT } from './controls/base'
 
 // controls
 export { Button, IconButton, Fab, type BtnVariant, type BtnSize } from './controls/buttons'
-export { Segmented, Tabs, Chip, RadioGroup, type SegOption, type TabOption, type RadioOption } from './controls/nav'
-export { ConnectedGroup, ScrollableTabs, Breadcrumbs, type GroupOption, type CatOption } from './controls/groups'
-export { TextField, TextArea, SecretField, SearchBar } from './controls/inputs'
+export { Segmented, Tabs, type SegOption, type TabOption } from './controls/nav'
+export { Chip } from './controls/chip'
+export { RadioGroup, type RadioOption } from './controls/radio'
+export { Breadcrumbs } from './controls/breadcrumbs'
+export { ConnectedGroup, ScrollableTabs, type GroupOption, type CatOption } from './controls/groups'
+export { TextField, TextArea } from './controls/inputs'
+export { SecretField } from './controls/secret'
+export { SearchBar } from './controls/search'
 export { Stepper } from './controls/stepper'
-export {
-  FieldLabel,
-  FieldText,
-  Switch,
-  Toggle,
-  Check,
-  MultiSelect,
-  Note,
-  IconGrid,
-  type MultiOption,
-  type NoteTone,
-} from './controls/fields'
+export { FieldLabel, FieldText, Note, type NoteTone } from './controls/fields'
+export { Switch, Toggle } from './controls/switch'
+export { Check, MultiSelect, type MultiOption } from './controls/check'
+export { IconGrid, type IconGridOption } from './controls/icongrid'
 export { Select } from './controls/select'
 export type { SelectOption } from './controls/options'
 export { HueSlider } from './controls/hueSlider'
-export { Slider, VolumeFader } from './controls/slider'
+export { Slider } from './controls/slider'
+export { VolumeFader } from './controls/fader'
 export { TreeSelect, type TreeRow, type TreeSection } from './controls/tree'
 export { PathField, DropArea, type DropState } from './controls/files'
 export { ShortcutRecorder } from './controls/shortcut'
@@ -44,7 +42,8 @@ export { Badge, StatusDot, Progress, Skeleton, WaveProgress, Loader } from './co
 export type { Tone } from './controls/tones'
 export { Toast, type ToastTone } from './controls/toast'
 export { Tooltip } from './controls/tooltip'
-export { ListRow, Menu, Dialog, EmptyState, type MenuEntry } from './controls/surfaces'
+export { Dialog } from './controls/dialog'
+export { ListRow, Menu, EmptyState, type MenuEntry } from './controls/surfaces'
 export { Card, type CardVariant } from './controls/card'
 export { Accordion, type AccordionItem } from './controls/accordion'
 export { Alert, type AlertTone } from './controls/alert'

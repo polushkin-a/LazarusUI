@@ -10,7 +10,8 @@ import { Toast } from './toast'
 import { Tooltip } from './tooltip'
 import { useLoop, useReducedMotion } from './motion'
 import { PageStrip } from './pages'
-import { Dialog, EmptyState, ListRow, Menu } from './surfaces'
+import { Dialog } from './dialog'
+import { EmptyState, ListRow, Menu } from './surfaces'
 
 // A one-finger touch event as react-native-web's responder system reads it.
 const touch = (target: Element, pageX = 0) => {
@@ -119,7 +120,7 @@ describe('Toast', () => {
 })
 
 describe('Tooltip', () => {
-  it('the bubble shows on hover and hides again; the child keeps its own name', () => {
+  it('the bubble shows on hover and hides again; the child keeps its own name', async () => {
     render(
       <Tooltip label="Settings" shortcut="Ctrl+,">
         <span>gear</span>
@@ -130,10 +131,44 @@ describe('Tooltip', () => {
     fireEvent.mouseEnter(wrap)
     fireEvent.pointerEnter(wrap)
     fireEvent.mouseOver(wrap)
-    const shown = screen.queryByText('Settings')
+    expect(await screen.findByText('Settings')).toBeTruthy()
     fireEvent.mouseLeave(wrap)
     fireEvent.pointerLeave(wrap)
-    expect(shown === null || shown.textContent === 'Settings').toBe(true)
+    expect(screen.queryByText('Settings')).toBeNull()
+  })
+
+  it('stands above its child, or below where there is no room, and inside the screen; unseen until measured', async () => {
+    const page = document.documentElement
+    vi.spyOn(page, 'clientWidth', 'get').mockReturnValue(400)
+    vi.spyOn(page, 'clientHeight', 'get').mockReturnValue(700)
+    act(() => void window.dispatchEvent(new Event('resize')))
+    /** The bubble's place in the window, when its child is at `x`, `y`. */
+    const at = async (x: number, y: number) => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(x, y, 40, 40))
+      const { unmount } = render(
+        <Tooltip label="Settings">
+          <span>gear</span>
+        </Tooltip>,
+      )
+      const wrap = screen.getByText('gear').parentElement as HTMLElement
+      fireEvent.mouseEnter(wrap)
+      fireEvent.pointerEnter(wrap)
+      const bubble = (await screen.findByText('Settings')).parentElement as HTMLElement
+      const place = bubble.parentElement as HTMLElement
+      expect(place.style.opacity).toBe('0')
+      layout(bubble, 100, 30)
+      expect(place.style.opacity).toBe('1')
+      const spot = [x + Number.parseFloat(place.style.left), y + Number.parseFloat(place.style.top)]
+      unmount()
+      return spot
+    }
+    try {
+      expect(await at(200, 300)).toEqual([170, 264])
+      expect(await at(0, 10)).toEqual([8, 56])
+      expect(await at(360, 300)).toEqual([292, 264])
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('a long press shows it over a button too; it lingers after the finger lifts, and a scroll cancels it', () => {
@@ -153,6 +188,7 @@ describe('Tooltip', () => {
       fireEvent.touchEnd(button, touch(button, 40))
       fireEvent.touchStart(button, touch(button))
       wait(600)
+      wait(1) // measured
       expect(screen.getByText('Settings')).toBeTruthy()
       fireEvent.touchEnd(button, touch(button))
       wait(1000)

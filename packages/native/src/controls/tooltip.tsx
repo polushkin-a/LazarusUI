@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { mono, ui, useT, rad } from './base'
+import { fromLeft, isRtl, mono, ui, useMergedRef, useT, rad } from './base'
+import { usePlaced } from './overlay'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 const HOLD_MS = 500 // a long press, as Pressable times it
@@ -14,7 +15,7 @@ const finger = ({ nativeEvent: { changedTouches } }: GestureResponderEvent) => (
   y: changedTouches[0]?.pageY ?? 0,
 })
 
-/** Tooltip: a hint bubble with an optional shortcut keycap — on hover (web) or long-press (touch). On touch it stays a
+/** Tooltip: a hint bubble with an optional shortcut keycap, above its child, or below where there is no room — on hover (web) or long-press (touch). On touch it stays a
  * moment after the finger lifts; a control inside still gets its own press. */
 export function Tooltip({
   label,
@@ -30,6 +31,9 @@ export function Tooltip({
 } & StyleProps) {
   const t = useT(tp)
   const [show, setShow] = useState(false)
+  const { anchor, at, spot, size, maxWidth, onLayout } = usePlaced(show, { side: 'top', align: 'center' })
+  // The bubble stands at the start of a view as wide as it may get: a view no wider than the trigger would squeeze it.
+  const left = (spot?.x ?? 0) - (isRtl() ? maxWidth - (size?.width ?? 0) : 0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const start = useRef({ x: 0, y: 0 })
   const after = (ms: number, on: boolean) => {
@@ -61,16 +65,27 @@ export function Tooltip({
       onTouchEnd={lift}
       onTouchCancel={lift}
       {...handleProps(box)}
+      ref={useMergedRef(anchor, box.ref)}
       style={[{ alignSelf: 'flex-start' }, boxStyle(box)]}
     >
-      {show ? (
+      {at && spot ? (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: '50%', bottom: '100%', width: 0, alignItems: 'center', zIndex: 20 }}
+          style={{
+            position: 'absolute',
+            ...fromLeft(left - at.x),
+            top: spot.y - at.y,
+            width: maxWidth,
+            alignItems: 'flex-start',
+            zIndex: 20,
+            opacity: size ? 1 : 0,
+          }}
         >
           <View
+            onLayout={onLayout}
             style={{
-              height: 30,
+              minHeight: 30,
+              maxWidth: '100%',
               paddingHorizontal: 10,
               borderRadius: rad(t, 10),
               backgroundColor: t.s3,
@@ -78,7 +93,6 @@ export function Tooltip({
               borderColor: t.outline,
               flexDirection: 'row',
               alignItems: 'center',
-              marginBottom: 6,
               shadowColor: '#000',
               shadowOffset: { width: 0, height: 8 },
               shadowOpacity: 0.2,
@@ -86,11 +100,9 @@ export function Tooltip({
               elevation: 6,
             }}
           >
-            <Text numberOfLines={1} style={{ ...ui(600), fontSize: 12.5, color: t.on }}>
-              {label}
-            </Text>
+            <Text style={{ flexShrink: 1, ...ui(600), fontSize: 12.5, color: t.on }}>{label}</Text>
             {shortcut ? (
-              <Text style={{ ...mono(600), fontSize: 11, color: t.onVar, marginLeft: 8 }}>{shortcut}</Text>
+              <Text style={{ ...mono(600), fontSize: 11, color: t.onVar, marginStart: 8 }}>{shortcut}</Text>
             ) : null}
           </View>
         </View>

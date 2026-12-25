@@ -10,9 +10,10 @@ import { Avatar, AvatarGroup } from './avatar'
 import { Button } from './buttons'
 import { Card } from './card'
 import { Link } from './link'
-import { SearchBar, TextField } from './inputs'
+import { TextField } from './inputs'
+import { SearchBar } from './search'
 import { linkProps } from './linking'
-import { Dialog } from './surfaces'
+import { Dialog } from './dialog'
 import { Tooltip } from './tooltip'
 
 const t = getTheme('palenight', 'dark')

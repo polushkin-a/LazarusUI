@@ -52,7 +52,7 @@ export function Guides({
 }
 
 /**
- * The iOS jiggle (canon "Edit · idle": ±.6°, .32s). Reads as "editable" without a word of explanation.
+ * The iOS jiggle (±.6°, .32s). Reads as "editable" without a word of explanation.
  *
  * Each tile gets its own duration and a negative delay so the phases scatter — synchronised
  * wobbling looks like one rigid sheet rather than loose tiles. With the system's "reduce motion" on they stay still.

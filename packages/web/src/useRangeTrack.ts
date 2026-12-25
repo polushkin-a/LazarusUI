@@ -13,14 +13,14 @@ import { isRtl } from './a11y'
 const SLOP = 4
 
 /**
- * One pointer on a track: `onStart` where it takes hold, `onMove` as it goes on, `onEnd` when it lets go. All get the
- * place along the track from 0 to 1, from the inline start. Any other finger is ignored.
+ * One pointer on a track: `onStart` where it takes hold, with the place it came down at, `onMove` as it goes on, `onEnd`
+ * when it lets go. Places are along the track from 0 to 1, from the inline start. Any other finger is ignored.
  */
 export function useTrackPress(
-  on: { onStart: (at: number) => void; onMove: (at: number) => void; onEnd: () => void },
+  on: { onStart: (at: number, down: number) => void; onMove: (at: number) => void; onEnd: () => void },
   inert?: boolean,
 ) {
-  const press = useRef<{ id: number; x: number; held: boolean } | null>(null)
+  const press = useRef<{ id: number; x: number; from: number; held: boolean } | null>(null)
   const letGo = useLatest(on.onEnd)
   // Switched off under a finger: it holds nothing any more.
   useEffect(() => {
@@ -39,7 +39,7 @@ export function useTrackPress(
     if (p?.id !== e.pointerId) return
     press.current = null
     if (!p.held && e.type === 'pointerup') {
-      on.onStart(at(e)) // a tap
+      on.onStart(at(e), p.from) // a tap
       on.onEnd()
     } else if (p.held) on.onEnd()
   }
@@ -47,9 +47,9 @@ export function useTrackPress(
     onPointerDown: (e: PointerEvent) => {
       if (e.button !== 0 || press.current) return
       const held = e.pointerType !== 'touch'
-      press.current = { id: e.pointerId, x: e.clientX, held }
+      press.current = { id: e.pointerId, x: e.clientX, from: at(e), held }
       e.currentTarget.setPointerCapture?.(e.pointerId)
-      if (held) on.onStart(at(e))
+      if (held) on.onStart(at(e), at(e))
     },
     onPointerMove: (e: PointerEvent) => {
       const p = press.current
@@ -57,7 +57,7 @@ export function useTrackPress(
       if (p.held) return on.onMove(at(e))
       if (Math.abs(e.clientX - p.x) < SLOP) return
       p.held = true
-      on.onStart(at(e))
+      on.onStart(at(e), p.from)
     },
     onPointerUp: end,
     onPointerCancel: end,
