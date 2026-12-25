@@ -60,11 +60,7 @@ const FEATURES: [string, string, string][] = [
     'Keyboard & screen readers',
     'Real roles, focus rings and arrow-key navigation on selects, tabs, menus and sliders.',
   ],
-  [
-    'verified_user',
-    'Tested engine',
-    'Over 900 tests; the core engine is held to 100% coverage — every drop, resize and page flip.',
-  ],
+  ['verified_user', 'Tested engine', 'The core engine is held to 100% coverage: every drop, resize and page flip.'],
 ]
 
 function Showcase() {
@@ -141,18 +137,18 @@ export function Landing() {
               <em>Two renderers.</em>
             </Headline>
             <Lead>
-              VesselUI is a themeable React component library — 45+ controls, layout primitives and a paged
-              drag-and-drop grid — that renders the same on the web and in React Native. Every colour, size, unit and
-              font is yours to change.
+              VesselUI is a themeable React component library — controls, layout primitives and a paged drag-and-drop
+              grid — that renders the same on the web and in React Native. Every colour, size, unit and font is yours to
+              change.
             </Lead>
             <Row gap={12} wrap>
-              <Button size="default" iconEnd="arrow_forward" onClick={() => (location.hash = '/docs/getting-started')}>
+              <Button size="default" iconEnd="arrow_forward" render={<a href={href('/docs/getting-started')} />}>
                 Get started
               </Button>
-              <Button variant="tonal" icon="widgets" onClick={() => (location.hash = '/components/button')}>
+              <Button variant="tonal" icon="widgets" render={<a href={href('/components/button')} />}>
                 Components
               </Button>
-              <Button variant="outlined" icon="tune" onClick={() => (location.hash = '/docs/customization')}>
+              <Button variant="outlined" icon="tune" render={<a href={href('/docs/customization')} />}>
                 Customization
               </Button>
             </Row>

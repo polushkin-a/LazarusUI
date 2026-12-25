@@ -3,12 +3,13 @@
 // the value text stays --vsl-on (the swatch is too faint for text on a light surface).
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { oklch } from '@vessel-ui/core'
-import { hueStops } from '@vessel-ui/core/internal'
+import { hueStops, ruler } from '@vessel-ui/core/internal'
 import { View } from 'react-native'
 import { Gradient } from '../components/Gradient'
 import { isRtl, useT, rad, sized } from './base'
 import { ControlFrame } from './fieldbox'
-import { SliderHead, type SliderProps, SliderScale } from './slider'
+import { MarkLabels, MarkTicks } from './marks'
+import { SliderHead, type SliderProps } from './slider'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
 import { Track, useSlide } from './track'
@@ -22,14 +23,15 @@ export function HueSlider({
   display,
   format = (v) => `${v}°`,
   label,
-  scale,
+  marks,
+  spacing,
   chroma = 0.15,
   lightness = 0.7,
   disabled,
   readOnly,
   t: tp,
   ...frame
-}: Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'ticks' | 'color' | 'readout'> & {
+}: Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'origin' | 'color' | 'readout'> & {
   /** Hue in degrees, 0–360 (controlled); leave out (with `defaultValue`) for an uncontrolled slider. */
   value?: number
   /** Turns the hue into text (header, bubble, screen readers). Default `120°`. */
@@ -41,14 +43,16 @@ export function HueSlider({
 }) {
   const labels = useLabels('slider')
   const t = useT(tp)
-  const [value, onChange] = useControlled(valueProp, defaultValue, onChangeProp)
+  const scale = ruler({ min: 0, max: 360, step, marks, spacing })
+  const [raw, onChange] = useControlled(valueProp, defaultValue, onChangeProp)
+  const value = scale.within(raw)
   const {
     dragging: drag,
     press,
     nudge,
-  } = useSlide({ value, min: 0, max: 360, step, onChange, onChangeEnd, inert: disabled || readOnly })
+  } = useSlide({ value, ruler: scale, onChange, onChangeEnd, inert: disabled || readOnly })
   const said = display ?? format(value)
-  const pct = (value / 360) * 100
+  const pct = scale.pct(value)
   const stops = hueStops(chroma, lightness)
   return (
     <ControlFrame t={t} props={frame}>
@@ -57,7 +61,7 @@ export function HueSlider({
           {label ? <SliderHead t={t} label={label} value={said} color={t.on} /> : null}
           <Track
             press={press}
-            {...sliderA11y(frame['aria-label'] ?? label ?? labels.name, 0, 360, step, value, said, nudge)}
+            {...sliderA11y(frame['aria-label'] ?? label ?? labels.name, scale, value, said, nudge)}
             accessibilityHint={frame.error ?? frame.helper}
             style={sized(t, { height: 48, justifyContent: 'center' })}
           >
@@ -75,6 +79,7 @@ export function HueSlider({
             >
               <Gradient to="right" colors={isRtl() ? [...stops].reverse() : stops} />
             </View>
+            <MarkTicks t={t} marks={scale.marks} fill={{ from: 0, to: 0 }} middle={24} />
             <View
               pointerEvents="none"
               style={sized(t, {
@@ -91,7 +96,7 @@ export function HueSlider({
             />
             {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={said} /> : null}
           </Track>
-          {scale ? <SliderScale t={t} marks={scale} /> : null}
+          <MarkLabels t={t} marks={scale.marks} />
         </View>
       )}
     </ControlFrame>

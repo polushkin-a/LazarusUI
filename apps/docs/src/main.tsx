@@ -15,7 +15,7 @@ import { ComponentPage } from './pages/ComponentPage'
 import { GuidePage } from './pages/GuidePage'
 import { Landing } from './pages/Landing'
 import { useAnchorScroll, useRoute } from './router'
-import { DocsLayout, Footer, GUIDES, TopBar } from './Shell'
+import { DocsLayout, Footer, GUIDES, LandingBar } from './Shell'
 import { SiteProvider } from './site'
 import './site.css'
 
@@ -53,7 +53,7 @@ function App() {
   if (path === '/' || path === '') {
     return (
       <>
-        <TopBar route={path} />
+        <LandingBar route={route} />
         <main>
           <Landing />
         </main>

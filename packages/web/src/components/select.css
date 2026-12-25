@@ -100,7 +100,7 @@
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .vsl-select__browse:hover {
+    .vsl-select__browse:not(:disabled):hover {
       background: var(--vsl-primary);
       color: var(--vsl-on-primary);
     }
@@ -155,6 +155,9 @@
     font-weight: 500;
     color: var(--vsl-on);
     cursor: pointer;
+    /* A long list lays out only the rows in sight. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--vsl-option-height, calc(40px * var(--vsl-scale, 1)));
   }
   .vsl-select__option[data-selected] {
     font-weight: 700;

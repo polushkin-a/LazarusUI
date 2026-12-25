@@ -1,5 +1,5 @@
-// The touch plumbing of a horizontal track (Slider, HueSlider, VolumeFader, RangeSlider), the twin of the web's
-// useRangeTrack: a tap or a drag sets the value, on the step grid that starts at `min`, and a finger that drifts off
+// The touch plumbing of a horizontal track (Slider, HueSlider, Fader, RangeSlider), the twin of the web's
+// useRangeTrack: a tap or a drag sets the value, the nearest one the slider can take, and a finger that drifts off
 // keeps its drag. A finger may as well be about to scroll the page: it sets nothing until it moves along the track, or
 // is lifted where it came down; one that moves up or down is left to the ScrollView around.
 import type { ReactNode } from 'react'
@@ -14,7 +14,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native'
-import { clamp, snapToStep } from '@vessel-ui/core/internal'
+import { clamp, type Ruler } from '@vessel-ui/core/internal'
 import { useLatest } from '@vessel-ui/core/react'
 import { isRtl, NO_SELECT, rad, sized } from './base'
 import type { Theme } from '@vessel-ui/core'
@@ -119,17 +119,13 @@ export function useTrackPress(
 /** `useTrackPress` for one value: what a drag asks for, whether one is on, and `nudge` for a screen reader's swipe. */
 export function useSlide({
   value,
-  min,
-  max,
-  step,
+  ruler,
   onChange,
   onChangeEnd,
   inert,
 }: {
   value: number
-  min: number
-  max: number
-  step: number
+  ruler: Ruler
   onChange: (v: number) => void
   /** The value a drag, a tap or a swipe ended on. */
   onChangeEnd?: (v: number) => void
@@ -141,7 +137,7 @@ export function useSlide({
   const from = useRef(value)
   const now = useLatest(value)
   const to = (at: number) => {
-    const next = snapToStep(min + at * (max - min), min, max, step)
+    const next = ruler.snap(ruler.valueAt(at))
     if (next === asked.current) return
     asked.current = next
     onChange(next)
@@ -228,5 +224,55 @@ export function Halves({
         <View style={sized(t, { flex: 1, ...corners(i, o), backgroundColor: rest })} />
       </View>
     </>
+  )
+}
+
+/** The fill of a slider with an origin: from there to the handle, over two halves that are both the rest. `gap`: what is
+ * left free before the handle. */
+export function OriginFill({
+  t,
+  fill: { from, to },
+  below,
+  gap,
+  h,
+  top,
+  near,
+  color,
+}: {
+  t: Theme
+  fill: { from: number; to: number }
+  /** The value is under the origin: the handle is at the start of the fill. */
+  below: boolean
+  gap: number
+  h: number
+  top: number
+  /** Corners at the handle. */
+  near: number
+  color: string
+}) {
+  const [start, end] = below ? [rad(t, near), rad(t, 2)] : [rad(t, 2), rad(t, near)]
+  return (
+    <View
+      pointerEvents="none"
+      style={sized(t, {
+        position: 'absolute',
+        top,
+        height: h,
+        left: `${from}%`,
+        right: `${100 - to}%`,
+        ...(below ? { paddingLeft: gap } : { paddingRight: gap }),
+      })}
+    >
+      <View
+        style={sized(t, {
+          flex: 1,
+          backgroundColor: color,
+          borderTopLeftRadius: start,
+          borderBottomLeftRadius: start,
+          borderTopRightRadius: end,
+          borderBottomRightRadius: end,
+        })}
+      />
+    </View>
   )
 }

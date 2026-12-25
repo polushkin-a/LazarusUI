@@ -4,16 +4,17 @@
 // Each handle is an APG slider of its own: arrows by a step (← / → mirrored in RTL), Page keys by a tenth, Home / End
 // to its limits. `name` submits both ends, the lower one first.
 // Parts: .vsl-range[data-dragging][data-disabled][data-readonly] · __header · __label · __value · __row · __track · __before · __fill ·
-// __after · __handle[data-active] · __bubble · __readout · __scale. Tokens: Slider's --vsl-slider-fill (--vsl-primary),
+// __after · __main · __handle[data-active] · __bubble · __readout; .vsl-marks. Tokens: Slider's --vsl-slider-fill (--vsl-primary),
 // --vsl-slider-rest (--vsl-pc), --vsl-slider-width (100%), --vsl-label-font-size.
 import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import type { RangeValue, LabelsOf } from '@vessel-ui/core'
-import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
+import { endLimits, moveEnd, nearestEnd, ruler, type SliderScale } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useRef, useState } from 'react'
 import { FormValue, useDisabled } from '../form'
 import type { CSSVars, NativeProps, StyleProps } from '../system'
-import { keyStep, useTrackPress } from '../useRangeTrack'
+import { keyTo, useTrackPress } from '../useRangeTrack'
 import { ControlFrame, type ControlFrameProps } from './field'
+import { MarkLabels, MarkTicks } from './marks'
 import './rangeslider.css'
 
 export interface RangeSliderProps
@@ -22,7 +23,13 @@ export interface RangeSliderProps
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   min?: number
   max?: number
-  step?: number
+  /** Default 1; `null` stops at the `marks` only. */
+  step?: number | null
+  /** Marks on the track, at any values: a number, or `{ value, label, step }`. The label stands under its mark, and
+   * its `step` holds from there to the next mark with one, for a scale that is fine at first and coarse later. */
+  marks?: SliderScale['marks']
+  /** `even`: the marks stand at even distances, however far apart their values are (0, 100, 1000, 10 000). */
+  spacing?: SliderScale['spacing']
   /** Least distance between the handles. Default 0. */
   minGap?: number
   /** Controlled ends, the lower one first; leave out (with `defaultValue`) for an uncontrolled slider. */
@@ -40,8 +47,6 @@ export interface RangeSliderProps
   label?: string
   /** Names the group without a visible title. */
   'aria-label'?: string
-  /** Labels under the track, spread evenly. */
-  scale?: string[]
   /** Fill colour: any CSS colour or theme var (`--vsl-slider-fill`). */
   color?: string
   /** Show the range to the right of the track. Default: when there is no `label`. */
@@ -60,6 +65,8 @@ export function RangeSlider({
   min = 0,
   max = 100,
   step = 1,
+  marks,
+  spacing,
   minGap = 0,
   value: valueProp,
   defaultValue,
@@ -67,7 +74,6 @@ export function RangeSlider({
   onChangeEnd,
   format: ownFormat,
   label,
-  scale,
   color,
   readout = !label,
   disabled: off,
@@ -81,11 +87,13 @@ export function RangeSlider({
   const format = ownFormat ?? write
   const [disabled, probe] = useDisabled(off)
   const inert = disabled || readOnly
-  const [value, setValue, reset] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
+  const scale = ruler({ min, max, step, marks, spacing })
+  const [raw, setValue, reset] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
+  const value: RangeValue = [scale.within(raw[0]), scale.within(raw[1])]
   // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
   const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
   const handles = useRef<(HTMLDivElement | null)[]>([])
-  const pct = (v: number) => (max > min ? ((v - min) / (max - min)) * 100 : 0)
+  const [a, b] = [scale.pct(value[0]), scale.pct(value[1])]
   const text = `${format(value[0])} – ${format(value[1])}`
 
   // What a drag has asked for so far, and the range it began with: it may end before the last change is drawn.
@@ -95,7 +103,7 @@ export function RangeSlider({
   const held = useRef<0 | 1 | null>(null)
   const differ = (a: RangeValue, b: RangeValue) => a[0] !== b[0] || a[1] !== b[1]
   const move = (i: 0 | 1, v: number) => {
-    const next = moveEnd(asked.current, i, v, { min, max, step, gap: minGap })
+    const next = moveEnd(asked.current, i, v, { ruler: scale, gap: minGap })
     if (!differ(next, asked.current)) return
     asked.current = next
     setValue(next)
@@ -113,7 +121,7 @@ export function RangeSlider({
     if (i === null) setDrag('either')
     else take(i, v)
   }
-  const valueAt = (at: number) => min + at * (max - min)
+  const { valueAt } = scale
   const pointer = useTrackPress(
     {
       onStart: (at, down) => {
@@ -130,15 +138,15 @@ export function RangeSlider({
     inert,
   )
   const onKey = (i: 0 | 1) => (e: KeyboardEvent) => {
-    const d = keyStep(e, step, min, max)
-    if (d === undefined) return
+    const to = keyTo(e, value[i], scale)
+    if (to === undefined) return
     e.preventDefault()
     from.current = asked.current = value
-    move(i, value[i] + d)
+    move(i, to)
     ended()
   }
   const handle = (i: 0 | 1) => {
-    const [lo, hi] = endLimits(value, i, { min, max, gap: minGap })
+    const [lo, hi] = endLimits(value, i, { ruler: scale, gap: minGap })
     return (
       <div
         ref={(el) => {
@@ -163,7 +171,7 @@ export function RangeSlider({
       </div>
     )
   }
-  const vars: CSSVars = { '--_a': `${pct(value[0])}%`, '--_b': `${pct(value[1])}%`, '--vsl-slider-fill': color }
+  const vars: CSSVars = { '--_a': `${a}%`, '--_b': `${b}%`, '--vsl-slider-fill': color }
   return (
     <ControlFrame name="vsl-range" vars={vars} props={props}>
       {({ className, style, rest, a11y }) => (
@@ -186,28 +194,25 @@ export function RangeSlider({
             </div>
           )}
           <div className="vsl-range__row">
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: a press on the track moves the nearer handle, which is the slider */}
-            <div
-              className="vsl-range__track"
-              // The handle takes focus, not whatever is under the pointer.
-              onMouseDown={(e) => e.preventDefault()}
-              {...pointer}
-            >
-              <div className="vsl-range__before" />
-              <div className="vsl-range__fill" />
-              <div className="vsl-range__after" />
-              {handle(0)}
-              {handle(1)}
+            <div className="vsl-range__main">
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: a press on the track moves the nearer handle, which is the slider */}
+              <div
+                className="vsl-range__track"
+                // The handle takes focus, not whatever is under the pointer.
+                onMouseDown={(e) => e.preventDefault()}
+                {...pointer}
+              >
+                <div className="vsl-range__before" />
+                <div className="vsl-range__fill" />
+                <div className="vsl-range__after" />
+                <MarkTicks marks={scale.marks} fill={{ from: a, to: b }} />
+                {handle(0)}
+                {handle(1)}
+              </div>
+              <MarkLabels marks={scale.marks} />
             </div>
             {readout && <span className="vsl-range__readout">{text}</span>}
           </div>
-          {scale && (
-            <div className="vsl-range__scale">
-              {scale.map((s, i) => (
-                <span key={`${s}-${i}`}>{s}</span>
-              ))}
-            </div>
-          )}
           <FormValue name={name} value={value.map(String)} disabled={disabled} probe={probe} onReset={reset} />
         </div>
       )}

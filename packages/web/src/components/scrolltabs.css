@@ -1,20 +1,24 @@
 /* ScrollableTabs — a pill track that scrolls sideways (wheel + arrows), fade arrows at the ends; the selected tab
-   is --vsl-pc; an `off` tab shows a power icon. */
+   is --vsl-pc. */
 @layer vessel {
   .vsl-scrollable-tabs {
     position: relative;
     display: flex;
     align-items: center;
-    border-radius: var(--vsl-tabs-radius, calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(--vsl-scroll-tabs-radius, calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-tabs-bg, var(--vsl-s2));
     max-width: 100%;
+    /* A tab that scrolls away, and the fade of an arrow, end where the round end does. */
+    overflow: hidden;
   }
   .vsl-scrollable-tabs__strip {
     flex: 1;
     min-width: 0;
     display: flex;
     gap: calc(4px * var(--vsl-scale, 1));
-    padding: calc(3px * var(--vsl-scale, 1));
+    /* Beside the row and not in it: a tab that scrolls away ends under the frame of the arrow. */
+    margin-inline: calc(3px * var(--vsl-scale, 1));
+    padding-block: calc(3px * var(--vsl-scale, 1));
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -26,7 +30,10 @@
     height: var(--vsl-scroll-tab-height, calc(32px * var(--vsl-scale, 1)));
     padding: 0 calc(12px * var(--vsl-scale, 1));
     border: none;
-    border-radius: var(--vsl-tabs-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(
+      --vsl-scroll-tab-radius,
+      var(--vsl-scroll-tabs-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)))
+    );
     display: flex;
     align-items: center;
     gap: calc(5px * var(--vsl-scale, 1));
@@ -56,41 +63,34 @@
       color: var(--vsl-on);
     }
   }
-  .vsl-scrollable-tabs__off {
-    width: calc(14px * var(--vsl-scale, 1));
-    height: calc(14px * var(--vsl-scale, 1));
-  }
   .vsl-scrollable-tabs__arrow {
     position: absolute;
-    inset-inline-start: calc(3px * var(--vsl-scale, 1));
-    top: calc(3px * var(--vsl-scale, 1));
+    /* A hair past the track, which cuts it off: an edge drawn right on an edge lets the tab under it shine through. */
+    inset-inline-start: calc(-1px * var(--vsl-scale, 1));
+    inset-block: calc(-1px * var(--vsl-scale, 1));
     z-index: 2;
-    width: calc(32px * var(--vsl-scale, 1));
-    height: calc(32px * var(--vsl-scale, 1));
-    border: none;
-    border-radius: calc(50% * var(--vsl-radius-scale, 1));
+    box-sizing: border-box;
+    width: calc(var(--vsl-scroll-tab-height, 32px * var(--vsl-scale, 1)) + 8px * var(--vsl-scale, 1));
+    padding: 0;
+    /* Of the track's own colour, to its very edge: no tab shows around the button. */
+    border: calc(4px * var(--vsl-scale, 1)) solid var(--vsl-tabs-bg, var(--vsl-s2));
+    border-radius: inherit;
     background: var(--vsl-s3);
     color: var(--vsl-on);
     display: grid;
     place-items: center;
     cursor: pointer;
-    box-shadow: 8px 0 10px -2px var(--vsl-s2);
+    /* The fade falls toward the tabs. */
+    box-shadow: calc(8px * var(--vsl-dir, 1)) 0 10px -2px var(--vsl-tabs-bg, var(--vsl-s2));
   }
   .vsl-scrollable-tabs__arrow[data-side="end"] {
     inset-inline-start: auto;
-    inset-inline-end: calc(3px * var(--vsl-scale, 1));
-    box-shadow: -8px 0 10px -2px var(--vsl-s2);
-  }
-  /* The fade falls toward the tabs, which sit on the other side in RTL. */
-  .vsl-scrollable-tabs__arrow:dir(rtl) {
-    box-shadow: -8px 0 10px -2px var(--vsl-s2);
-  }
-  .vsl-scrollable-tabs__arrow[data-side="end"]:dir(rtl) {
-    box-shadow: 8px 0 10px -2px var(--vsl-s2);
+    inset-inline-end: calc(-1px * var(--vsl-scale, 1));
+    box-shadow: calc(-8px * var(--vsl-dir, 1)) 0 10px -2px var(--vsl-tabs-bg, var(--vsl-s2));
   }
   .vsl-scrollable-tabs__arrow:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
-    outline-offset: 2px;
+    outline-offset: -4px;
   }
   .vsl-scrollable-tabs__arrow-icon {
     width: calc(20px * var(--vsl-scale, 1));

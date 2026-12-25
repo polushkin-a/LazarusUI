@@ -82,7 +82,7 @@ async function check(name, which, options, steps) {
 
 try {
   await check('a finger that scrolls over a slider leaves its value', 'Sliders', PHONE, async (t) => {
-    for (const track of ['#slider .vsl-slider__track', '#fader .vsl-volume-fader__track']) {
+    for (const track of ['#slider .vsl-slider__track', '#fader .vsl-fader__track']) {
       const [x, y] = await t.middle(track, 100)
       await t.swipe([x, y + 0], [x, y - 60])
     }
@@ -220,6 +220,33 @@ try {
       await t.page.keyboard.press('End')
       assert.equal((await t.out()).tab, 'Integrations')
       assert.deepEqual([await seen('Integrations'), await page(), await t.scrolled()], [true, 320, 0])
+    },
+  )
+  await check(
+    'no tab shows around the arrows of scrolled tabs',
+    'Scrolled',
+    { viewport: { width: 320, height: 700 } },
+    async (t) => {
+      await t.page.locator('.vsl-scrollable-tabs__strip').evaluate((e) => e.scrollTo({ left: 40 }))
+      await t.page.waitForSelector('.vsl-scrollable-tabs__arrow[data-side="start"]')
+      const under = await t.page.locator('.vsl-scrollable-tabs').evaluate((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect()
+        const middle = (top + bottom) / 2
+        const spots = [left + 1, right - 1].flatMap((x) => [top + 1, middle, bottom - 1].map((y) => [x, y]))
+        return spots.filter(([x, y]) => document.elementFromPoint(x, y)?.closest('[role="tab"]')).length
+      })
+      assert.equal(under, 0)
+    },
+  )
+  await check(
+    'an undo bar takes the room its words need, and wraps in a narrow window',
+    'Narrow',
+    { viewport: { width: 320, height: 700 } },
+    async (t) => {
+      const [hung, long] = await t.page.locator('.vsl-undo-bar').all()
+      const [a, b] = [await hung.boundingBox(), await long.boundingBox()]
+      assert.ok(a.height <= 50, `one line: ${a.height} tall`)
+      assert.ok(b.width <= 288 && b.height > 50, `wrapped: ${b.width}x${b.height}`)
     },
   )
 } finally {

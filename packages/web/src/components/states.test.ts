@@ -26,7 +26,9 @@ it('a pressed outlined or text button, on touch too, turns --vsl-s3', () => {
 })
 
 it('the floating tab bar is --vsl-s3 and its hovered tab --vsl-s2', () => {
-  expect(rule('floatbar.css', '.vsl-floating-tab-bar')).toContain('background: var(--vsl-s3)')
+  expect(rule('floatbar.css', '.vsl-floating-tab-bar')).toContain(
+    'background: var(--vsl-floating-tab-bar-bg, var(--vsl-s3))',
+  )
   const hover = rule('floatbar.css', '.vsl-floating-tab-bar__tab:not([data-selected], :disabled):hover')
   expect(hover.trim()).toBe('background: var(--vsl-s2);')
 })

@@ -296,7 +296,7 @@ describe('ListRow, Menu, Dialog, EmptyState', () => {
         onClose={onClose}
         items={[
           { icon: 'edit', label: 'Rename', shortcut: 'F2', onClick: run },
-          { divider: true, label: '' },
+          { divider: true },
           { icon: 'delete', label: 'Remove', danger: true, onClick: run },
           { label: 'Locked', disabled: true, onClick: run },
         ]}
@@ -387,8 +387,4 @@ describe('PageStrip and FloatingTabBar', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Off' }))
     expect(onChange.mock.calls).toEqual([['set']])
   })
-})
-
-it('act is available for timers', () => {
-  act(() => {})
 })

@@ -116,7 +116,7 @@ describe('Popover', () => {
 
 describe('MenuButton', () => {
   const pick = vi.fn()
-  const items = [{ label: 'Rename', onClick: pick }, { label: 'x', divider: true }, { label: 'Delete' }]
+  const items = [{ label: 'Rename', onClick: pick }, { divider: true as const }, { label: 'Delete' }]
   beforeEach(() => pick.mockClear())
   const setup = () => {
     render(<MenuButton items={items} trigger={<IconButton icon="settings" title="Actions" />} />)

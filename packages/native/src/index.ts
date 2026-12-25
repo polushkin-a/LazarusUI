@@ -8,12 +8,13 @@ export * from '@vessel-ui/core'
 
 // the app: theme, texts, icons
 export { boxStyle, type HandleProps, type LayoutProps, type StyleProps } from './system'
-export type { InputAccess, InputProps } from './controls/fieldbox'
+export type { FieldSize, InputAccess, InputProps } from './controls/fieldbox'
 export { ConfigProvider } from '@vessel-ui/core/react'
 export { VesselProvider, useVesselTheme, type VesselProviderProps } from './theme/VesselProvider'
 export { Icon, type IconSource, type IconProps } from './icons/Icon'
 export { injectWebStyles } from './webStyles'
 export { useT } from './controls/base'
+export { useReducedMotion } from './controls/motion'
 
 // controls
 export { Button, IconButton, Fab, type BtnVariant, type BtnSize } from './controls/buttons'
@@ -34,7 +35,7 @@ export { Select } from './controls/select'
 export type { SelectOption } from './controls/options'
 export { HueSlider } from './controls/hueSlider'
 export { Slider } from './controls/slider'
-export { VolumeFader } from './controls/fader'
+export { Fader } from './controls/fader'
 export { TreeSelect, type TreeRow, type TreeSection } from './controls/tree'
 export { PathField, DropArea, type DropState } from './controls/files'
 export { ShortcutRecorder } from './controls/shortcut'
@@ -43,7 +44,14 @@ export type { Tone } from './controls/tones'
 export { Toast, type ToastTone } from './controls/toast'
 export { Tooltip } from './controls/tooltip'
 export { Dialog } from './controls/dialog'
-export { ListRow, Menu, EmptyState, type MenuEntry } from './controls/surfaces'
+export {
+  ListRow,
+  Menu,
+  EmptyState,
+  type MenuAction,
+  type MenuDivider,
+  type MenuEntry,
+} from './controls/surfaces'
 export { Card, type CardVariant } from './controls/card'
 export { Accordion, type AccordionItem } from './controls/accordion'
 export { Alert, type AlertTone } from './controls/alert'
@@ -76,7 +84,7 @@ export {
   ResizeArrow,
   DropGhost,
   liftStyle,
-  UndoBar,
   SelectedRing,
   FocusRing,
 } from './components/TileChrome'
+export { UndoBar } from './components/UndoBar'

@@ -124,7 +124,7 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
         items={[
           { label: 'Copy' },
           { label: 'Cut', disabled: true },
-          { divider: true, label: '' },
+          { divider: true },
           { label: 'Paste', onClick },
           { label: 'Paste special' },
         ]}
@@ -367,75 +367,86 @@ describe('fields', () => {
 describe('TreeSelect texts', () => {
   it('the warning under a `warn` row takes a translation', () => {
     const warned = [
-      { id: 'cpu', name: 'CPU', icon: 'memory', total: 1, rows: [{ path: 'cpu.f', name: 'Fan', warn: true }] },
+      {
+        id: 'docs',
+        name: 'Documents',
+        icon: 'folder',
+        total: 1,
+        rows: [{ path: 'docs/draft', name: 'Draft', warn: true }],
+      },
     ]
     const { rerender } = render(<TreeSelect sections={warned} />)
     expect(screen.getByText('Needs attention')).toBeTruthy()
-    rerender(<TreeSelect sections={warned} labels={{ warn: 'Может тормозить опрос' }} />)
+    rerender(<TreeSelect sections={warned} labels={{ warn: 'Требует внимания' }} />)
     expect(screen.queryByText('Needs attention')).toBeNull()
-    const row = screen.getByRole('treeitem', { name: 'Fan' })
-    expect(document.getElementById(row.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
-      'Может тормозить опрос',
-    )
+    const row = screen.getByRole('treeitem', { name: 'Draft' })
+    expect(document.getElementById(row.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Требует внимания')
   })
 })
 
 describe('TreeSelect (APG tree view)', () => {
   const sections = [
     {
-      id: 'cpu',
-      name: 'CPU',
-      icon: 'memory',
+      id: 'docs',
+      name: 'Documents',
+      icon: 'folder',
       total: 2,
       rows: [
-        { path: 'cpu.t', name: 'Temp', group: 'Sensors' },
-        { path: 'cpu.l', name: 'Load', group: 'Sensors' },
-        { path: 'cpu.f', name: 'Fan' },
+        { path: 'docs/plan', name: 'Plan', group: 'Shared' },
+        { path: 'docs/notes', name: 'Notes', group: 'Shared' },
+        { path: 'docs/draft', name: 'Draft' },
       ],
     },
-    { id: 'gpu', name: 'GPU', icon: 'memory', total: 1, rows: [{ path: 'gpu.t', name: 'Hot' }], disabled: true },
+    {
+      id: 'photos',
+      name: 'Photos',
+      icon: 'folder',
+      total: 1,
+      rows: [{ path: 'photos/beach', name: 'Beach' }],
+      disabled: true,
+    },
   ]
 
   it('one tab stop; → opens and steps in, ← steps out and closes; Space ticks; the value is the ticked paths', () => {
     const onChange = vi.fn()
     const { container } = render(
       <form>
-        <TreeSelect sections={sections} onChange={onChange} name="s" aria-label="Sensors" />
+        <TreeSelect sections={sections} onChange={onChange} name="s" aria-label="Shared" />
       </form>,
     )
-    expect(screen.getByRole('tree', { name: 'Sensors' })).toBeTruthy()
+    expect(screen.getByRole('tree', { name: 'Shared' })).toBeTruthy()
     let items = screen.getAllByRole('treeitem')
     expect(stops(items)).toBe(1)
-    const cpu = screen.getByRole('treeitem', { name: 'CPU' })
-    expect(cpu.getAttribute('aria-expanded')).toBe('true')
-    cpu.focus()
-    key(cpu, 'ArrowDown')
-    const group = screen.getByRole('treeitem', { name: 'Sensors' })
+    const docs = screen.getByRole('treeitem', { name: 'Documents' })
+    expect(docs.getAttribute('aria-expanded')).toBe('true')
+    docs.focus()
+    key(docs, 'ArrowDown')
+    const group = screen.getByRole('treeitem', { name: 'Shared' })
     expect(active()).toBe(group)
     expect(group.getAttribute('aria-level')).toBe('2')
     key(group, 'ArrowRight') // closed → opens
     expect(group.getAttribute('aria-expanded')).toBe('true')
     key(group, 'ArrowRight') // open → steps in
-    expect(active()).toBe(screen.getByRole('treeitem', { name: 'Temp' }))
+    expect(active()).toBe(screen.getByRole('treeitem', { name: 'Plan' }))
     key(active(), ' ')
-    expect(onChange).toHaveBeenLastCalledWith(['cpu.t'])
+    expect(onChange).toHaveBeenLastCalledWith(['docs/plan'])
     expect(active().getAttribute('aria-checked')).toBe('true')
     expect(group.getAttribute('aria-checked')).toBe('mixed')
     key(active(), 'ArrowLeft') // a leaf → steps out to its parent
     expect(active()).toBe(group)
     key(group, 'ArrowLeft') // open → closes
     expect(group.getAttribute('aria-expanded')).toBe('false')
-    key(group, ' ') // a branch ticks all its sensors
-    expect(onChange).toHaveBeenLastCalledWith(['cpu.t', 'cpu.l'])
-    expect(formData(container.querySelector('form') as HTMLFormElement)).toEqual(['s=cpu.t', 's=cpu.l'])
+    key(group, ' ') // a branch ticks all its rows
+    expect(onChange).toHaveBeenLastCalledWith(['docs/plan', 'docs/notes'])
+    expect(formData(container.querySelector('form') as HTMLFormElement)).toEqual(['s=docs/plan', 's=docs/notes'])
     items = screen.getAllByRole('treeitem')
     key(items[0], 'End')
-    const gpu = screen.getByRole('treeitem', { name: 'GPU' })
-    expect(active()).toBe(gpu)
-    expect(gpu.getAttribute('aria-disabled')).toBe('true')
-    key(gpu, ' ')
-    key(gpu, 'ArrowRight')
-    expect(gpu.getAttribute('aria-expanded')).toBe('false')
+    const photos = screen.getByRole('treeitem', { name: 'Photos' })
+    expect(active()).toBe(photos)
+    expect(photos.getAttribute('aria-disabled')).toBe('true')
+    key(photos, ' ')
+    key(photos, 'ArrowRight')
+    expect(photos.getAttribute('aria-expanded')).toBe('false')
   })
 })
 

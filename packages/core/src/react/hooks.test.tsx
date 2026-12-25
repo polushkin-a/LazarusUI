@@ -91,6 +91,17 @@ describe('useCalendar', () => {
     expect([result.current.value, result.current.on]).toEqual(['2026-03-13', '2026-03-13'])
   })
 
+  it('a value past a limit shows the month of the limit; one that is cleared leaves its month on show', () => {
+    const at = (value: string) =>
+      renderHook(() => useCalendar({ value, min: '2026-03-05', max: '2026-04-20' })).result.current.on
+    expect([at('2025-01-01'), at('2027-01-01'), at('2026-04-01')]).toEqual(['2026-03-05', '2026-04-20', '2026-04-01'])
+    const { result, rerender } = renderHook(({ value }) => useCalendar({ value }), {
+      initialProps: { value: '2020-02-03' },
+    })
+    rerender({ value: '' })
+    expect([result.current.value, result.current.on]).toEqual(['', '2020-02-03'])
+  })
+
   it('shows the month of a value set from outside, today’s without one, and keeps it when the value goes', () => {
     const { result, rerender } = renderHook(({ value }) => useCalendar({ value, locale: 'en-US' }), {
       initialProps: { value: '' },
@@ -143,6 +154,18 @@ describe('useDateField', () => {
     expect([result.current.text, result.current.problem]).toEqual(['', undefined])
   })
 
+  it('writes and reads a pattern of the app, and puts the marks between the digits', () => {
+    const { result } = renderHook(() =>
+      useDateField({ defaultValue: '2026-01-02', locale: 'en-US', format: 'dd.MM.yyyy' }),
+    )
+    expect(result.current.text).toBe('02.01.2026')
+    act(() => result.current.type(''))
+    for (const key of '05032026') act(() => result.current.type(result.current.text + key))
+    expect(result.current.text).toBe('05.03.2026')
+    act(() => result.current.read())
+    expect(result.current.value).toBe('2026-03-05')
+  })
+
   it('a day set from outside replaces what was typed; an emptied value leaves it', () => {
     const { result, rerender } = renderHook(({ value }) => useDateField({ value, locale: 'en-US' }), {
       initialProps: { value: '2026-01-01' },
@@ -171,6 +194,19 @@ describe('useNumberField', () => {
     act(() => result.current.reset())
     expect(result.current.now).toBe(5)
     expect(onChange.mock.calls.flat()).toEqual([10, 9])
+  })
+
+  it('a number with marks between thousands keeps its size while it is edited', () => {
+    const { result } = renderHook(() => useNumberField({ defaultValue: 1234, locale: 'en-US' }))
+    const type = (...texts: string[]) => {
+      for (const text of texts) act(() => result.current.type(text))
+      const { now } = result.current
+      act(() => result.current.cancel())
+      return now
+    }
+    expect([type('1,2345'), type('1,23'), type('1,23', '1,2')]).toEqual([12345, 123, 12])
+    // Another number in its place reads as it is typed.
+    expect([type('1', '1,', '1,5'), type('1,5'), type('1,23', '', '1', '1,', '1,5')]).toEqual([1.5, 1.5, 1.5])
   })
 
   it('held down it goes on, and stops when let go, at a limit and with the field', () => {

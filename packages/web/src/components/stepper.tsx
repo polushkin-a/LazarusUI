@@ -11,6 +11,7 @@ import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, u
 import { composing } from '../a11y'
 import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
+import { useNumberMode } from '../keyboard'
 import { type CSSVars, type NativeProps, type Size, type StyleProps, toCss } from '../system'
 import { ControlFrame, type ControlFrameProps } from './field'
 import './stepper.css'
@@ -66,6 +67,7 @@ export function Stepper({
   const format = ownFormat ?? write
   const [disabled, probe] = useDisabled(off)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
+  const mode = useNumberMode(min)
   const [editing, setEditing] = useState(false)
   const clamp = (v: number) => clampTo(v, min, max)
   const dec = labels.decrease
@@ -136,7 +138,7 @@ export function Stepper({
                 // biome-ignore lint/a11y/noAutofocus: the input only mounts when the user taps the value to type
                 autoFocus
                 {...name}
-                inputMode="decimal"
+                inputMode={mode}
                 defaultValue={value}
                 onKeyDown={(e) => {
                   if ((e.key !== 'Enter' && e.key !== 'Escape') || composing(e)) return

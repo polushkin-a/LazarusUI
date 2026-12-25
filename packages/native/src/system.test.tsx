@@ -54,7 +54,7 @@ import {
   Toggle,
   Tooltip,
   TreeSelect,
-  VolumeFader,
+  Fader,
   WaveProgress,
 } from './index'
 import * as core from '@vessel-ui/core'
@@ -105,7 +105,7 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   'Slider (compact)': (p) => <Slider {...slider} compact {...p} />,
   'Slider (inline)': (p) => <Slider {...slider} inline {...p} />,
   HueSlider: (p) => <HueSlider value={10} onChange={no} {...p} />,
-  VolumeFader: (p) => <VolumeFader label="x" value={50} {...p} />,
+  Fader: (p) => <Fader label="x" value={50} {...p} />,
   TreeSelect: (p) => <TreeSelect sections={[]} {...p} />,
   PathField: (p) => <PathField value="" {...p} />,
   DropArea: (p) => <DropArea {...p} />,
@@ -199,7 +199,15 @@ describe('style and layout props', () => {
   })
 
   it('covers every control the package exports', async () => {
-    const parts = ['ConfigProvider', 'VesselProvider', 'Icon', 'Tile', 'TileStateContext', ...Object.keys(chrome)]
+    const parts = [
+      'ConfigProvider',
+      'VesselProvider',
+      'Icon',
+      'Tile',
+      'TileStateContext',
+      'UndoBar',
+      ...Object.keys(chrome),
+    ]
     const others = new Set([...parts, ...Object.keys(core)])
     const all = Object.keys(await import('./index')).filter((k) => /^[A-Z][a-z]/.test(k) && !others.has(k))
     expect(all.length).toBeGreaterThan(50)

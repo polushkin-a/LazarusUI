@@ -10,22 +10,29 @@ import { Icon, type IconSource } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './menu.css'
 
-export interface MenuEntry {
-  /** Stable key (defaults to the position and label). */
+/** A thing to do. */
+export interface MenuAction {
+  /** Stable key (defaults to the position). */
   id?: string
   icon?: IconSource
   label: string
   shortcut?: string
   danger?: boolean
-  divider?: boolean
   disabled?: boolean
   onClick?: () => void
   /** Makes the item your own link: a router's `<Link to="/x" />`, or an `<a href>`. */
   render?: ReactElement
+  divider?: never
 }
+/** A line between two groups of items. */
+export interface MenuDivider {
+  divider: true
+  id?: string
+}
+export type MenuEntry = MenuAction | MenuDivider
 export interface MenuProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
   items: MenuEntry[]
-  /** Called on Escape and after an item is activated: the owner hides the menu and returns focus to its trigger. */
+  /** Called on Escape, and when an item is activated, before its `onClick`, so what that opens finds the menu gone: the owner hides the menu and returns focus to its trigger. */
   onClose?: () => void
   ref?: Ref<HTMLDivElement>
 }
@@ -62,10 +69,10 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
       {items.map((it, i) =>
         it.divider ? (
           // biome-ignore lint/a11y/useSemanticElements: an <hr> can't sit in a flex menu card without UA styles fighting it
-          <div key={it.id ?? `d-${i}`} className="vsl-menu__divider" role="separator" />
+          <div key={it.id ?? i} className="vsl-menu__divider" role="separator" />
         ) : (
           <Slot
-            key={it.id ?? `${i}-${it.label}`}
+            key={it.id ?? i}
             as="button"
             render={it.render}
             role="menuitem"
@@ -76,8 +83,8 @@ export function Menu({ items, onClose, onKeyDown, ...props }: MenuProps) {
             onFocus={() => setActive(i)}
             onClick={() => {
               if (it.disabled) return
-              it.onClick?.()
               onClose?.()
+              it.onClick?.()
             }}
           >
             {it.icon && <Icon className="vsl-menu__icon" name={it.icon} />}

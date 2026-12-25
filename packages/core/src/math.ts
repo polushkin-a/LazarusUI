@@ -50,3 +50,14 @@ export function maskSecret(value: string, visible = 4): string {
   const head = value.length >= visible * 3 ? visible : 0
   return value.slice(0, head) + '•'.repeat(clamp(value.length - head, 6, 16))
 }
+
+/** A copy of a list with the item at `from` moved to `to`. */
+export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
+  const out = [...list]
+  out.splice(to, 0, ...out.splice(from, 1))
+  return out
+}
+
+/** How far along a 0–1 value is, as 0–100; `undefined` where it is not known. */
+export const percent = (v?: number | null): number | undefined =>
+  v == null || Number.isNaN(v) ? undefined : clamp(v * 100, 0, 100)

@@ -10,6 +10,7 @@ import type { KeyboardEvent } from 'react'
 import { composing } from '../a11y'
 import { FormValue } from '../form'
 import { Icon } from '../Icon'
+import { useNumberMode } from '../keyboard'
 import { cx } from '../system'
 import { TextField, type TextFieldProps } from './textfield'
 import './numberfield.css'
@@ -56,6 +57,7 @@ export function NumberField({
   const labels = useLabels('numberField', own)
   const locale = useLocale(ownLocale)
   const num = useNumberField({ value: valueProp, defaultValue, onChange, min, max, locale, format, disabled })
+  const mode = useNumberMode(min)
   const readOnly = fixed ?? inputProps?.readOnly
   const { now, stepTo, release } = num
   const write = (v: number | null) => writeNumber(v, { locale, format })
@@ -123,7 +125,7 @@ export function NumberField({
         </>
       }
       inputProps={{
-        inputMode: 'decimal',
+        inputMode: mode,
         autoComplete: 'off',
         ...inputProps,
         role: 'spinbutton',

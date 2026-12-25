@@ -157,7 +157,7 @@ export const DATE_PICKER: DocPage = {
   slug: 'date-picker',
   title: 'DatePicker',
   group: 'Inputs',
-  summary: 'A date typed into a field, or picked from a Calendar that opens at its end.',
+  summary: 'A date typed into a field, or picked from a Calendar that the button at its end opens.',
   imports: ['DatePicker'],
   api: ['DatePicker'],
   demos: [
@@ -167,6 +167,14 @@ export const DATE_PICKER: DocPage = {
       code: `<Stack gap={20} width={240}>
   <DatePicker label="Birthday" />
   <DatePicker label="Datum" locale="de" defaultValue="2026-03-12" />
+</Stack>`,
+    },
+    {
+      title: 'A format of your own',
+      text: 'By default the date is written the way the user’s language writes it. `format` sets a pattern: `d` `dd`, `M` `MM` or `MMM` `MMMM` for the month’s name, `yy` `yyyy`. Digits alone are enough to type: the marks between them come by themselves.',
+      code: `<Stack gap={20} width={240}>
+  <DatePicker label="ISO" format="yyyy-MM-dd" defaultValue="2026-03-12" />
+  <DatePicker label="By name" format="d MMMM yyyy" defaultValue="2026-03-12" />
 </Stack>`,
     },
     {
@@ -200,7 +208,8 @@ export const RANGE_SLIDER: DocPage = {
       title: 'Basics',
       text: 'A press on the track moves the nearer handle. A handle stops at the other one, or `minGap` before it.',
       code: `<Stack gap={28} width={360}>
-  <RangeSlider label="Price" defaultValue={[20, 60]} format={(v) => '€' + v} scale={['€0', '€50', '€100']} />
+  <RangeSlider label="Price" defaultValue={[20, 60]} format={(v) => '€' + v} 
+    marks={[{ value: 0, label: '€0' }, { value: 50, label: '€50' }, { value: 100, label: '€100' }]} />
   <RangeSlider aria-label="Quiet hours" min={0} max={24} minGap={2} defaultValue={[9, 18]} format={(v) => v + ':00'} />
   <RangeSlider aria-label="Not now" defaultValue={[30, 70]} disabled />
 </Stack>`,

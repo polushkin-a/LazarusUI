@@ -119,6 +119,11 @@ export function SecretField({
                 ...ariaState({ disabled: !!disabled }),
                 editable: !disabled,
                 secureTextEntry: !reveal,
+                // A key or a token: nothing to capitalise, correct, suggest or fill in.
+                autoCapitalize: 'none',
+                autoCorrect: false,
+                spellCheck: false,
+                autoComplete: 'off',
                 placeholder,
                 placeholderTextColor: t.onVar,
                 onChangeText: onChange,

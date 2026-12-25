@@ -50,7 +50,7 @@
   .vsl-dialog__chip {
     width: calc(40px * var(--vsl-scale, 1));
     height: calc(40px * var(--vsl-scale, 1));
-    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(--vsl-dialog-chip-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     display: grid;
     place-items: center;
     background: var(--vsl-crit-c);

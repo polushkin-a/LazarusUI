@@ -112,7 +112,7 @@ describe('SearchBar', () => {
     const onChange = vi.fn()
     const { rerender } = render(<SearchBar value="" matches={3} onChange={onChange} />)
     expect(screen.queryByTitle('Clear')).toBeNull()
-    rerender(<SearchBar value="cpu" matches={3} onChange={onChange} />)
+    rerender(<SearchBar value="plan" matches={3} onChange={onChange} />)
     expect(screen.getByText('3')).toBeTruthy()
     fireEvent.click(screen.getByTitle('Clear'))
     expect(onChange).toHaveBeenCalledWith('')

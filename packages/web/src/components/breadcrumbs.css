@@ -29,11 +29,10 @@
     opacity: 0.4;
   }
   .vsl-breadcrumbs__back-icon {
+    /* Points the way one reads. */
+    transform: scaleX(var(--vsl-dir, 1));
     width: calc(20px * var(--vsl-scale, 1));
     height: calc(20px * var(--vsl-scale, 1));
-  }
-  .vsl-breadcrumbs__back-icon:dir(rtl) {
-    transform: scaleX(-1);
   }
   .vsl-breadcrumbs__list {
     display: contents;
@@ -49,6 +48,10 @@
     background: none;
     padding: 0;
     font: inherit;
+    /* Room for a finger (WCAG 2.5.8). */
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--vsl-on-var);
     font-weight: 500;
     cursor: pointer;
@@ -73,22 +76,6 @@
   .vsl-breadcrumbs__separator {
     color: var(--vsl-on-var);
     opacity: 0.6;
-  }
-  .vsl-breadcrumbs__next {
-    border: none;
-    background: none;
-    padding: 0;
-    font-family: inherit;
-    margin-inline-start: calc(8px * var(--vsl-scale, 1));
-    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
-    font-weight: 700;
-    color: var(--vsl-primary);
-    cursor: pointer;
-  }
-  .vsl-breadcrumbs__next:focus-visible {
-    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
-    outline-offset: 2px;
-    border-radius: calc(4px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
   }
   @media (hover: hover) {
     .vsl-breadcrumbs__back:not([aria-disabled="true"]):hover {

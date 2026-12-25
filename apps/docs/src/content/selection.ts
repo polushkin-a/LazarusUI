@@ -103,6 +103,8 @@ export const SELECTION: DocPage[] = [
       ['--vsl-check-size', '22'],
       ['--vsl-check-radius', '6'],
       ['--vsl-check-on', 'var(--vsl-primary)'],
+      ['--vsl-toggle-card-bg', 'var(--vsl-s2)'],
+      ['--vsl-check-font-size', '14'],
     ],
     a11y: [
       'Toggle is a `switch`, Check a `checkbox` (`aria-checked="mixed"` too); both take focus and flip with Space.',
@@ -176,6 +178,10 @@ export const SELECTION: DocPage[] = [
       ['--vsl-segmented-font-size', '13.5'],
       ['--vsl-group-height', '52'],
       ['--vsl-group-radius / -inner', '26 / 8'],
+      ['--vsl-segmented-height', '40'],
+      ['--vsl-group-radius-pressed', '12'],
+      ['--vsl-group-font-size', '14'],
+      ['--vsl-group-grow', '1.45 (how much the selected one grows)'],
     ],
     a11y: [
       'Both are `radiogroup`s with one tab stop: the arrows move the choice (mirrored in RTL), Home / End go to the ends.',
@@ -210,27 +216,61 @@ export const SELECTION: DocPage[] = [
       ['--vsl-chip-height', '36'],
       ['--vsl-chip-radius / -selected', '18 / 10'],
       ['--vsl-chip-selected-bg / -fg', 'var(--vsl-pc) / var(--vsl-on-pc)'],
+      ['--vsl-chip-padding-x', '14'],
+      ['--vsl-chip-font-size', '13.5'],
     ],
   },
   {
     slug: 'slider',
-    title: 'Slider, HueSlider & VolumeFader',
+    title: 'Slider, HueSlider & Fader',
     group: 'Selection',
     summary:
-      'A two-tone slider in three forms, a hue picker on a rainbow track, and a percentage fader with ticks and a 100% detent.',
-    imports: ['Slider', 'HueSlider', 'VolumeFader'],
-    api: ['Slider', 'HueSlider', 'VolumeFader'],
+      'A two-tone slider in three forms, a hue picker on a rainbow track, and a thick fader for a thumb. With marks, steps that change along the scale, and a fill from any origin.',
+    imports: ['Slider', 'HueSlider', 'Fader'],
+    api: ['Slider', 'HueSlider', 'Fader'],
     demos: [
       {
         title: 'Forms',
         code: `<Stack gap={28} width={380}>
   <Slider label="Brightness" defaultValue={70} format={(v) => v + '%'} />
-  <Slider defaultValue={40} ticks={[0.25, 0.5, 0.75]} scale={['0', '25', '50', '75', '100']} />
   <Slider compact icon="grid_view" min={48} max={96} defaultValue={64} format={(v) => v + ' px'} />
   <Slider inline min={100} max={2000} step={50} defaultValue={500} format={(v) => v + ' ms'} />
   <Slider label="Custom colour" color="var(--vsl-tertiary)" defaultValue={30}
     style={{ '--vsl-slider-rest': 'color-mix(in srgb, var(--vsl-tertiary) 25%, transparent)' }} />
 </Stack>`,
+      },
+      {
+        title: 'Marks, and a step that changes between them',
+        text: 'A mark stands at its value, with a `label` under it or without. Its `step` holds from there to the next mark that has one. `step={null}` stops at the marks only.',
+        code: `<Stack gap={28} width={380}>
+  <Slider label="Any values" defaultValue={40} marks={[0, 10, 25, 50, 100].map((v) => ({ value: v, label: String(v) }))} />
+  <Slider label="Fine, then coarse" max={500} defaultValue={35}
+    marks={[
+      { value: 0, label: '0', step: 5 },
+      { value: 100, label: '100', step: 20 },
+      { value: 300, label: '300', step: 100 },
+      { value: 500, label: '500' },
+    ]} />
+  <Slider label="Marks only" step={null} max={12} defaultValue={3}
+    marks={[1, 3, 6, 12].map((v) => ({ value: v, label: v + ' mo' }))} />
+</Stack>`,
+      },
+      {
+        title: 'Even marks for a scale that grows',
+        text: '`spacing="even"` stands the marks at even distances, however far apart their values are.',
+        code: `<Slider label="Budget" max={10000} spacing="even" defaultValue={400} width={380}
+  marks={[
+    { value: 0, label: '0', step: 10 },
+    { value: 100, label: '100', step: 50 },
+    { value: 1000, label: '1 000', step: 500 },
+    { value: 10000, label: '10 000' },
+  ]} />`,
+      },
+      {
+        title: 'Below zero',
+        text: '`origin` is where the fill starts: from 0 it goes to either side.',
+        code: `<Slider label="Balance" min={-50} max={50} origin={0} defaultValue={20} width={380}
+  marks={[-50, 0, 50].map((v) => ({ value: v, label: String(v) }))} />`,
       },
       {
         title: 'Save when the drag is over',
@@ -254,13 +294,24 @@ export const SELECTION: DocPage[] = [
 }`,
       },
       {
-        title: 'Volume fader',
-        code: `<VolumeFader label="Music" defaultValue={120} width={380} />`,
+        title: 'Fader',
+        text: 'Marks, steps, `spacing` and limits as on the Slider; a mark with a label is a longer tick. `color` may depend on the value.',
+        code: `<Stack gap={28} width={380}>
+  <Fader label="Brightness" defaultValue={60} />
+  <Fader label="Volume" max={200} step={5} defaultValue={170}
+    marks={[{ value: 0, label: '0' }, 50, { value: 100, label: '100' }, 150, { value: 200, label: '200' }]}
+    color={(v) => (v > 150 ? 'var(--vsl-warn)' : undefined)} />
+  <Fader label="Gain" min={-24} max={24} origin={0} suffix=" dB" defaultValue={-6}
+    marks={[-24, 0, 24].map((v) => ({ value: v, label: String(v) }))} />
+</Stack>`,
       },
     ],
     tokens: [
       ['--vsl-slider-rest', 'var(--vsl-pc)'],
       ['--vsl-hue-track', 'the hue circle (HueSlider)'],
+      ['--vsl-fader-fill / -rest', 'var(--vsl-primary) / var(--vsl-track)'],
+      ['--vsl-fader-height', '64'],
+      ['--vsl-fader-radius', '22'],
     ],
     a11y: [
       'Both are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.',
@@ -282,7 +333,7 @@ export const SELECTION: DocPage[] = [
   return (
     <MultiSelect width={380} value={sel} onChange={setSel}
       options={[
-        { value: 'hp', label: 'Headphones', sub: 'USB · 48 kHz', icon: 'headphones', current: true },
+        { value: 'hp', label: 'Headphones', sub: 'USB · 48 kHz', icon: 'headphones' },
         { value: 'sp', label: 'Speakers', sub: 'Realtek', icon: 'speaker' },
         { value: 'tv', label: 'Living-room TV', sub: 'HDMI', icon: 'tv' },
       ]} />
@@ -308,6 +359,8 @@ export const SELECTION: DocPage[] = [
       ['--vsl-icon-grid-gap', '8'],
       ['--vsl-icon-cell-radius', '12'],
       ['--vsl-multi-select-radius', '16'],
+      ['--vsl-icon-cell-radius-selected', '14'],
+      ['--vsl-icon-grid-glyph', '22'],
     ],
   },
 ]

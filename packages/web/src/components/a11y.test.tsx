@@ -82,7 +82,7 @@ describe('accessible names', () => {
   })
 })
 
-describe('audit phase 3: semantics and focus', () => {
+describe('semantics and focus', () => {
   it('Menu: Escape and activation call onClose; a disabled item is focusable but inert', () => {
     const onClose = vi.fn()
     const cut = vi.fn()

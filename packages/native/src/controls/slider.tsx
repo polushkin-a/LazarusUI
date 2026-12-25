@@ -1,5 +1,6 @@
-// RN twin of web/components/slider — Slider: a two-tone 32 track, a 5×48 handle, a bubble while dragging, 3px tick
-// dots, a scale, and the labelled, `compact` and `inline` (track 16, handle 4×32) forms.
+// RN twin of web/components/slider — Slider: a two-tone 32 track, a 5×48 handle, a bubble while dragging, marks
+// with labels, and the labelled, `compact` and `inline` (track 16, handle 4×32) forms.
+import { fillOf, ruler, type SliderScale } from '@vessel-ui/core/internal'
 import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
@@ -8,7 +9,8 @@ import { mono, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { Bubble } from './sliderBubble'
 import { sliderA11y } from './sliderA11y'
-import { Halves, Track, useSlide } from './track'
+import { MarkLabels, MarkTicks } from './marks'
+import { Halves, OriginFill, Track, useSlide } from './track'
 import type { StyleProps } from '../system'
 
 export interface SliderProps extends StyleProps, Pick<ControlFrameProps, 'aria-label' | 'error' | 'helper'> {
@@ -16,7 +18,16 @@ export interface SliderProps extends StyleProps, Pick<ControlFrameProps, 'aria-l
   min?: number
   /** Default 100. */
   max?: number
-  step?: number
+  /** Default 1; `null` stops at the `marks` only. */
+  step?: number | null
+  /** Marks on the track, at any values: a number, or `{ value, label, step }`. The label stands under its mark, and
+   * its `step` holds from there to the next mark with one, for a scale that is fine at first and coarse later. The `compact` and
+   * `inline` forms have no room to draw them, but stop at them all the same. */
+  marks?: SliderScale['marks']
+  /** `even`: the marks stand at even distances, however far apart their values are (0, 100, 1000, 10 000). */
+  spacing?: SliderScale['spacing']
+  /** Where the fill starts: `0` on a scale of -50 to 50 fills from the middle to either side. Default `min`. */
+  origin?: number
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled slider. */
   value?: number
   defaultValue?: number
@@ -34,15 +45,11 @@ export interface SliderProps extends StyleProps, Pick<ControlFrameProps, 'aria-l
   /** The settings-row form: track 16, handle 4×32, no end dot. */
   inline?: boolean
   icon?: IconSource
-  /** Tick marks at fractions 0–1. */
-  ticks?: number[]
-  /** Labels under the track, spread evenly. */
-  scale?: string[]
   /** A title row above with the value big at the end. Also the accessible name. */
   label?: string
   /** Fill colour, or a function that picks it for the value. Default primary. */
   color?: string | ((v: number) => string)
-  /** Show the value after the track. */
+  /** Show the value after the track. Default: when there is no `label`. */
   readout?: boolean
   disabled?: boolean
   /** Shows the value, but can't be changed. */
@@ -54,6 +61,9 @@ export function Slider({
   min = 0,
   max = 100,
   step = 1,
+  marks,
+  spacing,
+  origin,
   value: valueProp,
   defaultValue,
   display: displayProp,
@@ -63,8 +73,6 @@ export function Slider({
   compact,
   inline,
   icon,
-  ticks,
-  scale,
   label,
   color,
   readout,
@@ -76,19 +84,22 @@ export function Slider({
   const labels = useLabels('slider')
   const write = useNumberText()
   const t = useT(tp)
-  const [value, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  const scale = ruler({ min, max, step, marks, spacing })
+  const [raw, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  const value = scale.within(raw)
   const display = displayProp ?? (format ?? write)(value)
-  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
+  const pct = scale.pct(value)
+  const fill = fillOf(scale, value, origin)
   const c = (typeof color === 'function' ? color(value) : color) ?? t.primary
-  const showReadout = readout ?? (!compact && !label)
+  const showReadout = readout ?? (compact || !label)
   const {
     dragging: drag,
     press,
     nudge,
-  } = useSlide({ value, min, max, step, onChange, onChangeEnd, inert: disabled || readOnly })
+  } = useSlide({ value, ruler: scale, onChange, onChangeEnd, inert: disabled || readOnly })
   const track = {
     press,
-    ...sliderA11y(frame['aria-label'] ?? label ?? labels.name, min, max, step, value, display, nudge),
+    ...sliderA11y(frame['aria-label'] ?? label ?? labels.name, scale, value, display, nudge),
     accessibilityHint: frame.error ?? frame.helper,
   }
   const off = { opacity: disabled ? 0.4 : 1, width: '100%' } as const
@@ -122,6 +133,15 @@ export function Slider({
       })}
     />
   )
+  // The two parts of the track around the handle, and over them the fill of a slider that starts at an origin.
+  const bars = (o: { gap: number; h: number; top: number; outer: number; inner: number }) => (
+    <>
+      <Halves t={t} pct={pct} {...o} fill={origin === undefined ? c : t.pc} rest={t.pc} />
+      {origin === undefined ? null : (
+        <OriginFill {...{ t, fill, below: value < origin, gap: o.gap, h: o.h, top: o.top, near: o.inner, color: c }} />
+      )}
+    </>
+  )
   const small = drag ? <Bubble t={t} pct={pct} bottom={36} h={24} fs={12} px={8} text={display} /> : null
   return (
     <ControlFrame t={t} props={frame}>
@@ -146,18 +166,18 @@ export function Slider({
             >
               {icon ? <Icon name={icon} size={px(t, 19)} color={t.onVar} /> : null}
               <Track {...track} style={sized(t, { flex: 1, height: 32 })}>
-                <Halves t={t} pct={pct} gap={5} h={8} top={12} outer={4} inner={2} fill={c} rest={t.pc} />
+                {bars({ gap: 5, h: 8, top: 12, outer: 4, inner: 2 })}
                 {handle(3, 24, { w: 2, h: 28 }, 16, c)}
                 {small}
               </Track>
-              {read}
+              {showReadout ? read : null}
             </View>
           )
         if (inline)
           return (
             <View {...root} style={[sized(t, { ...off, flexDirection: 'row', alignItems: 'center', gap: 12 }), style]}>
               <Track {...track} style={sized(t, { flex: 1, height: 40 })}>
-                <Halves t={t} pct={pct} gap={5} h={16} top={12} outer={8} inner={3} fill={c} rest={t.pc} />
+                {bars({ gap: 5, h: 16, top: 12, outer: 8, inner: 3 })}
                 {handle(4, 32, { w: 3, h: 36 }, 20, c)}
                 {small}
               </Track>
@@ -167,54 +187,41 @@ export function Slider({
         return (
           <View {...root} style={[sized(t, { ...off, gap: 6 }), style]}>
             {label ? <SliderHead t={t} label={label} value={display} color={c} /> : null}
-            <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}>
-              <Track {...track} style={sized(t, { flex: 1, height: 48, justifyContent: 'center' })}>
-                <Halves t={t} pct={pct} gap={7} h={32} top={8} outer={16} inner={6} fill={c} rest={t.pc} />
-                <View
-                  pointerEvents="none"
-                  style={sized(t, {
-                    position: 'absolute',
-                    end: 10,
-                    width: 6,
-                    height: 6,
-                    borderRadius: rad(t, 3),
-                    backgroundColor: t.primary,
-                  })}
-                />
-                {/* over the fill they take its ink */}
-                {ticks?.map((k) => (
+            <View style={sized(t, { flexDirection: 'row', alignItems: 'flex-start', gap: 12 })}>
+              <View style={sized(t, { flex: 1, gap: 6 })}>
+                <Track {...track} style={sized(t, { height: 48, justifyContent: 'center' })}>
+                  {bars({ gap: 7, h: 32, top: 8, outer: 16, inner: 6 })}
                   <View
-                    key={k}
                     pointerEvents="none"
                     style={sized(t, {
                       position: 'absolute',
-                      left: `${k * 100}%`,
-                      marginLeft: -1.5,
-                      width: 3,
-                      height: 3,
-                      borderRadius: 1.5,
-                      backgroundColor: k * 100 < pct ? t.onPrimary : t.onVar,
-                      opacity: 0.6,
+                      end: 10,
+                      width: 6,
+                      height: 6,
+                      borderRadius: rad(t, 3),
+                      backgroundColor: t.primary,
                     })}
                   />
-                ))}
-                <View
-                  pointerEvents="none"
-                  style={sized(t, {
-                    position: 'absolute',
-                    left: `${pct}%`,
-                    marginLeft: -2.5,
-                    width: drag ? 3 : 5,
-                    height: 48,
-                    borderRadius: rad(t, 3),
-                    backgroundColor: c,
-                  })}
-                />
-                {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={display} /> : null}
-              </Track>
-              {showReadout ? read : null}
+                  <MarkTicks t={t} marks={scale.marks} fill={fill} middle={24} />
+                  <View
+                    pointerEvents="none"
+                    style={sized(t, {
+                      position: 'absolute',
+                      left: `${pct}%`,
+                      marginLeft: -2.5,
+                      width: drag ? 3 : 5,
+                      height: 48,
+                      borderRadius: rad(t, 3),
+                      backgroundColor: c,
+                    })}
+                  />
+                  {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={display} /> : null}
+                </Track>
+                <MarkLabels t={t} marks={scale.marks} />
+              </View>
+              {/* in the middle of the track, whatever stands under it */}
+              {showReadout ? <View style={sized(t, { height: 48, justifyContent: 'center' })}>{read}</View> : null}
             </View>
-            {scale ? <SliderScale t={t} marks={scale} /> : null}
           </View>
         )
       }}
@@ -228,19 +235,6 @@ export function SliderHead({ t, label, value, color }: { t: Theme; label: string
     <View style={sized(t, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 })}>
       <Text style={sized(t, { flexShrink: 1, ...ui(600), fontSize: 13.5, color: t.on })}>{label}</Text>
       <Text style={sized(t, { ...mono(700), fontSize: 20, letterSpacing: -1, color })}>{value}</Text>
-    </View>
-  )
-}
-
-/** Labels under a track, spread evenly. */
-export function SliderScale({ t, marks }: { t: Theme; marks: string[] }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      {marks.map((s, i) => (
-        <Text key={`${s}-${i}`} style={sized(t, { ...mono(400), fontSize: 11, color: t.onVar })}>
-          {s}
-        </Text>
-      ))}
     </View>
   )
 }

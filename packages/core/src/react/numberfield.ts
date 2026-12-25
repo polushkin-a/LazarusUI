@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { type NumberFormat, readNumber, stepNumber, writeNumber } from '../number'
+import { type NumberFormat, readNumber, stepNumber, ungroup, writeNumber } from '../number'
 import { useControlled } from './controlled'
 import { useLatest } from './latest'
 
@@ -24,7 +24,10 @@ export function useNumberField({
   const [value, setValue, resetValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
   // What is being typed; `null` while the field shows its value.
   const [draft, setDraft] = useState<string | null>(null)
-  const now = draft === null ? value : readNumber(draft, value, { locale, format, min, max })
+  // Whether what is typed goes on from the number the field wrote, with its marks between thousands.
+  const [edited, setEdited] = useState(false)
+  const shown = writeNumber(value, { locale, format })
+  const now = draft === null ? value : readNumber(draft, value, { locale, format, min, max }, edited)
   const put = (v: number | null) => {
     setDraft(null)
     if (v !== value) setValue(v)
@@ -46,9 +49,14 @@ export function useNumberField({
   return {
     /** The number as it would be on Enter. */
     now,
-    text: draft ?? writeNumber(value, { locale, format }),
+    text: draft ?? shown,
     typing: draft !== null,
-    type: setDraft,
+    type: (text: string) => {
+      // One character more or less of "1,234": it is being edited. More than that: another number took its place.
+      const near = Math.abs(text.length - shown.length) <= 1 && ungroup(shown, locale) !== shown
+      setEdited((draft === null ? near : edited) && ungroup(text, locale) !== text)
+      setDraft(text)
+    },
     /** Drops the typed text. */
     cancel: () => setDraft(null),
     /** Makes a number of the typed text. */

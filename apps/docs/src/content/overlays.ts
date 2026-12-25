@@ -60,7 +60,7 @@ export const MENU_BUTTON: DocPage = {
   const items = [
     { icon: 'edit', label: 'Rename', shortcut: 'F2', onClick: () => setLast('Rename') },
     { icon: 'content_copy', label: 'Duplicate', onClick: () => setLast('Duplicate') },
-    { divider: true, label: '' },
+    { divider: true },
     { icon: 'delete', label: 'Delete', danger: true, onClick: () => setLast('Delete') },
   ]
   return (

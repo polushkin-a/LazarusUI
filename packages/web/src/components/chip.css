@@ -32,7 +32,7 @@
     box-shadow: none;
   }
   @media (hover: hover) {
-    .vsl-chip:not([data-selected]):hover {
+    .vsl-chip:not([data-selected], :disabled, [data-disabled]):hover {
       --_bg: var(--vsl-s2);
       --_fg: var(--vsl-on);
     }

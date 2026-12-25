@@ -2,6 +2,7 @@
 import { useControlled } from '@vessel-ui/core/react'
 import { cloneElement, type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import {
+  Keyboard,
   type LayoutChangeEvent,
   Modal,
   Platform,
@@ -32,6 +33,9 @@ export interface PopupProps {
   offset?: number
 }
 
+/** Least distance of a layer to the edges, as `placeFloating` keeps it. */
+const EDGE = 8
+
 /** What `usePlaced` gives; written out, as React Native doesn't export every type that is in it. */
 interface Placed {
   anchor: RefObject<ViewInstance | null>
@@ -43,6 +47,26 @@ interface Placed {
   /** The widest the layer may be. */
   maxWidth: number
   onLayout: (e: LayoutChangeEvent) => void
+}
+
+/** How much of the window's height the keyboard covers, while `on`. */
+function useKeyboard(on: boolean, height: number): number {
+  const [top, setTop] = useState<number>()
+  if (!on && top !== undefined) setTop(undefined)
+  useEffect(() => {
+    if (!on) return
+    const open = (e: { endCoordinates: { screenY: number } }) => setTop(e.endCoordinates.screenY)
+    const subs = [
+      Keyboard.addListener('keyboardDidShow', open),
+      // iOS: a keyboard that grows a row of suggestions.
+      Keyboard.addListener('keyboardDidChangeFrame', open),
+      Keyboard.addListener('keyboardDidHide', () => setTop(undefined)),
+    ]
+    return () => {
+      for (const s of subs) s?.remove()
+    }
+  }, [on])
+  return top === undefined ? 0 : Math.max(0, height - top)
 }
 
 /** Measures an anchor and a layer while `open`, and places one next to the other inside the safe area. */
@@ -69,8 +93,9 @@ export function usePlaced(
     }
   }, [open, width, height])
   // Placed inside the safe area, whose corner the numbers count from.
-  const area = { width: width - safe.left - safe.right, height: height - safe.top - safe.bottom }
-  const spot =
+  const keyboard = useKeyboard(open, height)
+  const area = { width: width - safe.left - safe.right, height: height - safe.top - Math.max(safe.bottom, keyboard) }
+  const placed =
     at &&
     placeFloating({ ...at, x: at.x - safe.left, y: at.y - safe.top }, size ?? { width: 0, height: 0 }, area, {
       side,
@@ -78,12 +103,22 @@ export function usePlaced(
       offset,
       rtl: isRtl(),
     })
+  // Over a keyboard that covers its trigger, the layer stands right above it.
+  const free = area.height - 2 * EDGE
+  const spot =
+    keyboard && placed && size
+      ? {
+          x: placed.x,
+          y: Math.max(EDGE, Math.min(placed.y, area.height - EDGE - size.height)),
+          room: at.y - safe.top > area.height ? free : Math.min(free, Math.max(placed.room, 160)),
+        }
+      : placed
   return {
     anchor,
     at,
     spot: spot && { x: spot.x + safe.left, y: spot.y + safe.top, room: spot.room },
     size,
-    maxWidth: area.width - 16,
+    maxWidth: area.width - 2 * EDGE,
     onLayout: (e: LayoutChangeEvent) =>
       setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height }),
   }

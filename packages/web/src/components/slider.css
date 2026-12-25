@@ -1,5 +1,5 @@
 /* Slider — a two-tone 32px track (--vsl-slider-fill before the handle, --vsl-slider-rest after) with an end-stop dot
-   and a 5×48 handle that thins while dragging and shows a value bubble; optional ticks, a scale row and a labelled
+   and a 5×48 handle that thins while dragging and shows a value bubble; optional marks (./marks.css) and a labelled
    header. `compact` is a pill (track 8, handle 3×24); `inline` a settings-row form (track 16, handle 4×32). The
    value reaches the parts as --_pct, set on the root. */
 @layer vessel {
@@ -40,6 +40,7 @@
     color: var(--vsl-on);
   }
   .vsl-slider__value {
+    unicode-bidi: plaintext;
     font-family: var(--vsl-font-mono);
     font-size: calc(20px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
@@ -48,8 +49,16 @@
   }
   .vsl-slider__row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: calc(12px * var(--vsl-scale, 1));
+  }
+  .vsl-slider__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    row-gap: calc(6px * var(--vsl-scale, 1));
   }
   .vsl-slider__icon {
     width: calc(19px * var(--vsl-scale, 1));
@@ -68,6 +77,9 @@
   }
   .vsl-slider__track:focus-visible {
     outline: none;
+  }
+  .vsl-slider__main .vsl-slider__track {
+    flex: none;
   }
   .vsl-slider[data-readonly] .vsl-slider__track {
     cursor: default;
@@ -94,6 +106,42 @@
     border-end-start-radius: calc(6px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-slider-rest, var(--vsl-pc));
   }
+  /* With an origin the two halves around the handle are both the rest, and the fill lies over them, from the origin to
+     the handle. */
+  .vsl-slider[data-origin] .vsl-slider__fill {
+    background: var(--vsl-slider-rest, var(--vsl-pc));
+  }
+  .vsl-slider__origin {
+    --_cut: calc(7px * var(--vsl-scale, 1));
+    --_far: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_near: calc(6px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    position: absolute;
+    inset-inline-start: var(--_from);
+    width: calc(var(--_to) - var(--_from) - var(--_cut));
+    height: calc(32px * var(--vsl-scale, 1));
+    border-radius: var(--_far);
+    border-start-end-radius: var(--_near);
+    border-end-end-radius: var(--_near);
+    background: var(--vsl-slider-fill, var(--vsl-primary));
+  }
+  .vsl-slider__origin[data-below] {
+    inset-inline-start: calc(var(--_from) + var(--_cut));
+    border-radius: var(--_far);
+    border-start-start-radius: var(--_near);
+    border-end-start-radius: var(--_near);
+  }
+  .vsl-slider[data-variant="compact"] .vsl-slider__origin {
+    --_cut: calc(5px * var(--vsl-scale, 1));
+    --_near: var(--_far);
+    top: calc(12px * var(--vsl-scale, 1));
+    height: calc(8px * var(--vsl-scale, 1));
+  }
+  .vsl-slider[data-variant="inline"] .vsl-slider__origin {
+    --_cut: calc(5px * var(--vsl-scale, 1));
+    --_near: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    top: calc(12px * var(--vsl-scale, 1));
+    height: calc(16px * var(--vsl-scale, 1));
+  }
   .vsl-slider__end {
     position: absolute;
     inset-inline-end: calc(10px * var(--vsl-scale, 1));
@@ -119,24 +167,11 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
-  /* A 3px tick dot: --vsl-on-primary over the fill, --vsl-on-var past the handle. */
-  .vsl-slider__tick {
-    position: absolute;
-    inset-inline-start: calc(var(--_t) - 1.5px * var(--vsl-scale, 1));
-    width: calc(3px * var(--vsl-scale, 1));
-    height: calc(3px * var(--vsl-scale, 1));
-    border-radius: 50%;
-    background: var(--vsl-on-var);
-    opacity: 0.6;
-  }
-  .vsl-slider__tick[data-over] {
-    background: var(--vsl-on-primary);
-  }
   .vsl-slider__bubble {
     position: absolute;
     inset-inline-start: var(--_pct);
     bottom: calc(44px * var(--vsl-scale, 1));
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% * var(--vsl-dir, 1)));
     height: calc(30px * var(--vsl-scale, 1));
     padding: 0 calc(10px * var(--vsl-scale, 1));
     border-radius: calc(15px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
@@ -149,11 +184,8 @@
     align-items: center;
     white-space: nowrap;
   }
-  .vsl-slider__bubble:dir(rtl) {
-    transform: translateX(50%);
-  }
-
   .vsl-slider__readout {
+    unicode-bidi: plaintext;
     font-family: var(--vsl-font-mono);
     font-size: calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
@@ -162,12 +194,9 @@
     white-space: nowrap;
     color: var(--vsl-on);
   }
-  .vsl-slider__scale {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--vsl-font-mono);
-    font-size: calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
-    color: var(--vsl-on-var);
+  /* In the middle of the track, whatever stands under it. */
+  .vsl-slider__row .vsl-slider__readout {
+    line-height: calc(48px * var(--vsl-scale, 1));
   }
 
   /* compact + inline: a thinner track, the rest starts right after the handle */
@@ -190,7 +219,6 @@
     border-start-end-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     border-end-end-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     border-end-start-radius: calc(4px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-primary);
   }
   .vsl-slider[data-variant="compact"] .vsl-slider__rest,
   .vsl-slider[data-variant="inline"] .vsl-slider__rest {
@@ -229,7 +257,6 @@
     height: calc(24px * var(--vsl-scale, 1));
     margin-inline-start: calc(-1.5px * var(--vsl-scale, 1));
     border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-primary);
     transition: none;
   }
   .vsl-slider[data-variant="inline"] .vsl-slider__handle {
@@ -265,9 +292,11 @@
   }
   @media (forced-colors: active) {
     .vsl-slider__fill,
+    .vsl-slider__origin,
     .vsl-slider__handle {
       background: Highlight;
     }
+    .vsl-slider[data-origin] .vsl-slider__fill,
     .vsl-slider__rest {
       background: GrayText;
     }
@@ -284,13 +313,11 @@
     width: auto;
     border-radius: calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-hue-track);
+    transform: scaleX(var(--vsl-dir, 1));
   }
   /* The value stays --vsl-on: the swatch is too faint for text on a light surface (≈2.5:1). */
   .vsl-slider[data-hue] .vsl-slider__value {
     color: var(--vsl-on);
-  }
-  .vsl-slider[data-hue] .vsl-slider__rest:dir(rtl) {
-    transform: scaleX(-1);
   }
   /* [data-variant] lifts it over the compact / inline handles and the thinner dragging handle. */
   .vsl-slider[data-hue][data-variant] .vsl-slider__handle {

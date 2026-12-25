@@ -13,8 +13,8 @@
   .vsl-connected-group__item {
     flex: 1;
     min-width: 0;
-    height: var(--vsl-group-height, calc(52px * var(--vsl-scale, 1)));
-    padding: 0 calc(10px * var(--vsl-scale, 1));
+    min-height: var(--vsl-group-height, calc(52px * var(--vsl-scale, 1)));
+    padding: calc(4px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
     border: none;
     border-radius: var(--_ri);
     background: var(--vsl-field-bg, var(--vsl-s2));
@@ -26,12 +26,23 @@
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-group-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
+    /* A label with no room wraps in its own button. */
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition:
       flex 0.43s var(--vsl-sp-def),
       border-radius 0.36s var(--vsl-sp-fast),
       background-color 0.23s var(--vsl-fx),
       transform 0.36s var(--vsl-sp-fast);
+  }
+  /* On a phone the labels take the room of the paddings. */
+  @media (max-width: 480px) {
+    .vsl-connected-group__item {
+      gap: calc(4px * var(--vsl-scale, 1));
+      padding-inline: calc(4px * var(--vsl-scale, 1));
+    }
   }
   .vsl-connected-group__item:first-child {
     border-start-start-radius: var(--_r);
@@ -61,9 +72,12 @@
     cursor: default;
   }
   @media (hover: hover) {
-    .vsl-connected-group__item:not([data-selected]):hover {
+    .vsl-connected-group__item:not([data-selected], :disabled):hover {
       background: var(--vsl-s3);
     }
+  }
+  .vsl-connected-group__label {
+    min-width: 0;
   }
   .vsl-connected-group__check {
     width: calc(19px * var(--vsl-scale, 1));

@@ -1,25 +1,28 @@
-// RN twin of web/components/fader — VolumeFader: a 64 tall track with ticks every 12.5%, a 3×24 detent at 100%, in the
-// warning colour above 150% and the critical one at the bottom, under a handle in the text colour.
+// RN twin of web/components/fader — Fader: a 64 tall track with ticks at its marks, under a handle in the text colour.
 import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import type { LabelsOf, Theme } from '@vessel-ui/core'
+import { eighths, fillOf, ruler, type SliderScale } from '@vessel-ui/core/internal'
 import { Text, View } from 'react-native'
 import { mono, ui, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { sliderA11y } from './sliderA11y'
-import { Halves, Track, useSlide } from './track'
+import { MarkLabels, MarkTicks } from './marks'
+import { Halves, OriginFill, Track, useSlide } from './track'
 import type { StyleProps } from '../system'
 
-const TICKS = [12.5, 25, 37.5, 62.5, 75, 87.5]
-
-export function VolumeFader({
+export function Fader({
   label,
   value: valueProp,
-  defaultValue = 100,
+  defaultValue,
   min = 0,
-  max = 200,
-  step = 5,
-  warnAbove = 150,
-  detent = 100,
+  max = 100,
+  step = 1,
+  marks,
+  spacing,
+  origin,
+  suffix = '%',
+  format,
+  color,
   disabled,
   readOnly,
   labels: own,
@@ -30,21 +33,33 @@ export function VolumeFader({
 }: {
   /** Title above the track (also the accessible name). */
   label: string
-  /** Controlled value (percent); leave out (with `defaultValue`) for an uncontrolled fader. */
+  /** Controlled value; leave out (with `defaultValue`) for an uncontrolled fader. */
   value?: number
   defaultValue?: number
   min?: number
   max?: number
-  step?: number
-  /** Above this the value takes the warning colour. Default 150. */
-  warnAbove?: number
-  /** The long tick. Default 100; `null` for none. */
-  detent?: number | null
+  /** Default 1; `null` stops at the `marks` only. */
+  step?: number | null
+  /** Marks on the track, at any values: a number, or `{ value, label, step }`. The label stands under its mark, and
+   * its `step` holds from there to the next mark with one, for a scale that is fine at first and coarse later.
+   * Default: a tick at every eighth, and the limits under the track. */
+  marks?: SliderScale['marks']
+  /** `even`: the marks stand at even distances, however far apart their values are (0, 100, 1000, 10 000). */
+  spacing?: SliderScale['spacing']
+  /** Where the fill starts: `0` on a scale of -50 to 50 fills from the middle to either side. Default `min`. */
+  origin?: number
+  /** Unit after the value. Default `%`. */
+  suffix?: string
+  /** The value as text. Default: a number as the VesselProvider's `locale` writes it. */
+  format?: (v: number) => string
+  /** Colour of the fill and the value, or a function that picks it for the value, say to warn of a level that is too
+   * high; `undefined` leaves the default. */
+  color?: string | ((v: number) => string | undefined)
   disabled?: boolean
   /** Shows the value, but can't be changed. */
   readOnly?: boolean
-  /** `default` stands in the middle of the scale, `readOnly` after the title. */
-  labels?: LabelsOf<'volumeFader'>
+  /** `readOnly` stands after the title. */
+  labels?: LabelsOf<'fader'>
   /** Fires with every step of a drag. */
   onChange?: (v: number) => void
   /** Fires once with the value a drag or a screen reader's swipe ended on: the time to save it. */
@@ -52,36 +67,21 @@ export function VolumeFader({
   t?: Theme
 } & Pick<ControlFrameProps, 'aria-label' | 'error' | 'helper'> &
   StyleProps) {
-  const labels = useLabels('volumeFader', own)
+  const labels = useLabels('fader', own)
   const write = useNumberText()
   const t = useT(tp)
-  const [value, onChange] = useControlled(valueProp, defaultValue, onChangeProp)
+  const read = format ?? write
+  const scale = ruler({ min, max, step, marks: marks ?? eighths(min, max, read), spacing })
+  const [raw, onChange] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  const value = scale.within(raw)
   const {
     dragging: drag,
     press,
     nudge,
-  } = useSlide({ value, min, max, step, onChange, onChangeEnd, inert: disabled || readOnly })
-  const place = (v: number) => (max > min ? ((v - min) / (max - min)) * 100 : 0)
-  const pct = place(value)
-  const level = value <= min ? t.crit : value > warnAbove ? t.warn : undefined
-  // ticks 2×12 at .5; the detent 3×24 at .9 (hidden while the handle sits on it)
-  const tick = (at: number, long?: boolean) => (
-    <View
-      key={`${at}-${long ? 'l' : 's'}`}
-      pointerEvents="none"
-      style={sized(t, {
-        position: 'absolute',
-        left: `${at}%`,
-        top: 32 - (long ? 12 : 6),
-        marginLeft: long ? -1.5 : -1,
-        width: long ? 3 : 2,
-        height: long ? 24 : 12,
-        borderRadius: rad(t, 2),
-        backgroundColor: at < pct ? t.onPrimary : t.onVar,
-        opacity: long ? 0.9 : 0.5,
-      })}
-    />
-  )
+  } = useSlide({ value, ruler: scale, onChange, onChangeEnd, inert: disabled || readOnly })
+  const pct = scale.pct(value)
+  const fill = fillOf(scale, value, origin)
+  const tone = typeof color === 'function' ? color(value) : color
   return (
     <ControlFrame t={t} props={frame}>
       {({ handle, style }) => (
@@ -98,20 +98,31 @@ export function VolumeFader({
                 <Text style={sized(t, { ...ui(600), fontSize: 12, color: t.onVar })}> · {labels.readOnly}</Text>
               ) : null}
             </Text>
-            <Text style={sized(t, { ...mono(700), fontSize: 24, letterSpacing: -1.2, color: level ?? t.on })}>
-              {write(value)}
-              <Text style={sized(t, { fontSize: 13, letterSpacing: 0, color: t.onVar })}>%</Text>
+            <Text style={sized(t, { ...mono(700), fontSize: 24, letterSpacing: -1.2, color: tone ?? t.on })}>
+              {read(value)}
+              {suffix ? (
+                <Text style={sized(t, { fontSize: 13, letterSpacing: 0, color: t.onVar })}>{suffix}</Text>
+              ) : null}
             </Text>
           </View>
           <Track
             press={press}
-            {...sliderA11y(frame['aria-label'] ?? label, min, max, step, value, `${write(value)} %`, nudge)}
+            {...sliderA11y(frame['aria-label'] ?? label, scale, value, `${read(value)}${suffix}`, nudge)}
             accessibilityHint={frame.error ?? frame.helper}
             style={sized(t, { height: 64 })}
           >
-            <Halves t={t} pct={pct} gap={8} top={0} outer={22} inner={8} fill={level ?? t.primary} rest={t.track} />
-            {TICKS.map((k) => tick(k))}
-            {detent !== null && detent > min && detent < max && value !== detent ? tick(place(detent), true) : null}
+            <Halves
+              {...{ t, pct, gap: 8, top: 0, outer: 22, inner: 8, rest: t.track }}
+              fill={origin === undefined ? (tone ?? t.primary) : t.track}
+            />
+            {origin === undefined ? null : (
+              <OriginFill
+                {...{ t, fill, gap: 8, top: 0, h: 64, near: 8 }}
+                below={value < origin}
+                color={tone ?? t.primary}
+              />
+            )}
+            <MarkTicks t={t} marks={scale.marks} fill={fill} middle={32} tall />
             <View
               pointerEvents="none"
               style={sized(t, {
@@ -126,13 +137,7 @@ export function VolumeFader({
               })}
             />
           </Track>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {[write(min), labels.default, write(max)].map((s, i) => (
-              <Text key={s} style={sized(t, { ...mono(600), fontSize: 12, color: i === 1 ? t.on : t.onVar })}>
-                {s}
-              </Text>
-            ))}
-          </View>
+          <MarkLabels t={t} marks={scale.marks} tall />
         </View>
       )}
     </ControlFrame>

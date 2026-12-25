@@ -128,7 +128,7 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
   }
   @media (hover: hover) {
-    .vsl-shortcut-recorder__button:hover {
+    .vsl-shortcut-recorder__button:not(:disabled):hover {
       background: var(--vsl-s3);
       color: var(--vsl-on);
     }

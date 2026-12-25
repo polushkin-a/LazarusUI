@@ -8,14 +8,16 @@ import {
   GridCanvas,
   type GridItem,
   PageStrip,
+  ScrollableTabs,
   Segmented,
   Slider,
   Tabs,
   TextField,
   ToastRegion,
   Tooltip,
+  UndoBar,
   VesselProvider,
-  VolumeFader,
+  Fader,
 } from '@vessel-ui/web'
 import { type ReactNode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -38,7 +40,7 @@ function Sliders() {
   return (
     <Page out={{ slider, fader, ends }}>
       <Slider id="slider" aria-label="Size" value={slider} onChange={setSlider} onChangeEnd={() => setEnds(ends + 1)} />
-      <VolumeFader id="fader" label="Volume" value={fader} onChange={setFader} />
+      <Fader id="fader" label="Volume" value={fader} onChange={setFader} />
     </Page>
   )
 }
@@ -142,11 +144,26 @@ function Narrow() {
       <Segmented aria-label="Segmented" options={MANY} defaultValue="Integrations" />
       <Tabs aria-label="Full" fullWidth options={MANY.slice(0, 2)} defaultValue="Overview" />
       <TextField label="Name" />
+      {/* Hung at the middle of a small thing, as apps do. */}
+      <div style={{ position: 'relative', width: 90, height: 60 }}>
+        <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
+          <UndoBar label="Clock removed" onUndo={() => {}} />
+        </div>
+      </div>
+      <UndoBar label="A tile with a name that no phone has room for in one line removed" onUndo={() => {}} />
     </Page>
   )
 }
 
-const CASES: Record<string, () => ReactNode> = { Sliders, Dialogs, Grid, Strip, Narrow }
+function Scrolled() {
+  return (
+    <Page out={{}}>
+      <ScrollableTabs aria-label="Tabs" options={MANY} />
+    </Page>
+  )
+}
+
+const CASES: Record<string, () => ReactNode> = { Scrolled, Sliders, Dialogs, Grid, Strip, Narrow }
 const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
 createRoot(document.getElementById('root') as HTMLElement).render(
   <VesselProvider theme={getTheme('palenight', 'light')}>

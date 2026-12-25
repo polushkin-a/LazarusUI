@@ -1,0 +1,40 @@
+/* The marks of a slider: 3px dots on the track (--vsl-on-primary over the fill, --vsl-on-var past it), and a row of
+   labels under it, each centred on its mark; at the ends of the track they keep within it. */
+@layer vessel {
+  .vsl-marks {
+    display: grid;
+    font-family: var(--vsl-font-mono);
+    font-size: calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-marks__label {
+    grid-area: 1 / 1;
+    justify-self: start;
+    position: relative;
+    inset-inline-start: var(--_t);
+    transform: translateX(calc(-50% * var(--vsl-dir, 1)));
+    /* A minus stays before its number in a page that reads from the right. */
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+  .vsl-marks__label[data-edge="start"] {
+    transform: none;
+  }
+  .vsl-marks__label[data-edge="end"] {
+    inset-inline-start: 0;
+    justify-self: end;
+    transform: none;
+  }
+  .vsl-marks__tick {
+    position: absolute;
+    inset-inline-start: calc(var(--_t) - 1.5px * var(--vsl-scale, 1));
+    width: calc(3px * var(--vsl-scale, 1));
+    height: calc(3px * var(--vsl-scale, 1));
+    border-radius: 50%;
+    background: var(--vsl-on-var);
+    opacity: 0.6;
+  }
+  .vsl-marks__tick[data-over] {
+    background: var(--vsl-on-primary);
+  }
+}

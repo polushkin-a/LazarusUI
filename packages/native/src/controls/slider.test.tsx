@@ -2,10 +2,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { I18nManager } from 'react-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HueSlider } from './hueSlider'
-import { VolumeFader } from './fader'
+import { Fader } from './fader'
 import { Slider } from './slider'
 import { getTheme } from '@vessel-ui/core'
-import { hueStops } from '@vessel-ui/core/internal'
+import { hueStops, ruler } from '@vessel-ui/core/internal'
 import { layout } from '../../vite/layout'
 import { VesselProvider } from '../theme/VesselProvider'
 import { sliderA11y } from './sliderA11y'
@@ -15,6 +15,8 @@ const rtl = (on: boolean) => Object.assign(I18nManager, { isRTL: on })
 afterEach(() => void rtl(false))
 
 // The phone's Slider, through react-native-web: `adjustable` + accessibilityValue come out as a named ARIA slider.
+const scale = ruler({ min: 0, max: 100, step: 5 })
+
 describe('Slider (native)', () => {
   it('is a named slider with its value, in every form', () => {
     for (const form of [{}, { compact: true }, { inline: true }]) {
@@ -29,22 +31,22 @@ describe('Slider (native)', () => {
     }
   })
 
-  it('the Volume fader too, read as a percentage', () => {
-    render(<VolumeFader label="Mic" value={120} onChange={() => {}} />)
-    expect(screen.getByRole('slider', { name: 'Mic' }).getAttribute('aria-valuetext')).toBe('120 %')
+  it('the fader too, read as a percentage', () => {
+    render(<Fader label="Mic" max={200} value={120} onChange={() => {}} />)
+    expect(screen.getByRole('slider', { name: 'Mic' }).getAttribute('aria-valuetext')).toBe('120%')
   })
 
   it('swipe up / down moves a step, clamped; read-only does nothing', () => {
     const onChange = vi.fn()
     const act = (a: ReturnType<typeof sliderA11y>, actionName: string) =>
       a.onAccessibilityAction({ nativeEvent: { actionName } })
-    act(sliderA11y('V', 0, 100, 5, 40, '', onChange), 'increment')
+    act(sliderA11y('V', scale, 40, '', onChange), 'increment')
     expect(onChange).toHaveBeenLastCalledWith(45)
-    act(sliderA11y('V', 0, 100, 5, 40, '', onChange), 'decrement')
+    act(sliderA11y('V', scale, 40, '', onChange), 'decrement')
     expect(onChange).toHaveBeenLastCalledWith(35)
-    act(sliderA11y('V', 0, 100, 5, 100, '', onChange), 'increment') // at the top
+    act(sliderA11y('V', scale, 100, '', onChange), 'increment') // at the top
     expect(onChange).toHaveBeenCalledTimes(2)
-    const ro = sliderA11y('V', 0, 100, 5, 40, '', undefined)
+    const ro = sliderA11y('V', scale, 40, '', undefined)
     expect(ro['aria-disabled']).toBe(true)
     act(ro, 'increment')
     expect(onChange).toHaveBeenCalledTimes(2)
@@ -54,13 +56,13 @@ describe('Slider (native)', () => {
     const onChange = vi.fn()
     const act = (a: ReturnType<typeof sliderA11y>, actionName: string) =>
       a.onAccessibilityAction({ nativeEvent: { actionName } })
-    act(sliderA11y('V', 1, 9, 2, 5, '', onChange), 'increment')
+    act(sliderA11y('V', ruler({ min: 1, max: 9, step: 2 }), 5, '', onChange), 'increment')
     expect(onChange).toHaveBeenLastCalledWith(7)
-    act(sliderA11y('V', 1, 9, 2, 9, '', onChange), 'decrement')
+    act(sliderA11y('V', ruler({ min: 1, max: 9, step: 2 }), 9, '', onChange), 'decrement')
     expect(onChange).toHaveBeenLastCalledWith(7)
-    act(sliderA11y('V', 0, 1, 0.1, 0.2, '', onChange), 'increment')
+    act(sliderA11y('V', ruler({ min: 0, max: 1, step: 0.1 }), 0.2, '', onChange), 'increment')
     expect(onChange).toHaveBeenLastCalledWith(0.3)
-    act(sliderA11y('V', 0, 10, 3, 9, '', onChange), 'increment') // 12 is past max: 9 is the last step
+    act(sliderA11y('V', ruler({ min: 0, max: 10, step: 3 }), 9, '', onChange), 'increment') // 12 is past max: 9 is the last step
     expect(onChange).toHaveBeenCalledTimes(3)
   })
 })
@@ -167,11 +169,11 @@ describe('a finger on a slider', () => {
     const end = vi.fn()
     render(
       <>
-        <VolumeFader label="Mic" onChangeEnd={end} />
+        <Fader label="Mic" onChangeEnd={end} />
         <HueSlider label="Hue" onChangeEnd={end} />
       </>,
     )
-    expect(track('Mic').getAttribute('aria-valuenow')).toBe('100')
+    expect(track('Mic').getAttribute('aria-valuenow')).toBe('0')
     for (const name of ['Mic', 'Hue']) {
       const { down, up } = drag(track(name))
       down(50)
@@ -179,7 +181,34 @@ describe('a finger on a slider', () => {
       down(25)
       up(25)
     }
-    expect(end.mock.calls).toEqual([[50], [180], [90]])
+    expect(end.mock.calls).toEqual([[50], [25], [180], [90]])
+  })
+
+  it('stops where the marks say, and says a value out of the limits as the limit', () => {
+    const marks = [
+      { value: 0, step: 10 },
+      { value: 50, step: 25, label: 'half' },
+      { value: 100, label: 'all' },
+    ]
+    const { down, up, onChange } = setup({ marks, defaultValue: 500 })
+    expect(track('V').getAttribute('aria-valuenow')).toBe('100')
+    for (const x of [33, 66]) {
+      down(x)
+      up(x)
+    }
+    expect(onChange.mock.calls).toEqual([[30], [75]])
+    expect(screen.getByText('all')).toBeTruthy()
+    // One line of text is held to the width of its box in a browser: not the one at the mark, which has none.
+    const box = screen.getByText('half').parentElement as HTMLElement
+    expect([box.style.width, box.parentElement?.style.width]).toEqual(['', '0px'])
+  })
+
+  it('from an origin the fill goes to either side', () => {
+    const at = () => [...document.querySelectorAll<HTMLElement>('[style*="right: 50%"], [style*="left: 50%"]')].length
+    const { rerender } = render(<Slider aria-label="V" min={-50} max={50} origin={0} value={25} />)
+    expect(at()).toBe(1)
+    rerender(<Slider aria-label="V" min={-50} max={50} value={25} />)
+    expect(at()).toBe(0)
   })
 
   it('a range from 0 to 100 and a value read by the locale are the defaults; an error stands below', () => {

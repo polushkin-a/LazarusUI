@@ -3,15 +3,13 @@ import {
   addDays,
   addMonths,
   dayNumber,
-  dayOrder,
   dayParts,
   formatDay,
   isoDay,
   monthWeeks,
-  parseDay,
-  readDay,
   startOfWeek,
   today,
+  utcToday,
   weekStartOf,
   weekday,
   weekdayNames,
@@ -79,18 +77,6 @@ describe('locales', () => {
     expect(Math.max(...weekdayNames(week, 'ar-EG').map((n) => n.length))).toBe(1)
   })
 
-  it('a field reads a day, or says what is wrong with it', () => {
-    const o = { locale: 'de', min: '2026-03-02', max: '2026-03-30', isDayDisabled: (d: string) => d === '2026-03-05' }
-    expect(['2.3.2026', '1.3.2026', '31.3.2026', '5.3.2026', 'x'].map((t) => readDay(t, o))).toEqual([
-      { day: '2026-03-02' },
-      { problem: 'range' },
-      { problem: 'range' },
-      { problem: 'range' },
-      { problem: 'format' },
-    ])
-    expect(readDay('1.3.2026', { locale: 'de' })).toEqual({ day: '2026-03-01' })
-  })
-
   it('where weeks start, on a platform that does not know: by region', () => {
     class Bare {
       region: string | undefined
@@ -111,39 +97,12 @@ describe('locales', () => {
     expect(formatDay('2026-03-01', 'en', { month: 'long', year: 'numeric' })).toBe('March 2026')
   })
 
+  it('today by the world’s clock', () => {
+    expect(utcToday(new Date('2026-03-01T23:59:59Z'))).toBe('2026-03-01')
+    expect(utcToday()).toMatch(/^\d{4}-\d\d-\d\d$/)
+  })
+
   it('the number of a day alone, without the words some locales add', () => {
     expect([dayNumber('2026-03-01', 'ja'), dayNumber('2026-03-12', 'ar-EG')]).toEqual(['1', '١٢'])
-  })
-
-  it('knows the order of the parts', () => {
-    expect(['de', 'en-US', 'sv', 'ar-EG'].map((l) => dayOrder(l).order.join(''))).toEqual(['dmy', 'mdy', 'ymd', 'dmy'])
-    expect(dayOrder('de').pattern).toBe('dd.mm.yyyy')
-    vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
-      class {
-        format = () => '?'
-      } as never,
-    )
-    expect(dayOrder('de')).toEqual({ order: ['y', 'm', 'd'], pattern: 'yyyy-mm-dd' })
-  })
-
-  it('reads a typed date', () => {
-    expect([parseDay('1.3.2026', 'de'), parseDay('3/1/2026', 'en-US'), parseDay('01 03 2026', 'de')]).toEqual(
-      Array(3).fill('2026-03-01'),
-    )
-    expect([parseDay('2026-03-01', 'de'), parseDay('٠١/٠٣/٢٠٢٦', 'ar-EG')]).toEqual(Array(2).fill('2026-03-01'))
-    expect([parseDay('31.2.2026', 'de'), parseDay('1.3.', 'de'), parseDay('tomorrow')]).toEqual([null, null, null])
-  })
-
-  it('a two-digit year is near today', () => {
-    vi.useFakeTimers({ now: new Date(2026, 5, 1) })
-    try {
-      expect([parseDay('1.3.27', 'de'), parseDay('1.3.46', 'de'), parseDay('1.3.47', 'de')]).toEqual([
-        '2027-03-01',
-        '2046-03-01',
-        '1947-03-01',
-      ])
-    } finally {
-      vi.useRealTimers()
-    }
   })
 })

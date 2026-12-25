@@ -60,7 +60,7 @@ describe('Switch and Toggle', () => {
 describe('MultiSelect', () => {
   const options = [
     { value: 'a', label: 'Alpha', sub: 'first' },
-    { value: 'b', label: 'Beta', current: true },
+    { value: 'b', label: 'Beta' },
     { value: 'c', label: 'Gamma' },
   ]
   it('"Select all" is mixed for some, selects all, then clears; a row flips', () => {
@@ -69,7 +69,6 @@ describe('MultiSelect', () => {
     const boxes = screen.getAllByRole('checkbox')
     expect(boxes[0].getAttribute('aria-checked')).toBe('mixed')
     expect(screen.getByText('1 / 3')).toBeTruthy()
-    expect(screen.getByText('In use')).toBeTruthy()
     fireEvent.click(boxes[0])
     expect(onChange).toHaveBeenLastCalledWith(['a', 'b', 'c'])
     fireEvent.click(boxes[1])
@@ -80,7 +79,7 @@ describe('MultiSelect', () => {
       <MultiSelect
         options={options}
         value={['a', 'b', 'c']}
-        labels={{ all: 'Alle', inUse: 'Aktiv', count: (on, of) => `${on} von ${of}` }}
+        labels={{ all: 'Alle', count: (on, of) => `${on} von ${of}` }}
         onChange={onChange}
       />,
     )
@@ -110,6 +109,10 @@ describe('IconGrid', () => {
     // The grid measures itself before it lays the cells out.
     const grid = container.querySelector('[role="radiogroup"] > div') as HTMLElement
     layout(grid, 320, 200)
+    // Six in a row, with a hair to spare for a width the browser rounded up.
+    const cell = Number.parseFloat(screen.getByRole('radio', { name: 'mic' }).style.width)
+    expect(cell * 6 + 8 * 5).toBeLessThan(319.5)
+    expect(cell * 6 + 8 * 5).toBeGreaterThan(318)
     {
       const tune = screen.getByRole('radio', { name: 'tune' })
       expect(tune.getAttribute('aria-checked')).toBe('true')

@@ -31,7 +31,7 @@ export const PICKERS: Record<string, () => ReactNode> = {
     const [v, setV] = useState<RangeValue>([20, 60])
     return (
       <Row col>
-        <RangeSlider label="Price" value={v} onChange={setV} format={euro} scale={['€0', '€50', '€100']} />
+        <RangeSlider label="Price" value={v} onChange={setV} format={euro} marks={D.PRICES} />
         <RangeSlider aria-label="Quiet hours" max={24} minGap={2} defaultValue={[9, 18]} />
         <RangeSlider aria-label="Not now" defaultValue={[30, 70]} disabled />
       </Row>
@@ -46,6 +46,7 @@ export const PICKERS: Record<string, () => ReactNode> = {
     <Row col>
       <DatePicker label="Check-in" locale="en-GB" defaultValue="2024-03-12" />
       <DatePicker label="Birthday" locale="en-GB" helper="Any order of day and month your language uses" />
+      <DatePicker label="Due" locale="en-GB" format="d MMMM yyyy" defaultValue="2024-03-12" />
       <DatePicker label="Check-out" locale="en-GB" error="Choose a day" disabled />
     </Row>
   ),

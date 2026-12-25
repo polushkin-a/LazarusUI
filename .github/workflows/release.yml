@@ -17,7 +17,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Everything a pull request goes through: types, lint, tests, axe, gestures, the demo for a phone.
+  check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
   release:
+    needs: check
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Holds NPM_TOKEN, and may ask for a reviewer.
@@ -32,8 +37,6 @@ jobs:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - run: npm run typecheck && npm run check:examples
-      - run: npm run test:coverage
       - run: npm run build && npm run build:check
       - name: What would go out
         run: node scripts/publish-packages.mjs

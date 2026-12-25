@@ -77,7 +77,7 @@ describe('shiftsLocked', () => {
   })
 })
 
-describe('dropNew (catalog drop / paste)', () => {
+describe('dropNew (a drop from outside, a paste)', () => {
   const b = { ...t('b', 0, 0, 1, 1), locked: true }
   it('pushes unlocked tiles aside, refuses to shift a locked one', () => {
     const out = dropNew(t('n', 0, 0, 1, 1), [t('a', 0, 0, 1, 1)], 4, 4)

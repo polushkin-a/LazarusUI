@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Theme, TileStateContext } from '@vessel-ui/native'
-import { Button, contentPages, GridCanvas, IconButton, PageStrip, UNDO_MS, UndoBar } from '@vessel-ui/web'
+import { Button, contentPages, GridCanvas, IconButton, PageDots, PageStrip, UNDO_MS, UndoBar } from '@vessel-ui/web'
 import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'
@@ -83,7 +83,6 @@ export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
             rows={rows}
             page={page}
             onPageChange={setPage}
-            maxPage={pages}
             vertical={s.landscape}
             allowedSizes={(it) => SIZES[it.kind]}
             selectedKey={selected}
@@ -102,7 +101,7 @@ export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
             )}
           />
         </div>
-        <PageDots landscape={s.landscape} total={total} page={page} onPage={setPage} />
+        <PageDots landscape={s.landscape} count={total} page={page} onPageChange={setPage} />
       </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <IconButton
@@ -137,55 +136,6 @@ export function GridDom({ t, s }: { t: Theme; s: GridSettings }) {
           }}
         />
       ) : null}
-    </div>
-  )
-}
-
-/** The small in-phone page dots (the DOM twin of native `PageDots`): a pill, the current page a wide dash. */
-function PageDots({
-  landscape,
-  total,
-  page,
-  onPage,
-}: {
-  landscape: boolean
-  total: number
-  page: number
-  onPage: (page: number) => void
-}) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: landscape ? 'column' : 'row',
-        gap: 6,
-        padding: landscape ? '12px 0' : '0 12px',
-        [landscape ? 'width' : 'height']: 28,
-        borderRadius: 14,
-        background: 'var(--vsl-s1)',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {Array.from({ length: total }, (_, i) => (
-        <button
-          key={i}
-          type="button"
-          aria-label={`Page ${i + 1}`}
-          aria-current={i === page || undefined}
-          onClick={() => onPage(i)}
-          style={{
-            width: landscape ? 6 : i === page ? 20 : 6,
-            height: landscape ? (i === page ? 20 : 6) : 6,
-            borderRadius: 3,
-            border: 'none',
-            padding: 0,
-            cursor: 'pointer',
-            background: i === page ? 'var(--vsl-on)' : 'var(--vsl-on-var)',
-            opacity: i === page ? 1 : 0.5,
-          }}
-        />
-      ))}
     </div>
   )
 }

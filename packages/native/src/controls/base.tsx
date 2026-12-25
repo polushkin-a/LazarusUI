@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react'
 import {
+  type AccessibilityActionEvent,
   type AccessibilityRole,
   type AccessibilityState,
   Animated,
@@ -93,6 +94,9 @@ export interface A11y {
   current?: boolean
   /** `false` leaves the pressable out of the accessibility tree so the controls inside it are reached one by one. */
   accessible?: boolean
+  /** What else it does, from the screen reader's menu; `onAction` gets the name. */
+  actions?: { name: string; label: string }[]
+  onAction?: (name: string) => void
 }
 /**
  * A state as `aria-*` props: what React Native (≥ 0.71) and react-native-web both read — the web no longer maps
@@ -113,8 +117,19 @@ export function ariaValue(v: { min?: number; max?: number; now?: number; text?: 
 }
 
 /** Spread on a Pressable: the role, name and state (with `disabled`) as React Native's accessibility props. */
-export function a11yProps({ role = 'button', label, state = {}, current, accessible }: A11y = {}, disabled?: boolean) {
-  const base = { accessible, accessibilityRole: role, accessibilityLabel: label }
+export function a11yProps(
+  { role = 'button', label, state = {}, current, accessible, actions, onAction }: A11y = {},
+  disabled?: boolean,
+) {
+  const base = {
+    accessible,
+    accessibilityRole: role,
+    accessibilityLabel: label,
+    ...(actions?.length && {
+      accessibilityActions: actions,
+      onAccessibilityAction: (e: AccessibilityActionEvent) => onAction?.(e.nativeEvent.actionName),
+    }),
+  }
   if (Platform.OS !== 'web' || (role !== 'button' && role !== 'togglebutton'))
     return { ...base, ...ariaState({ disabled: !!disabled, selected: current, ...state }) }
   // ARIA knows no selected button and no "togglebutton": in the browser a button that is on is a pressed one.

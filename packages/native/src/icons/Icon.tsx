@@ -1,8 +1,9 @@
 import type { ReactElement, ReactNode } from 'react'
 import { type StyleProp, View, type ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { ICON_PATHS, type IconName, iconPath } from '@vessel-ui/core'
+import { getTheme, ICON_PATHS, type IconName, iconPath } from '@vessel-ui/core'
 import { ICON_FALLBACK } from '@vessel-ui/core/internal'
+import { useOptionalTheme } from '../theme/VesselProvider'
 
 /**
  * What every `icon` prop takes: a name, a 24×24 SVG path, an element of your own, or a function that draws one in the
@@ -16,6 +17,7 @@ export interface IconProps {
    * names fall back to a generic glyph. Or your own icon: an element, or a function that draws it. */
   name: IconSource
   size?: number
+  /** Default: the text colour of the theme (`on`). */
   color?: string
   /** The filled glyph instead of the outlined one, where the set has it (`<name>_fill`). */
   filled?: boolean
@@ -24,7 +26,10 @@ export interface IconProps {
 
 /** VesselUI's own icon — draws a 24×24 path from the shared set. One component for react-native-web
  * and native, so a glyph looks identical everywhere and there's no vendor icon-font dependency. */
-export function Icon({ name, size = 24, color = 'currentColor', filled, style }: IconProps) {
+export function Icon({ name, size = 24, color: own, filled, style }: IconProps) {
+  const theme = useOptionalTheme()
+  // A phone has no colour to inherit.
+  const color = own ?? (theme ?? getTheme('palenight', 'dark')).on
   if (typeof name !== 'string')
     return (
       <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style]}>

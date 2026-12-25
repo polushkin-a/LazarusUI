@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { numberOf, parseNumber, readNumber, stepNumber, writeNumber } from './number'
 import { endLimits, moveEnd, nearestEnd } from './range'
+import { ruler } from './ruler'
 import { matchesText } from './search'
 
 describe('parseNumber', () => {
@@ -29,10 +30,26 @@ describe('parseNumber', () => {
     ['−12', 'en', -12],
     ['- 3 kg', 'en', -3],
     ['١٢٣٫٥', 'ar-EG', 123.5],
+    ['١٬٢٣٤٫٥', 'ar-EG', 1234.5],
+    ['۱٬۲۳۴٬۵۶۷', 'fa', 1234567],
     ['', 'en', null],
     ['abc', 'en', null],
   ])('%s (%s)', (text, locale, n) => {
     expect(parseNumber(text, locale)).toBe(n)
+  })
+})
+
+describe('a number the field wrote, being edited', () => {
+  it.each([
+    ['1,2345', 'en', 12345],
+    ['1,23', 'en', 123],
+    ['1.2345', 'de', 12345],
+    ['1.23,5', 'de', 123.5],
+    ['1\u202f2345', 'fr', 12345],
+    ['1’23', 'de-CH', 123],
+    ['١٬٢٣٤٥', 'ar-EG', 12345],
+  ])('%s (%s): the marks between thousands mean nothing', (text, locale, n) => {
+    expect(parseNumber(text, locale, true)).toBe(n)
   })
 })
 
@@ -64,21 +81,34 @@ describe('a number field', () => {
 
 describe('range', () => {
   it('says how far an end can go, without the noise of decimals', () => {
-    const l = { min: 0, max: 1, gap: 0.2 }
+    const l = { ruler: ruler({ min: 0, max: 1, step: 0.1 }), gap: 0.2 }
     expect([endLimits([0.1, 0.8], 0, l), endLimits([0.1, 0.8], 1, l)]).toEqual([
       [0, 0.6],
       [0.3, 1],
     ])
-    expect(moveEnd([0.1, 0.8], 1, 0, { ...l, step: 0.1 })).toEqual([0.1, 0.3])
+    expect(moveEnd([0.1, 0.8], 1, 0, l)).toEqual([0.1, 0.3])
   })
 
-  const lim = { min: 0, max: 100, step: 5 }
+  const lim = { ruler: ruler({ min: 0, max: 100, step: 5 }) }
   it('an end moves on the step grid and stops at the other one', () => {
     expect(moveEnd([20, 60], 0, 33, lim)).toEqual([35, 60])
     expect(moveEnd([20, 60], 0, 90, lim)).toEqual([60, 60])
     expect(moveEnd([20, 60], 1, 0, { ...lim, gap: 10 })).toEqual([20, 30])
     expect(moveEnd([20, 60], 1, 500, lim)).toEqual([20, 100])
     expect(moveEnd([95, 98], 1, 100, { ...lim, gap: 10 })).toEqual([95, 98])
+  })
+  it('an end stops only where the ruler lets it, though the gap ends between two such places', () => {
+    const marks = { ruler: ruler({ min: 0, max: 100, step: null, marks: [0, 50, 100] }), gap: 10 }
+    expect(moveEnd([0, 100], 0, 100, marks)).toEqual([50, 100])
+    expect(moveEnd([0, 100], 1, 0, marks)).toEqual([0, 50])
+    expect(moveEnd([0, 50], 0, 50, { ...marks, gap: 60 })).toEqual([0, 50])
+    expect(moveEnd([20, 63], 0, 63, lim)).toEqual([60, 63])
+    expect(moveEnd([22, 60], 1, 21, { ...lim, gap: 1 })).toEqual([22, 25])
+    // No such place in the room that is left.
+    expect(moveEnd([0, 95], 1, 95, { ruler: ruler({ min: 0, max: 100, step: 50 }), gap: 98 })).toEqual([0, 100])
+    expect(moveEnd([5, 95], 0, 50, { ruler: ruler({ min: 1, max: 100, step: null, marks: [90] }), gap: 30 })).toEqual([
+      5, 95,
+    ])
   })
   it('a press takes the nearer end', () => {
     expect([10, 40, 41, 90].map((v) => nearestEnd([20, 60], v))).toEqual([0, 0, 1, 1])

@@ -4,14 +4,16 @@
 //
 //   DEMO_BASE_URL=/demo npm run pages:build && node scripts/visual/axe.mjs [apps/docs/dist] [part-of-a-route]
 //
-// Needs Playwright with Chromium, see shoot.mjs. axe finds about half of what can be wrong: names, roles, contrast.
+// BROWSER=firefox or webkit (Safari's engine) runs the same pages there; an error a page throws fails in any of them.
+//
+// Needs Playwright with that browser, see shoot.mjs. axe finds about half of what can be wrong: names, roles, contrast.
 // What a key or a screen reader does is for the tests and for people.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { serve } from './serve.mjs'
 
 const require = createRequire(import.meta.url)
-const { chromium } = require('playwright')
+const { [process.env.BROWSER ?? 'chromium']: engine } = require('playwright')
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
 const [dir = 'apps/docs/dist', only = ''] = process.argv.slice(2)
@@ -27,12 +29,19 @@ const EXPECTED = [
 const expected = (rule, html) => EXPECTED.some((e) => e.rule === rule && (!e.html || e.html.test(html)))
 
 const { url, missing, close } = await serve(dir)
-const browser = await chromium.launch()
+const browser = await engine.launch()
 /** rule → what it says and where */
 const found = new Map()
 let pages = 0
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, reducedMotion: 'reduce' })
+  page.on('pageerror', (e) => {
+    const rule = found.get('page-error') ?? { impact: 'critical', help: 'The page throws an error', at: new Map() }
+    found.set('page-error', rule)
+    const at = rule.at.get(e.message) ?? { where: new Set(), why: undefined }
+    at.where.add(page.url().slice(url.length))
+    rule.at.set(e.message, at)
+  })
   await page.goto(url)
   await page.waitForSelector('a[href^="#/"]')
   const routes = new Set(['#/'])

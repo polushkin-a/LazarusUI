@@ -40,7 +40,14 @@ import {
   iconSunny, iconClearNight, iconPartlyCloudyDay, iconPartlyCloudyNight, iconCloud, iconFoggy, iconRainy,
   iconRainyHeavy, iconWeatherSnowy, iconWeatherMix, iconThunderstorm, iconWeatherHail, iconAir,
   iconHumidityPercentage, iconUmbrella, iconWbTwilight, iconLocationOn, iconCalendarMonth, iconWaterDrop,
-  iconDragIndicator, iconPlaylistPlay, iconHelp, iconCheckBold, iconRemoveBold, iconAddBold,
+  iconDragIndicator, iconPlaylistPlay, iconHelp, iconMenu, iconMoreVert, iconMoreHoriz, iconMail, iconSend,
+  iconShare, iconAttachFile, iconPrint, iconFilterList, iconSort, iconLogin, iconUpload, iconUndo, iconRedo,
+  iconZoomIn, iconZoomOut, iconFullscreen, iconFullscreenExit, iconFirstPage, iconLastPage, iconArchive,
+  iconInbox, iconFlag, iconTranslate, iconPersonAdd, iconChat, iconComment, iconThumbUp, iconThumbDown,
+  iconShoppingCart, iconPayments, iconCreditCard, iconReceiptLong, iconLocalShipping, iconSell,
+  iconFormatBold, iconFormatItalic, iconFormatListBulleted, iconFormatListNumbered, iconTableChart,
+  iconBarChart, iconPieChart, iconMap, iconFlight, iconDirectionsCar, iconEvent, iconTimer, iconCheckBold,
+  iconRemoveBold, iconAddBold,
 } from './paths'
 import {
   iconPlayArrowFill, iconPauseFill, iconSkipNextFill, iconSkipPreviousFill, iconAlbumFill, iconMicFill,
@@ -72,7 +79,11 @@ import {
   iconSunnyFill, iconClearNightFill, iconPartlyCloudyDayFill, iconPartlyCloudyNightFill, iconCloudFill,
   iconFoggyFill, iconRainyFill, iconWeatherSnowyFill, iconWeatherMixFill, iconThunderstormFill,
   iconWeatherHailFill, iconHumidityPercentageFill, iconWbTwilightFill, iconLocationOnFill,
-  iconCalendarMonthFill, iconWaterDropFill, iconHelpFill,
+  iconCalendarMonthFill, iconWaterDropFill, iconHelpFill, iconMailFill, iconSendFill, iconShareFill,
+  iconPrintFill, iconArchiveFill, iconInboxFill, iconFlagFill, iconPersonAddFill, iconChatFill,
+  iconCommentFill, iconThumbUpFill, iconThumbDownFill, iconShoppingCartFill, iconPaymentsFill,
+  iconCreditCardFill, iconReceiptLongFill, iconLocalShippingFill, iconSellFill, iconTableChartFill,
+  iconPieChartFill, iconMapFill, iconDirectionsCarFill, iconEventFill, iconTimerFill,
 } from './paths-fill'
 
 const ICONS = {
@@ -145,7 +156,19 @@ const ICONS = {
   thunderstorm: iconThunderstorm, weather_hail: iconWeatherHail, air: iconAir,
   humidity_percentage: iconHumidityPercentage, umbrella: iconUmbrella, wb_twilight: iconWbTwilight,
   location_on: iconLocationOn, calendar_month: iconCalendarMonth, water_drop: iconWaterDrop,
-  drag_indicator: iconDragIndicator, playlist_play: iconPlaylistPlay, help: iconHelp,
+  drag_indicator: iconDragIndicator, playlist_play: iconPlaylistPlay, help: iconHelp, menu: iconMenu,
+  more_vert: iconMoreVert, more_horiz: iconMoreHoriz, mail: iconMail, send: iconSend, share: iconShare,
+  attach_file: iconAttachFile, print: iconPrint, filter_list: iconFilterList, sort: iconSort,
+  login: iconLogin, upload: iconUpload, undo: iconUndo, redo: iconRedo, zoom_in: iconZoomIn,
+  zoom_out: iconZoomOut, fullscreen: iconFullscreen, fullscreen_exit: iconFullscreenExit,
+  first_page: iconFirstPage, last_page: iconLastPage, archive: iconArchive, inbox: iconInbox, flag: iconFlag,
+  translate: iconTranslate, person_add: iconPersonAdd, chat: iconChat, comment: iconComment,
+  thumb_up: iconThumbUp, thumb_down: iconThumbDown, shopping_cart: iconShoppingCart, payments: iconPayments,
+  credit_card: iconCreditCard, receipt_long: iconReceiptLong, local_shipping: iconLocalShipping,
+  sell: iconSell, format_bold: iconFormatBold, format_italic: iconFormatItalic,
+  format_list_bulleted: iconFormatListBulleted, format_list_numbered: iconFormatListNumbered,
+  table_chart: iconTableChart, bar_chart: iconBarChart, pie_chart: iconPieChart, map: iconMap,
+  flight: iconFlight, directions_car: iconDirectionsCar, event: iconEvent, timer: iconTimer,
   check_bold: iconCheckBold, remove_bold: iconRemoveBold, add_bold: iconAddBold,
   play_arrow_fill: iconPlayArrowFill, pause_fill: iconPauseFill, skip_next_fill: iconSkipNextFill,
   skip_previous_fill: iconSkipPreviousFill, album_fill: iconAlbumFill, mic_fill: iconMicFill,
@@ -208,11 +231,20 @@ const ICONS = {
   thunderstorm_fill: iconThunderstormFill, weather_hail_fill: iconWeatherHailFill,
   humidity_percentage_fill: iconHumidityPercentageFill, wb_twilight_fill: iconWbTwilightFill,
   location_on_fill: iconLocationOnFill, calendar_month_fill: iconCalendarMonthFill,
-  water_drop_fill: iconWaterDropFill, help_fill: iconHelpFill,
+  water_drop_fill: iconWaterDropFill, help_fill: iconHelpFill, mail_fill: iconMailFill,
+  send_fill: iconSendFill, share_fill: iconShareFill, print_fill: iconPrintFill,
+  archive_fill: iconArchiveFill, inbox_fill: iconInboxFill, flag_fill: iconFlagFill,
+  person_add_fill: iconPersonAddFill, chat_fill: iconChatFill, comment_fill: iconCommentFill,
+  thumb_up_fill: iconThumbUpFill, thumb_down_fill: iconThumbDownFill,
+  shopping_cart_fill: iconShoppingCartFill, payments_fill: iconPaymentsFill,
+  credit_card_fill: iconCreditCardFill, receipt_long_fill: iconReceiptLongFill,
+  local_shipping_fill: iconLocalShippingFill, sell_fill: iconSellFill, table_chart_fill: iconTableChartFill,
+  pie_chart_fill: iconPieChartFill, map_fill: iconMapFill, directions_car_fill: iconDirectionsCarFill,
+  event_fill: iconEventFill, timer_fill: iconTimerFill,
 }
 
 /**
- * Every icon by name — the whole set (≈182 KB). Import it only where you want all of them. A plain name is the
+ * Every icon by name — the whole set (≈208 KB). Import it only where you want all of them. A plain name is the
  * outlined glyph; `<name>_fill` is the filled one, where it differs.
  */
 export const ICON_PATHS: Readonly<Record<string, string>> = ICONS

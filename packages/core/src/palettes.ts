@@ -166,34 +166,23 @@ export interface Tokens {
   scrim: string
 }
 
-/** Any hue's primary / on-primary / container / on-container, with the palettes' lightness for the scheme. */
-export function hueTones(h: number, dark: boolean) {
-  return dark
-    ? {
-        primary: oklch(0.8, 0.14, h),
-        onPrimary: oklch(0.22, 0.1, h),
-        pc: oklch(0.34, 0.1, h),
-        onPc: oklch(0.92, 0.07, h),
-      }
-    : {
-        primary: oklch(0.56, 0.17, h),
-        onPrimary: oklch(0.99, 0.01, h),
-        pc: oklch(0.9, 0.07, h),
-        onPc: oklch(0.28, 0.12, h),
-      }
-}
-
 /** Resolve one palette+scheme to concrete sRGB tokens. Formulas are 1:1 with the `[data-theme]` blocks of the design. */
 export function genTokens(name: Palette, scheme: Scheme): Tokens {
-  return genTokensFromSeed(SEEDS[name], scheme, { critHue: name === 'crimson' ? 350 : undefined })
+  return genTokensFromSeed(SEEDS[name], scheme, { critHue: name === 'crimson' ? MAGENTA : null })
 }
 
-/** Any seed → concrete sRGB tokens with the same formulas as the 23 built-in palettes. `critHue` moves the
- * error colour (the crimson palette pushes it to 350 so it doesn't collide with its own red primary). */
-export function genTokensFromSeed(seed: Seed, scheme: Scheme, opts: { critHue?: number } = {}): Tokens {
+/** Where the error colour goes when the brand itself is red: an error is told apart from the main button. */
+const MAGENTA = 350
+/** A seed as red as the error colour is (hue 22–25). */
+const isRed = ({ h, c }: Seed) => c >= 0.1 && Math.abs(h - 22) <= 14
+
+/** Any seed → concrete sRGB tokens with the same formulas as the 23 built-in palettes. `critHue` moves the error
+ * colour, `null` keeps it red; by default it moves away from a red brand. */
+export function genTokensFromSeed(seed: Seed, scheme: Scheme, opts: { critHue?: number | null } = {}): Tokens {
   const { h, c, h2, c2 } = seed
-  const crimsonCrit = opts.critHue !== undefined
-  const ch = opts.critHue ?? 350
+  const own = opts.critHue === undefined ? (isRed(seed) ? MAGENTA : null) : opts.critHue
+  const crimsonCrit = own !== null
+  const ch = own ?? MAGENTA
   if (scheme === 'dark') {
     return {
       bg: oklch(0.14, c * 0.12, h),

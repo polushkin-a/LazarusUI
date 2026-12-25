@@ -1,10 +1,10 @@
 'use client'
-// The pointer and keyboard plumbing of a horizontal track (Slider, VolumeFader, RangeSlider): press or drag to set the
+// The pointer and keyboard plumbing of a horizontal track (Slider, Fader, RangeSlider): press or drag to set the
 // value (pointer capture keeps a pointer that drifts off), and the native range input's keys: arrows by a step (← / →
-// mirrored in RTL), Page keys by a tenth, Home / End to the ends. Values land on the step grid that starts at `min`.
+// mirrored in RTL), Page keys by a tenth, Home / End to the ends. The ruler knows the values it can take.
 // A finger may as well be about to scroll the page: it sets nothing until it moves along the track, or is lifted where
 // it came down. The track's `touch-action: pan-y` leaves a move up or down to the browser, which then cancels it here.
-import { snapToStep } from '@vessel-ui/core/internal'
+import type { Ruler } from '@vessel-ui/core/internal'
 import { useLatest } from '@vessel-ui/core/react'
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { isRtl } from './a11y'
@@ -65,29 +65,32 @@ export function useTrackPress(
   }
 }
 
-/** How far a key moves a value, or `undefined` for a key that doesn't: `±Infinity` for the ends. */
-export function keyStep(e: KeyboardEvent, step: number, min: number, max: number): number | undefined {
-  const big = Math.max(step, (max - min) / 10)
-  const d: Record<string, number> = {
-    ArrowRight: step,
-    ArrowUp: step,
-    ArrowLeft: -step,
-    ArrowDown: -step,
-    PageUp: big,
-    PageDown: -big,
-    Home: -Infinity,
-    End: Infinity,
+/** Where a key takes a value, or `undefined` for a key that doesn't move it. */
+export function keyTo(e: KeyboardEvent, value: number, { min, max, next, page, snap }: Ruler): number | undefined {
+  const ahead = isRtl(e.currentTarget) ? -1 : 1
+  switch (e.key) {
+    case 'ArrowRight':
+      return next(value, ahead)
+    case 'ArrowLeft':
+      return next(value, ahead > 0 ? -1 : 1)
+    case 'ArrowUp':
+      return next(value, 1)
+    case 'ArrowDown':
+      return next(value, -1)
+    case 'PageUp':
+      return page(value, 1)
+    case 'PageDown':
+      return page(value, -1)
+    case 'Home':
+      return snap(min)
+    case 'End':
+      return snap(max)
   }
-  const by = d[e.key]
-  const flip = (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && isRtl(e.currentTarget)
-  return by === undefined ? undefined : flip ? -by : by
 }
 
 export interface RangeTrackOptions {
   value: number
-  min: number
-  max: number
-  step: number
+  ruler: Ruler
   onChange: (v: number) => void
   /** The value a drag or a key ended on. */
   onChangeEnd?: (v: number) => void
@@ -95,19 +98,18 @@ export interface RangeTrackOptions {
   inert?: boolean
 }
 
-export function useRangeTrack({ value, min, max, step, onChange, onChangeEnd, inert }: RangeTrackOptions) {
+export function useRangeTrack({ value, ruler, onChange, onChangeEnd, inert }: RangeTrackOptions) {
   const [dragging, setDragging] = useState(false)
   // What a drag has asked for so far: it may end before the last change is drawn.
   const asked = useRef(value)
   const from = useRef(value)
   const now = useLatest(value)
-  const set = (v: number) => {
-    const next = snapToStep(v, min, max, step)
+  const set = (next: number) => {
     if (next === asked.current) return
     asked.current = next
     onChange(next)
   }
-  const to = (at: number) => set(min + at * (max - min))
+  const to = (at: number) => set(ruler.snap(ruler.valueAt(at)))
   const press = useTrackPress(
     {
       onStart: (at) => {
@@ -124,11 +126,11 @@ export function useRangeTrack({ value, min, max, step, onChange, onChangeEnd, in
     inert,
   )
   const onKeyDown = (e: KeyboardEvent) => {
-    const d = keyStep(e, step, min, max)
-    if (d === undefined) return
+    const next = keyTo(e, value, ruler)
+    if (next === undefined) return
     e.preventDefault()
     asked.current = value
-    set(value + d)
+    set(next)
     if (asked.current !== value) onChangeEnd?.(asked.current)
   }
   return { dragging, handlers: inert ? {} : { ...press, onKeyDown } }

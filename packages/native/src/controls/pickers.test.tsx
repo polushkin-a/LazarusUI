@@ -19,7 +19,7 @@ describe('Combobox', () => {
     { value: 'n', label: 'Bern', disabled: true },
     { value: 'p', label: 'São Paulo', icon: 'info' },
   ]
-  const names = () => screen.queryAllByRole('menuitem').map((o) => o.textContent)
+  const names = () => screen.queryAllByRole('option').map((o) => o.textContent)
   const setup = (p: object = {}) => {
     const onChange = vi.fn()
     render(<Combobox label="City" options={options} onChange={onChange} {...p} />)
@@ -33,8 +33,8 @@ describe('Combobox', () => {
     type('sao')
     expect(names()).toEqual(['São Paulo'])
     // a press on the list leaves focus in the field
-    expect(fireEvent.mouseDown(screen.getByRole('menuitem'))).toBe(false)
-    fireEvent.click(screen.getByRole('menuitem'))
+    expect(fireEvent.mouseDown(screen.getByRole('option'))).toBe(false)
+    fireEvent.click(screen.getByRole('option'))
     expect([input().value, names(), onChange.mock.calls]).toEqual(['São Paulo', [], [['p']]])
     fireEvent.click(input())
     expect(names()).toHaveLength(3)

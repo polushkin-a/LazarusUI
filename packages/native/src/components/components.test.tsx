@@ -22,8 +22,8 @@ import {
   RotateBadge,
   SelectedRing,
   SizeChip,
-  UndoBar,
 } from './TileChrome'
+import { UndoBar } from './UndoBar'
 
 const t = getTheme('palenight', 'dark')
 

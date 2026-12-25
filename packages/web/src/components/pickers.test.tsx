@@ -279,7 +279,7 @@ describe('RangeSlider', () => {
     expect([onChange.mock.calls, ends()[0].tabIndex]).toEqual([[], -1])
     rerender(
       <form>
-        <RangeSlider name="r" defaultValue={[1, 2]} scale={['a', 'b']} />
+        <RangeSlider name="r" defaultValue={[1, 2]} />
       </form>,
     )
     expect(formData()).toEqual([
@@ -339,7 +339,7 @@ describe('Calendar', () => {
         labels={{ previous: '[Þŕév]', next: '[Ñéxţ]' }}
       />,
     )
-    expect((button('[Þŕév]') as HTMLButtonElement).disabled).toBe(true)
+    expect(button('[Þŕév]').getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(day(/11 March/))
     fireEvent.click(day(/ 4 March/))
     expect(onChange).not.toHaveBeenCalled()
@@ -349,7 +349,7 @@ describe('Calendar', () => {
     key('ArrowUp')
     expect(on()).toContain('5 March')
     fireEvent.click(button('[Ñéxţ]'))
-    expect([title(), (button('[Ñéxţ]') as HTMLButtonElement).disabled]).toEqual(['April 2026', true])
+    expect([title(), button('[Ñéxţ]').getAttribute('aria-disabled')]).toEqual(['April 2026', 'true'])
   })
 
   it('a value from outside brings its month into view', () => {

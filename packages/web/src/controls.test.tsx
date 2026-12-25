@@ -26,7 +26,7 @@ import {
   Toggle,
   TreeSelect,
   VesselProvider,
-  VolumeFader,
+  Fader,
 } from '.'
 
 const OPTIONS = [
@@ -61,7 +61,7 @@ describe('label, error and helper', () => {
 
   it.each([
     ['slider', (p: object) => <Slider label="Size" {...p} />],
-    ['slider', (p: object) => <VolumeFader label="Size" {...p} />],
+    ['slider', (p: object) => <Fader label="Size" {...p} />],
     ['group', (p: object) => <RangeSlider label="Size" {...p} />],
     ['checkbox', (p: object) => <Check label="Size" {...p} />],
     ['switch', (p: object) => <Toggle label="Size" {...p} />],
@@ -130,10 +130,10 @@ describe('forms', () => {
     for (const b of screen.getAllByRole<HTMLButtonElement>('button')) expect(b.disabled).toBe(true)
   })
 
-  it('VolumeFader submits its value', () => {
+  it('Fader submits its value', () => {
     render(
       <form>
-        <VolumeFader label="V" name="v" defaultValue={40} />
+        <Fader label="V" name="v" defaultValue={40} />
       </form>,
     )
     expect(data()).toEqual([['v', '40']])
@@ -143,7 +143,7 @@ describe('forms', () => {
     <>
       <Slider aria-label="1" />
       <HueSlider aria-label="2" />
-      <VolumeFader label="3" />
+      <Fader label="3" />
       <RangeSlider label="4" />
       <Stepper aria-label="5" />
       <TreeSelect sections={SECTIONS} />
@@ -278,7 +278,7 @@ it('numbers follow the locale of the provider', () => {
     <VesselProvider theme={getTheme('palenight', 'dark')} locale="de">
       <Slider max={5000} defaultValue={1234.5} step={0.5} />
       <Stepper max={5000} defaultValue={1234} />
-      <VolumeFader label="V" step={0.5} defaultValue={12.5} />
+      <Fader label="V" step={0.5} defaultValue={12.5} />
     </VesselProvider>,
   )
   const said = [...screen.getAllByRole('slider'), screen.getByRole('spinbutton')].map((e) =>

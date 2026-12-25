@@ -1,9 +1,9 @@
 'use client'
 // Breadcrumbs: a 32 back square (dim at the root), muted crumbs, the current one bold,
-// a collapsed middle "…", crumb hover → --vsl-primary underline, and an "open next ›" affordance.
+// a collapsed middle "…", crumb hover → --vsl-primary underline.
 // APG breadcrumb: a labelled <nav> around an ordered list; crumbs are buttons, the current one and the "…" are text.
-// Tokens: --vsl-crumb-font-size 14 · --vsl-helper-font-size 12. Parts: .vsl-breadcrumbs · __back[aria-disabled] ·
-// __back-icon · __list · __item · __separator · __crumb[aria-current][data-ellipsis] · __next.
+// Tokens: --vsl-crumb-font-size 14. Parts: .vsl-breadcrumbs · __back[aria-disabled] ·
+// __back-icon · __list · __item · __separator · __crumb[aria-current][data-ellipsis].
 import { useLabels } from '@vessel-ui/core/react'
 import { elsewhere, Slot } from '../render'
 import type { LabelsOf } from '@vessel-ui/core'
@@ -26,8 +26,6 @@ export interface BreadcrumbsProps extends StyleProps, NativeProps<HTMLAttributes
   hideBack?: boolean
   /** Collapse the middle to "…" when longer than 3. */
   collapse?: boolean
-  /** Adds an "open next ›" affordance. */
-  onDeeper?: () => void
   /** Separator between crumbs (default `/`). */
   separator?: ReactNode
   /** Its texts. */
@@ -42,7 +40,6 @@ export function Breadcrumbs({
   canBack = true,
   hideBack,
   collapse,
-  onDeeper,
   separator = '/',
   labels: own,
   ...props
@@ -105,11 +102,6 @@ export function Breadcrumbs({
           )
         })}
       </ol>
-      {onDeeper && (
-        <button type="button" className="vsl-breadcrumbs__next" onClick={onDeeper}>
-          {labels.deeper}
-        </button>
-      )}
     </nav>
   )
 }

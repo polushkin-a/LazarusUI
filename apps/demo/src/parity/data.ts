@@ -10,7 +10,7 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   { key: 'segmented', name: 'Segmented', cap: 'text · icon-only 36 · disabled option · disabled' },
   { key: 'connected', name: 'ConnectedGroup', cap: 'selected member grows + checks' },
   { key: 'tabs', name: 'Tabs', cap: 'badge · disabled' },
-  { key: 'scrollTabs', name: 'ScrollableTabs', cap: 'scrolls sideways · arrows · off icon' },
+  { key: 'scrollTabs', name: 'ScrollableTabs', cap: 'scrolls sideways · arrows' },
   { key: 'chip', name: 'Chip', cap: 'selected · count · icon · disabled' },
   { key: 'floatBar', name: 'FloatingTabBar', cap: 'selected expands with its label' },
   { key: 'pageStrip', name: 'PageStrip', cap: 'big page selector · current · drop target · add page' },
@@ -29,7 +29,7 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   { key: 'fieldText', name: 'FieldLabel · FieldText', cap: 'label + kind tag · text pill' },
   { key: 'toggle', name: 'Toggle', cap: 'row · card · disabled · knob swells on hover / press' },
   { key: 'check', name: 'Check', cap: 'off · on · mixed · required' },
-  { key: 'multi', name: 'MultiSelect', cap: 'select all (tri-state) · in use' },
+  { key: 'multi', name: 'MultiSelect', cap: 'select all (tri-state)' },
   { key: 'avatar', name: 'Avatar · AvatarGroup', cap: 'picture · initials · glyph · sizes · presence · +N' },
   { key: 'card', name: 'Card', cap: 'filled · outlined · elevated · pressable with its own buttons · disabled' },
   { key: 'accordion', name: 'Accordion', cap: 'one at a time · icon · sub · disabled' },
@@ -40,10 +40,10 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
   {
     key: 'slider',
     name: 'Slider',
-    cap: 'readout · labelled + ticks + scale · compact (drag for the bubble) · disabled',
+    cap: 'readout · labelled + marks · -50 to 50 · a step that grows at the marks · compact (drag for the bubble) · disabled',
   },
-  { key: 'rangeslider', name: 'RangeSlider', cap: 'labelled + scale · a least gap · disabled' },
-  { key: 'fader', name: 'VolumeFader', cap: 'drag · warn > 150 · read-only' },
+  { key: 'rangeslider', name: 'RangeSlider', cap: 'labelled + marks · a least gap · disabled' },
+  { key: 'fader', name: 'Fader', cap: 'drag · warn > 150 · read-only' },
   { key: 'tree', name: 'TreeSelect', cap: 'sections → groups → items · tri-state · over limit · warning · disabled' },
   { key: 'path', name: 'PathField', cap: 'set · empty · drag-over · error' },
   { key: 'drop', name: 'DropArea', cap: 'idle · over · uploading · success · error · disabled' },
@@ -98,7 +98,7 @@ export const CATS = [
   { value: 'overview', label: 'Overview' },
   { value: 'activity', label: 'Activity' },
   { value: 'messages', label: 'Messages' },
-  { value: 'music', label: 'Music', off: true },
+  { value: 'music', label: 'Music' },
   { value: 'calendar', label: 'Calendar' },
   { value: 'video', label: 'Video' },
 ]
@@ -125,7 +125,7 @@ export const SELECT: SelectOption[] = [
   { value: 'chat', label: 'Support chat', icon: 'forum', group: 'Archived', disabled: true },
 ]
 export const MULTI = [
-  { value: 'd1', label: 'Headset', sub: 'USB', current: true },
+  { value: 'd1', label: 'Headset', sub: 'USB' },
   { value: 'd2', label: 'Speakers', sub: 'Built-in' },
   { value: 'd3', label: 'Display audio', sub: 'HDMI' },
 ]
@@ -177,7 +177,7 @@ export const TREE: TreeSection[] = [
 export const MENU: MenuEntry[] = [
   { icon: 'edit', label: 'Rename page', shortcut: 'F2' },
   { icon: 'content_copy', label: 'Duplicate', shortcut: 'Ctrl D' },
-  { divider: true, label: '-' },
+  { divider: true },
   { icon: 'delete', label: 'Delete page', danger: true },
 ]
 export const SECRET = 'demo4f8a91c2d7e6b0'
@@ -217,3 +217,37 @@ export const PHOTOS = [
   { id: 'p6', name: 'Sunset', kind: 'Raw', size: 25.1 },
   { id: 'p7', name: 'Tram', kind: 'JPEG', size: null },
 ]
+
+/** The specimens' slider marks: a price, an exposure around zero, and a delay whose step grows at the marks. */
+export const PRICES = [
+  { value: 0, label: '€0' },
+  { value: 50, label: '€50' },
+  { value: 100, label: '€100' },
+]
+export const EXPOSURE = [
+  { value: -50, label: '-50' },
+  { value: 0, label: '0' },
+  { value: 50, label: '50' },
+]
+export const DELAY = [
+  { value: 0, label: '0', step: 10 },
+  { value: 100, label: '100', step: 100 },
+  { value: 1000, label: '1 s', step: 1000 },
+  { value: 10_000, label: '10 s' },
+]
+/** A volume: twice as loud at most, with its default marked. */
+export const VOLUME = {
+  max: 200,
+  step: 5,
+  marks: [
+    { value: 0, label: '0' },
+    25,
+    50,
+    75,
+    { value: 100, label: '100 · default' },
+    125,
+    150,
+    175,
+    { value: 200, label: '200' },
+  ],
+}

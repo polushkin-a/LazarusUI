@@ -1,11 +1,12 @@
 'use client'
 // page strip. The big page selector: a 64 --vsl-s1 pill of 34×52 page cards
 // (current = --vsl-pc + 2px --vsl-primary ring, a drop target while dragging = --vsl-primary) and a dashed "add page"
-// card. The small dots under a touch grid are the grid's own PageDots — this is the large control. With `onMove` a card
-// drags along the strip to reorder pages (Esc puts it back), and Alt+←/→ moves the focused card; DOM only, the RN twin doesn't.
+// card. The small one is PageDots. With `onMove` a card
+// drags along the strip to reorder pages (Esc puts it back), and Alt+←/→ moves the focused card.
 // Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
-import { useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
+import { moveItem } from '@vessel-ui/core/internal'
 import {
   type HTMLAttributes,
   type KeyboardEvent,
@@ -23,9 +24,10 @@ import './pages.css'
 export interface PageStripProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /** How many pages there are. */
   count: number
-  /** The current page, from 0. */
-  page: number
-  onPageChange: (page: number) => void
+  /** The current page, from 0 (controlled). Leave out for a strip that keeps it itself. */
+  page?: number
+  defaultPage?: number
+  onPageChange?: (page: number) => void
   onAdd?: () => void
   /** The page a dragged tile would land on (lights --vsl-primary). */
   hot?: number | null
@@ -41,7 +43,8 @@ export interface PageStripProps extends StyleProps, NativeProps<HTMLAttributes<H
 
 export function PageStrip({
   count,
-  page,
+  page: pageProp,
+  defaultPage = 0,
   onPageChange,
   onAdd,
   hot,
@@ -53,6 +56,7 @@ export function PageStrip({
 }: PageStripProps) {
   const labels = useLabels('pageStrip', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-page-strip', props)
+  const [page, setPage] = useControlled(pageProp, defaultPage, onPageChange)
   const strip = useRef<HTMLDivElement>(null)
   const stripRef = useMergedRef(strip, ref)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
@@ -68,22 +72,19 @@ export function PageStrip({
     dragged.current = false
     if (!onMove || !canMove || drag || e.button !== 0 || from >= movable) return
     const id = e.pointerId
-    const x0 = e.clientX
-    const rtl = isRtl(strip.current)
-    // The slots as drawn (the cards scale with --vsl-scale): slot i starts halfway across the gap before it.
-    const cards = [...(strip.current?.querySelectorAll<HTMLElement>('.vsl-page-strip__page') ?? [])]
+    const { clientX: x0, clientY: y0 } = e
+    // The middles of the slots as drawn: the card goes to the one nearest the pointer, in whichever row it is.
+    const slots = [...(strip.current?.querySelectorAll<HTMLElement>('.vsl-page-strip__page') ?? [])]
       .slice(0, movable)
       .map((c) => c.getBoundingClientRect())
-    const starts = cards.slice(1).map((r, i) => {
-      const before = cards[i] as DOMRect
-      return rtl ? (before.left + r.right) / 2 : (before.right + r.left) / 2
-    })
+      .map((r) => [r.left + r.width / 2, r.top + r.height / 2] as const)
     let to = from
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== id) return
-      if (!dragged.current && Math.abs(ev.clientX - x0) < 4) return
+      if (!dragged.current && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return
       dragged.current = true
-      to = starts.filter((b) => (rtl ? ev.clientX <= b : ev.clientX >= b)).length
+      const far = slots.map(([x, y]) => Math.hypot(ev.clientX - x, ev.clientY - y))
+      to = far.indexOf(Math.min(...far))
       setDrag({ from, to })
     }
     const end = (commit: boolean) => (ev?: PointerEvent) => {
@@ -122,8 +123,8 @@ export function PageStrip({
     onMove(from, to)
   }
   // While dragging, the cards already stand in the new order (each keeps its own number and key).
-  const order = Array.from({ length: count }, (_, i) => i)
-  if (drag) order.splice(drag.to, 0, ...order.splice(drag.from, 1))
+  const cards = Array.from({ length: count }, (_, i) => i)
+  const order = drag ? moveItem(cards, drag.from, drag.to) : cards
   return (
     <div data-dragging={drag ? '' : undefined} {...vslRest} className={vslClass} style={vslStyle} ref={stripRef}>
       {order.map((i) => (
@@ -142,7 +143,7 @@ export function PageStrip({
           onKeyDown={(e) => key(e, i)}
           onClick={() => {
             if (dragged.current) dragged.current = false
-            else onPageChange(i)
+            else setPage(i)
           }}
         >
           {labels.number(i + 1)}

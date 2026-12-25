@@ -30,15 +30,18 @@ const SideLink = el('a', 'site-side-link')
 const Main = el('main', 'site-main')
 const Menu = el('div', 'site-menu')
 
-export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }) {
+function TopBar({ route, menuOpen, onMenu }: { route: string; menuOpen: boolean; onMenu: () => void }) {
   const { palette, setPalette, scheme, setScheme } = useSite()
   return (
     <Bar>
-      {onMenu && (
-        <Menu>
-          <IconButton icon="apps" aria-label="Open navigation" onClick={onMenu} />
-        </Menu>
-      )}
+      <Menu>
+        <IconButton
+          icon={menuOpen ? 'close' : 'menu'}
+          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={menuOpen}
+          onClick={onMenu}
+        />
+      </Menu>
       <Logo href={href('/')} aria-label="VesselUI home">
         <i>
           <Icon name="apps" size={18} />
@@ -80,51 +83,78 @@ export function TopBar({ route, onMenu }: { route: string; onMenu?: () => void }
         <IconButton
           icon="code"
           aria-label="Source on GitHub"
-          onClick={() => window.open(REPO_URL, '_blank', 'noopener')}
+          render={<a href={REPO_URL} target="_blank" rel="noopener" />}
         />
       </Row>
     </Bar>
   )
 }
 
-export function DocsLayout({ route, children }: { route: string; children: ReactNode }) {
+/** Every page of the site. On a narrow screen it covers the page, once `open`. */
+function SideNav({ route, open }: { route: string; open: boolean }) {
+  return (
+    <Side data-open={open || undefined} aria-label="Documentation">
+      <SideHead style={{ marginTop: 0 }}>Guides</SideHead>
+      {GUIDES.map((g) => (
+        <SideLink
+          key={g.slug}
+          href={href(`/docs/${g.slug}`)}
+          aria-current={route === `/docs/${g.slug}` ? 'page' : undefined}
+        >
+          {g.title}
+        </SideLink>
+      ))}
+      <SideLink href="demo/">Demo app</SideLink>
+      {GROUPS.map((group) => {
+        const pages = PAGES.filter((p) => p.group === group)
+        if (!pages.length) return null
+        return (
+          <div key={group}>
+            <SideHead>{group}</SideHead>
+            {pages.map((p) => (
+              <SideLink
+                key={p.slug}
+                href={href(`/components/${p.slug}`)}
+                aria-current={route === `/components/${p.slug}` ? 'page' : undefined}
+              >
+                {p.title}
+              </SideLink>
+            ))}
+          </div>
+        )
+      })}
+    </Side>
+  )
+}
+
+function useMenu(route: string) {
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [route])
+  return { open, toggle: () => setOpen((o) => !o) }
+}
+
+/** The top bar of the landing page, with the same menu as the docs on a narrow screen. */
+export function LandingBar({ route }: { route: string }) {
+  const { open, toggle } = useMenu(route)
   return (
     <>
-      <TopBar route={route} onMenu={() => setOpen((o) => !o)} />
+      <TopBar route={route} menuOpen={open} onMenu={toggle} />
+      {open && (
+        <Menu>
+          <SideNav route={route} open />
+        </Menu>
+      )}
+    </>
+  )
+}
+
+export function DocsLayout({ route, children }: { route: string; children: ReactNode }) {
+  const { open, toggle } = useMenu(route)
+  return (
+    <>
+      <TopBar route={route} menuOpen={open} onMenu={toggle} />
       <Layout>
-        <Side data-open={open || undefined} aria-label="Documentation">
-          <SideHead style={{ marginTop: 0 }}>Guides</SideHead>
-          {GUIDES.map((g) => (
-            <SideLink
-              key={g.slug}
-              href={href(`/docs/${g.slug}`)}
-              aria-current={route === `/docs/${g.slug}` ? 'page' : undefined}
-            >
-              {g.title}
-            </SideLink>
-          ))}
-          <SideLink href="demo/">Demo app</SideLink>
-          {GROUPS.map((group) => {
-            const pages = PAGES.filter((p) => p.group === group)
-            if (!pages.length) return null
-            return (
-              <div key={group}>
-                <SideHead>{group}</SideHead>
-                {pages.map((p) => (
-                  <SideLink
-                    key={p.slug}
-                    href={href(`/components/${p.slug}`)}
-                    aria-current={route === `/components/${p.slug}` ? 'page' : undefined}
-                  >
-                    {p.title}
-                  </SideLink>
-                ))}
-              </div>
-            )
-          })}
-        </Side>
+        <SideNav route={route} open={open} />
         <Main>{children}</Main>
       </Layout>
     </>

@@ -13,8 +13,8 @@ export const GRID: DocPage[] = [
     title: 'GridCanvas',
     group: 'Grid',
     summary: 'A paged grid of tiles to drag, resize, turn and remove, with a mouse, a finger or the keyboard.',
-    imports: ['GridCanvas'],
-    api: ['GridCanvas'],
+    imports: ['GridCanvas', 'PageDots'],
+    api: ['GridCanvas', 'PageDots'],
     demos: [
       {
         title: 'Basics',
@@ -33,7 +33,7 @@ function Demo() {
     <GridCanvas
       items={items} onChange={setItems}
       cell={76} cols={4} rows={3}
-      page={0} onPageChange={() => {}} maxPage={0}
+      maxPage={0}
       allowedSizes={() => [[1, 1], [2, 1], [1, 2], [2, 2]]}
       canRotate={() => true}
       selectedKey={selected} onSelect={setSelected}
@@ -63,7 +63,7 @@ function Demo() {
     <GridCanvas
       items={items} onChange={setItems} rules={rules}
       cell={76} cols={4} rows={3}
-      page={0} onPageChange={() => {}} maxPage={0}
+      maxPage={0}
       allowedSizes={() => [[1, 1], [2, 1]]}
       renderTile={(item, state) => <Tile name={item.key} hover={state.hover} />}
     />
@@ -73,7 +73,7 @@ function Demo() {
       },
       {
         title: 'Pages',
-        text: 'A page is `rows` rows tall, and a tile sits on page `floor(y / rows)`. Hold a dragged tile past the left or right edge to turn the page. `contentPages` counts the pages in use; letting `maxPage` go one further opens a fresh one.',
+        text: 'A page is `rows` rows tall, and a tile sits on page `floor(y / rows)`. Hold a dragged tile past the left or right edge to turn the page; there is always one empty page after the last, and `maxPage` sets another limit. The grid keeps the page itself (`defaultPage`); give it `page` and `onPageChange` when something outside turns it too, such as `PageDots`.',
         code: `${TILE}
 
 function Demo() {
@@ -83,21 +83,16 @@ function Demo() {
     { key: 'Next page', x: 1, y: 2, w: 2, h: 1 },
   ])
   const [page, setPage] = useState(0)
-  const pages = contentPages(items, 2)
   return (
     <Stack gap={16} align="center">
       <GridCanvas
         items={items} onChange={setItems}
         cell={76} cols={4} rows={2}
-        page={page} onPageChange={setPage} maxPage={pages}
+        page={page} onPageChange={setPage}
         allowedSizes={() => [[1, 1], [2, 1]]}
         renderTile={(item, state) => <Tile name={item.key} hover={state.hover} />}
       />
-      <Row gap={8}>
-        <IconButton icon="chevron_left" title="Previous page" disabled={page === 0} onClick={() => setPage(page - 1)} />
-        <Text variant="label">Page {page + 1}</Text>
-        <IconButton icon="chevron_right" title="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)} />
-      </Row>
+      <PageDots count={contentPages(items, 2) + 1} page={page} onPageChange={setPage} />
     </Stack>
   )
 }`,
@@ -121,7 +116,7 @@ function Demo() {
       <GridCanvas
         items={items} onChange={setItems}
         cell={76} cols={4} rows={2}
-        page={0} onPageChange={() => {}} maxPage={0}
+        maxPage={0}
         allowedSizes={() => [[1, 1]]}
         pendingItem={dragging}
         onDropExternal={(x, y) => {
@@ -136,11 +131,15 @@ function Demo() {
         center: true,
       },
     ],
+    tokens: [
+      ['--vsl-tile-radius', '24'],
+      ['--vsl-page-dots-size', '6 (PageDots)'],
+    ],
     a11y: [
       'One tab stop: arrows move between tiles, Enter selects.',
       'Space picks a tile up; arrows move it, Page Up and Page Down change page, Space drops it, Escape puts it back.',
       'Shift with arrows resizes, R turns, Delete removes. Each step is announced.',
-      'Name the grid with `aria-label`. What it says and the names of the badges are in `labels`.',
+      'Give each item a `name`: a screen reader says it (without one, the `key`). Name the grid with `aria-label`. What it says and the names of the badges are in `labels`.',
     ],
   },
   {

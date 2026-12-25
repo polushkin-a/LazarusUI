@@ -1,7 +1,7 @@
 // How the controls move: springs, Animated values that follow a target on one, and the loops. With "reduce
 // motion" on nothing springs or loops: a value is at once where it was going.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { AccessibilityInfo, Animated, Easing, type ViewStyle } from 'react-native'
+import { AccessibilityInfo, Animated, Easing, type EasingFunction, Platform, type ViewStyle } from 'react-native'
 
 /** The springs (mass 1; damping = 2·ratio·√stiffness), the twins of the DOM's `--vsl-sp-*` curves. */
 export const SPRING = {
@@ -115,9 +115,16 @@ export function useSprungShape(look: ViewStyle): ViewStyle {
 
 /**
  * A looping 0→1 Animated value (keyframe stand-in for the DOM's vslPulse / vslIndet / vslWave). With "reduce motion"
- * on it doesn't loop: it holds `rest`, the frame that reads best standing still.
+ * on it doesn't loop: it holds `rest`, the frame that reads best standing still. A `native` one runs on the UI thread
+ * and goes on while the app is busy: only for `transform`, `opacity` and corners. `easing` is that of a whole turn.
  */
-export function useLoop(ms: number, run = true, yoyo = false, rest = 0): Animated.Value {
+export function useLoop(
+  ms: number,
+  run = true,
+  yoyo = false,
+  rest = 0,
+  { native = false, easing = Easing.linear }: { native?: boolean; easing?: EasingFunction } = {},
+): Animated.Value {
   const v = useRef(new Animated.Value(0)).current
   const still = useReducedMotion()
   useEffect(() => {
@@ -126,20 +133,17 @@ export function useLoop(ms: number, run = true, yoyo = false, rest = 0): Animate
       v.setValue(rest)
       return () => v.setValue(0)
     }
-    const a = Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: false })
+    // A browser has no UI thread to hand it to.
+    const how = { duration: ms, easing, useNativeDriver: native && Platform.OS !== 'web' }
+    const a = Animated.timing(v, { ...how, toValue: 1 })
     const loop = yoyo
-      ? Animated.loop(
-          Animated.sequence([
-            a,
-            Animated.timing(v, { toValue: 0, duration: ms, easing: Easing.linear, useNativeDriver: false }),
-          ]),
-        )
+      ? Animated.loop(Animated.sequence([a, Animated.timing(v, { ...how, toValue: 0 })]))
       : Animated.loop(a)
     loop.start()
     return () => {
       loop.stop()
       v.setValue(0)
     }
-  }, [ms, run, yoyo, rest, still, v])
+  }, [ms, run, yoyo, rest, still, native, easing, v])
   return v
 }

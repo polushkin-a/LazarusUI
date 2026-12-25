@@ -1,0 +1,75 @@
+/* PageDots — a pill of page dots, the current one a dash along the way the pages turn. */
+@layer vessel {
+  .vsl-page-dots {
+    --_dot: var(--vsl-page-dots-size, calc(6px * var(--vsl-scale, 1)));
+    display: inline-flex;
+    align-items: stretch;
+    justify-content: center;
+    height: calc(28px * var(--vsl-scale, 1));
+    padding: 0 calc(9px * var(--vsl-scale, 1));
+    box-sizing: border-box;
+    border-radius: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--vsl-s1);
+  }
+  .vsl-page-dots[data-landscape] {
+    flex-direction: column;
+    width: calc(28px * var(--vsl-scale, 1));
+    height: auto;
+    padding: calc(9px * var(--vsl-scale, 1)) 0;
+  }
+  /* The button is as thick as the pill and reaches halfway to the next dot; the dot is drawn in it. */
+  .vsl-page-dots__dot {
+    border: none;
+    padding: 0 calc(3px * var(--vsl-scale, 1));
+    background: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .vsl-page-dots__dot:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -4px;
+    border-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+  }
+  .vsl-page-dots[data-landscape] .vsl-page-dots__dot {
+    padding: calc(3px * var(--vsl-scale, 1)) 0;
+  }
+  .vsl-page-dots__dot::before {
+    content: "";
+    width: var(--_dot);
+    height: var(--_dot);
+    border-radius: calc(var(--_dot) / 2);
+    background: var(--vsl-on-var);
+    opacity: 0.5;
+    transition:
+      width 0.2s var(--vsl-fx),
+      height 0.2s var(--vsl-fx);
+  }
+  .vsl-page-dots__dot[aria-current]::before {
+    width: calc(20px * var(--vsl-scale, 1));
+    background: var(--vsl-on);
+    opacity: 1;
+  }
+  .vsl-page-dots[data-landscape] .vsl-page-dots__dot[aria-current]::before {
+    width: var(--_dot);
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  @media (hover: hover) {
+    .vsl-page-dots__dot:hover::before {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vsl-page-dots__dot::before {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .vsl-page-dots__dot::before {
+      background: CanvasText;
+    }
+    .vsl-page-dots__dot[aria-current]::before {
+      background: Highlight;
+    }
+  }
+}

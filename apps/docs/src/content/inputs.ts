@@ -80,6 +80,8 @@ export const INPUTS: DocPage[] = [
       ['--vsl-button-font-size', '15 / 14 / 13'],
       ['--vsl-button-font-family', 'var(--vsl-font-ui)'],
       ['--vsl-button-font-weight', '700'],
+      ['--vsl-button-bg / -fg', 'by variant'],
+      ['--vsl-button-icon-size', '18 / 17 / 16'],
     ],
     a11y: [
       'A native `<button>` (`type="button"` unless you pass `submit`), so Enter / Space and form semantics just work.',
@@ -124,6 +126,12 @@ export const INPUTS: DocPage[] = [
       ['--vsl-fab-size', '56'],
       ['--vsl-fab-radius', '18'],
       ['--vsl-fab-shadow', 'none'],
+      ['--vsl-icon-button-fg', 'by variant'],
+      ['--vsl-icon-button-glyph', 'by size'],
+      ['--vsl-icon-button-radius-pressed / -selected', 'size × 0.29 / size ÷ 3'],
+      ['--vsl-fab-radius-pressed', '28'],
+      ['--vsl-fab-glyph', '26'],
+      ['--vsl-fab-font-size', '15'],
     ],
     a11y: ['`selected` is announced through `aria-pressed`.', '`title` doubles as `aria-label` unless you pass one.'],
   },
@@ -177,6 +185,9 @@ export const INPUTS: DocPage[] = [
       ['--vsl-field-ring', 'var(--vsl-primary)'],
       ['--vsl-label-font-size', '13.5'],
       ['--vsl-helper-font-size', '12'],
+      ['--vsl-field-gap', '7'],
+      ['--vsl-label-color', 'var(--vsl-on)'],
+      ['--vsl-text-area-min-height', '104'],
     ],
     a11y: [
       'The caption is a `<label for>` bound to the input, and a click anywhere on the pill focuses it.',
@@ -217,6 +228,8 @@ export const INPUTS: DocPage[] = [
     tokens: [
       ['--vsl-search-height', '42'],
       ['--vsl-search-radius', '21'],
+      ['--vsl-field-radius-inner', '10 (the buttons of SecretField)'],
+      ['--vsl-field-action-font-size', '13'],
     ],
   },
   {
@@ -241,6 +254,7 @@ export const INPUTS: DocPage[] = [
       ['--vsl-stepper-radius', '22'],
       ['--vsl-stepper-button', '36'],
       ['--vsl-stepper-font-size', '17'],
+      ['--vsl-stepper-value-width', '64 (84 with a unit)'],
     ],
     a11y: ['The value is a `spinbutton`: ↑ / ↓ step it, Enter opens typing.'],
   },

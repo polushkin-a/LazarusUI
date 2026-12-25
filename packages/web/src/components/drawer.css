@@ -23,7 +23,7 @@
     background: transparent;
   }
   .vsl-drawer {
-    --_from: 100%;
+    --_from: calc(100% * var(--vsl-dir, 1));
     position: relative;
     --_r: var(--vsl-drawer-radius, calc(28px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     box-sizing: border-box;
@@ -43,9 +43,6 @@
     font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     line-height: 1.45;
     animation: vslDrawerIn 0.6s var(--vsl-sp-def);
-  }
-  .vsl-drawer:dir(rtl) {
-    --_from: -100%;
   }
   /* The spring takes it a little past its place: exactly that much of its own colour fills the edge. */
   .vsl-drawer::after {
@@ -68,14 +65,11 @@
     animation-duration: 0.43s;
   }
   .vsl-drawer[data-side="start"] {
-    --_from: -100%;
+    --_from: calc(-100% * var(--vsl-dir, 1));
     margin-inline: 0 auto;
     border-radius: 0;
     border-start-end-radius: var(--_r);
     border-end-end-radius: var(--_r);
-  }
-  .vsl-drawer[data-side="start"]:dir(rtl) {
-    --_from: 100%;
   }
   .vsl-drawer[data-side="bottom"] {
     width: 100%;

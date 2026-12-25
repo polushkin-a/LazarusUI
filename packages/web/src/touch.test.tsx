@@ -2,7 +2,7 @@
 // scripts/visual/gestures.mjs.)
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { GridCanvas, RangeSlider, Slider, VolumeFader } from '.'
+import { GridCanvas, RangeSlider, Slider, Fader } from '.'
 
 const box = { left: 0, right: 100, width: 100, top: 0, bottom: 40, height: 40, x: 0, y: 0, toJSON: () => ({}) }
 const at = (x: number, more = {}) => ({ clientX: x, clientY: 20, button: 0, pointerId: 1, ...more })
@@ -34,8 +34,8 @@ it('a finger on a slider: nothing until it moves along the track; a tap sets the
 
 it('a second pointer neither moves a slider nor ends its drag', () => {
   const [onChange, onChangeEnd] = [vi.fn(), vi.fn()]
-  render(<VolumeFader label="Volume" min={0} max={100} step={1} defaultValue={10} {...{ onChange, onChangeEnd }} />)
-  const el = track('.vsl-volume-fader__track')
+  render(<Fader label="Volume" min={0} max={100} step={1} defaultValue={10} {...{ onChange, onChangeEnd }} />)
+  const el = track('.vsl-fader__track')
   fireEvent.pointerDown(el, at(20))
   fireEvent.pointerDown(el, at(90, { pointerId: 2 }))
   fireEvent.pointerMove(el, at(95, { pointerId: 2 }))

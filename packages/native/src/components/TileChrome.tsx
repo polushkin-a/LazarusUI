@@ -3,7 +3,6 @@
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
 // OUTSIDE the tile, as the DOM draws them with box-shadow.
 import { useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ARROW_ICON, type Edge, FONT, type Theme } from '@vessel-ui/core'
@@ -18,16 +17,13 @@ export function ChromeRing({
   width,
   gap = 0,
   radius = 24,
-  inset,
 }: {
   color: string
   width: number
   gap?: number
   radius?: number
-  /** Draw the ring INSIDE the box instead (the edit-mode outline sits 8px out but is a hairline). */
-  inset?: boolean
 }) {
-  const out = inset ? 0 : gap + width
+  const out = gap + width
   return (
     <View
       pointerEvents="none"
@@ -346,55 +342,4 @@ export function liftStyle(ok: boolean) {
     shadowOffset: { width: 0, height: 18 },
     elevation: 12,
   }
-}
-
-/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed (--vsl-s3, r24, 48 tall). */
-export function UndoBar({
-  t,
-  label,
-  onUndo,
-  labels: own,
-}: {
-  t: Theme
-  label: string
-  onUndo: () => void
-  /** `undo`. */
-  labels?: LabelsOf<'grid'>
-}) {
-  const labels = useLabels('grid', own)
-  return (
-    <View
-      style={{
-        minHeight: 48,
-        borderRadius: rad(t, 24),
-        backgroundColor: t.s3,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingLeft: 14,
-        paddingRight: 6,
-        alignSelf: 'center',
-        shadowColor: '#000',
-        shadowOpacity: 0.28,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 10 },
-        elevation: 8,
-      }}
-    >
-      <Icon name="delete" size={18} color={t.onVar} />
-      <Text numberOfLines={1} style={{ fontFamily: FONT.uiSemi, fontSize: 13, fontWeight: '600', color: t.on }}>
-        {label}
-      </Text>
-      <Pressable
-        onPress={onUndo}
-        accessibilityRole="button"
-        hitSlop={6}
-        style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: rad(t, 18), justifyContent: 'center' }}
-      >
-        <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.primary }}>
-          {labels.undo}
-        </Text>
-      </Pressable>
-    </View>
-  )
 }

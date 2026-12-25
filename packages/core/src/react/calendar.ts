@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import { addMonths, type DayLimits, dayOff, monthWeeks, today, weekStartOf } from '../calendar'
+import { useState, useSyncExternalStore } from 'react'
+import { addMonths, type DayLimits, dayOff, monthWeeks, today, utcToday, weekStartOf } from '../calendar'
 import { useControlled } from './controlled'
+
+const never = () => () => {}
 
 /** What a Calendar keeps: the chosen day and the month it shows. */
 export function useCalendar({
@@ -20,18 +22,22 @@ export function useCalendar({
   weekStart?: number
 }) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
-  const now = today()
+  // A server's day may be another than the browser's: there, and for the browser's first render, no day is today.
+  const now = useSyncExternalStore(never, today, () => '')
   const within = (day: string) => (day < min ? min : day > max ? max : day)
-  const [on, setOn] = useState(() => within(value || now))
+  // The day gone to; before that it is the value's, or today's.
+  const [gone, setOn] = useState<string>()
+  const on = gone ?? within(value || now || utcToday())
   // A value set from outside brings its month into view.
   const [seen, setSeen] = useState(value)
   if (value !== seen) {
     setSeen(value)
-    if (value) setOn(within(value))
+    setOn(value ? within(value) : (gone ?? within(seen)))
   }
   const off = (day: string) => dayOff(day, { min, max, isDayDisabled })
   return {
     value,
+    /** Today; '' while the page is a server's. */
     now,
     weekStart,
     /** A day of the month shown; on the web the one the keys are on. */

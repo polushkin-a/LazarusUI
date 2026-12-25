@@ -1,12 +1,15 @@
 // RN twin of web/components/numberfield — NumberField.
 import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
-import { Platform, Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
+import { Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
-import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
+import { FieldBox, type FieldProps, inputWith, BARE_INPUT, numberKeyboard } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
+
+// Inside the pill and its ring.
+const BUTTON = { default: 32, medium: 32, small: 28 }
 
 /**
  * NumberField: a number typed into a field, written the way the locale writes it, with − and + at the end (held down,
@@ -36,6 +39,7 @@ export function NumberField({
   helper,
   error,
   icon,
+  size,
   ...box
 }: FieldProps &
   NumberFormat & {
@@ -75,8 +79,8 @@ export function NumberField({
         onPressOut={release}
         style={(s) =>
           sized(t, {
-            width: 32,
-            height: 32,
+            width: BUTTON[size ?? 'default'],
+            height: BUTTON[size ?? 'default'],
             borderRadius: rad(t, 12),
             alignItems: 'center',
             justifyContent: 'center',
@@ -91,7 +95,7 @@ export function NumberField({
   }
   return (
     <FieldBox
-      {...{ t, label, required, helper, error, icon, disabled, focus }}
+      {...{ t, label, required, helper, error, icon, disabled, focus, size }}
       onPress={() => input.current?.focus()}
       endPad={hideButtons ? 12 : 4}
       box={boxStyle(box)}
@@ -115,8 +119,7 @@ export function NumberField({
             value: num.text,
             placeholder,
             placeholderTextColor: t.onVar,
-            // The decimal pad of iOS has no minus.
-            keyboardType: min >= 0 ? 'decimal-pad' : Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric',
+            keyboardType: numberKeyboard(min),
             accessibilityLabel: label ?? placeholder,
             accessibilityHint: error ?? helper,
             ...ariaState({ disabled: !!disabled }),

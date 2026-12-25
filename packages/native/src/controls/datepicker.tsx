@@ -2,7 +2,7 @@
 import { useLabels, useLocale, useDateField } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { useRef, useState } from 'react'
-import { Keyboard, TextInput, type TextInputInstance } from 'react-native'
+import { Keyboard, Platform, TextInput, type TextInputInstance } from 'react-native'
 import { dayOrder } from '@vessel-ui/core/internal'
 import { ariaState, ui, useMergedRef, useT, sized } from './base'
 import { IconButton } from './buttons'
@@ -12,7 +12,7 @@ import { Popover } from './popover'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /**
- * DatePicker: a date typed into a field the way the locale writes it, or picked from a Calendar that opens at its end.
+ * DatePicker: a date typed into a field the way the locale (or `format`) writes it, or picked from a Calendar that opens at its end.
  * The value is an ISO day (`2026-03-01`), whatever is shown. A text that is no date, or one that can't be picked, stays
  * there with a message, and the value is empty until it is put right.
  */
@@ -24,6 +24,7 @@ export function DatePicker({
   max,
   isDayDisabled,
   locale: ownLocale,
+  format,
   weekStart,
   labels: own,
   open,
@@ -37,6 +38,7 @@ export function DatePicker({
   helper,
   error,
   icon,
+  size,
   inputProps,
   inputRef,
   t: tp,
@@ -46,6 +48,9 @@ export function DatePicker({
     /** The day as `YYYY-MM-DD`, `''` for none (controlled). Leave out for an uncontrolled field. */
     value?: string
     defaultValue?: string
+    /** How the day is written and typed: `dd.MM.yyyy`, `yyyy-MM-dd`, `d MMM yyyy` (`MMM` `MMMM` are the month's name).
+     * Default: the way of the `locale`, which is that of the VesselProvider or of the user's device. */
+    format?: string
     /** Fires with the day as `YYYY-MM-DD`, or `''` when the field is emptied or holds no usable date. */
     onChange?: (day: string) => void
     /** Whether the calendar is open (controlled); leave out and the field keeps it itself. */
@@ -59,7 +64,8 @@ export function DatePicker({
   const labels = useLabels('datePicker', own)
   const locale = useLocale(ownLocale)
   const t = useT(tp)
-  const day = useDateField({ value: valueProp, defaultValue, onChange, locale, min, max, isDayDisabled })
+  const day = useDateField({ value: valueProp, defaultValue, onChange, locale, format, min, max, isDayDisabled })
+  const { pattern, named } = dayOrder({ locale, format })
   const problem = day.problem && (day.problem === 'format' ? labels.format : labels.range)
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
@@ -67,7 +73,7 @@ export function DatePicker({
   const title = labels.open
   return (
     <FieldBox
-      {...{ t, label, required, helper, icon, disabled, focus }}
+      {...{ t, label, required, helper, icon, disabled, focus, size }}
       error={wrong}
       onPress={() => input.current?.focus()}
       endPad={4}
@@ -86,7 +92,15 @@ export function DatePicker({
             if (on) Keyboard.dismiss()
             onOpenChange?.(on)
           }}
-          trigger={<IconButton icon="calendar_month" size={34} title={title} disabled={disabled || readOnly} t={t} />}
+          trigger={
+            <IconButton
+              icon="calendar_month"
+              size={size === 'small' ? 30 : 34}
+              title={title}
+              disabled={disabled || readOnly}
+              t={t}
+            />
+          }
         >
           {(close) => (
             <Calendar
@@ -106,9 +120,9 @@ export function DatePicker({
         {...inputWith(
           {
             value: day.text,
-            placeholder: placeholder ?? labels.pattern(dayOrder(locale).pattern),
+            placeholder: placeholder ?? labels.pattern(pattern),
             placeholderTextColor: t.onVar,
-            keyboardType: 'numbers-and-punctuation',
+            keyboardType: named ? 'default' : Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric',
             accessibilityLabel: label ?? title,
             accessibilityHint: wrong ?? helper,
             ...ariaState({ disabled: !!disabled }),

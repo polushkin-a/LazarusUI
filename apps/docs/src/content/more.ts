@@ -37,7 +37,7 @@ export const MORE: DocPage[] = [
     demos: [
       {
         title: 'Basics',
-        text: 'Click or press Enter on the pad, then press the combination. Escape cancels; the clear button empties it.',
+        text: 'Click or press Enter on the pad, then press the combination. Escape cancels; the clear button empties it. It keeps the combination itself (`defaultCombo`), or shows yours (`combo`). It needs a keyboard: the React Native one on a phone only shows a combination.',
         code: `function Demo() {
   const [combo, setCombo] = useState(['Ctrl', 'Shift', 'O'])
   return (
@@ -64,12 +64,12 @@ export const MORE: DocPage[] = [
     demos: [
       {
         title: 'PathField',
-        text: '`onBrowse` opens your picker; `onDropPath(name, file)` gets a dropped file or folder. A web page is told only its name; in Electron the full path comes from `webUtils.getPathForFile(file)`.',
+        text: 'A field as the others: `label`, `helper`, `error`, `required`, `disabled` and, in a form, `name`. `onBrowse` opens your picker; `onDropPath(name, file)` gets a dropped file or folder. A web page is told only its name; in Electron the full path comes from `webUtils.getPathForFile(file)`.',
         code: `function Demo() {
   const [path, setPath] = useState('')
   return (
     <Stack gap={16} width={420}>
-      <PathField value={path} placeholder="Choose a folder" onBrowse={() => setPath('D:\\\\Recordings')} onDropPath={setPath} />
+      <PathField label="Save to" value={path} placeholder="Choose a folder" onBrowse={() => setPath('D:\\\\Recordings')} onDropPath={setPath} />
       <PathField value="C:\\Program Files\\Tool" error="This folder is read-only" />
     </Stack>
   )
@@ -86,7 +86,14 @@ export const MORE: DocPage[] = [
 </Grid>`,
       },
     ],
+    tokens: [
+      ['--vsl-field-height / -radius / -bg', 'the field family (PathField)'],
+      ['--vsl-drop-area-height', '150'],
+      ['--vsl-drop-area-radius', '22'],
+      ['--vsl-drop-area-bg', 'transparent'],
+    ],
     a11y: [
+      'The path is a read-only text to a screen reader; its Browse button opens the picker.',
       'The drop area is a real button, so the keyboard picks files where a mouse would drop them.',
       'Texts (`Drop files here`, `Release to drop`, `or browse`, `Browse`) go through `labels`.',
     ],
@@ -149,6 +156,11 @@ export const MORE: DocPage[] = [
         center: true,
       },
     ],
+    tokens: [
+      ['--vsl-floating-tab-bar-bg / -selected', 'var(--vsl-s3) / var(--vsl-pc)'],
+      ['--vsl-floating-tab-bar-radius', '32'],
+      ['--vsl-floating-tab-radius', '26'],
+    ],
     a11y: ['A `tablist`: one tab stop, ← → Home End move and select; the collapsed tabs are named by their label.'],
   },
   {
@@ -178,6 +190,12 @@ export const MORE: DocPage[] = [
 }`,
         center: true,
       },
+    ],
+    tokens: [
+      ['--vsl-page-strip-bg', 'var(--vsl-s1)'],
+      ['--vsl-page-strip-radius', '24'],
+      ['--vsl-page-card-bg', 'var(--vsl-s2)'],
+      ['--vsl-page-card-radius', '12'],
     ],
     a11y: [
       'Cards are buttons; the current one carries `aria-current="page"`. `labels.page` names each card, `labels.add` the add card.',

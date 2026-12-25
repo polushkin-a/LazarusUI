@@ -9,9 +9,11 @@ The first release.
 
 - `@vessel-ui/web`: components for React DOM, from buttons and fields to tables, pickers, overlays and toasts, and
   `GridCanvas`, a paged board of tiles to drag and resize.
-  Forms, touch, right-to-left, server rendering and a screen reader are part of every control.
+  Forms, touch, right-to-left, server rendering and a screen reader are part of every control. A `Slider` takes marks,
+  steps that change between them and a fill from any point; a `DatePicker` takes dates typed in the user's own format or
+  yours, and picked from a calendar.
 - `@vessel-ui/native`: the same components, with the same props, for iOS, Android and react-native-web, and `GridView`
   with gestures.
-- `@vessel-ui/core`: 23 palettes, `createTheme`, 247 icons, the grid's engine and its collision rules.
+- `@vessel-ui/core`: 23 palettes, `createTheme`, 294 icons, the grid's engine and its collision rules.
 
 Used the sources from this repository before? [Every renamed prop](docs/MIGRATION.md).

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { genTokens, hueTones, oklch, PALETTE_ORDER, type Tokens } from './palettes'
-import { getTheme, huePaint, themeCssVars } from './theme'
+import { genTokens, oklch, PALETTE_ORDER, type Tokens } from './palettes'
 
 const HEX = /^#[0-9a-f]{6}$/
 const rgb = (h: string): [number, number, number] => [
@@ -99,33 +98,5 @@ describe('genTokens', () => {
     const [pr, , pb] = rgb(genTokens('palenight', 'dark').crit)
     expect(cb).toBeGreaterThan(pb) // crimson crit (hue 350) carries far more blue than a plain red crit
     expect(pr).toBeGreaterThan(pb) // … and that plain red crit stays red-dominant
-  })
-})
-
-describe('tile accent hues and the fader handle', () => {
-  it('a hue is bright on dark with dark ink, deep on light with light ink', () => {
-    for (const h of [50, 190, 250, 295, 350]) {
-      const d = hueTones(h, true)
-      const l = hueTones(h, false)
-      expect(lum(d.primary)).toBeGreaterThan(lum(d.onPrimary))
-      expect(lum(l.primary)).toBeLessThan(lum(l.onPrimary))
-      expect(lum(d.pc)).toBeLessThan(lum(d.onPc))
-      expect(lum(l.pc)).toBeGreaterThan(lum(l.onPc))
-    }
-  })
-  it('the handle is the light ink on dark and the slider colour on light', () => {
-    const dark = getTheme('palenight', 'dark')
-    const light = getTheme('palenight', 'light')
-    expect(themeCssVars(dark)['--vsl-fader-hd']).toBe(dark.on)
-    expect(themeCssVars(light)['--vsl-fader-hd']).toBe(light.primary)
-  })
-  it("an item's own hue resolves per theme; its handle follows the same rule", () => {
-    const dark = getTheme('palenight', 'dark')
-    const light = getTheme('palenight', 'light')
-    expect(huePaint(dark, 210, 'primary')).toBe(oklch(0.8, 0.14, 210))
-    expect(huePaint(light, 210, 'on-pc')).toBe(oklch(0.28, 0.12, 210))
-    expect(huePaint(dark, 210, 'hd')).toBe(dark.on)
-    expect(huePaint(light, 210, 'hd')).toBe(oklch(0.56, 0.17, 210))
-    expect(huePaint(light, 210, 'nope')).toBe('transparent')
   })
 })

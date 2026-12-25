@@ -5,9 +5,11 @@ import { useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
-import { BARE_INPUT, type InputAccess, inputWith, ring } from './fieldbox'
+import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
+import { BARE_INPUT, type FieldSize, type InputAccess, inputWith, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
+
+const HEIGHT: Record<FieldSize, number> = { default: 42, medium: 40, small: 36 }
 
 /** Search bar: an h42 pill; a live match count + clear while typing. */
 export function SearchBar({
@@ -18,6 +20,8 @@ export function SearchBar({
   onChange: onChangeProp,
   onSubmit,
   icon = 'search',
+  disabled,
+  size = 'default',
   labels: own,
   inputProps,
   inputRef,
@@ -35,6 +39,9 @@ export function SearchBar({
   onSubmit?: (v: string) => void
   /** Leading icon (default `search`); `null` hides it. */
   icon?: IconSource | null
+  disabled?: boolean
+  /** Its height: 42, 40 or 36. */
+  size?: FieldSize
   /** `clear` names the ✕ button; `placeholder` stands in for the prop. */
   labels?: LabelsOf<'searchBar'>
   t?: Theme
@@ -51,13 +58,15 @@ export function SearchBar({
       accessibilityRole={Platform.OS === 'web' ? 'search' : undefined}
       accessible={false}
       tabIndex={-1}
+      disabled={disabled}
       onPress={() => ref.current?.focus()}
       {...handleProps(box)}
       style={(s) => [
         sized(t, {
-          minHeight: 42,
+          minHeight: HEIGHT[size],
+          opacity: disabled ? 0.45 : 1,
           borderRadius: rad(t, 21),
-          backgroundColor: pstate(s).hovered ? t.s3 : t.s2,
+          backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
@@ -80,6 +89,8 @@ export function SearchBar({
             placeholder,
             placeholderTextColor: t.onVar,
             onChangeText: onChange,
+            editable: !disabled,
+            ...ariaState({ disabled: !!disabled }),
             returnKeyType: 'search',
             onSubmitEditing: () => onSubmit?.(value),
             onFocus: () => setFocus(true),
@@ -94,13 +105,14 @@ export function SearchBar({
       ) : null}
       {value ? (
         <Pressable
-          {...a11yProps({ label: labels.clear })}
+          {...a11yProps({ label: labels.clear }, disabled)}
+          disabled={disabled}
           onPress={() => {
             onChange('')
             // the button goes away with the query; keep the focus in the field
             ref.current?.focus()
           }}
-          hitSlop={6}
+          hitSlop={12}
         >
           {(s) => <Icon name="cancel" filled size={px(t, 19)} color={pstate(s).hovered ? t.on : t.onVar} />}
         </Pressable>

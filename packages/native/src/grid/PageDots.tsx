@@ -1,4 +1,4 @@
-import { useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { Pressable, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
@@ -8,16 +8,26 @@ export interface PageDotsProps {
   t: Theme
   /** How many pages there are. */
   count: number
-  /** The current page, from 0. */
-  page: number
-  onPageChange: (page: number) => void
+  /** The current page, from 0 (controlled). Leave out for dots that keep it themselves. */
+  page?: number
+  defaultPage?: number
+  onPageChange?: (page: number) => void
   landscape?: boolean
   /** `page` names a dot by its number, from 1. */
   labels?: LabelsOf<'grid'>
 }
 
-export function PageDots({ t, count, page, onPageChange, landscape = false, labels: own }: PageDotsProps) {
+export function PageDots({
+  t,
+  count,
+  page: pageProp,
+  defaultPage = 0,
+  onPageChange,
+  landscape = false,
+  labels: own,
+}: PageDotsProps) {
   const labels = useLabels('grid', own)
+  const [current, setPage] = useControlled(pageProp, defaultPage, onPageChange)
   return (
     // A floating s1 pill (28 thick, 12px ends): under the grid in portrait; in landscape the same pill stood up on the
     // right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.
@@ -33,14 +43,14 @@ export function PageDots({ t, count, page, onPageChange, landscape = false, labe
       })}
     >
       {Array.from({ length: count }).map((_, i) => {
-        const active = i === page
+        const active = i === current
         // The active dot elongates ALONG the paging axis: wide in portrait (horizontal pager), tall in the
         // landscape side column (vertical pager).
         const long = active ? 20 : 6
         return (
           <Pressable
             key={i}
-            onPress={() => onPageChange(i)}
+            onPress={() => setPage(i)}
             // reaches past the pill's edge across the axis; along it, to halfway between two dots
             hitSlop={
               landscape ? { left: 19, right: 19, top: 3, bottom: 3 } : { top: 19, bottom: 19, left: 3, right: 3 }

@@ -1,6 +1,8 @@
 // The frame the text-like fields share: a label, a 44px pill, and an error or helper line. Not part of the public API.
 import type { ReactNode, Ref } from 'react'
 import {
+  type KeyboardTypeOptions,
+  Platform,
   Pressable,
   Text,
   type TextInputInstance,
@@ -13,6 +15,10 @@ import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { pstate, ui, rad, px, sized } from './base'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'
+
+/** The keyboard for a number that is at least `min`: the decimal pad of iOS has no minus. */
+export const numberKeyboard = (min: number): KeyboardTypeOptions =>
+  min >= 0 ? 'decimal-pad' : Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'
 
 /** What every text input in a pill starts from: no room of its own above and below (Android adds some), so the pill
  * decides its height; and no focus outline of react-native-web: the ring is ours. */
@@ -140,6 +146,10 @@ export interface InputAccess {
   inputRef?: Ref<TextInputInstance>
 }
 
+/** The heights of a field: 44, 40 and 36. */
+export type FieldSize = 'default' | 'medium' | 'small'
+const FIELD_H: Record<FieldSize, number> = { default: 44, medium: 40, small: 36 }
+
 /** What the fields built on FieldBox take besides their own props. */
 export interface FieldProps extends InputAccess {
   /** Text above the field, and its accessible name. */
@@ -156,6 +166,7 @@ export interface FieldProps extends InputAccess {
   disabled?: boolean
   /** Shows its value, but can't be changed. */
   readOnly?: boolean
+  size?: FieldSize
   t?: Theme
 }
 
@@ -169,7 +180,9 @@ export function FieldBox({
   icon,
   disabled,
   focus,
+  size = 'default',
   onPress,
+  start,
   end,
   endPad = 12,
   below,
@@ -180,6 +193,8 @@ export function FieldBox({
   t: Theme
   focus?: boolean
   onPress: () => void
+  /** In place of the `icon`. */
+  start?: ReactNode
   end?: ReactNode
   /** Room after `end`: less when it is a button. */
   endPad?: number
@@ -198,20 +213,20 @@ export function FieldBox({
         onPress={onPress}
         style={(s) =>
           sized(t, {
-            minHeight: 44,
+            minHeight: FIELD_H[size],
             borderRadius: rad(t, 14),
             backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
             flexDirection: 'row',
             alignItems: 'center',
             gap: 10,
-            paddingLeft: icon ? 10 : 12,
+            paddingLeft: icon || start ? 10 : 12,
             paddingRight: endPad,
             opacity: disabled ? 0.45 : 1,
             ...ring(error ? t.crit : focus && t.primary),
           })
         }
       >
-        {icon ? <Icon name={icon} size={px(t, 19)} color={t.onVar} /> : null}
+        {start ?? (icon ? <Icon name={icon} size={px(t, 19)} color={t.onVar} /> : null)}
         {children}
         {end}
       </Pressable>

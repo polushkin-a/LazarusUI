@@ -68,7 +68,7 @@
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .vsl-icon-grid__upload:hover {
+    .vsl-icon-grid__upload:not(:disabled):hover {
       border-color: var(--vsl-primary);
       color: var(--vsl-on);
     }

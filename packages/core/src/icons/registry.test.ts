@@ -35,6 +35,10 @@ describe('icon registry', () => {
     expect(iconPath('chevron-left')).toBe(UI_ICONS.chevron_left)
   })
 
+  it('a name every object has is no icon', () => {
+    for (const name of ['constructor', 'toString', '__proto__']) expect(iconPath(name), name).toBeUndefined()
+  })
+
   it('serves UI glyphs without registration and others only once registered', () => {
     expect(iconPath('close')).toBe(UI_ICONS.close)
     expect(iconPath('sz_probe')).toBeUndefined()

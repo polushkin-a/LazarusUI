@@ -48,7 +48,7 @@ const SCENES: Record<string, ReactElement> = {
       <v.Toggle label="x" card on />
       <v.Switch />
       <v.Check label="x" on />
-      <v.MultiSelect options={opts.map((o) => ({ ...o, current: true }))} value={['a']} />
+      <v.MultiSelect options={opts} value={['a']} />
       <v.IconGrid icons={['mic']} value="mic" onUpload={() => {}} />
       <v.FloatingTabBar options={opts.map((o) => ({ ...o, icon: 'mic' }))} value="a" onChange={() => {}} />
       <v.Breadcrumbs path={['A', 'B']} onBack={() => {}} />
@@ -85,11 +85,11 @@ const SCENES: Record<string, ReactElement> = {
   ),
   sliders: (
     <>
-      <v.Slider label="x" value={50} ticks={[0.5]} scale={['a', 'b']} />
+      <v.Slider label="x" value={50} marks={[{ value: 0, label: 'a' }, 50, { value: 70, label: 'b' }]} />
       <v.Slider value={50} compact icon="mic" />
       <v.Slider value={50} inline />
       <v.HueSlider label="x" value={50} />
-      <v.VolumeFader label="x" value={50} readOnly />
+      <v.Fader label="x" value={50} readOnly />
       <v.RangeSlider label="x" value={[20, 50]} readout />
     </>
   ),
@@ -99,12 +99,7 @@ const SCENES: Record<string, ReactElement> = {
         Text
       </v.Card>
       <v.ListRow icon="mic" title="x" sub="y" chevron />
-      <v.Menu
-        items={[
-          { label: 'x', icon: 'mic', shortcut: 'K' },
-          { label: '-', divider: true },
-        ]}
-      />
+      <v.Menu items={[{ label: 'x', icon: 'mic', shortcut: 'K' }, { divider: true }]} />
       <v.EmptyState icon="mic" title="x" text="y" />
       <v.Alert title="x" action={{ label: 'x', onClick: () => {} }} onClose={() => {}}>
         Text
@@ -173,7 +168,7 @@ function sizes(node: ReactElement, knobs: Partial<VesselProviderProps>) {
   return out
 }
 const LEFT_OVER =
-  /^(left (6 14|22 46)|(width|height) 160 153.3+|borderTopLeftRadius (21 43|999 999)|padding\w+ 24 24|marginTop 48 48)$/
+  /^(left (6 14|22 46)|(width|height) 159.8\d+ 153.1\d+|borderTopLeftRadius (21 43|999 999)|padding\w+ 24 24|marginTop 48 48)$/
 /** Letters in a circle of a set size keep to it, as on the web. */
 const AVATAR = /> (AL|A|\u200E\+1) fontSize/
 const TEXT = /fontSize|lineHeight|letterSpacing/

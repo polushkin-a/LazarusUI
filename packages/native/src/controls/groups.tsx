@@ -1,7 +1,7 @@
 // RN twins of web/components/connectedgroup and scrolltabs — ConnectedGroup, ScrollableTabs.
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View, type ViewStyle } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, isRtl, pstate, Squish, ui, useT, rad, px, sized } from './base'
@@ -41,6 +41,7 @@ export function ConnectedGroup({
   return (
     <ControlFrame t={t} props={frame}>
       {({ handle, style, a11y }) => (
+        // A tab that scrolls away, and the fade of an arrow, end where the round end does.
         <View
           accessibilityRole="radiogroup"
           {...ariaState({ disabled: !!disabled })}
@@ -74,12 +75,16 @@ export function ConnectedGroup({
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 6,
+                    paddingHorizontal: 4,
                     opacity: o.disabled ? 0.4 : 1,
                   })
                 }
               >
                 {sel ? <Icon name="check" size={px(t, 19)} color={fg} /> : null}
-                <Text numberOfLines={1} style={sized(t, { flexShrink: 1, ...ui(700), fontSize: 14, color: fg })}>
+                <Text
+                  numberOfLines={2}
+                  style={sized(t, { flexShrink: 1, textAlign: 'center', ...ui(700), fontSize: 14, color: fg })}
+                >
                   {o.label}
                 </Text>
               </Squish>
@@ -94,8 +99,6 @@ export function ConnectedGroup({
 export interface CatOption {
   value: string
   label: string
-  /** Shows a power glyph (something that's switched off). */
-  off?: boolean
   disabled?: boolean
 }
 
@@ -104,34 +107,39 @@ function ArrowBtn({
   side,
   label,
   onPress,
+  track,
 }: {
   t: Theme
   side: 'start' | 'end'
   label: string
   onPress: () => void
+  /** The colour and the corners of the track it stands on. */
+  track: Pick<ViewStyle, 'backgroundColor' | 'borderRadius'>
 }) {
   const left = (side === 'start') !== isRtl()
   return (
     <Pressable
       {...a11yProps({ label })}
       onPress={onPress}
-      style={sized(t, {
-        position: 'absolute',
-        [side]: 3,
-        top: '50%',
-        marginTop: -16,
-        zIndex: 2,
-        width: 32,
-        height: 32,
-        borderRadius: rad(t, 16),
-        backgroundColor: t.s3,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: t.s2,
-        shadowOffset: { width: left ? 8 : -8, height: 0 },
-        shadowOpacity: 1,
-        shadowRadius: 6,
-      })}
+      style={[
+        sized(t, {
+          position: 'absolute',
+          // A hair past the track, which cuts it off, and framed in its colour: no tab shows around the button.
+          [side]: -1,
+          top: -1,
+          bottom: -1,
+          zIndex: 2,
+          width: 40,
+          borderWidth: 4,
+          backgroundColor: t.s3,
+          alignItems: 'center',
+          justifyContent: 'center',
+          shadowOffset: { width: left ? 8 : -8, height: 0 },
+          shadowOpacity: 1,
+          shadowRadius: 6,
+        }),
+        { borderColor: track.backgroundColor, shadowColor: track.backgroundColor, borderRadius: track.borderRadius },
+      ]}
     >
       <Icon name={left ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.on} />
     </Pressable>
@@ -172,17 +180,21 @@ export function ScrollableTabs({
   const rtl = isRtl()
   const [start, end] = rtl ? [more.right, more.left] : [more.left, more.right]
   const on = rtl ? -step : step
+  const look = boxStyle(box)
+  const track = {
+    backgroundColor: look.backgroundColor ?? t.s2,
+    borderRadius: look.borderRadius ?? px(t, rad(t, 20)),
+  }
   return (
     <View
       {...handleProps(box)}
-      style={[
-        sized(t, { position: 'relative', borderRadius: rad(t, 20), backgroundColor: t.s2, alignSelf: 'stretch' }),
-        boxStyle(box),
-      ]}
+      style={[{ position: 'relative', alignSelf: 'stretch', overflow: 'hidden', ...track }, look]}
     >
-      {start ? <ArrowBtn t={t} side="start" label={labels.scrollBack} onPress={() => strip.scrollBy(-on)} /> : null}
-      <View accessibilityRole="tablist">
-        <Strip strip={strip} style={sized(t, { padding: 3, gap: 4 })}>
+      {start ? (
+        <ArrowBtn t={t} side="start" label={labels.scrollBack} track={track} onPress={() => strip.scrollBy(-on)} />
+      ) : null}
+      <View accessibilityRole="tablist" style={sized(t, { paddingHorizontal: 3 })}>
+        <Strip strip={strip} style={sized(t, { paddingVertical: 3, gap: 4 })}>
           {options.map((o) => {
             const sel = o.value === value
             return (
@@ -207,19 +219,16 @@ export function ScrollableTabs({
               >
                 {(s) => {
                   const fg = sel ? t.onPc : pstate(s).hovered ? t.on : t.onVar
-                  return (
-                    <>
-                      <Text style={sized(t, { ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg })}>{o.label}</Text>
-                      {o.off ? <Icon name="power_settings_new" size={px(t, 14)} color={fg} /> : null}
-                    </>
-                  )
+                  return <Text style={sized(t, { ...ui(sel ? 700 : 600), fontSize: 13.5, color: fg })}>{o.label}</Text>
                 }}
               </Pressable>
             )
           })}
         </Strip>
       </View>
-      {end ? <ArrowBtn t={t} side="end" label={labels.scrollForward} onPress={() => strip.scrollBy(on)} /> : null}
+      {end ? (
+        <ArrowBtn t={t} side="end" label={labels.scrollForward} track={track} onPress={() => strip.scrollBy(on)} />
+      ) : null}
     </View>
   )
 }

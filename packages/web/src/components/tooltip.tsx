@@ -1,7 +1,7 @@
 'use client'
 // Tooltip: a hint bubble with an optional shortcut keycap, on hover and focus.
 // Parts: .vsl-tooltip · __bubble · __shortcut. Tokens: --vsl-tooltip-bg (--vsl-s3) · --vsl-tooltip-radius 10 ·
-// --vsl-tooltip-font-size 12.5 · --vsl-tooltip-max-width · --vsl-tooltip-white-space (nowrap) · --vsl-z-tooltip 1100.
+// --vsl-tooltip-font-size 12.5 · --vsl-tooltip-max-width 280 · --vsl-tooltip-white-space (normal) · --vsl-z-tooltip 1100.
 // APG tooltip: the trigger (the single child element) carries `aria-describedby`; the bubble shows on hover and on
 // keyboard focus, stays while the pointer is over it, and Esc hides it (WCAG 1.4.13). It's shown in the top layer
 // (`popover`), placed above the trigger — below when there's no room — so no `overflow: hidden` parent clips it.

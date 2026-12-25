@@ -1,16 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  cellSize,
-  createTheme,
-  DEFAULT_PALETTE,
-  getTheme,
-  level,
-  OLED_THEME,
-  PALETTE_LIST,
-  themeCssVars,
-  zone,
-  zoneFill,
-} from './theme'
+import { cellSize, createTheme, DEFAULT_PALETTE, getTheme, level, PALETTE_LIST, themeCssVars, zone } from './theme'
 
 describe('theme', () => {
   const dark = getTheme('palenight', 'dark')
@@ -20,7 +9,20 @@ describe('theme', () => {
     expect(PALETTE_LIST).toHaveLength(23)
     expect(dark.bg).toMatch(/^#[0-9a-f]{6}$/)
     expect(dark.shadowCard.elevation).toBeGreaterThan(light.shadowCard.elevation)
-    expect(OLED_THEME.bg).toBe('#000000')
+  })
+
+  it('a red brand moves the error colour away from itself, in both schemes', () => {
+    const hue = (hex: string) => {
+      const [r = 0, , b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+      return b / r
+    }
+    for (const scheme of ['light', 'dark'] as const) {
+      const red = createTheme({ seed: { h: 25, c: 0.2 }, scheme })
+      const blue = createTheme({ seed: { h: 250, c: 0.2 }, scheme })
+      expect(hue(red.crit)).toBeGreaterThan(hue(blue.crit) + 0.15) // magenta, not red
+      expect(blue.crit).toBe(getTheme('cobalt', scheme).crit)
+      expect(createTheme({ seed: { h: 25, c: 0.02 }, scheme }).crit).toBe(blue.crit) // a warm grey is no red
+    }
   })
 
   it('emits CSS custom properties for the DOM', () => {
@@ -65,11 +67,6 @@ describe('theme', () => {
     expect([50, 15, 5].map((v) => level(v, 20, 10))).toEqual([0, 1, 2])
     expect([zone(dark, 50, 75, 85), zone(dark, 80, 75, 85), zone(dark, 90, 75, 85)]).toEqual([
       dark.ok,
-      dark.warn,
-      dark.crit,
-    ])
-    expect([zoneFill(dark, 50, 75, 85), zoneFill(dark, 80, 75, 85), zoneFill(dark, 90, 75, 85)]).toEqual([
-      dark.primary,
       dark.warn,
       dark.crit,
     ])

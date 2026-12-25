@@ -98,7 +98,7 @@
     box-shadow: inset 0 0 0 2px var(--vsl-crit);
   }
   @media (hover: hover) {
-    .vsl-text-area__input:hover {
+    .vsl-text-area__input:not(:disabled):hover {
       background: var(--vsl-field-bg-hover, var(--vsl-s3));
     }
   }

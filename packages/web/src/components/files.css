@@ -14,14 +14,14 @@
   .vsl-path-field__pill {
     flex: 1;
     min-width: 0;
-    height: calc(44px * var(--vsl-scale, 1));
+    height: var(--vsl-field-height, calc(44px * var(--vsl-scale, 1)));
     box-sizing: border-box;
-    border-radius: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     display: flex;
     align-items: center;
     gap: calc(10px * var(--vsl-scale, 1));
     padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
-    background: var(--vsl-s2);
+    background: var(--vsl-field-bg, var(--vsl-s2));
     color: var(--vsl-on-var);
   }
   .vsl-path-field__pill[data-invalid] {
@@ -53,22 +53,25 @@
   }
   .vsl-path-field__browse {
     width: calc(44px * var(--vsl-scale, 1));
-    height: calc(44px * var(--vsl-scale, 1));
+    height: var(--vsl-field-height, calc(44px * var(--vsl-scale, 1)));
     flex: none;
     border: none;
-    border-radius: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-s3);
     color: var(--vsl-on);
     display: grid;
     place-items: center;
     cursor: pointer;
   }
+  .vsl-path-field__browse:disabled {
+    cursor: default;
+  }
   .vsl-path-field__browse:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .vsl-path-field__browse:hover {
+    .vsl-path-field__browse:not(:disabled):hover {
       background: var(--vsl-primary);
       color: var(--vsl-on-primary);
     }
@@ -77,24 +80,16 @@
     width: calc(21px * var(--vsl-scale, 1));
     height: calc(21px * var(--vsl-scale, 1));
   }
-  .vsl-path-field__error {
-    font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
-    color: var(--vsl-crit);
-    display: flex;
-    align-items: center;
-    gap: calc(5px * var(--vsl-scale, 1));
-  }
-  .vsl-path-field__error-icon {
-    width: calc(15px * var(--vsl-scale, 1));
-    height: calc(15px * var(--vsl-scale, 1));
+  .vsl-path-field[data-disabled] {
+    opacity: 0.45;
   }
 
   .vsl-drop-area {
     --_bd: var(--vsl-outline);
     --_icon: var(--vsl-on-var);
-    height: calc(150px * var(--vsl-scale, 1));
+    height: var(--vsl-drop-area-height, calc(150px * var(--vsl-scale, 1)));
     box-sizing: border-box;
-    border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-radius: var(--vsl-drop-area-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     padding: 0 calc(20px * var(--vsl-scale, 1));
     display: flex;
     flex-direction: column;
@@ -104,7 +99,7 @@
     text-align: center;
     cursor: pointer;
     color: var(--vsl-on);
-    background: transparent;
+    background: var(--vsl-drop-area-bg, transparent);
     border: 2px dashed var(--_bd);
     position: relative;
     transition:

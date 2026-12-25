@@ -18,15 +18,24 @@ const EXPANDED = 18 + 23 + 6 + 18
 
 export interface FloatingTabBarProps
   extends StyleProps,
-    NativeProps<HTMLAttributes<HTMLDivElement>, 'value' | 'onChange'> {
+    NativeProps<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   options: { value: string; label: string; icon: IconSource; disabled?: boolean }[]
-  value: string
-  onChange: (v: string) => void
+  /** Controlled value; leave out (with `defaultValue`, else the first tab) for an uncontrolled bar. */
+  value?: string
+  defaultValue?: string
+  onChange?: (v: string) => void
 }
 
-export function FloatingTabBar({ options, value, onChange, onKeyDown, ...props }: FloatingTabBarProps) {
+export function FloatingTabBar({
+  options,
+  value: valueProp,
+  defaultValue,
+  onChange,
+  onKeyDown,
+  ...props
+}: FloatingTabBarProps) {
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-floating-tab-bar', props)
-  const { group, item } = useTabList({ options, value, onChange, onKeyDown })
+  const { value, group, item } = useTabList({ options, value: valueProp, defaultValue, onChange, onKeyDown }, props.id)
   // label widths, measured off-screen (and again once the web font lands) so the widths can animate in px
   const ref = useRef<HTMLDivElement>(null)
   const [labelW, setLabelW] = useState<number[]>([])

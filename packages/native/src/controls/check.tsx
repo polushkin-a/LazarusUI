@@ -116,7 +116,6 @@ export interface MultiOption {
   value: string
   label: string
   sub?: string
-  current?: boolean
   /** A glyph before the label. */
   icon?: IconSource
   disabled?: boolean
@@ -222,22 +221,6 @@ export function MultiSelect({
                 <Text style={sized(t, { ...ui(600), fontSize: 14, color: t.on })}>{i.label}</Text>
                 {i.sub ? <Text style={sized(t, { ...ui(400), fontSize: 11.5, color: t.onVar })}>{i.sub}</Text> : null}
               </View>
-              {i.current ? (
-                <Text
-                  style={sized(t, {
-                    ...ui(700),
-                    fontSize: 11,
-                    color: t.ok,
-                    backgroundColor: t.okC,
-                    paddingVertical: 2,
-                    paddingHorizontal: 8,
-                    borderRadius: rad(t, 8),
-                    overflow: 'hidden',
-                  })}
-                >
-                  {labels.inUse}
-                </Text>
-              ) : null}
             </Pressable>
           ))}
         </View>

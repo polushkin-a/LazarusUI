@@ -9,11 +9,7 @@ const MAX = 400
 
 // Oversized files that predate the rule: debt to pay down. This list only ever SHRINKS — split a file below the
 // limit and drop it here. Never add an entry; write the new module small instead.
-const GRANDFATHERED = new Set([
-  'packages/native/src/controls/fields.tsx',
-  'apps/demo/src/dom/parity.web.tsx',
-  'apps/demo/src/sections/parityNative.tsx',
-])
+const GRANDFATHERED = new Set(['apps/demo/src/dom/parity.web.tsx', 'apps/demo/src/sections/parityNative.tsx'])
 
 const args = process.argv.slice(2)
 const files = args.includes('--all')

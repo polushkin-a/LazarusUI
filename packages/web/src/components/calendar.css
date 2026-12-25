@@ -25,8 +25,8 @@
   .vsl-calendar__title::first-letter {
     text-transform: uppercase;
   }
-  .vsl-calendar__head .vsl-icon:dir(rtl) {
-    transform: scaleX(-1);
+  .vsl-calendar__head .vsl-icon {
+    transform: scaleX(var(--vsl-dir, 1));
   }
   .vsl-calendar__grid {
     width: 100%;

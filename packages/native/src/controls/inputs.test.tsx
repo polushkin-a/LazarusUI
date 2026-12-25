@@ -225,7 +225,7 @@ describe('a long list of options', () => {
     } as HTMLElement['scroll']
     return to
   }
-  const row = (name: string) => screen.getByRole('menuitem', { name })
+  const row = (name: string) => screen.getByRole('option', { name })
 
   it('scrolls inside its sheet, and opens with the chosen option in sight', () => {
     const to = scrolls()
@@ -262,41 +262,41 @@ describe('TreeSelect', () => {
       <TreeSelect
         sections={[
           {
-            id: 'cpu',
-            name: 'CPU',
-            icon: 'memory',
+            id: 'docs',
+            name: 'Documents',
+            icon: 'folder',
             total: 3,
             rows: [
-              { path: 'cpu.load', name: 'Load', value: '41 %' },
-              { path: 'cpu.temp', name: 'Temp', value: '90°', crit: true, group: 'Sensors' },
-              { path: 'cpu.fan', name: 'Fan', warn: true, group: 'Sensors' },
+              { path: 'docs/notes', name: 'Notes', value: '12 KB' },
+              { path: 'docs/plan', name: 'Plan', value: '3 MB', crit: true, group: 'Shared' },
+              { path: 'docs/draft', name: 'Draft', warn: true, group: 'Shared' },
             ],
           },
-          { id: 'gpu', name: 'GPU', icon: 'monitor', total: 1, rows: [{ path: 'gpu.load', name: 'GPU load' }] },
-          { id: 'off', name: 'Disk', icon: 'storage', total: 0, rows: [], disabled: true },
+          { id: 'photos', name: 'Photos', icon: 'image', total: 1, rows: [{ path: 'photos/beach', name: 'Beach' }] },
+          { id: 'off', name: 'Archive', icon: 'storage', total: 0, rows: [], disabled: true },
         ]}
       />,
     )
-    const load = screen.getByRole('checkbox', { name: 'Load' })
-    expect(load.getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(load)
-    expect(screen.getByRole('checkbox', { name: 'Load' }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.queryByRole('checkbox', { name: 'GPU load' })).toBeNull()
-    fireEvent.click(screen.getByText('GPU'))
-    expect(screen.getByRole('checkbox', { name: 'GPU load' })).toBeTruthy()
+    const notes = screen.getByRole('checkbox', { name: 'Notes' })
+    expect(notes.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(notes)
+    expect(screen.getByRole('checkbox', { name: 'Notes' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByRole('checkbox', { name: 'Beach' })).toBeNull()
+    fireEvent.click(screen.getByText('Photos'))
+    expect(screen.getByRole('checkbox', { name: 'Beach' })).toBeTruthy()
   })
 })
 
 describe('TreeSelect value', () => {
   const sections = [
     {
-      id: 'cpu',
-      name: 'CPU',
-      icon: 'memory',
+      id: 'docs',
+      name: 'Documents',
+      icon: 'folder',
       total: 2,
       rows: [
-        { path: 'cpu.load', name: 'Load' },
-        { path: 'cpu.fan', name: 'Fan', group: 'Sensors' },
+        { path: 'docs/notes', name: 'Notes' },
+        { path: 'docs/draft', name: 'Draft', group: 'Shared' },
       ],
     },
   ]
@@ -307,27 +307,27 @@ describe('TreeSelect value', () => {
     render(
       <TreeSelect
         sections={sections}
-        defaultValue={['cpu.fan']}
-        defaultExpanded={['cpu', 'cpu/Sensors']}
+        defaultValue={['docs/draft']}
+        defaultExpanded={['docs', 'docs/Shared']}
         onChange={onChange}
       />,
     )
-    expect(ticked('Fan')).toBe('true')
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Load' }))
-    expect(onChange).toHaveBeenLastCalledWith(['cpu.fan', 'cpu.load'])
-    expect(ticked('Load')).toBe('true')
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Fan' }))
-    expect(onChange).toHaveBeenLastCalledWith(['cpu.load'])
+    expect(ticked('Draft')).toBe('true')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Notes' }))
+    expect(onChange).toHaveBeenLastCalledWith(['docs/draft', 'docs/notes'])
+    expect(ticked('Notes')).toBe('true')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Draft' }))
+    expect(onChange).toHaveBeenLastCalledWith(['docs/notes'])
   })
 
   it('controlled: shows the value it is given, whatever is pressed', () => {
     const onChange = vi.fn()
     const { rerender } = render(<TreeSelect sections={sections} value={[]} onChange={onChange} />)
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Load' }))
-    expect(onChange).toHaveBeenCalledWith(['cpu.load'])
-    expect(ticked('Load')).toBe('false')
-    rerender(<TreeSelect sections={sections} value={['cpu.load']} onChange={onChange} />)
-    expect(ticked('Load')).toBe('true')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Notes' }))
+    expect(onChange).toHaveBeenCalledWith(['docs/notes'])
+    expect(ticked('Notes')).toBe('false')
+    rerender(<TreeSelect sections={sections} value={['docs/notes']} onChange={onChange} />)
+    expect(ticked('Notes')).toBe('true')
   })
 })
 
@@ -335,15 +335,21 @@ describe('TreeSelect texts', () => {
   it('the warning, the header count and the select-all action take translations', () => {
     render(
       <TreeSelect
-        labels={{ warn: 'Может тормозить опрос', selectAll: 'Выбрать все', count: (n, of) => `${n} из ${of}` }}
+        labels={{ warn: 'Требует внимания', selectAll: 'Выбрать все', count: (n, of) => `${n} из ${of}` }}
         sections={[
-          { id: 'cpu', name: 'CPU', icon: 'memory', total: 1, rows: [{ path: 'cpu.f', name: 'Fan', warn: true }] },
+          {
+            id: 'docs',
+            name: 'Documents',
+            icon: 'folder',
+            total: 1,
+            rows: [{ path: 'docs/draft', name: 'Draft', warn: true }],
+          },
         ]}
       />,
     )
-    expect(screen.getByText('Может тормозить опрос')).toBeTruthy()
+    expect(screen.getByText('Требует внимания')).toBeTruthy()
     expect(screen.queryByText('Needs attention')).toBeNull()
-    const head = screen.getByLabelText('CPU, 0 из 1')
+    const head = screen.getByLabelText('Documents, 0 из 1')
     // react-native-web keeps accessibilityActions off the DOM: read them from the Pressable's fiber.
     type Fiber = { memoizedProps?: { accessibilityActions?: { name: string; label?: string }[] }; return?: Fiber }
     let f = Object.entries(head).find(([k]) => k.startsWith('__reactFiber'))?.[1] as Fiber | undefined
@@ -357,19 +363,26 @@ describe('TreeSelect, disabled section', () => {
     render(
       <TreeSelect
         sections={[
-          { id: 'off', name: 'Disk', icon: 'storage', total: 1, rows: [{ path: 'd.r', name: 'Read' }], disabled: true },
+          {
+            id: 'off',
+            name: 'Archive',
+            icon: 'storage',
+            total: 1,
+            rows: [{ path: 'd.r', name: 'Read' }],
+            disabled: true,
+          },
         ]}
       />,
     )
     expect(screen.queryByRole('checkbox', { name: 'Read' })).toBeNull()
-    const head = screen.getByLabelText('Disk, 0 of 1')
+    const head = screen.getByLabelText('Archive, 0 of 1')
     const props = Object.entries(head).find(([k]) => k.startsWith('__reactProps'))?.[1] as {
       onAccessibilityAction?: (e: { nativeEvent: { actionName: string } }) => void
     }
     act(() => props.onAccessibilityAction?.({ nativeEvent: { actionName: 'selectAll' } }))
     act(() => props.onAccessibilityAction?.({ nativeEvent: { actionName: 'activate' } }))
     for (const el of head.querySelectorAll('[tabindex], [role="button"]')) fireEvent.click(el)
-    expect(screen.getByLabelText('Disk, 0 of 1')).toBeTruthy()
+    expect(screen.getByLabelText('Archive, 0 of 1')).toBeTruthy()
     expect(screen.queryByRole('checkbox', { name: 'Read' })).toBeNull()
   })
 })

@@ -1,24 +1,26 @@
 'use client'
 // path / drop controls. A path pill with a
 // Browse square that also accepts a dropped file or folder; a dashed drop zone that is also a file-picker button.
-// Parts: .vsl-path-field · __row · __pill[data-over][data-invalid] · __icon · __text[data-set] · __browse ·
-// __browse-icon · __error · __error-icon; .vsl-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
+// Parts: .vsl-path-field[data-disabled] · __row · __pill[data-over][data-invalid] · __icon · __text[data-set] · __browse ·
+// __browse-icon; .vsl-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
 // __browse · __bar · __fill.
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+import { percent } from '@vessel-ui/core/internal'
 import {
   type CSSProperties,
   type DragEvent,
   type HTMLAttributes,
   type ReactNode,
   type Ref,
+  useId,
   useRef,
   useState,
 } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { useDisabled } from '../form'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { cx, type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './files.css'
 
 /**
@@ -61,62 +63,83 @@ function isAccepted(file: File, accept?: string): boolean {
   )
 }
 
-export interface PathFieldProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, never> {
+export interface PathFieldProps
+  extends StyleProps,
+    ControlFrameProps,
+    NativeProps<HTMLAttributes<HTMLDivElement>, never> {
   value: string
   placeholder?: string
   /** Default `folder`. */
   icon?: IconSource
-  error?: ReactNode
   /** Show the drop state from outside (a window-level drag). Default: tracks drags over the field itself. */
   dragOver?: boolean
   onBrowse?: () => void
   /** A file or folder dropped on the field: its name, and the file itself. A browser tells no more; in Electron
    * `webUtils.getPathForFile(file)` gives the full path. */
   onDropPath?: (name: string, file: File) => void
+  disabled?: boolean
+  /** Submits the path with a `<form>` under this name. */
+  name?: string
   /** Its texts. */
   labels?: LabelsOf<'pathField'>
   ref?: Ref<HTMLDivElement>
 }
 
+/** A path and a button that opens the app's own picker. A file or a folder can be dropped on it. */
 export function PathField({
   value,
   placeholder,
   icon = 'folder',
-  error,
   dragOver,
   onBrowse,
   onDropPath,
+  disabled: off,
+  name,
   labels: own,
   ...props
 }: PathFieldProps) {
   const labels = useLabels('pathField', own)
-  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-path-field', props)
+  const [disabled, probe] = useDisabled(off)
+  const textId = useId()
   const { over: hover, handlers } = useDropTarget((files) => {
     const f = files[0] as File
     onDropPath?.(f.name, f)
-  }, !onDropPath)
-  const over = dragOver ?? hover
+  }, !onDropPath || disabled)
+  const over = !disabled && (dragOver ?? hover)
   const browse = labels.browse
   return (
-    <div {...vslRest} className={vslClass} style={vslStyle}>
-      <div className="vsl-path-field__row" {...handlers}>
-        <div className="vsl-path-field__pill" data-over={over || undefined} data-invalid={error ? '' : undefined}>
-          <Icon className="vsl-path-field__icon" name={icon} filled />
-          <span className="vsl-path-field__text" data-set={value ? '' : undefined}>
-            {over ? labels.drop : value || (placeholder ?? labels.placeholder)}
-          </span>
+    <ControlFrame name="vsl-path-field" props={props}>
+      {({ className, style, rest, a11y }) => (
+        // biome-ignore lint/a11y/useSemanticElements: a fieldset can't be laid out as the row this is
+        <div role="group" data-disabled={disabled || undefined} {...rest} {...a11y} className={className} style={style}>
+          <div className="vsl-path-field__row" {...handlers}>
+            <div
+              className="vsl-path-field__pill"
+              data-over={over || undefined}
+              data-invalid={props.error ? '' : undefined}
+            >
+              <Icon className="vsl-path-field__icon" name={icon} filled />
+              <span className="vsl-path-field__text" id={textId} data-set={value ? '' : undefined}>
+                {over ? labels.drop : value || (placeholder ?? labels.placeholder)}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="vsl-path-field__browse"
+              onClick={onBrowse}
+              disabled={disabled}
+              title={browse}
+              aria-label={browse}
+              aria-describedby={[textId, a11y['aria-describedby']].filter(Boolean).join(' ')}
+            >
+              <Icon className="vsl-path-field__browse-icon" name="folder_open" />
+            </button>
+          </div>
+          <FormValue name={name} value={value || undefined} disabled={disabled} probe={probe} />
+          {props.required && <RequiredCheck on={!!value} disabled={disabled} />}
         </div>
-        <button type="button" className="vsl-path-field__browse" onClick={onBrowse} title={browse} aria-label={browse}>
-          <Icon className="vsl-path-field__browse-icon" name="folder_open" />
-        </button>
-      </div>
-      {error && (
-        <span className="vsl-path-field__error" role="alert">
-          <Icon className="vsl-path-field__error-icon" name="error" filled />
-          {error}
-        </span>
       )}
-    </div>
+    </ControlFrame>
   )
 }
 
@@ -195,7 +218,7 @@ export function DropArea({
   const ic = DROP_ICON[s]
   const t = title ?? (s === 'over' ? labels.over : labels.title)
   const sb = sub ?? (s === 'idle' ? <span className="vsl-drop-area__browse">{labels.browse}</span> : null)
-  const pct = Math.round(clamp(progress, 0, 1) * 100)
+  const pct = Math.round(percent(progress) ?? 0)
   return (
     <div ref={root} data-state={s} {...vslRest} className={vslClass} style={vslStyle} {...handlers}>
       {ic && <Icon className="vsl-drop-area__icon" name={ic} filled={s === 'success' || s === 'error'} />}

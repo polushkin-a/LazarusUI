@@ -1,8 +1,8 @@
 // RN twin of the web Toast.
 import { useLabels, useLatest } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useContext, useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, Text, View } from 'react-native'
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Animated, AppState, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
@@ -10,6 +10,17 @@ import { a11yProps, InToastRegion, pstate, ui, useT, rad, px, sized } from './ba
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
+
+/** The app is in the background: nobody reads a message there. */
+const useAway = () =>
+  useSyncExternalStore(
+    (tell) => {
+      const sub = AppState.addEventListener('change', tell)
+      return () => sub?.remove()
+    },
+    () => AppState.currentState === 'background',
+    () => false,
+  )
 
 /** Toast: an --vsl-s3 card bordered by level, icon chip, title + text, an action, close, and a progress bar. */
 export function Toast({
@@ -59,7 +70,8 @@ export function Toast({
   // pointer on the toast holds it, so its text and action can be read and reached). The bar only shows it.
   const drain = useRef(new Animated.Value(1)).current
   const left = useRef(1)
-  const [held, setHeld] = useState(false)
+  const [touched, setHeld] = useState(false)
+  const held = useAway() || touched
   // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
   const [round, setRound] = useState(0)
   const close = useLatest(onClose)
@@ -145,35 +157,55 @@ export function Toast({
         >
           <Icon name={icon ?? l.icon} filled size={px(t, 20)} color={l.chipFg} />
         </View>
-        <View style={sized(t, { flex: 1, minWidth: 0, paddingTop: 1 })}>
-          <Text style={sized(t, { ...ui(700), fontSize: 14.5, letterSpacing: -0.15, color: t.on })}>{title}</Text>
-          {text ? (
-            <Text style={sized(t, { ...ui(400), fontSize: 12.5, lineHeight: 17.5, color: t.onVar, marginTop: 2 })}>
-              {text}
-            </Text>
+        {/* The words and the action beside them, or under them when they would get no room. */}
+        <View
+          style={sized(t, {
+            flex: 1,
+            minWidth: 0,
+            alignSelf: 'stretch',
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            columnGap: 12,
+            rowGap: 4,
+          })}
+        >
+          <View
+            style={[
+              sized(t, { minWidth: 0, alignSelf: 'flex-start', paddingTop: 1 }),
+              { flexGrow: 1, flexShrink: 1, flexBasis: px(t, 140) },
+            ]}
+          >
+            <Text style={sized(t, { ...ui(700), fontSize: 14.5, letterSpacing: -0.15, color: t.on })}>{title}</Text>
+            {text ? (
+              <Text style={sized(t, { ...ui(400), fontSize: 12.5, lineHeight: 17.5, color: t.onVar, marginTop: 2 })}>
+                {text}
+              </Text>
+            ) : null}
+          </View>
+          {action ? (
+            <Pressable
+              {...a11yProps()}
+              hitSlop={7}
+              onPress={action.onClick}
+              style={(s) =>
+                sized(t, {
+                  minHeight: 30,
+                  paddingHorizontal: 10,
+                  borderRadius: rad(t, 15),
+                  justifyContent: 'center',
+                  backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
+                })
+              }
+            >
+              <Text style={sized(t, { ...ui(700), fontSize: 13, color: t.primary })}>{action.label}</Text>
+            </Pressable>
           ) : null}
         </View>
-        {action ? (
-          <Pressable
-            {...a11yProps()}
-            onPress={action.onClick}
-            style={(s) =>
-              sized(t, {
-                minHeight: 30,
-                alignSelf: 'center',
-                paddingHorizontal: 10,
-                borderRadius: rad(t, 15),
-                justifyContent: 'center',
-                backgroundColor: pstate(s).hovered ? t.s2 : 'transparent',
-              })
-            }
-          >
-            <Text style={sized(t, { ...ui(700), fontSize: 13, color: t.primary })}>{action.label}</Text>
-          </Pressable>
-        ) : null}
         {onClose ? (
           <Pressable
             {...a11yProps({ label: labels.close })}
+            hitSlop={7}
             onPress={onClose}
             style={(s) =>
               sized(t, {

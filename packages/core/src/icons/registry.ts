@@ -153,10 +153,12 @@ export function iconPath(name: string, filled = false, builtIn = UI_ICONS): stri
   const asked = normalizeIconName(name)
   const plain = FORMS.reduce((n, form) => (n.endsWith(form) ? n.slice(0, -form.length) : n), asked)
   const key = filled && plain === asked ? `${asked}_fill` : asked
+  // By own names only: `constructor` is no icon.
+  const drawn = (n: string) => (Object.hasOwn(builtIn, n) ? builtIn[n] : undefined)
   const own = registry.get(plain)
   // your own `home` has no filled form in our set: draw yours, not ours
-  if (own !== undefined && own !== builtIn[plain]) return registry.get(key) ?? own
-  return registry.get(key) ?? builtIn[key] ?? builtIn[plain]
+  if (own !== undefined && own !== drawn(plain)) return registry.get(key) ?? own
+  return registry.get(key) ?? drawn(key) ?? drawn(plain)
 }
 
 /** The path to draw for a name: unknown names warn once (with how to register them) and draw the fallback glyph. */

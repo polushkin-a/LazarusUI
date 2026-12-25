@@ -1,22 +1,24 @@
 'use client'
 // Slider. Track 32 two-tone (--vsl-primary before the handle, --vsl-pc after,
 // asymmetric 16/6 radii) with an end-stop dot; a 5×48 handle that thins to 3 while dragging and shows a
-// value bubble above. Optional ticks + a detent, a scale row, a wider labelled (Volume) form, and a
+// value bubble above. Optional marks with labels (./marks), a labelled form, and a
 // `compact` pill (track 8, handle 3×24, leading icon) for Cell size, and an `inline` row form (track 16, handle
 // 4×32, no end dot) for settings rows — compact sliders that sit inside a settings row.
-// Parts: .vsl-slider[data-variant][data-dragging][data-disabled][data-readonly] · __header · __label · __value · __row · __icon ·
-// __track · __fill · __rest · __end · __tick[data-over] · __handle · __bubble · __readout · __scale.
+// Parts: .vsl-slider[data-variant][data-dragging][data-disabled][data-readonly][data-origin] · __header · __label ·
+// __value · __row · __main · __icon · __track · __fill · __rest · __origin[data-below] · __end · __handle · __bubble ·
+// __readout; .vsl-marks.
 // Tokens: --vsl-slider-fill (--vsl-primary) · --vsl-slider-rest (--vsl-pc) · --vsl-slider-width (100%) ·
 // --vsl-label-font-size.
 import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { oklch } from '@vessel-ui/core'
-import { hueStops } from '@vessel-ui/core/internal'
-import type { CSSProperties, HTMLAttributes, Ref } from 'react'
+import { fillOf, hueStops, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import type { HTMLAttributes, Ref } from 'react'
 import { FormValue, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, type Size, type StyleProps, toCss } from '../system'
 import { useRangeTrack } from '../useRangeTrack'
 import { ControlFrame, type ControlFrameProps } from './field'
+import { MarkLabels, MarkTicks } from './marks'
 import './slider.css'
 
 export interface SliderProps
@@ -25,7 +27,16 @@ export interface SliderProps
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   min?: number
   max?: number
-  step?: number
+  /** Default 1; `null` stops at the `marks` only. */
+  step?: number | null
+  /** Marks on the track, at any values: a number, or `{ value, label, step }`. The label stands under its mark, and
+   * its `step` holds from there to the next mark with one, for a scale that is fine at first and coarse later. The `compact` and
+   * `inline` forms have no room to draw them, but stop at them all the same. */
+  marks?: SliderScale['marks']
+  /** `even`: the marks stand at even distances, however far apart their values are (0, 100, 1000, 10 000). */
+  spacing?: SliderScale['spacing']
+  /** Where the fill starts: `0` on a scale of -50 to 50 fills from the middle to either side. Default `min`. */
+  origin?: number
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled slider. */
   value?: number
   defaultValue?: number
@@ -43,10 +54,6 @@ export interface SliderProps
   /** The settings-row form: track 16, handle 4×32, no end dot . */
   inline?: boolean
   icon?: IconSource
-  /** Tick marks at fractions 0–1. */
-  ticks?: number[]
-  /** Labels under the track, spread evenly. */
-  scale?: string[]
   /** A title row above with the value big on the right. Also the accessible name. */
   label?: string
   /** Accessible name without a visible title (the slider itself gets it). Default: `label`, else `'Value'`. */
@@ -55,7 +62,7 @@ export interface SliderProps
   color?: string | ((v: number) => string)
   /** Of the control. Default 100% (`--vsl-slider-width`). */
   width?: Size
-  /** Show the value to the right of the track. */
+  /** Show the value to the right of the track. Default: when there is no `label`. */
   readout?: boolean
   disabled?: boolean
   /** Shows the value, and takes the focus, but can't be changed. */
@@ -69,6 +76,9 @@ export function Slider({
   min = 0,
   max = 100,
   step = 1,
+  marks,
+  spacing,
+  origin,
   value: valueProp,
   defaultValue,
   display: displayProp,
@@ -78,8 +88,6 @@ export function Slider({
   compact,
   inline,
   icon,
-  ticks,
-  scale,
   label,
   color,
   width,
@@ -91,16 +99,19 @@ export function Slider({
   ...props
 }: SliderProps) {
   const labels = useLabels('slider')
-  const [value, onChange, reset] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  const scale = ruler({ min, max, step, marks, spacing })
+  const [raw, onChange, reset] = useControlled(valueProp, defaultValue ?? min, onChangeProp)
+  // As a native range input: a value out of the limits is the nearest limit.
+  const value = scale.within(raw)
   const [disabled, probe] = useDisabled(off)
   const write = useNumberText()
   const display = displayProp ?? (format ?? write)(value)
-  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
+  const fill = fillOf(scale, value, origin)
   const { dragging: drag, handlers: track } = useRangeTrack({
-    ...{ value, min, max, step, onChange, onChangeEnd },
+    ...{ value, ruler: scale, onChange, onChangeEnd },
     inert: disabled || readOnly,
   })
-  const showReadout = readout ?? (!compact && !label)
+  const showReadout = readout ?? (compact || !label)
   const handlers = {
     role: 'slider',
     tabIndex: disabled ? -1 : 0,
@@ -115,10 +126,14 @@ export function Slider({
     ...track,
   }
   const vars: CSSVars = {
-    '--_pct': `${pct}%`,
+    '--_pct': `${scale.pct(value)}%`,
+    '--_from': origin === undefined ? undefined : `${fill.from}%`,
+    '--_to': origin === undefined ? undefined : `${fill.to}%`,
     '--vsl-slider-fill': typeof color === 'function' ? color(value) : color,
     '--vsl-slider-width': toCss(width),
   }
+  // From the origin to the handle, over the two halves around the handle.
+  const center = origin !== undefined && <div className="vsl-slider__origin" data-below={value < origin || undefined} />
   const bubble = drag && <div className="vsl-slider__bubble">{display}</div>
   const field = <FormValue name={name} value={value} disabled={disabled} probe={probe} onReset={reset} />
   const short = (a11y: { 'aria-labelledby'?: string; 'aria-describedby'?: string }) => (
@@ -127,10 +142,11 @@ export function Slider({
       <div className="vsl-slider__track" {...handlers} {...a11y}>
         <div className="vsl-slider__fill" />
         <div className="vsl-slider__rest" />
+        {center}
         <div className="vsl-slider__handle" />
         {bubble}
       </div>
-      {(compact || showReadout) && <span className="vsl-slider__readout">{display}</span>}
+      {showReadout && <span className="vsl-slider__readout">{display}</span>}
     </>
   )
   const full = (a11y: { 'aria-labelledby'?: string; 'aria-describedby'?: string }) => (
@@ -142,30 +158,20 @@ export function Slider({
         </div>
       )}
       <div className="vsl-slider__row">
-        <div className="vsl-slider__track" {...handlers} {...a11y}>
-          {bubble}
-          <div className="vsl-slider__fill" />
-          <div className="vsl-slider__rest" />
-          <div className="vsl-slider__end" />
-          {ticks?.map((t) => (
-            <div
-              key={t}
-              className="vsl-slider__tick"
-              data-over={t * 100 < pct || undefined}
-              style={{ '--_t': `${t * 100}%` } as CSSProperties}
-            />
-          ))}
-          <div className="vsl-slider__handle" />
+        <div className="vsl-slider__main">
+          <div className="vsl-slider__track" {...handlers} {...a11y}>
+            {bubble}
+            <div className="vsl-slider__fill" />
+            <div className="vsl-slider__rest" />
+            {center}
+            <div className="vsl-slider__end" />
+            <MarkTicks marks={scale.marks} fill={fill} />
+            <div className="vsl-slider__handle" />
+          </div>
+          <MarkLabels marks={scale.marks} />
         </div>
         {showReadout && <span className="vsl-slider__readout">{display}</span>}
       </div>
-      {scale && (
-        <div className="vsl-slider__scale">
-          {scale.map((s, i) => (
-            <span key={`${s}-${i}`}>{s}</span>
-          ))}
-        </div>
-      )}
     </>
   )
   return (
@@ -176,6 +182,7 @@ export function Slider({
           data-dragging={drag || undefined}
           data-disabled={disabled || undefined}
           data-readonly={readOnly || undefined}
+          data-origin={origin === undefined ? undefined : ''}
           {...rest}
           className={className}
           style={style}
@@ -189,7 +196,7 @@ export function Slider({
 }
 
 export interface HueSliderProps
-  extends Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'ticks' | 'color'> {
+  extends Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'origin' | 'color'> {
   /** Chroma of the track and the swatch (oklch, 0–0.37). Default 0.15. */
   chroma?: number
   /** Lightness of the track and the swatch (oklch, 0–1). Default 0.7. */

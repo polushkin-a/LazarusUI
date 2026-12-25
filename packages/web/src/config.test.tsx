@@ -27,6 +27,7 @@ import {
   NumberField,
   PageStrip,
   Pagination,
+  PageDots,
   PathField,
   Progress,
   RangeSlider,
@@ -46,7 +47,7 @@ import {
   TreeSelect,
   UndoBar,
   VesselProvider,
-  VolumeFader,
+  Fader,
 } from './index'
 
 const no = () => {}
@@ -95,9 +96,9 @@ describe('the provider’s words', () => {
     expect(plain(<Calendar locale="ja" />).filter((s) => /\p{Script=Latin}/u.test(s))).toEqual([])
     expect(plain(<Slider />)).toEqual([])
     expect(plain(<RangeSlider label="[r]" />)).toEqual([])
-    expect(plain(<VolumeFader label="[v]" readOnly />)).toEqual([])
-    expect(plain(<VolumeFader label="[v]" />)).toEqual([])
-    expect(plain(<MultiSelect options={[{ value: 'a', label: '[A]', current: true }]} />)).toEqual([])
+    expect(plain(<Fader label="[v]" readOnly />)).toEqual([])
+    expect(plain(<Fader label="[v]" />)).toEqual([])
+    expect(plain(<MultiSelect options={[{ value: 'a', label: '[A]' }]} />)).toEqual([])
     expect(plain(<IconGrid icons={[]} onUpload={no} />)).toEqual([])
     const tree = [{ id: 's', name: '[S]', icon: 'folder', total: 1, rows: [{ path: 'a', name: '[A]', warn: true }] }]
     expect(plain(<TreeSelect sections={tree} defaultExpanded={['s']} />)).toEqual([])
@@ -118,8 +119,9 @@ describe('the provider’s words', () => {
 
   it('navigation, data and what lies over the page', () => {
     expect(plain(<Pagination count={9} />)).toEqual([])
+    expect(plain(<PageDots count={2} />)).toEqual([])
     expect(plain(<PageStrip count={2} page={0} onPageChange={no} onAdd={no} />)).toEqual([])
-    expect(plain(<Breadcrumbs path={['[a]', '[b]']} onBack={no} onDeeper={no} />)).toEqual([])
+    expect(plain(<Breadcrumbs path={['[a]', '[b]']} onBack={no} />)).toEqual([])
     // happy-dom lays nothing out: a strip wider than its box, scrolled to the middle.
     const strip = () => screen.getByRole('tablist')
     const wide = () => {
@@ -211,8 +213,9 @@ describe('the provider’s words', () => {
     const actions = ['moveLeft', 'moveRight', 'moveUp', 'moveDown', 'nextPage', 'previousPage']
     const sizes = ['wider', 'narrower', 'taller', 'shorter', 'longPress', 'doubleTap']
     const states = ['table.ascending', 'table.descending', 'treeSelect.selectAll', 'treeSelect.count']
-    const phone = ['page', 'notSupported', ...actions, ...sizes].map((w) => `grid.${w}`)
-    expect(unseen()).toEqual([...phone, 'link.browser', ...states])
+    const phone = ['notSupported', ...actions, ...sizes].map((w) => `grid.${w}`)
+    const strip = ['pageStrip.moveBack', 'pageStrip.moveForward']
+    expect(unseen()).toEqual(['calendar.today', ...phone, 'link.browser', ...strip, ...states])
   })
 })
 
