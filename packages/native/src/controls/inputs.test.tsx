@@ -396,6 +396,8 @@ describe('PathField and DropArea', () => {
     expect(onBrowse).toHaveBeenCalled()
     rerender(<PathField value="C:/Games" dragOver labels={{ drop: 'Here!' }} />)
     expect(screen.getByText('Here!')).toBeTruthy()
+    // no picker to open, no button
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('a drop area in each state: its title, progress and press', () => {

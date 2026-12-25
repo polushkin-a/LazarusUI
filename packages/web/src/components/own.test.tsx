@@ -145,7 +145,15 @@ describe('PathField', () => {
   it('stands in the frame of a field and in a form', () => {
     const { container } = render(
       <form>
-        <PathField value="/a/b" label="Folder" helper="Any" required name="dir" aria-describedby="more" />
+        <PathField
+          value="/a/b"
+          label="Folder"
+          helper="Any"
+          required
+          name="dir"
+          aria-describedby="more"
+          onBrowse={vi.fn()}
+        />
       </form>,
     )
     const group = screen.getByRole('group', { name: /Folder/ })

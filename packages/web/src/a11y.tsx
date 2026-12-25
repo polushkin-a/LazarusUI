@@ -32,13 +32,24 @@ export interface RovingOptions {
   typeahead?: boolean
   /** Selection follows focus (radio groups, automatic tabs): the moved-to item is clicked. */
   select?: boolean
-  /** Items wrap into rows (a grid of cells): ↑/↓ move a whole row, measured from the layout. */
+  /** Items wrap into rows (a grid of cells): ↑/↓ move to the row above or below, measured from the layout. */
   grid?: boolean
   /** Let focus land on `aria-disabled` items (APG trees and menus keep them discoverable). Default false. */
   focusDisabled?: boolean
   /** The root's own selector, where a widget of the same kind may stand inside it (a submenu): each one moves among its
    * own items only. */
   nested?: string
+}
+
+/** The item nearest to `from` in the next row down (`dir` 1) or up; `from` itself where there is none. By where they
+ * stand, since `list` has no disabled items: counting them would slide into another column. */
+function inRow(list: HTMLElement[], from: HTMLElement, dir: 1 | -1) {
+  const away = (el: HTMLElement) => dir * (el.offsetTop - from.offsetTop)
+  const beyond = list.filter((el) => away(el) > 0)
+  const near = Math.min(...beyond.map(away))
+  const aside = (el: HTMLElement) => Math.abs(el.offsetLeft - from.offsetLeft)
+  const [to = from] = beyond.filter((el) => away(el) === near).sort((a, b) => aside(a) - aside(b))
+  return list.indexOf(to)
 }
 
 /** A keydown handler for a composite widget's root: moves focus between `items` the way the APG patterns do. */
@@ -68,14 +79,12 @@ export function useRovingKeys({
     const h = orientation !== 'vertical'
     const v = orientation !== 'horizontal'
     const fwd = isRtl(root) ? -1 : 1
-    // In a grid, a row is the run of items sharing the first item's top edge.
-    const row = grid ? list.filter((el) => el.offsetTop === first.offsetTop).length : 1
-    const step = row > 1 && row < list.length ? row : 1
+    const rows = grid && from && list.some((el) => el.offsetTop !== first.offsetTop)
     let next: number | null = null
     if (e.key === 'ArrowRight' && h) next = at + fwd
     else if (e.key === 'ArrowLeft' && h) next = at - fwd
-    else if (e.key === 'ArrowDown' && v) next = step > 1 ? Math.min(at + step, list.length - 1) : at + 1
-    else if (e.key === 'ArrowUp' && v) next = step > 1 ? Math.max(at - step, 0) : at - 1
+    else if (e.key === 'ArrowDown' && v) next = rows ? inRow(list, from, 1) : at + 1
+    else if (e.key === 'ArrowUp' && v) next = rows ? inRow(list, from, -1) : at - 1
     else if (e.key === 'Home') next = 0
     else if (e.key === 'End') next = list.length - 1
     else if (typeahead && e.key.length === 1) {

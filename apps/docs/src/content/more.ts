@@ -64,20 +64,20 @@ export const MORE: DocPage[] = [
     demos: [
       {
         title: 'PathField',
-        text: 'A field as the others: `label`, `helper`, `error`, `required`, `disabled` and, in a form, `name`. `onBrowse` opens your picker; `onDropPath(name, file)` gets a dropped file or folder. A web page is told only its name; in Electron the full path comes from `webUtils.getPathForFile(file)`.',
+        text: 'A field as the others: `label`, `helper`, `error`, `required`, `disabled` and, in a form, `name`. `onBrowse` opens your picker, and without it there is no button; `onDropPath(name, file)` gets a dropped file or folder. A web page is told only its name; in Electron the full path comes from `webUtils.getPathForFile(file)`.',
         code: `function Demo() {
   const [path, setPath] = useState('')
   return (
     <Stack gap={16} width={420}>
       <PathField label="Save to" value={path} placeholder="Choose a folder" onBrowse={() => setPath('D:\\\\Recordings')} onDropPath={setPath} />
-      <PathField value="C:\\Program Files\\Tool" error="This folder is read-only" />
+      <PathField value="C:\\Program Files\\Tool" error="This folder is read-only" onBrowse={() => {}} />
     </Stack>
   )
 }`,
       },
       {
         title: 'DropArea',
-        text: 'Idle, a click opens the file picker. `accept` and `multiple` hold for dropped files too: `onFiles` gets those that fit, `onReject` the rest; drive `state` and `progress` from your upload.',
+        text: 'Idle, a click opens the file picker. `accept` and `multiple` hold for dropped and for picked files: `onFiles` gets those that fit, `onReject` the rest; drive `state` and `progress` from your upload.',
         code: `<Grid columns={2} gap={16} width={520}>
   <DropArea accept="image/*" onFiles={([file]) => alert(file.name)} onReject={() => alert('Only one picture, please')} />
   <DropArea state="uploading" progress={0.6} title="Uploading…" />

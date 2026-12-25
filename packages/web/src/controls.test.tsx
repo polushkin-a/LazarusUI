@@ -220,8 +220,15 @@ describe('files', () => {
   ] as const)('DropArea accept=%s multiple=%s', (accept, multiple, taken, refused) => {
     const [onFiles, onReject] = [vi.fn(), vi.fn()]
     render(<DropArea {...{ accept, multiple, onFiles, onReject }} />)
-    drop(q('.vsl-drop-area'), [file('a.PNG', 'image/png'), file('b.txt', 'text/plain'), file('c.png', 'image/png')])
-    expect([names(onFiles), names(onReject)]).toEqual([[taken], refused.length ? [refused] : []])
+    const files = [file('a.PNG', 'image/png'), file('b.txt', 'text/plain'), file('c.png', 'image/png')]
+    const told = [[taken], refused.length ? [refused] : []]
+    drop(q('.vsl-drop-area'), files)
+    expect([names(onFiles), names(onReject)]).toEqual(told)
+    // The system's dialog lets a user pick any type, whatever `accept` says.
+    onFiles.mockClear()
+    onReject.mockClear()
+    fireEvent.change(q('input[type=file]'), { target: { files } })
+    expect([names(onFiles), names(onReject)]).toEqual(told)
   })
   it('DropArea in a disabled fieldset takes nothing', () => {
     const onFiles = vi.fn()
@@ -232,6 +239,12 @@ describe('files', () => {
     )
     drop(q('.vsl-drop-area'), [file('a')])
     expect([onFiles.mock.calls.length, q('.vsl-drop-area').dataset.state]).toEqual([0, 'disabled'])
+  })
+  it('PathField has a button only with a picker to open', () => {
+    const { rerender } = render(<PathField value="" onDropPath={() => {}} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    rerender(<PathField value="" onBrowse={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Browse' })).toBeTruthy()
   })
   it('PathField hands over the file with its name', () => {
     const onDropPath = vi.fn()

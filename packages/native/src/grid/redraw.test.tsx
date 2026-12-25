@@ -47,8 +47,8 @@ const renderTile = (w: GridItem) => {
 }
 const take = (from: string[]) => [...new Set(from.splice(0))].sort().join('')
 
-function Live({ items = ITEMS, ...props }: Partial<GridViewProps<GridItem>>) {
-  const pager = usePager({ items, rows: 4, landscape: false, editing: true, stride: 400 })
+function Live({ items = ITEMS, rows = 4, ...props }: Partial<GridViewProps<GridItem>>) {
+  const pager = usePager({ items, rows, landscape: false, editing: true, stride: 400 })
   // the callbacks are new functions on every render, as an app writes them
   return (
     <GridView
@@ -56,7 +56,7 @@ function Live({ items = ITEMS, ...props }: Partial<GridViewProps<GridItem>>) {
       items={items}
       pager={pager}
       cols={4}
-      rows={4}
+      rows={rows}
       cell={80}
       editing
       allowedSizes={() => [
@@ -93,6 +93,16 @@ describe('GridView redraws', () => {
     r.rerender(<Live items={ITEMS.map((w) => (w.key === 'b' ? { ...w, x: 2 } : w))} selectedKey="a" />)
     expect(take(slots)).toBe('a')
     expect(take(drawn)).toBe('')
+  })
+
+  it('the next page follows a change of the rows alone: its tiles count theirs from its first', () => {
+    const items = [...ITEMS, { key: 'd', x: 0, y: 4, w: 1, h: 1 }]
+    const tile = (w: GridItem) => <p>{w.key}</p>
+    const r = render(<Live items={items} renderTile={tile} />)
+    const top = () => (screen.getByText('d').parentElement as HTMLElement).style.top
+    expect(top()).toBe('0px')
+    r.rerender(<Live items={items} rows={3} renderTile={tile} />)
+    expect(top()).toBe('96px')
   })
 
   it('a tile that was not drawn again still calls the latest callback and sees the latest layout', () => {

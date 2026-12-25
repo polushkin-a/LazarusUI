@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { contrastRatio } from './contrast'
 import { hueStops, parseColor, withAlpha } from './color'
 import { oklch } from './palettes'
 import { createTheme, themeCssVars } from './theme'
@@ -19,7 +20,15 @@ describe('parseColor', () => {
     expect(parseColor('oklch(100% 0 0)')).toEqual([255, 255, 255, 1])
     expect(parseColor('oklch(0 0 0 / 0.2)')).toEqual([0, 0, 0, 0.2])
   })
+  it('holds what is out of range to it, as a browser does', () => {
+    expect(parseColor('rgb(300, -5, 0)')).toEqual([255, 0, 0, 1])
+    expect(parseColor('rgb(120% -10% 50% / 150%)')).toEqual([255, 0, 127.5, 1])
+    expect(parseColor('rgba(1, 2, 3, -1)')).toEqual([1, 2, 3, 0])
+    expect(parseColor('oklch(140% -1 0 / 2)')).toEqual([255, 255, 255, 1])
+    expect(contrastRatio('rgb(999, 999, 999)', '#000')).toBe(21)
+  })
   it('anything else is not read', () => {
+    expect(parseColor('oklch(0.5 0.1 20 / x)')).toBeNull()
     for (const c of ['red', 'hsl(0 50% 50%)', 'var(--x)', '#12', 'rgb(1, 2)', 'rgb(a, b, c)']) {
       expect(parseColor(c)).toBeNull()
     }

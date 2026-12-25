@@ -107,6 +107,31 @@ describe('roving focus: one tab stop, arrows move focus and selection', () => {
     expect(cells[2].getAttribute('aria-checked')).toBe('true')
   })
 
+  it('IconGrid: ↑ and ↓ keep to the column past disabled cells, and stop at the first and last row', () => {
+    const icons = ['home', 'star', 'bolt', 'add', 'close', 'edit', 'search', 'menu']
+    render(<IconGrid icons={icons} disabledIcons={['star', 'edit']} defaultValue="home" />)
+    const cells = screen.getAllByRole('radio')
+    // Three columns: home star* bolt / add close edit* / search menu
+    cells.forEach((el, i) => {
+      Object.defineProperty(el, 'offsetTop', { value: Math.floor(i / 3) * 50 })
+      Object.defineProperty(el, 'offsetLeft', { value: (i % 3) * 50 })
+    })
+    const go = (from: string, k: string) => {
+      const el = cells[icons.indexOf(from)]
+      el.focus()
+      key(el, k)
+      return icons[cells.indexOf(document.activeElement as HTMLElement)]
+    }
+    expect(['home', 'add', 'close', 'bolt', 'search'].map((n) => go(n, 'ArrowDown'))).toEqual([
+      'add',
+      'search',
+      'menu',
+      'close',
+      'search',
+    ])
+    expect(['search', 'menu', 'add', 'home'].map((n) => go(n, 'ArrowUp'))).toEqual(['add', 'close', 'home', 'home'])
+  })
+
   it('ScrollableTabs: one tab stop; arrows move and select; the scroll arrows stay out of the tab order', () => {
     render(<ScrollableTabs options={ABC} labels={{ scrollBack: 'Back' }} />)
     const tabs = screen.getAllByRole('tab')
