@@ -10,7 +10,7 @@
 // What a key or a screen reader does is for the tests and for people.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { serve } from './serve.mjs'
+import { LAUNCH, serve } from './serve.mjs'
 
 const require = createRequire(import.meta.url)
 const { [process.env.BROWSER ?? 'chromium']: engine } = require('playwright')
@@ -29,7 +29,7 @@ const EXPECTED = [
 const expected = (rule, html) => EXPECTED.some((e) => e.rule === rule && (!e.html || e.html.test(html)))
 
 const { url, missing, close } = await serve(dir)
-const browser = await engine.launch()
+const browser = await engine.launch(LAUNCH)
 /** rule → what it says and where */
 const found = new Map()
 let pages = 0

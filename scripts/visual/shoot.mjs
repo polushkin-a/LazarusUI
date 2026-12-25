@@ -3,14 +3,13 @@
 //
 //   node scripts/visual/shoot.mjs <exported-demo-dir> <out-dir> [page-id-prefix]
 //
-// Export the demo first: npm run export:web --workspace @vessel-ui/demo (→ apps/demo/dist). Needs Playwright with
-// Chromium, found through Node's require path: the cloud sessions set NODE_PATH to the global install; locally run
-// `npm i -g playwright && npx playwright install chromium` and then `NODE_PATH=$(npm root -g) node scripts/visual/…`.
+// Export the demo first: npm run export:web --workspace @vessel-ui/demo (→ apps/demo/dist). Needs a Chromium:
+// `npx playwright install chromium` once, or one you have, see serve.mjs.
 // Animations are frozen and motion reduced, so the same build shoots the same pixels.
 import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { serve } from './serve.mjs'
+import { LAUNCH, serve } from './serve.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
@@ -32,7 +31,7 @@ const T0 = Date.UTC(2026, 0, 1, 12)
 // The demo's pages (apps/demo/App.tsx PAGES).
 const PAGES = ['overview', 'theme', 'states', 'grid', 'controls', 'icons']
 
-const browser = await chromium.launch()
+const browser = await chromium.launch(LAUNCH)
 try {
   // The demo scrolls inside the window, so the window is as tall as its longest page; a page that outgrows it fails.
   const page = await browser.newPage({ viewport: { width: 1400, height: 16000 }, reducedMotion: 'reduce' })

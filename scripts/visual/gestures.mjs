@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { serve } from './serve.mjs'
+import { LAUNCH, serve } from './serve.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -30,7 +30,7 @@ await build({
   build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 5000 },
 })
 const site = await serve(outDir)
-const browser = await chromium.launch()
+const browser = await chromium.launch(LAUNCH)
 
 const PHONE = { viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true }
 let ran = 0

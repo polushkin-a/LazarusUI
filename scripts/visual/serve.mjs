@@ -12,6 +12,9 @@ const TYPES = {
   '.ttf': 'font/ttf',
 }
 
+/** A browser of your own in place of Playwright's: `BROWSER_PATH=/usr/bin/chromium node scripts/visual/…`. */
+export const LAUNCH = { executablePath: process.env.BROWSER_PATH || undefined }
+
 /** `missing` collects the requests that had no file. */
 export async function serve(dir) {
   const root = resolve(dir)

@@ -1,27 +1,42 @@
-# Weekly dependency PRs; CI must be green before anything merges; minor/patch bumps grouped into one PR.
+# Daily dependency PRs; CI must be green before anything merges; minor/patch bumps grouped into one PR.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
+    # A stolen package is found out within days: a new version waits for them. A security fix does not wait.
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     # The Expo SDK pins these to exact versions (React included); Dependabot only knows "newer", so it proposed
-    # versions past the SDK's. They move with `npx expo install --fix` or an SDK upgrade.
+    # versions past the SDK's. They move with `npx expo install --fix` or an SDK upgrade. `update-types` holds back
+    # version updates only: a security fix of any of them still comes.
     ignore:
       # Pinned to the exact prerelease rolldown's wasm build asks for — a bump breaks `npm ci` on Linux.
       - dependency-name: "@emnapi/*"
-      - dependency-name: "expo"
-      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "react-native"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "react-native-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "@react-native-async-storage/*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # The SDK's own packages: its patches come, the next SDK is a job of its own.
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "@expo/*"
-      # SDK 58 expects TypeScript ~6.0 (expo install --check flags 7).
+        update-types: ["version-update:semver-major"]
+      # SDK 58 expects TypeScript ~6.0 (expo install --check flags 7), and scripts/ use its
+      # JavaScript API, which 7 no longer has.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
     groups:
@@ -33,4 +48,4 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
