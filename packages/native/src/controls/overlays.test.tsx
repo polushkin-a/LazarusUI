@@ -312,7 +312,8 @@ describe('ToastRegion', () => {
     act(() => void toaster.show({ title: 'And more', duration: null }))
     expect(screen.getByTestId('toasts').textContent).toContain('And more')
     rerender(<App drawer />)
-    wait(1000)
+    // happy-dom ends no animation: the dialog has faded out.
+    for (const e of document.body.children) if (e.firstElementChild) fireEvent.animationEnd(e.firstElementChild)
     expect(window()).toBe('drawer')
     rerender(<App />)
     wait(1000)
