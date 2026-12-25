@@ -12,6 +12,7 @@ import { NumberField } from './components/numberfield'
 import { RadioGroup } from './components/radio'
 import { RangeSlider } from './components/rangeslider'
 import { SearchBar } from './components/search'
+import { SecretField } from './components/secret'
 import { Segmented } from './components/segmented'
 import { Select } from './components/select'
 import { HueSlider, Slider } from './components/slider'
@@ -138,6 +139,16 @@ describe('a form reset', () => {
     expect([data(), screen.queryByText('Not a date') !== null]).toEqual(['', true])
     reset()
     expect([data(), input.value, screen.queryByText('Not a date')]).toEqual(['2026-03-05', shown, null])
+  })
+
+  it('a controlled secret stays masked: its value is the owner’s, and so not cleared', () => {
+    render(
+      <form>
+        <SecretField name="x" value="abcd1234567890" onChange={() => {}} />
+      </form>,
+    )
+    reset()
+    expect([data(), document.querySelector('.vsl-secret-field__input')]).toEqual(['abcd1234567890', null])
   })
 
   it('a controlled value stays with its owner; a prevented reset and that of another form change nothing', () => {

@@ -92,4 +92,16 @@ describe('the React Native controls', () => {
       'slider.tsx: borderRadius: 1.5',
     ])
   })
+
+  it('Safari on a phone zooms into no field: base.css keeps the text of every one large enough', () => {
+    const base = readFileSync(join(SRC, 'styles/base.css'), 'utf8')
+    const ios = base.slice(base.indexOf('@supports (-webkit-touch-callout: none)')).split('}')[0]
+    const typed = readdirSync(join(SRC, 'components')).flatMap((f) => {
+      if (!/(?<!\.test)\.tsx$/.test(f)) return []
+      const code = readFileSync(join(SRC, 'components', f), 'utf8')
+      return [...code.matchAll(/<(?:input|textarea)\b[^>]*?(vsl-[\w-]+)/g)].flatMap(([, c = '']) => c)
+    })
+    expect(typed.length).toBeGreaterThan(6)
+    expect(typed.filter((c) => !ios?.includes(`.${c}`))).toEqual([])
+  })
 })

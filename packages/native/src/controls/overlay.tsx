@@ -1,6 +1,6 @@
 // A layer that opens next to its trigger, shared by Popover, MenuButton and Tooltip. Not part of the public API.
 import { useControlled } from '@vessel-ui/core/react'
-import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
+import { cloneElement, type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import {
   type LayoutChangeEvent,
   Modal,
@@ -32,8 +32,24 @@ export interface PopupProps {
   offset?: number
 }
 
+/** What `usePlaced` gives; written out, as React Native doesn't export every type that is in it. */
+interface Placed {
+  anchor: RefObject<ViewInstance | null>
+  /** Where the anchor is in the window. */
+  at?: FloatRect
+  /** Where the layer goes in the window; unseen until its own `size` is known, and with it its place. */
+  spot?: { x: number; y: number; room: number }
+  size?: { width: number; height: number }
+  /** The widest the layer may be. */
+  maxWidth: number
+  onLayout: (e: LayoutChangeEvent) => void
+}
+
 /** Measures an anchor and a layer while `open`, and places one next to the other inside the safe area. */
-export function usePlaced(open: boolean, { side, align, offset }: Pick<PopupProps, 'side' | 'align' | 'offset'>) {
+export function usePlaced(
+  open: boolean,
+  { side, align, offset }: Pick<PopupProps, 'side' | 'align' | 'offset'>,
+): Placed {
   const { width, height } = useWindowDimensions()
   const safe = useInsets()
   const anchor = useRef<ViewInstance>(null)
@@ -64,12 +80,9 @@ export function usePlaced(open: boolean, { side, align, offset }: Pick<PopupProp
     })
   return {
     anchor,
-    /** Where the anchor is in the window. */
     at,
-    /** Where the layer goes in the window; unseen until its own `size` is known, and with it its place. */
     spot: spot && { x: spot.x + safe.left, y: spot.y + safe.top, room: spot.room },
     size,
-    /** The widest the layer may be. */
     maxWidth: area.width - 16,
     onLayout: (e: LayoutChangeEvent) =>
       setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height }),

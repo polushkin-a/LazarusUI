@@ -46,6 +46,18 @@ it('a second pointer neither moves a slider nor ends its drag', () => {
   expect(onChangeEnd.mock.calls).toEqual([[40]])
 })
 
+it('a finger keeps the end of a range it took, however soon its next move comes', () => {
+  const onChange = vi.fn()
+  render(<RangeSlider defaultValue={[20, 60]} onChange={onChange} />)
+  const el = track('.vsl-range__track')
+  fireEvent.pointerDown(el, finger(45))
+  act(() => {
+    fireEvent.pointerMove(el, finger(35))
+    fireEvent.pointerMove(el, finger(22)) // nearer to the other end, and nothing is drawn in between
+  })
+  expect(onChange.mock.lastCall).toEqual([[20, 22]])
+})
+
 it('a drag that ends where it began, a key at the end and a read-only slider report nothing', () => {
   const [onChange, onChangeEnd] = [vi.fn(), vi.fn()]
   const { rerender } = render(<Slider defaultValue={100} {...{ onChange, onChangeEnd }} />)

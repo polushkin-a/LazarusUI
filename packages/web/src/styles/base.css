@@ -42,6 +42,7 @@
     :is(
       .vsl-text-field__input,
       .vsl-text-area__input,
+      .vsl-field-text,
       .vsl-secret-field__input,
       .vsl-select__search-input,
       .vsl-search-bar__input,

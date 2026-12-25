@@ -199,7 +199,7 @@ yours to reset. A `required` `Check` stops the form until it is on, with the bro
 
 ## On a phone
 
-- Under a finger the text of a field is at least 16px: Safari zooms the page into a smaller one and stays there.
+- On an iPhone and an iPad the text of a field is at least 16px: Safari zooms the page into a smaller one and stays there.
 - A swipe that starts on a slider and goes up or down scrolls the page. The slider moves once the finger goes sideways,
   or on a tap.
 - Tabs and `Segmented` that don't fit scroll sideways.

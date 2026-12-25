@@ -91,6 +91,8 @@ export function RangeSlider({
   // What a drag has asked for so far, and the range it began with: it may end before the last change is drawn.
   const asked = useRef(value)
   const from = useRef(value)
+  // The end it holds; read by a move that comes before `drag` is drawn.
+  const held = useRef<0 | 1 | null>(null)
   const differ = (a: RangeValue, b: RangeValue) => a[0] !== b[0] || a[1] !== b[1]
   const move = (i: 0 | 1, v: number) => {
     const next = moveEnd(asked.current, i, v, { min, max, step, gap: minGap })
@@ -100,6 +102,7 @@ export function RangeSlider({
   }
   const ended = () => differ(asked.current, from.current) && onChangeEnd?.(asked.current)
   const take = (i: 0 | 1, v: number) => {
+    held.current = i
     setDrag(i)
     handles.current[i]?.focus()
     move(i, v)
@@ -115,9 +118,10 @@ export function RangeSlider({
     {
       onStart: (at, down) => {
         from.current = asked.current = value
+        held.current = null
         pick(valueAt(at), valueAt(down))
       },
-      onMove: (at) => (drag === 0 || drag === 1 ? move(drag, valueAt(at)) : pick(valueAt(at))),
+      onMove: (at) => (held.current === null ? pick(valueAt(at)) : move(held.current, valueAt(at))),
       onEnd: () => {
         setDrag(null)
         ended()

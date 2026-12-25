@@ -168,7 +168,7 @@ export function SecretField({
         probe={probe}
         onReset={() => {
           reset()
-          setEditing(defaultEditing ?? defaultValue === '')
+          setEditing(defaultEditing ?? (valueProp ?? defaultValue) === '')
         }}
       />
     </FieldFrame>
