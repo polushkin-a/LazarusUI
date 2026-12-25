@@ -5,34 +5,40 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 
 ## Both packages
 
-| Component                                 | Was                                                            | Is                                                                              |
-| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Dialog`                                  | `{open && <Dialog … />}`                                       | `<Dialog open={open} … />` (`open` is required)                                 |
-| `Dialog`                                  | `onCancel`, `body`                                             | `onClose`, `text`                                                               |
-| `Dialog`                                  | a red “Remove” with a bin by default                           | neutral, “OK”, no icon: give `tone="crit" icon="delete" confirmLabel="Remove"`  |
-| `Toast`, `toaster.show()`                 | `level`                                                        | `tone`                                                                          |
-| `Toast`, `Alert`, `Drawer`, `ToastRegion` | `closeLabel`                                                   | `labels.close`                                                                  |
-| `MultiSelect`                             | `selected`, `defaultSelected`, `countLabel="3 of 5"`           | `value`, `defaultValue`, `labels.count(on, of)`                                 |
-| `Select`                                  | `note`                                                         | `helper`                                                                        |
-| `Table`                                   | `onSort`, `onSelect`, `onPage`                                 | `onSortChange`, `onSelectedChange`, `onPageChange`                              |
-| `Pagination`                              | `onChange`                                                     | `onPageChange`                                                                  |
-| `PageStrip`                               | `pages`, `onPage`                                              | `count`, `onPageChange`                                                         |
-| `PageStrip`                               | `label(i)`, `title(i)` (from 0), `addLabel`                    | `labels.number(n)`, `labels.page(n)` (from 1), `labels.add`                     |
-| `VolumeFader`                             | `title`, `defaultLabel`                                        | `label`, `labels.default`                                                       |
-| `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                         |
-| `Slider`, `HueSlider`                     | `w`                                                            | `width`                                                                         |
-| `TextArea`                                | `max`                                                          | `maxLength` (typing stops there now)                                            |
-| `SearchBar`                               | `clearLabel`                                                   | `labels.clear`                                                                  |
-| `IconButton`, `IconGrid` (web)            | `glyph`                                                        | `iconSize`                                                                      |
-| `IconGrid`                                | `uploadLabel`                                                  | `labels.upload`                                                                 |
-| `PathField`                               | `glyph`                                                        | `icon`                                                                          |
-| `Progress`, `WaveProgress`, `Loader`      | `label`                                                        | `aria-label`                                                                    |
-| `Avatar`, `AvatarGroup`                   | `statusLabel`, `moreLabel(n)`                                  | `labels.online` …, `labels.more(n)`                                             |
-| `UndoBar`                                 | `undoLabel`                                                    | `labels.undo`                                                                   |
-| `Toggle`                                  | `title`                                                        | `label`                                                                         |
-| `DropArea`                                | `onFiles(files: FileList)`, dropped files of any type          | `onFiles(files: File[])`, only those `accept` allows; the rest go to `onReject` |
-| `PathField`                               | `onDropPath(path)`                                             | `onDropPath(name, file)`                                                        |
-| the grid                                  | `RemoveBadge` is called “Remove”, `RotateBadge` “Rotate” (web) | “Remove tile”, “Rotate tile”                                                    |
+| Component                                 | Was                                                            | Is                                                                                |
+| ----------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Dialog`                                  | `{open && <Dialog … />}`                                       | `<Dialog open={open} … />` (`open` is required)                                   |
+| `Dialog`                                  | `onCancel`, `body`                                             | `onClose`, `text`                                                                 |
+| `Dialog`                                  | a red “Remove” with a bin by default                           | neutral, “OK”, no icon: give `tone="crit" icon="delete" confirmLabel="Remove"`    |
+| `Toast`, `toaster.show()`                 | `level`                                                        | `tone`                                                                            |
+| `Toast`, `Alert`, `Drawer`, `ToastRegion` | `closeLabel`                                                   | `labels.close`                                                                    |
+| `MultiSelect`                             | `selected`, `defaultSelected`, `countLabel="3 of 5"`           | `value`, `defaultValue`, `labels.count(on, of)`                                   |
+| `Select`                                  | `note`                                                         | `helper`                                                                          |
+| `Table`                                   | `onSort`, `onSelect`, `onPage`                                 | `onSortChange`, `onSelectedChange`, `onPageChange`                                |
+| `Pagination`                              | `onChange`                                                     | `onPageChange`                                                                    |
+| `PageStrip`                               | `pages`, `onPage`                                              | `count`, `onPageChange`                                                           |
+| `PageStrip`                               | `label(i)`, `title(i)` (from 0), `addLabel`                    | `labels.number(n)`, `labels.page(n)` (from 1), `labels.add`                       |
+| `VolumeFader`                             | `VolumeFader`, `title`, `defaultLabel`                         | `Fader`, `label`; the default is a mark: `{ value: 100, label: '100 · default' }` |
+| `ShortcutRecorder`, `FloatingTabBar`      | always controlled                                              | controlled, or its own state (`defaultCombo`, `defaultValue`)                     |
+| `Menu`                                    | `{ label: '-', divider: true }`                                | `{ divider: true }`                                                               |
+| `TreeSelect`                              | `total` in every section                                       | optional: the number of its rows                                                  |
+| `Breadcrumbs`                             | `onDeeper`                                                     | gone: give `onNavigate`                                                           |
+| `MultiSelect`, `ScrollableTabs`           | `current`, `off` in an option                                  | gone: use `sub`, `disabled`                                                       |
+| core `zoneFill`, `huePaint`, `OLED_THEME` | exported                                                       | gone: `createTheme` with `tokens`                                                 |
+| `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                           |
+| `Slider`, `HueSlider`                     | `w`                                                            | `width`                                                                           |
+| `TextArea`                                | `max`                                                          | `maxLength` (typing stops there now)                                              |
+| `SearchBar`                               | `clearLabel`                                                   | `labels.clear`                                                                    |
+| `IconButton`, `IconGrid` (web)            | `glyph`                                                        | `iconSize`                                                                        |
+| `IconGrid`                                | `uploadLabel`                                                  | `labels.upload`                                                                   |
+| `PathField`                               | `glyph`                                                        | `icon`                                                                            |
+| `Progress`, `WaveProgress`, `Loader`      | `label`                                                        | `aria-label`                                                                      |
+| `Avatar`, `AvatarGroup`                   | `statusLabel`, `moreLabel(n)`                                  | `labels.online` …, `labels.more(n)`                                               |
+| `UndoBar`                                 | `undoLabel`                                                    | `labels.undo`                                                                     |
+| `Toggle`                                  | `title`                                                        | `label`                                                                           |
+| `DropArea`                                | `onFiles(files: FileList)`, dropped files of any type          | `onFiles(files: File[])`, only those `accept` allows; the rest go to `onReject`   |
+| `PathField`                               | `onDropPath(path)`                                             | `onDropPath(name, file)`                                                          |
+| the grid                                  | `RemoveBadge` is called “Remove”, `RotateBadge` “Rotate” (web) | “Remove tile”, “Rotate tile”                                                      |
 
 ## Web
 
@@ -46,7 +52,7 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 | `Icon`             | `path`                                                                                               | `name`                                                                   |
 | `Link`             | `externalLabel`                                                                                      | `labels.newTab`                                                          |
 | `Chip`             | `removeLabel`                                                                                        | `labels.remove(name)`                                                    |
-| `VolumeFader`      | `readOnlyLabel`                                                                                      | `labels.readOnly`                                                        |
+| `Fader`            | `readOnlyLabel`                                                                                      | `labels.readOnly`                                                        |
 | `ShortcutRecorder` | `metaLabel`                                                                                          | `labels.meta`                                                            |
 | `ToastRegion`      | `label`                                                                                              | `aria-label`                                                             |
 | `ListRow`          | `onClick()`                                                                                          | `onClick(event)`                                                         |

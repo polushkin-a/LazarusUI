@@ -1,10 +1,10 @@
 'use client'
 // scrollable category tabs: a pill track that scrolls sideways (wheel + arrows), fade
-// arrows at the ends, the selected tab is --vsl-pc, an `off` tab shows a power icon. A tablist: one tab stop, ←/→
+// arrows at the ends, the selected tab is --vsl-pc. A tablist: one tab stop, ←/→
 // (mirrored in RTL) / Home / End move focus and selection and scroll the tab into view; give it an `id` and render a
 // `TabPanel` for the current value to link the panel, as with Tabs.
 // Tokens: --vsl-scroll-tab-height 32 · --vsl-tabs-radius · --vsl-tabs-font-size · --vsl-tabs-bg.
-// Parts: .vsl-scrollable-tabs · __strip · __tab[data-selected] · __off · __arrow[data-side=start|end] · __arrow-icon.
+// Parts: .vsl-scrollable-tabs · __strip · __tab[data-selected] · __arrow[data-side=start|end] · __arrow-icon.
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -16,8 +16,6 @@ import './scrolltabs.css'
 export interface CatOption {
   value: string
   label: ReactNode
-  /** Shows a power glyph (something that's switched off). */
-  off?: boolean
   disabled?: boolean
 }
 export interface ScrollableTabsProps
@@ -108,7 +106,6 @@ export function ScrollableTabs({
             onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
           >
             {o.label}
-            {o.off && <Icon className="vsl-scrollable-tabs__off" name="power_settings_new" />}
           </button>
         ))}
       </div>

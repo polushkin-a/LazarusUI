@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, maskSecret, snapToStep, stepBy, wavePath } from './math'
+import { clamp, maskSecret, percent, snapToStep, stepBy, wavePath } from './math'
 
 describe('clamp', () => {
   it('holds a value to its range', () => {
@@ -7,6 +7,17 @@ describe('clamp', () => {
     expect(clamp(-1, 0, 10)).toBe(0)
     expect(clamp(11, 0, 10)).toBe(10)
   })
+})
+
+it('percent keeps to 0–100, and knows no NaN', () => {
+  expect([0.5, 1.7, -1, Number.NaN, null, undefined].map(percent)).toEqual([
+    50,
+    100,
+    0,
+    undefined,
+    undefined,
+    undefined,
+  ])
 })
 
 describe('snapToStep', () => {

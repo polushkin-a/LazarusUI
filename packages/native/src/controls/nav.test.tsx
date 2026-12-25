@@ -5,6 +5,7 @@ import { Chip } from './chip'
 import { ConnectedGroup, ScrollableTabs } from './groups'
 import { Segmented, Tabs } from './nav'
 import { RadioGroup } from './radio'
+import { layout } from '../../vite/layout'
 
 const name = (el: HTMLElement) => el.getAttribute('aria-label') ?? el.textContent
 
@@ -120,13 +121,13 @@ describe('ConnectedGroup', () => {
 })
 
 describe('ScrollableTabs', () => {
-  it('a tab per category; an "off" one is marked; a press switches', () => {
+  it('a tab per category; a press switches', () => {
     const onChange = vi.fn()
     render(
       <ScrollableTabs
         options={[
           { value: 'a', label: 'Audio' },
-          { value: 'b', label: 'Bluetooth', off: true },
+          { value: 'b', label: 'Bluetooth' },
           { value: 'c', label: 'Camera' },
         ]}
         value="a"
@@ -139,20 +140,38 @@ describe('ScrollableTabs', () => {
     fireEvent.click(screen.getByText('Camera'))
     expect(onChange).toHaveBeenCalledWith('c')
   })
+  it('an arrow stands to the edge of the track, framed in its colour', () => {
+    const { container } = render(
+      <ScrollableTabs
+        options={[{ value: 'a', label: 'Audio' }]}
+        style={{ backgroundColor: 'rgb(1, 2, 3)', borderRadius: 9 }}
+      />,
+    )
+    const strip = container.querySelector('[role="tablist"] > div') as HTMLElement
+    layout(strip, 100, 38)
+    layout(strip.firstElementChild as HTMLElement, 300, 38)
+    const arrow = getComputedStyle(screen.getByRole('button', { name: 'Scroll forward' }))
+    expect([arrow.right, arrow.borderRightWidth, arrow.borderRightColor, arrow.borderTopRightRadius]).toEqual([
+      '-1px',
+      '4px',
+      'rgba(1, 2, 3, 1.00)',
+      '9px',
+    ])
+    // The fade over the tabs, in the same colour.
+    expect(arrow.boxShadow).toBe('-8px 0px 6px rgba(1,2,3,1.00)')
+  })
 })
 
 describe('Breadcrumbs', () => {
-  it('back, the crumbs (the last is where you are) and the deeper button call back', () => {
+  it('back, the crumbs (the last is where you are) call back', () => {
     const onNavigate = vi.fn()
     const onBack = vi.fn()
-    const onDeeper = vi.fn()
     render(
       <Breadcrumbs
         path={['Home', 'Audio', 'Mixer']}
         onNavigate={onNavigate}
         onBack={onBack}
-        onDeeper={onDeeper}
-        labels={{ back: 'Go back', deeper: 'Deeper' }}
+        labels={{ back: 'Go back' }}
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Go back' }))

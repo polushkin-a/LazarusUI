@@ -49,10 +49,22 @@
     width: calc(20px * var(--vsl-scale, 1));
     height: calc(20px * var(--vsl-scale, 1));
   }
-  .vsl-toast__meta {
+  /* The words and the action beside them, or under them when they would get no room. */
+  .vsl-toast__main {
     flex: 1;
     min-width: 0;
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(4px * var(--vsl-scale, 1)) calc(12px * var(--vsl-scale, 1));
+  }
+  .vsl-toast__meta {
+    flex: 1 1 calc(140px * var(--vsl-scale, 1));
+    min-width: 0;
+    align-self: flex-start;
     padding-top: 1px;
+    overflow-wrap: anywhere;
   }
   .vsl-toast__title {
     font-family: var(--vsl-font-ui);
@@ -69,14 +81,13 @@
     margin-top: calc(2px * var(--vsl-scale, 1));
   }
   .vsl-toast__action {
-    height: calc(30px * var(--vsl-scale, 1));
-    align-self: center;
+    min-height: calc(30px * var(--vsl-scale, 1));
     border: none;
     background: transparent;
     padding: 0 calc(10px * var(--vsl-scale, 1));
     border-radius: calc(15px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     font-family: var(--vsl-font-ui);
-    font-size: var(--vsl-button-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-size: var(--vsl-toast-action-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 700;
     color: var(--vsl-primary);
     cursor: pointer;
@@ -123,7 +134,7 @@
     width: var(--_pct, 100%);
     border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--_c);
-    transform-origin: left;
+    transform-origin: calc(50% - 50% * var(--vsl-dir, 1));
   }
   .vsl-toast__bar[data-auto] {
     width: 100%;

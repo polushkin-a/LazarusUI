@@ -56,7 +56,8 @@ export function IconGrid({
   const t = useT(tp)
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [w, setW] = useState(0)
-  const cell = w ? (w - px(t, GAP) * (columns - 1)) / columns : 0
+  // A point less: a browser rounds the width it reports, and a row that is a hair too wide loses its last cell.
+  const cell = w ? (w - 1 - px(t, GAP) * (columns - 1)) / columns : 0
   // One choice in the group: a selected image cell outranks the value, so no glyph shows as checked beside it.
   const picked = image?.selected ? undefined : value
   const look =

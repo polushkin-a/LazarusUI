@@ -101,7 +101,7 @@ export function previewMove<T extends DropItem>(
 }
 
 /**
- * Drop a NEW tile (a catalog drop, a paste) at absolute cell `item.x/y`, pushing the tiles it lands on aside like
+ * Drop a NEW tile (dropped from outside, pasted) at absolute cell `item.x/y`, pushing the tiles it lands on aside like
  * any drop — or null when a rule refuses it (e.g. it would shift a locked tile) or it reaches past the grid, so the
  * caller puts it somewhere free.
  */

@@ -4,7 +4,8 @@
 // (16 → 20) and press (24 → 28). A <button role="switch">: focusable, Space / Enter toggles; named by its label and
 // described by its sub line; `name` submits it with a form (as `value`, default "on", while on).
 // Parts: .vsl-toggle[data-checked][data-card][data-disabled] · __meta · __label · __sub · __track · __knob.
-// Tokens: --vsl-toggle-on (--vsl-primary) · --vsl-toggle-off (--vsl-s3) · --vsl-toggle-card-bg (--vsl-s2) ·
+// Tokens: --vsl-toggle-on (--vsl-primary) · --vsl-toggle-off (--vsl-s3) · --vsl-toggle-edge (--vsl-edge) ·
+// --vsl-toggle-card-bg (--vsl-s2) ·
 // --vsl-toggle-font-size 14 · --vsl-toggle-radius 18 (the card) · sizes follow --vsl-scale.
 import { useControlled } from '@vessel-ui/core/react'
 import { type ButtonHTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'

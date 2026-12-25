@@ -33,7 +33,7 @@ function colors(t: Theme, v: BtnVariant, { hovered, pressed }: PState): { bg: st
 
 /** The loading glyph: a square that liquid-morphs its corners (vslMorphBtn). */
 function Spinner({ t, color }: { t: Theme; color: string }) {
-  const v = useLoop(1600)
+  const v = useLoop(1600, true, false, 0, { native: true })
   const r = v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [px(t, 3), px(t, 6.5), px(t, 3)] })
   const rot = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] })
   return (
@@ -200,9 +200,10 @@ export function IconButton({
   )
 }
 
-/** FAB: 56·r18 on --vsl-tc, rounds to r28 and squishes on press. */
+/** FAB: 56·r18 on --vsl-tc, rounds to r28 and squishes on press; with a `label` it is as wide as that. */
 export function Fab({
   icon = 'add',
+  label,
   title,
   disabled,
   onClick,
@@ -210,7 +211,9 @@ export function Fab({
   ...box
 }: {
   icon?: IconSource
-  /** Accessible name — a FAB has no visible text. */
+  /** Words after the icon: an extended FAB. */
+  label?: string
+  /** Accessible name of a FAB without a `label`. */
   title?: string
   disabled?: boolean
   onClick?: () => void
@@ -222,11 +225,11 @@ export function Fab({
       box={box}
       scale={0.92}
       disabled={disabled}
-      a11y={{ label: title }}
+      a11y={{ label: title ?? label }}
       onPress={onClick}
       style={({ pressed }) =>
         sized(t, {
-          width: 56,
+          ...(label ? { paddingHorizontal: 20, flexDirection: 'row', gap: 10 } : { width: 56 }),
           height: 56,
           borderRadius: rad(t, pressed ? 28 : 18),
           backgroundColor: t.tc,
@@ -237,6 +240,11 @@ export function Fab({
       }
     >
       <Icon name={icon} size={px(t, 26)} color={t.onTc} />
+      {label ? (
+        <Text numberOfLines={1} style={sized(t, { flexShrink: 1, ...ui(700), fontSize: 15, color: t.onTc })}>
+          {label}
+        </Text>
+      ) : null}
     </Squish>
   )
 }

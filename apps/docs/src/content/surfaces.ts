@@ -23,6 +23,8 @@ export const SURFACES: DocPage[] = [
       ['--vsl-row-height', '60'],
       ['--vsl-row-radius', '18'],
       ['--vsl-row-bg / -bg-hover', 'var(--vsl-s2) / var(--vsl-s3)'],
+      ['--vsl-row-title-font-size', '14'],
+      ['--vsl-row-chip-radius', '12'],
     ],
     a11y: ['With `onClick` the row is a `button`: focusable, Enter / Space activate it.'],
   },
@@ -30,7 +32,7 @@ export const SURFACES: DocPage[] = [
     slug: 'menu',
     title: 'Menu',
     group: 'Surfaces',
-    summary: 'A floating card of actions: icons, shortcuts, dividers and danger rows.',
+    summary: 'A floating card of actions: icons, shortcuts, ticks, submenus, headings and dividers.',
     imports: ['Menu'],
     api: ['Menu'],
     demos: [
@@ -40,9 +42,32 @@ export const SURFACES: DocPage[] = [
   { icon: 'edit', label: 'Rename', shortcut: 'F2' },
   { icon: 'content_copy', label: 'Duplicate', shortcut: 'Ctrl+D' },
   { icon: 'open_in_new', label: 'Open in new window', disabled: true },
-  { divider: true, label: '-' },
+  { divider: true },
   { icon: 'delete', label: 'Delete', danger: true, onClick: () => alert('removed') },
 ]} />`,
+      },
+      {
+        title: 'Submenus, ticks and headings',
+        code: `function Demo() {
+  const [grid, setGrid] = useState(true)
+  const [sort, setSort] = useState('name')
+  const by = (value, label) => ({
+    label, radio: true, checked: sort === value, onChange: () => setSort(value),
+  })
+  return (
+    <Menu items={[
+      { icon: 'download', label: 'Export', items: [
+        { label: 'PNG' },
+        { label: 'PDF' },
+        { label: 'More', items: [{ label: 'SVG' }, { label: 'WebP' }] },
+      ] },
+      { label: 'Show the grid', checked: grid, onChange: setGrid, keepOpen: true },
+      { heading: 'Sort by' },
+      by('name', 'Name'),
+      by('date', 'Date'),
+    ]} />
+  )
+}`,
       },
     ],
     tokens: [
@@ -51,7 +76,12 @@ export const SURFACES: DocPage[] = [
       ['--vsl-menu-bg', 'var(--vsl-s1)'],
       ['--vsl-menu-shadow', '0 14px 36px rgba(0,0,0,.28)'],
     ],
-    a11y: ['`menu` of `menuitem`s with one tab stop; ↑ ↓ Home End and typeahead move focus.'],
+    a11y: [
+      '`menu` of `menuitem`s with one tab stop; ↑ ↓ Home End and typeahead move focus.',
+      '`{ divider: true }` is a `separator`: the arrows step over it.',
+      'An item with `items` opens a submenu on →, Enter, Space, a press, or a mouse that rests on it; ← and Esc lead back. Right to left the arrows change places. In React Native the submenu takes the place of the menu, with a way back over it.',
+      'An item with `checked` is a `menuitemcheckbox`, with `radio` a `menuitemradio`. A `heading` names a `group` of the items under it.',
+    ],
   },
   {
     slug: 'dialog',
@@ -89,6 +119,10 @@ export const SURFACES: DocPage[] = [
       ['--vsl-dialog-radius', '28'],
       ['--vsl-dialog-bg', 'var(--vsl-s1)'],
       ['--vsl-z-dialog', '1200'],
+      ['--vsl-dialog-title-font-size', '18'],
+      ['--vsl-dialog-font-size', '13'],
+      ['--vsl-dialog-chip-radius', '14'],
+      ['--vsl-dialog-shadow', '0 18px 44px rgba(0,0,0,.3)'],
     ],
     a11y: [
       'A native `<dialog>` opened with `showModal()`: the page behind is inert, focus stays inside and Esc cancels.',
@@ -117,6 +151,8 @@ export const SURFACES: DocPage[] = [
     tokens: [
       ['--vsl-empty-radius', '22'],
       ['--vsl-empty-bg', 'var(--vsl-s2)'],
+      ['--vsl-empty-title-font-size', '15'],
+      ['--vsl-empty-font-size', '12.5'],
     ],
   },
 ]
@@ -203,7 +239,7 @@ export const LAYOUT: DocPage[] = [
     title: 'Icon',
     group: 'Data display',
     summary:
-      '247 inline 24×24 icons (Material Symbols Rounded), outlined and filled — no icon font, any size, any colour.',
+      '294 inline 24×24 icons (Material Symbols Rounded), outlined and filled — no icon font, any size, any colour.',
     imports: ['Button', 'Icon', 'ICON_PATHS', 'iconRocketLaunch', 'Toggle'],
     api: ['Icon'],
     demos: [

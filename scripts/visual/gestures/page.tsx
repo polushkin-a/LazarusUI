@@ -1,6 +1,7 @@
 // The page gestures.mjs opens: one case per `?case=`. What a case reports stands in #out, as JSON.
 import {
   Button,
+  ContextMenu,
   createToaster,
   Dialog,
   Drawer,
@@ -8,14 +9,16 @@ import {
   GridCanvas,
   type GridItem,
   PageStrip,
+  ScrollableTabs,
   Segmented,
   Slider,
   Tabs,
   TextField,
   ToastRegion,
   Tooltip,
+  UndoBar,
   VesselProvider,
-  VolumeFader,
+  Fader,
 } from '@vessel-ui/web'
 import { type ReactNode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -38,7 +41,7 @@ function Sliders() {
   return (
     <Page out={{ slider, fader, ends }}>
       <Slider id="slider" aria-label="Size" value={slider} onChange={setSlider} onChangeEnd={() => setEnds(ends + 1)} />
-      <VolumeFader id="fader" label="Volume" value={fader} onChange={setFader} />
+      <Fader id="fader" label="Volume" value={fader} onChange={setFader} />
     </Page>
   )
 }
@@ -142,11 +145,43 @@ function Narrow() {
       <Segmented aria-label="Segmented" options={MANY} defaultValue="Integrations" />
       <Tabs aria-label="Full" fullWidth options={MANY.slice(0, 2)} defaultValue="Overview" />
       <TextField label="Name" />
+      {/* Hung at the middle of a small thing, as apps do. */}
+      <div style={{ position: 'relative', width: 90, height: 60 }}>
+        <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
+          <UndoBar label="Clock removed" onUndo={() => {}} />
+        </div>
+      </div>
+      <UndoBar label="A tile with a name that no phone has room for in one line removed" onUndo={() => {}} />
     </Page>
   )
 }
 
-const CASES: Record<string, () => ReactNode> = { Sliders, Dialogs, Grid, Strip, Narrow }
+function Scrolled() {
+  return (
+    <Page out={{}}>
+      <ScrollableTabs aria-label="Tabs" options={MANY} />
+    </Page>
+  )
+}
+
+const MORE = [
+  { label: 'Copy' },
+  { label: 'Export', items: [{ label: 'PNG' }, { label: 'More', items: [{ label: 'SVG' }] }] },
+  { label: 'Paste' },
+]
+function Menus() {
+  const [pressed, setPressed] = useState(0)
+  return (
+    <Page out={{ pressed }}>
+      <ContextMenu items={MORE} id="area" width={300}>
+        <Button onClick={() => setPressed((n) => n + 1)}>Photo</Button>
+        <div style={{ height: 200 }}>text</div>
+      </ContextMenu>
+    </Page>
+  )
+}
+
+const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Strip, Narrow }
 const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
 createRoot(document.getElementById('root') as HTMLElement).render(
   <VesselProvider theme={getTheme('palenight', 'light')}>

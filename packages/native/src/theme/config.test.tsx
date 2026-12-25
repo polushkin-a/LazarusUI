@@ -14,6 +14,7 @@ import {
   Calendar,
   Chip,
   Combobox,
+  ContextMenu,
   DatePicker,
   Dialog,
   Drawer,
@@ -22,6 +23,7 @@ import {
   Link,
   Loader,
   LockBadge,
+  Menu,
   MultiSelect,
   NumberField,
   PageStrip,
@@ -43,7 +45,7 @@ import {
   TreeSelect,
   UndoBar,
   VesselProvider,
-  VolumeFader,
+  Fader,
 } from '../index'
 
 const no = () => {}
@@ -95,11 +97,9 @@ describe('the provider’s words', () => {
     expect(plain(<Calendar />).filter(latin)).toEqual([])
     expect(plain(<Slider min={0} max={9} value={1} display="1" onChange={no} />)).toEqual([])
     expect(plain(<RangeSlider label="[r]" />)).toEqual([])
-    expect(plain(<VolumeFader label="[v]" value={1} readOnly />)).toEqual([])
-    expect(plain(<VolumeFader label="[v]" value={1} onChange={no} />)).toEqual([])
-    expect(
-      plain(<MultiSelect options={[{ value: 'a', label: '[A]', current: true }]} value={[]} onChange={no} />),
-    ).toEqual([])
+    expect(plain(<Fader label="[v]" value={1} readOnly />)).toEqual([])
+    expect(plain(<Fader label="[v]" value={1} onChange={no} />)).toEqual([])
+    expect(plain(<MultiSelect options={[{ value: 'a', label: '[A]' }]} value={[]} onChange={no} />)).toEqual([])
     const measured = () => layout(document.querySelector('[role="radiogroup"] > div') as HTMLElement, 320, 200)
     expect(plain(<IconGrid icons={[]} value="" onChange={no} onUpload={no} />, measured)).toEqual([])
     const row = { path: 'a', name: '[A]', warn: true }
@@ -116,7 +116,7 @@ describe('the provider’s words', () => {
   it('navigation, data and what lies over the page', () => {
     expect(plain(<Pagination count={9} />)).toEqual([])
     expect(plain(<PageStrip count={2} page={0} onPageChange={no} onAdd={no} />)).toEqual([])
-    expect(plain(<Breadcrumbs path={['[a]', '[b]']} onBack={no} onDeeper={no} />)).toEqual([])
+    expect(plain(<Breadcrumbs path={['[a]', '[b]']} onBack={no} />)).toEqual([])
     const columns = [{ key: 'a', title: '[A]', sortable: true }]
     expect(plain(<Table columns={columns} rows={[]} />)).toEqual([])
     expect(plain(<Table columns={columns} rows={[]} loading />)).toEqual([])
@@ -142,6 +142,12 @@ describe('the provider’s words', () => {
       ),
     ).toEqual([])
     expect(plain(<Loader />)).toEqual([])
+    const more = [{ label: '[more]', items: [{ label: '[A]' }] }]
+    const into = () => void fireEvent.click(screen.getByRole('menuitem'))
+    expect(plain(<Menu items={more} />, into)).toEqual([])
+    const area = <span>[area]</span>
+    const ask = () => void fireEvent.contextMenu(screen.getByText('[area]'), { clientX: 9 })
+    expect(plain(<ContextMenu items={more}>{area}</ContextMenu>, ask)).toEqual([])
     expect(plain(<Progress value={1} />)).toEqual([])
   })
   it('the tile grid’s chrome', () => {
@@ -160,8 +166,14 @@ describe('the provider’s words', () => {
 
   it('…every one of them has been on the page, but for the grid’s (see tileA11y.test) and those of the web', () => {
     const web = ['breadcrumbs.nav', 'chip.remove', 'link.newTab', 'toastRegion.name']
-    // An action of a section, which react-native-web keeps off the page, and the arrows of a strip that is too narrow.
-    const rest = ['scrollableTabs.scrollBack', 'scrollableTabs.scrollForward', 'treeSelect.selectAll']
+    // The actions of a section and of a card, which react-native-web keeps off the page, and the arrows of a strip that is too narrow.
+    const rest = [
+      'pageStrip.moveBack',
+      'pageStrip.moveForward',
+      'scrollableTabs.scrollBack',
+      'scrollableTabs.scrollForward',
+      'treeSelect.selectAll',
+    ]
     expect(unseen().filter((w) => !w.startsWith('grid.'))).toEqual([...web, ...rest].sort())
   })
 })

@@ -27,7 +27,7 @@
     outline: none;
     border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-field-bg, var(--vsl-s2));
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     display: flex;
     align-items: center;
     padding: 0 var(--vsl-field-padding-x, calc(14px * var(--vsl-scale, 1)));
@@ -100,7 +100,7 @@
     outline-offset: 2px;
   }
   @media (hover: hover) {
-    .vsl-select__browse:hover {
+    .vsl-select__browse:not(:disabled):hover {
       background: var(--vsl-primary);
       color: var(--vsl-on-primary);
     }
@@ -155,6 +155,9 @@
     font-weight: 500;
     color: var(--vsl-on);
     cursor: pointer;
+    /* A long list lays out only the rows in sight. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--vsl-option-height, calc(40px * var(--vsl-scale, 1)));
   }
   .vsl-select__option[data-selected] {
     font-weight: 700;
@@ -207,6 +210,7 @@
     box-sizing: border-box;
     border-radius: var(--vsl-option-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-s2);
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
     display: flex;
     align-items: center;
     gap: calc(10px * var(--vsl-scale, 1));

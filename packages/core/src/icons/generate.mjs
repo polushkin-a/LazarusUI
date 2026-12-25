@@ -24,7 +24,7 @@ const NAMES = `
   folder_open folder description link keyboard camera image upload_file rocket_launch sports_esports terminal
   language screenshot_monitor power_settings_new web_asset desktop_windows dvr extension palette animation
   interests
-  // metrics / sensors
+  // metrics
   monitoring insights speed thermostat mode_fan bolt electric_bolt sensors swap_vert network_ping avg_pace lan
   hard_drive memory memory_alt deployed_code developer_board battery_horiz_075 battery_full wifi
   signal_cellular_alt stadia_controller crisis_alert
@@ -63,6 +63,17 @@ const NAMES = `
   water_drop
   // action picker / multi action
   drag_indicator playlist_play help
+  // everyday app actions
+  menu more_vert more_horiz mail send share attach_file print filter_list sort login upload undo redo
+  zoom_in zoom_out fullscreen fullscreen_exit first_page last_page archive inbox flag translate
+  // people and conversations
+  person_add chat comment thumb_up thumb_down
+  // shop and money
+  shopping_cart payments credit_card receipt_long local_shipping sell
+  // text, tables and charts
+  format_bold format_italic format_list_bulleted format_list_numbered table_chart bar_chart pie_chart
+  // places and time
+  map flight directions_car event timer
 `
   .replace(/\/\/.*/g, '')
   .trim()

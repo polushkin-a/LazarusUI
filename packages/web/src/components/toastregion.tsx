@@ -13,7 +13,7 @@ import { type HTMLAttributes, type Ref, useEffect, useRef, useState, useSyncExte
 import { createPortal } from 'react-dom'
 import { useIsoLayoutEffect } from '../a11y'
 import { topModal, watchModals } from '../overlay'
-import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, toCss, useMergedRef } from '../system'
 import { Toast } from './toast'
 import './toastregion.css'
 
@@ -24,6 +24,8 @@ export interface ToastRegionProps extends StyleProps, NativeProps<HTMLAttributes
   toaster: Toaster
   /** Where in the window. Default `bottom-end`. */
   placement?: ToastPlacement
+  /** Distance to the edges of the window (px or CSS). Default 16. */
+  inset?: Size
   /** Names the region. Default: `labels.name`. */
   'aria-label'?: string
   /** `name` names the region, `close` each toast's ✕. */
@@ -77,6 +79,7 @@ const reseat = (host: HTMLElement, to: Element, region: HTMLElement | null) => {
 export function ToastRegion({
   toaster,
   placement = 'bottom-end',
+  inset,
   labels: own,
   hotkey = 'F8',
   ref,
@@ -161,7 +164,11 @@ export function ToastRegion({
 
   const say = (list: readonly ToastItem[]) =>
     list.map((t) => <Announced key={`${t.id}-${t.version}`} text={[t.title, t.text].filter(Boolean).join('. ')} />)
-  const { className, style, rest } = rootProps('vsl-toast-region', props)
+  const { className, style, rest } = rootProps(
+    'vsl-toast-region',
+    props,
+    inset === undefined ? undefined : ({ '--vsl-toast-region-inset': toCss(inset) } as CSSVars),
+  )
   const drawn = (
     <>
       <div className="vsl-visually-hidden" aria-live="polite">

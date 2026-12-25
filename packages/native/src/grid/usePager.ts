@@ -8,7 +8,6 @@ import {
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
@@ -67,7 +66,6 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
 
   const [edgeSide, setEdgeSide] = useState<number>(0)
   const edgeProgress = useSharedValue(0)
-  const arrowScale = useSharedValue(1)
 
   const flipDuringDrag = (dir: number): boolean => {
     const { page: p, maxPage } = flipRef.current
@@ -88,21 +86,13 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const armEdgeFill = (dir: number) => {
     edgeProgress.value = 0
     edgeProgress.value = withTiming(1, { ...ALWAYS, duration: EDGE_DWELL_MS, easing: Easing.linear }, (fin) => {
-      if (!fin) return
-      arrowScale.value = withSequence(
-        withTiming(1.5, { ...ALWAYS, duration: 110, easing: Easing.out(Easing.quad) }),
-        withTiming(1, { ...ALWAYS, duration: 140, easing: Easing.in(Easing.quad) }, (f2) => {
-          if (f2) runOnJS(afterDwell)(dir)
-        }),
-      )
+      if (fin) runOnJS(afterDwell)(dir)
     })
   }
 
   /** A dragged tile entered (-1 / 1) or left (0) a screen edge. */
   const onEdge = (dir: number) => {
     cancelAnimation(edgeProgress)
-    cancelAnimation(arrowScale)
-    arrowScale.value = 1
     setEdgeSide(dir)
     if (dir !== 0) armEdgeFill(dir)
     else edgeProgress.value = withTiming(0, { duration: 150 })
@@ -140,7 +130,6 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     transform: [landscape ? { translateY: offset.value } : { translateX: offset.value }],
   }))
   const edgeFillStyle = useAnimatedStyle(() => ({ opacity: edgeProgress.value }))
-  const arrowStyle = useAnimatedStyle(() => ({ transform: [{ scale: arrowScale.value }] }))
 
   // The neighbours a swipe reveals — drawn static (GridView), the dragged tile stays on the live page.
   const sidePages = [page - 1, page + 1]
@@ -196,7 +185,6 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
     drift,
     edgeSide,
     edgeFillStyle,
-    arrowStyle,
     swipe,
     onEdge,
     draggingKey,

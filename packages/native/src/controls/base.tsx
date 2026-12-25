@@ -4,6 +4,7 @@
 import {
   Children,
   createContext,
+  useContext,
   type ReactNode,
   type Ref,
   type RefCallback,
@@ -14,6 +15,7 @@ import {
   useState,
 } from 'react'
 import {
+  type AccessibilityActionEvent,
   type AccessibilityRole,
   type AccessibilityState,
   Animated,
@@ -93,6 +95,9 @@ export interface A11y {
   current?: boolean
   /** `false` leaves the pressable out of the accessibility tree so the controls inside it are reached one by one. */
   accessible?: boolean
+  /** What else it does, from the screen reader's menu; `onAction` gets the name. */
+  actions?: { name: string; label: string }[]
+  onAction?: (name: string) => void
 }
 /**
  * A state as `aria-*` props: what React Native (≥ 0.71) and react-native-web both read — the web no longer maps
@@ -113,8 +118,19 @@ export function ariaValue(v: { min?: number; max?: number; now?: number; text?: 
 }
 
 /** Spread on a Pressable: the role, name and state (with `disabled`) as React Native's accessibility props. */
-export function a11yProps({ role = 'button', label, state = {}, current, accessible }: A11y = {}, disabled?: boolean) {
-  const base = { accessible, accessibilityRole: role, accessibilityLabel: label }
+export function a11yProps(
+  { role = 'button', label, state = {}, current, accessible, actions, onAction }: A11y = {},
+  disabled?: boolean,
+) {
+  const base = {
+    accessible,
+    accessibilityRole: role,
+    accessibilityLabel: label,
+    ...(actions?.length && {
+      accessibilityActions: actions,
+      onAccessibilityAction: (e: AccessibilityActionEvent) => onAction?.(e.nativeEvent.actionName),
+    }),
+  }
   if (Platform.OS !== 'web' || (role !== 'button' && role !== 'togglebutton'))
     return { ...base, ...ariaState({ disabled: !!disabled, selected: current, ...state }) }
   // ARIA knows no selected button and no "togglebutton": in the browser a button that is on is a pressed one.
@@ -146,6 +162,10 @@ export const NO_SELECT = (Platform.OS === 'web' ? { userSelect: 'none' } : {}) a
 /** Set by ToastRegion, which announces its toasts itself: a live region inside another would be read twice. */
 export const InToastRegion = createContext(false)
 
+/** Set by ContextMenu: a long press there opens its menu, and must not end as a press of the control it began on. */
+export const InContextMenu = createContext(false)
+const nothing = () => {}
+
 /** Whether the app runs right to left (react-native-web keeps no `isRTL` of its own). */
 export const isRtl = () => !!I18nManager.isRTL
 
@@ -160,16 +180,17 @@ export const isText = (node: ReactNode) => {
 }
 
 /** The press spring of a control: its live state, the handlers that keep it (spread them on the Pressable) and the
- * `transform` that adds the scale to the caller's own. */
-export function usePressScale(scale: number, disabled?: boolean) {
+ * `transform` that adds the scale to the caller's own. `layout`: the same view changes its size on a spring. */
+export function usePressScale(scale: number, disabled?: boolean, layout = false) {
   const still = useReducedMotion()
+  const inMenu = useContext(InContextMenu)
   const v = useRef(new Animated.Value(1)).current
   // An animated Pressable takes no style function, so the state it would pass is kept here.
   const [held, setHeld] = useState(false)
   const [hovered, setHovered] = useState(false)
   const press = (on: boolean) => () => {
     setHeld(on)
-    springTo(v, on ? scale : 1, 'fast', still)
+    springTo(v, on ? scale : 1, 'fast', still, layout)
   }
   return {
     state: { pressed: held && !disabled, hovered: hovered && !disabled } as PState,
@@ -178,6 +199,7 @@ export function usePressScale(scale: number, disabled?: boolean) {
       onPressOut: press(false),
       onHoverIn: () => setHovered(true),
       onHoverOut: () => setHovered(false),
+      onLongPress: inMenu ? nothing : undefined,
     },
     transform: (own?: ViewStyle['transform']) => [...transformList(own), { scale: v }] as never,
   }
@@ -197,6 +219,7 @@ export function Squish({
   hitSlop,
   box = {},
   a11y,
+  grows,
 }: {
   scale?: number
   disabled?: boolean
@@ -208,11 +231,13 @@ export function Squish({
   box?: StyleProps
   /** Role (default `button`), name and state for screen readers. */
   a11y?: A11y
+  /** Its `flex` springs, too. */
+  grows?: boolean
 }) {
-  const { state: s, handlers, transform: scaled } = usePressScale(scale, disabled)
+  const { state: s, handlers, transform: scaled } = usePressScale(scale, disabled, grows)
   const all: StyleProp<ViewStyle> = [style(s), boxStyle(box)]
   const { transform, ...look } = StyleSheet.flatten(all) ?? {}
-  const shape = useSprungShape(look)
+  const shape = useSprungShape(look, grows)
   return (
     <AnimatedPressable
       {...handleProps(box)}

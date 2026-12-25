@@ -250,7 +250,7 @@ export function GhostChip({ ok, label }: { ok: boolean; label: string }) {
   )
 }
 
-/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed(--vsl-s3, r24, 48 tall).
+/** "<Tile> removed · Undo" — the bar that stays `UNDO_MS` after a tile is removed (--vsl-s3, r24, 48 tall).
  * A status region, so a screen reader hears what was removed and that it can be undone. */
 export function UndoBar({
   label,

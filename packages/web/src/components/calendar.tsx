@@ -81,8 +81,10 @@ export function Calendar({
       icon={icon}
       size={36}
       title={title}
-      disabled={!cal.hasMonth(n)}
-      onClick={() => cal.goTo(addMonths(on, n))}
+      // Not `disabled`: the arrow just pressed would lose the focus at the last month.
+      aria-disabled={!cal.hasMonth(n) || undefined}
+      data-disabled={!cal.hasMonth(n) || undefined}
+      onClick={() => cal.hasMonth(n) && cal.goTo(addMonths(on, n))}
     />
   )
   const { className, style, rest } = rootProps('vsl-calendar', props)

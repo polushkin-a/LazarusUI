@@ -1,110 +1,120 @@
-/* VolumeFader — a thick, squared 64px track for a thumb: outer r22 / inner r8, an 8px gap around a 6px handle that
-   overhangs by 4, ticks every 12.5% and a long detent at 100%. The fill turns --vsl-warn above `warnAbove` and
-   --vsl-crit at the floor. The value reaches the parts as --_pct, set on the root. */
+/* Fader — a thick, squared 64px track for a thumb: outer r22 / inner r8, an 8px gap around a 6px handle that overhangs
+   by 4, and ticks at the marks. The value reaches the parts as --_pct, set on the root. */
 @layer vessel {
-  .vsl-volume-fader {
-    --_tone: var(--vsl-primary);
-    --_ink: var(--vsl-on);
+  .vsl-fader {
     display: flex;
     flex-direction: column;
     gap: calc(8px * var(--vsl-scale, 1));
     font-family: var(--vsl-font-ui);
   }
-  .vsl-volume-fader[data-level="warn"] {
-    --_tone: var(--vsl-warn);
-    --_ink: var(--vsl-warn);
-  }
-  .vsl-volume-fader[data-level="floor"] {
-    --_tone: var(--vsl-crit);
-    --_ink: var(--vsl-crit);
-  }
-  .vsl-volume-fader:is([data-readonly], [data-disabled]) {
+  .vsl-fader:is([data-readonly], [data-disabled]) {
     opacity: 0.45;
   }
-  .vsl-volume-fader__header {
+  .vsl-fader__header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
   }
-  .vsl-volume-fader__name {
+  .vsl-fader__name {
     font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
     color: var(--vsl-on);
   }
-  .vsl-volume-fader__readonly {
+  .vsl-fader__readonly {
     font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 600;
     color: var(--vsl-on-var);
   }
-  .vsl-volume-fader__value {
+  .vsl-fader__value {
+    unicode-bidi: plaintext;
     font-family: var(--vsl-font-mono);
     font-size: calc(24px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 700;
     letter-spacing: -0.05em;
-    color: var(--_ink);
+    color: var(--_ink, var(--vsl-on));
   }
-  .vsl-volume-fader__percent {
+  .vsl-fader__suffix {
     font-size: 0.55em;
     letter-spacing: 0;
     color: var(--vsl-on-var);
   }
-  .vsl-volume-fader__track {
+  .vsl-fader__track {
     position: relative;
-    height: calc(64px * var(--vsl-scale, 1));
+    height: var(--vsl-fader-height, calc(64px * var(--vsl-scale, 1)));
     cursor: ew-resize;
     touch-action: pan-y;
   }
-  .vsl-volume-fader__track:focus-visible {
+  .vsl-fader__track:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 4px;
-    border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-radius: var(--vsl-fader-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
   }
-  .vsl-volume-fader:is([data-readonly], [data-disabled]) .vsl-volume-fader__track {
+  .vsl-fader:is([data-readonly], [data-disabled]) .vsl-fader__track {
     cursor: default;
   }
-  .vsl-volume-fader__fill {
+  .vsl-fader__fill {
     position: absolute;
     inset-inline-start: 0;
     top: 0;
     bottom: 0;
     width: max(0px, var(--_pct) - calc(8px * var(--vsl-scale, 1)));
-    border-start-start-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-start-start-radius: var(--vsl-fader-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     border-start-end-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     border-end-end-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    border-end-start-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--_tone);
+    border-end-start-radius: var(--vsl-fader-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-fader-fill, var(--vsl-primary));
   }
-  .vsl-volume-fader__rest {
+  .vsl-fader__rest {
     position: absolute;
     inset-block: 0;
     inset-inline: calc(var(--_pct) + calc(8px * var(--vsl-scale, 1))) 0;
     border-start-start-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    border-start-end-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    border-end-end-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-start-end-radius: var(--vsl-fader-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-end-end-radius: var(--vsl-fader-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     border-end-start-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-track);
+    background: var(--vsl-fader-rest, var(--vsl-track));
   }
-  /* Ticks 2×12 at .5; the 100% detent is a longer 3×24 at .9 (hidden while the handle sits on it). */
-  .vsl-volume-fader__tick {
+  /* With an origin both halves are the rest, and the fill lies over them, from the origin to the handle. */
+  .vsl-fader[data-origin] .vsl-fader__fill {
+    background: var(--vsl-fader-rest, var(--vsl-track));
+  }
+  .vsl-fader__origin {
+    --_cut: calc(8px * var(--vsl-scale, 1));
+    --_far: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_near: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     position: absolute;
-    inset-inline-start: var(--_t);
-    top: 50%;
-    width: calc(2px * var(--vsl-scale, 1));
+    inset-block: 0;
+    inset-inline-start: var(--_from);
+    width: calc(var(--_to) - var(--_from) - var(--_cut));
+    border-radius: var(--_far);
+    border-start-end-radius: var(--_near);
+    border-end-end-radius: var(--_near);
+    background: var(--vsl-fader-fill, var(--vsl-primary));
+  }
+  .vsl-fader__origin[data-below] {
+    inset-inline-start: calc(var(--_from) + var(--_cut));
+    border-radius: var(--_far);
+    border-start-start-radius: var(--_near);
+    border-end-start-radius: var(--_near);
+  }
+  /* Ticks 2×12 at .5; a mark with a label is a longer 3×24 at .9. */
+  .vsl-fader .vsl-marks__tick {
+    --_w: calc(2px * var(--vsl-scale, 1));
+    inset-inline-start: calc(var(--_t) - var(--_w) / 2);
+    top: 0;
+    bottom: 0;
+    margin-block: auto;
+    width: var(--_w);
     height: calc(12px * var(--vsl-scale, 1));
     border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-on-var);
     opacity: 0.5;
-    transform: translate(-50%, -50%);
   }
-  .vsl-volume-fader__tick[data-over] {
-    background: var(--vsl-on-primary);
-  }
-  .vsl-volume-fader__tick[data-detent] {
-    width: calc(3px * var(--vsl-scale, 1));
+  .vsl-fader .vsl-marks__tick[data-long] {
+    --_w: calc(3px * var(--vsl-scale, 1));
     height: calc(24px * var(--vsl-scale, 1));
     opacity: 0.9;
   }
-  .vsl-volume-fader__handle {
+  .vsl-fader__handle {
     position: absolute;
     inset-inline-start: var(--_pct);
     top: calc(-4px * var(--vsl-scale, 1));
@@ -112,35 +122,29 @@
     width: calc(6px * var(--vsl-scale, 1));
     border-radius: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-on);
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% * var(--vsl-dir, 1)));
     transition: width 0.12s var(--vsl-fx, ease);
   }
-  .vsl-volume-fader__handle:dir(rtl) {
-    transform: translateX(50%);
-  }
-
-  .vsl-volume-fader[data-dragging] .vsl-volume-fader__handle {
+  .vsl-fader[data-dragging] .vsl-fader__handle {
     width: calc(4px * var(--vsl-scale, 1));
   }
-  .vsl-volume-fader__scale {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--vsl-font-mono);
+  .vsl-fader .vsl-marks {
     font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
     font-weight: 600;
-    color: var(--vsl-on-var);
   }
-  .vsl-volume-fader__default {
+  .vsl-fader .vsl-marks__label:not([data-edge]) {
     color: var(--vsl-on);
   }
   @media (forced-colors: active) {
-    .vsl-volume-fader__fill {
+    .vsl-fader__fill,
+    .vsl-fader__origin {
       background: Highlight;
     }
-    .vsl-volume-fader__rest {
+    .vsl-fader[data-origin] .vsl-fader__fill,
+    .vsl-fader__rest {
       background: GrayText;
     }
-    .vsl-volume-fader__handle {
+    .vsl-fader__handle {
       background: CanvasText;
     }
   }

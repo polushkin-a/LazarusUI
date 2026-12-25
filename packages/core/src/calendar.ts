@@ -1,6 +1,6 @@
 // Dates for the calendar and the date fields, as ISO strings ("2026-03-01"): a day has no time and no time zone, sorts
 // and compares as text, and is what a form or an API wants. The calendar is the Gregorian one.
-import { latinDigits } from './number'
+import { dateFormat, numberFormat } from './intl'
 
 export interface DayParts {
   y: number
@@ -38,6 +38,9 @@ export function isoDay(p: DayParts): string | null {
 export function today(now = new Date()): string {
   return `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+/** Today by the clock of the world, the same on a server and in the browser it writes for. */
+export const utcToday = (now = new Date()): string => fromUtc(now)
 
 /** A day `n` days later (earlier when negative). */
 export function addDays(iso: string, n: number): string {
@@ -96,12 +99,10 @@ const SATURDAY = new Set('AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' 
 
 /** An ISO day in words: `Intl.DateTimeFormat` options, always in the Gregorian calendar. */
 export function formatDay(iso: string, locale?: string, options: Intl.DateTimeFormatOptions = NUMERIC): string {
-  return new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory', timeZone: 'UTC' }).format(
-    toUtc(partsOf(iso)),
-  )
+  return dateFormat(locale, { ...options, calendar: 'gregory', timeZone: 'UTC' }).format(toUtc(partsOf(iso)))
 }
 /** The number of the day in the month, in the locale's digits. */
-export const dayNumber = (iso: string, locale?: string) => new Intl.NumberFormat(locale).format(partsOf(iso).d)
+export const dayNumber = (iso: string, locale?: string) => numberFormat(locale).format(partsOf(iso).d)
 
 const NUMERIC: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }
 
@@ -112,18 +113,6 @@ export function weekdayNames(week: string[], locale?: string): string[] {
   return short.some((n) => n.length > 4) ? names('narrow') : short
 }
 
-/**
- * A typed date as a field reads it: the day; `'format'` when the text is no date, `'range'` when the day can't be
- * picked.
- */
-export function readDay(
-  text: string,
-  { locale, min, max, isDayDisabled }: DayLimits & { locale?: string },
-): { day: string } | { problem: 'format' | 'range' } {
-  const day = parseDay(text, locale)
-  if (day === null) return { problem: 'format' }
-  return dayOff(day, { min, max, isDayDisabled }) ? { problem: 'range' } : { day }
-}
 export interface DayLimits {
   /** First and last day that can be picked. */
   min?: string
@@ -134,34 +123,3 @@ export interface DayLimits {
 /** Whether a day can't be picked. */
 export const dayOff = (day: string, { min, max, isDayDisabled }: DayLimits): boolean =>
   (!!min && day < min) || (!!max && day > max) || !!isDayDisabled?.(day)
-
-/** The order a locale writes a date in ("dmy", "mdy", "ymd") and what stands between the parts. */
-export function dayOrder(locale?: string): { order: ('d' | 'm' | 'y')[]; pattern: string } {
-  // Read off a date whose parts can't be mistaken for one another.
-  const shown = latinDigits(formatDay('2001-11-22', locale), locale).replace(/[\u200e\u200f\u061c]/g, '')
-  const at = { d: shown.indexOf('22'), m: shown.indexOf('11'), y: shown.indexOf('2001') }
-  const order = (['d', 'm', 'y'] as const).filter((k) => at[k] >= 0).sort((a, b) => at[a] - at[b])
-  if (order.length < 3) return { order: ['y', 'm', 'd'], pattern: 'yyyy-mm-dd' }
-  return { order, pattern: shown.replace('2001', 'yyyy').replace('11', 'mm').replace('22', 'dd') }
-}
-
-/**
- * The ISO day of a typed date: its three numbers in the locale's order, whatever is between them, or an ISO date.
- * A two-digit year is the nearest one, at most 20 years ahead. `null` when it is no date.
- */
-export function parseDay(text: string, locale?: string): string | null {
-  const nums = latinDigits(text, locale).match(/\d+/g)
-  if (nums?.length !== 3) return null
-  const order = nums[0]?.length === 4 ? (['y', 'm', 'd'] as const) : dayOrder(locale).order
-  const p: DayParts = { y: 0, m: 0, d: 0 }
-  order.forEach((k, i) => {
-    const n = nums[i] as string
-    p[k] = Number(n)
-    if (k === 'y' && n.length <= 2) {
-      const now = new Date().getFullYear()
-      const century = Math.floor(now / 100) * 100
-      p.y += p.y + century > now + 20 ? century - 100 : century
-    }
-  })
-  return isoDay(p)
-}

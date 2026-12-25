@@ -32,7 +32,7 @@ export function Calendar({
   value?: string
   defaultValue?: string
   onChange?: (day: string) => void
-  /** Accessible names of the arrows. */
+  /** Accessible names of the arrows, and `today`, said after the date of the present day. */
   labels?: LabelsOf<'calendar'>
   t?: Theme
 } & StyleProps) {
@@ -91,12 +91,12 @@ export function Calendar({
                 <Pressable
                   {...a11yProps(
                     {
-                      label: formatDay(day, locale, {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      }),
+                      label: [
+                        formatDay(day, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+                        day === now && labels.today,
+                      ]
+                        .filter(Boolean)
+                        .join(', '),
                       state: { selected: sel },
                     },
                     off,

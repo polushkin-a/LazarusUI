@@ -193,8 +193,9 @@ export function Select({
     setValue(o.value)
     close(true)
   }
+  const places = new Map(ordered.map((o, i) => [o, i]))
   const renderRow = (o: SelectOption) => {
-    const i = ordered.indexOf(o)
+    const i = places.get(o) ?? -1
     return (
       <OptionRow
         key={o.value}

@@ -6,8 +6,9 @@ export const LABELS = {
   avatar: { online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' },
   /** `more`: the accessible name of the "+3". */
   avatarGroup: { more: (n: number) => `${n} more` },
-  breadcrumbs: { nav: 'Breadcrumb', back: 'Back', deeper: 'open next ›' },
-  calendar: { previous: 'Previous month', next: 'Next month' },
+  breadcrumbs: { nav: 'Breadcrumb', back: 'Back' },
+  /** `today` follows the date of the present day for a screen reader (native; a browser says it itself). */
+  calendar: { previous: 'Previous month', next: 'Next month', today: 'today' },
   /** `remove` gets the chip's label, or nothing when that is not text. */
   chip: { remove: (name?: string) => (name ? `Remove ${name}` : 'Remove') },
   combobox: { empty: 'No matches', loading: 'Loading…', clear: 'Clear', open: 'Show options' },
@@ -77,11 +78,22 @@ export const LABELS = {
   /** The accessible names of Loader and WaveProgress, and of Progress. */
   loader: { name: 'Loading' },
   progress: { name: 'Progress' },
+  /** `back` leads out of a submenu on a phone, where it takes the menu's place. */
+  menu: { back: 'Back' },
+  /** The accessible name of a ContextMenu's menu. */
+  contextMenu: { name: 'Actions' },
   /** `count` stands in the header row. */
-  multiSelect: { all: 'Select all', inUse: 'In use', count: (on: number, of: number) => `${on} / ${of}` },
+  multiSelect: { all: 'Select all', count: (on: number, of: number) => `${on} / ${of}` },
   numberField: { decrease: 'Decrease', increase: 'Increase' },
-  /** `page` names a card and is its tooltip; `number` is what stands on it. */
-  pageStrip: { page: (n: number) => `Page ${n}`, number: (n: number) => String(n), add: 'Add page' },
+  /** `page` names a card and is its tooltip; `number` is what stands on it. `moveBack` and `moveForward` are the
+   * screen-reader actions of a card on a phone. */
+  pageStrip: {
+    page: (n: number) => `Page ${n}`,
+    number: (n: number) => String(n),
+    add: 'Add page',
+    moveBack: 'Move back',
+    moveForward: 'Move forward',
+  },
   pagination: {
     nav: 'Pages',
     previous: 'Previous page',
@@ -130,8 +142,7 @@ export const LABELS = {
     selectAll: 'Select all',
     count: (ticked: number, total: number) => `${ticked} of ${total}`,
   },
-  /** `default` is the middle of the scale. */
-  volumeFader: { default: '100 · default', readOnly: 'read-only' },
+  fader: { readOnly: 'read-only' },
 }
 
 /** The words of every component, by its name in camel case. */

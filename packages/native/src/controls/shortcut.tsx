@@ -1,6 +1,6 @@
 // RN twin of web/components/shortcut — ShortcutRecorder. A phone has no global
 // keyboard: the recorder listens to the keyboard on react-native-web only.
-import { useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useLatest } from '@vessel-ui/core/react'
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
@@ -8,8 +8,10 @@ import { keyName, metaName } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'
+import { ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
+const NONE: string[] = []
 const PRETTY: Record<string, string> = {
   Control: 'Ctrl',
   ' ': 'Space',
@@ -74,30 +76,38 @@ function PadBtn({
 }
 
 /** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
- * --vsl-warn ring + note. Re-record and clear live inside the pad. */
+ * --vsl-warn ring + note. Re-record and clear live inside the pad. It hears the keyboard in a browser only: on a phone,
+ * where React Native passes no key presses on, it shows the combo and can clear it. */
 export function ShortcutRecorder({
-  combo,
+  combo: comboProp,
+  defaultCombo = NONE,
   conflict,
   disabled,
-  onChange,
+  onChange: onChangeProp,
   labels: own,
   t: tp,
   ...box
 }: {
-  combo: string[]
+  /** The keys (controlled). Leave out, optionally with `defaultCombo`, and it keeps them itself. */
+  combo?: string[]
+  defaultCombo?: string[]
   conflict?: string
   disabled?: boolean
-  onChange: (combo: string[]) => void
+  onChange?: (combo: string[]) => void
   labels?: LabelsOf<'shortcutRecorder'>
   t?: Theme
 } & StyleProps) {
   const labels = useLabels('shortcutRecorder', own)
   const t = useT(tp)
+  const [combo, setCombo] = useControlled(comboProp, defaultCombo, onChangeProp)
+  const put = useLatest(setCombo)
+  // On a phone nothing would ever be heard: the combo is only shown, and cleared.
+  const deaf = Platform.OS !== 'web'
   const [rec, setRec] = useState(false)
   const [mods, setMods] = useState<string[]>([])
-  const pulse = useLoop(600, rec, true)
+  const pulse = useLoop(600, rec, true, 0, { native: true })
   useEffect(() => {
-    if (!rec || Platform.OS !== 'web' || typeof document === 'undefined') return
+    if (!rec || deaf || typeof document === 'undefined') return
     const held = (e: KeyboardEvent) =>
       [
         e.ctrlKey && 'Ctrl',
@@ -109,7 +119,7 @@ export function ShortcutRecorder({
       e.preventDefault()
       const m = held(e)
       if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS'].includes(e.key)) return setMods(m)
-      onChange([...m, keyName(e, PRETTY)])
+      put.current([...m, keyName(e, PRETTY)])
       setRec(false)
       setMods([])
     }
@@ -121,13 +131,12 @@ export function ShortcutRecorder({
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('keyup', onUp)
     }
-  }, [rec, onChange, labels.meta])
+  }, [rec, deaf, put, labels.meta])
   const start = () => {
-    if (disabled) return
+    if (disabled || deaf) return
     setRec(true)
     setMods([])
   }
-  const ringC = conflict ? t.warn : rec ? t.crit : 'transparent'
   const caps = (ks: string[]) =>
     ks.map((k, i) => (
       <View key={`${k}-${i}`} style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 5 })}>
@@ -142,10 +151,7 @@ export function ShortcutRecorder({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingLeft: 12,
-    paddingRight: 6,
-    borderWidth: 2,
-    borderColor: ringC,
+    ...ring(t, conflict ? t.warn : rec && t.crit, 12, 6),
     opacity: disabled ? 0.4 : 1,
   }
   return (
@@ -203,21 +209,23 @@ export function ShortcutRecorder({
               >
                 {caps(combo)}
               </View>
-              <PadBtn t={t} icon="refresh" label={labels.rerecord} disabled={disabled} onPress={start} />
-              <PadBtn t={t} icon="close" label={labels.clear} disabled={disabled} onPress={() => onChange([])} />
+              {deaf ? null : (
+                <PadBtn t={t} icon="refresh" label={labels.rerecord} disabled={disabled} onPress={start} />
+              )}
+              <PadBtn t={t} icon="close" label={labels.clear} disabled={disabled} onPress={() => setCombo([])} />
             </>
           ) : null}
         </View>
       ) : (
         <Pressable
-          {...a11yProps({ label: labels.record }, disabled)}
-          disabled={disabled}
+          {...a11yProps({ label: labels.record }, disabled || deaf)}
+          disabled={disabled || deaf}
           onPress={start}
           style={sized(t, pad)}
         >
           <Icon name="keyboard" size={px(t, 20)} color={t.onVar} />
           <Text style={sized(t, { flex: 1, ...ui(400), fontSize: 14, color: t.onVar })}>{labels.idle}</Text>
-          {!disabled ? (
+          {!disabled && !deaf ? (
             <Text style={sized(t, { ...ui(700), fontSize: 13, color: t.primary })}>{labels.record}</Text>
           ) : null}
         </Pressable>

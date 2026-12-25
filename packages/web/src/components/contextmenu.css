@@ -1,0 +1,14 @@
+/* ContextMenu — an area whose menu is a Menu in the top layer, at the pointer. */
+@layer vessel {
+  .vsl-context-menu__layer {
+    display: contents;
+  }
+  /* A long press opens the menu: it selects no text and brings up no sheet of the phone's. */
+  @media (pointer: coarse) {
+    .vsl-context-menu {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+}

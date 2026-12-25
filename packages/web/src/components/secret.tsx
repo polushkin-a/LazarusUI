@@ -57,7 +57,7 @@ export function SecretField({
   const labels = useLabels('secretField', own)
   const [disabled, probe] = useDisabled(off)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
-  const ids = useFieldIds(inputProps?.id, required, error, helper)
+  const ids = useFieldIds(inputProps, required, error, helper)
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
   // Nothing to mask once the secret is cleared — by Remove or by the app: an empty value opens the input, and it
   // stays open while the new secret is typed (until the field loses focus), not only while it is empty.
@@ -110,10 +110,16 @@ export function SecretField({
             name={name}
             disabled={disabled}
             aria-label={ariaLabel}
+            // A key or a token: nothing to suggest, correct or send to a spelling service while it is shown.
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             {...ids.control}
             {...inputProps}
             ref={input}
             id={ids.control.id}
+            aria-describedby={ids.control['aria-describedby']}
             onChange={(e) => {
               inputProps?.onChange?.(e)
               setValue(e.target.value)

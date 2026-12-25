@@ -52,7 +52,7 @@ export const ARROW_ICON: Record<Edge, { grow: string; shrink: string }> = {
   n: { grow: 'arrow_upward', shrink: 'arrow_downward' },
 }
 
-/** How long the Undo bar stays after a tile is removed(5 s). */
+/** How long the Undo bar stays after a tile is removed (5 s). */
 export const UNDO_MS = 5000
 
 /** "2×1" — the footprint label on size chips and ghosts. */

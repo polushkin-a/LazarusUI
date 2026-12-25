@@ -50,7 +50,7 @@
     outline-offset: 4px;
   }
   @media (hover: hover) {
-    .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option:hover {
+    .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option:not(:disabled):hover {
       background: var(--vsl-s3);
     }
     .vsl-radio-group:not([data-layout="cards"])

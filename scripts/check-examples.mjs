@@ -90,9 +90,13 @@ for (const md of globSync(['docs/*.md', 'README.md', 'packages/*/README.md'], { 
   const text = readFileSync(path.join(ROOT, md), 'utf8')
   for (const block of text.matchAll(/^```tsx\n([\s\S]*?)^```/gm)) {
     const line = text.slice(0, block.index).split('\n').length
-    const platform = /@vessel-ui\/native|react-native/.test(block[1]) || md.includes('native') ? 'native' : 'web'
+    // `GridView` is the React Native grid, which has an entry of its own.
+    const grid = /<GridView/.test(block[1])
+    const platform =
+      grid || /@vessel-ui\/native|react-native/.test(block[1]) || md.includes('native') ? 'native' : 'web'
+    const entry = grid ? '@vessel-ui/native/grid' : `@vessel-ui/${platform}`
     files.set(path.join(DIR[platform], `${md.replace(/\W/g, '-')}-${line}.tsx`), {
-      text: withImports(block[1], `@vessel-ui/${platform}`, scope[platform]),
+      text: withImports(block[1], entry, grid ? exportsOf(entry, DIR.native) : scope[platform]),
       at: `${md}:${line}`,
       part: true,
     })

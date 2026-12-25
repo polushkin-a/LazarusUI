@@ -1,0 +1,61 @@
+import { FONT, type LabelsOf, type Theme } from '@vessel-ui/core'
+import { useLabels } from '@vessel-ui/core/react'
+import { Pressable, Text, View } from 'react-native'
+import { rad } from '../controls/base'
+import { Icon } from '../icons/Icon'
+
+/** "<Tile> removed · Undo" — the bar that stays 5 s after a tile is removed (--vsl-s3, r24, 48 tall). */
+export function UndoBar({
+  t,
+  label,
+  onUndo,
+  labels: own,
+}: {
+  t: Theme
+  label: string
+  onUndo: () => void
+  /** `undo`. */
+  labels?: LabelsOf<'grid'>
+}) {
+  const labels = useLabels('grid', own)
+  return (
+    <View
+      style={{
+        minHeight: 48,
+        borderRadius: rad(t, 24),
+        backgroundColor: t.s3,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingLeft: 14,
+        paddingRight: 6,
+        paddingVertical: 6,
+        maxWidth: '100%',
+        alignSelf: 'center',
+        shadowColor: '#000',
+        shadowOpacity: 0.28,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 10 },
+        elevation: 8,
+      }}
+    >
+      <Icon name="delete" size={18} color={t.onVar} />
+      <Text
+        numberOfLines={3}
+        style={{ flexShrink: 1, fontFamily: FONT.uiSemi, fontSize: 13, fontWeight: '600', color: t.on }}
+      >
+        {label}
+      </Text>
+      <Pressable
+        onPress={onUndo}
+        accessibilityRole="button"
+        hitSlop={6}
+        style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: rad(t, 18), justifyContent: 'center' }}
+      >
+        <Text style={{ fontFamily: FONT.uiBold, fontSize: 13.5, fontWeight: '700', color: t.primary }}>
+          {labels.undo}
+        </Text>
+      </Pressable>
+    </View>
+  )
+}

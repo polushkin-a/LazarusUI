@@ -163,7 +163,7 @@ export function tileA11y<T extends GridItem>(o: TileA11yOptions<T>): ViewProps {
     // In view mode the name is the tile's own text; editing, what it is and its size.
     ...a11yProps({
       accessible: true,
-      label: editing ? labels.tile(item.key, sizeLabel(item.w, item.h)) : undefined,
+      label: editing ? labels.tile(item.name ?? item.key, sizeLabel(item.w, item.h)) : undefined,
       state: editing ? { selected: o.selected } : undefined,
     }),
     tabIndex: 0,

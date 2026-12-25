@@ -28,6 +28,10 @@ export const NAVIGATION: DocPage[] = [
       ['--vsl-tabs-font-size', '13'],
       ['--vsl-tabs-bg / -selected', 'var(--vsl-s2) / var(--vsl-s1)'],
       ['--vsl-scroll-tab-height', '32'],
+      ['--vsl-tabs-radius', '18'],
+      ['--vsl-tab-radius', '--vsl-tabs-radius, or 15'],
+      ['--vsl-scroll-tabs-radius', '20'],
+      ['--vsl-scroll-tab-radius', '--vsl-scroll-tabs-radius, or 16'],
     ],
     a11y: [
       '`tablist` of `tab`s with `aria-selected` and one tab stop; ← → (mirrored in RTL) Home End move and select.',
@@ -46,7 +50,7 @@ export const NAVIGATION: DocPage[] = [
         title: 'Basics',
         code: `<Stack gap={16}>
   <Breadcrumbs aria-label="Settings path" path={['Settings', 'Notifications', 'Email']} onNavigate={(i) => console.log(i)} />
-  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Projects', 'Website', 'Assets', 'Logos']} onDeeper={() => {}} />
+  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Projects', 'Website', 'Assets', 'Logos']} />
   <Breadcrumbs aria-label="Docs path" hideBack path={['Home', 'Docs']} />
 </Stack>`,
       },
@@ -87,6 +91,11 @@ export const FEEDBACK: DocPage[] = [
       ['--vsl-badge-height', '24 (20 compact)'],
       ['--vsl-badge-font-size', '12'],
       ['--vsl-dot-size', '8'],
+      ['--vsl-badge-bg / -fg', 'by tone'],
+      ['--vsl-badge-radius', '12 (10 compact)'],
+      ['--vsl-dot-color', 'by tone'],
+      ['--vsl-dot-ring', 'the halo, by tone'],
+      ['--vsl-dot-font-size', '13'],
     ],
   },
   {
@@ -112,6 +121,10 @@ export const FEEDBACK: DocPage[] = [
       ['--vsl-toast-radius', '20'],
       ['--vsl-toast-bg', 'var(--vsl-s3)'],
       ['--vsl-toast-shadow', '0 12px 32px rgba(0,0,0,.22)'],
+      ['--vsl-toast-title-font-size', '14.5'],
+      ['--vsl-toast-font-size', '12.5'],
+      ['--vsl-toast-action-font-size', '13'],
+      ['--vsl-toast-chip-radius', '12'],
     ],
     a11y: ['`status` for info / ok, `alert` for warn / crit — screen readers announce them on render.'],
   },
@@ -144,6 +157,8 @@ export const FEEDBACK: DocPage[] = [
       ['--vsl-tooltip-max-width', 'none'],
       ['--vsl-tooltip-white-space', 'nowrap'],
       ['--vsl-z-tooltip', '1100'],
+      ['--vsl-tooltip-radius', '10'],
+      ['--vsl-tooltip-font-size', '12.5'],
     ],
   },
   {
@@ -181,8 +196,18 @@ export const FEEDBACK: DocPage[] = [
       ['--vsl-progress-height', '6'],
       ['--vsl-progress-color', 'var(--vsl-primary)'],
       ['--vsl-progress-track', 'var(--vsl-track)'],
+      ['--vsl-progress-width', '240'],
+      ['--vsl-wave-width', '150'],
+      ['--vsl-wave-color', 'var(--vsl-primary)'],
+      ['--vsl-loader-size', '20 (26 in its container)'],
+      ['--vsl-loader-color', 'var(--vsl-primary)'],
+      ['--vsl-loader-radius', '14 (the container)'],
+      ['--vsl-skeleton-width / -height', '100% / 16'],
+      ['--vsl-skeleton-radius', '8'],
     ],
-    a11y: ['Bars are `progressbar`s with `aria-valuenow`; Loader is a `status` named “Loading” (rename with `label`).'],
+    a11y: [
+      'Bars are `progressbar`s with `aria-valuenow`; Loader is a `status` named “Loading” (rename with `aria-label`).',
+    ],
   },
   {
     slug: 'note',
@@ -205,6 +230,7 @@ export const FEEDBACK: DocPage[] = [
     tokens: [
       ['--vsl-note-radius', '14'],
       ['--vsl-note-font-size', '12.5'],
+      ['--vsl-note-bg / -fg', 'by tone'],
     ],
   },
 ]

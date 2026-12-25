@@ -36,10 +36,16 @@ export const focusInside = (e: PointerEvent<HTMLElement>) => {
 }
 
 /** The ids and ARIA a built-in field puts on its `<input>` / `<textarea>`, and the ids its FieldFrame uses: `hint` is
- * whatever the frame shows under the control (error, meta or helper), so `aria-describedby` points at it. */
-export function useFieldIds(id: string | undefined, required: boolean | undefined, error: ReactNode, hint: ReactNode) {
+ * whatever the frame shows under the control (error, meta or helper), so `aria-describedby` points at it, after what
+ * the caller's own (`given`) names. */
+export function useFieldIds(
+  given: { id?: string; 'aria-describedby'?: string } | undefined,
+  required: boolean | undefined,
+  error: ReactNode,
+  hint: ReactNode,
+) {
   const auto = useId()
-  const control = id ?? `${auto}-control`
+  const control = given?.id ?? `${auto}-control`
   const desc = `${auto}-desc`
   return {
     frame: { htmlFor: control, descriptionId: desc },
@@ -47,7 +53,7 @@ export function useFieldIds(id: string | undefined, required: boolean | undefine
       id: control,
       required: required || undefined,
       'aria-invalid': error ? true : undefined,
-      'aria-describedby': error || hint ? desc : undefined,
+      'aria-describedby': [given?.['aria-describedby'], (error || hint) && desc].filter(Boolean).join(' ') || undefined,
     },
   }
 }
@@ -115,7 +121,7 @@ export function TextField({
   const own = useRef<HTMLInputElement>(null)
   useFormReset(own, reset)
   const meta = maxLength ? `${value.length} / ${maxLength}` : undefined
-  const ids = useFieldIds(inputProps?.id, required, error, helper || meta)
+  const ids = useFieldIds(inputProps, required, error, helper || meta)
   const h = toCss(fieldHeight)
   const vars: CSSVars = { ...fieldSizeVars(size), ...(h ? { '--vsl-field-height': h } : null), ...style }
   return (
@@ -153,6 +159,7 @@ export function TextField({
           {...ids.control}
           {...inputProps}
           id={ids.control.id}
+          aria-describedby={ids.control['aria-describedby']}
           ref={useMergedRef(own, inputRef, probe)}
           onChange={(e) => {
             inputProps?.onChange?.(e)
@@ -215,7 +222,7 @@ export function TextArea({
   const own = useRef<HTMLTextAreaElement>(null)
   useFormReset(own, reset)
   const meta = focus ? `${value.length}${maxLength ? ` / ${maxLength}` : ''}` : undefined
-  const ids = useFieldIds(textareaProps?.id, required, error, helper || meta)
+  const ids = useFieldIds(textareaProps, required, error, helper || meta)
   return (
     <FieldFrame
       {...frame}
@@ -241,6 +248,7 @@ export function TextArea({
         {...ids.control}
         {...textareaProps}
         id={ids.control.id}
+        aria-describedby={ids.control['aria-describedby']}
         ref={useMergedRef(own, textareaRef, probe)}
         onFocus={(e) => {
           textareaProps?.onFocus?.(e)

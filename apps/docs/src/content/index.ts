@@ -1,5 +1,5 @@
 import { ACCORDION, ALERT, AVATAR, CARD, LINK } from './basics'
-import { DRAWER, MENU_BUTTON, POPOVER, TOAST_REGION } from './overlays'
+import { CONTEXT_MENU, DRAWER, MENU_BUTTON, POPOVER, TOAST_REGION } from './overlays'
 import { PAGINATION, TABLE } from './data'
 import { GRID } from './grid'
 import { INPUTS } from './inputs'
@@ -33,6 +33,7 @@ export const PAGES: DocPage[] = [
   ...SURFACES,
   POPOVER,
   MENU_BUTTON,
+  CONTEXT_MENU,
   DRAWER,
   AVATAR,
   TABLE,

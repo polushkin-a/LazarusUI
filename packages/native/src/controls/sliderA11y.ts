@@ -1,18 +1,16 @@
-import { snapToStep } from '@vessel-ui/core/internal'
+import type { Ruler } from '@vessel-ui/core/internal'
 
-/** For TalkBack / VoiceOver (Slider, VolumeFader): an adjustable named by its label, read as its display, swiped a
+/** For TalkBack / VoiceOver (Slider, Fader): an adjustable named by its label, read as its display, swiped a
  * step at a time. No `onChange` = read-only. */
 export function sliderA11y(
   label: string | undefined,
-  min: number,
-  max: number,
-  step: number,
+  { min, max, next }: Pick<Ruler, 'min' | 'max' | 'next'>,
   value: number,
   display: string,
   onChange: ((v: number) => void) | undefined,
 ) {
-  const nudge = (d: number) => {
-    const v = snapToStep(value + d, min, max, step)
+  const nudge = (way: 1 | -1) => {
+    const v = next(value, way)
     if (onChange && v !== value) onChange(v)
   }
   return {
@@ -27,6 +25,6 @@ export function sliderA11y(
     'aria-valuetext': display,
     accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
     onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) =>
-      nudge(e.nativeEvent.actionName === 'increment' ? step : -step),
+      nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1),
   }
 }

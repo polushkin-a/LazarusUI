@@ -39,8 +39,10 @@ describe('the global knobs reach every component', () => {
 
   it('--vsl-scale: no length of its own px', () => {
     const own = decls.filter((d) => LENGTH.test(d.prop) && loose(d.value).length > 0)
-    // A popup keeps 16px clear of the window's edges, whatever its own size.
-    expect(own.map(show).filter((s) => !s.includes('100vw - 16px'))).toEqual([])
+    // A popup keeps 16px clear of the window's edges, whatever its own size; a crumb is never a smaller target.
+    expect(
+      own.map(show).filter((s) => !s.includes('100vw - 16px') && !s.includes('__crumb { min-height: 24px')),
+    ).toEqual([])
   })
 
   it('--vsl-radius-scale: no corner of its own', () => {
@@ -52,7 +54,7 @@ describe('the global knobs reach every component', () => {
         !d.value.includes('var(--_r)'),
     )
     // What is a circle by its meaning, not by its style.
-    const CIRCLE = /avatar|status-dot|radio-group__(ring|dot)|slider__(end|tick)/
+    const CIRCLE = /avatar|status-dot|radio-group__(ring|dot)|slider__end|marks__tick/
     expect(own.map(show).filter((s) => !CIRCLE.test(s))).toEqual([])
   })
 
@@ -84,18 +86,18 @@ describe('the React Native controls', () => {
       .flatMap((f) =>
         [...readFileSync(join(dir, f), 'utf8').matchAll(/border\w*Radius: [\d.]+/g)].map(([m]) => `${f}: ${m}`),
       )
-    // Circles: the radio ring and its dot, a status dot, a tick.
+    // Circles: the radio ring and its dot, a status dot and its halo.
     expect(own.sort()).toEqual([
       'feedback.tsx: borderRadius: 4',
+      'feedback.tsx: borderRadius: 7',
       'radio.tsx: borderRadius: 11',
       'radio.tsx: borderRadius: 5',
-      'slider.tsx: borderRadius: 1.5',
     ])
   })
 
   it('Safari on a phone zooms into no field: base.css keeps the text of every one large enough', () => {
     const base = readFileSync(join(SRC, 'styles/base.css'), 'utf8')
-    const ios = base.slice(base.indexOf('@supports (-webkit-touch-callout: none)')).split('}')[0]
+    const ios = base.slice(base.indexOf('@supports (-webkit-touch-callout: none)')).split('\n  }\n')[0]
     const typed = readdirSync(join(SRC, 'components')).flatMap((f) => {
       if (!/(?<!\.test)\.tsx$/.test(f)) return []
       const code = readFileSync(join(SRC, 'components', f), 'utf8')

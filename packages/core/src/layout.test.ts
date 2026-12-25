@@ -86,8 +86,8 @@ describe('snapResize', () => {
     expect(out.y + out.h).toBeLessThanOrEqual(ROWS)
   })
 
-  // Regression: on page ≥ 1 a resize must stay on its own page — the old mobile path double-counted the
-  // page offset and teleported the tile a page down, and its guard dropped any height grow off page 0.
+  // Regression: on page ≥ 1 a resize must stay on its own page: counting the page offset twice would put the tile a page
+  // down, or refuse any growth in height off page 0.
   it('keeps a resize on the tile’s own page (page 1)', () => {
     const cur: Box = { x: 0, y: 8, w: 1, h: 1 } // page 1, first cell
     const out = snapResize(cur, 2, 2, 's', ALLOWED, COLS, ROWS)

@@ -2,14 +2,16 @@
 import { useControlled } from '@vessel-ui/core/react'
 import { Animated, Pressable, Text, View, type ViewStyle } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { a11yProps, type PState, pstate, ui, useT, rad, px, sized } from './base'
+import { a11yProps, isRtl, type PState, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { useSprung } from './motion'
 import { handleProps, splitBox, type StyleProps } from '../system'
 
-// Knob per swell (rest / hover / pressed): off 16 → 20 → 24, on 24 → 24 → 28; x is the visual left.
+// Knob per swell (rest / hover / pressed): off 16 → 20 → 24, on 24 → 24 → 28.
 const KNOB = { off: [16, 20, 24], on: [24, 24, 28] } as const
-const KNOB_X = { off: [8, 6, 4], on: [24, 24, 22] } as const
+/** The knob as it is laid out: its size and its way are transforms, which a phone's UI thread runs. */
+const FULL = 28
+const WAY = 20
 
 /** The 52×32 switch track: knob 16 off → 24 on, sliding on a spring and swelling on hover / press. */
 function SwitchTrack({
@@ -24,9 +26,8 @@ function SwitchTrack({
   paint?: ViewStyle
 }) {
   const at = active ? 'on' : 'off'
-  const size = useSprung(px(t, KNOB[at][swell]))
-  // the 2px border sits inside the box, so the padding-box x is the visual x − 2
-  const left = useSprung(px(t, KNOB_X[at][swell]) - 2)
+  const scale = useSprung(KNOB[at][swell] / FULL)
+  const translateX = useSprung(active ? px(t, isRtl() ? -WAY : WAY) : 0)
   return (
     <View
       style={[
@@ -37,7 +38,7 @@ function SwitchTrack({
           backgroundColor: active ? t.primary : t.s3,
           // A constant 2px border (primary when on = invisible) keeps the knob's box fixed: x 8 → 24 visually.
           borderWidth: 2,
-          borderColor: active ? t.primary : t.outline,
+          borderColor: active ? t.primary : t.edge,
           justifyContent: 'center',
         }),
         paint,
@@ -46,11 +47,12 @@ function SwitchTrack({
       <Animated.View
         style={sized(t, {
           position: 'absolute',
-          left,
-          width: size,
-          height: size,
+          start: 0,
+          width: FULL,
+          height: FULL,
           borderRadius: rad(t, 14),
           backgroundColor: active ? t.onPrimary : t.onVar,
+          transform: [{ translateX }, { scale }],
         })}
       />
     </View>

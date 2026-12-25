@@ -58,7 +58,7 @@ For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **
   {/* responsive auto-fill grid */}
   <Stack gap={4} padding={16} bg="s1" radius={18}>
     <Text variant="overline" color="muted">
-      CPU
+      Team
     </Text>
     <Text variant="metricNum">62°</Text>
   </Stack>
@@ -121,13 +121,18 @@ size, its colours). Unset, they fall back to the designed value × the global kn
 
 Each component page lists its tokens. Families shared by several components:
 
-| Family                                                                     | Components                                                                         |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText            |
-| `--vsl-label-font-size`, `--vsl-helper-font-size`                          | every field's label and helper                                                     |
-| `--vsl-menu-*`, `--vsl-option-*`                                           | Select's sheet, Menu                                                               |
-| `--vsl-tile-radius` (24)                                                   | a grid tile's rings, ghosts and guides: set it to the corner of the tiles you draw |
-| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`    | stacking order                                                                     |
+| Family                                                                           | Components                                                                           |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `--vsl-field-*` (height, radius, padding-x, font-size, bg, bg-hover, edge, ring) | TextField, TextArea, SecretField, SearchBar, Select, Stepper, FieldText              |
+| `--vsl-label-font-size`, `--vsl-helper-font-size`                                | every field's label and helper                                                       |
+| `--vsl-menu-*`, `--vsl-option-*`                                                 | Select's sheet, Menu                                                                 |
+| `--vsl-tile-radius` (24)                                                         | a grid tile's rings, ghosts and guides: set it to the corner of the tiles you draw   |
+| `--vsl-z-popover`, `--vsl-z-tooltip`, `--vsl-z-dialog`, `--vsl-z-toast`          | stacking order                                                                       |
+| `--vsl-focus-ring`                                                               | the outline of whatever has the keyboard focus: `2px solid var(--vsl-primary)`       |
+| `--vsl-fx`, `--vsl-sp-fast`, `--vsl-sp-def`                                      | the easings: of colours and fades, of small moves, of larger ones                    |
+| `--vsl-hint-font-size` (11.5), `--vsl-overline-font-size` (11)                   | the small second line of an option, a chip or a tooltip; a group's heading in a list |
+| `--vsl-option-radius` (12), `--vsl-thumb-radius` (6)                             | a row of a menu or a list; the picture in it                                         |
+| `--vsl-divider`, `--vsl-icon-size` (24)                                          | the line between things (`Divider`, `Stack`); an `Icon` with no `size`               |
 
 ## Text and typography
 
@@ -185,12 +190,14 @@ Most components take colour props that accept a theme role or any CSS colour:
 
 ## Controlled or uncontrolled
 
-Every control works both ways: pass `value` and `onChange` to control it, or only `defaultValue` (or nothing) and it keeps
-its own state. For `Toggle` and `Check` they are `on` and `defaultOn`, for `Chip` `selected` and `defaultSelected`.
+Every control with a value works both ways: pass `value` and `onChange` to control it, or only `defaultValue` (or nothing) and it keeps
+its own state. For `Toggle` and `Check` they are `on` and `defaultOn`, for `Chip`
+`selected` and `defaultSelected`, for `PageStrip`, `PageDots` and `GridCanvas` `page` and `defaultPage`, for
+`ShortcutRecorder` `combo` and `defaultCombo`. `PathField` only shows its `value`: your picker changes it.
 
 ## In a form
 
-Every control with a `name` submits its value with the `<form>` around it. A reset (`<button type="reset">`,
+Every control that takes a `name` submits its value with the `<form>` around it. A reset (`<button type="reset">`,
 `form.reset()`) puts the uncontrolled ones back to their `defaultValue`, without an `onChange`; a value you control is
 yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
 

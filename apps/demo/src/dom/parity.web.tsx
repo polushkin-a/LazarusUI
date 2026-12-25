@@ -43,7 +43,7 @@ import {
   Toggle,
   Tooltip,
   TreeSelect,
-  VolumeFader,
+  Fader,
   WaveProgress,
 } from '@vessel-ui/web'
 import * as D from '../parity/data'
@@ -52,6 +52,9 @@ import { OVERLAYS } from './overlays.web'
 import { PICKERS } from './pickers.web'
 import { TABLES } from './table.web'
 import { Row } from './Row.web'
+
+/** The colour of a volume: too loud, or off. */
+const useLevel = () => (v: number) => (v > 150 ? 'var(--vsl-warn)' : v > 0 ? undefined : 'var(--vsl-crit)')
 
 function Switchy() {
   const [a, setA] = useState(true)
@@ -171,7 +174,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   },
   breadcrumbs: () => (
     <Row col>
-      <Breadcrumbs path={D.CRUMBS} onDeeper={() => {}} />
+      <Breadcrumbs path={D.CRUMBS} />
       <Breadcrumbs path={D.CRUMBS} collapse />
       <Breadcrumbs path={['Projects']} canBack={false} />
     </Row>
@@ -299,9 +302,16 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
           value={b}
           display={`${b} ms`}
           onChange={setB}
-          ticks={[0.25, 0.5, 0.75]}
-          scale={['100', '1000', '2000']}
+          marks={[
+            { value: 100, label: '100' },
+            575,
+            { value: 1050, label: '1050' },
+            1525,
+            { value: 2000, label: '2000' },
+          ]}
         />
+        <Slider label="Exposure" min={-50} max={50} origin={0} defaultValue={20} marks={D.EXPOSURE} />
+        <Slider aria-label="Delay" max={10_000} spacing="even" defaultValue={700} marks={D.DELAY} />
         <Slider
           aria-label="Row height"
           compact
@@ -330,11 +340,12 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   fader: function Fa() {
     const [a, setA] = useState(100)
     const [b, setB] = useState(175)
+    const level = useLevel()
     return (
       <Row col>
-        <VolumeFader label="Sasha" value={a} onChange={setA} />
-        <VolumeFader label="Dmitri" value={b} onChange={setB} />
-        <VolumeFader label="You" value={100} readOnly />
+        <Fader {...D.VOLUME} color={level} label="Sasha" value={a} onChange={setA} />
+        <Fader {...D.VOLUME} color={level} label="Dmitri" value={b} onChange={setB} />
+        <Fader {...D.VOLUME} color={level} label="You" value={100} readOnly />
       </Row>
     )
   },
@@ -431,7 +442,12 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
       <ListRow icon="extension" title="Extensions" sub="Coming soon" disabled chevron />
     </Row>
   ),
-  menu: () => <Menu items={D.MENU} />,
+  menu: () => (
+    <Row>
+      <Menu items={D.MENU} />
+      <Menu items={D.VIEW_MENU} />
+    </Row>
+  ),
   dialog: () => (
     <Dialog
       open

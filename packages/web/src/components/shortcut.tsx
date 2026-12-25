@@ -3,7 +3,7 @@
 // draws a --vsl-warn ring + note. Re-record and clear live inside the pad.
 // Parts: .vsl-shortcut-recorder[data-recording][data-conflict][data-disabled] · __pad · __dot · __keys · __key ·
 // __keycap · __plus · __hint · __start · __record · __lead · __button · __button-icon · __conflict · __conflict-icon.
-import { useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import {
   type FocusEvent,
   type HTMLAttributes,
@@ -30,15 +30,19 @@ const PRETTY: Record<string, string> = {
 }
 const MODIFIERS = ['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS']
 
+const NONE: string[] = []
+
 /** Where the page runs. */
 const platform = () =>
   (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform
 
 export interface ShortcutRecorderProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  combo: string[]
+  /** The keys (controlled). Leave out, optionally with `defaultCombo`, and it keeps them itself. */
+  combo?: string[]
+  defaultCombo?: string[]
   conflict?: string
   disabled?: boolean
-  onChange: (combo: string[]) => void
+  onChange?: (combo: string[]) => void
   /** Its texts; `meta` is the Meta key's name in a combo, by default that of the platform (`Cmd`, `Win`, `Meta`). */
   labels?: LabelsOf<'shortcutRecorder'>
   ref?: Ref<HTMLDivElement>
@@ -49,7 +53,8 @@ export interface ShortcutRecorderProps extends StyleProps, NativeProps<HTMLAttri
  * is recorded); focus leaving the pad disarms it.
  */
 export function ShortcutRecorder({
-  combo,
+  combo: comboProp,
+  defaultCombo = NONE,
   conflict,
   disabled,
   onChange,
@@ -58,6 +63,7 @@ export function ShortcutRecorder({
 }: ShortcutRecorderProps) {
   const labels = useLabels('shortcutRecorder', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-shortcut-recorder', props)
+  const [combo, setCombo] = useControlled(comboProp, defaultCombo, onChange)
   const hintId = useId()
   const pad = useRef<HTMLDivElement>(null)
   const [rec, setRec] = useState(false)
@@ -91,7 +97,7 @@ export function ShortcutRecorder({
     e.preventDefault()
     if (k === 'Escape' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) return stop()
     if (MODIFIERS.includes(k)) return setMods(curMods(e))
-    onChange([...curMods(e), keyName(e, PRETTY)])
+    setCombo([...curMods(e), keyName(e, PRETTY)])
     stop()
   }
   const leave = (e: FocusEvent) => {
@@ -158,7 +164,7 @@ export function ShortcutRecorder({
           <>
             <span className="vsl-shortcut-recorder__keys">{caps(combo)}</span>
             {iconButton('refresh', labels.rerecord, start)}
-            {iconButton('close', labels.clear, () => onChange([]))}
+            {iconButton('close', labels.clear, () => setCombo([]))}
           </>
         ) : (
           <button type="button" className="vsl-shortcut-recorder__start" onClick={start} disabled={disabled}>

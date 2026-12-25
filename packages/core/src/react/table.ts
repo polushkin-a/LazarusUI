@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { dateFormat } from '../intl'
 import { clamp } from '../math'
 import { keysOf, nextSort, pageCount, selectionOf, type SortBy, sortRows, type SortValue, withKeys } from '../table'
 import { useControlled } from './controlled'
@@ -71,7 +72,7 @@ export function useTable<Row>({
 
   const textIn = (c: Column<Row>, row: Row) => {
     const v = valueIn(c, row)
-    return v == null ? '' : v instanceof Date ? v.toLocaleDateString(locale) : String(v)
+    return v == null ? '' : v instanceof Date && !Number.isNaN(+v) ? dateFormat(locale).format(v) : String(v)
   }
   return {
     sort,

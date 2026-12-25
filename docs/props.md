@@ -19,7 +19,7 @@ One idea has one name in every component, on the web and on React Native. Know t
 | `title`                                                  | The heading of a card, a dialog, a row, an alert. On an icon button: its tooltip and its name            |
 | `helper` `error`                                         | The hint under a control, and the message that takes its place                                           |
 | `required` `disabled` `readOnly`                         | Has to be filled; can't be used; can be read and copied, but not changed                                 |
-| `onChangeEnd`                                            | The value a drag or a key press ended on: the time to save it (`Slider`, `RangeSlider`, `VolumeFader` …) |
+| `onChangeEnd`                                            | The value a drag or a key press ended on: the time to save it (`Slider`, `RangeSlider`, `Fader` …)       |
 | `format`                                                 | Turns the value into its text                                                                            |
 | `tone`                                                   | What it means: `ok`, `warn`, `crit`, `info` …                                                            |
 | `color`                                                  | A colour: a theme role (`tertiary`) or, on the web, any CSS colour. `textColor` is the text on top of it |

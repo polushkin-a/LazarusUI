@@ -28,8 +28,10 @@
     font-family: var(--vsl-font-ui);
     font-size: var(--vsl-tooltip-font-size, calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
     font-weight: 600;
-    white-space: var(--vsl-tooltip-white-space, nowrap);
-    max-width: var(--vsl-tooltip-max-width, none);
+    white-space: var(--vsl-tooltip-white-space, normal);
+    width: max-content;
+    max-width: var(--vsl-tooltip-max-width, min(calc(280px * var(--vsl-scale, 1)), 100vw - 16px));
+    overflow-wrap: anywhere;
     color: var(--vsl-on);
     transition: opacity 0.12s var(--vsl-fx);
     z-index: var(--vsl-z-tooltip, 1100);

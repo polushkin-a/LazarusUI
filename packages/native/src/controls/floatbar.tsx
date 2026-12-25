@@ -1,5 +1,6 @@
 // RN twin of web/components/floatbar — FloatingTabBar. A 64·r32 --vsl-s3 pill;
 // the selected tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (--vsl-sp-def, 430ms); others are 56 icon-only and turn --vsl-s2 on hover.
+import { useControlled } from '@vessel-ui/core/react'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
@@ -16,17 +17,21 @@ const OPEN = 18 + 23 + 6 + 18
 
 export function FloatingTabBar({
   options,
-  value,
-  onChange,
+  value: valueProp,
+  defaultValue,
+  onChange: onChangeProp,
   t: tp,
   ...box
 }: {
   options: { value: string; label: string; icon: IconSource; disabled?: boolean }[]
-  value: string
-  onChange: (v: string) => void
+  /** Controlled value; leave out (with `defaultValue`, else the first tab) for an uncontrolled bar. */
+  value?: string
+  defaultValue?: string
+  onChange?: (v: string) => void
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
+  const [value, onChange] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChangeProp)
   const still = useReducedMotion()
   const [labelW, setLabelW] = useState<Record<string, number>>({})
   const rest = px(t, REST)
@@ -41,10 +46,10 @@ export function FloatingTabBar({
   const key = widths.join(',')
   useEffect(() => {
     options.forEach((it, i) => {
-      springTo(widthOf(it, i), widths[i] ?? rest, 'def', still)
+      springTo(widthOf(it, i), widths[i] ?? rest, 'def', still, true)
     })
-    springTo(ind.left, left, 'def', still)
-    springTo(ind.width, widths[at] ?? rest, 'def', still)
+    springTo(ind.left, left, 'def', still, true)
+    springTo(ind.width, widths[at] ?? rest, 'def', still, true)
   }, [key, left])
 
   return (

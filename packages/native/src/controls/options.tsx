@@ -1,10 +1,18 @@
 // The options sheet, shared by Select and Combobox: a --vsl-s1 card in the flow; primary text + check on the selected
 // row, group headers, icons, hints, disabled rows. Not part of the public API but for the `SelectOption` type.
 import { type ReactNode, useRef } from 'react'
-import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
+import {
+  type LayoutChangeEvent,
+  Platform,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  View,
+} from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, mono, pstate, ui, rad, px, sized } from './base'
+import { ariaState, mono, pstate, ui, rad, px, sized } from './base'
 
 export interface SelectOption {
   value: string
@@ -16,6 +24,24 @@ export interface SelectOption {
   group?: string
   disabled?: boolean
 }
+
+/** The name over a group of rows, in a list of options or a menu. */
+export const GroupHead = ({ t, children }: { t: Theme; children: string }) => (
+  <Text
+    style={sized(t, {
+      ...ui(700),
+      fontSize: 11,
+      letterSpacing: 0.66,
+      textTransform: 'uppercase',
+      color: t.onVar,
+      paddingTop: 8,
+      paddingHorizontal: 10,
+      paddingBottom: 4,
+    })}
+  >
+    {children}
+  </Text>
+)
 
 export function OptionSheet({ t, children }: { t: Theme; children: ReactNode }) {
   return (
@@ -76,7 +102,9 @@ export function OptionList({
     return (
       <Pressable
         key={o.value}
-        {...a11yProps({ role: 'menuitem', state: { selected: sel } }, o.disabled)}
+        accessible
+        role="option"
+        {...ariaState({ selected: sel, disabled: !!o.disabled })}
         disabled={o.disabled}
         onPress={() => onPick(o)}
         onLayout={o === chosen ? (e: LayoutChangeEvent) => laidOut({ row: e.nativeEvent.layout }) : undefined}
@@ -134,6 +162,8 @@ export function OptionList({
   return (
     <ScrollView
       ref={list}
+      // React Native has no such role; a browser does.
+      {...(Platform.OS === 'web' && { role: 'listbox' as never })}
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
       style={{ maxHeight }}
@@ -141,21 +171,13 @@ export function OptionList({
     >
       {options.filter((o) => !o.group).map(row)}
       {groups.map((g) => (
-        <View key={g} onLayout={g === chosen?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}>
-          <Text
-            style={sized(t, {
-              ...ui(700),
-              fontSize: 11,
-              letterSpacing: 0.66,
-              textTransform: 'uppercase',
-              color: t.onVar,
-              paddingTop: 8,
-              paddingHorizontal: 10,
-              paddingBottom: 4,
-            })}
-          >
-            {g}
-          </Text>
+        <View
+          key={g}
+          role="group"
+          aria-label={g}
+          onLayout={g === chosen?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}
+        >
+          <GroupHead t={t}>{g}</GroupHead>
           {options.filter((o) => o.group === g).map(row)}
         </View>
       ))}

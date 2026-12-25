@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
-import { FONT, type Theme, TYPE, sizeLabel, spanPx } from '@vessel-ui/native'
+import { FONT, type Theme, TYPE, spanPx } from '@vessel-ui/native'
 
 /** The demo's cell: 74px (the size the tiles were designed at), 16px gap. */
 const CELL = 74
@@ -95,52 +95,6 @@ export function Panes({ children }: { children: ReactNode }) {
       {Children.map(children, (c) => (
         <View style={{ flexGrow: 1, flexBasis: 420, minWidth: 0 }}>{c}</View>
       ))}
-    </View>
-  )
-}
-
-/** A labelled group of specimens. */
-export function Block({ t, title, meta, children }: { t: Theme; title: string; meta?: string; children: ReactNode }) {
-  return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-        <Text style={{ fontFamily: FONT.uiBold, fontSize: 15, fontWeight: '700', color: t.on }}>{title}</Text>
-        {meta ? <Text style={{ fontFamily: FONT.monoReg, fontSize: 12, color: t.onVar }}>{meta}</Text> : null}
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 22, alignItems: 'flex-start' }}>{children}</View>
-    </View>
-  )
-}
-
-/** A tile at real size over a two-line caption: label · "w×h". */
-export function Spec({
-  t,
-  w,
-  h,
-  label,
-  children,
-}: {
-  t: Theme
-  w: number
-  h: number
-  label?: string
-  children: ReactNode
-}) {
-  return (
-    <View style={{ gap: 8, width: Math.max(px(w), 120) }}>
-      <View testID={`spec:${label ?? ''}:${w}x${h}`} style={box(w, h)}>
-        {children}
-      </View>
-      <View>
-        {label ? (
-          <Text numberOfLines={1} style={{ fontFamily: FONT.uiSemi, fontSize: 12.5, fontWeight: '600', color: t.on }}>
-            {label}
-          </Text>
-        ) : null}
-        <Text style={{ fontFamily: FONT.monoReg, fontSize: 11.5, color: t.onVar }}>
-          {sizeLabel(w, h)} · {px(w)}×{px(h)}
-        </Text>
-      </View>
     </View>
   )
 }

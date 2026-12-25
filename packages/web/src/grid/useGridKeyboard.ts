@@ -63,7 +63,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     null,
   )
   const [message, setMessage] = useState('')
-  const name = (w: T) => L.tile(w.key, sizeLabel(w.w, w.h))
+  const name = (w: T) => L.tile(w.name ?? w.key, sizeLabel(w.w, w.h))
   const pageOf = (y: number) => Math.floor(y / o.rows)
   const onPage = (w: T) => pageOf(w.y) === o.page
   const order = o.items.filter(onPage).sort((a, b) => a.y - b.y || a.x - b.x)

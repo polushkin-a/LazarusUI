@@ -95,7 +95,7 @@
   .vsl-loader[data-container] {
     width: calc(44px * var(--vsl-scale, 1));
     height: calc(44px * var(--vsl-scale, 1));
-    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    border-radius: var(--vsl-loader-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: var(--vsl-pc);
   }
   .vsl-loader[data-container] .vsl-loader__shape {

@@ -26,7 +26,8 @@ export interface TreeSection {
   id: string
   name: string
   icon: IconSource
-  total: number
+  /** How many items the section has, when `rows` holds only some of them. Default: the `rows`. */
+  total?: number
   rows: TreeRow[]
   disabled?: boolean
 }
@@ -110,12 +111,12 @@ export function TreeSelect({
     </View>
   )
   // A header reads as one expandable button; its tri-state box is reached as a custom action ("Select all").
-  const header = (k: string, name: string, rows: TreeRow[], disabled?: boolean) => {
+  const header = (k: string, name: string, rows: TreeRow[], of = rows.length, disabled?: boolean) => {
     const n = count(rows)
     return {
       ...a11yProps(
         {
-          label: `${name}, ${labels.count(n, rows.length)}`,
+          label: `${name}, ${labels.count(n, of)}`,
           state: {
             expanded: !!open[k] && !disabled,
             checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false,
@@ -211,7 +212,7 @@ export function TreeSelect({
             return (
               <View key={s.id} style={sized(t, { gap: 1 })}>
                 <Pressable
-                  {...header(s.id, s.name, s.rows, s.disabled)}
+                  {...header(s.id, s.name, s.rows, s.total, s.disabled)}
                   disabled={s.disabled}
                   onPress={() => flip(s.id)}
                   style={rowStyle(10, s.disabled)}
@@ -220,7 +221,7 @@ export function TreeSelect({
                   {triBox(s.rows, s.disabled)}
                   <Icon name={s.icon} size={px(t, 19)} color={t.onVar} />
                   {title(s.name)}
-                  {countText(count(s.rows), s.total)}
+                  {countText(count(s.rows), s.total ?? s.rows.length)}
                 </Pressable>
                 {open[s.id] && !s.disabled
                   ? groups.map((g) => {

@@ -20,17 +20,21 @@ const finger = ({ nativeEvent: { changedTouches } }: GestureResponderEvent) => (
 export function Tooltip({
   label,
   shortcut,
+  open,
   children,
   t: tp,
   ...box
 }: {
   label: string
   shortcut?: string
+  /** Shows it (a preview, a tour) or keeps it hidden; leave out for hover and long press. */
+  open?: boolean
   children: React.ReactNode
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
-  const [show, setShow] = useState(false)
+  const [own, setShow] = useState(false)
+  const show = open ?? own
   const { anchor, at, spot, size, maxWidth, onLayout } = usePlaced(show, { side: 'top', align: 'center' })
   // The bubble stands at the start of a view as wide as it may get: a view no wider than the trigger would squeeze it.
   const left = (spot?.x ?? 0) - (isRtl() ? maxWidth - (size?.width ?? 0) : 0)

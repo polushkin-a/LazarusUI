@@ -1,13 +1,14 @@
-/* PageStrip — a 64 --vsl-s1 pill of 34×52 page cards (current = --vsl-pc + a 2px --vsl-primary ring, a drop target
+/* PageStrip — a 64 --vsl-s1 pill of 34×52 page cards, more rows of them where they don't fit one (current = --vsl-pc + a 2px --vsl-primary ring, a drop target
    while dragging = --vsl-primary) and a dashed "add page" card. */
 @layer vessel {
   .vsl-page-strip {
-    height: calc(64px * var(--vsl-scale, 1));
+    max-width: 100%;
     box-sizing: border-box;
     padding: calc(6px * var(--vsl-scale, 1));
-    border-radius: calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-s1);
+    border-radius: var(--vsl-page-strip-radius, calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-page-strip-bg, var(--vsl-s1));
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: calc(6px * var(--vsl-scale, 1));
   }
@@ -17,8 +18,8 @@
     box-sizing: border-box;
     padding: calc(5px * var(--vsl-scale, 1));
     border: none;
-    border-radius: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-s2);
+    border-radius: var(--vsl-page-card-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-page-card-bg, var(--vsl-s2));
     color: var(--vsl-on-var);
     display: flex;
     flex-direction: column;
@@ -66,7 +67,7 @@
     width: calc(34px * var(--vsl-scale, 1));
     height: calc(52px * var(--vsl-scale, 1));
     border: none;
-    border-radius: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-radius: var(--vsl-page-card-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     background: transparent;
     box-shadow: inset 0 0 0 1.5px var(--vsl-outline);
     color: var(--vsl-on-var);
@@ -84,7 +85,7 @@
   }
   @media (hover: hover) {
     .vsl-page-strip__add:hover {
-      background: var(--vsl-s2);
+      background: var(--vsl-page-card-bg, var(--vsl-s2));
       color: var(--vsl-on);
     }
   }

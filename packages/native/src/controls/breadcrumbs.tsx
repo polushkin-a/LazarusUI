@@ -13,7 +13,6 @@ export function Breadcrumbs({
   onBack,
   canBack = true,
   collapse,
-  onDeeper,
   labels: own,
   t: tp,
   ...box
@@ -23,7 +22,6 @@ export function Breadcrumbs({
   onBack?: () => void
   canBack?: boolean
   collapse?: boolean
-  onDeeper?: () => void
   /** Its texts. */
   labels?: LabelsOf<'breadcrumbs'>
   t?: Theme
@@ -46,6 +44,7 @@ export function Breadcrumbs({
       <Pressable
         {...a11yProps({ label: labels.back }, !canBack)}
         disabled={!canBack}
+        hitSlop={6}
         onPress={onBack}
         style={(s) =>
           sized(t, {
@@ -69,6 +68,7 @@ export function Breadcrumbs({
             <Pressable
               {...(cur || p.ellipsis ? { accessibilityRole: 'text' as const } : a11yProps({ role: 'link' }))}
               disabled={cur || p.ellipsis}
+              hitSlop={{ top: 12, bottom: 12, left: 3, right: 3 }}
               onPress={() => onNavigate?.(p.i)}
             >
               {(s) => (
@@ -88,11 +88,6 @@ export function Breadcrumbs({
           </View>
         )
       })}
-      {onDeeper ? (
-        <Pressable {...a11yProps()} onPress={onDeeper} style={sized(t, { marginStart: 8 })}>
-          <Text style={sized(t, { ...ui(700), fontSize: 12, color: t.primary })}>{labels.deeper}</Text>
-        </Pressable>
-      ) : null}
     </View>
   )
 }

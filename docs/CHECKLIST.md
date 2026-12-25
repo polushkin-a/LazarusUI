@@ -7,7 +7,7 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 
 | Check                                      | Command                                                                                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Clean install, no high/critical advisories | `npm ci && npm audit --omit=dev --audit-level=high`                                         |
+| Clean install, no high/critical advisories | `npm ci && npm audit --audit-level=high`                                                    |
 | Types, every workspace (the demo included) | `npm run typecheck`                                                                         |
 | Names in the docs' examples                | `npm run check:examples`                                                                    |
 | Lint, warnings fail too                    | `npx biome check --error-on-warnings .`                                                     |

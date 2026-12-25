@@ -79,7 +79,7 @@ useFonts({ Onest_400Regular: Inter_400Regular, Onest_600SemiBold: Inter_600SemiB
 ### The notch and the home indicator
 
 React Native does not tell a component where they are, so give the `VesselProvider` around the app the `insets` of the
-screen. `Drawer`, `Dialog`, `Popover`, `MenuButton` and `ToastRegion` then keep their content clear of them. With
+screen. `Drawer`, `Dialog`, `Popover`, `MenuButton`, `ContextMenu` and `ToastRegion` then keep their content clear of them. With
 `react-native-safe-area-context`:
 
 ```tsx
@@ -103,7 +103,9 @@ export const App = () => (
 A `VesselProvider` further down needs no `insets`: it passes on those above it. Your own screens keep clear of the
 edges by themselves, as before.
 
-On react-native-web call `injectWebStyles()` once at startup: it adds the few CSS animations and the web fonts.
+On react-native-web call `injectWebStyles()` once at startup: it adds the few CSS animations, and loads Onest and
+Geist Mono from Google Fonts. To serve the fonts yourself, or send nothing to Google, call
+`injectWebStyles(undefined, { fonts: false })`.
 
 Expo sets up react-native-web by itself. With Vite, point `react-native`, `react-native-svg`,
 `react-native-gesture-handler` and the two internal modules they import to the stand-ins in `@vessel-ui/native/vite/*`:
@@ -125,13 +127,18 @@ the props the React Native twin takes. The differences:
 - **`Dialog`** without `inline` is a `Modal`.
 - **`Link`** opens its `href` with the system on a phone. Inside a `<Text>` it takes that text's font; on its own, give
   it a `size`.
-- **`Avatar` and `AvatarGroup`** take the colour of the surface under them as `ring` (`--vsl-avatar-ring` on the web).
 - **`ToastRegion`** is drawn where you put it: last in the app's root view. Its `inset` counts from the `insets`
-  of the `VesselProvider`. While a `Dialog` or a `Drawer` is open the toasts stand in it. A `Popover`, a `MenuButton` and a
+  of the `VesselProvider`. While a `Dialog` or a `Drawer` is open the toasts stand in it. A `Popover`, a `MenuButton`, a `ContextMenu` and a
   modal of your own lie over them.
+- **`Menu`** opens a submenu in its own place, with a row over it that leads back: a phone has no room for two.
+- **`ContextMenu`** opens on a long press, which presses no button, card or row of this library in it. A `Pressable` of
+  your own needs an `onLongPress` for that; an empty one will do.
 - **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **No `render`.** To open another screen, handle `onClick`.
+- **`ShortcutRecorder`** records only in the browser: a phone has no keyboard to read, so there it shows a combination and
+  clears it.
+- **`PageStrip`** reorders its cards by a drag and by the screen reader's actions; there is no Alt with the arrows.
 - **`PathField` and `DropArea`** open your own picker from `onBrowse` / `onClick`: there is no file drag and drop.
 
 ## Style and size
@@ -191,6 +198,9 @@ Collision rules, speed and the engine are in [The grid](#/docs/grid).
 
 - Controls carry their role, name and state for TalkBack and VoiceOver. A control with no visible text needs a name:
   `title` on `IconButton` and `Fab`, `aria-label` on `Progress`, `Loader` and a field without a `label`.
+- Presses, switches, drawers, toasts and most loops run on the UI thread, and stay smooth while the app is busy. What
+  changes a size can't: an `Accordion` that opens, the growing members of `ConnectedGroup` and `FloatingTabBar`; nor can
+  the outline of `Loader` and the ring of an alerting tile.
 - With the system's "reduce motion" setting on, loops (loaders, progress, skeletons, the edit wiggle) stand still.
   `useReducedMotion` reads the same setting for your own animations.
 - Every text a control writes itself is a prop with an English default, mostly in `labels`.

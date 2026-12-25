@@ -1,7 +1,3 @@
-/** A deterministic wavy history around `base` — stands in for a live reading's recent window. */
-export const wave = (base: number, amp: number, n = 40) =>
-  Array.from({ length: n }, (_, i) => base + amp * (Math.sin(i * 0.45) * 0.8 + Math.sin(i * 1.9) * 0.25))
-
 /** One item of the grid demos: where it sits, its footprint, and what the sample tile shows. */
 export interface DemoItem {
   key: string

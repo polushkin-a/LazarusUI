@@ -1,4 +1,4 @@
-// Regression tests for bugs found in the December 2026 audit: each test fails on the old code.
+// Behaviour that broke once: each test holds a bug that was fixed.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { useState } from 'react'
@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { getTheme } from '@vessel-ui/core'
 import { useThemeVars } from '../theme'
 import { Button } from './buttons'
-import { VolumeFader } from './fader'
+import { Fader } from './fader'
 import { IconGrid } from './icongrid'
 import { Loader, Skeleton } from './progress'
 import { SecretField } from './secret'
@@ -72,7 +72,7 @@ describe('Tooltip', () => {
   })
 })
 
-describe('Slider and VolumeFader step grid', () => {
+describe('Slider and Fader step grid', () => {
   it('steps from min, as a native range input', () => {
     const onChange = vi.fn()
     render(<Slider min={1} max={9} step={2} defaultValue={1} onChange={onChange} aria-label="Odd" />)
@@ -91,15 +91,15 @@ describe('Slider and VolumeFader step grid', () => {
     const { container } = render(<Slider compact name="cell" defaultValue={40} />)
     expect((container.querySelector('input[name="cell"]') as HTMLInputElement).value).toBe('40')
   })
-  it('the fader snaps keys to its step, labels its scale from min and moves its detent', () => {
+  it('the fader snaps keys to its step, and labels its limits', () => {
     const onChange = vi.fn()
     const { container } = render(
-      <VolumeFader label="Mic" min={10} max={200} step={5} defaultValue={12} detent={null} onChange={onChange} />,
+      <Fader label="Mic" min={10} max={200} step={5} defaultValue={12} onChange={onChange} />,
     )
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenLastCalledWith(15)
-    expect(container.querySelector('.vsl-volume-fader__scale span')?.textContent).toBe('10')
-    expect(container.querySelector('[data-detent]')).toBeNull()
+    const labels = [...container.querySelectorAll('.vsl-marks__label')].map((l) => l.textContent)
+    expect([labels, container.querySelectorAll('.vsl-marks__tick').length]).toEqual([['10', '200'], 7])
   })
 })
 

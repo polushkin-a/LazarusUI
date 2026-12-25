@@ -6,8 +6,8 @@
     height: calc(64px * var(--vsl-scale, 1));
     box-sizing: border-box;
     padding: calc(6px * var(--vsl-scale, 1));
-    border-radius: calc(32px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-s3);
+    border-radius: var(--vsl-floating-tab-bar-radius, calc(32px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-floating-tab-bar-bg, var(--vsl-s3));
     display: inline-flex;
     gap: calc(4px * var(--vsl-scale, 1));
   }
@@ -17,10 +17,10 @@
     inset-inline-start: var(--_x);
     width: var(--_w);
     height: calc(52px * var(--vsl-scale, 1));
-    border-radius: calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
-    background: var(--vsl-pc);
+    border-radius: var(--vsl-floating-tab-radius, calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-floating-tab-bar-selected, var(--vsl-pc));
     transition:
-      left 0.43s var(--vsl-sp-def),
+      inset-inline-start 0.43s var(--vsl-sp-def),
       width 0.43s var(--vsl-sp-def);
   }
   .vsl-floating-tab-bar__tab {
@@ -30,7 +30,7 @@
     flex: none;
     box-sizing: border-box;
     border: none;
-    border-radius: calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    border-radius: var(--vsl-floating-tab-radius, calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
     /* 56 at rest = 16.5 + 23 icon + 16.5 */
     padding: 0 calc(16.5px * var(--vsl-scale, 1));
     overflow: hidden;

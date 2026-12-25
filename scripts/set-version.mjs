@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Sets one version for every workspace, and dates the "Unreleased" part of the changelog with it.
+// Sets one version for every workspace, and dates the "Unreleased" part of the changelog with it,
+// leaving an empty one above for what comes next.
 //   npm run version:set 0.2.0
 import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
@@ -15,9 +16,12 @@ if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
 
 const log = path.join(ROOT, 'CHANGELOG.md')
 const text = readFileSync(log, 'utf8')
-const dated = text.replace(/^## Unreleased$/m, `## ${version} (${new Date().toISOString().slice(0, 10)})`)
-if (dated === text) {
-  console.error('CHANGELOG.md has no "## Unreleased" part: say there what changes, then set the version.')
+const dated = text.replace(
+  /^## Unreleased$/m,
+  `## Unreleased\n\n## ${version} (${new Date().toISOString().slice(0, 10)})`,
+)
+if (dated === text || /^## Unreleased\s*(?:^## |$(?![\s\S]))/m.test(text)) {
+  console.error('CHANGELOG.md has nothing under "## Unreleased": say there what changes, then set the version.')
   process.exit(1)
 }
 

@@ -4,13 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml runs all of it before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
-
-env:
-  # Outside package.json: only the browser scripts in scripts/visual use it.
-  PLAYWRIGHT: 1.63.0
 
 jobs:
   check:
@@ -22,8 +20,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Shipped dependencies only, and only high/critical: moderate dev-tool advisories go through Dependabot.
-      - run: npm audit --omit=dev --audit-level=high
+      # The build's tools count too: they run here and on every computer the repository is on. Moderate advisories go
+      # through Dependabot.
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       # The examples of the docs are strings and Markdown: every prop and export they name must exist.
       - run: npm run check:examples
@@ -53,9 +52,12 @@ jobs:
       # The demo for iOS and Android: Metro finds every module and Hermes compiles the code. It is not a build of the
       # native projects, and nothing runs: a device check is still by hand.
       - run: npm run export:native --workspace @vessel-ui/demo
-      # Every page of the site and the demo through axe: names, roles, contrast, both schemes.
-      - run: npm i --no-save --no-audit --no-fund playwright@$PLAYWRIGHT && npx playwright install --with-deps chromium
+      # Every page of the site and the demo through axe: names, roles, contrast, both schemes. Then the same pages in
+      # the engines of Firefox and Safari.
+      - run: npx playwright install --with-deps
       - run: node scripts/visual/axe.mjs
+      - run: BROWSER=firefox node scripts/visual/axe.mjs
+      - run: BROWSER=webkit node scripts/visual/axe.mjs
       # Touch, scroll, Esc and what lies over a dialog: real gestures in Chromium.
       - run: node scripts/visual/gestures.mjs
   # The demo before and after a pull request, pixel by pixel. A change of looks is often what the pull request is for,
@@ -80,7 +82,7 @@ jobs:
           cd "$RUNNER_TEMP/base"
           npm ci
           npm run export:web --workspace @vessel-ui/demo
-      - run: npm i --no-save --no-audit --no-fund playwright@$PLAYWRIGHT && npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium
       - run: node scripts/visual/shoot.mjs "$RUNNER_TEMP/base/apps/demo/dist" "$RUNNER_TEMP/before"
       - run: node scripts/visual/shoot.mjs apps/demo/dist "$RUNNER_TEMP/after"
       - id: compare

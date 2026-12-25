@@ -59,11 +59,10 @@
     outline-offset: 1px;
   }
   .vsl-pagination__icon {
+    /* Points the way one reads. */
+    transform: scaleX(var(--vsl-dir, 1));
     width: calc(20px * var(--vsl-scale, 1));
     height: calc(20px * var(--vsl-scale, 1));
-  }
-  .vsl-pagination__icon:dir(rtl) {
-    transform: scaleX(-1);
   }
   .vsl-pagination__compact {
     padding: 0 calc(8px * var(--vsl-scale, 1));

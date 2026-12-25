@@ -6,7 +6,7 @@
 // --vsl-loader-color. Parts: .vsl-progress · __fill · __indeterminate; .vsl-skeleton;
 // .vsl-wave-progress · __wave · __line; .vsl-loader[data-container] · __shape · __morph · __still.
 import { useLabels } from '@vessel-ui/core/react'
-import { clamp, LOADER_SHAPES, morphPath, wavePath } from '@vessel-ui/core/internal'
+import { LOADER_SHAPES, morphPath, percent, wavePath } from '@vessel-ui/core/internal'
 import type { HTMLAttributes, Ref } from 'react'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
 import './progress.css'
@@ -26,6 +26,7 @@ export interface ProgressProps extends StyleProps, NativeProps<HTMLAttributes<HT
 }
 export function Progress({ value, width, thickness, color, ...props }: ProgressProps) {
   const { name } = useLabels('progress')
+  const pct = percent(value)
   const vars: CSSVars = {
     '--vsl-progress-width': toCss(width),
     '--vsl-progress-height': toCss(thickness),
@@ -38,15 +39,15 @@ export function Progress({ value, width, thickness, color, ...props }: ProgressP
       aria-label={name}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={value == null ? undefined : Math.round(value * 100)}
+      aria-valuenow={pct === undefined ? undefined : Math.round(pct)}
       {...rest}
       className={className}
       style={style}
     >
-      {value == null ? (
+      {pct === undefined ? (
         <div className="vsl-progress__indeterminate" />
       ) : (
-        <div className="vsl-progress__fill" style={{ '--_pct': `${clamp(value * 100, 0, 100)}%` } as CSSVars} />
+        <div className="vsl-progress__fill" style={{ '--_pct': `${pct}%` } as CSSVars} />
       )}
     </div>
   )

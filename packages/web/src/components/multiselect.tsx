@@ -2,7 +2,7 @@
 // MultiSelect: an --vsl-s2 card with a "Select all" header row + checkbox item rows.
 // "Select all" is about the options in the list: a chosen value that isn't among them (a filtered list) stays chosen.
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .vsl-multi-select[data-disabled] · __row[data-all] · __all · __count ·
-// __icon · __meta · __name · __sub · __in-use. Tokens: --vsl-multi-select-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
+// __icon · __meta · __name · __sub. Tokens: --vsl-multi-select-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
@@ -17,7 +17,6 @@ export interface MultiOption {
   value: string
   label: ReactNode
   sub?: string
-  current?: boolean
   /** A glyph before the label (e.g. a device type). */
   icon?: IconSource
   disabled?: boolean
@@ -109,7 +108,6 @@ export function MultiSelect({
                 <span className="vsl-multi-select__name">{i.label}</span>
                 {i.sub && <span className="vsl-multi-select__sub">{i.sub}</span>}
               </span>
-              {i.current && <span className="vsl-multi-select__in-use">{labels.inUse}</span>}
             </button>
           ))}
           <FormValue name={name} value={selected} disabled={disabled} probe={probe} onReset={reset} />

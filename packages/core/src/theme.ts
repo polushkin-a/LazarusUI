@@ -3,7 +3,6 @@ import { DEFAULT_COLS, DEFAULT_ROWS, GRID_GAP, GRID_PAD, maxCellFor } from './gr
 import {
   genTokens,
   genTokensFromSeed,
-  hueTones,
   PALETTE_ORDER,
   type Palette,
   SEEDS,
@@ -130,6 +129,7 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--vsl-on': t.on,
     '--vsl-on-var': t.onVar,
     '--vsl-outline': t.outline,
+    '--vsl-edge': t.edge,
     '--vsl-track': t.track,
     '--vsl-primary': t.primary,
     '--vsl-on-primary': t.onPrimary,
@@ -147,54 +147,9 @@ export function themeCssVars(t: Theme): Record<string, string> {
     '--vsl-crit-c': t.critC,
     '--vsl-on-status': t.onStatus,
     '--vsl-scrim': t.scrim,
-    // The fader handle: a light bar on dark, the slider's own colour on light (never black).
-    '--vsl-fader-hd': t.dark ? t.on : t.primary,
     '--vsl-shadow': `0 ${sc.shadowOffset.height}px ${sc.shadowRadius}px ${withAlpha(sc.shadowColor, sc.shadowOpacity)}`,
   }
 }
-
-/**
- * The colour behind `var(--hue-<h>-<part>)` (one item drawn in its own hue, e.g. a channel or a tag): the hue's
- * tone for this theme — `primary`, `on-primary`, `pc`, `on-pc`, or `hd` (the fader handle: light ink on dark, the
- * colour itself on light). Unknown parts → transparent.
- */
-export function huePaint(t: Theme, h: number, part: string): string {
-  const x = hueTones(h, t.dark)
-  const map: Record<string, string> = { primary: x.primary, 'on-primary': x.onPrimary, pc: x.pc, 'on-pc': x.onPc }
-  return part === 'hd' ? (t.dark ? t.on : x.primary) : (map[part] ?? 'transparent')
-}
-
-/** OLED power-saver — mobile-only, dark-only, standalone (not part of the palette grid). Max black to keep
- * pixels off; severity shown by brightness, not hue. */
-export const OLED_THEME: Theme = buildTheme(
-  {
-    bg: '#000000',
-    s1: '#000000',
-    s2: '#0B0B0B',
-    s3: '#161616',
-    on: '#F2F2F2',
-    onVar: '#8A8A8A',
-    outline: 'rgba(255,255,255,0.16)',
-    track: 'rgba(255,255,255,0.12)',
-    primary: '#FFFFFF',
-    onPrimary: '#000000',
-    pc: '#1A1A1A',
-    onPc: '#F2F2F2',
-    tertiary: '#C8C8C8',
-    onTertiary: '#000000',
-    tc: '#161616',
-    onTc: '#F2F2F2',
-    ok: '#9A9A9A',
-    okC: '#141414',
-    warn: '#CFCFCF',
-    warnC: '#141414',
-    crit: '#FFFFFF',
-    critC: '#141414',
-    onStatus: '#000000',
-    scrim: 'rgba(0,0,0,0.62)',
-  },
-  true,
-)
 
 /** Palette metadata for the picker : a sentence-case label + a two-tone swatch — the
  * primary hue as the dot, the secondary hue as its ring, both at 74% lightness. */
@@ -310,11 +265,4 @@ export function level(v: number, warn: number, crit: number): 0 | 1 | 2 {
 export function zone(t: Theme, v: number, warn: number, crit: number): string {
   const l = level(v, warn, crit)
   return l === 2 ? t.crit : l === 1 ? t.warn : t.ok
-}
-
-// The fill of a bar or a gauge: while all is well it is `primary`, not the green `ok`, which says that something has
-// just gone right.
-export function zoneFill(t: Theme, v: number, warn: number, crit: number): string {
-  const l = level(v, warn, crit)
-  return l === 2 ? t.crit : l === 1 ? t.warn : t.primary
 }

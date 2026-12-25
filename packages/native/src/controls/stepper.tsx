@@ -6,7 +6,7 @@ import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { clamp, numberOf, stepBy } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
 import { ariaValue, mono, Squish, useT, rad, px, sized } from './base'
-import { BARE_INPUT, ControlFrame, type ControlFrameProps, ring } from './fieldbox'
+import { BARE_INPUT, ControlFrame, type ControlFrameProps, numberKeyboard, ring } from './fieldbox'
 import type { StyleProps } from '../system'
 
 /** Numeric stepper: − value + on a pill; buttons dim at the limits; tap the value to type a number. */
@@ -95,10 +95,9 @@ export function Stepper({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 4,
-                paddingHorizontal: 2,
                 alignSelf: 'flex-start',
                 opacity: disabled ? 0.45 : 1,
-                ...ring(editing ? t.primary : frame.error && t.crit),
+                ...ring(t, editing ? t.primary : frame.error && t.crit, 2),
               }),
               style,
             ]}
@@ -109,7 +108,7 @@ export function Stepper({
                 autoFocus
                 accessibilityLabel={label}
                 accessibilityHint={a11y.accessibilityHint}
-                keyboardType="numeric"
+                keyboardType={numberKeyboard(min)}
                 value={draft}
                 onChangeText={setDraft}
                 onBlur={() => {

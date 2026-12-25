@@ -33,7 +33,8 @@ export interface TreeSection {
   id: string
   name: string
   icon: IconSource
-  total: number
+  /** How many items the section has, when `rows` holds only some of them. Default: the `rows`. */
+  total?: number
   rows: TreeRow[]
   disabled?: boolean
 }
@@ -293,7 +294,7 @@ export function TreeSelect({
                     </span>
                   </span>
                   <span className="vsl-tree-select__count">
-                    {count(s.rows)}/{s.total}
+                    {count(s.rows)}/{s.total ?? s.rows.length}
                   </span>
                 </div>
                 {sOpen &&

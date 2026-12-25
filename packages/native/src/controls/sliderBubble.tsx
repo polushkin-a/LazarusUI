@@ -2,6 +2,7 @@
 import type { Theme } from '@vessel-ui/core'
 import { Text, View } from 'react-native'
 import { mono, rad, sized } from './base'
+import { centred } from './marks'
 
 /** The value bubble above a dragged handle. */
 export function Bubble({
@@ -25,12 +26,8 @@ export function Bubble({
     <View
       pointerEvents="none"
       style={sized(t, {
-        position: 'absolute',
-        left: `${pct}%`,
+        ...centred(pct),
         bottom,
-        width: 0,
-        alignItems: 'center',
-        overflow: 'visible',
       })}
     >
       <View

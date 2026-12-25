@@ -8,7 +8,7 @@ import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { matchesText } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT, rad, px, sized } from './base'
-import { BARE_INPUT, Caption, FieldNote } from './fieldbox'
+import { BARE_INPUT, Caption, FieldNote, ring } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -111,11 +111,9 @@ export function Select({
               minWidth: 0,
               borderRadius: rad(t, 14),
               backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
-              borderWidth: 2,
-              borderColor: error ? t.crit : isOpen ? t.primary : 'transparent',
               flexDirection: 'row',
               alignItems: 'center',
-              paddingHorizontal: 12,
+              ...ring(t, error ? t.crit : isOpen && t.primary, 12),
               gap: 10,
             }),
           })}
@@ -164,7 +162,7 @@ export function Select({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 10,
-                paddingHorizontal: 14,
+                ...ring(t, false, 12),
               })}
             >
               <Icon name="search" size={px(t, 18)} color={t.onVar} />

@@ -2,12 +2,12 @@
 // Toast: an --vsl-s3 card bordered by level, icon chip, title + text, an action, close,
 // and a progress bar. Tokens: --vsl-toast-width 340 · --vsl-toast-radius 20 · --vsl-toast-bg · --vsl-toast-shadow ·
 // --vsl-toast-title-font-size 14.5 · --vsl-toast-font-size 12.5 · --vsl-toast-chip-radius 12.
-// Parts: .vsl-toast[data-level] · __body · __chip · __icon · __meta · __title · __text · __action · __close ·
-// __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast.
+// Parts: .vsl-toast[data-level] · __body · __chip · __icon · __main · __meta · __title · __text · __action · __close ·
+// __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast, or its page is out of sight.
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
+import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
 import './toast.css'
@@ -36,6 +36,18 @@ export interface ToastProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
   labels?: LabelsOf<'toast'>
   ref?: Ref<HTMLDivElement>
 }
+const onVisibility = (cb: () => void) => {
+  document.addEventListener('visibilitychange', cb)
+  return () => document.removeEventListener('visibilitychange', cb)
+}
+/** The page is in a tab behind another one: nobody reads a message there. */
+const usePageHidden = () =>
+  useSyncExternalStore(
+    onVisibility,
+    () => document.hidden,
+    () => false,
+  )
+
 export function Toast({
   tone = 'info',
   title,
@@ -54,7 +66,8 @@ export function Toast({
   const { className, style, rest } = rootProps('vsl-toast', props)
   // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
   // holds it, so its text and action can be read and reached).
-  const [paused, setPaused] = useState(false)
+  const [held, setHeld] = useState(false)
+  const paused = usePageHidden() || held
   // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
   const [round, setRound] = useState(0)
   const left = useRef(duration * 1000)
@@ -76,7 +89,7 @@ export function Toast({
       if (!up) left.current -= Date.now() - t0
     }
   }, [auto, duration, onClose, paused, round])
-  const hold = (on: boolean) => () => auto && setPaused(on)
+  const hold = (on: boolean) => () => auto && setHeld(on)
   const bar: CSSVars = auto ? { '--_dur': `${duration}s` } : { '--_pct': `${clamp(progress * 100, 0, 100)}%` }
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: pointer / focus inside only pause the auto-dismiss timer
@@ -108,15 +121,17 @@ export function Toast({
         <div className="vsl-toast__chip">
           <Icon className="vsl-toast__icon" name={icon ?? ICON[tone]} filled />
         </div>
-        <div className="vsl-toast__meta">
-          <div className="vsl-toast__title">{title}</div>
-          {text && <div className="vsl-toast__text">{text}</div>}
+        <div className="vsl-toast__main">
+          <div className="vsl-toast__meta">
+            <div className="vsl-toast__title">{title}</div>
+            {text && <div className="vsl-toast__text">{text}</div>}
+          </div>
+          {action && (
+            <button type="button" className="vsl-toast__action" onClick={action.onClick}>
+              {action.label}
+            </button>
+          )}
         </div>
-        {action && (
-          <button type="button" className="vsl-toast__action" onClick={action.onClick}>
-            {action.label}
-          </button>
-        )}
         {onClose && (
           <button
             type="button"

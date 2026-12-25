@@ -261,19 +261,24 @@
     background: var(--vsl-crit);
   }
 
-  /* "<Tile> removed · Undo" — --vsl-s3, r24, 48 tall. */
+  /* "<Tile> removed · Undo" — --vsl-s3, r24, 48 tall, taller when a long name wraps. */
   .vsl-undo-bar {
-    height: calc(48px * var(--vsl-scale, 1));
+    min-height: calc(48px * var(--vsl-scale, 1));
+    /* As wide as its words, up to the window: hung at the middle of a tile (left: 50%) it has only half of it. */
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
     border-radius: calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     background: var(--vsl-s3);
     display: inline-flex;
     align-items: center;
     gap: calc(8px * var(--vsl-scale, 1));
+    padding-block: calc(6px * var(--vsl-scale, 1));
     padding-inline: calc(14px * var(--vsl-scale, 1)) calc(6px * var(--vsl-scale, 1));
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     font: 600 calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)) var(--vsl-font-ui);
     color: var(--vsl-on);
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
   .vsl-undo-bar__icon {
     width: calc(18px * var(--vsl-scale, 1));
@@ -281,6 +286,7 @@
     color: var(--vsl-on-var);
   }
   .vsl-undo-bar__button {
+    flex: none;
     height: calc(36px * var(--vsl-scale, 1));
     padding: 0 calc(12px * var(--vsl-scale, 1));
     border-radius: calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));

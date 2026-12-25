@@ -137,33 +137,42 @@ export interface PopupProps extends Pick<FloatingOptions, 'side' | 'align' | 'of
   onOpenChange?: (open: boolean) => void
 }
 
+/** What takes focus in a layer that opens. */
+type Focus = (layer: HTMLElement) => HTMLElement | null | undefined
+interface LayerOptions extends FloatingOptions {
+  focus: Focus
+  back: () => void
+  anchor?: RefObject<HTMLElement | null>
+}
+
 /**
- * A layer that opens next to its trigger: a press on the trigger toggles it; Esc, a press outside and focus moving
- * elsewhere close it. Spread `root` on the wrapper around both, render `trigger`, and the layer with `layerProps`.
- * `focus` picks what takes focus when it opens.
+ * A layer that is open over the page without blocking it: Esc, a press outside and focus moving elsewhere close it.
+ * Spread `root` on the wrapper around all that belongs to it, and `layerProps` on the layer. `back` returns the focus.
+ * It stands next to `anchor`, or else the wrapper.
  */
-export function usePopup(
-  { trigger, open: openProp, defaultOpen = false, onOpenChange, side, align, offset }: PopupProps,
-  kind: 'dialog' | 'menu',
-  focus: (layer: HTMLElement) => HTMLElement | null | undefined = (l) =>
-    l.querySelector<HTMLElement>(START) ?? l.querySelector<HTMLElement>(FOCUSABLE),
+export function useLayer(
+  open: boolean,
+  setOpen: (open: boolean) => void,
+  { focus, back, anchor, ...place }: LayerOptions,
 ) {
-  const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
   const wrap = useRef<HTMLSpanElement>(null)
   const layer = useRef<HTMLDivElement>(null)
   const own = useId()
-  const props = trigger.props as TriggerProps
-  const id = props.id ?? `${own}-trigger`
-  useFloating(wrap, layer, open, { side, align, offset })
+  const leaving = useRef(false)
+  const close = (refocus = true) => {
+    if (!open) return
+    setOpen(false)
+    // The focus leaves the layer on this very way: not a second reason to close.
+    leaving.current = true
+    if (refocus) back()
+    leaving.current = false
+  }
+  // Shown first: what is hidden takes no focus.
+  useFloating(anchor ?? wrap, layer, open, place)
   useIsoLayoutEffect(() => {
     const l = layer.current
     if (open && l) (focus(l) ?? l).focus({ preventScroll: true })
   }, [open])
-  const close = (refocus = true) => {
-    if (!open) return
-    setOpen(false)
-    if (refocus) document.getElementById(id)?.focus()
-  }
   useEffect(() => {
     if (!open) return
     const onDown = (e: Event) => {
@@ -173,20 +182,7 @@ export function usePopup(
     return () => document.removeEventListener('pointerdown', onDown)
   })
   return {
-    open,
-    setOpen,
     close,
-    triggerId: id,
-    trigger: cloneElement(trigger as ReactElement<TriggerProps>, {
-      id,
-      'aria-haspopup': kind,
-      'aria-expanded': open,
-      'aria-controls': open ? own : undefined,
-      onClick: (e: MouseEvent<HTMLElement>) => {
-        props.onClick?.(e)
-        if (!e.defaultPrevented) setOpen(!open)
-      },
-    }),
     layerProps: { ref: layer, id: own, popover: 'manual', tabIndex: -1 } as const,
     root: {
       ref: wrap,
@@ -200,8 +196,40 @@ export function usePopup(
       },
       onBlur: (e: FocusEvent<HTMLElement>) => {
         const to = e.relatedTarget as Node | null
-        if (to && !wrap.current?.contains(to)) close(false)
+        if (to && !leaving.current && !wrap.current?.contains(to)) close(false)
       },
     },
+  }
+}
+
+/** A layer that opens next to its trigger, which toggles it. Render `trigger` and the layer inside the wrapper. */
+export function usePopup(
+  { trigger, open: openProp, defaultOpen = false, onOpenChange, side, align, offset }: PopupProps,
+  kind: 'dialog' | 'menu',
+  focus: Focus = (l) => l.querySelector<HTMLElement>(START) ?? l.querySelector<HTMLElement>(FOCUSABLE),
+) {
+  const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
+  const props = trigger.props as TriggerProps
+  const own = useId()
+  const id = props.id ?? `${own}-trigger`
+  const back = () => document.getElementById(id)?.focus()
+  const { close, layerProps, root } = useLayer(open, setOpen, { focus, back, side, align, offset })
+  return {
+    open,
+    setOpen,
+    close,
+    triggerId: id,
+    trigger: cloneElement(trigger as ReactElement<TriggerProps>, {
+      id,
+      'aria-haspopup': kind,
+      'aria-expanded': open,
+      'aria-controls': open ? layerProps.id : undefined,
+      onClick: (e: MouseEvent<HTMLElement>) => {
+        props.onClick?.(e)
+        if (!e.defaultPrevented) setOpen(!open)
+      },
+    }),
+    layerProps,
+    root,
   }
 }

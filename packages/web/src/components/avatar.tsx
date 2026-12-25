@@ -47,6 +47,8 @@ export interface AvatarProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   tone?: Tone
   /** Presence dot. */
   status?: AvatarStatus
+  /** Colour of the gap around the dot and between stacked avatars: that of the surface behind them. */
+  ring?: string
   /** What a screen reader says for the dot. */
   labels?: LabelsOf<'avatar'>
   ref?: Ref<HTMLSpanElement>
@@ -59,6 +61,7 @@ export function Avatar({
   shape: shapeProp,
   tone = 'pc',
   status,
+  ring,
   labels: own,
   'aria-label': ariaLabel,
   ...props
@@ -76,7 +79,10 @@ export function Avatar({
     // no width can also be an SVG without a size of its own: `decode` tells
     if (src && el?.complete && el.naturalWidth === 0) el.decode().catch(() => setFailed(src))
   }, [src])
-  const vars: CSSVars | undefined = typeof size === 'number' ? { '--vsl-avatar-size': sc(size) } : undefined
+  const vars: CSSVars = {
+    ...(typeof size === 'number' && { '--vsl-avatar-size': sc(size) }),
+    ...(ring && { '--vsl-avatar-ring': ring }),
+  }
   const { className, style, rest } = rootProps('vsl-avatar', props, vars)
   const letters = name ? initials(name) : ''
   const label = ariaLabel ?? [name, status && labels[status]].filter(Boolean).join(', ')
@@ -111,6 +117,8 @@ export interface AvatarGroupProps extends StyleProps, NativeProps<HTMLAttributes
   /** Size and shape of every avatar in the group that sets none. */
   size?: AvatarSize
   shape?: AvatarShape
+  /** Colour of the gap between the avatars: that of the surface behind them. */
+  ring?: string
   /** `more` names the "+3". */
   labels?: LabelsOf<'avatarGroup'>
   ref?: Ref<HTMLDivElement>
@@ -121,6 +129,7 @@ export function AvatarGroup({
   total,
   size = 'default',
   shape = 'circle',
+  ring,
   labels: own,
   ...props
 }: AvatarGroupProps) {
@@ -128,7 +137,11 @@ export function AvatarGroup({
   const all = Children.toArray(children).filter(isValidElement)
   const shown = max === undefined ? all : all.slice(0, Math.max(0, max))
   const more = Math.max(all.length, total ?? 0) - shown.length
-  const { className, style, rest } = rootProps('vsl-avatar-group', props)
+  const { className, style, rest } = rootProps(
+    'vsl-avatar-group',
+    props,
+    ring ? ({ '--vsl-avatar-ring': ring } as CSSVars) : undefined,
+  )
   return (
     <Group.Provider value={{ size, shape }}>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset groups form fields, not pictures */}

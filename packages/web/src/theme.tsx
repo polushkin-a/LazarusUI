@@ -1,6 +1,6 @@
 'use client'
 import { ConfigProvider } from '@vessel-ui/core/react'
-import { type ReactNode, type Ref, useEffect } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useIsoLayoutEffect } from './a11y'
 import { type AppLabels, type Theme, themeCssVars } from '@vessel-ui/core'
 import { FONTS_URL } from '@vessel-ui/core/internal'
@@ -12,15 +12,8 @@ import './theme.css'
  * to system fonts; self-host the families or set `--vsl-font-ui` / `--vsl-font-mono` to your own. Every other global
  * style (easings, keyframes, reduced motion) ships with the components' CSS. */
 export function VesselGlobalStyle({ fonts = false }: { fonts?: boolean }) {
-  useEffect(() => {
-    if (!fonts || document.getElementById('vessel-ui-fonts')) return
-    const link = document.createElement('link')
-    link.id = 'vessel-ui-fonts'
-    link.rel = 'stylesheet'
-    link.href = FONTS_URL
-    document.head.appendChild(link)
-  }, [fonts])
-  return null
+  // Part of the page the server sends, so the text doesn't change its look once the script runs.
+  return fonts ? <link id="vessel-ui-fonts" rel="stylesheet" href={FONTS_URL} /> : null
 }
 
 /** The global knobs (see `system.ts`): one number each scales every component in the subtree. */

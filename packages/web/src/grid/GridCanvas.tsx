@@ -1,9 +1,10 @@
 'use client'
-import { useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef, useState } from 'react'
 import {
   type Box,
   type CollisionRules,
+  contentPages,
   dropNew,
   EDGES,
   type Edge,
@@ -42,12 +43,14 @@ export interface GridCanvasProps<T extends GridItem> extends CanvasStyle, Canvas
   cols: number
   rows: number
   gap?: number
-  /** The page shown (items with floor(y / rows) === page). */
-  page: number
-  /** A drag held past the flip zone's edge asks for the next / previous page. */
-  onPageChange: (page: number) => void
-  /** Highest page a drag may flip to (usually content pages + 1 fresh page). */
-  maxPage: number
+  /** The page shown (items with floor(y / rows) === page), controlled. Leave out and the grid keeps it itself. */
+  page?: number
+  defaultPage?: number
+  /** A drag held past the flip zone's edge, or a key, turned to the next / previous page. */
+  onPageChange?: (page: number) => void
+  /** Highest page a drag may flip to, from 0. Default: one empty page after the last with a tile (core
+   * `contentPages`). */
+  maxPage?: number
   /** Pages flip vertically (dwell past the top/bottom), not left/right. */
   vertical?: boolean
   /** Footprints a tile may take — resize arrows only offer these. */
@@ -101,9 +104,10 @@ export function GridCanvas<T extends GridItem>({
   cols,
   rows,
   gap = gapFor(cell),
-  page,
+  page: pageProp,
+  defaultPage = 0,
   onPageChange,
-  maxPage,
+  maxPage = contentPages(items, rows),
   vertical = false,
   allowedSizes,
   canRotate,
@@ -126,6 +130,7 @@ export function GridCanvas<T extends GridItem>({
   ...props
 }: GridCanvasProps<T>) {
   const labels = useLabels('grid', own)
+  const [page, setPage] = useControlled(pageProp, defaultPage, onPageChange)
   const step = cell + gap
   const span = (n: number) => n * step - gap
   const width = span(cols)
@@ -153,7 +158,7 @@ export function GridCanvas<T extends GridItem>({
     allowedSizes,
     canRotate,
     onChange,
-    onPageChange,
+    onPageChange: setPage,
     onSelect,
     onRemove,
     onResize: (w, box) => commitResize(w, box),
@@ -172,7 +177,7 @@ export function GridCanvas<T extends GridItem>({
     vertical,
     flipZone,
     onChange,
-    onPageChange,
+    onPageChange: setPage,
     onSelect,
     onActivate,
     onDragActiveChange,

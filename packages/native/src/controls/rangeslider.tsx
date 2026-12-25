@@ -3,10 +3,11 @@ import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
-import { endLimits, moveEnd, nearestEnd } from '@vessel-ui/core/internal'
+import { endLimits, moveEnd, nearestEnd, ruler, type SliderScale } from '@vessel-ui/core/internal'
 import { mono, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
-import { SliderHead, SliderScale } from './slider'
+import { MarkLabels, MarkTicks } from './marks'
+import { SliderHead } from './slider'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
 import { Track, useTrackPress } from './track'
@@ -20,6 +21,8 @@ export function RangeSlider({
   min = 0,
   max = 100,
   step = 1,
+  marks,
+  spacing,
   minGap = 0,
   value: valueProp,
   defaultValue,
@@ -27,7 +30,6 @@ export function RangeSlider({
   onChangeEnd,
   format: ownFormat,
   label,
-  scale,
   color,
   readout = !label,
   disabled,
@@ -38,7 +40,13 @@ export function RangeSlider({
 }: {
   min?: number
   max?: number
-  step?: number
+  /** Default 1; `null` stops at the `marks` only. */
+  step?: number | null
+  /** Marks on the track, at any values: a number, or `{ value, label, step }`. The label stands under its mark, and
+   * its `step` holds from there to the next mark with one, for a scale that is fine at first and coarse later. */
+  marks?: SliderScale['marks']
+  /** `even`: the marks stand at even distances, however far apart their values are (0, 100, 1000, 10 000). */
+  spacing?: SliderScale['spacing']
   /** Least distance between the handles. Default 0. */
   minGap?: number
   /** Controlled ends, the lower one first; leave out (with `defaultValue`) for an uncontrolled slider. */
@@ -54,8 +62,6 @@ export function RangeSlider({
   format?: (v: number) => string
   /** A title row above with the range on the right. */
   label?: string
-  /** Labels under the track, spread evenly. */
-  scale?: string[]
   /** Fill colour. Default primary. */
   color?: string
   /** Show the range to the right of the track. Default: when there is no `label`. */
@@ -73,13 +79,13 @@ export function RangeSlider({
   const format = ownFormat ?? write
   const t = useT(tp)
   const inert = disabled || readOnly
-  const [value, setValue] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
+  const scale = ruler({ min, max, step, marks, spacing })
+  const [raw, setValue] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
+  const value: RangeValue = [scale.within(raw[0]), scale.within(raw[1])]
   // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
   const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
   const fill = color ?? t.primary
-  const pct = (v: number) => (max > min ? ((v - min) / (max - min)) * 100 : 0)
-  const a = pct(value[0])
-  const b = pct(value[1])
+  const [a, b] = [scale.pct(value[0]), scale.pct(value[1])]
   const text = `${format(value[0])} – ${format(value[1])}`
   // What a drag has asked for so far, and the range it began with: it may end before the last change is drawn.
   const held = useRef<0 | 1 | null>(null)
@@ -87,7 +93,7 @@ export function RangeSlider({
   const from = useRef(value)
   const differ = (a: RangeValue, b: RangeValue) => a[0] !== b[0] || a[1] !== b[1]
   const move = (i: 0 | 1, v: number) => {
-    const next = moveEnd(asked.current, i, v, { min, max, step, gap: minGap })
+    const next = moveEnd(asked.current, i, v, { ruler: scale, gap: minGap })
     if (!differ(next, asked.current)) return
     asked.current = next
     setValue(next)
@@ -95,7 +101,7 @@ export function RangeSlider({
   const ended = () => differ(asked.current, from.current) && onChangeEnd?.(asked.current)
   /** `down`: where the finger came down, which decides the end it takes; from one spot the way it goes does. */
   const to = (at: number, down = at) => {
-    const [v, first] = [at, down].map((p) => min + p * (max - min)) as [number, number]
+    const [v, first] = [at, down].map(scale.valueAt) as [number, number]
     held.current ??= nearestEnd(asked.current, first)
     setDrag(held.current ?? 'either')
     if (held.current !== null) move(held.current, v)
@@ -148,10 +154,11 @@ export function RangeSlider({
   const handle = (i: 0 | 1) => {
     const own = i ? labels.max : labels.min
     const name = [frame['aria-label'] ?? label, own].filter(Boolean).join(', ')
-    const [lo, hi] = endLimits(value, i, { min, max, gap: minGap })
+    const [lo, hi] = endLimits(value, i, { ruler: scale, gap: minGap })
+    const reach = { min: lo, max: hi, next: scale.next }
     return (
       <View
-        {...sliderA11y(name, lo, hi, step, value[i], format(value[i]), inert ? undefined : swipe(i))}
+        {...sliderA11y(name, reach, value[i], format(value[i]), inert ? undefined : swipe(i))}
         accessibilityHint={frame.error ?? frame.helper}
         // Wider than it looks, for the frame a screen reader draws around it.
         style={sized(t, {
@@ -176,20 +183,28 @@ export function RangeSlider({
       {({ handle: root, style }) => (
         <View {...root} style={[sized(t, { opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }), style]}>
           {label ? <SliderHead t={t} label={label} value={text} color={fill} /> : null}
-          <View style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}>
-            <Track press={press} style={sized(t, { flex: 1, height: 48 })}>
-              {bar(0, a, t.pc, true, false)}
-              {bar(a, b, fill, false, false)}
-              {bar(b, 100, t.pc, false, true)}
-              {handle(0)}
-              {handle(1)}
-              {drag === 0 || drag === 1 ? (
-                <Bubble t={t} pct={drag ? b : a} bottom={44} h={30} fs={13} px={10} text={format(value[drag])} />
-              ) : null}
-            </Track>
-            {readout ? <Text style={sized(t, { ...mono(700), fontSize: 15, color: t.on })}>{text}</Text> : null}
+          <View style={sized(t, { flexDirection: 'row', alignItems: 'flex-start', gap: 12 })}>
+            <View style={sized(t, { flex: 1, gap: 6 })}>
+              <Track press={press} style={sized(t, { height: 48 })}>
+                {bar(0, a, t.pc, true, false)}
+                {bar(a, b, fill, false, false)}
+                {bar(b, 100, t.pc, false, true)}
+                <MarkTicks t={t} marks={scale.marks} fill={{ from: a, to: b }} middle={24} />
+                {handle(0)}
+                {handle(1)}
+                {drag === 0 || drag === 1 ? (
+                  <Bubble t={t} pct={drag ? b : a} bottom={44} h={30} fs={13} px={10} text={format(value[drag])} />
+                ) : null}
+              </Track>
+              <MarkLabels t={t} marks={scale.marks} />
+            </View>
+            {/* in the middle of the track, whatever stands under it */}
+            {readout ? (
+              <View style={sized(t, { height: 48, justifyContent: 'center' })}>
+                <Text style={sized(t, { ...mono(700), fontSize: 15, color: t.on })}>{text}</Text>
+              </View>
+            ) : null}
           </View>
-          {scale ? <SliderScale t={t} marks={scale} /> : null}
         </View>
       )}
     </ControlFrame>

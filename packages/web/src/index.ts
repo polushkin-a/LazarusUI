@@ -72,7 +72,7 @@ export { DatePicker, type DatePickerProps } from './components/datepicker'
 export { Dialog, type DialogProps } from './components/dialog'
 export { Drawer, type DrawerProps } from './components/drawer'
 export { EmptyState, type EmptyStateProps } from './components/emptystate'
-export { VolumeFader, type VolumeFaderProps } from './components/fader'
+export { Fader, type FaderProps } from './components/fader'
 export {
   FieldFrame,
   type FieldSize,
@@ -83,14 +83,25 @@ export {
 export { FieldLabel, FieldText, type FieldLabelProps } from './components/fieldlabel'
 export { PathField, DropArea, type PathFieldProps, type DropState, type DropAreaProps } from './components/files'
 export { FloatingTabBar, type FloatingTabBarProps } from './components/floatbar'
-export { IconGrid, type IconGridImage, type IconGridProps } from './components/icongrid'
+export { IconGrid, type IconGridImage, type IconGridOption, type IconGridProps } from './components/icongrid'
 export { Link, type LinkProps } from './components/link'
 export { ListRow, type ListRowProps } from './components/listrow'
-export { Menu, type MenuEntry, type MenuProps } from './components/menu'
+export { ContextMenu, type ContextMenuProps } from './components/contextmenu'
+export { Menu, type MenuProps } from './components/menu'
+export type {
+  MenuAction,
+  MenuCheck,
+  MenuDivider,
+  MenuEntry,
+  MenuHeading,
+  MenuItem,
+  MenuSubmenu,
+} from './components/menuitems'
 export { MenuButton, type MenuButtonProps } from './components/menubutton'
 export { MultiSelect, type MultiOption, type MultiSelectProps } from './components/multiselect'
 export { Note, type NoteTone, type NoteProps } from './components/note'
 export { NumberField, type NumberFieldProps } from './components/numberfield'
+export { PageDots, type PageDotsProps } from './components/pagedots'
 export { PageStrip, type PageStripProps } from './components/pages'
 export { Pagination, type PaginationProps } from './components/pagination'
 export { Popover, type PopoverProps } from './components/popover'

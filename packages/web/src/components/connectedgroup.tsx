@@ -68,7 +68,7 @@ export function ConnectedGroup({
           {options.map((o, i) => (
             <button key={o.value} className="vsl-connected-group__item" {...radio(o, i)}>
               {o.value === value && <Icon className="vsl-connected-group__check" name="check" />}
-              {o.label}
+              <span className="vsl-connected-group__label">{o.label}</span>
             </button>
           ))}
           <FormValue name={name} value={value} disabled={disabled} probe={probe} onReset={reset} />

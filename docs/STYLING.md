@@ -45,8 +45,8 @@ Each component is a **block**, each of its parts an **element**:
 
 Rules:
 
-- Prefix `vsl-`, then the component name in kebab case. Elements use `__`. Names never change between releases
-  without a major version.
+- Prefix `vsl-`, then the component name in kebab case. Elements use `__`. A name is API: changing one is a
+  breaking change, and the changelog says so (before 1.0 a minor version may bring one).
 - Every element a user might reasonably restyle gets a class; there are no anonymous hashed classes.
 - Selectors are one class deep wherever possible (`.vsl-button__icon`, not `.vsl-button .vsl-button__icon`), so
   overriding never needs more than one class.

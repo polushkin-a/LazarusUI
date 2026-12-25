@@ -108,7 +108,7 @@ export function Combobox({
   const sheet = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
-  const ids = useFieldIds(inputProps?.id, required, error, helper)
+  const ids = useFieldIds(inputProps, required, error, helper)
   const locked = disabled || readOnly || inputProps?.readOnly
 
   const shown = arrange(found)
@@ -163,8 +163,9 @@ export function Combobox({
       search(null)
     }
   }
+  const places = new Map(shown.map((o, i) => [o, i]))
   const row = (o: SelectOption) => {
-    const i = shown.indexOf(o)
+    const i = places.get(o) ?? -1
     return (
       <OptionRow
         key={o.value}
@@ -212,6 +213,7 @@ export function Combobox({
           {...ids.control}
           {...inputProps}
           id={ids.control.id}
+          aria-describedby={ids.control['aria-describedby']}
           ref={useMergedRef(input, inputRef)}
           className="vsl-text-field__input"
           role="combobox"

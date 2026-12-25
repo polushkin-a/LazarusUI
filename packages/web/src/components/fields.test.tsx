@@ -29,7 +29,7 @@ describe('Toggle', () => {
 })
 
 describe('Check', () => {
-  it('a checkbox: off, on, or mixed (a device with some of its sensors on)', () => {
+  it('a checkbox: off, on, or mixed (a folder with some of its files ticked)', () => {
     const { rerender } = render(<Check on={false} />)
     expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('false')
     rerender(<Check on />)

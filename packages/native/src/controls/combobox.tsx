@@ -38,6 +38,7 @@ export function Combobox({
   disabled,
   readOnly,
   icon,
+  size,
   required,
   helper,
   error,
@@ -111,7 +112,7 @@ export function Combobox({
   )
   return (
     <FieldBox
-      {...{ t, label, required, helper, error, disabled, focus }}
+      {...{ t, label, required, helper, error, disabled, focus, size }}
       icon={icon ?? (query === null ? current?.icon : undefined)}
       onPress={() => input.current?.focus()}
       endPad={6}

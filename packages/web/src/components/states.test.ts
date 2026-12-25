@@ -26,7 +26,9 @@ it('a pressed outlined or text button, on touch too, turns --vsl-s3', () => {
 })
 
 it('the floating tab bar is --vsl-s3 and its hovered tab --vsl-s2', () => {
-  expect(rule('floatbar.css', '.vsl-floating-tab-bar')).toContain('background: var(--vsl-s3)')
+  expect(rule('floatbar.css', '.vsl-floating-tab-bar')).toContain(
+    'background: var(--vsl-floating-tab-bar-bg, var(--vsl-s3))',
+  )
   const hover = rule('floatbar.css', '.vsl-floating-tab-bar__tab:not([data-selected], :disabled):hover')
   expect(hover.trim()).toBe('background: var(--vsl-s2);')
 })
@@ -48,4 +50,21 @@ it('a focused slider rings its handle, not the whole track', () => {
 it('a disabled stepper dims once, as a whole', () => {
   expect(rule('stepper.css', '.vsl-stepper[data-disabled]')).toContain('opacity: 0.45')
   expect(css('stepper.css')).not.toMatch(/__button:disabled[^{]*\{[^}]*opacity/)
+})
+
+it.each([
+  ['textfield.css', '.vsl-text-field__pill'],
+  ['textfield.css', '.vsl-text-area__input'],
+  ['fieldlabel.css', '.vsl-field-text'],
+  ['search.css', '.vsl-search-bar'],
+  ['secret.css', '.vsl-secret-field__pill'],
+  ['select.css', '.vsl-select__head'],
+  ['stepper.css', '.vsl-stepper'],
+  ['files.css', '.vsl-path-field__pill'],
+  ['shortcut.css', '.vsl-shortcut-recorder__pad'],
+  ['toggle.css', '.vsl-toggle__track'],
+])('%s: %s has an edge to be seen by, before any ring', (sheet, selector) => {
+  const at = css(sheet).indexOf(`${selector} {`)
+  const own = css(sheet).slice(at, css(sheet).indexOf('}', at))
+  expect(own).toMatch(/box-shadow: inset 0 0 0 [12]px var\(--vsl-(field|toggle)-edge, var\(--vsl-edge\)\)/)
 })

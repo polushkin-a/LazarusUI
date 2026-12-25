@@ -1,7 +1,7 @@
 // RN twin of web/components/textfield — TextField, TextArea.
 // h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
 import { useControlled } from '@vessel-ui/core/react'
-import { type Ref, useRef, useState } from 'react'
+import { type ReactNode, type Ref, useRef, useState } from 'react'
 import { Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import type { IconSource } from '../icons/Icon'
@@ -11,6 +11,7 @@ import {
   Caption,
   FieldBox,
   FieldNote,
+  type FieldSize,
   Helper,
   type InputAccess,
   type InputProps,
@@ -30,6 +31,9 @@ export function TextField({
   placeholder,
   icon,
   suffix,
+  startAdornment,
+  endAdornment,
+  size,
   maxLength,
   disabled,
   readOnly,
@@ -52,6 +56,10 @@ export function TextField({
   icon?: IconSource
   /** A unit after the text, which then reads in the mono face. */
   suffix?: string
+  /** Anything before the text, in place of `icon`, and after it, in place of `suffix`. */
+  startAdornment?: ReactNode
+  endAdornment?: ReactNode
+  size?: FieldSize
   /** Shows a `n / max` counter and caps the length. */
   maxLength?: number
   disabled?: boolean
@@ -67,10 +75,14 @@ export function TextField({
   const [focus, setFocus] = useState(false)
   return (
     <FieldBox
-      {...{ t, label, required, error, icon, disabled, focus }}
+      {...{ t, label, required, error, icon, disabled, focus, size }}
+      start={startAdornment}
       helper={maxLength ? `${value.length} / ${maxLength}` : helper}
       onPress={() => ref.current?.focus()}
-      end={suffix ? <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar })}>{suffix}</Text> : null}
+      end={
+        endAdornment ??
+        (suffix ? <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar })}>{suffix}</Text> : null)
+      }
       box={boxStyle(box)}
       handle={handleProps(box)}
     >
@@ -113,6 +125,7 @@ export function TextArea({
   value: valueProp,
   defaultValue = '',
   placeholder,
+  rows,
   maxLength,
   required,
   helper,
@@ -132,6 +145,8 @@ export function TextArea({
   value?: string
   defaultValue?: string
   placeholder?: string
+  /** Lines in sight; more of them make it grow. Default: about four. */
+  rows?: number
   /** Shows a `n / max` counter while focused and caps the length. */
   maxLength?: number
   /** Adds a red `*` after the label. */
@@ -174,18 +189,17 @@ export function TextArea({
             onChangeText: onChange,
             textAlignVertical: 'top',
             style: sized(t, {
-              minHeight: 104,
+              minHeight: rows ? rows * 21 + 28 : 104,
               borderRadius: rad(t, 14),
               backgroundColor: t.s2,
               opacity: disabled ? 0.45 : 1,
-              padding: 12,
               ...ui(400),
               fontSize: 14,
               lineHeight: 21,
               color: t.on,
-              ...ring(error ? t.crit : focus && t.primary),
+              ...ring(t, error ? t.crit : focus && t.primary, 12),
               ...BARE_INPUT,
-              paddingVertical: 12,
+              paddingVertical: error || focus ? 12 : 13,
             }),
           },
           textareaProps,

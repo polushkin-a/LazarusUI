@@ -60,7 +60,7 @@ export const MENU_BUTTON: DocPage = {
   const items = [
     { icon: 'edit', label: 'Rename', shortcut: 'F2', onClick: () => setLast('Rename') },
     { icon: 'content_copy', label: 'Duplicate', onClick: () => setLast('Duplicate') },
-    { divider: true, label: '' },
+    { divider: true },
     { icon: 'delete', label: 'Delete', danger: true, onClick: () => setLast('Delete') },
   ]
   return (
@@ -77,6 +77,42 @@ export const MENU_BUTTON: DocPage = {
   a11y: [
     'Enter, Space and ↓ open the menu on its first item, ↑ on the last. Esc and picking an item return focus to the button; Tab closes the menu and goes on.',
     'Inside, the keys are those of `Menu`: ↑ ↓, Home, End, and typing a letter.',
+  ],
+}
+
+export const CONTEXT_MENU: DocPage = {
+  slug: 'context-menu',
+  title: 'ContextMenu',
+  group: 'Surfaces',
+  summary: 'An area with a Menu that a right click or a long press opens.',
+  imports: ['ContextMenu'],
+  api: ['ContextMenu'],
+  demos: [
+    {
+      title: 'Right click the card, or hold it',
+      code: `function Demo() {
+  const [last, setLast] = useState('nothing yet')
+  const items = [
+    { icon: 'edit', label: 'Rename', onClick: () => setLast('Rename') },
+    { icon: 'folder', label: 'Move to', items: [
+      { label: 'Archive', onClick: () => setLast('Archive') },
+      { label: 'Trash', onClick: () => setLast('Trash') },
+    ] },
+    { divider: true },
+    { icon: 'delete', label: 'Delete', danger: true, onClick: () => setLast('Delete') },
+  ]
+  return (
+    <ContextMenu items={items} width={320}>
+      <Card title="Evening hills" sub={'Picked: ' + last} icon="image" onClick={() => setLast('the card')} />
+    </ContextMenu>
+  )
+}`,
+    },
+  ],
+  a11y: [
+    'The menu key and Shift+F10 open it where the focus is: it needs something in the area that takes the focus. Esc and picking an item return the focus there.',
+    'Many people never find such a menu. Offer what is in it elsewhere too, in a `MenuButton` for one.',
+    'Inside, the keys are those of `Menu`. `labels` or the `VesselProvider` name it.',
   ],
 }
 

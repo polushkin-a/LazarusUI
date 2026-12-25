@@ -11,7 +11,8 @@ import { Tooltip } from './tooltip'
 import { useLoop, useReducedMotion } from './motion'
 import { PageStrip } from './pages'
 import { Dialog } from './dialog'
-import { EmptyState, ListRow, Menu } from './surfaces'
+import { Menu } from './menu'
+import { EmptyState, ListRow } from './surfaces'
 
 // A one-finger touch event as react-native-web's responder system reads it.
 const touch = (target: Element, pageX = 0) => {
@@ -296,7 +297,7 @@ describe('ListRow, Menu, Dialog, EmptyState', () => {
         onClose={onClose}
         items={[
           { icon: 'edit', label: 'Rename', shortcut: 'F2', onClick: run },
-          { divider: true, label: '' },
+          { divider: true },
           { icon: 'delete', label: 'Remove', danger: true, onClick: run },
           { label: 'Locked', disabled: true, onClick: run },
         ]}
@@ -387,8 +388,4 @@ describe('PageStrip and FloatingTabBar', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Off' }))
     expect(onChange.mock.calls).toEqual([['set']])
   })
-})
-
-it('act is available for timers', () => {
-  act(() => {})
 })

@@ -4,7 +4,7 @@ import { P } from '../kit'
 import { CELL_RANGE, demoDims, type GridSettings } from '../gridDemo'
 
 /** The `rules` a host would pass for these settings, as code. */
-export function rulesCode(s: GridSettings): string {
+function rulesCode(s: GridSettings): string {
   const custom = [
     s.perPage > 0 ? `maxPerPage(${s.perPage})` : null,
     s.clearCorner ? 'keepClear({ x: 0, y: 0, w: 1, h: 1 })' : null,
