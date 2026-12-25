@@ -2,6 +2,7 @@
 // ToastRegion: draws the toasts of a `createToaster()` queue in a corner of the window. Put it once near the root of
 // the app, and call `toaster.show(…)` from anywhere. Each message is also written into a live region that is on the
 // page from the start, so screen readers announce it whatever they do with regions that arrive already filled.
+// While a Dialog or a Drawer is open the toasts stand in it: the browser puts everything outside a modal out of reach.
 // F8 moves focus to the toasts, however far down the page they are, and back.
 // Parts: .vsl-toast-region[data-placement] · __slot[data-leaving] · __clip. Tokens: --vsl-toast-region-inset 16 ·
 // --vsl-toast-region-gap 10 · --vsl-z-toast 1300.
@@ -9,7 +10,9 @@ import { useLabels } from '@vessel-ui/core/react'
 import type { IconSource } from '../Icon'
 import type { LabelsOf, Toaster, ToastItem } from '@vessel-ui/core'
 import { type HTMLAttributes, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { useIsoLayoutEffect } from '../a11y'
+import { topModal, watchModals } from '../overlay'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import { Toast } from './toast'
 import './toastregion.css'
@@ -43,6 +46,34 @@ function Announced({ text }: { text: string }) {
   return said ? null : <div>{text}</div>
 }
 
+/** Shows the region over whatever is in the top layer now. */
+const raise = (region: HTMLElement | null) => {
+  try {
+    region?.hidePopover?.()
+  } catch {
+    // not showing
+  }
+  try {
+    region?.showPopover?.()
+  } catch {
+    // nowhere to show it
+  }
+}
+
+/** Moves `host` into `to`. A move starts CSS animations over: they go on from where they were instead. */
+const reseat = (host: HTMLElement, to: Element, region: HTMLElement | null) => {
+  const running = () => (host.getAnimations?.({ subtree: true }) ?? []) as CSSAnimation[]
+  const key = (a: CSSAnimation) => (a.effect as KeyframeEffect | null)?.target ?? null
+  const were = running().map((a) => [key(a), a.animationName, a.currentTime] as const)
+  to.append(host)
+  raise(region)
+  for (const a of running()) {
+    const was = were.find(([el, name]) => el === key(a) && name === a.animationName)
+    if (was) a.currentTime = was[2]
+    else a.finish()
+  }
+}
+
 export function ToastRegion({
   toaster,
   placement = 'bottom-end',
@@ -59,6 +90,26 @@ export function ToastRegion({
   const inside = useRef<Element | null>(null)
   const before = useRef<HTMLElement | null>(null)
   const some = toasts.length > 0
+  // The toasts are drawn into an element of their own, which moves between this place and the topmost dialog.
+  const place = useRef<HTMLDivElement>(null)
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  useIsoLayoutEffect(() => {
+    const el = document.createElement('div')
+    el.style.display = 'contents'
+    const seat = () => {
+      const to = topModal() ?? place.current
+      if (!to || el.parentNode === to) return
+      if (region.current?.childElementCount) reseat(el, to, region.current)
+      else to.append(el)
+    }
+    seat()
+    setHost(el)
+    const stop = watchModals(seat)
+    return () => {
+      stop()
+      el.remove()
+    }
+  }, [])
 
   useIsoLayoutEffect(() => {
     const el = region.current
@@ -75,7 +126,7 @@ export function ToastRegion({
         // already hidden
       }
     }
-  }, [some])
+  }, [some, host])
 
   const leave = () => {
     inside.current = null
@@ -111,7 +162,7 @@ export function ToastRegion({
   const say = (list: readonly ToastItem[]) =>
     list.map((t) => <Announced key={`${t.id}-${t.version}`} text={[t.title, t.text].filter(Boolean).join('. ')} />)
   const { className, style, rest } = rootProps('vsl-toast-region', props)
-  return (
+  const drawn = (
     <>
       <div className="vsl-visually-hidden" aria-live="polite">
         {say(toasts.filter((t) => !urgent(t)))}
@@ -172,5 +223,10 @@ export function ToastRegion({
         ))}
       </section>
     </>
+  )
+  return (
+    <div ref={place} style={{ display: 'contents' }}>
+      {host && createPortal(drawn, host)}
+    </div>
   )
 }

@@ -6,9 +6,10 @@
 // Parts: .vsl-connected-group[data-disabled] · __item[data-selected] · __check.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useRadioGroup } from '../a11y'
-import { FormValue } from '../form'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
+import type { CSSVars, NativeProps, StyleProps } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './connectedgroup.css'
 
 export interface GroupOption {
@@ -18,6 +19,7 @@ export interface GroupOption {
 }
 export interface ConnectedGroupProps
   extends StyleProps,
+    ControlFrameProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   options: GroupOption[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled group. */
@@ -36,12 +38,13 @@ export function ConnectedGroup({
   value: valueProp,
   defaultValue,
   onChange,
-  disabled,
+  disabled: off,
   grow = 1.45,
   name,
   onKeyDown,
   ...props
 }: ConnectedGroupProps) {
+  const [disabled, probe] = useDisabled(off)
   const {
     value,
     reset,
@@ -53,19 +56,25 @@ export function ConnectedGroup({
     defaultValue,
     onChange,
     disabled,
+    required: props.required,
+    invalid: !!props.error,
     onKeyDown,
   })
   const vars: CSSVars | undefined = grow === 1.45 ? undefined : { '--vsl-group-grow': grow }
-  const { className, style, rest } = rootProps('vsl-connected-group', props, vars)
   return (
-    <div data-disabled={disabled || undefined} {...rest} {...group} className={className} style={style}>
-      {options.map((o, i) => (
-        <button key={o.value} className="vsl-connected-group__item" {...radio(o, i)}>
-          {o.value === value && <Icon className="vsl-connected-group__check" name="check" />}
-          {o.label}
-        </button>
-      ))}
-      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
-    </div>
+    <ControlFrame name="vsl-connected-group" vars={vars} props={props}>
+      {({ className, style, rest, a11y }) => (
+        <div data-disabled={disabled || undefined} {...a11y} {...rest} {...group} className={className} style={style}>
+          {options.map((o, i) => (
+            <button key={o.value} className="vsl-connected-group__item" {...radio(o, i)}>
+              {o.value === value && <Icon className="vsl-connected-group__check" name="check" />}
+              {o.label}
+            </button>
+          ))}
+          <FormValue name={name} value={value} disabled={disabled} probe={probe} onReset={reset} />
+          {props.required && <RequiredCheck on={value !== ''} disabled={disabled} />}
+        </div>
+      )}
+    </ControlFrame>
   )
 }

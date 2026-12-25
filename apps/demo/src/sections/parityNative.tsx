@@ -59,9 +59,9 @@ function Switchy() {
   const [b, setB] = useState(false)
   return (
     <Row col>
-      <Toggle title="Haptics" sub="Vibrate on tap" on={a} onChange={setA} />
-      <Toggle card title="Keep screen awake" sub="While the dashboard is open" on={b} onChange={setB} />
-      <Toggle title="Start with Windows" sub="Not wired yet" on={false} onChange={() => {}} disabled />
+      <Toggle label="Haptics" sub="Vibrate on tap" on={a} onChange={setA} />
+      <Toggle card label="Keep screen awake" sub="While the dashboard is open" on={b} onChange={setB} />
+      <Toggle label="Start with Windows" sub="Not wired yet" on={false} onChange={() => {}} disabled />
     </Row>
   )
 }

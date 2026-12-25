@@ -51,6 +51,7 @@ export function DatePicker({
   onOpenChange,
   placeholder,
   disabled,
+  readOnly = false,
   name,
   error,
   inputProps,
@@ -62,12 +63,13 @@ export function DatePicker({
   const day = useDateField({ value: valueProp, defaultValue, onChange, locale, min, max, isDayDisabled })
   const problem = day.problem && (day.problem === 'format' ? labels.format : labels.range)
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
-  const locked = disabled || inputProps?.readOnly
+  const locked = disabled || readOnly || inputProps?.readOnly
   return (
     <TextField
       {...field}
       className={cx('vsl-date-picker', className)}
       disabled={disabled}
+      readOnly={readOnly || inputProps?.readOnly}
       error={error ?? problem}
       placeholder={placeholder ?? labels.pattern(dayOrder(locale).pattern)}
       value={day.text}

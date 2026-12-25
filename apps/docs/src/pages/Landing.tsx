@@ -107,7 +107,7 @@ function Showcase() {
           ]}
         />
         <Slider label="Usage alert" defaultValue={64} format={(v) => `${v}%`} />
-        <Toggle title="Weekly report" sub="Every Monday, 9:00" defaultOn card />
+        <Toggle label="Weekly report" sub="Every Monday, 9:00" defaultOn card />
         <Row gap={10}>
           <Button flex={1} icon="rocket_launch">
             Upgrade

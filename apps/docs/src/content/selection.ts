@@ -74,9 +74,9 @@ export const SELECTION: DocPage[] = [
       {
         title: 'Toggle',
         code: `<Stack gap={8} width={360}>
-  <Toggle title="Launch at startup" sub="Start with Windows" defaultOn />
-  <Toggle title="Card form" sub="An --vsl-s2 panel around the row" card />
-  <Toggle title="Disabled" disabled />
+  <Toggle label="Launch at startup" sub="Start with Windows" defaultOn />
+  <Toggle label="Card form" sub="An --vsl-s2 panel around the row" card />
+  <Toggle label="Disabled" disabled />
   <Row gap={12}><Toggle aria-label="Bare switch" /><Text variant="label">A bare switch</Text></Row>
 </Stack>`,
       },

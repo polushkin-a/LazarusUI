@@ -37,6 +37,20 @@
     border: 0;
   }
 
+  /* Safari on a phone zooms the page into a field with text under 16px, and stays there. */
+  @supports (-webkit-touch-callout: none) {
+    :is(
+      .vsl-text-field__input,
+      .vsl-text-area__input,
+      .vsl-secret-field__input,
+      .vsl-select__search-input,
+      .vsl-search-bar__input,
+      .vsl-stepper__input
+    ):is(input, textarea) {
+      font-size: max(16px, var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1))));
+    }
+  }
+
   /* Prefer stillness: transitions become instant and decorative loops stop; loaders keep turning. */
   @media (prefers-reduced-motion: reduce) {
     :where([class^="vsl-"], [class*=" vsl-"]):not(:where([data-motion="essential"], [data-motion="essential"] *)),

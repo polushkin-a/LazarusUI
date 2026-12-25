@@ -11,7 +11,7 @@ import { useLabels, useCombobox } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { composing, useFloating } from '../a11y'
-import { FormValue } from '../form'
+import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, useMergedRef } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
@@ -82,7 +82,8 @@ export function Combobox({
   onOpenChange,
   placeholder,
   icon,
-  disabled,
+  disabled: off,
+  readOnly,
   name,
   size,
   autoFocus,
@@ -97,8 +98,9 @@ export function Combobox({
   ...frame
 }: ComboboxProps) {
   const labels = useLabels('combobox', own)
+  const [disabled, probe] = useDisabled(off)
   const { value, current, query, text, found, search, choose, settle, setOpen, open, reset } = useCombobox({
-    ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom },
+    ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom, loading },
     ...{ open: openProp, defaultOpen, onOpenChange },
   })
   const [mark, setActive] = useState(-1)
@@ -107,7 +109,7 @@ export function Combobox({
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
   const ids = useFieldIds(inputProps?.id, required, error, helper)
-  const locked = disabled || inputProps?.readOnly
+  const locked = disabled || readOnly || inputProps?.readOnly
 
   const shown = arrange(found)
   const active = mark === BEST ? firstEnabled(shown) : mark
@@ -205,6 +207,7 @@ export function Combobox({
           autoFocus={autoFocus}
           placeholder={placeholder}
           disabled={disabled}
+          readOnly={readOnly}
           aria-label={ariaLabel}
           {...ids.control}
           {...inputProps}
@@ -290,7 +293,7 @@ export function Combobox({
           )}
         </div>
       )}
-      <FormValue name={name} value={value || undefined} disabled={disabled} onReset={reset} />
+      <FormValue name={name} value={value || undefined} disabled={disabled} probe={probe} onReset={reset} />
     </FieldFrame>
   )
 }

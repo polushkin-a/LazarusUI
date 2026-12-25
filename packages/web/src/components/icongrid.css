@@ -59,6 +59,10 @@
     place-items: center;
     cursor: pointer;
   }
+  .vsl-icon-grid__upload:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
   .vsl-icon-grid__upload:focus-visible {
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 2px;

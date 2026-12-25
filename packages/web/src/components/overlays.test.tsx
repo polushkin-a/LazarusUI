@@ -5,6 +5,7 @@ import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from './buttons'
+import { Dialog } from './dialog'
 import { Drawer } from './drawer'
 import { MenuButton } from './menubutton'
 import { Popover } from './popover'
@@ -311,6 +312,39 @@ describe('ToastRegion', () => {
     fireEvent.click(button('Retry'))
     wait(1000)
     expect(titles()).toEqual(['Sending'])
+  })
+
+  it('stands in the topmost dialog while one is open, the same toast, and goes back when it closes', () => {
+    const toaster = createToaster()
+    const ui = (dialog: boolean, drawer: boolean) => (
+      <>
+        <main>
+          <ToastRegion toaster={toaster} />
+        </main>
+        {dialog && (
+          <Dialog open title="Rename">
+            <Drawer open={drawer} onClose={() => {}} title="More" />
+          </Dialog>
+        )}
+      </>
+    )
+    const { rerender, unmount } = render(ui(false, false))
+    act(() => void toaster.show({ title: 'Saved', duration: null }))
+    const toast = screen.getByRole('group', { name: 'Saved' })
+    const inside = () => (toast.closest('dialog, main') as HTMLElement).textContent
+    const standsIn = () => toast.closest('dialog')?.getAttribute('aria-label') ?? toast.closest('dialog, main')?.tagName
+    expect(standsIn()).toBe('MAIN')
+    rerender(ui(true, false))
+    expect(inside()).toContain('Rename')
+    rerender(ui(true, true))
+    expect(inside()).not.toContain('Rename')
+    rerender(ui(true, false))
+    rerender(ui(false, false))
+    expect([standsIn(), screen.getByRole('group', { name: 'Saved' })]).toEqual(['MAIN', toast])
+    fireEvent.click(within(toast).getByRole('button'))
+    wait(TOAST_EXIT_MS)
+    expect(toaster.get()).toEqual([])
+    unmount()
   })
 
   it('focus that has moved to the page while a toast was leaving stays there', () => {

@@ -38,8 +38,8 @@ describe('Switch and Toggle', () => {
     render(
       <>
         <Switch on={false} onChange={onValueChange} />
-        <Toggle title="Wi-Fi" sub="Home" on onChange={onChange} card />
-        <Toggle title="Off" on={false} disabled onChange={onChange} />
+        <Toggle label="Wi-Fi" sub="Home" on onChange={onChange} card />
+        <Toggle label="Off" on={false} disabled onChange={onChange} />
       </>,
     )
     const sw = screen.getAllByRole('switch')

@@ -1,0 +1,155 @@
+// The page gestures.mjs opens: one case per `?case=`. What a case reports stands in #out, as JSON.
+import {
+  Button,
+  createToaster,
+  Dialog,
+  Drawer,
+  getTheme,
+  GridCanvas,
+  type GridItem,
+  PageStrip,
+  Segmented,
+  Slider,
+  Tabs,
+  TextField,
+  ToastRegion,
+  Tooltip,
+  VesselProvider,
+  VolumeFader,
+} from '@vessel-ui/web'
+import { type ReactNode, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+const toaster = createToaster()
+
+function Page({ out, children }: { out: unknown; children: ReactNode }) {
+  return (
+    <div style={{ padding: 16, height: 3000 }}>
+      <output id="out">{JSON.stringify(out)}</output>
+      {children}
+    </div>
+  )
+}
+
+function Sliders() {
+  const [slider, setSlider] = useState(50)
+  const [fader, setFader] = useState(50)
+  const [ends, setEnds] = useState(0)
+  return (
+    <Page out={{ slider, fader, ends }}>
+      <Slider id="slider" aria-label="Size" value={slider} onChange={setSlider} onChangeEnd={() => setEnds(ends + 1)} />
+      <VolumeFader id="fader" label="Volume" value={fader} onChange={setFader} />
+    </Page>
+  )
+}
+
+function Dialogs() {
+  const [dialog, setDialog] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const [undone, setUndone] = useState(0)
+  return (
+    <Page out={{ dialog, drawer, undone }}>
+      <Button onClick={() => setDialog(true)}>Open</Button>
+      <Dialog open={dialog} title="Dialog" onClose={() => setDialog(false)}>
+        <Button
+          onClick={() =>
+            toaster.show({
+              title: 'Saved',
+              duration: 30,
+              action: { label: 'Undo', onClick: () => setUndone((n) => n + 1) },
+            })
+          }
+        >
+          Toast
+        </Button>
+        <Button onClick={() => setDrawer(true)}>Drawer</Button>
+        <Tooltip label="Hint">
+          <Button>Hinted</Button>
+        </Tooltip>
+        <Drawer open={drawer} title="Drawer" onClose={() => setDrawer(false)}>
+          In the drawer
+        </Drawer>
+      </Dialog>
+      <ToastRegion toaster={toaster} />
+    </Page>
+  )
+}
+
+const START: GridItem[] = [
+  { key: 'a', x: 0, y: 0, w: 1, h: 1 },
+  { key: 'b', x: 1, y: 0, w: 1, h: 1 },
+]
+function Grid() {
+  const [items, setItems] = useState(START)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [dialog, setDialog] = useState(false)
+  const grid = (
+    <GridCanvas
+      items={items}
+      onChange={setItems}
+      onSelect={setSelected}
+      cell={64}
+      cols={4}
+      rows={4}
+      page={0}
+      maxPage={0}
+      onPageChange={() => {}}
+      allowedSizes={() => [[1, 1]]}
+      renderTile={(i) => <span>{i.key}</span>}
+    />
+  )
+  return (
+    <Page out={{ a: items.filter((i) => i.key === 'a').map((i) => [i.x, i.y])[0], selected, dialog }}>
+      <Button onClick={() => setDialog(true)}>Open</Button>
+      {dialog ? (
+        <Dialog open title="Grid" width={360} onClose={() => setDialog(false)}>
+          {grid}
+        </Dialog>
+      ) : (
+        grid
+      )}
+    </Page>
+  )
+}
+
+function Strip() {
+  const [order, setOrder] = useState([0, 1, 2, 3])
+  return (
+    <Page out={{ order }}>
+      <PageStrip
+        count={4}
+        page={0}
+        onPageChange={() => {}}
+        onMove={(from, to) => {
+          const next = [...order]
+          next.splice(to, 0, ...next.splice(from, 1))
+          setOrder(next)
+        }}
+      />
+    </Page>
+  )
+}
+
+const MANY = ['Overview', 'Appearance', 'Notifications', 'Permissions', 'Integrations'].map((label) => ({
+  value: label,
+  label,
+}))
+function Narrow() {
+  const [tab, setTab] = useState('Overview')
+  return (
+    <Page out={{ tab }}>
+      <Tabs aria-label="Tabs" options={MANY} value={tab} onChange={setTab} />
+      <Segmented aria-label="Segmented" options={MANY} defaultValue="Integrations" />
+      <Tabs aria-label="Full" fullWidth options={MANY.slice(0, 2)} defaultValue="Overview" />
+      <TextField label="Name" />
+    </Page>
+  )
+}
+
+const CASES: Record<string, () => ReactNode> = { Sliders, Dialogs, Grid, Strip, Narrow }
+const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <VesselProvider theme={getTheme('palenight', 'light')}>
+    <Case />
+  </VesselProvider>,
+)

@@ -8,12 +8,16 @@
 // 14.
 import { useControlled } from '@vessel-ui/core/react'
 import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref, useReducer, useRef } from 'react'
-import { FormValue, RequiredCheck } from '../form'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { cx, type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './check.css'
 
-export interface CheckProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>, 'onChange'> {
+export interface CheckProps
+  extends StyleProps,
+    Pick<ControlFrameProps, 'error' | 'helper'>,
+    NativeProps<HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Controlled state. Leave out (optionally with `defaultOn`) for an uncontrolled checkbox. */
   on?: boolean
   defaultOn?: boolean
@@ -41,13 +45,14 @@ export function Check({
   required,
   onChange,
   label,
-  disabled,
+  disabled: off,
   name,
   value = 'on',
   ref,
   ...props
 }: CheckProps) {
   const [on, setOn, reset] = useControlled(onProp, defaultOn, onChange)
+  const [disabled, probe] = useDisabled(off)
   const button = useRef<HTMLButtonElement>(null)
   const buttonRef = useMergedRef(button, ref as Ref<HTMLButtonElement>)
   // The browser resets the hidden native checkbox by itself; drawing again puts it back in step with `on`.
@@ -77,40 +82,41 @@ export function Check({
       </span>
     )
   }
-  const { className, style, rest } = rootProps('vsl-check', props)
   const onReset = () => {
     reset()
     redraw()
   }
-  const control = (
-    <button
-      type="button"
-      {...a11y}
-      data-labelled=""
-      data-disabled={disabled || undefined}
-      disabled={disabled}
-      {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
-      ref={buttonRef}
-      className={cx(className, 'vsl-unbutton')}
-      style={style}
-      // The caller's click runs too (it can stop the tick with preventDefault).
-      onClick={(e) => {
-        ;(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>).onClick?.(e)
-        if (!e.defaultPrevented) setOn(!on)
-      }}
-    >
-      <span className="vsl-check__box" data-checked={state} data-required={required || undefined}>
-        {glyph}
-      </span>
-      {label != null && <span className="vsl-check__label">{label}</span>}
-      <FormValue name={name} value={on ? value : undefined} disabled={disabled} onReset={onReset} />
-    </button>
-  )
-  if (!required) return control
   return (
-    <>
-      {control}
-      <RequiredCheck on={on} disabled={disabled} focus={() => button.current?.focus()} />
-    </>
+    <ControlFrame name="vsl-check" props={props} inline>
+      {({ className, style, rest, a11y: named }) => (
+        <>
+          <button
+            type="button"
+            {...a11y}
+            {...named}
+            aria-invalid={props.error ? true : undefined}
+            data-labelled=""
+            data-disabled={disabled || undefined}
+            disabled={disabled}
+            {...(rest as NativeProps<ButtonHTMLAttributes<HTMLButtonElement>>)}
+            ref={buttonRef}
+            className={cx(className, 'vsl-unbutton')}
+            style={style}
+            // The caller's click runs too (it can stop the tick with preventDefault).
+            onClick={(e) => {
+              rest.onClick?.(e)
+              if (!e.defaultPrevented) setOn(!on)
+            }}
+          >
+            <span className="vsl-check__box" data-checked={state} data-required={required || undefined}>
+              {glyph}
+            </span>
+            {label != null && <span className="vsl-check__label">{label}</span>}
+            <FormValue name={name} value={on ? value : undefined} disabled={disabled} probe={probe} onReset={onReset} />
+          </button>
+          {required && <RequiredCheck on={on} disabled={disabled} focus={() => button.current?.focus()} />}
+        </>
+      )}
+    </ControlFrame>
   )
 }

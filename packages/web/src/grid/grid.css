@@ -37,8 +37,10 @@
   }
   .vsl-grid-canvas__tile {
     cursor: grab;
-    /* touch and pen drive the drag themselves: no panning or zooming starts on a tile */
-    touch-action: none;
+    /* A finger scrolls from a tile as from anywhere, until a hold lifts the tile (./useGridDrag). */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
     border-radius: var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1)));
     /* neighbours glide to their live-reflow (and post-drop / post-resize) cells on the spring */
     transition: transform 0.36s var(--vsl-sp-fast, ease);

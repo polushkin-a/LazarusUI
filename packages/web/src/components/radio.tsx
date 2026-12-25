@@ -5,8 +5,9 @@
 // Parts: .vsl-radio-group[data-layout] · __option[data-selected] · __ring · __dot · __label · __meta · __name · __sub.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useRadioGroup } from '../a11y'
-import { FormValue } from '../form'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
+import type { NativeProps, StyleProps } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './radio.css'
 
 export interface RadioOption {
@@ -17,6 +18,7 @@ export interface RadioOption {
 }
 export interface RadioGroupProps
   extends StyleProps,
+    ControlFrameProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   options: RadioOption[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled group. */
@@ -40,11 +42,12 @@ export function RadioGroup({
   onChange,
   cards,
   row,
-  disabled,
+  disabled: off,
   name,
   onKeyDown,
   ...props
 }: RadioGroupProps) {
+  const [disabled, probe] = useDisabled(off)
   const {
     value,
     reset,
@@ -56,33 +59,40 @@ export function RadioGroup({
     defaultValue,
     onChange,
     disabled,
+    required: props.required,
+    invalid: !!props.error,
     onKeyDown,
   })
-  const { className, style, rest } = rootProps('vsl-radio-group', props)
   return (
-    <div
-      data-layout={cards ? 'cards' : row ? 'row' : 'column'}
-      {...rest}
-      {...group}
-      className={className}
-      style={style}
-    >
-      {options.map((o, i) => (
-        <button key={o.value} className="vsl-radio-group__option" {...radio(o, i)}>
-          <span className="vsl-radio-group__ring" aria-hidden="true">
-            <span className="vsl-radio-group__dot" />
-          </span>
-          {cards ? (
-            <span className="vsl-radio-group__meta">
-              <span className="vsl-radio-group__name">{o.label}</span>
-              {o.sub && <span className="vsl-radio-group__sub">{o.sub}</span>}
-            </span>
-          ) : (
-            <span className="vsl-radio-group__label">{o.label}</span>
-          )}
-        </button>
-      ))}
-      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
-    </div>
+    <ControlFrame name="vsl-radio-group" props={props}>
+      {({ className, style, rest, a11y }) => (
+        <div
+          data-layout={cards ? 'cards' : row ? 'row' : 'column'}
+          {...a11y}
+          {...rest}
+          {...group}
+          className={className}
+          style={style}
+        >
+          {options.map((o, i) => (
+            <button key={o.value} className="vsl-radio-group__option" {...radio(o, i)}>
+              <span className="vsl-radio-group__ring" aria-hidden="true">
+                <span className="vsl-radio-group__dot" />
+              </span>
+              {cards ? (
+                <span className="vsl-radio-group__meta">
+                  <span className="vsl-radio-group__name">{o.label}</span>
+                  {o.sub && <span className="vsl-radio-group__sub">{o.sub}</span>}
+                </span>
+              ) : (
+                <span className="vsl-radio-group__label">{o.label}</span>
+              )}
+            </button>
+          ))}
+          <FormValue name={name} value={value} disabled={disabled} probe={probe} onReset={reset} />
+          {props.required && <RequiredCheck on={value !== ''} disabled={disabled} />}
+        </div>
+      )}
+    </ControlFrame>
   )
 }

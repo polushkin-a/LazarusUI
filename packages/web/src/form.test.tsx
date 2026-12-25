@@ -42,7 +42,7 @@ afterEach(() => void vi.useRealTimers())
 
 /** name · the control · a change by the user · what it submits before and after it */
 const CONTROLS: [string, ReactElement, () => void, string, string][] = [
-  ['Toggle', <Toggle key="" name="x" title="T" />, () => press('switch'), '', 'on'],
+  ['Toggle', <Toggle key="" name="x" label="T" />, () => press('switch'), '', 'on'],
   ['Check', <Check key="" name="x" label="C" defaultOn />, () => press('checkbox'), 'on', ''],
   ['Segmented', <Segmented key="" name="x" options={options} />, () => press('radio', 'Beta'), 'a', 'b'],
   ['RadioGroup', <RadioGroup key="" name="x" options={options} />, () => press('radio', 'Beta'), '', 'b'],
@@ -145,8 +145,8 @@ describe('a form reset', () => {
     render(
       <>
         <form>
-          <Toggle name="x" title="Mine" on onChange={onChange} />
-          <Toggle name="x" title="Own" value="own" />
+          <Toggle name="x" label="Mine" on onChange={onChange} />
+          <Toggle name="x" label="Own" value="own" />
         </form>
         <form id="other" />
       </>,

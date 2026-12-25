@@ -1,6 +1,6 @@
 'use client'
 import { useLabels } from '@vessel-ui/core/react'
-import { type ReactNode, useId, useRef, useState } from 'react'
+import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef, useState } from 'react'
 import {
   type Box,
   type CollisionRules,
@@ -11,7 +11,6 @@ import {
   previewMove,
   resizeStep,
   rotateStep,
-  sizeLabel,
   type LabelsOf,
 } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
@@ -19,12 +18,18 @@ import { DropGhost } from '../chrome'
 import { DragLayer } from './DragLayer'
 import { GridLayer } from './GridLayer'
 import { boxVars, GridTile, type ResizeEdge, TileContent } from './GridTile'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './grid.css'
 import type { GridItem, TileRenderState } from './types'
+import { PlacedGhost } from './PlacedGhost'
 import { useGridDrag } from './useGridDrag'
 import { useGridKeyboard } from './useGridKeyboard'
 
-export interface GridCanvasProps<T extends GridItem> {
+/** The canvas is as large as its cells: `cell`, `cols` and `rows` size it, not `width` and `height`. */
+type CanvasStyle = Omit<StyleProps, 'width' | 'height' | 'minWidth' | 'maxWidth' | 'minHeight' | 'maxHeight'>
+type CanvasNative = NativeProps<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'onSelect' | 'onContextMenu'>
+
+export interface GridCanvasProps<T extends GridItem> extends CanvasStyle, CanvasNative {
   items: T[]
   /** The whole layout after a move / resize, already collision-resolved under `rules` (core `previewMove`). */
   onChange: (next: T[]) => void
@@ -74,12 +79,12 @@ export interface GridCanvasProps<T extends GridItem> {
   flipZone?: () => Element | null
   /** Draw the cell guides (default true). */
   guides?: boolean
-  id?: string
   /** Accessible name of the grid. Default: `labels.name`. */
   'aria-label'?: string
   /** Its texts: of the tile chrome (✕, padlock, ↻, resize arrows), of the ghosts, and what the keyboard control
    * speaks. */
   labels?: LabelsOf<'grid'>
+  ref?: Ref<HTMLDivElement>
 }
 
 /**
@@ -114,10 +119,11 @@ export function GridCanvas<T extends GridItem>({
   renderTile,
   flipZone,
   guides = true,
-  id,
   'aria-label': ariaLabel,
   labels: own,
   rules,
+  ref,
+  ...props
 }: GridCanvasProps<T>) {
   const labels = useLabels('grid', own)
   const step = cell + gap
@@ -125,6 +131,8 @@ export function GridCanvas<T extends GridItem>({
   const width = span(cols)
 
   const areaRef = useRef<HTMLDivElement>(null)
+  const rootRef = useMergedRef(areaRef, ref)
+  const { className, style, rest } = rootProps('vsl-grid-canvas', props, boxVars(0, 0, width, span(rows)))
   const [dropCell, setDropCell] = useState<{ x: number; y: number } | null>(null)
   // Hovered resize arrow → green ghost at the resulting size.
   const [resizePreview, setResizePreview] = useState<Box | null>(null)
@@ -233,21 +241,24 @@ export function GridCanvas<T extends GridItem>({
   return (
     // biome-ignore lint/a11y/useSemanticElements: a <fieldset> is for form controls; this is a group of tiles
     <div
-      id={id}
-      ref={areaRef}
-      className="vsl-grid-canvas"
       role="group"
       aria-label={ariaLabel ?? labels.name}
-      style={boxVars(0, 0, width, span(rows))}
-      onPointerLeave={() => {
+      {...rest}
+      ref={rootRef}
+      className={className}
+      style={style}
+      onPointerLeave={(e) => {
+        rest.onPointerLeave?.(e)
         setDropCell(null)
         setHoverKey(null)
       }}
       onPointerMove={(e) => {
+        rest.onPointerMove?.(e)
         const key = (e.target as HTMLElement).closest?.('[data-key]')?.getAttribute('data-key') ?? null
         setHoverKey((k) => (k === key ? k : key))
       }}
       onPointerDown={(e) => {
+        rest.onPointerDown?.(e)
         const el = e.target as HTMLElement
         if (
           el === e.currentTarget ||
@@ -257,6 +268,7 @@ export function GridCanvas<T extends GridItem>({
           onSelect?.(null)
       }}
       onContextMenu={(e) => {
+        if (dragKey) e.preventDefault() // a finger's long press lifted the tile
         if (!onContextMenu || dragKey) return
         e.preventDefault()
         const key = (e.target as HTMLElement).closest?.('[data-key]')?.getAttribute('data-key')
@@ -270,6 +282,7 @@ export function GridCanvas<T extends GridItem>({
         )
       }}
       onDragOver={(e) => {
+        rest.onDragOver?.(e)
         if (!pendingItem) return
         e.preventDefault()
         const c = cellFromClient(e.clientX, e.clientY, pendingItem.w, pendingItem.h)
@@ -277,11 +290,13 @@ export function GridCanvas<T extends GridItem>({
         setDropCell((p) => (p && p.x === c.x && p.y === c.y ? p : c))
       }}
       onDragLeave={(e) => {
+        rest.onDragLeave?.(e)
         // Moving onto a child (a tile, the ghost) fires dragleave on the canvas too — only a real exit clears,
         // else the ghost blinks off and on (and the cursor flips to "no drop") on every crossing.
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropCell(null)
       }}
       onDrop={(e) => {
+        rest.onDrop?.(e)
         if (!pendingItem) return
         e.preventDefault()
         const c = cellFromClient(e.clientX, e.clientY, pendingItem.w, pendingItem.h)
@@ -368,31 +383,3 @@ export function GridCanvas<T extends GridItem>({
 }
 // Only a tile that shows its pads needs them worked out: each edge asks the rules twice.
 const NO_EDGES: ResizeEdge[] = []
-
-/** A landing ghost at a page-local box: an external drag-in's cell, or a hovered resize arrow's result. */
-function PlacedGhost({
-  box,
-  step,
-  span,
-  inert,
-  refused,
-}: {
-  box: Box
-  step: number
-  span: (n: number) => number
-  inert?: boolean
-  /** Why it won't land: the ghost is red with this text. */
-  refused?: string
-}) {
-  const w = span(box.w)
-  const h = span(box.h)
-  return (
-    <div
-      className="vsl-grid-canvas__placed"
-      data-inert={inert ? '' : undefined}
-      style={boxVars(box.x * step, box.y * step, w, h)}
-    >
-      <DropGhost ok={!refused} width={w} height={h} label={refused ?? sizeLabel(box.w, box.h)} />
-    </div>
-  )
-}

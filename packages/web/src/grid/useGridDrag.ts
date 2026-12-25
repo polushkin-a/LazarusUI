@@ -1,9 +1,11 @@
-// Pointer drag of the tile grid: press-and-hold (or move 5px) lifts a tile, a plain click selects it, Ctrl/⌘-click
-// activates it. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
+// Pointer drag of the tile grid: press-and-hold (or, with a mouse or a pen, move 5px) lifts a tile, a plain click
+// selects it, Ctrl/⌘-click activates it. A finger that moves before the hold is up scrolls the page. Esc puts a lifted
+// tile back; other fingers are ignored. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
 // re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip
 // zone's edge turns the page. Every decision is @vessel-ui/core, as for the keyboard (./useGridKeyboard).
 import { type CollisionRules, EDGE_DWELL_MS, nextFlipPage, previewMove, sizeLabel, snapMove } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
+import { useLatest } from '@vessel-ui/core/react'
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -18,6 +20,8 @@ import type { GridItem } from './types'
 const FLIP_COOLDOWN_MS = 500
 // Press-and-hold this long (or move 5px) to pick a tile up; a shorter click selects it.
 const HOLD_MS = 500
+// A finger holds a little less: before the browser takes the press for a long one of its own.
+const TOUCH_HOLD_MS = 350
 
 interface Options<T extends GridItem> {
   area: RefObject<HTMLElement | null>
@@ -76,6 +80,8 @@ export function useGridDrag<T extends GridItem>({
   // Live drag geometry (grid-local px), kept in a ref and painted straight to the DOM — no re-render per move.
   const dragRef = useRef<null | {
     key: string
+    /** The pointer that lifted it. */
+    id: number
     px0: number
     py0: number
     px: number
@@ -88,8 +94,7 @@ export function useGridDrag<T extends GridItem>({
   // A press still deciding between a click and a lift: its hold timer and window listeners, dropped on unmount.
   const pressEnd = useRef<(() => void) | null>(null)
   // Latest values for the window listeners / timer callbacks.
-  const live = useRef({ page, maxPage, items, onChange, onPageChange })
-  live.current = { page, maxPage, items, onChange, onPageChange }
+  const live = useLatest({ page, maxPage, items, onChange, onPageChange })
 
   const pageBase = page * rows
   const dragged = dragKey ? items.find((w) => w.key === dragKey) : undefined
@@ -102,7 +107,7 @@ export function useGridDrag<T extends GridItem>({
   // from the top-left cell (its transform transition starts once paint's getBoundingClientRect forces a style).
   const ghostTransform = () => {
     const d = dragRef.current
-    const cur = d && live.current.items.find((w) => w.key === d.key)
+    const cur = d && items.find((w) => w.key === d.key)
     if (!d || !cur) return undefined
     const cx = clamp(Math.round(d.px / step), 0, cols - cur.w)
     const cy = clamp(Math.round(d.py / step), 0, rows - cur.h)
@@ -172,7 +177,7 @@ export function useGridDrag<T extends GridItem>({
 
   // ── Pick up: hold or move 5px; a plain click selects; Ctrl/⌘-click activates ──
   const onPointerDown = (e: ReactPointerEvent, w: T) => {
-    if (e.button !== 0) return
+    if (e.button !== 0 || dragRef.current || pressEnd.current) return
     e.preventDefault()
     e.stopPropagation()
     if (e.ctrlKey || e.metaKey) {
@@ -186,6 +191,9 @@ export function useGridDrag<T extends GridItem>({
     }
     const sx = e.clientX
     const sy = e.clientY
+    const id = e.pointerId
+    const touch = e.pointerType === 'touch'
+    if (touch) keepStill(e.target as Element)
     let done = false
     const finish = () => {
       done = true
@@ -193,53 +201,89 @@ export function useGridDrag<T extends GridItem>({
       clearTimeout(timer)
       window.removeEventListener('pointermove', onWinMove)
       window.removeEventListener('pointerup', onWinUp)
-      window.removeEventListener('pointercancel', finish)
+      window.removeEventListener('pointercancel', onWinCancel)
     }
-    const timer = setTimeout(() => {
-      if (done) return
-      finish()
-      beginMove(sx, sy, w)
-    }, HOLD_MS)
+    const timer = setTimeout(
+      () => {
+        if (done) return
+        finish()
+        beginMove(sx, sy, w, id)
+      },
+      touch ? TOUCH_HOLD_MS : HOLD_MS,
+    )
     const onWinMove = (me: PointerEvent) => {
+      if (me.pointerId !== id) return
       if (Math.abs(me.clientX - sx) > 5 || Math.abs(me.clientY - sy) > 5) {
         finish()
-        beginMove(sx, sy, w)
+        if (!touch) beginMove(sx, sy, w, id)
       }
     }
-    const onWinUp = () => {
+    const onWinUp = (ue: PointerEvent) => {
+      if (ue.pointerId !== id) return
       finish()
       onSelect?.(w.key)
     }
     window.addEventListener('pointermove', onWinMove)
     window.addEventListener('pointerup', onWinUp)
     // The browser took the gesture over (a scroll, a system gesture): neither a select nor a lift.
-    window.addEventListener('pointercancel', finish)
+    const onWinCancel = (ce: PointerEvent) => ce.pointerId === id && finish()
+    window.addEventListener('pointercancel', onWinCancel)
     pressEnd.current = finish
   }
 
   // Window listeners are attached synchronously on pick-up (a fast release must not slip past them) and call
   // through refs, so the re-renders a drag causes (page flips, live data) never re-bind them.
-  const handlers = useRef({ move: (_: PointerEvent) => {}, up: (_commit: boolean) => {} })
-  const winMove = useRef((e: PointerEvent) => handlers.current.move(e)).current
-  const winUp = useRef(() => handlers.current.up(true)).current
-  const winCancel = useRef(() => handlers.current.up(false)).current
+  const [win] = useState(() => {
+    const own = (e: PointerEvent) => e.pointerId === dragRef.current?.id
+    return {
+      move: (e: PointerEvent) => own(e) && handlers.current.move(e),
+      up: (e: PointerEvent) => own(e) && handlers.current.up(true),
+      cancel: (e: PointerEvent) => own(e) && handlers.current.up(false),
+      key: (e: KeyboardEvent) => {
+        if (e.key !== 'Escape') return
+        // The drag's own Esc: a dialog the grid is in stays open.
+        e.preventDefault()
+        e.stopPropagation()
+        handlers.current.up(false)
+      },
+    }
+  })
   const unbind = () => {
-    window.removeEventListener('pointermove', winMove)
-    window.removeEventListener('pointerup', winUp)
-    window.removeEventListener('pointercancel', winCancel)
+    window.removeEventListener('pointermove', win.move)
+    window.removeEventListener('pointerup', win.up)
+    window.removeEventListener('pointercancel', win.cancel)
+    window.removeEventListener('keydown', win.key, true)
   }
 
-  const beginMove = (cx: number, cy: number, w: T) => {
+  // Once a finger has lifted a tile, its moves mustn't scroll the page. The browser asks the element that was touched,
+  // even when a page flip has taken it out; Safari only heeds a listener that was there before the touch.
+  const [still] = useState(() => (e: Event) => {
+    if (dragRef.current && e.cancelable) e.preventDefault()
+  })
+  const keepStill = (el: Element) => {
+    el.addEventListener('touchmove', still, { passive: false })
+    const off = () => el.removeEventListener('touchmove', still)
+    el.addEventListener('touchend', off, { once: true })
+    el.addEventListener('touchcancel', off, { once: true })
+  }
+  useEffect(() => {
+    const area = areaRef.current
+    area?.addEventListener('touchmove', still, { passive: false })
+    return () => area?.removeEventListener('touchmove', still)
+  }, [areaRef, still])
+
+  const beginMove = (cx: number, cy: number, w: T, id: number) => {
     const px = w.x * step
     const py = (w.y - pageBase) * step
-    dragRef.current = { key: w.key, px0: px, py0: py, px, py, cx, cy }
+    dragRef.current = { key: w.key, id, px0: px, py0: py, px, py, cx, cy }
     lastMoveCell.current = ''
     setDragKey(w.key)
     onDragActiveChange?.(true, w.key)
     refreshPreview(true)
-    window.addEventListener('pointermove', winMove)
-    window.addEventListener('pointerup', winUp)
-    window.addEventListener('pointercancel', winCancel)
+    window.addEventListener('pointermove', win.move)
+    window.addEventListener('pointerup', win.up)
+    window.addEventListener('pointercancel', win.cancel)
+    window.addEventListener('keydown', win.key, true)
   }
 
   const onMove = (e: PointerEvent) => {
@@ -278,7 +322,7 @@ export function useGridDrag<T extends GridItem>({
     live.current.onChange(drop.layout)
   }
 
-  handlers.current = { move: onMove, up: onUp }
+  const handlers = useLatest({ move: onMove, up: onUp })
   // Unmounting mid-drag: drop the listeners and any pending flip.
   useEffect(
     () => () => {

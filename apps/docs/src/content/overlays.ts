@@ -113,8 +113,8 @@ export const DRAWER: DocPage = {
         }
       >
         <Stack gap={8}>
-          <Toggle card title="Only unread" defaultOn />
-          <Toggle card title="With attachments" />
+          <Toggle card label="Only unread" defaultOn />
+          <Toggle card label="With attachments" />
         </Stack>
       </Drawer>
     </Row>

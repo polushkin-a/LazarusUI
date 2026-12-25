@@ -96,7 +96,7 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   Stepper: (p) => <Stepper value={1} onChange={no} {...p} />,
   FieldLabel: (p) => <FieldLabel label="x" {...p} />,
   FieldText: ({ ref, ...p }) => <FieldText value="" ref={ref as Ref<TextInputInstance>} {...p} />,
-  Toggle: (p) => <Toggle title="x" on onChange={no} {...p} />,
+  Toggle: (p) => <Toggle label="x" on onChange={no} {...p} />,
   Check: (p) => <Check on {...p} />,
   MultiSelect: (p) => <MultiSelect options={opts} value={[]} onChange={no} {...p} />,
   Note: (p) => <Note {...p}>x</Note>,

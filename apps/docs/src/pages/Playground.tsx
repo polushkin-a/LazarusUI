@@ -49,7 +49,7 @@ function Preview() {
           Synced
         </Badge>
       </Row>
-      <Toggle title="Start with system" sub="Launch minimized to tray" defaultOn card />
+      <Toggle label="Start with system" sub="Launch minimized to tray" defaultOn card />
       <Slider label="Volume" defaultValue={42} format={(v) => `${v}%`} />
       <Progress value={0.68} width="100%" />
       <Row gap={10}>

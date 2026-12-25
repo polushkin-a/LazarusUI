@@ -3,10 +3,11 @@
 // Edit / Remove; editing swaps in a masked input with an inline reveal toggle. Tokens: see ./field +
 // --vsl-field-radius-inner 10 · --vsl-field-action-font-size 13. Parts: .vsl-field.vsl-secret-field ·
 // __pill[data-focused] · __masked · __input · __action[data-tone] · __eye · __eye-icon.
-import { useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { maskSecret } from '@vessel-ui/core/internal'
 import { type InputHTMLAttributes, useEffect, useRef, useState } from 'react'
+import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { cx, type NativeProps } from '../system'
 import { FieldFrame, type FieldFrameProps } from './field'
@@ -14,10 +15,14 @@ import { useFieldIds } from './textfield'
 import './secret.css'
 
 export interface SecretFieldProps
-  extends Omit<FieldFrameProps, 'children' | 'meta' | 'as' | 'onChange' | 'ref' | 'htmlFor' | 'descriptionId'> {
-  /** The secret. Controlled. */
-  value: string
-  onChange: (v: string) => void
+  extends Omit<
+    FieldFrameProps,
+    'children' | 'meta' | 'as' | 'onChange' | 'defaultValue' | 'ref' | 'htmlFor' | 'descriptionId'
+  > {
+  /** The secret (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled field. */
+  value?: string
+  defaultValue?: string
+  onChange?: (v: string) => void
   placeholder?: string
   /** Start in edit mode (default: only when empty). */
   defaultEditing?: boolean
@@ -25,18 +30,22 @@ export interface SecretFieldProps
   visibleChars?: number
   /** Button labels. */
   labels?: LabelsOf<'secretField'>
+  /** Submits the secret with a `<form>` under this name, masked or not. */
   name?: string
+  disabled?: boolean
   inputProps?: NativeProps<InputHTMLAttributes<HTMLInputElement>>
 }
 
 export function SecretField({
-  value,
+  value: valueProp,
+  defaultValue = '',
   onChange,
   placeholder,
   defaultEditing,
   visibleChars = 4,
   labels: own,
   name,
+  disabled: off,
   inputProps,
   className,
   error,
@@ -46,6 +55,8 @@ export function SecretField({
   ...frame
 }: SecretFieldProps) {
   const labels = useLabels('secretField', own)
+  const [disabled, probe] = useDisabled(off)
+  const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const ids = useFieldIds(inputProps?.id, required, error, helper)
   const [editingOwn, setEditing] = useState(defaultEditing ?? value === '')
   // Nothing to mask once the secret is cleared — by Remove or by the app: an empty value opens the input, and it
@@ -65,6 +76,7 @@ export function SecretField({
     focusInput.current = true
     setEditing(true)
   }
+  const labelledby = !ariaLabel && frame.label != null ? `${ids.control.id}-label` : undefined
   const masked = maskSecret(value, visibleChars)
   return (
     <FieldFrame
@@ -73,6 +85,7 @@ export function SecretField({
       error={error}
       helper={helper}
       required={required}
+      data-disabled={disabled || undefined}
       className={cx('vsl-secret-field', className)}
     >
       {editing ? (
@@ -95,6 +108,7 @@ export function SecretField({
             value={value}
             placeholder={placeholder}
             name={name}
+            disabled={disabled}
             aria-label={ariaLabel}
             {...ids.control}
             {...inputProps}
@@ -102,7 +116,7 @@ export function SecretField({
             id={ids.control.id}
             onChange={(e) => {
               inputProps?.onChange?.(e)
-              onChange(e.target.value)
+              setValue(e.target.value)
             }}
           />
           {value && (
@@ -123,26 +137,40 @@ export function SecretField({
         <div
           className="vsl-secret-field__pill"
           role="group"
-          aria-label={ariaLabel ?? (typeof frame.label === 'string' ? frame.label : undefined)}
+          aria-label={ariaLabel}
+          aria-labelledby={labelledby}
+          aria-describedby={ids.control['aria-describedby']}
         >
           <span className="vsl-secret-field__masked">{masked}</span>
-          <button type="button" className="vsl-secret-field__action" onClick={open}>
+          <button type="button" className="vsl-secret-field__action" disabled={disabled} onClick={open}>
             {labels.edit}
           </button>
           <button
             type="button"
             className="vsl-secret-field__action"
             data-tone="crit"
+            disabled={disabled}
             onClick={() => {
               focusInput.current = true
               setEditing(true) // the new secret is typed here: its first key must not mask it again
-              onChange('')
+              setValue('')
             }}
           >
             {labels.remove}
           </button>
         </div>
       )}
+      {/* Masked, the secret still belongs to the form. */}
+      <FormValue
+        name={editing ? undefined : name}
+        value={value}
+        disabled={disabled}
+        probe={probe}
+        onReset={() => {
+          reset()
+          setEditing(defaultEditing ?? defaultValue === '')
+        }}
+      />
     </FieldFrame>
   )
 }

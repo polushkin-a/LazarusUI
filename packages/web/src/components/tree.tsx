@@ -12,10 +12,11 @@
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
-import { isRtl, useRovingKeys } from '../a11y'
-import { FormValue } from '../form'
+import { idPart, isRtl, useRovingKeys } from '../a11y'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import type { NativeProps, StyleProps } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './tree.css'
 
 export interface TreeRow {
@@ -47,6 +48,7 @@ function Box({ on, mixed, onClick }: { on: boolean; mixed?: boolean; onClick?: (
 
 export interface TreeSelectProps
   extends StyleProps,
+    ControlFrameProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   sections: TreeSection[]
   /** Ticked item paths (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled tree. */
@@ -56,6 +58,8 @@ export interface TreeSelectProps
   onChange?: (paths: string[]) => void
   /** Rows open at first: section ids and `section/group` keys. Default: the first section. */
   defaultExpanded?: string[]
+  /** Nothing can be ticked; branches still open. */
+  disabled?: boolean
   /** Submits each ticked path with a `<form>` under this name. */
   name?: string
   /** `warn` stands under a `warn` row. */
@@ -71,12 +75,13 @@ export function TreeSelect({
   defaultValue = EMPTY,
   onChange,
   defaultExpanded,
+  disabled: offProp,
   name,
   labels: own,
   ...props
 }: TreeSelectProps) {
   const labels = useLabels('treeSelect', own)
-  const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-tree-select', props)
+  const [off, probe] = useDisabled(offProp)
   const base = useId()
   const [checked, setChecked, reset] = useControlled(valueProp, defaultValue, onChange)
   const on = new Set(checked)
@@ -88,6 +93,7 @@ export function TreeSelect({
   const setOpenKey = (k: string, v: boolean) => setOpen((o) => ({ ...o, [k]: v }))
   const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length
   const setRows = (rows: TreeRow[], v: boolean) => {
+    if (off) return
     const next = new Set(on)
     for (const r of rows) {
       if (v) next.add(r.path)
@@ -114,7 +120,7 @@ export function TreeSelect({
     }
   }
   const stopKey = shownKeys.has(focusKey) ? focusKey : `s:${sections[0]?.id ?? ''}`
-  const domId = (k: string) => `${base}-${k.replace(/\s+/g, '_')}`
+  const domId = (k: string) => `${base}-${idPart(k)}`
 
   // Navigation that needs the tree's shape: → steps into an open branch, ← steps out to the parent.
   const roving = useRovingKeys({
@@ -186,7 +192,7 @@ export function TreeSelect({
       <Icon className="vsl-tree-select__chevron-icon" name="expand_more" />
     </span>
   )
-  const leaf = (r: TreeRow, depth: 1 | 2, pos: number, size: number, disabled?: boolean) => {
+  const leaf = (r: TreeRow, depth: 1 | 2, pos: number, size: number) => {
     const key = `r:${r.path}`
     const ron = on.has(r.path)
     const tick = () => setRows([r], !ron)
@@ -197,15 +203,14 @@ export function TreeSelect({
         tabIndex={key === stopKey ? 0 : -1}
         {...item(key, depth + 1, pos, size)}
         aria-checked={ron}
-        aria-disabled={disabled || undefined}
+        aria-disabled={off || undefined}
         aria-describedby={domId(`${key}-d`)}
         className="vsl-tree-select__row"
         data-depth={depth}
         data-leaf=""
         data-checked={ron || undefined}
-        data-disabled={disabled || undefined}
-        onClick={disabled ? undefined : tick}
-        onKeyDown={rowKeys({ disabled, tick })}
+        onClick={tick}
+        onKeyDown={rowKeys({ tick })}
       >
         <span className="vsl-tree-select__spacer" />
         <Box on={ron} />
@@ -227,110 +232,121 @@ export function TreeSelect({
     )
   }
   return (
-    <div
-      role="tree"
-      aria-multiselectable
-      {...vslRest}
-      className={vslClass}
-      style={vslStyle}
-      onKeyDown={(e) => {
-        vslRest.onKeyDown?.(e)
-        onTreeKey(e)
-      }}
-    >
-      {sections.map((s, si) => {
-        const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
-        const loose = s.rows.filter((r) => !r.group)
-        const sKey = `s:${s.id}`
-        const sOpen = !!open[s.id] && !s.disabled
-        const kids = groups.length + loose.length
-        return (
-          <div key={s.id} className="vsl-tree-select__group" role="none">
-            <div
-              role="treeitem"
-              tabIndex={sKey === stopKey ? 0 : -1}
-              {...item(sKey, 1, si + 1, sections.length)}
-              aria-expanded={sOpen}
-              aria-checked={state(s.rows)}
-              aria-disabled={s.disabled || undefined}
-              className="vsl-tree-select__row"
-              data-depth={0}
-              data-open={sOpen || undefined}
-              data-disabled={s.disabled || undefined}
-              onClick={() => !s.disabled && setOpenKey(s.id, !sOpen)}
-              onKeyDown={rowKeys({
-                branch: s.id,
-                isOpen: sOpen,
-                disabled: s.disabled,
-                tick: () => toggleAll(s.rows),
-              })}
-            >
-              {chevron}
-              <Box
-                on={state(s.rows) === true}
-                mixed={state(s.rows) === 'mixed'}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  if (!s.disabled) toggleAll(s.rows)
-                }}
-              />
-              <Icon className="vsl-tree-select__icon" name={s.icon} />
-              <span className="vsl-tree-select__meta">
-                <span className="vsl-tree-select__name" id={domId(`${sKey}-n`)}>
-                  {s.name}
-                </span>
-              </span>
-              <span className="vsl-tree-select__count">
-                {count(s.rows)}/{s.total}
-              </span>
-            </div>
-            {sOpen &&
-              groups.map((g, gi) => {
-                const rows = s.rows.filter((r) => r.group === g)
-                const key = `${s.id}/${g}`
-                const gKey = `g:${key}`
-                const gOpen = !!open[key]
-                return (
-                  <div key={key} className="vsl-tree-select__group" role="none">
-                    <div
-                      role="treeitem"
-                      tabIndex={gKey === stopKey ? 0 : -1}
-                      {...item(gKey, 2, gi + 1, kids)}
-                      aria-expanded={gOpen}
-                      aria-checked={state(rows)}
-                      className="vsl-tree-select__row"
-                      data-depth={1}
-                      data-open={gOpen || undefined}
-                      onClick={() => setOpenKey(key, !gOpen)}
-                      onKeyDown={rowKeys({ branch: key, isOpen: gOpen, tick: () => toggleAll(rows) })}
-                    >
-                      {chevron}
-                      <Box
-                        on={state(rows) === true}
-                        mixed={state(rows) === 'mixed'}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleAll(rows)
-                        }}
-                      />
-                      <span className="vsl-tree-select__meta">
-                        <span className="vsl-tree-select__name" id={domId(`${gKey}-n`)}>
-                          {g}
-                        </span>
-                      </span>
-                      <span className="vsl-tree-select__count">
-                        {count(rows)}/{rows.length}
-                      </span>
-                    </div>
-                    {gOpen && rows.map((r, ri) => leaf(r, 2, ri + 1, rows.length))}
-                  </div>
-                )
-              })}
-            {sOpen && loose.map((r, ri) => leaf(r, 1, groups.length + ri + 1, kids))}
-          </div>
-        )
-      })}
-      <FormValue name={name} value={checked} onReset={reset} />
-    </div>
+    <ControlFrame name="vsl-tree-select" props={props}>
+      {({ className, style, rest, a11y }) => (
+        <div
+          role="tree"
+          aria-multiselectable
+          aria-disabled={off || undefined}
+          aria-required={props.required || undefined}
+          aria-invalid={props.error ? true : undefined}
+          data-disabled={off || undefined}
+          {...a11y}
+          {...rest}
+          className={className}
+          style={style}
+          onKeyDown={(e) => {
+            rest.onKeyDown?.(e)
+            onTreeKey(e)
+          }}
+        >
+          {sections.map((s, si) => {
+            const groups = [...new Set(s.rows.map((r) => r.group).filter(Boolean))] as string[]
+            const loose = s.rows.filter((r) => !r.group)
+            const sKey = `s:${s.id}`
+            const sOpen = !!open[s.id] && !s.disabled
+            const kids = groups.length + loose.length
+            return (
+              <div key={s.id} className="vsl-tree-select__group" role="none">
+                <div
+                  role="treeitem"
+                  tabIndex={sKey === stopKey ? 0 : -1}
+                  {...item(sKey, 1, si + 1, sections.length)}
+                  aria-expanded={sOpen}
+                  aria-checked={state(s.rows)}
+                  aria-disabled={s.disabled || off || undefined}
+                  className="vsl-tree-select__row"
+                  data-depth={0}
+                  data-open={sOpen || undefined}
+                  data-disabled={s.disabled || undefined}
+                  onClick={() => !s.disabled && setOpenKey(s.id, !sOpen)}
+                  onKeyDown={rowKeys({
+                    branch: s.id,
+                    isOpen: sOpen,
+                    disabled: s.disabled,
+                    tick: () => toggleAll(s.rows),
+                  })}
+                >
+                  {chevron}
+                  <Box
+                    on={state(s.rows) === true}
+                    mixed={state(s.rows) === 'mixed'}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (!s.disabled) toggleAll(s.rows)
+                    }}
+                  />
+                  <Icon className="vsl-tree-select__icon" name={s.icon} />
+                  <span className="vsl-tree-select__meta">
+                    <span className="vsl-tree-select__name" id={domId(`${sKey}-n`)}>
+                      {s.name}
+                    </span>
+                  </span>
+                  <span className="vsl-tree-select__count">
+                    {count(s.rows)}/{s.total}
+                  </span>
+                </div>
+                {sOpen &&
+                  groups.map((g, gi) => {
+                    const rows = s.rows.filter((r) => r.group === g)
+                    const key = `${s.id}/${g}`
+                    const gKey = `g:${key}`
+                    const gOpen = !!open[key]
+                    return (
+                      <div key={key} className="vsl-tree-select__group" role="none">
+                        <div
+                          role="treeitem"
+                          tabIndex={gKey === stopKey ? 0 : -1}
+                          {...item(gKey, 2, gi + 1, kids)}
+                          aria-expanded={gOpen}
+                          aria-checked={state(rows)}
+                          aria-disabled={off || undefined}
+                          className="vsl-tree-select__row"
+                          data-depth={1}
+                          data-open={gOpen || undefined}
+                          onClick={() => setOpenKey(key, !gOpen)}
+                          onKeyDown={rowKeys({ branch: key, isOpen: gOpen, tick: () => toggleAll(rows) })}
+                        >
+                          {chevron}
+                          <Box
+                            on={state(rows) === true}
+                            mixed={state(rows) === 'mixed'}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              toggleAll(rows)
+                            }}
+                          />
+                          <span className="vsl-tree-select__meta">
+                            <span className="vsl-tree-select__name" id={domId(`${gKey}-n`)}>
+                              {g}
+                            </span>
+                          </span>
+                          <span className="vsl-tree-select__count">
+                            {count(rows)}/{rows.length}
+                          </span>
+                        </div>
+                        {gOpen && rows.map((r, ri) => leaf(r, 2, ri + 1, rows.length))}
+                      </div>
+                    )
+                  })}
+                {sOpen && loose.map((r, ri) => leaf(r, 1, groups.length + ri + 1, kids))}
+              </div>
+            )
+          })}
+          <FormValue name={name} value={checked} disabled={off} probe={probe} onReset={reset} />
+          {props.required && <RequiredCheck on={checked.length > 0} disabled={off} />}
+        </div>
+      )}
+    </ControlFrame>
   )
 }

@@ -7,10 +7,11 @@
 // Parts: .vsl-segmented[data-full-width][data-disabled][data-icon-only] ·
 // __option[data-selected][data-icon-only] · __icon.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
-import { useRadioGroup } from '../a11y'
-import { FormValue } from '../form'
+import { useInView, useRadioGroup } from '../a11y'
+import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps, sc } from '../system'
+import { type CSSVars, type NativeProps, type StyleProps, sc } from '../system'
+import { ControlFrame, type ControlFrameProps } from './field'
 import './segmented.css'
 
 export interface SegOption {
@@ -24,6 +25,7 @@ export interface SegOption {
 
 export interface SegmentedProps
   extends StyleProps,
+    ControlFrameProps,
     NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   options: SegOption[]
   /** Controlled value; leave out (with `defaultValue`) for an uncontrolled control. */
@@ -46,12 +48,13 @@ export function Segmented({
   defaultValue,
   onChange,
   size,
-  disabled,
+  disabled: off,
   fullWidth,
   name,
   onKeyDown,
   ...props
 }: SegmentedProps) {
+  const [disabled, probe] = useDisabled(off)
   const {
     value,
     reset,
@@ -63,35 +66,44 @@ export function Segmented({
     defaultValue,
     onChange,
     disabled,
+    required: props.required,
+    invalid: !!props.error,
     onKeyDown,
   })
+  const chosen = useInView(value)
   const vars: CSSVars | undefined = size === undefined ? undefined : { '--vsl-segmented-height': sc(size) }
-  const { className, style, rest } = rootProps('vsl-segmented', props, vars)
   return (
-    <div
-      data-disabled={disabled || undefined}
-      data-full-width={fullWidth || undefined}
-      data-icon-only={options.every((o) => !o.label) || undefined}
-      {...rest}
-      {...group}
-      className={className}
-      style={style}
-    >
-      {options.map((o, i) => (
-        <button
-          key={o.value}
-          className="vsl-segmented__option"
-          // The tooltip names an icon-only segment; a visible label stays the accessible name.
-          aria-label={o.label ? undefined : o.title}
-          title={o.title}
-          data-icon-only={o.label ? undefined : ''}
-          {...radio(o, i)}
+    <ControlFrame name="vsl-segmented" vars={vars} props={props} inline={!fullWidth}>
+      {({ className, style, rest, a11y }) => (
+        <div
+          data-disabled={disabled || undefined}
+          data-full-width={fullWidth || undefined}
+          data-icon-only={options.every((o) => !o.label) || undefined}
+          {...a11y}
+          {...rest}
+          {...group}
+          className={className}
+          style={style}
         >
-          {o.icon && <Icon className="vsl-segmented__icon" name={o.icon} filled={o.value === value} />}
-          {o.label}
-        </button>
-      ))}
-      <FormValue name={name} value={value} disabled={disabled} onReset={reset} />
-    </div>
+          {options.map((o, i) => (
+            <button
+              key={o.value}
+              ref={o.value === value ? chosen : undefined}
+              className="vsl-segmented__option"
+              // The tooltip names an icon-only segment; a visible label stays the accessible name.
+              aria-label={o.label ? undefined : o.title}
+              title={o.title}
+              data-icon-only={o.label ? undefined : ''}
+              {...radio(o, i)}
+            >
+              {o.icon && <Icon className="vsl-segmented__icon" name={o.icon} filled={o.value === value} />}
+              {o.label}
+            </button>
+          ))}
+          <FormValue name={name} value={value} disabled={disabled} probe={probe} onReset={reset} />
+          {props.required && <RequiredCheck on={value !== ''} disabled={disabled} />}
+        </div>
+      )}
+    </ControlFrame>
   )
 }
