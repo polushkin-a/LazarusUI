@@ -4,10 +4,12 @@ import { I18nManager, Platform } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { layout } from '../../vite/layout'
 import { Button } from './buttons'
+import { Card } from './card'
 import { ContextMenu } from './contextmenu'
 import { Menu } from './menu'
 import type { MenuEntry } from './menuitems'
 import { MenuButton } from './popover'
+import { ListRow } from './surfaces'
 
 const os = Platform.OS
 beforeEach(() => void vi.useFakeTimers())
@@ -164,6 +166,25 @@ describe('ContextMenu', () => {
     fireEvent.touchEnd(photo, at(63, 74))
     fireEvent.click(screen.getAllByRole('menuitem', { hidden: true })[0] as Element)
     expect([onOpenChange.mock.calls.flat(), onClick.mock.calls.length]).toEqual([[true, false], 0])
+  })
+
+  it('a card or a button held that long is not pressed as the finger lifts; outside of a menu it is', () => {
+    const onClick = vi.fn()
+    const pair = [<Card key="c" title="Card" onClick={onClick} />, <ListRow key="r" title="Row" onClick={onClick} />]
+    const { rerender } = render(<ContextMenu items={items}>{pair}</ContextMenu>)
+    const hold = () => {
+      for (const name of ['Card', 'Row']) {
+        const el = screen.getByRole('button', { name })
+        fireEvent.mouseDown(el, { button: 0 })
+        wait(600)
+        fireEvent.mouseUp(el, { button: 0 })
+        fireEvent.click(el)
+      }
+      return onClick.mock.calls.length
+    }
+    expect(hold()).toBe(0)
+    rerender(pair)
+    expect(hold()).toBe(2)
   })
 
   it('one that moves, lifts or is taken by a scroll, or two of them, open nothing', () => {

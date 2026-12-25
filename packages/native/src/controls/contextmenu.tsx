@@ -32,8 +32,8 @@ interface RightClick {
 }
 
 /** ContextMenu: an area with a Menu that a long press opens under the finger, and a right click in the browser. A
- * button in it doesn’t take that press for its own. `style` and the layout props go on the area. What is only in such a
- * menu many will never find: offer it elsewhere too. */
+ * button, a card or a row in it is not pressed by that. `style` and the layout props go on the area. What is only in such
+ * a menu many will never find: offer it elsewhere too. */
 export function ContextMenu({
   items,
   children,

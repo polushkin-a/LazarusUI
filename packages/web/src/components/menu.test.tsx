@@ -147,6 +147,15 @@ describe('Menu: submenus', () => {
     expect([menus(), focused()]).toEqual([[], 'Actions'])
   })
 
+  it('an open submenu stays with its item when others come before it', () => {
+    const more = { id: 'more', label: 'Export', items: [{ label: 'PNG' }] }
+    const other = { id: 'other', label: 'Share', items: [{ label: 'Link' }] }
+    const { rerender } = render(<Menu aria-label="root" items={[more, other]} />)
+    fireEvent.click(item('Export'))
+    rerender(<Menu aria-label="root" items={[other, more]} />)
+    expect(menus()).toEqual(['root', 'Export'])
+  })
+
   it('with nobody to close it, a pick still closes the submenus', () => {
     render(<Menu aria-label="root" items={items} />)
     fireEvent.click(item('Export'))

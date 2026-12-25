@@ -183,6 +183,7 @@ export const isText = (node: ReactNode) => {
  * `transform` that adds the scale to the caller's own. `layout`: the same view changes its size on a spring. */
 export function usePressScale(scale: number, disabled?: boolean, layout = false) {
   const still = useReducedMotion()
+  const inMenu = useContext(InContextMenu)
   const v = useRef(new Animated.Value(1)).current
   // An animated Pressable takes no style function, so the state it would pass is kept here.
   const [held, setHeld] = useState(false)
@@ -198,6 +199,7 @@ export function usePressScale(scale: number, disabled?: boolean, layout = false)
       onPressOut: press(false),
       onHoverIn: () => setHovered(true),
       onHoverOut: () => setHovered(false),
+      onLongPress: inMenu ? nothing : undefined,
     },
     transform: (own?: ViewStyle['transform']) => [...transformList(own), { scale: v }] as never,
   }
@@ -236,7 +238,6 @@ export function Squish({
   const all: StyleProp<ViewStyle> = [style(s), boxStyle(box)]
   const { transform, ...look } = StyleSheet.flatten(all) ?? {}
   const shape = useSprungShape(look, grows)
-  const inMenu = useContext(InContextMenu)
   return (
     <AnimatedPressable
       {...handleProps(box)}
@@ -244,7 +245,6 @@ export function Squish({
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={onPress}
-      onLongPress={inMenu ? nothing : undefined}
       {...handlers}
       style={{ ...shape, transform: scaled(transform) }}
     >

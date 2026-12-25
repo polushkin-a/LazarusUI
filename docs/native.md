@@ -131,8 +131,8 @@ the props the React Native twin takes. The differences:
   of the `VesselProvider`. While a `Dialog` or a `Drawer` is open the toasts stand in it. A `Popover`, a `MenuButton`, a `ContextMenu` and a
   modal of your own lie over them.
 - **`Menu`** opens a submenu in its own place, with a row over it that leads back: a phone has no room for two.
-- **`ContextMenu`** opens on a long press. A button of this library in it is then not pressed as the finger lifts; a
-  `Pressable` of your own needs an `onLongPress` for that, an empty one will do.
+- **`ContextMenu`** opens on a long press, which presses no button, card or row of this library in it. A `Pressable` of
+  your own needs an `onLongPress` for that; an empty one will do.
 - **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **No `render`.** To open another screen, handle `onClick`.

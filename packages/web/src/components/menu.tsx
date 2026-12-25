@@ -42,8 +42,8 @@ export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props 
   const first = items.findIndex(isItem)
   const [active, setActive] = useState(first)
   const stop = isItem(items[active]) ? active : first
-  /** The submenu that is open, and whether the focus goes into it. */
-  const [sub, setSub] = useState<{ at: number; focus: boolean } | null>(null)
+  /** The submenu that is open, by the key of its item, and whether the focus goes into it. */
+  const [sub, setSub] = useState<{ at: string | number; focus: boolean } | null>(null)
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
   const wait = (then?: () => void) => {
     clearTimeout(rest.current)
@@ -92,9 +92,9 @@ export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props 
       tabIndex: i === stop ? 0 : -1,
       onFocus: () => {
         setActive(i)
-        if (sub && sub.at !== i) show(null)
+        if (sub && sub.at !== key) show(null)
         // Back on the item the submenu is of: → goes into it again.
-        else if (sub?.focus) setSub({ at: i, focus: false })
+        else if (sub?.focus) setSub({ at: key, focus: false })
       },
     }
     if (!it.items) {
@@ -106,10 +106,10 @@ export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props 
         key={key}
         item={it}
         {...common}
-        open={sub?.at === i && !it.disabled}
+        open={sub?.at === key && !it.disabled}
         focus={!!sub?.focus}
-        onOpen={(focus) => !it.disabled && show({ at: i, focus })}
-        onRest={() => sub?.at !== i && wait(() => show(it.disabled ? null : { at: i, focus: false }))}
+        onOpen={(focus) => !it.disabled && show({ at: key, focus })}
+        onRest={() => sub?.at !== key && wait(() => show(it.disabled ? null : { at: key, focus: false }))}
         onStay={() => wait()}
         onBack={() => show(null)}
         onPick={() => {
