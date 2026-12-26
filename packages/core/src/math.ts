@@ -18,6 +18,9 @@ const decimals = (n: number): number => {
  * `min…max`. A step ≤ 0 means no grid.
  */
 export function snapToStep(v: number, min: number, max: number, step: number): number {
+  // An empty range (as a native range input with `max` below `min`): its one value, without the grid that would
+  // otherwise walk down from `min` one step at a time (however small `step`, however far apart the two are).
+  if (max <= min) return min
   if (!(step > 0)) return clamp(v, min, max)
   const n = Math.round((clamp(v, min, max) - min) / step)
   const d = Math.max(decimals(step), decimals(min))

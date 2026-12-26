@@ -58,6 +58,8 @@ describe('a date typed', () => {
     expect([parseDay('3/1/2026', { locale: 'en-US' }), parseDay('٠١/٠٣/٢٠٢٦', { locale: 'ar-EG' })]).toEqual([DAY, DAY])
     expect(parseDay('26-3-1', { locale: 'en-US', format: 'yy-MM-dd' })).toBe(DAY)
     expect([de('31.2.2026'), de('1.3.'), parseDay('tomorrow'), de('')]).toEqual([null, null, null, null])
+    // a year half typed (three digits), not year 202 AD
+    expect(de('01.03.202')).toBeNull()
   })
 
   it('digits alone, as a keypad gives them', () => {

@@ -65,6 +65,7 @@ describe('numberOf', () => {
       null,
     ])
     expect(numberOf('7,5', 'en')).toBe(7.5)
+    expect([numberOf('Infinity'), numberOf('-Infinity')]).toEqual([null, null])
   })
 })
 
@@ -72,6 +73,8 @@ describe('a number field', () => {
   it('writes, reads and steps', () => {
     expect([writeNumber(null, {}), writeNumber(1234.56789, { locale: 'de' })]).toEqual(['', '1.234,56789'])
     expect(writeNumber(2, { locale: 'en', format: { minimumFractionDigits: 2 } })).toBe('2.00')
+    // an explicit undefined is no limit on the decimals, like leaving it out
+    expect(writeNumber(1.23456, { locale: 'en', format: { maximumFractionDigits: undefined } })).toBe('1.23456')
     const o = { locale: 'en', min: 0, max: 100 }
     expect(['', 'x', '-5', '500', '1.256'].map((t) => readNumber(t, 7, o))).toEqual([null, 7, 0, 100, 1.256])
     expect(readNumber('1.256', 7, { ...o, format: { maximumFractionDigits: 1 } })).toBe(1.3)

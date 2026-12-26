@@ -135,12 +135,13 @@ export const normalizeIconName = (name: string): string => name.replace(/-/g, '_
 
 /** Make icons drawable by name: `registerIcons({ bolt: iconBolt, logo: 'M12 2 …' })`. Later calls win per name. */
 export function registerIcons(icons: Readonly<Record<string, string>>): void {
-  for (const [name, d] of Object.entries(icons)) {
-    const key = normalizeIconName(name)
-    // another glyph under a name takes the old one's other forms with it, or a selected tab would show the old glyph
+  const given = Object.entries(icons).map(([name, d]) => [normalizeIconName(name), d] as const)
+  // Another glyph under a name takes the old one's other forms with it, or a selected tab would show the old glyph.
+  // All of them first: `{ home_fill, home }` brings its own filled form, whatever the order.
+  for (const [key, d] of given) {
     if (registry.has(key) && registry.get(key) !== d) for (const form of FORMS) registry.delete(key + form)
-    registry.set(key, d)
   }
+  for (const [key, d] of given) registry.set(key, d)
 }
 
 /**

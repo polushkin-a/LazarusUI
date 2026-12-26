@@ -89,6 +89,8 @@ describe('locales', () => {
     }
     vi.spyOn(Intl, 'Locale').mockImplementation(Bare as never)
     expect(['pt-BR', 'ar-EG', 'fr-FR', 'fr'].map((l) => weekStartOf(l))).toEqual([0, 6, 1, 1])
+    // Checked against ICU's own data: the UAE and Australia begin on Monday, Iceland on Sunday, the Maldives on Friday.
+    expect(['en-AE', 'en-AU', 'is-IS', 'en-MV'].map((l) => weekStartOf(l))).toEqual([1, 1, 0, 5])
   })
 
   it('writes a day the way the locale does, in the Gregorian calendar', () => {

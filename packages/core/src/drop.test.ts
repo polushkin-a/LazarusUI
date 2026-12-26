@@ -49,6 +49,13 @@ describe('collision rules', () => {
     expect(previewMove(items, 'a', { x: 3, y: 3 }, 4, 4, { push: false }).valid).toBe(true)
   })
 
+  it('an explicit undefined falls back to the default, like leaving it out', () => {
+    const explicit = { swap: undefined, push: undefined, compact: undefined, respectLocked: undefined }
+    expect(previewMove(items, 'a', { x: 1, y: 0 }, 4, 4, explicit)).toEqual(
+      previewMove(items, 'a', { x: 1, y: 0 }, 4, 4),
+    )
+  })
+
   it('compact: never keeps gaps, always packs them, auto only when it saves a page', () => {
     // b sits low on the page; moving a to the bottom-right corner leaves a gap at the top
     const gap = [t('a', 0, 0), t('b', 0, 2)]

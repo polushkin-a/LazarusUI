@@ -116,6 +116,12 @@ describe('useCalendar', () => {
 })
 
 describe('useCalendar whose limits move', () => {
+  it('an empty limit, as a cleared date field gives, is none', () => {
+    const { result } = renderHook(() => useCalendar({ value: '2026-01-10', min: '', max: '' }))
+    expect([result.current.on, result.current.weeks.length]).toEqual(['2026-01-10', 5])
+    expect([result.current.hasMonth(-1), result.current.hasMonth(1)]).toEqual([true, true])
+  })
+
   it('can go back to them', () => {
     const { result, rerender } = renderHook(({ min }) => useCalendar({ value: '2026-01-10', min }), {
       initialProps: { min: '2026-01-01' },

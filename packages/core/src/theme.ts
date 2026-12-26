@@ -114,7 +114,9 @@ export function createTheme(opts: CreateThemeOptions = {}): Theme {
 /** An `oklch()` colour as the `rgba()` React Native can paint (the browser takes either); others as given. */
 const toPaint = (c: string): string => (/^\s*oklch\(/i.test(c) && parseColor(c) ? withAlpha(c, 1) : c)
 const paintable = (tokens: Partial<Tokens> | undefined): Partial<Tokens> =>
-  Object.fromEntries(Object.entries(tokens ?? {}).map(([k, v]) => [k, toPaint(v as string)]))
+  Object.fromEntries(
+    Object.entries(tokens ?? {}).flatMap(([k, v]) => (v === undefined ? [] : [[k, toPaint(v as string)]])),
+  )
 
 /** The active Theme as CSS custom properties for DOM surfaces (applied inline on the root element), so the
  * hand-written HTML/CSS surfaces track the active palette from one source. Whatever else a scheme

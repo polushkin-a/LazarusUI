@@ -58,7 +58,13 @@ export function applyRules<T extends DropItem>(
   rules: CollisionRules<T> = {},
 ): T[] | null {
   if (!fitsGrid(moved, cols, rows)) return null
-  const r = { ...DEFAULT_RULES, ...rules }
+  // Not a spread: an explicit `undefined` (`{ push: undefined }`, from a prop left unset) must fall back too.
+  const r = {
+    swap: rules.swap ?? DEFAULT_RULES.swap,
+    push: rules.push ?? DEFAULT_RULES.push,
+    compact: rules.compact ?? DEFAULT_RULES.compact,
+    respectLocked: rules.respectLocked ?? DEFAULT_RULES.respectLocked,
+  }
   if (!r.push) {
     const hits = others.filter((o) => overlaps(o, moved.x, moved.y, moved.w, moved.h))
     const [hit] = hits

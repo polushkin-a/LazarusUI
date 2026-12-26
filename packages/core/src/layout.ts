@@ -160,6 +160,6 @@ export function resizeBy(
     box,
     k: n,
     allowed: allowed.some(([aw, ah]) => aw === w && ah === h),
-    free: !others.some((o) => x < o.x + o.w && x + w > o.x && y < o.y + o.h && y + h > o.y),
+    free: !others.some((o) => overlaps(o, x, y, w, h)),
   }
 }

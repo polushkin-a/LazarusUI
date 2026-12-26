@@ -89,13 +89,15 @@ export function weekStartOf(locale?: string): number {
     return byRegion(/-([A-Z]{2})(?![A-Za-z])/.exec(tag)?.[1])
   }
 }
-const byRegion = (region = '') => (SUNDAY.has(region) ? 0 : SATURDAY.has(region) ? 6 : 1)
+// By CLDR (checked against ICU's own `Intl.Locale(...).getWeekInfo()`, for the platforms that lack it). Everywhere
+// else a week starts on Monday.
+const byRegion = (region = '') => (SUNDAY.has(region) ? 0 : SATURDAY.has(region) ? 6 : region === 'MV' ? 5 : 1)
 const SUNDAY = new Set(
-  'AG AS AU BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(
+  'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(
     ' ',
   ),
 )
-const SATURDAY = new Set('AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' '))
+const SATURDAY = new Set('AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' '))
 
 /** An ISO day in words: `Intl.DateTimeFormat` options, always in the Gregorian calendar. */
 export function formatDay(iso: string, locale?: string, options: Intl.DateTimeFormatOptions = NUMERIC): string {

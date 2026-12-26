@@ -9,8 +9,8 @@ export function useCalendar({
   value: valueProp,
   defaultValue = '',
   onChange,
-  min = '0001-01-01',
-  max = '9999-12-31',
+  min: first,
+  max: last,
   isDayDisabled,
   locale,
   weekStart = weekStartOf(locale),
@@ -22,6 +22,9 @@ export function useCalendar({
   weekStart?: number
 }) {
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  // An empty limit (a cleared date field's) is none, as for `dayOff`.
+  const min = first || '0001-01-01'
+  const max = last || '9999-12-31'
   // A server's day may be another than the browser's: there, and for the browser's first render, no day is today.
   const now = useSyncExternalStore(never, today, () => '')
   const within = (day: string) => (day < min ? min : day > max ? max : day)
