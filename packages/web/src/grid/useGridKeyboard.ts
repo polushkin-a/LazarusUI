@@ -71,6 +71,11 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     return { ...picked, layout: p.layout, valid: p.valid }
   }, [picked, o.items, o.cols, o.rows, o.rules])
   const [message, setMessage] = useState('')
+  // For good: an undo that brings it back does not put it in the hand again.
+  if (picked && !held) {
+    setHeld(null)
+    setMessage(L.cancelled)
+  }
   const name = (w: T) => L.tile(w.name ?? w.key, sizeLabel(w.w, w.h))
   const pageOf = (y: number) => Math.floor(y / o.rows)
   const onPage = (w: T) => pageOf(w.y) === o.page

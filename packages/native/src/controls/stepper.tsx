@@ -53,6 +53,8 @@ export function Stepper({
   const t = useT(tp)
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
   const [editing, setEditing] = useState(false)
+  // Turned off while a number is typed, it stops the typing, and does not take the focus back when it is on again.
+  if (disabled && editing) setEditing(false)
   const [draft, setDraft] = useState('')
   const set = (v: number) => {
     if (v !== value) setValue(v)

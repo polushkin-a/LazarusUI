@@ -1,5 +1,5 @@
 'use client'
-import { type HTMLAttributes, memo, type ReactNode, useEffect, useState } from 'react'
+import { type HTMLAttributes, memo, type ReactNode, useEffect, useRef, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, type LabelsOf, padPos } from '@vessel-ui/core'
 import { sameFields } from '@vessel-ui/core/internal'
 import {
@@ -117,12 +117,19 @@ export function GridTile<T extends GridItem>({
     <TileContent item={item} renderTile={renderTile} hover={hover} selected={selected} width={W} height={H} />
   )
   const edits = active && !held && !item.locked
+  // The landing ghost on the grid, when it is this tile's: another tile's is not for this one to clear.
+  const ghost = useRef(false)
+  const showGhost = (box: Box | null) => {
+    ghost.current = !!box
+    onResizeHover(box)
+  }
   // Losing the affordances, or the tile itself, closes the open arrow pill and its landing ghost.
   useEffect(() => {
     if (!edits) return
     return () => {
       setHoverEdge(null)
-      onResizeHover(null)
+      if (ghost.current) onResizeHover(null)
+      ghost.current = false
     }
   }, [edits, onResizeHover])
 
@@ -145,9 +152,9 @@ export function GridTile<T extends GridItem>({
         <RotateBadge
           disabled={!rotate}
           labels={labels}
-          onHover={(on) => onResizeHover(on ? rotate : null)}
+          onHover={(on) => showGhost(on ? rotate : null)}
           onPress={() => {
-            onResizeHover(null)
+            showGhost(null)
             if (rotate) onResizeCommit(rotate)
           }}
         />
@@ -167,10 +174,10 @@ export function GridTile<T extends GridItem>({
                     canGrow={!!grow}
                     canShrink={!!shrink}
                     labels={labels}
-                    onHover={(g) => onResizeHover(g === null ? null : g ? grow : shrink)}
+                    onHover={(g) => showGhost(g === null ? null : g ? grow : shrink)}
                     onPick={(g) => {
                       const box = g ? grow : shrink
-                      onResizeHover(null)
+                      showGhost(null)
                       if (box) onResizeCommit(box)
                     }}
                   />

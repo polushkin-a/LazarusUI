@@ -68,8 +68,9 @@ export function Stepper({
   const [disabled, probe] = useDisabled(off)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const mode = useNumberMode(min)
-  const [typing, setEditing] = useState(false)
-  const editing = typing && !disabled
+  const [editing, setEditing] = useState(false)
+  // Turned off while a number is typed, it does not take the focus back when it is on again.
+  if (disabled && editing) setEditing(false)
   const clamp = (v: number) => clampTo(v, min, max)
   const dec = labels.decrease
   const inc = labels.increase

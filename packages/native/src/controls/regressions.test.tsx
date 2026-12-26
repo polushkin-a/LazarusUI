@@ -17,6 +17,8 @@ import { DropArea } from './files'
 import { FloatingTabBar } from './floatbar'
 import { ScrollableTabs } from './groups'
 import * as motion from './motion'
+import { Badge } from './feedback'
+import { Stepper } from './stepper'
 import { getTheme } from '@vessel-ui/core'
 import { UndoBar } from '../components/UndoBar'
 import { HueSlider } from './hueSlider'
@@ -99,6 +101,33 @@ describe('buttons and rows', () => {
     expect(row).toHaveBeenCalledTimes(1)
     // read once: by the button
     expect(screen.getByText('Backup').closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it('a badge at the end of a row passes a press on to it, a disabled row takes none', () => {
+    const onClick = vi.fn()
+    const row = (disabled?: boolean) => (
+      <ListRow title="Mail" onClick={onClick} disabled={disabled} right={<Badge>New</Badge>} />
+    )
+    const { rerender } = render(row())
+    const press = () => {
+      fireEvent.mouseDown(screen.getByText('New'), { button: 0, buttons: 1 })
+      fireEvent.mouseUp(screen.getByText('New'), { button: 0 })
+    }
+    press()
+    expect(onClick).toHaveBeenCalledTimes(1)
+    rerender(row(true))
+    press()
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('a stepper turned off while a number is typed stops the typing for good', () => {
+    const { rerender } = render(<Stepper value={5} />)
+    fireEvent.click(screen.getByText('5'))
+    expect(screen.queryByRole('textbox')).not.toBeNull()
+    rerender(<Stepper value={5} disabled />)
+    expect(screen.queryByRole('textbox')).toBeNull()
+    rerender(<Stepper value={5} />)
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 
   it('a chip that only acts is a button, not a switch', () => {

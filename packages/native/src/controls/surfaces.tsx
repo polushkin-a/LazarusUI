@@ -98,7 +98,18 @@ export function ListRow({
           <Text style={sized(t, { ...mono(700), fontSize: 14, color: t.on })}>{value}</Text>
         </View>
       ) : null}
-      {right}
+      {onClick && right ? (
+        // What takes no press of its own there (a badge) passes it on to the row.
+        <View
+          onStartShouldSetResponder={() => !disabled}
+          onResponderRelease={onClick}
+          style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}
+        >
+          {right}
+        </View>
+      ) : (
+        right
+      )}
       {chevron ? (
         <View {...words}>
           <Icon name={isRtl() ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.onVar} />

@@ -111,6 +111,8 @@ describe('keys', () => {
     fireEvent.click(screen.getByRole('spinbutton'))
     rerender(<Stepper value={5} disabled />)
     expect(screen.queryByRole('textbox')).toBeNull()
+    rerender(<Stepper value={5} />)
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 
   it('ShortcutRecorder: Clear by the keyboard leaves the focus on the pad; turned off, it disarms', () => {

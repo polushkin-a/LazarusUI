@@ -455,6 +455,31 @@ describe('GridCanvas while something else changes', () => {
     expect(onPageChange).not.toHaveBeenCalled()
   })
 
+  it('a held tile that is removed and brought back by an undo is not in the hand again', () => {
+    render(<Grid />)
+    act(() => tile('a').focus())
+    key(tile('a'), ' ')
+    key(tile('a'), 'ArrowDown')
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'a')))
+    expect(screen.getByText('Move cancelled.')).toBeTruthy()
+    act(() => setOutside(ITEMS))
+    const [x, y] = at('a')
+    key(tile('a'), 'ArrowDown')
+    expect(at('a')).toEqual([x, y])
+    expect(screen.getByText('Move cancelled.')).toBeTruthy()
+  })
+
+  it('another tile that is taken away leaves the resize ghost of this one', () => {
+    const { container } = render(<Grid />)
+    act(() => tile('a').focus())
+    fireEvent.pointerMove(tile('b'))
+    for (const pad of tile('b').querySelectorAll('.vsl-grid-canvas__pad')) fireEvent.pointerEnter(pad)
+    fireEvent.pointerEnter(container.querySelector('.vsl-grid-canvas__arrows button:not(:disabled)') as Element)
+    expect(container.querySelector('.vsl-grid-canvas__placed')).not.toBeNull()
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'a')))
+    expect(container.querySelector('.vsl-grid-canvas__placed')).not.toBeNull()
+  })
+
   it('a tile removed or locked with a resize shown takes its ghost with it', () => {
     const { container } = render(<Grid onRemove={() => {}} />)
     const ghost = () => container.querySelector('.vsl-grid-canvas__placed')
