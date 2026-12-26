@@ -15,7 +15,7 @@ and [Ark UI](https://ark-ui.com/docs/guides/styling) — and the CSS platform fe
 
 ## Files
 
-Every component module has a CSS file next to it and imports it (`button.tsx` → `import './button.css'`). The shared
+Every component module has a CSS file next to it and imports it (`buttons.tsx` → `import './buttons.css'`). The shared
 rules — the layer, the utilities, reduced motion — are in `src/styles/base.css`; the spring easings, font stacks and
 keyframes are in `src/styles/motion.css`, generated from `@vessel-ui/core` (`src/css.ts`, the same source React
 Native Web injects) by `npm run css`. `system.ts` (imported by every component) brings both in. Any bundler that handles CSS imports (Vite, Next.js, webpack,

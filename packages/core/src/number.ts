@@ -60,7 +60,8 @@ export function parseNumber(text: string, locale?: string, written = false): num
  * ("1,5", "7 px") reads as `parseNumber` does. */
 export function numberOf(text: string, locale?: string): number | null {
   const n = Number(text)
-  return text.trim() === '' || Number.isNaN(n) ? parseNumber(text, locale) : n
+  // `Number` reads "Infinity" too, which is no number to set a control to.
+  return text.trim() === '' || !Number.isFinite(n) ? parseNumber(text, locale) : n
 }
 
 export interface NumberFormat {
@@ -72,7 +73,9 @@ export interface NumberFormat {
 
 /** A number the way the locale writes it; nothing for `null`. */
 export const writeNumber = (v: number | null, { locale, format }: NumberFormat): string =>
-  v === null ? '' : numberFormat(locale, { maximumFractionDigits: 20, ...format }).format(v)
+  v === null
+    ? ''
+    : numberFormat(locale, { ...format, maximumFractionDigits: format?.maximumFractionDigits ?? 20 }).format(v)
 
 /** A typed number as a field reads it, within its limits: `null` for an empty text, `was` for one that is no number.
  * `written`: see `parseNumber`. */

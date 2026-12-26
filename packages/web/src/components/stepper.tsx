@@ -69,6 +69,8 @@ export function Stepper({
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const mode = useNumberMode(min)
   const [editing, setEditing] = useState(false)
+  // Turned off while a number is typed, it does not take the focus back when it is on again.
+  if (disabled && editing) setEditing(false)
   const clamp = (v: number) => clampTo(v, min, max)
   const dec = labels.decrease
   const inc = labels.increase
@@ -91,7 +93,11 @@ export function Stepper({
   }
   const onValueKey = (e: KeyboardEvent) => {
     if (disabled) return
-    if (e.key === 'Enter') return setEditing(true)
+    if (e.key === 'Enter') {
+      // The input takes the focus at once: what is left of this key press would submit the form from it.
+      e.preventDefault()
+      return setEditing(true)
+    }
     const f = KEYS[e.key]
     if (!f) return
     e.preventDefault()

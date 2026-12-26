@@ -32,7 +32,7 @@ export function Dialog({
   open: boolean
   /** Cancel, Android's back and a press on the scrim ask for this; set `open` to false in it. */
   onClose?: () => void
-  /** The confirm button. */
+  /** The confirm button. With only one of `onClose` and `onConfirm` the dialog has one button, and that calls it. */
   onConfirm?: () => void
   /** Icon in a chip above the title. */
   icon?: IconSource
@@ -55,6 +55,8 @@ export function Dialog({
   const t = useT(tp)
   const labels = useLabels('dialog')
   const crit = tone === 'crit'
+  // Something to say, or a step that can't be refused: no second button that would do nothing.
+  const two = !onClose === !onConfirm
   const safe = useInsets()
   const clear = {
     paddingTop: Math.max(24, safe.top),
@@ -141,10 +143,12 @@ export function Dialog({
       >
         {actions ?? (
           <>
-            <Button variant="text" onClick={onClose} t={t}>
-              {cancelLabel ?? labels.cancel}
-            </Button>
-            <Button variant={crit ? 'danger' : 'filled'} onClick={onConfirm} t={t}>
+            {two ? (
+              <Button variant="text" onClick={onClose} t={t}>
+                {cancelLabel ?? labels.cancel}
+              </Button>
+            ) : null}
+            <Button variant={crit ? 'danger' : 'filled'} onClick={onConfirm ?? onClose} t={t}>
               {confirmLabel ?? labels.confirm}
             </Button>
           </>

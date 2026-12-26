@@ -1,13 +1,13 @@
 // RN twin of web/components/secret — SecretField.
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Platform, Pressable, Text, TextInput, type TextInputInstance, View, type ViewInstance } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { maskSecret } from '@vessel-ui/core/internal'
 import { Icon } from '../icons/Icon'
-import { a11yProps, ariaState, mono, pstate, ui, useT, rad, px, sized } from './base'
-import { BARE_INPUT, Caption, FieldNote, type InputAccess, inputWith, ring } from './fieldbox'
+import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
+import { BARE_INPUT, Caption, FieldNote, KEEP_FOCUS, type InputAccess, inputWith, ring } from './fieldbox'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 function InlineText({
@@ -47,6 +47,7 @@ function InlineText({
  * masked input with a reveal toggle. */
 export function SecretField({
   label,
+  'aria-label': ariaLabel,
   value: valueProp,
   defaultValue = '',
   onChange: onChangeProp,
@@ -56,6 +57,7 @@ export function SecretField({
   required,
   disabled,
   defaultEditing,
+  visibleChars = 4,
   labels: own,
   inputProps,
   inputRef,
@@ -63,6 +65,8 @@ export function SecretField({
   ...box
 }: {
   label?: string
+  /** Names the field without a visible label; else its placeholder does. */
+  'aria-label'?: string
   /** The secret (controlled). Leave out, optionally with `defaultValue`, for an uncontrolled field. */
   value?: string
   defaultValue?: string
@@ -77,6 +81,8 @@ export function SecretField({
   disabled?: boolean
   /** Start in edit mode (default: only when empty). */
   defaultEditing?: boolean
+  /** How many leading characters stay visible when masked (only on a secret at least 3× as long). Default 4. */
+  visibleChars?: number
   /** Button labels, as on the DOM field. */
   labels?: LabelsOf<'secretField'>
   t?: Theme
@@ -92,7 +98,28 @@ export function SecretField({
   const editing = editingOwn || value === ''
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
-  const masked = maskSecret(value)
+  // Edit and Remove open the input to type in at once.
+  const input = useRef<TextInputInstance>(null)
+  const inputRefs = useMergedRef(input, inputRef)
+  const pillRef = useRef<ViewInstance>(null)
+  const focusInput = useRef(false)
+  useEffect(() => {
+    if (editing && focusInput.current) input.current?.focus()
+    focusInput.current = false
+  }, [editing])
+  const edit = () => {
+    focusInput.current = true
+    setEditing(true)
+  }
+  // Leaving the pill (not, in a browser, moving from the input to the eye) masks a set secret again.
+  const leave = (e: { nativeEvent: unknown }) => {
+    const to = (e.nativeEvent as { relatedTarget?: Node | null } | undefined)?.relatedTarget
+    if (Platform.OS === 'web' && to && (pillRef.current as unknown as HTMLElement)?.contains(to)) return
+    setFocus(false)
+    setReveal(false)
+    if (value) setEditing(false)
+  }
+  const masked = maskSecret(value, visibleChars)
   const pill = {
     minHeight: 44,
     borderRadius: rad(t, 14),
@@ -106,13 +133,13 @@ export function SecretField({
     <View {...handleProps(box)} style={[sized(t, { gap: 7, alignSelf: 'stretch' }), boxStyle(box)]}>
       {label ? <Caption t={t} label={label} required={required} /> : null}
       {editing ? (
-        <View style={sized(t, { ...pill, ...ring(t, error ? t.crit : focus && t.primary, 12, 6) })}>
+        <View ref={pillRef} style={sized(t, { ...pill, ...ring(t, error ? t.crit : focus && t.primary, 12, 6) })}>
           <TextInput
-            ref={inputRef}
+            ref={inputRefs}
             {...inputWith(
               {
                 value,
-                accessibilityLabel: label ?? placeholder,
+                accessibilityLabel: ariaLabel ?? label ?? placeholder,
                 accessibilityHint: error ?? helper,
                 ...ariaState({ disabled: !!disabled }),
                 editable: !disabled,
@@ -126,10 +153,7 @@ export function SecretField({
                 placeholderTextColor: t.onVar,
                 onChangeText: onChange,
                 onFocus: () => setFocus(true),
-                onBlur: () => {
-                  setFocus(false)
-                  if (value) setEditing(false)
-                },
+                onBlur: leave,
                 // the placeholder reads in the UI face, a typed secret in mono (as the DOM's ::placeholder)
                 style: sized(t, {
                   flex: 1,
@@ -148,6 +172,8 @@ export function SecretField({
             <Pressable
               {...a11yProps({ label: reveal ? labels.hide : labels.show })}
               onPress={() => setReveal((r) => !r)}
+              onBlur={leave}
+              {...KEEP_FOCUS}
               style={(s) =>
                 sized(t, {
                   width: 36,
@@ -167,20 +193,20 @@ export function SecretField({
         <View style={sized(t, { ...pill, ...ring(t, error && t.crit, 12, 6) })}>
           <Text
             numberOfLines={1}
-            accessibilityLabel={label}
+            accessibilityLabel={ariaLabel ?? label}
             accessibilityHint={error ?? helper}
             style={sized(t, { flex: 1, minWidth: 0, ...mono(400), fontSize: 14, letterSpacing: 0.56, color: t.on })}
           >
             {masked}
           </Text>
-          <InlineText t={t} disabled={disabled} label={labels.edit} onPress={() => setEditing(true)} />
+          <InlineText t={t} disabled={disabled} label={labels.edit} onPress={edit} />
           <InlineText
             t={t}
             crit
             disabled={disabled}
             label={labels.remove}
             onPress={() => {
-              setEditing(true) // the new secret is typed here: its first key must not mask it again
+              edit() // the new secret is typed here: its first key must not mask it again
               onChange('')
             }}
           />

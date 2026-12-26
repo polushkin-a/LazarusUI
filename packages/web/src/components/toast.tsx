@@ -9,7 +9,7 @@ import type { LabelsOf } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, type StyleProps } from '../system'
+import { type CSSVars, type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import './toast.css'
 
 export type ToastTone = 'info' | 'ok' | 'warn' | 'crit'
@@ -67,7 +67,7 @@ export function Toast({
   // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
   // holds it, so its text and action can be read and reached).
   const [held, setHeld] = useState(false)
-  const paused = usePageHidden() || held
+  const paused = usePageHidden() || (!!auto && held)
   // Bumped when the time is up: a toast that stays (a queue shows its next message in it) gets a full countdown again.
   const [round, setRound] = useState(0)
   const left = useRef(duration * 1000)
@@ -89,7 +89,7 @@ export function Toast({
       if (!up) left.current -= Date.now() - t0
     }
   }, [auto, duration, onClose, paused, round])
-  const hold = (on: boolean) => () => auto && setHeld(on)
+  const hold = (on: boolean) => () => setHeld(on)
   const bar: CSSVars = auto ? { '--_dur': `${duration}s` } : { '--_pct': `${clamp(progress * 100, 0, 100)}%` }
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: pointer / focus inside only pause the auto-dismiss timer
@@ -124,7 +124,7 @@ export function Toast({
         <div className="vsl-toast__main">
           <div className="vsl-toast__meta">
             <div className="vsl-toast__title">{title}</div>
-            {text && <div className="vsl-toast__text">{text}</div>}
+            {shows(text) && <div className="vsl-toast__text">{text}</div>}
           </div>
           {action && (
             <button type="button" className="vsl-toast__action" onClick={action.onClick}>

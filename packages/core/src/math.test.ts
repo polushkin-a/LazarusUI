@@ -21,6 +21,11 @@ it('percent keeps to 0–100, and knows no NaN', () => {
 })
 
 describe('snapToStep', () => {
+  it('an empty range is its one value, however fine the step or far the ends', () => {
+    expect(snapToStep(50, 10, 3, 1)).toBe(10)
+    expect(snapToStep(0, 1e10, -1e10, 1e-4)).toBe(1e10)
+  })
+
   it('snaps on the grid that starts at min, not at 0', () => {
     expect(snapToStep(2, 1, 9, 2)).toBe(3)
     expect(snapToStep(1.9, 1, 9, 2)).toBe(1)

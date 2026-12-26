@@ -17,7 +17,7 @@
     gap: 1px;
   }
   .vsl-tree-select__row {
-    height: calc(40px * var(--vsl-scale, 1));
+    min-height: calc(40px * var(--vsl-scale, 1));
     box-sizing: border-box;
     border-radius: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
     padding-inline: calc(10px * var(--vsl-scale, 1));

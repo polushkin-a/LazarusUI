@@ -19,7 +19,7 @@ import {
 } from 'react'
 import { Icon, type IconSource } from '../Icon'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
-import { cx, type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps, useMergedRef, shows } from '../system'
 import { ControlFrame, type ControlFrameProps } from './field'
 import './files.css'
 
@@ -251,7 +251,7 @@ export function DropArea({
           </div>
         </>
       ) : (
-        sb && <div className="vsl-drop-area__sub">{sb}</div>
+        shows(sb) && <div className="vsl-drop-area__sub">{sb}</div>
       )}
       {!onClick && (
         <input

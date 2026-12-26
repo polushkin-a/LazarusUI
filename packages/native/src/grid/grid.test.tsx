@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
-import { AccessibilityInfo } from 'react-native'
+import { AccessibilityInfo, I18nManager, Text } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme, LABELS, type LabelsOf } from '@vessel-ui/core'
 import { EdgeCue } from './EdgeCue'
@@ -13,7 +13,7 @@ import { useTileGestures } from './useTileGestures'
 // Reanimated's own mock (no Babel plugin here), with shared values that last across renders, as on a device, and
 // timings that land at once without their end callbacks (the edge cue would otherwise flip pages in a loop) —
 // unless a test asks for the next `timing.finish` of them to finish.
-const timing = vi.hoisted(() => ({ finish: 0, last: [] as unknown[] }))
+const timing = vi.hoisted(() => ({ finish: 0, last: [] as unknown[], at: null as number | null }))
 vi.mock('react-native-reanimated', async () => {
   const { useRef } = await import('react')
   // @ts-expect-error reanimated ships its mock without types
@@ -33,19 +33,22 @@ vi.mock('react-native-reanimated', async () => {
         timing.finish--
         done(true)
       }
-      return to
+      // `at`: how far the next one has got when it is looked at
+      const now = timing.at ?? to
+      timing.at = null
+      return now
     },
     runOnJS: <F,>(f: F) => f,
   }
 })
 // A gesture builder that keeps its handlers, so a test can play a swipe through them.
 type Handlers = Record<string, (e?: unknown, success?: boolean) => void>
-const built: { kind: string; h: Handlers }[] = []
+const built: { kind: string; h: Handlers; enabled?: unknown }[] = []
 vi.mock('react-native-gesture-handler', async () => {
   const { createElement } = await import('react')
   const { View } = await import('react-native')
   const make = (kind: string) => {
-    const g = { kind, h: {} as Handlers }
+    const g: (typeof built)[number] = { kind, h: {} }
     built.push(g)
     const b: Record<string, unknown> = new Proxy(
       {},
@@ -57,6 +60,7 @@ vi.mock('react-native-gesture-handler', async () => {
               ? g.h
               : (fn: unknown) => {
                   if (typeof fn === 'function' && key.startsWith('on')) g.h[key] = fn as (e?: unknown) => void
+                  if (key === 'enabled') g.enabled = fn
                   return b
                 },
       },
@@ -153,14 +157,58 @@ describe('usePager', () => {
     expect(r.result.current.page).toBe(0)
   })
 
+  it('a swipe that catches the strip mid-glide leaves page and strip in one place', () => {
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride: 400 }))
+    const strip = () => {
+      r.rerender()
+      const { transform } = r.result.current.stripStyle as unknown as { transform: [{ translateX: number }] }
+      return transform[0].translateX + 0 // no −0
+    }
+    const swipe = (translationX: number) =>
+      act(() => {
+        const g = pan()
+        g.h.onStart?.()
+        g.h.onEnd?.({ translationX, translationY: 0, velocityX: 0, velocityY: 0 }, true)
+      })
+    const caught = () => {
+      timing.at = -10 // on its way from page 0 to page 1
+      act(() => r.result.current.goToPage(1))
+      expect(strip()).toBe(-10)
+    }
+    caught()
+    swipe(0) // let go right there: back to page 0
+    expect([r.result.current.page, strip()]).toEqual([0, 0])
+    caught()
+    swipe(-200) // on to page 1, which is shown already
+    expect([r.result.current.page, strip()]).toEqual([1, -400])
+    act(() => r.result.current.goToPage(2)) // and the next change glides as ever
+    expect(strip()).toBe(-800)
+  })
+
+  it('a grid that has not been measured yet takes no swipe', () => {
+    const at = (stride: number) => {
+      renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride }))
+      return (pan() as (typeof built)[number]).enabled
+    }
+    expect([at(0), at(400)]).toEqual([false, true])
+  })
+
   it('landscape pages along y; a drag held at an edge shows the cue; the dragged tile stays on the page', () => {
-    const r = renderHook(() => usePager({ items, rows: 4, landscape: true, editing: true }))
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: true, editing: true, stride: 800 }))
     act(() => {
       const g = pan()
       g.h.onStart?.()
       g.h.onUpdate?.({ translationX: 0, translationY: -900 })
       g.h.onEnd?.({ translationX: 0, translationY: -900, velocityX: 0, velocityY: 0 }, true)
     })
+    expect(r.result.current.page).toBe(1)
+    act(() => {
+      const g = pan() // along the other way it turns nothing
+      g.h.onStart?.()
+      g.h.onEnd?.({ translationX: -900, translationY: 0, velocityX: -900, velocityY: 0 }, true)
+    })
+    expect(r.result.current.page).toBe(1)
+    act(() => r.result.current.goToPage(0))
     act(() => r.result.current.setDraggingKey('c'))
     expect(r.result.current.pageItems.map((i) => i.key)).toContain('c')
     act(() => r.result.current.onEdge(1))
@@ -458,5 +506,40 @@ describe('reduced motion', () => {
     expect(container.innerHTML).toContain('rotate') // until the setting is known
     await waitFor(() => expect(container.innerHTML).not.toContain('rotate'))
     spy.mockRestore()
+  })
+})
+
+describe('right to left', () => {
+  it('the board stays as it is laid out, from the left; what is drawn in a tile reads the app’s way', () => {
+    const i18n = I18nManager as { isRTL: boolean }
+    i18n.isRTL = true
+    try {
+      const Board = () => {
+        const pager = usePager({ items, rows: 4, landscape: false, editing: false, stride: 400 })
+        return (
+          <GridView
+            t={t}
+            items={items}
+            pager={pager}
+            cols={4}
+            rows={4}
+            cell={80}
+            editing={false}
+            allowedSizes={() => []}
+            onCommit={() => {}}
+            renderTile={(w) => <Text>{`tile ${w.key}`}</Text>}
+          />
+        )
+      }
+      const { container } = render(<Board />)
+      const board = container.firstElementChild as HTMLElement
+      expect(board.style.direction || getComputedStyle(board).direction).toBe('ltr')
+      const inside = screen.getByText('tile a').parentElement as HTMLElement
+      expect(getComputedStyle(inside).direction).toBe('rtl')
+      const cue = render(<EdgeCue t={t} pager={{ edgeSide: -1, landscape: false } as never} />).container
+      expect(getComputedStyle(cue.firstElementChild as Element).right).toBe('0px')
+    } finally {
+      i18n.isRTL = false
+    }
   })
 })

@@ -25,6 +25,7 @@ function measure(option: 'tab' | 'radio') {
     moved(x ?? left)
   }
   layout(scroller, 250, 38)
+  layout(scroller.firstElementChild as HTMLElement, 500, 38)
   all.forEach((el, i) => {
     let node: LayoutNode | null = el
     while (node && !node.__reactLayoutHandler) node = node.parentElement

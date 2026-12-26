@@ -76,7 +76,7 @@ function PadBtn({
 }
 
 /** Shortcut recorder: a 52 pad; tap to arm (crit ring + pulsing dot), keys show as keycaps, a conflict draws a
- * --vsl-warn ring + note. Re-record and clear live inside the pad. It hears the keyboard in a browser only: on a phone,
+ * --vsl-warn ring + note. Armed, Esc cancels and Tab leaves. Re-record and clear live inside the pad. It hears the keyboard in a browser only: on a phone,
  * where React Native passes no key presses on, it shows the combo and can clear it. */
 export function ShortcutRecorder({
   combo: comboProp,
@@ -104,6 +104,8 @@ export function ShortcutRecorder({
   // On a phone nothing would ever be heard: the combo is only shown, and cleared.
   const deaf = Platform.OS !== 'web'
   const [rec, setRec] = useState(false)
+  // Turned off while it listens, it is not armed when it comes back.
+  if (disabled && rec) setRec(false)
   const [mods, setMods] = useState<string[]>([])
   const pulse = useLoop(600, rec, true, 0, { native: true })
   useEffect(() => {
@@ -116,12 +118,18 @@ export function ShortcutRecorder({
         e.metaKey && (labels.meta ?? metaName(navigator.platform)),
       ].filter(Boolean) as string[]
     const onKey = (e: KeyboardEvent) => {
-      e.preventDefault()
       const m = held(e)
+      const off = () => {
+        setRec(false)
+        setMods([])
+      }
+      // As on the web: Tab leaves and Esc cancels, neither is recorded.
+      if (e.key === 'Tab') return off()
+      e.preventDefault()
+      if (e.key === 'Escape' && !m.length) return off()
       if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS'].includes(e.key)) return setMods(m)
       put.current([...m, keyName(e, PRETTY)])
-      setRec(false)
-      setMods([])
+      off()
     }
     // A modifier let go leaves the hint: the keys shown are the keys held.
     const onUp = (e: KeyboardEvent) => setMods(held(e))

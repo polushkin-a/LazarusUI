@@ -159,6 +159,13 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 /** For what is dragged: with a mouse (react-native-web) the drag would select text, and the next one drag that text. */
 export const NO_SELECT = (Platform.OS === 'web' ? { userSelect: 'none' } : {}) as ViewStyle
 
+/**
+ * For a control whose pressable lies under its content (`Card`, `ListRow`): presses on what only shows fall through to
+ * it (`none`), and a row that also holds other controls leaves theirs to them (`boxNone`). From a style sheet:
+ * react-native-web writes a plain style object inline, where `box-none` is no CSS value.
+ */
+export const TOUCH = StyleSheet.create({ none: { pointerEvents: 'none' }, boxNone: { pointerEvents: 'box-none' } })
+
 /** Set by ToastRegion, which announces its toasts itself: a live region inside another would be read twice. */
 export const InToastRegion = createContext(false)
 
@@ -169,9 +176,11 @@ const nothing = () => {}
 /** Whether the app runs right to left (react-native-web keeps no `isRTL` of its own). */
 export const isRtl = () => !!I18nManager.isRTL
 
-/** A place measured in the window, `x` from its left edge: right to left React Native takes `left` for the right one. */
-export const fromLeft = (x: number) =>
-  isRtl() && I18nManager.doLeftAndRightSwapInRTL !== false ? { right: x } : { left: x }
+/** Right to left, React Native takes a style's `left` for the right one, unless the app told it not to. */
+export const swapsSides = () => isRtl() && I18nManager.doLeftAndRightSwapInRTL !== false
+
+/** A place measured in the window, `x` from its left edge. */
+export const fromLeft = (x: number) => (swapsSides() ? { right: x } : { left: x })
 
 /** Whether a node is nothing but text (`a string`, `{n} visits`): on a phone it must stand in a `<Text>`. */
 export const isText = (node: ReactNode) => {

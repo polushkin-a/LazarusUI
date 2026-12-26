@@ -49,6 +49,7 @@ describe('theme', () => {
     const pinned = createTheme({ tokens: { crit: '#e11d48' }, shadowColor: '#112233' })
     expect(pinned.crit).toBe('#e11d48')
     expect(pinned.shadowCard.shadowColor).toBe('#112233')
+    expect(createTheme({ tokens: { crit: undefined } })).toEqual(createTheme()) // not given
   })
 
   it('an oklch() token or shadow comes out as an rgba() React Native can paint', () => {

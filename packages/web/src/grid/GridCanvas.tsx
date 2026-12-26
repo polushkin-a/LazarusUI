@@ -1,5 +1,5 @@
 'use client'
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useStepBack } from '@vessel-ui/core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef, useState } from 'react'
 import {
   type Box,
@@ -185,6 +185,7 @@ export function GridCanvas<T extends GridItem>({
     rules,
   })
   const { dragKey, dragged, screenScale } = drag
+  useStepBack(items, rows, page, setPage, pageProp !== undefined || !!dragKey || !!kb.held)
 
   const pageBase = page * rows
   const pageItems = (kb.held?.layout ?? drag.preview ?? items).filter(

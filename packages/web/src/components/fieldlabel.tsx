@@ -3,7 +3,7 @@
 // 44px text pill. Parts: .vsl-field-label · __text · __kind; .vsl-field-text. Tokens: the field family (./field) +
 // --vsl-section-label-font-size 12.5 · --vsl-tag-font-size 11.
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from 'react'
-import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import './fieldlabel.css'
 
 export interface FieldLabelProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>> {
@@ -17,7 +17,7 @@ export function FieldLabel({ label, kind, ...props }: FieldLabelProps) {
   return (
     <div {...rest} className={className} style={style}>
       <span className="vsl-field-label__text">{label}</span>
-      {kind && <span className="vsl-field-label__kind">{kind}</span>}
+      {shows(kind) && <span className="vsl-field-label__kind">{kind}</span>}
     </div>
   )
 }

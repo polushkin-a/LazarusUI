@@ -15,15 +15,14 @@ import './breadcrumbs.css'
 export interface BreadcrumbsProps extends StyleProps, NativeProps<HTMLAttributes<HTMLElement>> {
   /** The trail, root first. */
   path: string[]
-  /** A crumb was clicked (its index). */
+  /** A crumb was clicked (its index). Without this and `renderLink` the crumbs are plain text. */
   onNavigate?: (i: number) => void
   /** Makes the crumbs links: the link of a crumb by its index, a router's `<Link to={…} />` or an `<a href>`. */
   renderLink?: (i: number) => ReactElement
+  /** Adds the back square that calls this. */
   onBack?: () => void
   /** Dim the back square at the root. */
   canBack?: boolean
-  /** Hide the back square. */
-  hideBack?: boolean
   /** Collapse the middle to "…" when longer than 3. */
   collapse?: boolean
   /** Separator between crumbs (default `/`). */
@@ -38,7 +37,6 @@ export function Breadcrumbs({
   renderLink,
   onBack,
   canBack = true,
-  hideBack,
   collapse,
   separator = '/',
   labels: own,
@@ -58,7 +56,7 @@ export function Breadcrumbs({
   const back = labels.back
   return (
     <nav aria-label={labels.nav} {...(rest as object)} className={className} style={style}>
-      {!hideBack && (
+      {onBack && (
         <button
           type="button"
           className="vsl-breadcrumbs__back"
@@ -80,7 +78,7 @@ export function Breadcrumbs({
                   {separator}
                 </span>
               )}
-              {cur || p.ellipsis ? (
+              {cur || p.ellipsis || !(onNavigate || renderLink) ? (
                 <span
                   className="vsl-breadcrumbs__crumb"
                   aria-current={cur ? 'page' : undefined}

@@ -67,6 +67,9 @@ describe('icon registry', () => {
     registerIcons({ bolt: 'M2 2', bolt_fill: 'M3 3' })
     registerIcons({ bolt: 'M2 2' }) // the same glyph again keeps its filled form
     expect(iconPath('bolt', true)).toBe('M3 3')
+    // both forms at once, the filled one named first
+    registerIcons({ bolt_fill: 'M5 5', bolt: 'M6 6' })
+    expect([iconPath('bolt'), iconPath('bolt', true)]).toEqual(['M6 6', 'M5 5'])
     // the checkbox asks for `check_bold`
     registerIcons({ check: 'M4 4' })
     expect(iconPath('check_bold')).toBe('M4 4')

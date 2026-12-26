@@ -10,6 +10,7 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 | `Dialog`                                  | `{open && <Dialog … />}`                                       | `<Dialog open={open} … />` (`open` is required)                                   |
 | `Dialog`                                  | `onCancel`, `body`                                             | `onClose`, `text`                                                                 |
 | `Dialog`                                  | a red “Remove” with a bin by default                           | neutral, “OK”, no icon: give `tone="crit" icon="delete" confirmLabel="Remove"`    |
+| `Dialog`                                  | “Cancel” and “OK” whatever the handlers                        | both only with `onClose` and `onConfirm`; with one of them, one button            |
 | `Toast`, `toaster.show()`                 | `level`                                                        | `tone`                                                                            |
 | `Toast`, `Alert`, `Drawer`, `ToastRegion` | `closeLabel`                                                   | `labels.close`                                                                    |
 | `MultiSelect`                             | `selected`, `defaultSelected`, `countLabel="3 of 5"`           | `value`, `defaultValue`, `labels.count(on, of)`                                   |
@@ -23,6 +24,7 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 | `Menu`                                    | `{ label: '-', divider: true }`                                | `{ divider: true }`                                                               |
 | `TreeSelect`                              | `total` in every section                                       | optional: the number of its rows                                                  |
 | `Breadcrumbs`                             | `onDeeper`                                                     | gone: give `onNavigate`                                                           |
+| `Breadcrumbs`                             | `hideBack`; a back square and crumbs that do nothing           | gone: the square comes with `onBack`, crumbs to press with `onNavigate`           |
 | `MultiSelect`, `ScrollableTabs`           | `current`, `off` in an option                                  | gone: use `sub`, `disabled`                                                       |
 | core `zoneFill`, `huePaint`, `OLED_THEME` | exported                                                       | gone: `createTheme` with `tokens`                                                 |
 | `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                           |

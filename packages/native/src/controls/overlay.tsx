@@ -62,6 +62,9 @@ function useKeyboard(on: boolean, height: number): number {
   useEffect(() => {
     if (!on) return
     const open = (e: { endCoordinates: { screenY: number } }) => setTop(e.endCoordinates.screenY)
+    // One that is up already (the text field before the trigger has the focus) sends no event.
+    const up = Keyboard.metrics?.()
+    if (up) setTop(up.screenY)
     const subs = [
       Keyboard.addListener('keyboardDidShow', open),
       // iOS: a keyboard that grows a row of suggestions.

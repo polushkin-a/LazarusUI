@@ -166,7 +166,7 @@ export function useGridDrag<T extends GridItem>({
     const d = dragRef.current
     if (!d) return
     const drop = dropFor(d)
-    if (!drop) return
+    if (!drop) return setPreview(null) // it was removed meanwhile
     const cell = `${live.current.page}:${drop.box.x}:${drop.box.y}`
     if (!force && cell === lastMoveCell.current) return
     lastMoveCell.current = cell
@@ -337,10 +337,10 @@ export function useGridDrag<T extends GridItem>({
   useLayoutEffect(() => {
     if (dragRef.current) paint()
   })
-  // A flip mid-drag changes the page under a still cursor: preview the new page's drop.
+  // A flip mid-drag changes the page under a still cursor, and live data the tiles around it: preview the drop anew.
   useEffect(() => {
     if (dragRef.current) refreshPreview(true)
-  }, [page])
+  }, [page, items, cols, rows])
 
   return { dragKey, dragged, preview, dropState, ghostRef, dragElRef, ghostTransform, screenScale, onPointerDown }
 }

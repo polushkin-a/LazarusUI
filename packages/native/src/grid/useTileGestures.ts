@@ -121,7 +121,7 @@ export function useTileGestures({
     onHoverCell,
   })
   // Whether this touch reported a press — its release is sent once, and only then.
-  const pressed = useRef(false)
+  const pressed = useRef<((down: boolean) => void) | null>(null)
   const js = useMemo(
     () => ({
       beginDrag: () => {
@@ -156,14 +156,14 @@ export function useTileGestures({
       pressDown: () => {
         const c = cb.current
         if (!c.onPressHold || pressed.current) return
-        pressed.current = true
+        pressed.current = c.onPressHold
         c.onFeedback?.('tap')
         c.onPressHold(true)
       },
       pressUp: () => {
-        if (!pressed.current) return
-        pressed.current = false
-        cb.current.onPressHold?.(false)
+        const release = pressed.current
+        pressed.current = null
+        release?.(false)
       },
       // View mode: a long-press fires the tile's hold behaviour (it does NOT enter edit mode — that's a long-press
       // on empty grid space, or the app's own edit button).
@@ -175,6 +175,15 @@ export function useTileGestures({
       },
     }),
     [],
+  )
+
+  // A tile taken away under the finger (live data, a page flip) never hears the touch end: let go of it here.
+  useEffect(
+    () => () => {
+      js.pressUp()
+      if (held.current) js.endDrag()
+    },
+    [js],
   )
 
   // Pressed: scale .95 under a 6% --vsl-on veil, springing back on release.

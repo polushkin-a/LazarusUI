@@ -20,7 +20,7 @@ export const NAVIGATION: DocPage[] = [
         title: 'Scrollable',
         code: `<ScrollableTabs width={380} defaultValue="media"
   options={['Overview', 'Media', 'Messages', 'Calendar', 'Weather', 'Video', 'Music', 'Contacts'].map((l) => ({
-    value: l.toLowerCase(), label: l, off: l === 'Video' }))} />`,
+    value: l.toLowerCase(), label: l, disabled: l === 'Video' }))} />`,
       },
     ],
     tokens: [
@@ -49,14 +49,19 @@ export const NAVIGATION: DocPage[] = [
       {
         title: 'Basics',
         code: `<Stack gap={16}>
-  <Breadcrumbs aria-label="Settings path" path={['Settings', 'Notifications', 'Email']} onNavigate={(i) => console.log(i)} />
-  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Projects', 'Website', 'Assets', 'Logos']} />
-  <Breadcrumbs aria-label="Docs path" hideBack path={['Home', 'Docs']} />
+  <Breadcrumbs aria-label="Settings path" path={['Settings', 'Notifications', 'Email']}
+    onBack={() => console.log('back')} onNavigate={(i) => console.log(i)} />
+  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Projects', 'Website', 'Assets', 'Logos']}
+    onBack={() => console.log('back')} onNavigate={(i) => console.log(i)} />
+  <Breadcrumbs aria-label="Docs path" path={['Home', 'Docs']} onNavigate={(i) => console.log(i)} />
 </Stack>`,
       },
     ],
     tokens: [['--vsl-crumb-font-size', '14']],
-    a11y: ['A `nav` landmark; the current crumb has `aria-current="page"`.'],
+    a11y: [
+      'A `nav` landmark; the current crumb has `aria-current="page"`.',
+      'Without `onNavigate` (or `renderLink`) the crumbs are plain text, and without `onBack` there is no back square.',
+    ],
   },
 ]
 

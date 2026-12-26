@@ -15,12 +15,13 @@ const finger = ({ nativeEvent: { changedTouches } }: GestureResponderEvent) => (
   y: changedTouches[0]?.pageY ?? 0,
 })
 
-/** Tooltip: a hint bubble with an optional shortcut keycap, above its child, or below where there is no room — on hover (web) or long-press (touch). On touch it stays a
- * moment after the finger lifts; a control inside still gets its own press. */
+/** Tooltip: a hint bubble with an optional shortcut keycap, above its child, or below where there is no room — on hover (web)
+ * or long-press (touch). On touch it stays a moment after the finger lifts; a control inside still gets its own press. */
 export function Tooltip({
   label,
   shortcut,
   open,
+  delay = 300,
   children,
   t: tp,
   ...box
@@ -29,6 +30,8 @@ export function Tooltip({
   shortcut?: string
   /** Shows it (a preview, a tour) or keeps it hidden; leave out for hover and long press. */
   open?: boolean
+  /** Hover delay in ms before the bubble shows. Default 300. */
+  delay?: number
   children: React.ReactNode
   t?: Theme
 } & StyleProps) {
@@ -56,8 +59,11 @@ export function Tooltip({
     <Pressable
       accessible={false}
       tabIndex={-1}
-      onHoverIn={() => setShow(true)}
-      onHoverOut={() => setShow(false)}
+      onHoverIn={() => (delay > 0 ? after(delay, true) : setShow(true))}
+      onHoverOut={() => {
+        stop()
+        setShow(false)
+      }}
       onTouchStart={(e) => {
         start.current = finger(e)
         after(HOLD_MS, true)

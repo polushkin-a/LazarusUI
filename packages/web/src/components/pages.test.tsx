@@ -73,3 +73,14 @@ describe('PageStrip drag', () => {
     expect(onPageChange).toHaveBeenCalledTimes(1)
   })
 })
+
+it('PageStrip: taken away in the middle of a drag, it moves nothing', () => {
+  layOut(1, 5)
+  const onMove = vi.fn()
+  const { unmount } = render(<PageStrip count={5} page={0} onMove={onMove} />)
+  fireEvent.pointerDown(screen.getAllByRole('button')[0] as Element, { button: 0, clientX: 1, pointerId: 1 })
+  fireEvent.pointerMove(window, { clientX: centreOf(1, 3), pointerId: 1 })
+  unmount()
+  fireEvent.pointerUp(window, { clientX: centreOf(1, 3), pointerId: 1 })
+  expect(onMove).not.toHaveBeenCalled()
+})

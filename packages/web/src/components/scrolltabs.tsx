@@ -8,7 +8,7 @@
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { isRtl, useTabList } from '../a11y'
+import { isRtl, useInView, useTabList } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './scrolltabs.css'
@@ -41,8 +41,9 @@ export function ScrollableTabs({
   ...props
 }: ScrollableTabsProps) {
   const labels = useLabels('scrollableTabs', own)
-  const { group, item } = useTabList({ options, value, defaultValue, onChange }, props.id)
+  const { value: current, group, item } = useTabList({ options, value, defaultValue, onChange }, props.id)
   const ref = useRef<HTMLDivElement>(null)
+  const chosen = useInView(current)
   // Which ends have more tabs past them. Logical (start / end), so RTL — where scrollLeft runs 0 → negative — reads
   // the same; re-read on scroll, on resize and when the tabs change.
   const [ends, setEnds] = useState({ start: false, end: false })
@@ -101,6 +102,7 @@ export function ScrollableTabs({
         {options.map((o, i) => (
           <button
             key={o.value}
+            ref={o.value === current ? chosen : undefined}
             className="vsl-scrollable-tabs__tab"
             {...item(o, i)}
             onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}

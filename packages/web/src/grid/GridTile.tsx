@@ -1,5 +1,5 @@
 'use client'
-import { type HTMLAttributes, memo, type ReactNode, useEffect, useState } from 'react'
+import { type HTMLAttributes, memo, type ReactNode, useEffect, useRef, useState } from 'react'
 import { arrowPairPos, type Box, type Edge, type LabelsOf, padPos } from '@vessel-ui/core'
 import { sameFields } from '@vessel-ui/core/internal'
 import {
@@ -116,12 +116,22 @@ export function GridTile<T extends GridItem>({
   const content = (
     <TileContent item={item} renderTile={renderTile} hover={hover} selected={selected} width={W} height={H} />
   )
-  // Losing the affordances closes the open arrow pill and its landing ghost.
+  const edits = active && !held && !item.locked
+  // The landing ghost on the grid, when it is this tile's: another tile's is not for this one to clear.
+  const ghost = useRef(false)
+  const showGhost = (box: Box | null) => {
+    ghost.current = !!box
+    onResizeHover(box)
+  }
+  // Losing the affordances, or the tile itself, closes the open arrow pill and its landing ghost.
   useEffect(() => {
-    if (active) return
-    setHoverEdge(null)
-    onResizeHover(null)
-  }, [active, onResizeHover])
+    if (!edits) return
+    return () => {
+      setHoverEdge(null)
+      if (ghost.current) onResizeHover(null)
+      ghost.current = false
+    }
+  }, [edits, onResizeHover])
 
   return (
     <div
@@ -137,22 +147,20 @@ export function GridTile<T extends GridItem>({
       {live ? content : <div className="vsl-grid-canvas__content">{content}</div>}
       {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {active && item.locked ? <LockBadge title={labels?.locked} /> : null}
-      {active && !held && onRemove && !item.locked ? (
-        <RemoveBadge title={labels?.remove} onPress={() => onRemove(item.key)} />
-      ) : null}
-      {active && !held && !item.locked && rotate !== undefined ? (
+      {edits && onRemove ? <RemoveBadge title={labels?.remove} onPress={() => onRemove(item.key)} /> : null}
+      {edits && rotate !== undefined ? (
         <RotateBadge
           disabled={!rotate}
           labels={labels}
-          onHover={(on) => onResizeHover(on ? rotate : null)}
+          onHover={(on) => showGhost(on ? rotate : null)}
           onPress={() => {
-            onResizeHover(null)
+            showGhost(null)
             if (rotate) onResizeCommit(rotate)
           }}
         />
       ) : null}
 
-      {active && !held && !item.locked
+      {edits
         ? resizeEdges.map(({ edge, grow, shrink }) => {
             const live = !!(grow || shrink)
             if (hoverEdge === edge && live) {
@@ -166,10 +174,10 @@ export function GridTile<T extends GridItem>({
                     canGrow={!!grow}
                     canShrink={!!shrink}
                     labels={labels}
-                    onHover={(g) => onResizeHover(g === null ? null : g ? grow : shrink)}
+                    onHover={(g) => showGhost(g === null ? null : g ? grow : shrink)}
                     onPick={(g) => {
                       const box = g ? grow : shrink
-                      onResizeHover(null)
+                      showGhost(null)
                       if (box) onResizeCommit(box)
                     }}
                   />

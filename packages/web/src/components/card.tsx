@@ -8,7 +8,7 @@
 import { Slot } from '../render'
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import './card.css'
 
 export type CardVariant = 'filled' | 'outlined' | 'elevated'
@@ -93,22 +93,22 @@ export function Card({
       className={className}
       style={style}
     >
-      {media && <div className="vsl-card__media">{media}</div>}
-      {(lead || title || sub || right) && (
+      {shows(media) && <div className="vsl-card__media">{media}</div>}
+      {(lead || shows(title) || shows(sub) || shows(right)) && (
         <div className="vsl-card__head">
           {lead}
-          {(title || sub) && (
+          {(shows(title) || shows(sub)) && (
             <div className="vsl-card__meta">
-              {title && <Title className="vsl-card__title">{pressable ? action(title) : title}</Title>}
-              {sub && <div className="vsl-card__sub">{sub}</div>}
+              {shows(title) && <Title className="vsl-card__title">{pressable ? action(title) : title}</Title>}
+              {shows(sub) && <div className="vsl-card__sub">{sub}</div>}
             </div>
           )}
-          {right && <div className="vsl-card__right">{right}</div>}
+          {shows(right) && <div className="vsl-card__right">{right}</div>}
         </div>
       )}
-      {children != null && children !== false && <div className="vsl-card__body">{children}</div>}
-      {footer && <div className="vsl-card__footer">{footer}</div>}
-      {pressable && !title && action(null)}
+      {shows(children) && <div className="vsl-card__body">{children}</div>}
+      {shows(footer) && <div className="vsl-card__footer">{footer}</div>}
+      {pressable && !shows(title) && action(null)}
     </div>
   )
 }

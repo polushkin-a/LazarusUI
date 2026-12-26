@@ -20,6 +20,8 @@
     margin-inline: calc(3px * var(--vsl-scale, 1));
     padding-block: calc(3px * var(--vsl-scale, 1));
     overflow-x: auto;
+    /* What comes into sight stands clear of the arrows. */
+    scroll-padding-inline: calc(40px * var(--vsl-scale, 1));
     scrollbar-width: none;
   }
   .vsl-scrollable-tabs__strip::-webkit-scrollbar {

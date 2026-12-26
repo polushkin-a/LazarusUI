@@ -50,12 +50,11 @@ All components accept the same layout props on their root element:
 </Stack>
 ```
 
-For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **Grid** — instead of writing CSS:
+For layouts of your own, use the primitives — **View**, **Stack**, **Row**, **Grid** — instead of writing CSS. Here a `Grid` that fits as many columns
+of 180 px as there is room for:
 
 ```tsx
 ;<Grid minColumnWidth={180} gap={12}>
-  {' '}
-  {/* responsive auto-fill grid */}
   <Stack gap={4} padding={16} bg="s1" radius={18}>
     <Text variant="overline" color="muted">
       Team
@@ -219,7 +218,7 @@ not tested, and the CSS has to be loaded into the root by you.
 ## Texts and language
 
 Every word a component writes itself is in `labels`, on the provider for the whole app or on one component: see
-[Props, texts and links](#/docs/props). On the tile grid they are also what the keyboard control announces:
+[Props, texts and links](props.md). On the tile grid they are also what the keyboard control announces:
 
 ```tsx
 <GridCanvas labels={{ remove: 'Убрать', locked: 'Закреплено', noRoom: 'Нет места', noRoomHere: 'Здесь нет места.' }} … />

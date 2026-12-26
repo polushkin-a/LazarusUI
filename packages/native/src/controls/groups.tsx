@@ -41,7 +41,6 @@ export function ConnectedGroup({
   return (
     <ControlFrame t={t} props={frame}>
       {({ handle, style, a11y }) => (
-        // A tab that scrolls away, and the fade of an arrow, end where the round end does.
         <View
           accessibilityRole="radiogroup"
           {...ariaState({ disabled: !!disabled })}
@@ -177,10 +176,14 @@ export function ScrollableTabs({
   const [value, onChange] = useControlled(valueProp, defaultValue ?? options[0]?.value ?? '', onChangeProp)
   // Which sides have more tabs past them, as seen: right to left the row starts on the right.
   const [more, setMore] = useState({ left: false, right: false })
-  const strip = useStrip(value, ({ x, view, content }) => {
-    const [left, right] = [x > 4, x < content - view - 4]
-    setMore((m) => (m.left === left && m.right === right ? m : { left, right }))
-  })
+  const strip = useStrip(
+    value,
+    ({ x, view, content }) => {
+      const [left, right] = [x > 4, x < content - view - 4]
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }))
+    },
+    px(t, 40),
+  )
   const rtl = isRtl()
   const [start, end] = rtl ? [more.right, more.left] : [more.left, more.right]
   const on = rtl ? -step : step
@@ -190,6 +193,7 @@ export function ScrollableTabs({
     borderRadius: look.borderRadius ?? px(t, rad(t, 20)),
   }
   return (
+    // A tab that scrolls away, and the fade of an arrow, end where the round end does.
     <View
       {...handleProps(box)}
       style={[{ position: 'relative', alignSelf: 'stretch', overflow: 'hidden', ...track }, look]}

@@ -58,6 +58,10 @@ export function ContextMenu({
   const { anchor: _, ...placed } = usePlaced(!!point, { offset: 2, point })
   const finger = useRef<Point & { timer: ReturnType<typeof setTimeout>; held?: boolean }>(null)
   const lift = () => clearTimeout(finger.current?.timer)
+  const end = () => {
+    lift()
+    finger.current = null
+  }
   useEffect(() => lift, [])
   const show = (p: Point) => {
     setPoint(p)
@@ -86,8 +90,8 @@ export function ContextMenu({
           const [p, f] = [pointOf(e), finger.current]
           if (f && Math.hypot(p.x - f.x, p.y - f.y) > SLIP) lift()
         },
-        onTouchEnd: lift,
-        onTouchCancel: lift,
+        onTouchEnd: end,
+        onTouchCancel: end,
         // The finger that opened the menu is the area’s from there on, not the button’s that it rests on.
         onMoveShouldSetResponderCapture: () => !!finger.current?.held,
       }

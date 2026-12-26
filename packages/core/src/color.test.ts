@@ -20,6 +20,13 @@ describe('parseColor', () => {
     expect(parseColor('oklch(100% 0 0)')).toEqual([255, 255, 255, 1])
     expect(parseColor('oklch(0 0 0 / 0.2)')).toEqual([0, 0, 0, 0.2])
   })
+  it('reads the hue in any angle unit CSS allows, not only a bare number', () => {
+    const deg = parseColor('oklch(0.7 0.15 90)')
+    expect(parseColor('oklch(0.7 0.15 90deg)')).toEqual(deg)
+    expect(parseColor('oklch(0.7 0.15 0.25turn)')).toEqual(deg)
+    expect(parseColor('oklch(0.7 0.15 100grad)')).toEqual(deg)
+    expect(parseColor(`oklch(0.7 0.15 ${(90 * Math.PI) / 180}rad)`)).toEqual(deg)
+  })
   it('holds what is out of range to it, as a browser does', () => {
     expect(parseColor('rgb(300, -5, 0)')).toEqual([255, 0, 0, 1])
     expect(parseColor('rgb(120% -10% 50% / 150%)')).toEqual([255, 0, 127.5, 1])

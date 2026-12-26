@@ -57,6 +57,7 @@ export function Button({
   size = 'default',
   icon,
   iconEnd,
+  iconSize,
   loading,
   block,
   disabled,
@@ -70,9 +71,11 @@ export function Button({
   size?: BtnSize
   /** Leading icon: a name, a path or an element. */
   icon?: IconSource
-  /** Trailing icon. */
+  /** Trailing icon; gone while `loading`. */
   iconEnd?: IconSource
-  /** Swap the icon for a morphing spinner and stop taking presses. */
+  /** Size of the icons in points. Default follows `size`. */
+  iconSize?: number
+  /** Swap the icons for a morphing spinner and stop taking presses. */
   loading?: boolean
   /** Stretch to the container's width. */
   block?: boolean
@@ -121,7 +124,7 @@ export function Button({
             {loading ? (
               <Spinner t={t} color={fg} />
             ) : icon ? (
-              <Icon name={icon} size={px(t, s.icon)} color={fg} />
+              <Icon name={icon} size={iconSize ?? px(t, s.icon)} color={fg} />
             ) : null}
             <Text
               numberOfLines={1}
@@ -129,7 +132,7 @@ export function Button({
             >
               {children}
             </Text>
-            {iconEnd ? <Icon name={iconEnd} size={px(t, s.icon)} color={fg} /> : null}
+            {iconEnd && !loading ? <Icon name={iconEnd} size={iconSize ?? px(t, s.icon)} color={fg} /> : null}
           </>
         )
       }}
@@ -141,7 +144,7 @@ export function Button({
 export function IconButton({
   icon,
   size = 48,
-  iconSize = 18,
+  iconSize,
   selected,
   tonal,
   disabled,
@@ -153,7 +156,7 @@ export function IconButton({
 }: {
   icon: IconSource
   size?: number
-  /** Default 18. */
+  /** Default 18, with the theme's scale; a size of yours stays as it is. */
   iconSize?: number
   selected?: boolean
   tonal?: boolean
@@ -191,7 +194,7 @@ export function IconButton({
       {({ pressed, hovered }) => (
         <Icon
           name={icon}
-          size={px(t, iconSize)}
+          size={iconSize ?? px(t, 18)}
           filled={selected}
           color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar}
         />
@@ -204,6 +207,7 @@ export function IconButton({
 export function Fab({
   icon = 'add',
   label,
+  iconSize,
   title,
   disabled,
   onClick,
@@ -213,6 +217,8 @@ export function Fab({
   icon?: IconSource
   /** Words after the icon: an extended FAB. */
   label?: string
+  /** Glyph size in points. Default 26 (scaled). */
+  iconSize?: number
   /** Accessible name of a FAB without a `label`. */
   title?: string
   disabled?: boolean
@@ -239,7 +245,7 @@ export function Fab({
         })
       }
     >
-      <Icon name={icon} size={px(t, 26)} color={t.onTc} />
+      <Icon name={icon} size={iconSize ?? px(t, 26)} color={t.onTc} />
       {label ? (
         <Text numberOfLines={1} style={sized(t, { flexShrink: 1, ...ui(700), fontSize: 15, color: t.onTc })}>
           {label}

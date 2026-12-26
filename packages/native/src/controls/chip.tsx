@@ -47,7 +47,7 @@ export function Chip({
     onClick?.()
     if (toggles) setSelected(!selected)
   }
-  const a11y = { role: 'togglebutton', state: toggles ? { checked: selected } : undefined } as const
+  const a11y = toggles ? ({ role: 'togglebutton', state: { checked: selected } } as const) : {}
   const look = (hovered: boolean) =>
     ({
       minHeight: 36,

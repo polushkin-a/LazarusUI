@@ -43,7 +43,7 @@ const setup = (config: Partial<TileGesturesConfig> = {}) => {
     setDragging: vi.fn(),
     commitMove: vi.fn(),
   }
-  const { result } = renderHook(() =>
+  const { result, unmount } = renderHook(() =>
     useTileGestures({
       box: { left: 80, top: 160, width: 74, height: 74 },
       landscape: false,
@@ -56,7 +56,7 @@ const setup = (config: Partial<TileGesturesConfig> = {}) => {
     }),
   )
   const of = (kind: string, n = 0) => made.filter((g) => g.kind === kind)[n] as Made
-  return { calls, of, state: result }
+  return { calls, of, state: result, unmount }
 }
 beforeEach(() => void (made.length = 0))
 
@@ -159,5 +159,27 @@ describe('a tile in edit mode', () => {
     })
     expect(calls.setDragging.mock.calls).toEqual([[true], [false]])
     expect(calls.onEdge).toHaveBeenLastCalledWith(0)
+  })
+})
+
+describe('a tile taken away under the finger', () => {
+  it('lets go of a held key', () => {
+    const onPressHold = vi.fn()
+    const { of, unmount } = setup({ onPressHold })
+    act(() => of('LongPress', 1).on.onStart?.())
+    unmount()
+    expect(onPressHold.mock.calls).toEqual([[true], [false]])
+  })
+
+  it('ends its drag, and the page stops flipping', () => {
+    const { calls, of, unmount } = setup({ editing: true })
+    act(() => of('Pan').on.onStart?.())
+    unmount()
+    expect(calls.setDragging.mock.calls).toEqual([[true], [false]])
+    expect(calls.onEdge).toHaveBeenLastCalledWith(0)
+    // one that nobody touched says nothing
+    const idle = setup({ editing: true })
+    idle.unmount()
+    expect(idle.calls.setDragging).not.toHaveBeenCalled()
   })
 })

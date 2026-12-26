@@ -86,6 +86,7 @@ it('a value out of the limits is shown and said as the limit', () => {
 it('the compact slider leaves out its read-out, and takes its colour', () => {
   const { container } = render(<Slider compact readout={false} color="red" value={5} />)
   expect(container.querySelector('.vsl-slider__readout')).toBeNull()
+  expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--vsl-slider-fill')).toBe('red')
 })
 
 it('the fader takes a unit, a format and a colour that depends on the value', () => {

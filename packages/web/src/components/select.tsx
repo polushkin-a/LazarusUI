@@ -183,9 +183,11 @@ export function Select({
       e.preventDefault()
       const next = nextEnabled(ordered, active, e.key === 'ArrowDown' ? 1 : -1)
       if (next >= 0) setActive(next)
-    } else if (e.key === 'Enter' && active >= 0 && ordered[active]) {
+    } else if (e.key === 'Enter') {
+      // Without a match, too: Enter in this box is never a submit of the form around it.
       e.preventDefault()
-      pick(ordered[active])
+      const o = ordered[active]
+      if (o) pick(o)
     }
   }
   const pick = (o: SelectOption) => {
@@ -264,6 +266,7 @@ export function Select({
           <button
             type="button"
             className="vsl-select__browse"
+            disabled={disabled}
             onClick={onBrowse}
             title={labels.browse}
             aria-label={labels.browse}

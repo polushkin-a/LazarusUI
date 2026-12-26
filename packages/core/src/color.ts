@@ -11,6 +11,14 @@ export type RGBA = [number, number, number, number]
 const num = (s: string, full: number, max = full): number =>
   clamp(s.endsWith('%') ? (Number.parseFloat(s) / 100) * full : Number(s), 0, max)
 
+/** A CSS angle in degrees: a bare number (or `deg`), `turn`, `rad` or `grad`. */
+function angleDeg(s: string): number {
+  if (s.endsWith('turn')) return Number.parseFloat(s) * 360
+  if (s.endsWith('grad')) return Number.parseFloat(s) * 0.9
+  if (s.endsWith('rad')) return (Number.parseFloat(s) * 180) / Math.PI
+  return Number.parseFloat(s) // a bare number or `Ndeg`
+}
+
 /** A colour's sRGB channels, or `null` for anything else (named colours, `hsl()`, `var(--…)`, `color-mix()`). */
 export function parseColor(colour: string): RGBA | null {
   const c = colour.trim().toLowerCase()
@@ -28,7 +36,7 @@ export function parseColor(colour: string): RGBA | null {
   const [p0, p1, p2, alpha] = parts as [string, string, string, string?]
   const a = alpha === undefined ? 1 : num(alpha, 1)
   if (c.startsWith('oklch')) {
-    const rgb = parseColor(oklch(num(p0, 1), num(p1, 0.4, Number.POSITIVE_INFINITY), Number.parseFloat(p2)))
+    const rgb = parseColor(oklch(num(p0, 1), num(p1, 0.4, Number.POSITIVE_INFINITY), angleDeg(p2)))
     return rgb && !Number.isNaN(a) ? [rgb[0], rgb[1], rgb[2], a] : null
   }
   const [r, g, b] = [num(p0, 255), num(p1, 255), num(p2, 255)]

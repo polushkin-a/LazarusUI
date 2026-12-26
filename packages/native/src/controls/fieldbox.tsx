@@ -9,6 +9,7 @@ import {
   type TextInputProps,
   type TextStyle,
   View,
+  type ViewProps,
   type ViewStyle,
 } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
@@ -27,6 +28,11 @@ export const BARE_INPUT = {
   outlineStyle: 'none',
   outlineWidth: 0,
 } as unknown as TextStyle
+
+/** A mouse press on a part of a field (react-native-web) leaves focus in its input. */
+export const KEEP_FOCUS = {
+  onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault(),
+} as ViewProps
 
 export function Caption({ t, label, required }: { t: Theme; label: string; required?: boolean }) {
   return (
@@ -159,6 +165,8 @@ const FIELD_H: Record<FieldSize, number> = { default: 44, medium: 40, small: 36 
 export interface FieldProps extends InputAccess {
   /** Text above the field, and its accessible name. */
   label?: string
+  /** Names the field without a visible label; else its placeholder does. */
+  'aria-label'?: string
   /** Adds a red `*` after the label. */
   required?: boolean
   /** A quiet note below. */
@@ -194,7 +202,7 @@ export function FieldBox({
   box,
   handle,
   children,
-}: Omit<FieldProps, 't' | 'placeholder' | 'readOnly' | keyof InputAccess> & {
+}: Omit<FieldProps, 't' | 'aria-label' | 'placeholder' | 'readOnly' | keyof InputAccess> & {
   t: Theme
   focus?: boolean
   onPress: () => void

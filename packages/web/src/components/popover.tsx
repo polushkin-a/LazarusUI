@@ -6,7 +6,7 @@
 // --vsl-popover-radius 20 · --vsl-popover-bg · --vsl-popover-shadow · --vsl-popover-max-width 360 · --vsl-z-popover.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { type PopupProps, usePopup } from '../overlay'
-import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
+import { type NativeProps, rootProps, type StyleProps, useMergedRef, shows } from '../system'
 import './popover.css'
 
 export interface PopoverProps
@@ -42,7 +42,7 @@ export function Popover({
       {p.trigger}
       {p.open && (
         <div
-          aria-labelledby={rest['aria-label'] ? undefined : title ? titleId : p.triggerId}
+          aria-labelledby={rest['aria-label'] ? undefined : shows(title) ? titleId : p.triggerId}
           {...rest}
           {...p.layerProps}
           ref={layer}
@@ -50,7 +50,7 @@ export function Popover({
           className={className}
           style={style}
         >
-          {title && (
+          {shows(title) && (
             <div className="vsl-popover__title" id={titleId}>
               {title}
             </div>

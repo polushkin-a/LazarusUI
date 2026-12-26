@@ -1,7 +1,7 @@
 // The site chrome: a sticky top bar (logo, sections, palette picker, scheme toggle, repository link) and, on the
 // docs pages, a sidebar with the guides and every component grouped like MUI's.
 import { Icon, IconButton, PALETTE_LIST, type Palette, Row, Text } from '@vessel-ui/web'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { el } from './el'
 import { GROUPS, PAGES } from './content'
 import { href } from './router'
@@ -91,9 +91,14 @@ function TopBar({ route, menuOpen, onMenu }: { route: string; menuOpen: boolean;
 }
 
 /** Every page of the site. On a narrow screen it covers the page, once `open`. */
-function SideNav({ route, open }: { route: string; open: boolean }) {
+function SideNav({ route, open, onPick }: { route: string; open: boolean; onPick: () => void }) {
   return (
-    <Side data-open={open || undefined} aria-label="Documentation">
+    <Side
+      data-open={open || undefined}
+      aria-label="Documentation"
+      // The page it covers may be the one that is picked: then no route changes, and it closes all the same.
+      onClick={(e: MouseEvent) => (e.target as Element).closest('a') && onPick()}
+    >
       <SideHead style={{ marginTop: 0 }}>Guides</SideHead>
       {GUIDES.map((g) => (
         <SideLink
@@ -130,18 +135,18 @@ function SideNav({ route, open }: { route: string; open: boolean }) {
 function useMenu(route: string) {
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [route])
-  return { open, toggle: () => setOpen((o) => !o) }
+  return { open, toggle: () => setOpen((o) => !o), close: () => setOpen(false) }
 }
 
 /** The top bar of the landing page, with the same menu as the docs on a narrow screen. */
 export function LandingBar({ route }: { route: string }) {
-  const { open, toggle } = useMenu(route)
+  const { open, toggle, close } = useMenu(route)
   return (
     <>
       <TopBar route={route} menuOpen={open} onMenu={toggle} />
       {open && (
         <Menu>
-          <SideNav route={route} open />
+          <SideNav route={route} open onPick={close} />
         </Menu>
       )}
     </>
@@ -149,12 +154,12 @@ export function LandingBar({ route }: { route: string }) {
 }
 
 export function DocsLayout({ route, children }: { route: string; children: ReactNode }) {
-  const { open, toggle } = useMenu(route)
+  const { open, toggle, close } = useMenu(route)
   return (
     <>
       <TopBar route={route} menuOpen={open} onMenu={toggle} />
       <Layout>
-        <SideNav route={route} open={open} />
+        <SideNav route={route} open={open} onPick={close} />
         <Main>{children}</Main>
       </Layout>
     </>

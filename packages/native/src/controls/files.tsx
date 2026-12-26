@@ -157,10 +157,11 @@ export function DropArea({
   const ic = DROP_ICON[s]
   const head = title ?? (s === 'over' ? labels.over : labels.title)
   const subText = sub ?? (s === 'idle' ? <Text style={{ ...ui(700), color: t.primary }}>{labels.browse}</Text> : null)
+  const off = s === 'disabled' || s === 'uploading'
   return (
     <Pressable
-      {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, s === 'disabled')}
-      disabled={s === 'disabled'}
+      {...a11yProps({ label: head, state: { busy: s === 'uploading' } }, off)}
+      disabled={off}
       onPress={onClick}
       {...handleProps(box)}
       style={[

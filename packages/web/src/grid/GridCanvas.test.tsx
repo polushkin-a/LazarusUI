@@ -376,3 +376,126 @@ describe('GridCanvas work per render', () => {
     expect(rule).toHaveBeenCalled()
   })
 })
+
+describe('GridCanvas while something else changes', () => {
+  const at = (key: string) => {
+    const s = tile(key).style
+    return [s.getPropertyValue('--_x'), s.getPropertyValue('--_y')].map((v) => Number.parseFloat(v))
+  }
+  const lift = (el: Element) => {
+    vi.useFakeTimers()
+    fireEvent.pointerDown(el, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+    act(() => void vi.advanceTimersByTime(600))
+    vi.useRealTimers()
+  }
+  const drop = () => act(() => void fireEvent.pointerUp(window, { pointerId: 1 }))
+
+  it('a tile held by the keyboard sees the others as they are now', () => {
+    render(<Grid />)
+    const a = tile('a')
+    act(() => a.focus())
+    key(a, ' ')
+    key(a, 'ArrowDown')
+    const before = at('b')
+    act(() => setOutside(ITEMS.map((w) => (w.key === 'b' ? { ...w, x: 2 } : w))))
+    expect(at('b')[0]).toBeGreaterThan(before[0] as number)
+  })
+
+  it('…and one held by the pointer too; when the held one is removed the rest stay as they are', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 350, 170))
+    render(<Grid />)
+    lift(tile('a'))
+    act(() => void fireEvent.pointerMove(window, { pointerId: 1, clientX: 10, clientY: 100 }))
+    const before = at('b')
+    act(() => setOutside(ITEMS.map((w) => (w.key === 'b' ? { ...w, x: 2 } : w))))
+    expect(at('b')[0]).toBeGreaterThan(before[0] as number)
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'a')))
+    expect(at('b')).toEqual(before)
+    drop()
+    vi.restoreAllMocks()
+  })
+
+  it('a held tile that is removed is held no more: the keys are the next tile’s own', () => {
+    const onChange = vi.fn()
+    render(<Grid onChange={onChange} />)
+    key(tile('a'), ' ')
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'a')))
+    key(tile('b'), ' ')
+    expect(screen.getByText('b, 1×1 picked up.')).toBeTruthy()
+  })
+
+  it('a key held down acts once: Space picks up and stays, Delete removes one tile', () => {
+    const [onRemove, onChange] = [vi.fn(), vi.fn()]
+    render(<Grid onRemove={onRemove} onChange={onChange} />)
+    const a = tile('a')
+    key(a, ' ')
+    key(a, ' ', { repeat: true })
+    expect(a.dataset.held).toBe('true')
+    key(a, 'ArrowRight', { repeat: true }) // an arrow goes on
+    expect(screen.getByText('Column 2, row 1, page 1.')).toBeTruthy()
+    key(a, 'Escape')
+    key(a, 'Delete')
+    key(tile('b'), 'Delete', { repeat: true })
+    expect(onRemove.mock.calls).toEqual([['a']])
+  })
+
+  it('a grid that keeps its page steps back from one that has emptied; a given page is the app’s', () => {
+    const two = [...ITEMS, { key: 'd', x: 0, y: 2, w: 1, h: 1 }]
+    const props = { cell: 80, cols: 4, rows: 2, allowedSizes: () => [] as [number, number][], onChange: () => {} }
+    const renderTile = (w: GridItem) => w.key
+    const names = () => screen.queryAllByRole('group').flatMap((g) => g.dataset.key ?? [])
+    const { rerender } = render(<GridCanvas {...props} renderTile={renderTile} items={two} defaultPage={1} />)
+    expect(names()).toEqual(['d'])
+    rerender(<GridCanvas {...props} renderTile={renderTile} items={ITEMS} defaultPage={1} />)
+    expect(names()).toEqual(['a', 'b', 'c'])
+    const onPageChange = vi.fn()
+    const given = { ...props, renderTile, page: 1, onPageChange }
+    rerender(<GridCanvas key="2" {...given} items={two} />)
+    rerender(<GridCanvas key="2" {...given} items={ITEMS} />)
+    expect(onPageChange).not.toHaveBeenCalled()
+  })
+
+  it('a held tile that is removed and brought back by an undo is not in the hand again', () => {
+    render(<Grid />)
+    act(() => tile('a').focus())
+    key(tile('a'), ' ')
+    key(tile('a'), 'ArrowDown')
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'a')))
+    expect(screen.getByText('Move cancelled.')).toBeTruthy()
+    act(() => setOutside(ITEMS))
+    const [x, y] = at('a')
+    key(tile('a'), 'ArrowDown')
+    expect(at('a')).toEqual([x, y])
+    expect(screen.getByText('Move cancelled.')).toBeTruthy()
+  })
+
+  it('another tile that is taken away leaves the resize ghost of this one', () => {
+    const { container } = render(<Grid />)
+    act(() => tile('a').focus())
+    fireEvent.pointerMove(tile('b'))
+    for (const pad of tile('b').querySelectorAll('.vsl-grid-canvas__pad')) fireEvent.pointerEnter(pad)
+    fireEvent.pointerEnter(container.querySelector('.vsl-grid-canvas__arrows button:not(:disabled)') as Element)
+    expect(container.querySelector('.vsl-grid-canvas__placed')).not.toBeNull()
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'a')))
+    expect(container.querySelector('.vsl-grid-canvas__placed')).not.toBeNull()
+  })
+
+  it('a tile removed or locked with a resize shown takes its ghost with it', () => {
+    const { container } = render(<Grid onRemove={() => {}} />)
+    const ghost = () => container.querySelector('.vsl-grid-canvas__placed')
+    const show = () => {
+      act(() => tile('b').focus())
+      for (const pad of container.querySelectorAll('.vsl-grid-canvas__pad')) fireEvent.pointerEnter(pad)
+      const arrow = container.querySelector('.vsl-grid-canvas__arrows button:not(:disabled)') as Element
+      fireEvent.pointerEnter(arrow)
+      expect(ghost()).not.toBeNull()
+    }
+    show()
+    act(() => setOutside(ITEMS.map((w) => (w.key === 'b' ? { ...w, locked: true } : w))))
+    expect(ghost()).toBeNull()
+    act(() => setOutside(ITEMS))
+    show()
+    act(() => setOutside(ITEMS.filter((w) => w.key !== 'b')))
+    expect(ghost()).toBeNull()
+  })
+})

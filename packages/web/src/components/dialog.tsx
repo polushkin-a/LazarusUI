@@ -11,7 +11,7 @@ import { useLabels } from '@vessel-ui/core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { Icon, type IconSource } from '../Icon'
 import { useModal, useScrim } from '../overlay'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import { Button } from './buttons'
 import './dialog.css'
 
@@ -19,7 +19,7 @@ export interface DialogProps extends StyleProps, NativeProps<HTMLAttributes<HTML
   open: boolean
   /** Cancel, Esc and a press on the scrim ask for this; set `open` to false in it. */
   onClose?: () => void
-  /** The confirm button. */
+  /** The confirm button. With only one of `onClose` and `onConfirm` the dialog has one button, and that calls it. */
   onConfirm?: () => void
   /** Icon in a chip above the title. */
   icon?: IconSource
@@ -62,6 +62,9 @@ function Panel({
   ...props
 }: Omit<DialogProps, 'open'>) {
   const labels = useLabels('dialog')
+  // Something to say, or a step that can't be refused: no second button that would do nothing.
+  const two = !onClose === !onConfirm
+  const onCancel = two && tone === 'crit'
   const id = useId()
   const ref = useRef<HTMLDialogElement>(null)
   useModal(ref, !inline, onClose)
@@ -73,7 +76,7 @@ function Panel({
     ...cardProps
   } = props
   const { className, style, rest } = rootProps('vsl-dialog', cardProps)
-  const textId = text ? `${id}-b` : undefined
+  const textId = shows(text) ? `${id}-b` : undefined
   return (
     <dialog
       ref={ref}
@@ -95,7 +98,7 @@ function Panel({
         <h2 className="vsl-dialog__title" id={`${id}-t`}>
           {title}
         </h2>
-        {text && (
+        {shows(text) && (
           <div className="vsl-dialog__text" id={textId}>
             {text}
           </div>
@@ -104,13 +107,15 @@ function Panel({
         <div className="vsl-dialog__actions">
           {actions ?? (
             <>
-              <Button variant="text" data-autofocus={!inline && tone === 'crit' ? '' : undefined} onClick={onClose}>
-                {cancelLabel ?? labels.cancel}
-              </Button>
+              {two && (
+                <Button variant="text" data-autofocus={!inline && onCancel ? '' : undefined} onClick={onClose}>
+                  {cancelLabel ?? labels.cancel}
+                </Button>
+              )}
               <Button
                 variant={tone === 'crit' ? 'danger' : 'filled'}
-                data-autofocus={!inline && tone !== 'crit' ? '' : undefined}
-                onClick={onConfirm}
+                data-autofocus={!inline && !onCancel ? '' : undefined}
+                onClick={onConfirm ?? onClose}
               >
                 {confirmLabel ?? labels.confirm}
               </Button>

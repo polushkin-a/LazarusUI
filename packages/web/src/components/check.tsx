@@ -67,7 +67,8 @@ export function Check({
   }
   // Presentational: no handler, no label, not uncontrolled — a row around it owns the state.
   if (!onChange && label == null && onProp !== undefined) {
-    const { className, style, rest } = rootProps('vsl-check', props)
+    const { error: _, helper: __, ...own } = props // lines under a checkbox of its own
+    const { className, style, rest } = rootProps('vsl-check', own)
     return (
       // A span: it sits inside the row's <button> (MultiSelect, a tree row), where a div isn't allowed.
       <span

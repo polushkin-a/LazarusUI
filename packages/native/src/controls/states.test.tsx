@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { getTheme } from '@vessel-ui/core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Button, Fab, IconButton } from './buttons'
-import { Badge, Loader } from './feedback'
+import { Badge } from './feedback'
+import { Loader } from './loader'
 import { FloatingTabBar } from './floatbar'
 import { Breadcrumbs } from './breadcrumbs'
 import { Chip } from './chip'
@@ -72,7 +73,7 @@ it('a hovered radio ring and back button fill s3', () => {
   render(
     <>
       <RadioGroup t={t} options={options} value="a" onChange={none} />
-      <Breadcrumbs t={t} path={['Home', 'Files']} />
+      <Breadcrumbs t={t} path={['Home', 'Files']} onBack={none} />
     </>,
   )
   const [on, off] = screen.getAllByRole('radio') as [HTMLElement, HTMLElement]

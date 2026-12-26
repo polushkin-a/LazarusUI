@@ -10,15 +10,17 @@ export interface StripView {
   content: number
 }
 
-export function useStrip(value: string, onView?: (v: StripView) => void) {
+/** `pad`: what lies over each end of the row (an arrow); the chosen option stands clear of it. */
+export function useStrip(value: string, onView?: (v: StripView) => void, pad = 0) {
   const ref = useRef<ScrollViewInstance>(null)
   const at = useRef<StripView>({ x: 0, view: 0, content: 0 })
   const items = useRef<Record<string, { x: number; width: number }>>({})
   const show = () => {
     const item = items.current[value]
-    const { x, view } = at.current
+    const { x, view, content } = at.current
     if (!item || !view) return
-    const to = item.x < x ? item.x : Math.max(x, item.x + item.width - view)
+    const near = item.x - pad < x ? item.x - pad : Math.max(x, item.x + item.width + pad - view)
+    const to = Math.max(0, content ? Math.min(near, content - view) : near)
     if (to !== x) ref.current?.scrollTo({ x: to, animated: false })
   }
   useEffect(show, [value])

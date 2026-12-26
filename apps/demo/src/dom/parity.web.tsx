@@ -96,7 +96,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
       <IconButton title="Settings" icon="settings" tonal />
       <IconButton title="Mute" icon="mic_off" selected />
       <IconButton title="Settings" icon="settings" disabled />
-      <Fab title="Add" icon="add" />
+      <Fab title="Add" icon="add" iconSize={30} />
     </Row>
   ),
   segmented: function Seg() {
@@ -174,9 +174,9 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
   },
   breadcrumbs: () => (
     <Row col>
-      <Breadcrumbs path={D.CRUMBS} />
-      <Breadcrumbs path={D.CRUMBS} collapse />
-      <Breadcrumbs path={['Projects']} canBack={false} />
+      <Breadcrumbs path={D.CRUMBS} onBack={() => {}} onNavigate={() => {}} />
+      <Breadcrumbs path={D.CRUMBS} collapse separator="›" onBack={() => {}} onNavigate={() => {}} />
+      <Breadcrumbs path={['Projects']} canBack={false} onBack={() => {}} />
     </Row>
   ),
   textField: function Tf() {
@@ -208,7 +208,7 @@ export const DOM_SPECS: Record<string, () => ReactNode> = {
     return (
       <Row col>
         <SecretField label="Client secret" value={a} onChange={setA} helper="Stored on this device only" />
-        <SecretField label="Token" value={b} onChange={setB} />
+        <SecretField label="Token" value={b} onChange={setB} visibleChars={2} />
       </Row>
     )
   },

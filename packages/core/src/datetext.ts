@@ -74,8 +74,8 @@ export function writeDay(iso: string, { locale, format }: DayFormat): string {
 }
 
 /** The month a word names, by its first letters ("mar", "Sept"; three at least, or the whole of a short one, "三月"),
- * and the text without it. */
-function takeMonth(text: string, locale?: string): { month: number; rest: string } | null {
+ * or null. */
+function takeMonth(text: string, locale?: string): number | null {
   for (const [word] of text.matchAll(/\p{L}[\p{L}\p{M}]+/gu)) {
     const typed = word.toLocaleLowerCase(locale)
     const named = Array.from({ length: 12 }, (_, i) => i + 1).filter((m) =>
@@ -84,7 +84,7 @@ function takeMonth(text: string, locale?: string): { month: number; rest: string
         return typed.length > 2 ? name.startsWith(typed) : name === typed
       }),
     )
-    if (named.length === 1) return { month: named[0] as number, rest: text.replace(word, ' ') }
+    if (named.length === 1) return named[0] as number
   }
   return null
 }
@@ -103,15 +103,17 @@ function cut(digits: string, order: Key[]): { order: Key[]; nums: string[] }[] {
 
 function dayOf(order: Key[], nums: string[], month = 0): string | null {
   const p: DayParts = { y: 0, m: month, d: 0 }
-  order.forEach((k, i) => {
+  for (const [i, k] of order.entries()) {
     const n = nums[i] as string
+    // Three digits: neither a short year nor a full one yet, but a year half typed.
+    if (k === 'y' && n.length === 3) return null
     p[k] = Number(n)
     if (k === 'y' && n.length <= 2) {
       const now = new Date().getFullYear()
       const century = Math.floor(now / 100) * 100
       p.y += p.y + century > now + 20 ? century - 100 : century
     }
-  })
+  }
   return isoDay(p)
 }
 
@@ -133,10 +135,10 @@ export function parseDay(typed: string, format: DayFormat = {}): string | null {
     }
     return null
   }
-  const named = nums.length === 2 && takeMonth(text, locale)
-  if (!named) return null
+  const month = nums.length === 2 ? takeMonth(text, locale) : null
+  if (month === null) return null
   const two = nums[0]?.length === 4 ? (['y', 'd'] as Key[]) : order.filter((k) => k !== 'm')
-  return dayOf(two, nums, named.month)
+  return dayOf(two, nums, month)
 }
 
 /**

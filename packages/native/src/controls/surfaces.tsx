@@ -1,8 +1,9 @@
 // RN twins of web/components/listrow and emptystate — ListRow, EmptyState.
-import { Text, View } from 'react-native'
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { isRtl, mono, Squish, ui, useT, rad, px, sized } from './base'
+import { TOUCH, a11yProps, isRtl, mono, ui, usePressScale, useT, rad, px, sized } from './base'
+import { Button } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** List row: an h60 --vsl-s2 settings row — 36 icon chip, title/sub and a trailing value / slot / chevron. */
@@ -33,65 +34,88 @@ export function ListRow({
   t?: Theme
 } & StyleProps) {
   const t = useT(tp)
-  const look = (lit: boolean) =>
-    sized(t, {
-      alignSelf: 'stretch',
-      opacity: disabled ? 0.45 : 1,
-      minHeight: 60,
-      borderRadius: rad(t, 18),
-      backgroundColor: lit ? t.s3 : t.s2,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingVertical: 8,
-      paddingLeft: 12,
-      paddingRight: 14,
-    })
-  const content = (
-    <>
-      {leading ??
-        (icon ? (
-          <View
-            style={sized(t, {
+  const { state, handlers, transform: scaled } = usePressScale(0.98, disabled)
+  const { transform, ...own } = boxStyle(box)
+  // With `onClick` a pressable lies under the content, named by its words and read as one button: a control in `right`
+  // is then reached on its own, where a pressable around it all would hide it from a screen reader.
+  const words = onClick ? { 'aria-hidden': true, style: TOUCH.none } : null
+  return (
+    <Animated.View
+      {...handleProps(box)}
+      style={[
+        sized(t, {
+          alignSelf: 'stretch',
+          opacity: disabled ? 0.45 : 1,
+          minHeight: 60,
+          borderRadius: rad(t, 18),
+          backgroundColor: onClick && (state.hovered || state.pressed) ? t.s3 : t.s2,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingVertical: 8,
+          paddingLeft: 12,
+          paddingRight: 14,
+        }),
+        own,
+        { transform: scaled(transform) },
+      ]}
+    >
+      {onClick ? (
+        <Pressable
+          {...a11yProps({ label: [title, sub, value].filter((x) => x != null && x !== '').join(', ') }, disabled)}
+          disabled={disabled}
+          onPress={onClick}
+          {...handlers}
+          style={[StyleSheet.absoluteFill, { borderRadius: own.borderRadius ?? px(t, rad(t, 18)) }]}
+        />
+      ) : null}
+      {leading ? (
+        <View {...words}>{leading}</View>
+      ) : icon ? (
+        <View
+          {...words}
+          style={[
+            sized(t, {
               width: 36,
               height: 36,
               borderRadius: rad(t, 12),
               backgroundColor: t.s3,
               alignItems: 'center',
               justifyContent: 'center',
-            })}
-          >
-            <Icon name={icon} size={px(t, 20)} color={t.on} />
-          </View>
-        ) : null)}
-      <View style={{ flex: 1, minWidth: 0 }}>
+            }),
+            words?.style,
+          ]}
+        >
+          <Icon name={icon} size={px(t, 20)} color={t.on} />
+        </View>
+      ) : null}
+      <View {...words} style={[{ flex: 1, minWidth: 0 }, words?.style]}>
         <Text style={sized(t, { ...ui(700), fontSize: 14, color: t.on })}>{title}</Text>
         {sub ? <Text style={sized(t, { ...ui(400), fontSize: 12, color: t.onVar })}>{sub}</Text> : null}
       </View>
-      {value ? <Text style={sized(t, { ...mono(700), fontSize: 14, color: t.on })}>{value}</Text> : null}
-      {right}
-      {chevron ? <Icon name={isRtl() ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.onVar} /> : null}
-    </>
-  )
-  // A static row answers no press, and its `right` control is reached on its own.
-  if (!onClick)
-    return (
-      <View {...handleProps(box)} style={[look(false), boxStyle(box)]}>
-        {content}
-      </View>
-    )
-  return (
-    <Squish
-      box={box}
-      scale={disabled ? 1 : 0.98}
-      disabled={disabled}
-      // One button, read as a whole.
-      a11y={{ label: [title, sub, value].filter(Boolean).join(', ') }}
-      onPress={onClick}
-      style={({ hovered, pressed }) => look(!disabled && (hovered || pressed))}
-    >
-      {content}
-    </Squish>
+      {value ? (
+        <View {...words}>
+          <Text style={sized(t, { ...mono(700), fontSize: 14, color: t.on })}>{value}</Text>
+        </View>
+      ) : null}
+      {onClick && right ? (
+        // What takes no press of its own there (a badge) passes it on to the row.
+        <View
+          onStartShouldSetResponder={() => !disabled}
+          onResponderRelease={onClick}
+          style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 })}
+        >
+          {right}
+        </View>
+      ) : (
+        right
+      )}
+      {chevron ? (
+        <View {...words}>
+          <Icon name={isRtl() ? 'chevron_left' : 'chevron_right'} size={px(t, 20)} color={t.onVar} />
+        </View>
+      ) : null}
+    </Animated.View>
   )
 }
 
@@ -141,22 +165,9 @@ export function EmptyState({
       ) : null}
       {children ??
         (action ? (
-          <Squish
-            onPress={action.onClick}
-            style={({ pressed }) =>
-              sized(t, {
-                minHeight: 32,
-                paddingHorizontal: 14,
-                borderRadius: rad(t, pressed ? 10 : 16),
-                backgroundColor: t.pc,
-                justifyContent: 'center',
-              })
-            }
-          >
-            <Text style={sized(t, { ...ui(700), fontSize: 13, letterSpacing: -0.13, color: t.onPc })}>
-              {action.label}
-            </Text>
-          </Squish>
+          <Button variant="tonal" size="small" t={t} onClick={action.onClick}>
+            {action.label}
+          </Button>
         ) : null)}
     </View>
   )
