@@ -20,7 +20,7 @@ export const NAVIGATION: DocPage[] = [
         title: 'Scrollable',
         code: `<ScrollableTabs width={380} defaultValue="media"
   options={['Overview', 'Media', 'Messages', 'Calendar', 'Weather', 'Video', 'Music', 'Contacts'].map((l) => ({
-    value: l.toLowerCase(), label: l, off: l === 'Video' }))} />`,
+    value: l.toLowerCase(), label: l, disabled: l === 'Video' }))} />`,
       },
     ],
     tokens: [

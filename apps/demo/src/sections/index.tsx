@@ -48,7 +48,7 @@ export function Overview({ t }: { t: Theme }) {
   const pkgs: [string, string][] = [
     [
       '@vessel-ui/core',
-      'Pure TS engine: 23 oklch palettes → Theme tokens, grid geometry, collisions + minimal-shift fit, paging, snap / one-cell resize math, chrome geometry, icon paths, web CSS. No React. 100% unit-covered.',
+      'Pure TS engine: 23 oklch palettes → Theme tokens, grid geometry, collisions + minimal-shift fit, paging, snap / one-cell resize math, chrome geometry, icon paths, web CSS. No React in it but the hooks both renderers share. 100% unit-covered.',
     ],
     [
       '@vessel-ui/native',
@@ -56,7 +56,7 @@ export function Overview({ t }: { t: Theme }) {
     ],
     [
       '@vessel-ui/web',
-      'React DOM (static CSS): 40+ controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the mouse grid with a <body> drag portal, red/green ghosts and page flips. Controls compares every one against its RN twin.',
+      'React DOM (static CSS): 40+ controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM chrome, and GridCanvas — the same grid for mouse, touch and keyboard, with red/green ghosts and page flips. Controls compares every one against its RN twin.',
     ],
   ]
   return (
@@ -96,14 +96,12 @@ export function ThemeSection({
   scheme: Scheme
   onPalette: (p: Palette) => void
 }) {
-  const tokens = Object.entries(t)
-    .filter(([, v]) => typeof v === 'string' && /^(#|rgb)/.test(v as string))
-    .slice(0, 23)
+  const tokens = Object.entries(t).filter(([, v]) => typeof v === 'string' && /^(#|rgb)/.test(v))
   return (
     <Section
       t={t}
       title="Theme"
-      intro="23 palettes, each four oklch numbers, generated into ~23 sRGB tokens per scheme (native RN needs resolved colours, so the oklch math runs in core). Tap a palette — the whole demo follows."
+      intro="23 palettes, each four oklch numbers, generated into a set of sRGB tokens per scheme (native RN needs resolved colours, so the oklch math runs in core). Tap a palette — the whole demo follows."
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {PALETTE_LIST.map((p) => {
@@ -112,6 +110,8 @@ export function ThemeSection({
           return (
             <Pressable
               key={p.name}
+              role="button"
+              aria-pressed={on}
               onPress={() => onPalette(p.name)}
               style={{
                 width: 150,

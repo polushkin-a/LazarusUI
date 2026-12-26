@@ -57,6 +57,7 @@ export function SecretField({
   required,
   disabled,
   defaultEditing,
+  visibleChars = 4,
   labels: own,
   inputProps,
   inputRef,
@@ -80,6 +81,8 @@ export function SecretField({
   disabled?: boolean
   /** Start in edit mode (default: only when empty). */
   defaultEditing?: boolean
+  /** How many leading characters stay visible when masked (only on a secret at least 3× as long). Default 4. */
+  visibleChars?: number
   /** Button labels, as on the DOM field. */
   labels?: LabelsOf<'secretField'>
   t?: Theme
@@ -116,7 +119,7 @@ export function SecretField({
     setReveal(false)
     if (value) setEditing(false)
   }
-  const masked = maskSecret(value)
+  const masked = maskSecret(value, visibleChars)
   const pill = {
     minHeight: 44,
     borderRadius: rad(t, 14),

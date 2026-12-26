@@ -136,5 +136,31 @@ const write = (name, api) => {
   writeFileSync(join(here, '../src', name), `${JSON.stringify(api, null, 2)}\n`)
   console.log(`${name}: ${Object.keys(api).length} components`)
 }
-write('api.json', read(files, web))
-write('api-native.json', read(nativeFiles, native))
+const [dom, rn] = [read(files, web), read(nativeFiles, native)]
+write('api.json', dom)
+write('api-native.json', rn)
+
+// A prop of the web that its React Native twin lacks is either the browser's business (below, and in docs/native.md) or
+// was forgotten.
+const BROWSER = new Set(
+  // forms and links, headings, keys and drops, what is a style there
+  [
+    ...['name', 'type', 'autoFocus', 'accept', 'multiple', 'resize', 'floating', 'hotkey', 'areaHeight', 'fieldHeight'],
+    ...['href', 'render', 'renderLink', 'headingLevel', 'startAdornment', 'width'],
+    ...['Button.color', 'Button.textColor', 'Button.radius', 'Button.fontSize', 'IconButton.color'],
+    ...['Note.color', 'Note.textColor', 'ConnectedGroup.grow', "ToastRegion.'aria-label'"],
+    ...['Check.value', 'Toggle.value', 'Toggle.required'],
+    ...['as', 'fontFamily', 'monoFamily', 'fonts', 'paint'].map((p) => `VesselProvider.${p}`),
+  ],
+)
+const forgotten = Object.keys(dom).flatMap((name) => {
+  const twin = rn[name] && new Set(rn[name].props.map((p) => p.name))
+  return dom[name].props
+    .map((p) => p.name)
+    .filter((p) => twin && !twin.has(p) && !BROWSER.has(p) && !BROWSER.has(`${name}.${p}`))
+    .map((p) => `${name}.${p}`)
+})
+if (forgotten.length) {
+  console.error(`Not in @vessel-ui/native, and not listed as the browser's: ${forgotten.join(', ')}`)
+  process.exit(1)
+}

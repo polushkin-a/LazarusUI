@@ -5,7 +5,7 @@ browser. Colours, geometry and every grid decision come from `@vessel-ui/core`, 
 
 ## Set up
 
-Install `@vessel-ui/native` ([Getting started](#/docs/getting-started)), then the peers with `npx expo install` (or your
+Install `@vessel-ui/native` ([Getting started](getting-started.md)), then the peers with `npx expo install` (or your
 package manager in a bare app):
 
 | Package                                                                            | Needed for                              |
@@ -53,7 +53,7 @@ export function App() {
 ```
 
 `theme={createTheme({ … })}` passes a theme of your own instead of `palette` and `scheme`. `labels` and `locale` are
-your app's words and language, see [Props, texts and links](#/docs/props). In your own components,
+your app's words and language, see [Props, texts and links](props.md). In your own components,
 `useT()` returns the current theme with its colours as plain strings: `t.bg`, `t.primary`, `t.onVar`.
 
 ### Sizes, corners and fonts of your own
@@ -136,6 +136,9 @@ the props the React Native twin takes. The differences:
 - **`Drawer`** can be dragged back to the edge by its head.
 - **`Alert`** has the name of React Native's own `Alert`, which opens a system dialog: rename one where you import both.
 - **No `render`.** To open another screen, handle `onClick`.
+- **No colour or font props on `Button`, `IconButton` and `Note`**, and no `grow` for the members of a `ConnectedGroup`
+  (there it is the layout prop): use `style`, or a `theme` of your own.
+- **No `name` and no `required` on `Toggle`**: there is no form to submit.
 - **`ShortcutRecorder`** records only in the browser: a phone has no keyboard to read, so there it shows a combination and
   clears it.
 - **`PageStrip`** reorders its cards by a drag and by the screen reader's actions; there is no Alt with the arrows.
@@ -190,9 +193,9 @@ handlers run besides the field's own. `FieldText` is a bare `TextInput`: its `re
 ## The grid
 
 `GridView` is the touch twin of the web `GridCanvas`: pages you swipe, tiles you hold to drag. See
-[GridView](#/components/grid-view) for a full example, its props and how it works with a screen reader.
+[GridView](https://polushkin-a.github.io/LazarusUI/#/components/grid-view) for a full example, its props and how it works with a screen reader.
 
-Collision rules, speed and the engine are in [The grid](#/docs/grid).
+Collision rules, speed and the engine are in [The grid](grid.md).
 
 ## Accessibility
 

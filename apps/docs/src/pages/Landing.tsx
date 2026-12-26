@@ -17,6 +17,7 @@ import {
   View,
 } from '@vessel-ui/web'
 import type { CSSProperties } from 'react'
+import { version } from '../../package.json'
 import { el } from '../el'
 import { GROUPS, PAGES } from '../content'
 import { Code } from '../live/Live'
@@ -129,7 +130,7 @@ export function Landing() {
               <Badge tone="pc" icon="auto_awesome">
                 React 19 · DOM + Native
               </Badge>
-              <Badge mono>v0.1</Badge>
+              <Badge mono>v{version}</Badge>
             </Row>
             <Headline>
               One design.

@@ -4,7 +4,7 @@ import { type Token, lexer, parser } from 'marked'
 import { type MouseEvent, useMemo } from 'react'
 import { el } from '../el'
 import { Code } from '../live/Live'
-import { anchorOf, withHeadingIds } from './anchors'
+import { anchorOf, siteLinks, withHeadingIds } from './anchors'
 
 const Prose = el('div', 'site-prose')
 
@@ -14,7 +14,7 @@ export function GuidePage({ source }: { source: string }) {
     let run: Token[] = []
     const used = new Map<string, number>()
     const flush = () => {
-      if (run.length) out.push({ kind: 'html', html: withHeadingIds(parser(run as never), used) })
+      if (run.length) out.push({ kind: 'html', html: siteLinks(withHeadingIds(parser(run as never), used)) })
       run = []
     }
     for (const t of lexer(source)) {

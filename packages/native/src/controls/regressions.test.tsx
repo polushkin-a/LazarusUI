@@ -4,7 +4,8 @@ import { Animated, Keyboard, PanResponder, type PanResponderCallbacks, Platform,
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { layout } from '../../vite/layout'
 import { Breadcrumbs } from './breadcrumbs'
-import { Button, IconButton } from './buttons'
+import { Button, Fab, IconButton } from './buttons'
+import { IconGrid } from './icongrid'
 import { Card } from './card'
 import { Chip } from './chip'
 import { Combobox } from './combobox'
@@ -349,4 +350,23 @@ it('UndoBar: grows with the scale and says what happened', () => {
   const bar = screen.getByRole('status')
   expect([getComputedStyle(bar).minHeight, bar.getAttribute('aria-live')]).toEqual(['96px', 'polite'])
   expect(bar.querySelector('svg')?.getAttribute('width')).toBe('36')
+})
+
+it('what the web can set is set here too: a separator, the characters left to see, the size of a glyph', () => {
+  render(<Breadcrumbs path={['A', 'B', 'C']} separator="›" />)
+  expect(screen.getAllByText('›')).toHaveLength(2)
+  render(<SecretField defaultValue="abcdefghijklmnopqrstuvwxyz" visibleChars={6} />)
+  expect(screen.getByText(/^abcdef[^g]/)).toBeTruthy()
+  const { container } = render(
+    <>
+      <Button icon="add" iconSize={30}>
+        Go
+      </Button>
+      <Fab iconSize={30} title="Add" />
+      <IconGrid icons={['add']} iconSize={30} />
+    </>,
+  )
+  for (const e of container.querySelectorAll('[role="radiogroup"] > div')) layout(e as HTMLElement, 300, 50)
+  const sizes = [...container.querySelectorAll('svg')].map((s) => s.getAttribute('width'))
+  expect(sizes).toEqual(['30', '30', '30'])
 })

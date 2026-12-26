@@ -1,7 +1,7 @@
 {
   "name": "@vessel-ui/web",
   "version": "0.1.0",
-  "description": "VesselUI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and the mouse-driven paged GridCanvas.",
+  "description": "VesselUI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and GridCanvas, a paged board of tiles for mouse, touch and keyboard.",
   "license": "MIT",
   "private": true,
   "homepage": "https://polushkin-a.github.io/LazarusUI/",

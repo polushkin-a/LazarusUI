@@ -315,7 +315,7 @@ export const SELECTION: DocPage[] = [
       ['--vsl-fader-radius', '22'],
     ],
     a11y: [
-      'Both are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.',
+      'All three are `slider`s: arrows step, Page Up / Down jump a tenth, Home / End go to the ends.',
       'In RTL the track fills from the right and ← / → are mirrored; Slider takes `name` for forms.',
     ],
   },

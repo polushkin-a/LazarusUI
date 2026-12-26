@@ -1,9 +1,10 @@
 // RN twin of web/components/breadcrumbs — Breadcrumbs.
 import { useLabels } from '@vessel-ui/core/react'
+import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { Theme, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
-import { a11yProps, isRtl, pstate, ui, useT, rad, px, sized } from './base'
+import { a11yProps, isRtl, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
 /** Breadcrumbs: a 32 back square (dim at the root), muted crumbs, the current one bold, a collapsed middle "…". */
@@ -13,6 +14,7 @@ export function Breadcrumbs({
   onBack,
   canBack = true,
   collapse,
+  separator = '/',
   labels: own,
   t: tp,
   ...box
@@ -27,6 +29,8 @@ export function Breadcrumbs({
   canBack?: boolean
   /** Collapse the middle to "…" when longer than 3. */
   collapse?: boolean
+  /** Stands between crumbs (default `/`). */
+  separator?: ReactNode
   /** Its texts. */
   labels?: LabelsOf<'breadcrumbs'>
   t?: Theme
@@ -72,7 +76,15 @@ export function Breadcrumbs({
         const plain = cur || p.ellipsis || !onNavigate
         return (
           <View key={`${p.label}-${k}`} style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 6 })}>
-            {k > 0 ? <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar, opacity: 0.6 })}>/</Text> : null}
+            {k > 0 ? (
+              <View aria-hidden>
+                {isText(separator) ? (
+                  <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar, opacity: 0.6 })}>{separator}</Text>
+                ) : (
+                  separator
+                )}
+              </View>
+            ) : null}
             <Pressable
               {...(plain ? { accessibilityRole: 'text' as const } : a11yProps({ role: 'link' }))}
               disabled={plain}

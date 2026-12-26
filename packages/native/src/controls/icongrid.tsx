@@ -29,6 +29,7 @@ export function IconGrid({
   disabled,
   image,
   columns = 6,
+  iconSize,
   t: tp,
   ...frame
 }: {
@@ -49,6 +50,8 @@ export function IconGrid({
   image?: { src: string; title: string; selected: boolean; onSelect: () => void }
   /** Cells per row (default 6). */
   columns?: number
+  /** Glyph size in points. Default 22 (scaled). */
+  iconSize?: number
   t?: Theme
 } & ControlFrameProps &
   StyleProps) {
@@ -116,7 +119,12 @@ export function IconGrid({
                     onPress={() => setValue(name)}
                     style={(s) => look(sel, off)(pstate(s))}
                   >
-                    <Icon name={name} filled={sel} size={px(t, 22)} color={sel ? t.onPc : off ? t.onVar : t.on} />
+                    <Icon
+                      name={name}
+                      filled={sel}
+                      size={iconSize ?? px(t, 22)}
+                      color={sel ? t.onPc : off ? t.onVar : t.on}
+                    />
                   </Pressable>
                 )
               })}

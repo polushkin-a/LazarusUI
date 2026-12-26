@@ -1,5 +1,6 @@
 // In-page links of a guide (`[Fonts](#fonts)`, as GitHub renders them) on a hash-routed site: the headings get
-// GitHub's ids, and a click on such a link scrolls to its heading instead of becoming a route.
+// GitHub's ids, and a click on such a link scrolls to its heading instead of becoming a route. And its links to other
+// guides, which are files there and routes here.
 
 /** GitHub's heading id: lower case, punctuation dropped, spaces to hyphens. */
 export const slug = (text: string): string =>
@@ -37,3 +38,13 @@ export function anchorOf(href: string | null): string | null {
     return href.slice(1) // a stray `%` (`#100%-width`): the id as written
   }
 }
+
+const SITE = 'https://polushkin-a.github.io/LazarusUI/'
+
+/** `html` of a guide with the links it has for GitHub's readers turned into the site's own: `theming.md` is the page
+ * `#/docs/theming`, and a full address of this site a route of it. */
+export const siteLinks = (html: string): string =>
+  html.replace(/href="([^"]*)"/g, (_, to: string) => {
+    const guide = /^([a-z-]+)\.md$/.exec(to)?.[1]
+    return `href="${guide ? `#/docs/${guide}` : to.startsWith(`${SITE}#/`) ? to.slice(SITE.length) : to}"`
+  })
