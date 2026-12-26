@@ -104,10 +104,13 @@ export function Drawer({
       },
       onPanResponderMove: (_, g) => {
         const l = live.current
+        // Closed by the parent under the finger: it is on its way out, and the drag has no more say in that.
+        if (!l.open) return
         v.setValue(clamp(1 - ((l.sheet ? g.dy : g.dx) * l.sign) / l.size, 0, 1))
       },
       onPanResponderRelease: (_, g) => {
         const l = live.current
+        if (!l.open) return
         const moved = ((l.sheet ? g.dy : g.dx) * l.sign) / l.size
         const speed = (l.sheet ? g.vy : g.vx) * l.sign
         // Back to its place, unless the parent closes it: then the way out goes on from here.
@@ -115,7 +118,7 @@ export function Drawer({
         if (moved > 0.35 || speed > 0.5) l.onClose()
       },
       onPanResponderTerminate: () => {
-        back()
+        if (live.current.open) back()
       },
     }),
   ).current

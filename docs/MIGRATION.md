@@ -23,6 +23,7 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 | `Menu`                                    | `{ label: '-', divider: true }`                                | `{ divider: true }`                                                               |
 | `TreeSelect`                              | `total` in every section                                       | optional: the number of its rows                                                  |
 | `Breadcrumbs`                             | `onDeeper`                                                     | gone: give `onNavigate`                                                           |
+| `Breadcrumbs`                             | `hideBack`; a back square and crumbs that do nothing           | gone: the square comes with `onBack`, crumbs to press with `onNavigate`           |
 | `MultiSelect`, `ScrollableTabs`           | `current`, `off` in an option                                  | gone: use `sub`, `disabled`                                                       |
 | core `zoneFill`, `huePaint`, `OLED_THEME` | exported                                                       | gone: `createTheme` with `tokens`                                                 |
 | `Slider`, `RangeSlider`                   | `tone`                                                         | `color`                                                                           |

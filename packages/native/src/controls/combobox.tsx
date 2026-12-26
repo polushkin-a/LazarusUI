@@ -1,18 +1,13 @@
 // RN twin of web/components/combobox — Combobox. As with Select, its list opens in the flow, under the field.
 import { useLabels, useCombobox } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
-import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View, type ViewProps } from 'react-native'
+import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View } from 'react-native'
 import type { LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ui, useMergedRef, useT, px, sized } from './base'
-import { FieldBox, type FieldProps, inputWith, BARE_INPUT } from './fieldbox'
+import { FieldBox, type FieldProps, inputWith, BARE_INPUT, KEEP_FOCUS } from './fieldbox'
 import { OptionList, OptionSheet, type SelectOption } from './options'
 import { boxStyle, handleProps, type StyleProps } from '../system'
-
-/** A mouse press on the list or a button of the field (react-native-web) leaves focus in the field. */
-const KEEP_FOCUS = {
-  onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault(),
-} as ViewProps
 
 /**
  * Combobox: a field that filters its options as you type, for a list too long to scroll. Leaving it without a pick
@@ -34,6 +29,7 @@ export function Combobox({
   defaultOpen,
   onOpenChange,
   label,
+  'aria-label': ariaLabel,
   placeholder,
   disabled,
   readOnly,
@@ -164,7 +160,7 @@ export function Combobox({
             placeholderTextColor: t.onVar,
             autoCorrect: false,
             autoCapitalize: 'none',
-            accessibilityLabel: label ?? placeholder,
+            accessibilityLabel: ariaLabel ?? label ?? placeholder,
             accessibilityHint: error ?? helper,
             ...ariaState({ disabled: !!disabled, expanded: isOpen }),
             editable: !locked,

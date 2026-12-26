@@ -4,10 +4,10 @@
 // --vsl-sp-def, colour 230ms --vsl-fx); others are 56 icon-only and turn --vsl-s2 on hover. A tablist (APG): one tab
 // stop, ←/→ / Home / End move and select; the collapsed tabs are named by their label.
 // Parts: .vsl-floating-tab-bar · __indicator · __tab[data-selected] · __glyph · __icon · __measure.
-import { type HTMLAttributes, useLayoutEffect, useRef, useState } from 'react'
+import { type HTMLAttributes, type Ref, useLayoutEffect, useRef, useState } from 'react'
 import { useTabList } from '../a11y'
 import { Icon, type IconSource } from '../Icon'
-import { type CSSVars, type NativeProps, rootProps, sc, type StyleProps } from '../system'
+import { type CSSVars, type NativeProps, rootProps, sc, type StyleProps, useMergedRef } from '../system'
 import './floatbar.css'
 
 const PAD = 6
@@ -24,6 +24,7 @@ export interface FloatingTabBarProps
   value?: string
   defaultValue?: string
   onChange?: (v: string) => void
+  ref?: Ref<HTMLDivElement>
 }
 
 export function FloatingTabBar({
@@ -32,12 +33,14 @@ export function FloatingTabBar({
   defaultValue,
   onChange,
   onKeyDown,
+  ref: given,
   ...props
 }: FloatingTabBarProps) {
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-floating-tab-bar', props)
   const { value, group, item } = useTabList({ options, value: valueProp, defaultValue, onChange, onKeyDown }, props.id)
   // label widths, measured off-screen (and again once the web font lands) so the widths can animate in px
   const ref = useRef<HTMLDivElement>(null)
+  const rootRef = useMergedRef(ref, given)
   const [labelW, setLabelW] = useState<number[]>([])
   useLayoutEffect(() => {
     const measure = () =>
@@ -49,7 +52,7 @@ export function FloatingTabBar({
   // The label is measured as it is drawn, scale included; the rest follows `--vsl-scale` in CSS.
   const open = `calc(${sc(EXPANDED)} + ${labelW[at] ?? 0}px)`
   return (
-    <div {...vslRest} {...group} className={vslClass} style={vslStyle} ref={ref}>
+    <div {...vslRest} {...group} className={vslClass} style={vslStyle} ref={rootRef}>
       {options.map((it) => (
         <span key={it.value} className="vsl-floating-tab-bar__measure" data-m aria-hidden="true">
           {it.label}

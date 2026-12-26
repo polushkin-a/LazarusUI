@@ -94,7 +94,7 @@ export function TreeSelect({
   const setOpenKey = (k: string, v: boolean) => setOpen((o) => ({ ...o, [k]: v }))
   const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length
   const setRows = (rows: TreeRow[], v: boolean) => {
-    if (off) return
+    if (off || !rows.length) return
     const next = new Set(on)
     for (const r of rows) {
       if (v) next.add(r.path)
@@ -143,7 +143,8 @@ export function TreeSelect({
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     if (forward && row.getAttribute('aria-expanded') === 'true') {
       e.preventDefault()
-      items[at + 1]?.focus()
+      const next = items[at + 1]
+      if (Number(next?.getAttribute('aria-level')) > level) next?.focus() // an open branch may be empty
     } else if (!forward && row.getAttribute('aria-expanded') !== 'true') {
       e.preventDefault()
       for (let i = at - 1; i >= 0; i--) {

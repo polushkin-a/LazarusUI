@@ -59,7 +59,7 @@
     background: var(--vsl-primary);
     color: var(--vsl-on-primary);
   }
-  .vsl-connected-group__item:active {
+  .vsl-connected-group__item:active:where(:not(:disabled)) {
     transform: scale(0.96);
     border-radius: var(--vsl-group-radius-pressed, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
   }

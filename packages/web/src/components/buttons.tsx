@@ -61,11 +61,11 @@ export interface ButtonProps extends StyleProps, NativeButton {
   size?: BtnSize
   /** Leading icon: a name, a path or an element. */
   icon?: IconSource
-  /** Trailing icon. */
+  /** Trailing icon; gone while `loading`. */
   iconEnd?: IconSource
   /** Icon box size (px or CSS length). Default follows `size`. */
   iconSize?: Size
-  /** Swap the icon for a morphing spinner and stop taking clicks. */
+  /** Swap the icons for a morphing spinner and stop taking clicks. */
   loading?: boolean
   /** Stretch to the container's width. Same as `width="100%"`. */
   block?: boolean
@@ -206,7 +206,7 @@ export interface FabProps extends StyleProps, NativeButton {
   icon?: IconSource
   /** Optional text: turns the FAB into an extended FAB. */
   label?: ReactNode
-  /** Glyph size (px or CSS). Default 24. */
+  /** Glyph size (px or CSS). Default 26 (scaled), or the `--vsl-fab-glyph` token. */
   iconSize?: Size
   /** Accessible name / tooltip. */
   title?: string

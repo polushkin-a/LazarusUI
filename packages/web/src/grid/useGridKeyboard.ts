@@ -17,7 +17,7 @@ import {
   type Labels,
 } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { type KeyboardEvent, type RefObject, useEffect, useState } from 'react'
+import { type KeyboardEvent, type RefObject, useEffect, useMemo, useState } from 'react'
 import type { GridItem } from './types'
 
 const STEP: Record<string, [number, number]> = {
@@ -55,13 +55,21 @@ interface Options<T extends GridItem> {
   labels: Labels['grid']
 }
 
+/** Keys that act once, however long they are held. */
+const ONCE = new Set([' ', 'Enter', 'Delete', 'Backspace', 'r', 'R'])
+
 export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   const L = o.labels
   const [focusKey, setFocusKey] = useState<string | null>(null)
   // A tile held from the keyboard: where it would land, and the layout that would leave (core `previewMove`).
-  const [held, setHeld] = useState<{ key: string; to: { x: number; y: number }; layout: T[]; valid: boolean } | null>(
-    null,
-  )
+  const [picked, setHeld] = useState<{ key: string; to: { x: number; y: number } } | null>(null)
+  // Worked out from the layout as it is now: tiles that change while this one is held (live data, a settings panel) are
+  // shown and kept, not put back as they were at the last arrow key. A held tile that is removed is held no more.
+  const held = useMemo(() => {
+    if (!picked || !o.items.some((i) => i.key === picked.key)) return null
+    const p = previewMove(o.items, picked.key, picked.to, o.cols, o.rows, o.rules)
+    return { ...picked, layout: p.layout, valid: p.valid }
+  }, [picked, o.items, o.cols, o.rows, o.rules])
   const [message, setMessage] = useState('')
   const name = (w: T) => L.tile(w.name ?? w.key, sizeLabel(w.w, w.h))
   const pageOf = (y: number) => Math.floor(y / o.rows)
@@ -80,7 +88,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
 
   const hold = (w: T, to: { x: number; y: number }) => {
     const p = previewMove(o.items, w.key, to, o.cols, o.rows, o.rules)
-    setHeld({ key: w.key, to, layout: p.layout, valid: p.valid })
+    setHeld({ key: w.key, to })
     const local = to.y - pageOf(to.y) * o.rows
     setMessage(`${L.at(to.x + 1, local + 1, pageOf(to.y) + 1)}.${p.valid ? '' : ` ${L.noRoomHere}`}`)
   }
@@ -91,21 +99,17 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       setHeld(null)
       return setMessage(L.cancelled)
     }
-    // Worked out again from the layout as it is now: tiles changed while this one was held (live data, the settings
-    // panel) are kept, not put back as they were at the last arrow key.
-    const p = previewMove(o.items, held.key, held.to, o.cols, o.rows, o.rules)
-    if (!p.valid) {
-      setHeld({ ...held, layout: p.layout, valid: false })
-      return setMessage(L.noRoomHere)
-    }
+    if (!held.valid) return setMessage(L.noRoomHere)
     setHeld(null)
-    if (held.to.x !== w.x || held.to.y !== w.y) o.onChange(p.layout)
+    if (held.to.x !== w.x || held.to.y !== w.y) o.onChange(held.layout)
     setMessage(L.dropped(name(w)))
   }
 
   const onKeyDown = (e: KeyboardEvent, w: T) => {
     if (e.target !== e.currentTarget) return // keys inside the tile (its ✕, a live tile's controls) are theirs
     const k = e.key
+    // Held down, these would pick up and drop in turn, or empty the page tile by tile.
+    if (e.repeat && ONCE.has(k)) return e.preventDefault()
     if (held) {
       const cur = o.items.find((i) => i.key === held.key) ?? w
       if (STEP[k]) {
@@ -149,8 +153,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       e.preventDefault()
       if (w.locked) return setMessage(L.tileLocked(name(w)))
       setMessage(L.pickedUp(name(w)))
-      const p = previewMove(o.items, w.key, w, o.cols, o.rows, o.rules)
-      setHeld({ key: w.key, to: { x: w.x, y: w.y }, layout: p.layout, valid: p.valid })
+      setHeld({ key: w.key, to: { x: w.x, y: w.y } })
     } else if ((k === 'r' || k === 'R') && !e.ctrlKey && !e.metaKey && o.canRotate?.(w)) {
       e.preventDefault()
       if (w.locked) return setMessage(L.tileLocked(name(w)))

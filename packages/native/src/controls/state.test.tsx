@@ -282,7 +282,10 @@ describe('right to left', () => {
     return d
   }
   it('the chevrons that point along the reading direction turn', () => {
-    for (const el of [<ListRow key="l" title="Row" chevron />, <Breadcrumbs key="b" path={['A', 'B']} />]) {
+    for (const el of [
+      <ListRow key="l" title="Row" chevron />,
+      <Breadcrumbs key="b" path={['A', 'B']} onBack={() => {}} />,
+    ]) {
       const ltr = paths(el)
       rtl(true)
       expect(paths(el)).not.toEqual(ltr)

@@ -2,12 +2,9 @@
 import { Animated, type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
 import { Icon, type IconSource } from '../icons/Icon'
-import { a11yProps, isText, ui, usePressScale, useT, rad, px, sized } from './base'
+import { TOUCH, a11yProps, isText, ui, usePressScale, useT, rad, px, sized } from './base'
 import { linkProps } from './linking'
 import { boxStyle, handleProps, type StyleProps } from '../system'
-
-// From a style sheet: react-native-web writes a plain style object inline, where `box-none` is no CSS value.
-const touch = StyleSheet.create({ none: { pointerEvents: 'none' }, boxNone: { pointerEvents: 'box-none' } })
 
 export type CardVariant = 'filled' | 'outlined' | 'elevated'
 
@@ -70,14 +67,14 @@ export function Card({
   const { transform, borderRadius = px(t, rad(t, 22)), padding = px(t, 16), ...own } = boxStyle(box)
   const corner = typeof borderRadius === 'number' ? Math.max(0, borderRadius - 1) : borderRadius
   // Presses on the content fall through to the pressable under it.
-  const through = pressable ? touch.none : null
+  const through = pressable ? TOUCH.none : null
   const head = !!(leading || icon || title || sub || right)
   const body = children != null && children !== false
   const last = !head && !body && !footer
   return (
     <Animated.View
       {...handleProps(box)}
-      accessibilityLabel={pressable ? undefined : label}
+      {...(label && !pressable && { role: 'group', accessibilityLabel: label })}
       style={[
         {
           alignSelf: 'stretch',
@@ -128,7 +125,7 @@ export function Card({
         </View>
       ) : null}
       {head ? (
-        <View style={[sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 }), touch.boxNone]}>
+        <View style={[sized(t, { flexDirection: 'row', alignItems: 'center', gap: 12 }), TOUCH.boxNone]}>
           {leading || icon ? (
             <View style={through}>
               {leading ?? (
@@ -175,7 +172,7 @@ export function Card({
       ) : null}
       {footer ? (
         <View
-          style={[sized(t, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }), touch.boxNone]}
+          style={[sized(t, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }), TOUCH.boxNone]}
         >
           {footer}
         </View>

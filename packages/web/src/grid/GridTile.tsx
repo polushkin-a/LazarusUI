@@ -116,12 +116,15 @@ export function GridTile<T extends GridItem>({
   const content = (
     <TileContent item={item} renderTile={renderTile} hover={hover} selected={selected} width={W} height={H} />
   )
-  // Losing the affordances closes the open arrow pill and its landing ghost.
+  const edits = active && !held && !item.locked
+  // Losing the affordances, or the tile itself, closes the open arrow pill and its landing ghost.
   useEffect(() => {
-    if (active) return
-    setHoverEdge(null)
-    onResizeHover(null)
-  }, [active, onResizeHover])
+    if (!edits) return
+    return () => {
+      setHoverEdge(null)
+      onResizeHover(null)
+    }
+  }, [edits, onResizeHover])
 
   return (
     <div
@@ -137,10 +140,8 @@ export function GridTile<T extends GridItem>({
       {live ? content : <div className="vsl-grid-canvas__content">{content}</div>}
       {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {active && item.locked ? <LockBadge title={labels?.locked} /> : null}
-      {active && !held && onRemove && !item.locked ? (
-        <RemoveBadge title={labels?.remove} onPress={() => onRemove(item.key)} />
-      ) : null}
-      {active && !held && !item.locked && rotate !== undefined ? (
+      {edits && onRemove ? <RemoveBadge title={labels?.remove} onPress={() => onRemove(item.key)} /> : null}
+      {edits && rotate !== undefined ? (
         <RotateBadge
           disabled={!rotate}
           labels={labels}
@@ -152,7 +153,7 @@ export function GridTile<T extends GridItem>({
         />
       ) : null}
 
-      {active && !held && !item.locked
+      {edits
         ? resizeEdges.map(({ edge, grow, shrink }) => {
             const live = !!(grow || shrink)
             if (hoverEdge === edge && live) {

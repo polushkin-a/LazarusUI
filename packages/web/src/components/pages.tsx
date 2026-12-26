@@ -67,6 +67,8 @@ export function PageStrip({
     strip.current?.querySelectorAll<HTMLElement>('.vsl-page-strip__page')[refocus.current]?.focus()
     refocus.current = null
   })
+  const stop = useRef<(() => void) | null>(null)
+  useEffect(() => () => stop.current?.(), []) // taken away in the middle of a drag
   const canMove = !!onMove && movable > 1
   const down = (e: ReactPointerEvent, from: number) => {
     dragged.current = false
@@ -89,6 +91,7 @@ export function PageStrip({
     }
     const end = (commit: boolean) => (ev?: PointerEvent) => {
       if (ev && ev.pointerId !== id) return
+      stop.current = null
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', cancel)
@@ -110,6 +113,7 @@ export function PageStrip({
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', cancel)
     window.addEventListener('keydown', esc, true)
+    stop.current = cancel
   }
   const key = (e: KeyboardEvent, from: number) => {
     dragged.current = false // a click by a key is no drag's

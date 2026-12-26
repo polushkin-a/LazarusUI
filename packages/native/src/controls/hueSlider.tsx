@@ -9,7 +9,7 @@ import { Gradient } from '../components/Gradient'
 import { isRtl, useT, rad, sized } from './base'
 import { ControlFrame } from './fieldbox'
 import { MarkLabels, MarkTicks } from './marks'
-import { SliderHead, type SliderProps } from './slider'
+import { Readout, SliderHead, type SliderProps } from './slider'
 import { sliderA11y } from './sliderA11y'
 import { Bubble } from './sliderBubble'
 import { Track, useSlide } from './track'
@@ -23,6 +23,7 @@ export function HueSlider({
   display,
   format = (v) => `${v}°`,
   label,
+  readout = !label,
   marks,
   spacing,
   chroma = 0.15,
@@ -31,7 +32,7 @@ export function HueSlider({
   readOnly,
   t: tp,
   ...frame
-}: Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'origin' | 'color' | 'readout'> & {
+}: Omit<SliderProps, 'min' | 'max' | 'compact' | 'inline' | 'icon' | 'origin' | 'color'> & {
   /** Hue in degrees, 0–360 (controlled); leave out (with `defaultValue`) for an uncontrolled slider. */
   value?: number
   /** Turns the hue into text (header, bubble, screen readers). Default `120°`. */
@@ -59,44 +60,53 @@ export function HueSlider({
       {({ handle, style }) => (
         <View {...handle} style={[sized(t, { opacity: disabled ? 0.4 : 1, gap: 6, width: '100%' }), style]}>
           {label ? <SliderHead t={t} label={label} value={said} color={t.on} /> : null}
-          <Track
-            press={press}
-            {...sliderA11y(frame['aria-label'] ?? label ?? labels.name, scale, value, said, nudge)}
-            accessibilityHint={frame.error ?? frame.helper}
-            style={sized(t, { height: 48, justifyContent: 'center' })}
-          >
-            <View
-              pointerEvents="none"
-              style={sized(t, {
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 8,
-                height: 32,
-                borderRadius: rad(t, 16),
-                overflow: 'hidden',
-              })}
-            >
-              <Gradient to="right" colors={isRtl() ? [...stops].reverse() : stops} />
+          <View style={sized(t, { flexDirection: 'row', alignItems: 'flex-start', gap: 12 })}>
+            <View style={sized(t, { flex: 1, gap: 6 })}>
+              <Track
+                press={press}
+                {...sliderA11y(frame['aria-label'] ?? label ?? labels.name, scale, value, said, nudge)}
+                accessibilityHint={frame.error ?? frame.helper}
+                style={sized(t, { height: 48, justifyContent: 'center' })}
+              >
+                <View
+                  pointerEvents="none"
+                  style={sized(t, {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 8,
+                    height: 32,
+                    borderRadius: rad(t, 16),
+                    overflow: 'hidden',
+                  })}
+                >
+                  <Gradient to="right" colors={isRtl() ? [...stops].reverse() : stops} />
+                </View>
+                <MarkTicks t={t} marks={scale.marks} fill={{ from: 0, to: 0 }} middle={24} />
+                <View
+                  pointerEvents="none"
+                  style={sized(t, {
+                    position: 'absolute',
+                    left: `${pct}%`,
+                    marginLeft: -7,
+                    width: 14,
+                    height: 48,
+                    borderRadius: rad(t, 7),
+                    borderWidth: 3,
+                    borderColor: t.on,
+                    backgroundColor: oklch(lightness, chroma, value),
+                  })}
+                />
+                {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={said} /> : null}
+              </Track>
+              <MarkLabels t={t} marks={scale.marks} />
             </View>
-            <MarkTicks t={t} marks={scale.marks} fill={{ from: 0, to: 0 }} middle={24} />
-            <View
-              pointerEvents="none"
-              style={sized(t, {
-                position: 'absolute',
-                left: `${pct}%`,
-                marginLeft: -7,
-                width: 14,
-                height: 48,
-                borderRadius: rad(t, 7),
-                borderWidth: 3,
-                borderColor: t.on,
-                backgroundColor: oklch(lightness, chroma, value),
-              })}
-            />
-            {drag ? <Bubble t={t} pct={pct} bottom={44} h={30} fs={13} px={10} text={said} /> : null}
-          </Track>
-          <MarkLabels t={t} marks={scale.marks} />
+            {readout ? (
+              <View style={sized(t, { height: 48, justifyContent: 'center' })}>
+                <Readout t={t} text={said} />
+              </View>
+            ) : null}
+          </View>
         </View>
       )}
     </ControlFrame>

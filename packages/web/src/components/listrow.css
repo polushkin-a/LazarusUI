@@ -31,7 +31,8 @@
       background: var(--vsl-row-bg-hover, var(--vsl-s3));
     }
   }
-  .vsl-list-row[data-action]:not([data-disabled]):active {
+  /* Only its own action squishes the row, not a control at its end. */
+  .vsl-list-row:not([data-disabled]):has(> .vsl-list-row__action:active) {
     transform: scale(0.98);
   }
   /* The action covers the row; its own box is just the title. */
@@ -103,7 +104,7 @@
     .vsl-list-row {
       border: 1px solid CanvasText;
     }
-    .vsl-list-row:focus-visible {
+    .vsl-list-row:has(.vsl-list-row__action:focus-visible) {
       outline: 2px solid Highlight;
     }
   }

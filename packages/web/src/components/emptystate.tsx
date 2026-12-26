@@ -4,7 +4,7 @@
 // --vsl-empty-title-font-size 15 · --vsl-empty-font-size 12.5.
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type Size, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type Size, type StyleProps, shows } from '../system'
 import { Button } from './buttons'
 import './emptystate.css'
 
@@ -26,7 +26,7 @@ export function EmptyState({ icon, title, text, action, children, iconSize, ...p
     <div {...rest} className={className} style={style}>
       {icon && <Icon className="vsl-empty-state__icon" name={icon} size={iconSize} />}
       <div className="vsl-empty-state__title">{title}</div>
-      {text && <div className="vsl-empty-state__text">{text}</div>}
+      {shows(text) && <div className="vsl-empty-state__text">{text}</div>}
       {children ??
         (action && (
           <Button variant="tonal" size="small" onClick={action.onClick}>

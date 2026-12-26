@@ -9,7 +9,7 @@ import { useControlled } from '@vessel-ui/core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId } from 'react'
 import { panelId, tabId } from '../a11y'
 import { Icon, type IconSource } from '../Icon'
-import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import type { HeadingLevel } from './card'
 import './accordion.css'
 
@@ -79,7 +79,7 @@ export function Accordion({
                 {it.icon && <Icon className="vsl-accordion__icon" name={it.icon} />}
                 <span className="vsl-accordion__meta">
                   <span className="vsl-accordion__title">{it.title}</span>
-                  {it.sub && <span className="vsl-accordion__sub">{it.sub}</span>}
+                  {shows(it.sub) && <span className="vsl-accordion__sub">{it.sub}</span>}
                 </span>
                 <Icon className="vsl-accordion__chevron" name="expand_more" />
               </button>

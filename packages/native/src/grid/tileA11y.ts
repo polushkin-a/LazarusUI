@@ -174,11 +174,13 @@ export function tileA11y<T extends GridItem>(o: TileA11yOptions<T>): ViewProps {
     },
     onKeyDown: (e) => {
       if (e.target !== e.currentTarget) return // keys inside the tile are its own controls'
-      const { key, shiftKey, ctrlKey, metaKey } = e.nativeEvent
+      const { key, shiftKey, ctrlKey, metaKey, repeat } = e.nativeEvent
       if (ctrlKey || metaKey) return
       const a = key === 'Enter' || key === ' ' ? 'activate' : (shiftKey ? SHIFT_KEYS : KEYS)[key]
       if (!a || !actions.includes(a)) return
       e.preventDefault()
+      // Held down, these would act again and again: turn after turn, tile after tile removed.
+      if (repeat && (a === 'activate' || a === 'remove' || a === 'rotate')) return
       run(a)
     },
   }

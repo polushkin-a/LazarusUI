@@ -9,7 +9,7 @@ import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { useExit, useModal, useScrim } from '../overlay'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import { IconButton } from './buttons'
 import './drawer.css'
 
@@ -65,13 +65,13 @@ function Panel({
       className="vsl-drawer-scrim"
       data-closing={closing || undefined}
       aria-label={label}
-      aria-labelledby={labelledby ?? (title && !label ? id : undefined)}
+      aria-labelledby={labelledby ?? (shows(title) && !label ? id : undefined)}
       {...scrim}
     >
       <div data-side={side} {...rest} className={className} style={style}>
-        {(title || !hideClose) && (
+        {(shows(title) || !hideClose) && (
           <div className="vsl-drawer__head">
-            {title && (
+            {shows(title) && (
               <h2 className="vsl-drawer__title" id={id}>
                 {title}
               </h2>
@@ -82,7 +82,7 @@ function Panel({
           </div>
         )}
         <div className="vsl-drawer__body">{children}</div>
-        {footer && <div className="vsl-drawer__footer">{footer}</div>}
+        {shows(footer) && <div className="vsl-drawer__footer">{footer}</div>}
       </div>
     </dialog>
   )

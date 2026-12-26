@@ -191,12 +191,7 @@ describe('renderLink', () => {
   it('crumbs before the last are links', () => {
     const onNavigate = vi.fn()
     render(
-      <Breadcrumbs
-        path={['A', 'B', 'C']}
-        onNavigate={onNavigate}
-        renderLink={(i) => <RouterLink to={`/${i}`} />}
-        hideBack
-      />,
+      <Breadcrumbs path={['A', 'B', 'C']} onNavigate={onNavigate} renderLink={(i) => <RouterLink to={`/${i}`} />} />,
     )
     expect(links()).toEqual([
       ['/0', 'A'],

@@ -1,5 +1,5 @@
 // States as the design draws them, read from the stylesheets: jsdom neither lays out nor hovers.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
 const css = (name: string) =>
@@ -67,4 +67,38 @@ it.each([
   const at = css(sheet).indexOf(`${selector} {`)
   const own = css(sheet).slice(at, css(sheet).indexOf('}', at))
   expect(own).toMatch(/box-shadow: inset 0 0 0 [12]px var\(--vsl-(field|toggle)-edge, var\(--vsl-edge\)\)/)
+})
+
+it('high contrast drops shadows and backgrounds: a focus shown by one alone gets an outline there', () => {
+  const missing: string[] = []
+  for (const name of readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.css'))) {
+    const [usual = '', ...forced] = css(name).split('@media (forced-colors: active)')
+    for (const [, selectors = '', body = ''] of usual.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+      const focus = selectors.split(',').filter((s) => /:focus|\[data-focused\]/.test(s))
+      if (/outline:|^ opacity/.test(body) || !/box-shadow|background/.test(body)) continue
+      for (const part of focus) {
+        // the element that has the focus, whatever else is asked of it
+        const own = part.trim().replace(/:not\(.*?\)|\[data-invalid\]|\[aria-invalid="true"\]/g, '')
+        const rules = forced.join().replace(/:not\(.*?\)/g, '')
+        const at = rules.indexOf(own)
+        if (at < 0 || !/^[^{}]*\{[^}]*outline: 2px solid Highlight/.test(rules.slice(at)))
+          missing.push(`${name} ${own}`)
+      }
+    }
+  }
+  expect(missing).toEqual([])
+})
+
+it('a press on something else in it, or on what is disabled, squishes nothing', () => {
+  expect(rule('listrow.css', '.vsl-list-row:not([data-disabled]):has(> .vsl-list-row__action:active)')).toContain(
+    'scale',
+  )
+  expect(rule('connectedgroup.css', '.vsl-connected-group__item:active:where(:not(:disabled))').length).toBeGreaterThan(
+    5,
+  )
+  expect(css('connectedgroup.css')).not.toMatch(/__item:active \{/)
+})
+
+it('a tree row grows with large text', () => {
+  expect(rule('tree.css', '.vsl-tree-select__row')).toMatch(/ min-height: /)
 })

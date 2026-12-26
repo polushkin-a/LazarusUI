@@ -2,9 +2,11 @@
 // changed, not on every render of the grid (a screen of live data renders on each tick, and a tile is gestures,
 // animated styles and accessibility actions as well as its content).
 import { memo, type ReactNode, type RefObject, useRef } from 'react'
+import { View } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
 import { type Box, type CollisionRules, type Labels, previewMove, rotateStep, type Theme } from '@vessel-ui/core'
 import { sameFields } from '@vessel-ui/core/internal'
+import { isRtl } from '../controls/base'
 import { DraggableTile } from './DraggableTile'
 import { tileA11y } from './tileA11y'
 import type { GridFeedback, GridItem } from './types'
@@ -27,6 +29,10 @@ export interface GridHandlers<T extends GridItem> {
   goToPage: (page: number) => void
 }
 
+// The board itself is always left to right (GridView); what the app draws on it reads the app's way.
+const RTL = { flex: 1, direction: 'rtl' } as const
+export const inAppDirection = (content: ReactNode) => (isRtl() ? <View style={RTL}>{content}</View> : content)
+
 interface ContentProps<T extends GridItem> {
   item: T
   renderTile: (item: T, size: { width: number; height: number }) => ReactNode
@@ -36,7 +42,7 @@ interface ContentProps<T extends GridItem> {
 /** What the app draws in the tile: the tile's own states (a drag, a resize, the selection) don't draw it again. */
 const TileContent = memo(
   function TileContent<T extends GridItem>({ item, renderTile, width, height }: ContentProps<T>) {
-    return renderTile(item, { width, height })
+    return inAppDirection(renderTile(item, { width, height }))
   },
   ({ item: a, ...prev }, { item: b, ...next }) => sameFields(a, b) && sameFields(prev, next),
 ) as <T extends GridItem>(props: ContentProps<T>) => ReactNode

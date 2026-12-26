@@ -179,9 +179,9 @@ export const RN_SPECS: Record<string, () => ReactNode> = {
   },
   breadcrumbs: () => (
     <Row col>
-      <Breadcrumbs path={D.CRUMBS} />
-      <Breadcrumbs path={D.CRUMBS} collapse />
-      <Breadcrumbs path={['Projects']} canBack={false} />
+      <Breadcrumbs path={D.CRUMBS} onBack={() => {}} onNavigate={() => {}} />
+      <Breadcrumbs path={D.CRUMBS} collapse onBack={() => {}} onNavigate={() => {}} />
+      <Breadcrumbs path={['Projects']} canBack={false} onBack={() => {}} />
     </Row>
   ),
   textField: function Tf() {

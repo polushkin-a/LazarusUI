@@ -68,6 +68,9 @@
     .vsl-text-field__pill {
       border: 1px solid CanvasText;
     }
+    .vsl-text-field__pill:focus-within {
+      outline: 2px solid Highlight;
+    }
   }
 
   .vsl-text-area__input {
@@ -116,6 +119,9 @@
   @media (forced-colors: active) {
     .vsl-text-area__input {
       border: 1px solid CanvasText;
+    }
+    .vsl-text-area__input:focus {
+      outline: 2px solid Highlight;
     }
   }
 }

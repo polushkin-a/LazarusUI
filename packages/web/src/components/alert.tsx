@@ -8,7 +8,7 @@ import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { type NativeProps, rootProps, type StyleProps } from '../system'
+import { type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import { Button, IconButton } from './buttons'
 import './alert.css'
 
@@ -47,8 +47,8 @@ export function Alert({ tone = 'info', title, children, icon, action, onClose, l
         </span>
       )}
       <div className="vsl-alert__content">
-        {title && <div className="vsl-alert__title">{title}</div>}
-        {children && <div className="vsl-alert__text">{children}</div>}
+        {shows(title) && <div className="vsl-alert__title">{title}</div>}
+        {shows(children) && <div className="vsl-alert__text">{children}</div>}
         {action && (
           <div className="vsl-alert__actions">
             <Button className="vsl-alert__action" size="small" variant="text" onClick={action.onClick}>

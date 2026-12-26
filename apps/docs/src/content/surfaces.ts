@@ -93,7 +93,7 @@ export const SURFACES: DocPage[] = [
     demos: [
       {
         title: 'Modal',
-        text: 'Opens with `open`. Cancel, Esc and a scrim click call `onClose`; focus starts on the confirm button (on Cancel for `tone="crit"`) and returns to the trigger on close.',
+        text: 'Opens with `open`. Cancel, Esc and a scrim click call `onClose`; focus starts on the confirm button (on Cancel for `tone="crit"`) and returns to the trigger on close. With only one of `onClose` and `onConfirm` there is one button, and it calls that one.',
         code: `function Demo() {
   const [open, setOpen] = useState(false)
   return (

@@ -11,14 +11,17 @@ import {
 import Animated, { useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { type Box, type CollisionRules, gapFor, type LabelsOf, previewMove, RADII, type Theme } from '@vessel-ui/core'
-import { rad } from '../controls/base'
+import { isRtl, rad } from '../controls/base'
 import { Guides } from './editMode'
-import { type GridHandlers, TileSlot } from './TileSlot'
+import { type GridHandlers, inAppDirection, TileSlot } from './TileSlot'
 import type { Pager } from './usePager'
 import type { GridFeedback, GridItem } from './types'
 import type { Bounds } from './useTileGestures'
 
 const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const
+// The board is laid out in px from its left edge, as on the web, and a finger moves in px too; in a right-to-left app
+// React Native would swap `left` and `right`. What the app draws in a tile reads its own way again (TileSlot).
+const board = () => (isRtl() ? { direction: 'ltr' as const } : null)
 
 /**
  * A neighbour page on the swipe strip — off screen until a swipe reveals it. It re-renders only when its layout
@@ -208,7 +211,7 @@ export function GridView<T extends GridItem>({
     .onStart(() => onLongPressEmpty?.())
 
   const grid = (
-    <View ref={root} onLayout={measure} style={{ width: span(cols), height: span(rows) }}>
+    <View ref={root} onLayout={measure} style={[{ width: span(cols), height: span(rows) }, board()]}>
       {/* Behind the tiles: box-none on the tile layer lets empty-area touches fall through to this. */}
       {!editing && onLongPressEmpty ? (
         <GestureDetector gesture={emptyLongPress}>
@@ -229,7 +232,7 @@ export function GridView<T extends GridItem>({
             render={() =>
               side.items.map((p) => (
                 <View key={p.key} style={{ position: 'absolute', ...at(p, side.page * rows) }}>
-                  {renderTile(p, { width: span(p.w), height: span(p.h) })}
+                  {inAppDirection(renderTile(p, { width: span(p.w), height: span(p.h) }))}
                 </View>
               ))
             }

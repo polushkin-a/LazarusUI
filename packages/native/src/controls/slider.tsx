@@ -103,20 +103,7 @@ export function Slider({
     accessibilityHint: frame.error ?? frame.helper,
   }
   const off = { opacity: disabled ? 0.4 : 1, width: '100%' } as const
-  const read = (
-    <Text
-      numberOfLines={1}
-      style={sized(t, {
-        ...mono(700),
-        fontSize: compact ? 13 : 15,
-        minWidth: compact ? 44 : 48,
-        textAlign: 'right',
-        color: t.on,
-      })}
-    >
-      {display}
-    </Text>
-  )
+  const read = <Readout t={t} text={display} compact={compact} />
   // The handle at rest, and thinner and longer while it is dragged.
   const handle = (w: number, h: number, held: { w: number; h: number }, middle: number, fill: string) => (
     <View
@@ -226,6 +213,24 @@ export function Slider({
         )
       }}
     </ControlFrame>
+  )
+}
+
+/** The value at the end of a slider's track. */
+export function Readout({ t, text, compact }: { t: Theme; text: string; compact?: boolean }) {
+  return (
+    <Text
+      numberOfLines={1}
+      style={sized(t, {
+        ...mono(700),
+        fontSize: compact ? 13 : 15,
+        minWidth: compact ? 44 : 48,
+        textAlign: 'right',
+        color: t.on,
+      })}
+    >
+      {text}
+    </Text>
   )
 }
 

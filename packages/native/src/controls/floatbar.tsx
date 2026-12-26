@@ -44,12 +44,15 @@ export function FloatingTabBar({
   const ind = useRef({ left: new Animated.Value(left), width: new Animated.Value(widths[at] ?? rest) }).current
   const widthOf = (it: { value: string }, i: number) => (anim[it.value] ??= new Animated.Value(widths[i] ?? rest))
   const key = widths.join(',')
+  const opening = useRef<string | null>(value) // it opens in its place, its label measured: only a change springs
   useEffect(() => {
+    const jump = still || opening.current === value
+    if (opening.current !== value || labelW[value] !== undefined) opening.current = null
     options.forEach((it, i) => {
-      springTo(widthOf(it, i), widths[i] ?? rest, 'def', still, true)
+      springTo(widthOf(it, i), widths[i] ?? rest, 'def', jump, true)
     })
-    springTo(ind.left, left, 'def', still, true)
-    springTo(ind.width, widths[at] ?? rest, 'def', still, true)
+    springTo(ind.left, left, 'def', jump, true)
+    springTo(ind.width, widths[at] ?? rest, 'def', jump, true)
   }, [key, left])
 
   return (

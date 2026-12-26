@@ -278,6 +278,10 @@
     .vsl-select__sheet[data-floating] {
       border: 1px solid CanvasText;
     }
+    .vsl-select .vsl-select__head:focus-visible {
+      outline: 2px solid Highlight;
+    }
+    .vsl-select__option:focus-visible,
     .vsl-select__option[data-active]:not([data-disabled]) {
       outline: 2px solid Highlight;
       outline-offset: -2px;

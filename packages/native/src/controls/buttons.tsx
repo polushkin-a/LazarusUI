@@ -70,9 +70,9 @@ export function Button({
   size?: BtnSize
   /** Leading icon: a name, a path or an element. */
   icon?: IconSource
-  /** Trailing icon. */
+  /** Trailing icon; gone while `loading`. */
   iconEnd?: IconSource
-  /** Swap the icon for a morphing spinner and stop taking presses. */
+  /** Swap the icons for a morphing spinner and stop taking presses. */
   loading?: boolean
   /** Stretch to the container's width. */
   block?: boolean
@@ -129,7 +129,7 @@ export function Button({
             >
               {children}
             </Text>
-            {iconEnd ? <Icon name={iconEnd} size={px(t, s.icon)} color={fg} /> : null}
+            {iconEnd && !loading ? <Icon name={iconEnd} size={px(t, s.icon)} color={fg} /> : null}
           </>
         )
       }}
@@ -141,7 +141,7 @@ export function Button({
 export function IconButton({
   icon,
   size = 48,
-  iconSize = 18,
+  iconSize,
   selected,
   tonal,
   disabled,
@@ -153,7 +153,7 @@ export function IconButton({
 }: {
   icon: IconSource
   size?: number
-  /** Default 18. */
+  /** Default 18, with the theme's scale; a size of yours stays as it is. */
   iconSize?: number
   selected?: boolean
   tonal?: boolean
@@ -191,7 +191,7 @@ export function IconButton({
       {({ pressed, hovered }) => (
         <Icon
           name={icon}
-          size={px(t, iconSize)}
+          size={iconSize ?? px(t, 18)}
           filled={selected}
           color={pressed ? t.on : selected ? t.onPc : hovered ? t.on : t.onVar}
         />

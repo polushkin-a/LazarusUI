@@ -13,7 +13,7 @@ import {
 import { Gesture } from 'react-native-gesture-handler'
 import { contentPages, EDGE_DWELL_MS, nextFlipPage } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { useLatest } from '@vessel-ui/core/react'
+import { useLatest, useStepBack } from '@vessel-ui/core/react'
 import type { GridItem } from './types'
 
 export interface PagerConfig<T extends GridItem> {
@@ -50,17 +50,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const pageBase = page * rows
   const pageItems = items.filter((w) => Math.floor(w.y / rows) === page || w.key === draggingKey)
 
-  // Keep the page in range when the layout changes: a page past the last one with tiles (emptied) steps back to it.
-  // Only on a change of the layout, with no tile held — a drop onto a fresh page waits for its commit (it may be a
-  // round-trip to the host) on that page, where the tile then lands; letting go alone mustn't turn the page back.
-  // The layout, not the array: a host that rebuilds `items` for live data (same places) is no change.
-  const layout = items.map((w) => `${w.key}:${w.x},${w.y},${w.w},${w.h}`).join(' ')
-  const seenLayout = useRef(layout)
-  useEffect(() => {
-    if (seenLayout.current === layout) return
-    seenLayout.current = layout
-    if (!draggingKey && page > 0 && page >= pages) setPage(pages - 1)
-  }, [layout, page, pages, draggingKey])
+  useStepBack(items, rows, page, setPage, !!draggingKey)
 
   const flipRef = useLatest({ page, maxPage: pages })
 
@@ -104,14 +94,15 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const stride = strideOpt ?? (landscape ? screenH : screenW)
   const offset = useSharedValue(0)
   const swipeStart = useSharedValue(0)
-  const swiped = useRef(false) // the swipe already animated the strip to this page
+  const settled = useRef<number | null>(null) // the page a swipe has already taken the strip to
   const lastStride = useRef(stride)
   useEffect(() => {
     const to = -page * stride
     const rotated = lastStride.current !== stride
     lastStride.current = stride
-    if (swiped.current) swiped.current = false
-    else offset.value = rotated ? to : withTiming(to, SETTLE)
+    if (rotated) offset.value = to
+    else if (settled.current !== page) offset.value = withTiming(to, SETTLE)
+    settled.current = null
   }, [page, stride, offset])
 
   // Up to one blank page past the last with tiles (as a drag flips there) — an "add page" opens it.
@@ -120,7 +111,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const [peek, setPeek] = useState(0)
   const bumpPeek = () => setPeek((n) => n + 1)
   const settleOn = (next: number) => {
-    swiped.current = true
+    settled.current = next // a swipe begun while the strip still glided may end on the page that is shown already
     setPage(next)
   }
 
@@ -166,7 +157,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
         const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
         const to = clamp(from + dir, 0, last)
         offset.value = withTiming(-to * stride, SETTLE)
-        if (to !== from) runOnJS(js.settle)(to)
+        runOnJS(js.settle)(to)
       })
     return landscape ? base.activeOffsetY([-12, 12]) : base.activeOffsetX([-12, 12])
   }, [editing, landscape, last, stride, offset, swipeStart, js])

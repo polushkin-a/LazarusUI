@@ -199,6 +199,11 @@ describe('a tile without gestures, editing', () => {
     expect(onSelect).toHaveBeenCalledWith('a')
     fireEvent.keyDown(screen.getByText('tile a'), { key: 'ArrowDown' }) // a control inside the tile keeps its keys
     expect(box('a')).toEqual([0, 1, 2, 1])
+    key('Enter', { repeat: true })
+    key('Delete', { repeat: true }) // held down since another tile was removed
+    expect([onSelect.mock.calls.length, layout.length]).toEqual([1, 3])
+    key('ArrowDown', { repeat: true }) // a move goes on
+    expect(box('a')).toEqual([0, 2, 2, 1])
     key('Delete')
     expect(layout.map((i) => i.key)).toEqual(['b', 'c'])
   })

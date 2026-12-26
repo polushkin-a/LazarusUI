@@ -6,7 +6,7 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { useRadioGroup } from '../a11y'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
-import type { NativeProps, StyleProps } from '../system'
+import { type NativeProps, type StyleProps, shows } from '../system'
 import { ControlFrame, type ControlFrameProps } from './field'
 import './radio.css'
 
@@ -82,7 +82,7 @@ export function RadioGroup({
               {cards ? (
                 <span className="vsl-radio-group__meta">
                   <span className="vsl-radio-group__name">{o.label}</span>
-                  {o.sub && <span className="vsl-radio-group__sub">{o.sub}</span>}
+                  {shows(o.sub) && <span className="vsl-radio-group__sub">{o.sub}</span>}
                 </span>
               ) : (
                 <span className="vsl-radio-group__label">{o.label}</span>

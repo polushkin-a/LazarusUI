@@ -1,5 +1,6 @@
 import Animated from 'react-native-reanimated'
 import { type Theme, withAlpha } from '@vessel-ui/core'
+import { swapsSides } from '../controls/base'
 import { Gradient } from '../components/Gradient'
 import type { Pager } from './usePager'
 
@@ -19,7 +20,7 @@ export function EdgeCue({ t, pager }: { t: Theme; pager: Pager }) {
         { position: 'absolute', zIndex: 10 },
         land
           ? { left: 0, right: 0, height: 100, ...(side < 0 ? { top: 0 } : { bottom: 0 }) }
-          : { top: 0, bottom: 0, width: 60, ...(side < 0 ? { left: 0 } : { right: 0 }) },
+          : { top: 0, bottom: 0, width: 60, ...(side < 0 !== swapsSides() ? { left: 0 } : { right: 0 }) },
         pager.edgeFillStyle,
       ]}
     >

@@ -17,10 +17,15 @@ export function Breadcrumbs({
   t: tp,
   ...box
 }: {
+  /** The trail, root first. */
   path: string[]
+  /** A crumb was pressed (its index). Without this the crumbs are plain text. */
   onNavigate?: (i: number) => void
+  /** Adds the back square that calls this. */
   onBack?: () => void
+  /** Dim the back square at the root. */
   canBack?: boolean
+  /** Collapse the middle to "…" when longer than 3. */
   collapse?: boolean
   /** Its texts. */
   labels?: LabelsOf<'breadcrumbs'>
@@ -41,33 +46,36 @@ export function Breadcrumbs({
       {...handleProps(box)}
       style={[sized(t, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }), boxStyle(box)]}
     >
-      <Pressable
-        {...a11yProps({ label: labels.back }, !canBack)}
-        disabled={!canBack}
-        hitSlop={6}
-        onPress={onBack}
-        style={(s) =>
-          sized(t, {
-            width: 32,
-            height: 32,
-            borderRadius: rad(t, 16),
-            backgroundColor: canBack && pstate(s).hovered ? t.s3 : t.s2,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: canBack ? 1 : 0.4,
-          })
-        }
-      >
-        <Icon name={isRtl() ? 'chevron_right' : 'chevron_left'} size={px(t, 20)} color={t.on} />
-      </Pressable>
+      {onBack ? (
+        <Pressable
+          {...a11yProps({ label: labels.back }, !canBack)}
+          disabled={!canBack}
+          hitSlop={6}
+          onPress={onBack}
+          style={(s) =>
+            sized(t, {
+              width: 32,
+              height: 32,
+              borderRadius: rad(t, 16),
+              backgroundColor: canBack && pstate(s).hovered ? t.s3 : t.s2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: canBack ? 1 : 0.4,
+            })
+          }
+        >
+          <Icon name={isRtl() ? 'chevron_right' : 'chevron_left'} size={px(t, 20)} color={t.on} />
+        </Pressable>
+      ) : null}
       {parts.map((p, k) => {
         const cur = p.i === path.length - 1
+        const plain = cur || p.ellipsis || !onNavigate
         return (
           <View key={`${p.label}-${k}`} style={sized(t, { flexDirection: 'row', alignItems: 'center', gap: 6 })}>
             {k > 0 ? <Text style={sized(t, { ...ui(400), fontSize: 14, color: t.onVar, opacity: 0.6 })}>/</Text> : null}
             <Pressable
-              {...(cur || p.ellipsis ? { accessibilityRole: 'text' as const } : a11yProps({ role: 'link' }))}
-              disabled={cur || p.ellipsis}
+              {...(plain ? { accessibilityRole: 'text' as const } : a11yProps({ role: 'link' }))}
+              disabled={plain}
               hitSlop={{ top: 12, bottom: 12, left: 3, right: 3 }}
               onPress={() => onNavigate?.(p.i)}
             >
@@ -77,8 +85,8 @@ export function Breadcrumbs({
                   style={sized(t, {
                     ...ui(cur ? 700 : 500),
                     fontSize: 14,
-                    color: cur ? t.on : pstate(s).hovered ? t.primary : t.onVar,
-                    textDecorationLine: !cur && pstate(s).hovered ? 'underline' : 'none',
+                    color: cur ? t.on : !plain && pstate(s).hovered ? t.primary : t.onVar,
+                    textDecorationLine: !plain && pstate(s).hovered ? 'underline' : 'none',
                   })}
                 >
                   {p.label}

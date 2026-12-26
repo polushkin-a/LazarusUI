@@ -230,8 +230,9 @@ export function useInView(value: unknown): RefObject<HTMLButtonElement | null> {
     if (!r || !el || r.scrollWidth <= r.clientWidth) return
     const box = r.getBoundingClientRect()
     const at = el.getBoundingClientRect()
-    if (at.left < box.left) r.scrollLeft += at.left - box.left
-    else if (at.right > box.right) r.scrollLeft += at.right - box.right
+    const pad = Number.parseFloat(getComputedStyle(r).scrollPaddingLeft) || 0 // room for what lies over the ends
+    if (at.left < box.left + pad) r.scrollLeft += at.left - box.left - pad
+    else if (at.right > box.right - pad) r.scrollLeft += at.right - box.right + pad
   }, [value])
   return item
 }

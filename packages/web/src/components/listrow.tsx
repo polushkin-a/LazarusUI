@@ -8,7 +8,7 @@
 import { Slot } from '../render'
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
 import { Icon, type IconSource } from '../Icon'
-import { cx, type NativeProps, rootProps, type StyleProps } from '../system'
+import { cx, type NativeProps, rootProps, type StyleProps, shows } from '../system'
 import './listrow.css'
 
 export interface ListRowProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onClick'> {
@@ -52,7 +52,7 @@ export function ListRow({
   const meta = (
     <span className="vsl-list-row__meta">
       <span className="vsl-list-row__title">{title}</span>
-      {sub && <span className="vsl-list-row__sub">{sub}</span>}
+      {shows(sub) && <span className="vsl-list-row__sub">{sub}</span>}
     </span>
   )
   return (
@@ -83,8 +83,8 @@ export function ListRow({
       ) : (
         meta
       )}
-      {value && <span className="vsl-list-row__value">{value}</span>}
-      {right && <span className="vsl-list-row__right">{right}</span>}
+      {shows(value) && <span className="vsl-list-row__value">{value}</span>}
+      {shows(right) && <span className="vsl-list-row__right">{right}</span>}
       {chevron && <Icon className="vsl-list-row__chevron" name="chevron_right" />}
     </div>
   )

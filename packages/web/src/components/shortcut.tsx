@@ -67,15 +67,18 @@ export function ShortcutRecorder({
   const hintId = useId()
   const pad = useRef<HTMLDivElement>(null)
   const [rec, setRec] = useState(false)
+  // Turned off while it listens, it is not armed when it comes back.
+  if (disabled && rec) setRec(false)
   const [mods, setMods] = useState<string[]>([])
-  // Armed, the pad takes focus (it reads the keys); disarmed from inside, focus goes to the pad's first button
+  // Armed, the pad takes focus (it reads the keys); disarmed or cleared from inside, focus goes to the pad's first button
   // instead of falling to <body> with the pad's tab stop.
   const refocus = useRef(false)
+  const empty = !combo.length
   useEffect(() => {
     if (rec) pad.current?.focus()
     else if (refocus.current) pad.current?.querySelector('button')?.focus()
     refocus.current = false
-  }, [rec])
+  }, [rec, empty])
   const curMods = (e: KeyboardEvent) => {
     const m: string[] = []
     if (e.ctrlKey) m.push('Ctrl')
@@ -164,7 +167,10 @@ export function ShortcutRecorder({
           <>
             <span className="vsl-shortcut-recorder__keys">{caps(combo)}</span>
             {iconButton('refresh', labels.rerecord, start)}
-            {iconButton('close', labels.clear, () => setCombo([]))}
+            {iconButton('close', labels.clear, () => {
+              refocus.current = !!pad.current?.contains(document.activeElement)
+              setCombo([])
+            })}
           </>
         ) : (
           <button type="button" className="vsl-shortcut-recorder__start" onClick={start} disabled={disabled}>

@@ -78,5 +78,8 @@
     .vsl-search-bar {
       border: 1px solid CanvasText;
     }
+    .vsl-search-bar:focus-within {
+      outline: 2px solid Highlight;
+    }
   }
 }

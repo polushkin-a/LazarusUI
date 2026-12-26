@@ -10,7 +10,7 @@
 //
 // Numbers are pixels; strings pass through untouched, so any CSS unit works: `'100%'`, `'auto'`, `'12rem'`, `'50vw'`,
 // `'fit-content'`, `'calc(100% - 2rem)'`.
-import { type CSSProperties, type Ref, type RefCallback, useMemo } from 'react'
+import { type CSSProperties, type ReactNode, type Ref, type RefCallback, useMemo } from 'react'
 import './styles/motion.css'
 import './styles/base.css'
 
@@ -20,6 +20,9 @@ export type Size = number | string
 /** Number → `px`, string → as-is, nullish → undefined. */
 export const toCss = (v: Size | undefined | null): string | undefined =>
   v == null ? undefined : typeof v === 'number' ? `${v}px` : v
+
+/** Whether a node shows anything: a `0` does, `false`, `null` and an empty text don't. */
+export const shows = (node: ReactNode): boolean => node != null && typeof node !== 'boolean' && node !== ''
 
 /** A pixel value that follows the global `--vsl-scale` knob. */
 export const sc = (px: number) => `calc(${px}px * var(--vsl-scale, 1))`

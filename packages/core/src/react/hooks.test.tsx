@@ -11,6 +11,7 @@ import {
   useLocale,
   useNumberField,
   useOpen,
+  useStepBack,
   useTable,
 } from '../react'
 
@@ -361,5 +362,31 @@ describe('useTable', () => {
     // past the end is the last page
     expect([result.current.page, result.current.from, result.current.to, result.current.all]).toEqual([2, 10, 11, 11])
     expect(result.current.keys).toEqual(['#10'])
+  })
+})
+
+describe('useStepBack', () => {
+  const box = (key: string, y: number) => ({ key, x: 0, y, w: 1, h: 1 })
+  const both = [box('a', 0), box('b', 4)]
+  const run = (page: number, off = false) => {
+    const setPage = vi.fn()
+    const { rerender } = renderHook((items: typeof both) => useStepBack(items, 4, page, setPage, off), {
+      initialProps: both,
+    })
+    return { setPage, rerender }
+  }
+  it('leaves a page that has emptied for the last one with tiles', () => {
+    const { setPage, rerender } = run(1)
+    rerender(both.map((b) => ({ ...b }))) // the same places
+    expect(setPage).not.toHaveBeenCalled()
+    rerender([box('a', 0)])
+    expect(setPage.mock.calls).toEqual([[0]])
+  })
+  it('stays on one that still has tiles, and while a tile is held', () => {
+    const stays = run(0)
+    stays.rerender([box('a', 0)])
+    const held = run(1, true)
+    held.rerender([box('a', 0)])
+    expect([stays.setPage.mock.calls, held.setPage.mock.calls]).toEqual([[], []])
   })
 })

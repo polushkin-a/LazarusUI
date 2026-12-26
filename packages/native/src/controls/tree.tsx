@@ -78,7 +78,7 @@ export function TreeSelect({
   const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length
   // Ticks every row, or clears them when all are ticked already.
   const setAll = (rows: TreeRow[]) => {
-    if (off) return
+    if (off || !rows.length) return
     const all = count(rows) === rows.length
     const next = new Set(on)
     for (const r of rows) {

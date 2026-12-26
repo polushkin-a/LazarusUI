@@ -128,7 +128,7 @@ describe('semantics and focus', () => {
   })
 
   it('Breadcrumbs: an ordered list; the current crumb and the "…" are not buttons', () => {
-    render(<Breadcrumbs path={['A', 'B', 'C', 'D']} collapse canBack={false} />)
+    render(<Breadcrumbs path={['A', 'B', 'C', 'D']} collapse canBack={false} onBack={() => {}} onNavigate={() => {}} />)
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['', 'A'])
     expect(screen.getByRole('button', { name: 'Back' }).getAttribute('aria-disabled')).toBe('true')
