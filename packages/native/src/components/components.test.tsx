@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { AccessibilityInfo, Animated, Platform } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { getTheme, registerIcons } from '@vessel-ui/core'
+import { UI_ICONS } from '@vessel-ui/core/internal'
 import { Guides, Scrim, Wiggle } from '../grid/editMode'
 import { PageDots } from '../grid/PageDots'
 import { Icon } from '../icons/Icon'
@@ -26,6 +27,8 @@ import {
 import { UndoBar } from './UndoBar'
 
 const t = getTheme('palenight', 'dark')
+/** A theme colour the way react-native-web writes it. */
+const paint = (c: string) => `rgba(${[1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)).join(', ')}, 1.00)`
 
 describe('Tile', () => {
   it('a pressable tile is a named button; a plain one is not', () => {
@@ -76,12 +79,18 @@ describe('Tile', () => {
           <Tile t={t} tint={t.critC} alert={false}>
             <span>liked</span>
           </Tile>
+          <Tile t={t}>
+            <span>plain</span>
+          </Tile>
         </TileStateContext.Provider>,
       )
-      const html = container.innerHTML
-      expect(html.includes('box-shadow')).toBe(ring !== 'none')
+      const tiles = [...container.children].map((e) => getComputedStyle(e))
+      expect(tiles.map((s) => !!s.boxShadow && s.boxShadow !== 'none')).toEqual([ring !== 'none', false, false])
+      expect(tiles.map((s) => s.backgroundColor)).toEqual([t.critC, t.critC, t.s2].map(paint))
       unmount()
     }
+    const { container } = render(<Tile t={t}>{null}</Tile>)
+    expect(getComputedStyle(container.firstElementChild as Element).backgroundColor).toBe(paint(t.s1))
   })
 
   it('the ring is 2.5px and fades: a keyframe on the web, a loop on a phone; still, it is a double ring', async () => {
@@ -216,9 +225,9 @@ describe('grid pieces', () => {
   })
 
   it('edit mode: guides, the wiggle (on and off) and the scrim draw', () => {
-    render(
+    const { container } = render(
       <>
-        <Guides t={t} cell={74} cols={4} rows={2} />
+        <Guides t={t} cell={74} cols={4} rows={2} gap={6} />
         <Wiggle index={0}>
           <span>a</span>
         </Wiggle>
@@ -228,8 +237,13 @@ describe('grid pieces', () => {
         <Scrim />
       </>,
     )
-    expect(screen.getByText('a')).toBeTruthy()
-    expect(screen.getByText('b')).toBeTruthy()
+    const all = [...container.children] as HTMLElement[]
+    expect(all).toHaveLength(4 * 2 + 2 + 1)
+    expect([all[7]?.style.left, all[7]?.style.top, all[7]?.style.width]).toEqual(['240px', '80px', '74px'])
+    const tilt = (text: string) => screen.getByText(text).parentElement?.style.transform ?? ''
+    expect([tilt('a'), tilt('b')]).toEqual([expect.stringMatching(/^rotate\(/), ''])
+    const scrim = getComputedStyle(all.at(-1) as Element)
+    expect([scrim.backgroundColor, scrim.pointerEvents]).toEqual(['rgba(8, 9, 15, 0.42)', 'none'])
   })
 })
 
@@ -265,7 +279,7 @@ describe('theme, icons, web styles', () => {
     const paths = Array.from(container.querySelectorAll('path')).map((p) => p.getAttribute('d'))
     expect(paths).toHaveLength(4)
     expect(paths[2]).toBe('M0 0h24v24H0z')
-    expect(paths[3]).toBeTruthy()
+    expect(paths[3]).toBe(UI_ICONS.extension)
   })
 
   it('injectWebStyles adds the stylesheet and fonts once, and the theme vars when given', () => {

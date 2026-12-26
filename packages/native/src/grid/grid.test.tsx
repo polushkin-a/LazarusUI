@@ -43,12 +43,12 @@ vi.mock('react-native-reanimated', async () => {
 })
 // A gesture builder that keeps its handlers, so a test can play a swipe through them.
 type Handlers = Record<string, (e?: unknown, success?: boolean) => void>
-const built: { kind: string; h: Handlers }[] = []
+const built: { kind: string; h: Handlers; enabled?: unknown }[] = []
 vi.mock('react-native-gesture-handler', async () => {
   const { createElement } = await import('react')
   const { View } = await import('react-native')
   const make = (kind: string) => {
-    const g = { kind, h: {} as Handlers }
+    const g: (typeof built)[number] = { kind, h: {} }
     built.push(g)
     const b: Record<string, unknown> = new Proxy(
       {},
@@ -60,6 +60,7 @@ vi.mock('react-native-gesture-handler', async () => {
               ? g.h
               : (fn: unknown) => {
                   if (typeof fn === 'function' && key.startsWith('on')) g.h[key] = fn as (e?: unknown) => void
+                  if (key === 'enabled') g.enabled = fn
                   return b
                 },
       },
@@ -184,14 +185,30 @@ describe('usePager', () => {
     expect(strip()).toBe(-800)
   })
 
+  it('a grid that has not been measured yet takes no swipe', () => {
+    const at = (stride: number) => {
+      renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride }))
+      return (pan() as (typeof built)[number]).enabled
+    }
+    expect([at(0), at(400)]).toEqual([false, true])
+  })
+
   it('landscape pages along y; a drag held at an edge shows the cue; the dragged tile stays on the page', () => {
-    const r = renderHook(() => usePager({ items, rows: 4, landscape: true, editing: true }))
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: true, editing: true, stride: 800 }))
     act(() => {
       const g = pan()
       g.h.onStart?.()
       g.h.onUpdate?.({ translationX: 0, translationY: -900 })
       g.h.onEnd?.({ translationX: 0, translationY: -900, velocityX: 0, velocityY: 0 }, true)
     })
+    expect(r.result.current.page).toBe(1)
+    act(() => {
+      const g = pan() // along the other way it turns nothing
+      g.h.onStart?.()
+      g.h.onEnd?.({ translationX: -900, translationY: 0, velocityX: -900, velocityY: 0 }, true)
+    })
+    expect(r.result.current.page).toBe(1)
+    act(() => r.result.current.goToPage(0))
     act(() => r.result.current.setDraggingKey('c'))
     expect(r.result.current.pageItems.map((i) => i.key)).toContain('c')
     act(() => r.result.current.onEdge(1))

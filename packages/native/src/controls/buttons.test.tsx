@@ -4,6 +4,9 @@ import { getTheme } from '@vessel-ui/core'
 import { VesselProvider } from '../theme/VesselProvider'
 import { Button, Fab, IconButton } from './buttons'
 
+/** A theme colour the way react-native-web writes it. */
+const paint = (c: string) => `rgba(${[1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)).join(', ')}, 1.00)`
+
 // The phone's buttons through react-native-web: a named button that presses once, and never when disabled or busy.
 describe('Button', () => {
   it('every variant and size is a named button that calls back on press', () => {
@@ -30,26 +33,29 @@ describe('Button', () => {
     )
     const b = screen.getByRole('button', { name: /Save/ })
     fireEvent.click(b)
-    expect(b.getAttribute('aria-disabled')).toBe('true')
+    expect([b.getAttribute('aria-disabled'), b.getAttribute('aria-busy')]).toEqual(['true', 'false'])
     rerender(
       <Button loading block onClick={onClick}>
         Save
       </Button>,
     )
-    fireEvent.click(screen.getByRole('button', { name: /Save/ }))
+    fireEvent.click(b)
+    expect([b.getAttribute('aria-disabled'), b.getAttribute('aria-busy')]).toEqual(['true', 'true'])
     expect(onClick).not.toHaveBeenCalled()
   })
 
   it('takes the nearest VesselProvider, or an explicit theme', () => {
     const light = getTheme('palenight', 'light')
+    const dark = getTheme('palenight', 'dark')
     render(
       <VesselProvider palette="palenight" scheme="dark">
         <Button>A</Button>
         <Button t={light}>B</Button>
       </VesselProvider>,
     )
-    expect(screen.getByRole('button', { name: 'A' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'B' })).toBeTruthy()
+    const bg = (name: string) => getComputedStyle(screen.getByRole('button', { name })).backgroundColor
+    expect(dark.primary).not.toBe(light.primary)
+    expect([bg('A'), bg('B')]).toEqual([paint(dark.primary), paint(light.primary)])
   })
 })
 

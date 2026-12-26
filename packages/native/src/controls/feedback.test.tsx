@@ -2,18 +2,24 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import { AccessibilityInfo, Animated } from 'react-native'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { getTheme } from '@vessel-ui/core'
+import { LOADER_SHAPES, morphPath } from '@vessel-ui/core/internal'
 import { Button } from './buttons'
 import { FloatingTabBar } from './floatbar'
 import { layout } from '../../vite/layout'
 import { Badge, Progress, Skeleton, StatusDot, WaveProgress } from './feedback'
 import { Loader } from './loader'
 import { Toast } from './toast'
+import { type Tone, tones } from './tones'
 import { Tooltip } from './tooltip'
-import { useLoop, useReducedMotion } from './motion'
+import { useLoop } from './motion'
 import { PageStrip } from './pages'
 import { Dialog } from './dialog'
 import { Menu } from './menu'
 import { EmptyState, ListRow } from './surfaces'
+
+/** A theme colour the way react-native-web writes it. */
+const paint = (c: string) => `rgba(${[1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)).join(', ')}, 1.00)`
 
 // A one-finger touch event as react-native-web's responder system reads it.
 const touch = (target: Element, pageX = 0) => {
@@ -22,22 +28,34 @@ const touch = (target: Element, pageX = 0) => {
 }
 
 describe('Badge and StatusDot', () => {
-  it('every tone shows its text', () => {
+  it('every tone shows its text in its colours', () => {
+    const t = getTheme('palenight', 'dark')
+    const all = Object.entries(tones(t))
     render(
       <>
-        {(['pc', 'primary', 'alert', 'ok', 'warn', 'crit', 'tertiary', 'neutral'] as const).map((tone) => (
-          <Badge key={tone} tone={tone} icon="bolt" compact={tone === 'ok'} mono={tone === 'crit'}>
+        {all.map(([tone]) => (
+          <Badge key={tone} t={t} tone={tone as Tone} icon="bolt" compact={tone === 'ok'} mono={tone === 'crit'}>
             {tone}
           </Badge>
         ))}
         {(['ok', 'warn', 'crit'] as const).map((tone) => (
-          <StatusDot key={tone} tone={tone}>{`dot-${tone}`}</StatusDot>
+          <StatusDot key={tone} t={t} tone={tone}>{`dot-${tone}`}</StatusDot>
         ))}
         <StatusDot />
       </>,
     )
-    expect(screen.getByText('tertiary')).toBeTruthy()
-    expect(screen.getByText('dot-crit')).toBeTruthy()
+    const css = (e: Element | null) => getComputedStyle(e as Element)
+    expect(all).toHaveLength(8)
+    for (const [tone, { bg, fg }] of all) {
+      const text = screen.getByText(tone)
+      expect([css(text).color, css(text.parentElement).backgroundColor], tone).toEqual([paint(fg), paint(bg)])
+    }
+    for (const tone of ['ok', 'warn', 'crit'] as const) {
+      const [ring, dot] = screen.getByText(`dot-${tone}`).previousElementSibling?.children ?? []
+      expect([css(ring as Element).backgroundColor, css(dot as Element).backgroundColor], tone).toEqual(
+        [t[`${tone}C`], t[tone]].map(paint),
+      )
+    }
   })
 })
 
@@ -256,8 +274,15 @@ describe('Loader (native)', () => {
 
   it('stops (a still circle) when the system asks for reduced motion', async () => {
     const spy = vi.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
-    const { result } = renderHook(() => useReducedMotion())
-    await waitFor(() => expect(result.current).toBe(true))
+    const { container } = render(<Loader />)
+    const look = () => [
+      container.querySelector('path')?.getAttribute('d'),
+      container.querySelector('svg')?.parentElement?.style.transform,
+    ]
+    const still = [morphPath(LOADER_SHAPES[0] as (typeof LOADER_SHAPES)[number]), 'rotate(0deg)']
+    await act(async () => {})
+    await act(() => new Promise((r) => setTimeout(r, 120)))
+    expect(look()).toEqual(still)
     spy.mockRestore()
   })
 })

@@ -139,7 +139,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   )
   const swipe = useMemo(() => {
     const base = Gesture.Pan()
-      .enabled(!editing)
+      .enabled(!editing && stride > 0) // no width yet: nothing to swipe, and no page to divide by
       .onStart(() => {
         cancelAnimation(offset)
         swipeStart.value = offset.value

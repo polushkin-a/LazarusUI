@@ -258,8 +258,10 @@ describe('a long list of options', () => {
 
 describe('TreeSelect', () => {
   it('the first section is open; a row checks; a header counts and selects all', () => {
+    const onChange = vi.fn()
     render(
       <TreeSelect
+        onChange={onChange}
         sections={[
           {
             id: 'docs',
@@ -284,6 +286,20 @@ describe('TreeSelect', () => {
     expect(screen.queryByRole('checkbox', { name: 'Beach' })).toBeNull()
     fireEvent.click(screen.getByText('Photos'))
     expect(screen.getByRole('checkbox', { name: 'Beach' })).toBeTruthy()
+    const docs = () => screen.getByRole('button', { name: /^Documents/ })
+    expect([docs().getAttribute('aria-label'), screen.getByText('1/3')]).toEqual([
+      'Documents, 1 of 3',
+      expect.anything(),
+    ])
+    // The box before the name: all of them, then none.
+    const tick = () => fireEvent.click(docs().querySelector('[tabindex]') as Element)
+    tick()
+    expect([docs().getAttribute('aria-label'), docs().getAttribute('aria-expanded')]).toEqual([
+      'Documents, 3 of 3',
+      'true',
+    ])
+    tick()
+    expect(onChange.mock.calls).toEqual([[['docs/notes']], [['docs/notes', 'docs/plan', 'docs/draft']], [[]]])
   })
 })
 
@@ -392,6 +408,7 @@ describe('PathField and DropArea', () => {
     const onBrowse = vi.fn()
     const { rerender } = render(<PathField value="" onBrowse={onBrowse} error="Not found" />)
     expect(screen.getByText('Choose a folder')).toBeTruthy()
+    expect(screen.getByText('Not found')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Browse' }))
     expect(onBrowse).toHaveBeenCalled()
     rerender(<PathField value="C:/Games" dragOver labels={{ drop: 'Here!' }} />)
@@ -402,10 +419,23 @@ describe('PathField and DropArea', () => {
 
   it('a drop area in each state: its title, progress and press', () => {
     const onClick = vi.fn()
-    for (const state of ['idle', 'over', 'uploading', 'success', 'error', 'disabled'] as const) {
-      const { unmount } = render(<DropArea state={state} progress={0.4} onClick={onClick} />)
+    const seen = (['idle', 'over', 'uploading', 'success', 'error', 'disabled'] as const).map((state) => {
+      onClick.mockClear()
+      const { container, unmount } = render(<DropArea state={state} progress={0.4} onClick={onClick} />)
+      const zone = screen.getByRole('button')
+      fireEvent.click(zone)
+      const says = [zone.getAttribute('aria-label'), container.textContent, zone.getAttribute('aria-busy')]
       unmount()
-    }
+      return [state, ...says, onClick.mock.calls.length]
+    })
+    expect(seen).toEqual([
+      ['idle', 'Drop files here', 'Drop files hereor browse', 'false', 1],
+      ['over', 'Release to drop', 'Release to drop', 'false', 1],
+      ['uploading', 'Drop files here', 'Drop files here40%', 'true', 0],
+      ['success', 'Drop files here', 'Drop files here', 'false', 1],
+      ['error', 'Drop files here', 'Drop files here', 'false', 1],
+      ['disabled', 'Drop files here', 'Drop files here', 'false', 0],
+    ])
     render(<DropArea onClick={onClick} />)
     fireEvent.click(screen.getByRole('button', { name: 'Drop files here' }))
     expect(onClick).toHaveBeenCalled()

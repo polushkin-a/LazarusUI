@@ -185,5 +185,8 @@ describe('Breadcrumbs', () => {
     render(<Breadcrumbs path={['A', 'B', 'C', 'D']} collapse canBack={false} onBack={onBack} />)
     expect(screen.queryByText('B')).toBeNull()
     expect(screen.getByText('D')).toBeTruthy()
+    const back = screen.getByRole('button', { name: 'Back' })
+    fireEvent.click(back)
+    expect([back.getAttribute('aria-disabled'), onBack.mock.calls]).toEqual(['true', []])
   })
 })

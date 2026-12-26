@@ -1,5 +1,5 @@
 // Behaviour that broke once: each test holds a bug that was fixed.
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -34,6 +34,11 @@ describe('Button loading', () => {
     const button = screen.getByRole('button', { name: 'Save' })
     expect(button.getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(button)
+    // Enter in a field presses the submit button of its form, which a disabled one would let through as no button at all.
+    expect((button as HTMLButtonElement).disabled).toBe(false)
+    const enter = createEvent.click(button, { detail: 0 })
+    fireEvent(button, enter)
+    expect(enter.defaultPrevented).toBe(true)
     expect(onSubmit).not.toHaveBeenCalled()
   })
 })

@@ -1,10 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { getTheme } from '@vessel-ui/core'
+import { UI_ICONS } from '@vessel-ui/core/internal'
 import { layout } from '../../vite/layout'
 import { Check, MultiSelect } from './check'
 import { FieldLabel, FieldText, Note } from './fields'
 import { IconGrid } from './icongrid'
 import { Switch, Toggle } from './switch'
+
+const t = getTheme('palenight', 'dark')
+/** A theme colour the way react-native-web writes it. */
+const paint = (c: string) => `rgba(${[1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)).join(', ')}, 1.00)`
 
 describe('FieldLabel, FieldText, Note, Check', () => {
   it('a label with its kind; the text field types; notes in each tone; the check box in each state', () => {
@@ -18,9 +24,10 @@ describe('FieldLabel, FieldText, Note, Check', () => {
           Careful
         </Note>
         <Note tone="ok">Done</Note>
-        <Check on />
-        <Check on={false} mixed />
-        <Check on={false} required />
+        <Check t={t} on testID="on" />
+        <Check t={t} on={false} mixed testID="mixed" />
+        <Check t={t} on={false} testID="off" />
+        <Check t={t} on={false} required testID="required" />
       </>,
     )
     expect(screen.getByText('Name')).toBeTruthy()
@@ -31,6 +38,18 @@ describe('FieldLabel, FieldText, Note, Check', () => {
     fireEvent.blur(input)
     expect(onChangeText).toHaveBeenCalledWith('Hi')
     for (const n of ['Plain', 'Careful', 'Done']) expect(screen.getByText(n)).toBeTruthy()
+    const box = (id: string) => {
+      const e = screen.getByTestId(id)
+      const s = getComputedStyle(e)
+      const line = Number.parseFloat(s.borderTopWidth) ? s.borderTopColor : null
+      return [e.querySelector('path')?.getAttribute('d'), line]
+    }
+    expect(['on', 'mixed', 'off', 'required'].map(box)).toEqual([
+      [UI_ICONS.check_bold, null],
+      [UI_ICONS.remove_bold, null],
+      [undefined, paint(t.onVar)],
+      [undefined, paint(t.crit)],
+    ])
   })
 })
 

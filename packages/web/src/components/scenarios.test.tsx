@@ -83,9 +83,12 @@ describe('nothing that does nothing', () => {
     expect(onBrowse).not.toHaveBeenCalled()
   })
 
-  it('a presentational Check puts no `error` on its element', () => {
+  it('a presentational Check puts no `error` or `helper` on its element', () => {
     const { container } = render(<Check on error="No" helper="Yes" />)
-    expect(container.querySelector('.vsl-check__box')?.getAttributeNames()).not.toContain('helper')
+    const names = container.querySelector('.vsl-check__box')?.getAttributeNames()
+    expect(names).toContain('class')
+    expect(names).not.toContain('helper')
+    expect(names).not.toContain('error')
   })
 })
 
