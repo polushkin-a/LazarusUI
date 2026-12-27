@@ -10,7 +10,7 @@ export default async function tables(check) {
       const { bottom } = box.getBoundingClientRect()
       const rows = [...box.querySelectorAll('tbody > .vsl-table__row')]
       const seen = rows
-        .map((r) => [Number(r.ariaRowIndex) - 2, r.getBoundingClientRect()])
+        .map((r) => [r.ariaRowIndex ? r.ariaRowIndex - 2 : r.sectionRowIndex, r.getBoundingClientRect()])
         .filter(([, b]) => b.bottom > from + 1 && b.top < bottom - 1)
       const widths = [...box.querySelectorAll('thead th')].map((h) => Math.round(h.getBoundingClientRect().width))
       const [first, last] = [seen[0], seen.at(-1)]
@@ -110,5 +110,31 @@ export default async function tables(check) {
     assert.ok(sorted.seen[0] === 0 && sorted.full, JSON.stringify(sorted))
     await page.locator('thead').getByRole('checkbox').click()
     assert.equal((await t.out()).selected.length, 5001)
+  })
+  await check('the end of a long table: rows that go above, and the row that makes it long', 'Lines', {}, async (t) => {
+    const { page } = t
+    const box = page.locator('.vsl-table__scroll')
+    const toEnd = async () => {
+      for (let i = 0; i < 3; i++) {
+        await box.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+        await page.waitForTimeout(60)
+      }
+      return lines(page)
+    }
+    const press = async (name) => {
+      await page.getByRole('button', { name, exact: true }).click()
+      await page.waitForTimeout(60)
+      return lines(page)
+    }
+    const end = await toEnd()
+    const dropped = await press('Drop')
+    assert.equal(dropped.seen.at(-1), 4989)
+    assert.equal(dropped.seen[0], end.seen[0] - 10)
+    await press('High')
+    const short = await toEnd()
+    assert.ok(short.drawn === 100 && short.seen.at(-1) === 99, JSON.stringify(short))
+    const long = await press('Append')
+    assert.ok(long.drawn < 60 && long.full, JSON.stringify(long))
+    assert.equal(long.seen[0], short.seen[0])
   })
 }

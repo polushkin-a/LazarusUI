@@ -1,6 +1,6 @@
 // The rows of a Table that scroll under its head: those in sight are drawn, empty Views keep the height of the rest
 // (useRows in core). Not a FlatList: inside another list of the app one stops scrolling on its own.
-import { useRows } from '@vessel-ui/core/react'
+import { useIsoLayoutEffect, useRows } from '@vessel-ui/core/react'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { type LayoutChangeEvent, ScrollView, type ScrollViewInstance, View } from 'react-native'
 
@@ -22,7 +22,17 @@ export function useTableRows({ keys, row, height, order }: Options) {
     top.current = 0
     scroll.current?.scrollTo({ y: 0, animated: false })
   }, [order])
-  useEffect(() => list.place(top.current, height ?? 0))
+  // Rows of another least height: what is known of those out of sight is no longer so.
+  const was = useRef(row)
+  useIsoLayoutEffect(() => {
+    if (was.current !== row) {
+      was.current = row
+      const drawn = new Set(list.parts.map((p) => 'row' in p && keys[p.row]))
+      for (const k of list.heights.keys()) if (!drawn.has(k)) list.heights.delete(k)
+      list.redraw()
+    }
+    list.place(top.current, height ?? 0)
+  })
 
   // `aria-rowcount` and `aria-rowindex` are read on the web only, like `aria-sort`.
   const nth = (i: number) => ({ 'aria-rowindex': i }) as object
@@ -32,17 +42,17 @@ export function useTableRows({ keys, row, height, order }: Options) {
     head: list.on ? nth(1) : undefined,
     /** For the cells of the row `i`: they tell that the keyboard is in it. (A Pressable row hears of itself alone.) */
     cell: (i: number) => (list.on ? { onFocus: () => list.setFocus(keys[i] as string) } : undefined),
-    /** For the row `i`: which one it is; and it tells its height. */
+    /** For the row `i`: which one it is; and it tells its height, while there are few too: more may come. */
     row: (i: number) => {
       const key = keys[i] as string
-      return list.on
+      return height !== undefined
         ? {
-            ...nth(i + 2),
+            ...(list.on && nth(i + 2)),
             onLayout: (e: LayoutChangeEvent) => {
               const now = e.nativeEvent.layout.height
               const known = list.heights.get(key) ?? row
               list.heights.set(key, now)
-              if (Math.abs(known - now) > 0.5) list.redraw()
+              if (list.on && Math.abs(known - now) > 0.5) list.redraw()
             },
           }
         : undefined

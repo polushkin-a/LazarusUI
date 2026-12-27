@@ -245,11 +245,14 @@ describe('a long table', () => {
   /** What the content of the place takes, by the first row drawn. */
   let wide = (_from: number) => 300
   let width = 300
+  /** What `offsetWidth` leaves out of it. */
+  let broken = 0
   /** How many times the widths of the columns were taken. */
   let measured = 0
   beforeEach(() => {
     wide = () => 300
     width = 300
+    broken = 0
     const isPlace = (el: Element) => el.classList.contains('vsl-table__scroll')
     const size = (of: string, get: (el: Element) => number) =>
       vi.spyOn(HTMLElement.prototype, of as 'clientWidth', 'get').mockImplementation(function (this: Element) {
@@ -261,7 +264,7 @@ describe('a long table', () => {
     vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(() => wide(names()[0] ?? 0))
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const name = this.querySelector('[role=rowheader], th[scope=row]')?.textContent
-      return new DOMRect(0, 0, isPlace(this) ? width : 0, name ? heightOf(Number(name.slice(5))) : 0)
+      return new DOMRect(0, 0, isPlace(this) ? width + broken : 0, name ? heightOf(Number(name.slice(5))) : 0)
     })
     measured = 0
     const real = window.getComputedStyle.bind(window)
@@ -395,6 +398,27 @@ describe('a long table', () => {
     render(long())
     scrollTo(20_000)
     expect(measured).toBe(1)
+  })
+
+  it('a place of a broken width: the rows left out take the height they had', () => {
+    broken = 0.4
+    render(long())
+    for (let y = 0; y <= 4000; y += 200) scrollTo(y)
+    const first = names()[0] as number
+    expect(first).toBeGreaterThan(40)
+    expect(gaps()[0]).toBeCloseTo(
+      rows.slice(0, first).reduce((sum, r) => sum + heightOf(r.id), 0),
+      3,
+    )
+  })
+
+  it('one that was short meanwhile does not scroll to where it was before', () => {
+    const { rerender } = render(long())
+    scrollTo(20_000)
+    rerender(long({ rows: rows.slice(0, 50) }))
+    scrollTo(0)
+    rerender(long({ rows: [line(1001), line(1002), ...rows] }))
+    expect([place().scrollTop, names()[0]]).toEqual([0, 1001])
   })
 
   it('two rows of one id do not upset it', () => {

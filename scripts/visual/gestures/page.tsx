@@ -199,6 +199,15 @@ function Lines() {
       <button type="button" onClick={() => setRows([{ id: -1, name: 'New', kind: 'short' }, ...rows])}>
         Add
       </button>
+      <button type="button" onClick={() => setRows(rows.slice(10))}>
+        Drop
+      </button>
+      <button type="button" onClick={() => setRows(LINES.filter((l) => l.id % 10 === 5).slice(0, 100))}>
+        High
+      </button>
+      <button type="button" onClick={() => setRows([...rows, { id: -2, name: 'Last', kind: 'short' }])}>
+        Append
+      </button>
       <button type="button" onClick={() => setWidth(300)}>
         Narrow
       </button>

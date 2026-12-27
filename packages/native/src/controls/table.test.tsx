@@ -193,6 +193,22 @@ describe('a long table', () => {
     expect([ends(), gaps()[0]]).toEqual([[488, 519], `${488 * 48 + 40}px`])
   })
 
+  it('knows the heights of a table that was short when it grows', () => {
+    const { rerender } = render(long({ rows: rows.slice(0, 100) }))
+    layout(screen.getAllByRole('row')[4] as HTMLElement, 300, 88)
+    rerender(long({ rows: rows.slice(0, 200) }))
+    scrollTo(4840) // row 100, 40 further down
+    expect(gaps()[0]).toBe(`${88 * 48 + 40}px`)
+  })
+
+  it('lower rows: those out of sight are not kept as high as they were', () => {
+    const { rerender } = render(long())
+    for (const r of screen.getAllByRole('row').slice(1)) layout(r, 300, 48)
+    scrollTo(24_000)
+    rerender(long({ dense: true }))
+    expect(gaps()[0]).toBe(`${(names()[0] as number) * 36}px`)
+  })
+
   it('the row with the focus stays, and those beside it', () => {
     render(long({ onRowClick: () => {} }))
     act(() => button('Line 3').focus())

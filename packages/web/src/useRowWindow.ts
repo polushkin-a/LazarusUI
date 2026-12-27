@@ -32,22 +32,29 @@ export function useRowWindow({ scroll, limited, keys, order, look }: Options) {
     order,
     /** The first row in sight, and where it began. */
     first: null as { key: string; at: number } | null,
+    /** How far the place was scrolled, and whether the browser has cut that since: the content was shorter meanwhile. */
+    top: 0,
+    cut: false,
   }).current
   const rows = useRows({ limited, keys, guess: known.row || GUESS })
   const { on, starts, heights } = rows
 
   const place = () => {
     const el = scroll.current
-    if (!on || !el?.clientHeight) return
+    if (!el?.clientHeight) return
+    known.top = el.scrollTop
+    known.first = null
+    if (!on) return
     const first = rows.rowAt(el.scrollTop)
-    known.first = el.scrollTop > 0 ? { key: keys[first] as string, at: starts[first] as number } : null
+    if (el.scrollTop > 0) known.first = { key: keys[first] as string, at: starts[first] as number }
     rows.place(el.scrollTop, el.clientHeight)
   }
 
   /** Takes the sizes of what is drawn; once they are all known, the rows in sight go back to where they were. */
   const measure = () => {
     const el = scroll.current
-    if (!on || !el?.clientHeight) return
+    if (!limited || !el?.clientHeight) return
+    if (el.scrollTop < known.top && el.scrollTop + el.clientHeight > el.scrollHeight - 2) known.cut = true
     const now = `${el.clientWidth} ${look}`
     if (known.look !== now) {
       Object.assign(known, { look: now, row: 0, freed: '' })
@@ -55,10 +62,19 @@ export function useRowWindow({ scroll, limited, keys, order, look }: Options) {
       if (widths) return setWidths(null) // and again without them
     }
     const drawn = new Map<string, number>()
-    const scale = el.getBoundingClientRect().width / el.offsetWidth || 1
-    for (const tr of el.querySelector('tbody')?.children ?? []) {
-      const key = keys[Number(tr.getAttribute('aria-rowindex')) - 2]
+    // A transform around it changes what the browser says of the sizes; `offsetWidth` is rounded, though.
+    const { width } = el.getBoundingClientRect()
+    const scale = Math.abs(width - el.offsetWidth) < 1 ? 1 : width / el.offsetWidth
+    for (const [i, tr] of Array.from(el.querySelector('tbody')?.children ?? []).entries()) {
+      const key = keys[on ? Number(tr.getAttribute('aria-rowindex')) - 2 : i]
       if (key !== undefined && !drawn.has(key)) drawn.set(key, tr.getBoundingClientRect().height / scale)
+    }
+    const mean = [...drawn.values()].reduce((sum, h) => sum + h, 0) / drawn.size || 0
+    if (!on) {
+      // All rows are there. Their heights are for when more come, or the scroll would not be where it was.
+      for (const [key, height] of drawn) heights.set(key, height)
+      Object.assign(known, { row: mean, cut: false })
+      return place()
     }
     const over = el.scrollWidth > el.clientWidth + 1
     if (!widths) {
@@ -76,8 +92,8 @@ export function useRowWindow({ scroll, limited, keys, order, look }: Options) {
       }
     }
     let changed = false
-    if (!known.row && drawn.size) {
-      known.row = [...drawn.values()].reduce((sum, h) => sum + h, 0) / drawn.size
+    if (!known.row && mean) {
+      known.row = mean
       changed = true
     }
     for (const [key, height] of drawn) {
@@ -87,7 +103,9 @@ export function useRowWindow({ scroll, limited, keys, order, look }: Options) {
     if (changed) return rows.redraw()
     const { first } = known
     const at = first ? starts[keys.indexOf(first.key)] : undefined
-    if (first && at !== undefined && Math.abs(at - first.at) > 0.5) el.scrollTop += at - first.at
+    const moved = first && at !== undefined ? at - first.at : 0
+    if (known.cut || Math.abs(moved) > 0.5) el.scrollTop = (known.cut ? known.top : el.scrollTop) + moved
+    known.cut = false
     place()
   }
   const latest = useLatest(measure)
@@ -95,7 +113,7 @@ export function useRowWindow({ scroll, limited, keys, order, look }: Options) {
   useIsoLayoutEffect(() => {
     if (known.order !== order) {
       known.order = order
-      known.first = null
+      Object.assign(known, { first: null, top: 0, cut: false })
       if (scroll.current) scroll.current.scrollTop = 0
     }
     measure()
