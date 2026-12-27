@@ -33,7 +33,7 @@ export interface TreeSection {
   id: string
   name: string
   icon: IconSource
-  /** How many items the section has, when `rows` holds only some of them. Default: the `rows`. */
+  /** How many items the section has, when `rows` holds only some of them: its box is then never all ticked. Default: the `rows`. */
   total?: number
   rows: TreeRow[]
   disabled?: boolean
@@ -103,9 +103,10 @@ export function TreeSelect({
     setChecked([...next])
   }
   const toggleAll = (rows: TreeRow[]) => setRows(rows, count(rows) !== rows.length)
-  const state = (rows: TreeRow[]): boolean | 'mixed' => {
+  // A section that holds only some of its items (`total`) is never all ticked.
+  const state = (rows: TreeRow[], total = rows.length): boolean | 'mixed' => {
     const n = count(rows)
-    return n > 0 && n === rows.length ? true : n > 0 ? 'mixed' : false
+    return n > 0 && n === rows.length && total <= n ? true : n > 0 ? 'mixed' : false
   }
   // The tab stop: the last focused row while it's still shown, else the first section.
   const shownKeys = new Set<string>()
@@ -265,7 +266,7 @@ export function TreeSelect({
                   tabIndex={sKey === stopKey ? 0 : -1}
                   {...item(sKey, 1, si + 1, sections.length)}
                   aria-expanded={sOpen}
-                  aria-checked={state(s.rows)}
+                  aria-checked={state(s.rows, s.total)}
                   aria-disabled={s.disabled || off || undefined}
                   className="vsl-tree-select__row"
                   data-depth={0}
@@ -281,8 +282,8 @@ export function TreeSelect({
                 >
                   {chevron}
                   <Box
-                    on={state(s.rows) === true}
-                    mixed={state(s.rows) === 'mixed'}
+                    on={state(s.rows, s.total) === true}
+                    mixed={state(s.rows, s.total) === 'mixed'}
                     onClick={(e) => {
                       e.stopPropagation()
                       if (!s.disabled) toggleAll(s.rows)

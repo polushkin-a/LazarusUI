@@ -39,6 +39,19 @@ describe('createToaster', () => {
     ])
   })
 
+  it('a toast brought back and closed again gets its whole way out', () => {
+    const t = createToaster()
+    t.show({ id: 'save', title: 'Old', duration: null })
+    t.close('save')
+    vi.advanceTimersByTime(TOAST_EXIT_MS / 2)
+    t.show({ id: 'save', title: 'New', duration: null })
+    t.close('save')
+    vi.advanceTimersByTime(TOAST_EXIT_MS / 2) // the first close's time is up, not this one's
+    expect(t.get().map((i) => [i.title, i.leaving])).toEqual([['New', true]])
+    vi.advanceTimersByTime(TOAST_EXIT_MS / 2)
+    expect(t.get()).toEqual([])
+  })
+
   it('a waiting toast closes without a trace; clear closes them all', () => {
     const t = createToaster({ max: 1 })
     t.show('a')

@@ -26,7 +26,7 @@ export interface TreeSection {
   id: string
   name: string
   icon: IconSource
-  /** How many items the section has, when `rows` holds only some of them. Default: the `rows`. */
+  /** How many items the section has, when `rows` holds only some of them: its box is then never all ticked. Default: the `rows`. */
   total?: number
   rows: TreeRow[]
   disabled?: boolean
@@ -111,6 +111,11 @@ export function TreeSelect({
     </View>
   )
   // A header reads as one expandable button; its tri-state box is reached as a custom action ("Select all").
+  // A section that holds only some of its items (`of`) is never all ticked.
+  const ticked = (rows: TreeRow[], of = rows.length): boolean | 'mixed' => {
+    const n = count(rows)
+    return n > 0 && n === rows.length && of <= n ? true : n > 0 ? 'mixed' : false
+  }
   const header = (k: string, name: string, rows: TreeRow[], of = rows.length, disabled?: boolean) => {
     const n = count(rows)
     return {
@@ -119,7 +124,7 @@ export function TreeSelect({
           label: `${name}, ${labels.count(n, of)}`,
           state: {
             expanded: !!open[k] && !disabled,
-            checked: n === rows.length && n > 0 ? true : n > 0 ? 'mixed' : false,
+            checked: ticked(rows, of),
           },
         },
         disabled,
@@ -135,11 +140,11 @@ export function TreeSelect({
       },
     }
   }
-  const triBox = (rows: TreeRow[], disabled?: boolean) => {
-    const n = count(rows)
+  const triBox = (rows: TreeRow[], of?: number, disabled?: boolean) => {
+    const state = ticked(rows, of)
     return (
       <Pressable onPress={() => setAll(rows)} disabled={disabled || off} hitSlop={6}>
-        <CheckBox t={t} on={n === rows.length && n > 0} mixed={n > 0 && n < rows.length} />
+        <CheckBox t={t} on={state === true} mixed={state === 'mixed'} />
       </Pressable>
     )
   }
@@ -218,7 +223,7 @@ export function TreeSelect({
                   style={rowStyle(10, s.disabled)}
                 >
                   {chevron(s.id)}
-                  {triBox(s.rows, s.disabled)}
+                  {triBox(s.rows, s.total, s.disabled)}
                   <Icon name={s.icon} size={px(t, 19)} color={t.onVar} />
                   {title(s.name)}
                   {countText(count(s.rows), s.total ?? s.rows.length)}

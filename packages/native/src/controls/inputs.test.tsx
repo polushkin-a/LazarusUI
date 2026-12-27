@@ -345,6 +345,13 @@ describe('TreeSelect value', () => {
     rerender(<TreeSelect sections={sections} value={['docs/notes']} onChange={onChange} />)
     expect(ticked('Notes')).toBe('true')
   })
+
+  it('a section that holds only some of its items is never all ticked', () => {
+    const some = [{ ...sections[0], total: 3 }] as typeof sections
+    render(<TreeSelect sections={some} value={['docs/notes', 'docs/draft']} />)
+    // react-native-web writes a button's `checked` state as aria-pressed.
+    expect(screen.getByRole('button', { name: /^Documents/ }).getAttribute('aria-pressed')).toBe('mixed')
+  })
 })
 
 describe('TreeSelect texts', () => {

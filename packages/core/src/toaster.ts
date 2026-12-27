@@ -50,12 +50,13 @@ export function createToaster({ max = 3 }: { max?: number } = {}): Toaster {
     for (const fn of [...listeners]) fn()
   }
   const leave = (gone: (t: ToastItem) => boolean) => {
-    const going = shown.filter((t) => gone(t) && !t.leaving).map((t) => t.id)
+    const going = shown.filter((t) => gone(t) && !t.leaving).map((t) => `${t.id}@${t.version}`)
     const queued = all.slice(max).some(gone)
     if (!going.length && !queued) return
     set(all.flatMap((t, i) => (!gone(t) ? [t] : i < max ? [{ ...t, leaving: true }] : [])))
-    // By id and still leaving: one shown again in the meantime stays.
-    if (going.length) setTimeout(() => set(all.filter((t) => !(t.leaving && going.includes(t.id)))), TOAST_EXIT_MS)
+    // The same toast, still leaving: one shown again in the meantime stays, and one closed again has its own time.
+    if (going.length)
+      setTimeout(() => set(all.filter((t) => !(t.leaving && going.includes(`${t.id}@${t.version}`)))), TOAST_EXIT_MS)
   }
   return {
     show(toast) {

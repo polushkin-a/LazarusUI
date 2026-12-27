@@ -14,5 +14,7 @@ describe('sameFields', () => {
     expect(sameFields({ a: 1 }, { a: 1, b: 2 })).toBe(false)
     expect(sameFields({ a: 1, b: 2 }, { a: 1 })).toBe(false)
     expect(sameFields({ a: undefined }, { b: undefined })).toBe(false)
+    // A field `b` only inherits is not one of its own.
+    expect(sameFields({ constructor: Object }, { z: 1 })).toBe(false)
   })
 })

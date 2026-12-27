@@ -382,6 +382,15 @@ describe('useStepBack', () => {
     rerender([box('a', 0)])
     expect(setPage.mock.calls).toEqual([[0]])
   })
+  it('leaves one that more rows per page have emptied', () => {
+    const setPage = vi.fn()
+    const items = [box('a', 0), box('b', 4), box('c', 8)]
+    const { rerender } = renderHook((rows: number) => useStepBack(items, rows, 3, setPage, false), {
+      initialProps: 4,
+    })
+    rerender(8)
+    expect(setPage.mock.calls).toEqual([[1]])
+  })
   it('stays on one that still has tiles, and while a tile is held', () => {
     const stays = run(0)
     stays.rerender([box('a', 0)])

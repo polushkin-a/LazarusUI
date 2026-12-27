@@ -407,6 +407,15 @@ describe('TreeSelect texts', () => {
     const row = screen.getByRole('treeitem', { name: 'Draft' })
     expect(document.getElementById(row.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Требует внимания')
   })
+
+  it('a section that holds only some of its items is never all ticked', () => {
+    const rows = [
+      { path: 'a', name: 'A' },
+      { path: 'b', name: 'B' },
+    ]
+    render(<TreeSelect sections={[{ id: 's', name: 'Reports', icon: 'folder', total: 3, rows }]} value={['a', 'b']} />)
+    expect(screen.getByRole('treeitem', { name: 'Reports' }).getAttribute('aria-checked')).toBe('mixed')
+  })
 })
 
 describe('TreeSelect (APG tree view)', () => {
