@@ -57,7 +57,7 @@ export const ROWS: { key: string; name: string; cap: string }[] = [
     cap: 'determinate · indeterminate · shimmer · wave · morph',
   },
   { key: 'listRow', name: 'ListRow', cap: 'chevron · value · slot · disabled' },
-  { key: 'table', name: 'Table', cap: 'sort · select · pages · press a row · low rows · empty' },
+  { key: 'table', name: 'Table', cap: 'sort · select · pages · press a row · low rows · 3000 rows · empty' },
   { key: 'pagination', name: 'Pagination', cap: 'numbers · compact · disabled' },
   { key: 'popover', name: 'Popover', cap: 'a small form · a short text, above' },
   { key: 'menubutton', name: 'MenuButton', cap: 'icon button · end edges in line' },
@@ -225,6 +225,14 @@ export const PHOTOS = [
   { id: 'p6', name: 'Sunset', kind: 'Raw', size: 25.1 },
   { id: 'p7', name: 'Tram', kind: 'JPEG', size: null },
 ]
+
+/** A long table; the names of some rows take more than one line in a narrow place. */
+export const FRAMES = Array.from({ length: 3000 }, (_, i) => ({
+  id: i + 1,
+  name: `Frame ${i + 1}${i % 9 === 4 ? ' of the series taken from the bridge in the evening' : ''}`,
+  kind: i % 4 ? 'JPEG' : 'Raw',
+  size: 2 + ((i * 7) % 30) / 10,
+}))
 
 /** The specimens' slider marks: a price, an exposure around zero, and a delay whose step grows at the marks. */
 export const PRICES = [

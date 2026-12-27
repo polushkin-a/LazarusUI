@@ -56,14 +56,15 @@ export const TABLE: DocPage = {
 }`,
     },
     {
-      title: 'Low rows that scroll under the head',
+      title: 'A long table that scrolls under its head',
+      text: 'With `maxHeight` a table of more than 100 rows draws only those in sight, whatever their heights.',
       code: `<Table aria-label="Numbers" dense maxHeight={180} width="100%"
   columns={[
     { key: 'id', title: 'Number' },
     { key: 'square', title: 'Square', align: 'end', value: (r) => r.id ** 2 },
     { key: 'cube', title: 'Cube', align: 'end', value: (r) => r.id ** 3 },
   ]}
-  rows={Array.from({ length: 20 }, (_, i) => ({ id: i + 1 }))}
+  rows={Array.from({ length: 10000 }, (_, i) => ({ id: i + 1 }))}
 />`,
     },
     {
@@ -101,7 +102,8 @@ export const TABLE: DocPage = {
     'A real `<table>`, named by `caption` or `aria-label`. The first column holds the row headers, so put the name of the thing there.',
     'A sortable head is a button, and its column says the order with `aria-sort`.',
     'With `onRowClick` the content of the first cell is a button that covers the row; a tick or a link in another cell stays its own control.',
-    'Every row shown is drawn: 2000 are fine, 10 000 are slow to sort and to tick. Give a long list a `pageSize`.',
+    'A table without `maxHeight` draws every row it shows: 2000 are fine, 10 000 are slow. Give a long one a `maxHeight` or a `pageSize`.',
+    'Of a long table with `maxHeight` only the rows in sight are drawn. A screen reader is told how many there are, and the row with the focus stays, so Tab goes on from it; but the search of the browser and a print find only what is drawn, and a cell that scrolls away forgets what it kept in its own state.',
     'A table wider or higher than its place can be reached with Tab and scrolled with the arrow keys.',
   ],
 }

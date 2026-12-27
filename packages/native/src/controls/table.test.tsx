@@ -1,5 +1,5 @@
 // Table and Pagination.
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { layout } from '../../vite/layout'
 import { Pagination } from './pagination'
@@ -146,4 +146,69 @@ it('rows without an id are told apart by their place: a tick takes one of them',
     'true',
     'false',
   ])
+})
+
+describe('a long table', () => {
+  const rows = Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Line ${i}` }))
+  const columns: TableColumn<{ id: number; name: string }>[] = [{ key: 'name', title: 'Name', sortable: true }]
+  const names = () => screen.queryAllByRole('rowheader').map((c) => Number(c.textContent?.slice(5)))
+  const ends = () => [names()[0], names().at(-1)]
+  const box = () => screen.getByRole('rowgroup')
+  const gaps = () => [...box().querySelectorAll<HTMLElement>('[aria-hidden]')].map((g) => g.style.height)
+  const scrollTo = (y: number) => {
+    box().scrollTop = y
+    fireEvent.scroll(box())
+  }
+  // 480 of the head, its line and the rows: 431 of rows of 48.
+  const long = (more = {}) => <Table caption="Lines" columns={columns} rows={rows} maxHeight={480} {...more} />
+
+  it('with `maxHeight` draws the rows in sight and some around them, and says how many there are', () => {
+    render(long({ selectable: true }))
+    expect([ends(), gaps()]).toEqual([[0, 23], [`${976 * 48}px`]])
+    expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBe('1001')
+    expect(screen.getAllByRole('row').map((r) => r.getAttribute('aria-rowindex'))).toEqual(
+      Array.from({ length: 25 }, (_, i) => String(i + 1)),
+    )
+    scrollTo(24_000) // row 500
+    expect([ends(), gaps()]).toEqual([
+      [488, 519],
+      [`${488 * 48}px`, `${480 * 48}px`],
+    ])
+    scrollTo(999_999)
+    expect(ends()).toEqual([976, 999])
+  })
+
+  it('without it, or with few rows, draws them all', () => {
+    const { rerender } = render(long({ maxHeight: undefined }))
+    expect([names().length, screen.getByRole('table').getAttribute('aria-rowcount')]).toEqual([1000, null])
+    rerender(long({ rows: rows.slice(0, 100) }))
+    expect([names().length, screen.getByRole('table').getAttribute('aria-rowcount')]).toEqual([100, null])
+  })
+
+  it('a row that is higher than the others counts as high as it is', () => {
+    render(long())
+    layout(screen.getAllByRole('row')[4] as HTMLElement, 300, 88)
+    layout(screen.getAllByRole('row')[5] as HTMLElement, 300, 48)
+    scrollTo(24_040) // row 500, 40 further down
+    expect([ends(), gaps()[0]]).toEqual([[488, 519], `${488 * 48 + 40}px`])
+  })
+
+  it('the row with the focus stays, and those beside it', () => {
+    render(long({ onRowClick: () => {} }))
+    act(() => button('Line 3').focus())
+    scrollTo(24_000)
+    expect(names().slice(0, 4)).toEqual([2, 3, 4, 488])
+    expect(document.activeElement).toBe(button('Line 3'))
+  })
+
+  it('takes them all by the tick in the head, and starts at the top in another order', () => {
+    const onSelect = vi.fn()
+    render(long({ selectable: true, onSelectedChange: onSelect }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    expect(onSelect.mock.lastCall?.[0]).toHaveLength(1000)
+    scrollTo(24_000)
+    fireEvent.click(button('Name'))
+    fireEvent.click(button('Name, ascending'))
+    expect(ends()).toEqual([999, 976])
+  })
 })

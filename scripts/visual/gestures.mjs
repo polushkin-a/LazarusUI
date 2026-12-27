@@ -3,14 +3,13 @@
 // an Esc, what fits a narrow window. Real presses, touches and keys on a small page of the DOM components
 // (gestures/page.tsx), in Chromium.
 //
-//   node scripts/visual/gestures.mjs [part-of-a-name]
-//
-// Needs Playwright with Chromium, see shoot.mjs.
+//   node scripts/visual/gestures.mjs [part-of-a-name]     (needs Playwright with Chromium, see shoot.mjs)
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import tables from './gestures/table.mjs'
 import { LAUNCH, serve } from './serve.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
@@ -289,6 +288,7 @@ try {
     assert.deepEqual([a, dialog], [[0, 0], true])
   })
 
+  await tables(check)
   await check('a finger drags a page card', 'Strip', PHONE, async (t) => {
     const from = await t.middle('.vsl-page-strip__page')
     await t.swipe(from, [from[0] + 90, from[1]])

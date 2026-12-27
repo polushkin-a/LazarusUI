@@ -15,6 +15,10 @@ const columns: TableColumn<Photo>[] = [
   },
   { key: 'size', title: 'MB', align: 'end', sortable: true, width: 90 },
 ]
+const frames: TableColumn<(typeof D.FRAMES)[number]>[] = [
+  { key: 'name', title: 'Name', sortable: true },
+  { key: 'kind', title: 'Kind', width: 80 },
+]
 
 export const TABLES: Record<string, () => ReactNode> = {
   table: function Tb() {
@@ -33,6 +37,7 @@ export const TABLES: Record<string, () => ReactNode> = {
           onRowClick={() => {}}
         />
         <Table aria-label="Low rows" dense maxHeight={150} columns={columns} rows={D.PHOTOS} />
+        <Table aria-label="Frames" maxHeight={240} columns={frames} rows={D.FRAMES} onRowClick={() => {}} />
         <Table aria-label="Nothing yet" columns={columns} rows={[]} empty="No photos yet" />
       </Row>
     )
