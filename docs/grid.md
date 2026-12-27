@@ -79,11 +79,11 @@ accessibility actions, with the result announced. Name the tiles and translate t
 />
 ```
 
-Always editable: click to select (pads → hover shows arrows, click steps), hold 500 ms or move 5px to drag (the tile
-moves to the browser's top layer, so it is never clipped, keeps its theme and survives a page change; the ghost is
-green / red "No room"), hold past the `flipZone` edge to flip the page, Ctrl/⌘-click to activate. The canvas can be
-scaled with CSS — pointer deltas are divided by the on-screen scale. For native tiles inside, wrap them in
-`<TileStateContext.Provider value={{ hover: s.hover }}>`.
+Always editable: click to select (pads → the mouse over one, or a tap on it, shows its arrows, a click steps), hold 500
+ms or move 5px to drag (the tile moves to the browser's top layer, so it is never clipped, keeps its theme and survives
+a page change; the ghost is green / red "No room"), hold past the `flipZone` edge to flip the page, Ctrl-click (⌘ on a
+Mac) to activate. The canvas can be scaled with CSS — pointer deltas are divided by the on-screen scale. For native
+tiles inside, wrap them in `<TileStateContext.Provider value={{ hover: s.hover }}>`.
 
 ## Collision rules
 

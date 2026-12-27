@@ -57,7 +57,7 @@ export interface GridCanvasProps<T extends GridItem> extends CanvasStyle, Canvas
   allowedSizes: (item: T) => [number, number][]
   /** Tiles that may turn a quarter (w ↔ h) from a ↻ badge (core `rotateStep`). Omit = none rotate. */
   canRotate?: (item: T) => boolean
-  /** Tiles whose content keeps its clicks (a blocked tile's fixes). Default: none. */
+  /** Tiles whose content keeps its clicks (a blocked tile's fixes); a field in one is not dragged by. Default: none. */
   liveTile?: (item: T) => boolean
   /** Omit to hide the ✕. */
   onRemove?: (key: string) => void
@@ -69,7 +69,7 @@ export interface GridCanvasProps<T extends GridItem> extends CanvasStyle, Canvas
   onDropExternal?: (x: number, y: number) => void
   selectedKey?: string | null
   onSelect?: (key: string | null) => void
-  /** Ctrl/⌘+click "taps" a tile instead of selecting it — the desktop tap. */
+  /** Ctrl+click (⌘+click on a Mac) "taps" a tile instead of selecting it — the desktop tap. */
   onActivate?: (item: T) => void
   /** Right-click: the tile under the cursor (null on an empty spot) and the page-local cell, plus the screen point
    * for a menu. The browser's own menu is suppressed only when this is set. */
@@ -181,6 +181,7 @@ export function GridCanvas<T extends GridItem>({
     onSelect,
     onActivate,
     onDragActiveChange,
+    onPress: kb.letGo,
     noRoomLabel: labels.noRoom,
     rules,
   })
@@ -345,7 +346,7 @@ export function GridCanvas<T extends GridItem>({
             focused={kb.focusKey === w.key}
             held={kb.held?.key === w.key}
             heldValid={kb.held?.valid}
-            focusProps={kb.tileProps(w, instructionsId)}
+            focusProps={kb.tileProps(w, instructionsId, drag.busy)}
             step={step}
             pageBase={pageBase}
             span={span}

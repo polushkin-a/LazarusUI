@@ -18,6 +18,7 @@ import {
 } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { focusVisible } from '../a11y'
 import type { GridItem } from './types'
 
 const STEP: Record<string, [number, number]> = {
@@ -68,7 +69,9 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   const held = useMemo(() => {
     if (!picked || !o.items.some((i) => i.key === picked.key)) return null
     const p = previewMove(o.items, picked.key, picked.to, o.cols, o.rows, o.rules)
-    return { ...picked, layout: p.layout, valid: p.valid }
+    // With no room there it still shows where it is, over the tiles in its way: it may be on another page by now.
+    const over = () => o.items.map((i) => (i.key === picked.key ? { ...i, ...picked.to } : i))
+    return { ...picked, layout: p.valid ? p.layout : over(), valid: p.valid }
   }, [picked, o.items, o.cols, o.rows, o.rules])
   const [message, setMessage] = useState('')
   // For good: an undo that brings it back does not put it in the hand again.
@@ -81,23 +84,26 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   const onPage = (w: T) => pageOf(w.y) === o.page
   const order = o.items.filter(onPage).sort((a, b) => a.y - b.y || a.x - b.x)
 
-  // The one tab stop: the focused tile, else the selected one, else the first on the page.
-  const stop = [focusKey, o.selectedKey].find((k) => k && order.some((w) => w.key === k)) ?? order[0]?.key ?? null
+  // The one tab stop: the held tile, the focused one, else the selected one, else the first on the page.
+  const stop =
+    held?.key ?? [focusKey, o.selectedKey].find((k) => k && order.some((w) => w.key === k)) ?? order[0]?.key ?? null
 
-  const focusTile = (key: string) =>
-    o.area.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus()
-  // A held tile carried to another page re-mounts there: keep the keyboard on it.
-  useEffect(() => {
-    if (held) focusTile(held.key)
-  }, [o.page])
+  const focusTile = (key: string | undefined) =>
+    key !== undefined && o.area.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus()
 
-  // A tile let go by a key may come back to its page, or reach its new one, only later (a host that saves first): the
-  // keyboard waits for it, unless it is used elsewhere meanwhile.
-  const awaited = useRef<string | null>(null)
+  // The tile the keyboard is on (on the tile itself or a button of it) and its place on the page. The tile may leave the
+  // page under it: carried or dragged away, saved only later, removed. The focus goes back to it once it is shown again,
+  // or, if it is gone for good, to the one that took its place; not if the user has turned to something else meanwhile.
+  const at = useRef<{ key: string; place: number } | null>(null)
   useEffect(() => {
-    if (!awaited.current) return
-    if (document.activeElement === document.body) focusTile(awaited.current)
-    if (document.activeElement !== document.body) awaited.current = null
+    const me = at.current
+    if (!me) return
+    const place = order.findIndex((w) => w.key === me.key)
+    if (place >= 0) me.place = place
+    if (document.activeElement !== document.body) {
+      if (!o.area.current?.contains(document.activeElement)) at.current = null
+    } else if (o.items.some((w) => w.key === me.key)) focusTile(me.key)
+    else focusTile(order[Math.min(me.place, order.length - 1)]?.key)
   })
 
   const hold = (w: T, to: { x: number; y: number }) => {
@@ -106,11 +112,10 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     const local = to.y - pageOf(to.y) * o.rows
     setMessage(`${L.at(to.x + 1, local + 1, pageOf(to.y) + 1)}.${p.valid ? '' : ` ${L.noRoomHere}`}`)
   }
-  const drop = (commit: boolean, byKey = true) => {
+  const drop = (commit: boolean) => {
     if (!held) return
     const w = o.items.find((i) => i.key === held.key)
     if (commit && w && !held.valid) return setMessage(L.noRoomHere)
-    if (byKey) awaited.current = held.key
     setHeld(null)
     if (!commit || !w) {
       if (w && !onPage(w)) o.onPageChange(pageOf(w.y))
@@ -178,31 +183,32 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       setMessage(L.resized(name(w), sizeLabel(box.w, box.h)))
     } else if ((k === 'Delete' || k === 'Backspace') && o.onRemove && !w.locked) {
       e.preventDefault()
-      const i = order.findIndex((t) => t.key === w.key)
-      const next = order[i + 1] ?? order[i - 1]
       o.onRemove(w.key)
-      if (next) requestAnimationFrame(() => focusTile(next.key))
     }
   }
 
-  /** Props for a tile's focusable wrapper. */
-  const tileProps = (w: T, instructionsId: string) => ({
+  /** Props for a tile's focusable wrapper. `busy`: the pointer has a tile, and the keys wait: there is one hand. */
+  const tileProps = (w: T, instructionsId: string, busy: () => boolean) => ({
     tabIndex: w.key === stop ? 0 : -1,
     // A group, not a button: the tile may hold controls of its own, and its badges and pads are buttons too.
     role: 'group' as const,
     'aria-roledescription': L.kind,
     'aria-label': name(w),
     'aria-describedby': instructionsId,
-    onKeyDown: (e: KeyboardEvent) => onKeyDown(e, w),
+    onKeyDown: (e: KeyboardEvent) => busy() || onKeyDown(e, w),
     onFocus: (e: { target: EventTarget; currentTarget: EventTarget }) => {
       if (e.target === e.currentTarget) setFocusKey(w.key)
+      // A mouse that presses a button of the tile leaves the keyboard where it was.
+      if (e.target === e.currentTarget || focusVisible(e.target as Element))
+        at.current = { key: w.key, place: order.indexOf(w) }
     },
     onBlur: (e: { relatedTarget: EventTarget | null; currentTarget: EventTarget }) => {
       if ((e.currentTarget as Element).contains(e.relatedTarget as Node | null)) return
-      if (held?.key === w.key && !o.area.current?.contains(e.relatedTarget as Node | null)) drop(false, false)
+      at.current = null
+      if (held?.key === w.key && !o.area.current?.contains(e.relatedTarget as Node | null)) drop(false)
       setFocusKey((k) => (k === w.key ? null : k))
     },
   })
 
-  return { held, focusKey, message, tileProps, instructions: L.instructions }
+  return { held, focusKey, message, tileProps, instructions: L.instructions, letGo: () => drop(false) }
 }

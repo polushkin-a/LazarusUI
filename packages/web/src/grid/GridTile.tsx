@@ -185,12 +185,18 @@ export function GridTile<T extends GridItem>({
               )
             }
             return (
+              // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the keyboard resizes by Shift + arrows
               <div
                 key={edge}
                 className="vsl-grid-canvas__pad"
                 style={(({ left, top }) => boxVars(left, top))(padPos(edge, W, H, PAD_SCALE))}
                 onPointerDown={stop}
-                onPointerEnter={() => live && setHoverEdge(edge)}
+                // The mouse opens it on its way; a finger by a press of its own, or the arrow that came under it would
+                // take the same press.
+                onPointerOver={(e) =>
+                  e.pointerType !== 'touch' && e.pointerType !== 'pen' && live && setHoverEdge(edge)
+                }
+                onClick={() => live && setHoverEdge(edge)}
               >
                 <ResizePad edge={edge} live={live} scale={PAD_SCALE} />
               </div>

@@ -133,6 +133,55 @@ function Pages() {
   )
 }
 
+/** A board at half its size, with a live tile, everything a tile's buttons do, and a thing to drag in from outside. */
+function Board() {
+  const [items, setItems] = useState<GridItem[]>([...START, { key: 'live', x: 0, y: 1, w: 2, h: 1 }])
+  const [selected, setSelected] = useState<string | null>(null)
+  const [pending, setPending] = useState<{ w: number; h: number } | null>(null)
+  const [pressed, setPressed] = useState(0)
+  const [dropped, setDropped] = useState<number[] | null>(null)
+  const boxes = Object.fromEntries(items.map((i) => [i.key, [i.x, i.y, i.w, i.h]]))
+  return (
+    <Page out={{ ...boxes, selected, pressed, dropped }}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a thing to drag with the mouse alone */}
+      <div draggable id="new" onDragStart={() => setPending({ w: 2, h: 1 })} onDragEnd={() => setPending(null)}>
+        A new tile
+      </div>
+      <div style={{ transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+        <GridCanvas
+          items={items}
+          onChange={setItems}
+          selectedKey={selected}
+          onSelect={setSelected}
+          onRemove={(key) => setItems(items.filter((i) => i.key !== key))}
+          cell={150}
+          cols={4}
+          rows={4}
+          allowedSizes={() => [
+            [1, 1],
+            [2, 1],
+          ]}
+          liveTile={(i) => i.key === 'live'}
+          pendingItem={pending}
+          onDropExternal={(x, y) => setDropped([x, y])}
+          renderTile={(i) =>
+            i.key === 'live' ? (
+              <div>
+                <input aria-label="Name" style={{ width: 120, height: 40 }} />
+                <button type="button" onClick={() => setPressed((n) => n + 1)} style={{ width: 120, height: 40 }}>
+                  Press
+                </button>
+              </div>
+            ) : (
+              <span>{i.key}</span>
+            )
+          }
+        />
+      </div>
+    </Page>
+  )
+}
+
 function Strip() {
   const [order, setOrder] = useState([0, 1, 2, 3])
   return (
@@ -199,7 +248,7 @@ function Menus() {
   )
 }
 
-const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Pages, Strip, Narrow }
+const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Pages, Board, Strip, Narrow }
 const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
 createRoot(document.getElementById('root') as HTMLElement).render(
   <VesselProvider theme={getTheme('palenight', 'light')}>

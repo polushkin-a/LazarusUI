@@ -74,8 +74,8 @@ export default defineConfig({
       // are held at the level they have reached: a floor that only goes up — raise it when you add tests.
       thresholds: {
         'packages/core/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
-        'packages/web/src/**': { lines: 94, functions: 90, branches: 88, statements: 92 },
-        'packages/native/src/**': { lines: 96, functions: 94, branches: 90, statements: 95 },
+        'packages/web/src/**': { lines: 98, functions: 95, branches: 93, statements: 97 },
+        'packages/native/src/**': { lines: 97, functions: 95, branches: 92, statements: 96 },
       },
     },
   },

@@ -153,6 +153,19 @@ describe('a tile in edit mode', () => {
     expect(state.current.dragSV.value).toBe(0)
   })
 
+  it('is dragged from where it is when it is lifted, not from where the finger landed on it', () => {
+    const { calls, of, rerender } = setup({ editing: true })
+    const { on } = of('Pan')
+    act(() => on.onBegin?.())
+    rerender({ box: { left: 240, top: 0, width: 74, height: 74 } }) // live data moves it before the hold is over
+    act(() => {
+      on.onStart?.()
+      on.onUpdate?.({ translationX: 3, translationY: 2, absoluteX: 200, absoluteY: 400 })
+      on.onEnd?.({}, true)
+    })
+    expect(calls.commitMove.mock.calls).toEqual([[243, 2]])
+  })
+
   /** Which way the page would flip with the finger at each of these places. */
   const edges = (config: Partial<TileGesturesConfig>, places: { x?: number; y?: number }[]) => {
     made.length = 0
