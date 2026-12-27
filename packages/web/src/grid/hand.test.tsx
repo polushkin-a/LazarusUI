@@ -2,6 +2,7 @@
 import { act, createEvent, fireEvent, render } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { RangeSlider } from '../components/rangeslider'
 import { GridCanvas, type GridCanvasProps } from './GridCanvas'
 import type { GridItem } from './types'
 
@@ -384,6 +385,43 @@ describe('the buttons on a tile', () => {
     expect(down(tile('a').querySelector('button'))).toBe(true)
     to(200)
     expect(onDrag.mock.calls).toEqual([[true, 'a']])
+  })
+
+  it('a select whose list takes the release does not leave the grid waiting for it', () => {
+    const start = [at('a', 0, 0), at('b', 1, 0)]
+    render(<Grid start={start} liveTile={(w) => w.key === 'a'} renderTile={() => <select />} />)
+    fireEvent.pointerDown(tile('a').querySelector('select') as Element, { button: 0, pointerId: 1 })
+    press('b')
+    up()
+    expect(onSelect.mock.calls).toEqual([['b']])
+  })
+
+  it('a finger that scrolls the page from a field selects nothing', () => {
+    render(<Grid start={[at('a', 0, 0)]} liveTile={() => true} renderTile={() => <input />} />)
+    const input = tile('a').querySelector('input') as Element
+    fireEvent.pointerDown(input, { button: 0, clientX: 10, clientY: 10, pointerId: 1, pointerType: 'touch' })
+    to(10, 40)
+    act(() => void fireEvent.pointerCancel(window, { pointerId: 1 }))
+    wait(1000)
+    up()
+    expect([onSelect.mock.calls, onDrag.mock.calls]).toEqual([[], []])
+  })
+
+  it('…and so does the track of a range slider; an editor around the grid is no field of a tile', () => {
+    const renderTile = () => <RangeSlider defaultValue={[20, 60]} />
+    render(
+      <div contentEditable suppressContentEditableWarning>
+        <Grid start={[at('a', 0, 0), at('b', 1, 0)]} liveTile={(w) => w.key === 'a'} renderTile={renderTile} />
+      </div>,
+    )
+    const track = tile('a').querySelector('.vsl-range__track') as Element
+    fireEvent.pointerDown(track, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+    to(200)
+    wait(1000)
+    up()
+    expect(onDrag).not.toHaveBeenCalled()
+    lift('b')
+    expect(onDrag.mock.calls).toEqual([[true, 'b']])
   })
 
   it('a live tile keeps its own content’s clicks; any other one’s content is covered', () => {

@@ -52,7 +52,7 @@ interface Options<T extends GridItem> {
 
 /** What a press belongs to rather than to the tile it is in. */
 const FIELD =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="textbox"], [role="combobox"], [role="spinbutton"]'
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="textbox"], [role="combobox"], [role="spinbutton"], .vsl-range__track'
 
 export function useGridDrag<T extends GridItem>({
   area: areaRef,
@@ -200,17 +200,15 @@ export function useGridDrag<T extends GridItem>({
     onPress()
     const activates = e.ctrlKey || e.metaKey
     // In a live tile's field the hand sets the cursor, selects text or slides: it takes no tile with it.
-    if (!activates && (e.target as Element).closest(FIELD)) {
-      onSelect?.(w.key)
-      return
-    }
-    e.preventDefault()
+    const inside = (e.target as Element).closest(FIELD)
+    const field = !activates && !!inside && e.currentTarget.contains(inside)
+    if (!field) e.preventDefault()
     if (activates) {
       onActivate?.(w)
       return
     }
     // A locked tile never lifts: a press only selects it (its settings can unlock it).
-    if (w.locked) {
+    if (w.locked && !field) {
       onSelect?.(w.key)
       return
     }
@@ -218,7 +216,7 @@ export function useGridDrag<T extends GridItem>({
     const sy = e.clientY
     const id = e.pointerId
     const touch = e.pointerType === 'touch'
-    if (touch) keepStill(e.target as Element)
+    if (touch && !field) keepStill(e.target as Element)
     let done = false
     const finish = () => {
       done = true
@@ -227,17 +225,18 @@ export function useGridDrag<T extends GridItem>({
       window.removeEventListener('pointermove', onWinMove)
       window.removeEventListener('pointerup', onWinUp)
       window.removeEventListener('pointercancel', onWinCancel)
+      window.removeEventListener('pointerdown', onWinDown, true)
     }
     const timer = setTimeout(
       () => {
-        if (done) return
+        if (done || field) return
         finish()
         handlers.current.lift(sx, sy, w.key, id)
       },
       touch ? TOUCH_HOLD_MS : HOLD_MS,
     )
     const onWinMove = (me: PointerEvent) => {
-      if (me.pointerId !== id) return
+      if (me.pointerId !== id || field) return
       if (Math.abs(me.clientX - sx) > 5 || Math.abs(me.clientY - sy) > 5) {
         finish()
         if (touch) return
@@ -255,6 +254,9 @@ export function useGridDrag<T extends GridItem>({
     // The browser took the gesture over (a scroll, a system gesture): neither a select nor a lift.
     const onWinCancel = (ce: PointerEvent) => ce.pointerId === id && finish()
     window.addEventListener('pointercancel', onWinCancel)
+    // Down again and never up: the list of a select took the release.
+    const onWinDown = (de: PointerEvent) => de.pointerId === id && finish()
+    window.addEventListener('pointerdown', onWinDown, true)
     pressEnd.current = finish
   }
 
