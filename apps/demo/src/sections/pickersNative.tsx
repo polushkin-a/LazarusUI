@@ -2,7 +2,16 @@
 // keep the two in step.
 import { type ReactNode, useState } from 'react'
 import type { RangeValue } from '@vessel-ui/core'
-import { Calendar, Combobox, DatePicker, NumberField, RangeSlider } from '@vessel-ui/native'
+import {
+  Calendar,
+  Combobox,
+  DatePicker,
+  DateRangePicker,
+  NumberField,
+  RangeCalendar,
+  RangeSlider,
+  TimePicker,
+} from '@vessel-ui/native'
 import * as D from '../parity/data'
 import { Row } from './Row'
 
@@ -42,12 +51,36 @@ export const PICKERS: Record<string, () => ReactNode> = {
       <Calendar locale="en-GB" defaultValue="2024-03-12" min="2024-03-05" isDayDisabled={weekend} />
     </Row>
   ),
+  rangecalendar: () => (
+    <Row>
+      <RangeCalendar
+        locale="en-GB"
+        defaultValue={['2024-03-12', '2024-03-20']}
+        isDayDisabled={weekend}
+        acrossDisabled
+      />
+    </Row>
+  ),
   datepicker: () => (
     <Row col>
       <DatePicker label="Check-in" locale="en-GB" defaultValue="2024-03-12" />
       <DatePicker label="Birthday" locale="en-GB" helper="Any order of day and month your language uses" />
       <DatePicker label="Due" locale="en-GB" format="d MMMM yyyy" defaultValue="2024-03-12" />
       <DatePicker label="Check-out" locale="en-GB" error="Choose a day" disabled />
+    </Row>
+  ),
+  daterange: () => (
+    <Row col>
+      <DateRangePicker label="Stay" locale="en-GB" defaultValue={['2024-03-12', '2024-03-20']} />
+      <DateRangePicker label="Leave" locale="en-GB" helper="Weekends in between don’t count" acrossDisabled />
+      <DateRangePicker label="Closed" locale="en-GB" error="Choose both days" disabled />
+    </Row>
+  ),
+  timepicker: () => (
+    <Row col>
+      <TimePicker label="Start" locale="en-GB" defaultValue="09:30" />
+      <TimePicker label="End" locale="en-US" defaultValue="18:00" min="09:30" step={15} />
+      <TimePicker label="Break" locale="en-GB" error="Choose a time" disabled />
     </Row>
   ),
 }

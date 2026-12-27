@@ -40,6 +40,8 @@ const LEAST: Record<string, ReactElement> = {
   IconButton: <ui.IconButton icon="add" aria-label="Add" />,
   Fab: <ui.Fab />,
   Calendar: <ui.Calendar />,
+  RangeCalendar: <ui.RangeCalendar />,
+  TimePicker: <ui.TimePicker />,
   Card: <ui.Card />,
   Check: <ui.Check />,
   Chip: <ui.Chip label="A" />,
@@ -53,6 +55,7 @@ const LEAST: Record<string, ReactElement> = {
     </ui.ContextMenu>
   ),
   DatePicker: <ui.DatePicker />,
+  DateRangePicker: <ui.DateRangePicker />,
   Dialog: <ui.Dialog open title="T" />,
   Drawer: <ui.Drawer open onClose={no} />,
   EmptyState: <ui.EmptyState title="T" />,
@@ -181,6 +184,10 @@ const OFF: Record<string, Draw> = {
     </ui.ContextMenu>
   ),
   DatePicker: (f, off) => <ui.DatePicker defaultValue="2026-01-02" disabled={off} onChange={f} onOpenChange={f} />,
+  DateRangePicker: (f, off) => (
+    <ui.DateRangePicker defaultValue={['2026-01-02', '2026-01-04']} disabled={off} onChange={f} onOpenChange={f} />
+  ),
+  TimePicker: (f, off) => <ui.TimePicker defaultValue="09:30" disabled={off} onChange={f} onOpenChange={f} />,
   Fader: (f, off) => <ui.Fader label="F" disabled={off} onChange={f} onChangeEnd={f} />,
   PathField: (f, off) => <ui.PathField value="/a" disabled={off} onBrowse={f} onDropPath={f} />,
   DropArea: (f, off) => <ui.DropArea state={off ? 'disabled' : undefined} onClick={f} onFiles={f} />,

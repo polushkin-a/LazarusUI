@@ -2,6 +2,8 @@
 import {
   Button,
   ContextMenu,
+  DateRangePicker,
+  type DayRange,
   createToaster,
   Dialog,
   Drawer,
@@ -16,6 +18,7 @@ import {
   Tabs,
   TextField,
   ToastRegion,
+  TimePicker,
   Tooltip,
   UndoBar,
   VesselProvider,
@@ -32,6 +35,22 @@ function Page({ out, children }: { out: unknown; children: ReactNode }) {
       <output id="out">{JSON.stringify(out)}</output>
       {children}
     </div>
+  )
+}
+
+function Dates() {
+  const [stay, setStay] = useState<DayRange>(['2026-03-10', '2026-03-13'])
+  const [time, setTime] = useState('14:30')
+  return (
+    <Page out={{ stay, time }}>
+      <div style={{ display: 'grid', gap: 16, width: 'min(288px, 100%)', marginTop: 40 }}>
+        <DateRangePicker id="stay" label="Stay" locale="de" value={stay} onChange={setStay} />
+        <TimePicker id="time" label="Time" locale="en-US" value={time} onChange={setTime} />
+        <div id="narrow" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+          <DateRangePicker locale="de" defaultValue={['2026-03-10', '2026-03-13']} />
+        </div>
+      </div>
+    </Page>
   )
 }
 
@@ -295,6 +314,7 @@ function Menus() {
 }
 
 const CASES: Record<string, () => ReactNode> = {
+  Dates,
   Menus,
   Scrolled,
   Sliders,

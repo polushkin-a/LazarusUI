@@ -1,10 +1,18 @@
-/* DatePicker — TextField with a calendar button at the end of the pill. */
+/* DatePicker, DateRangePicker, TimePicker — a field with a button at the end of the pill. */
 @layer vessel {
   .vsl-date-picker .vsl-text-field__pill {
     padding-inline-end: calc(5px * var(--vsl-scale, 1));
   }
   .vsl-date-picker .vsl-text-field__input {
     font-variant-numeric: tabular-nums;
+  }
+  /* Two of them have to give way in a narrow column: a field that fits its content isn't wider than its place. */
+  .vsl-date-range .vsl-text-field__input {
+    width: 100%;
+  }
+  .vsl-date-range__dash {
+    flex: none;
+    color: var(--vsl-on-var);
   }
   .vsl-date-picker__popover {
     padding: var(--vsl-popover-padding, calc(12px * var(--vsl-scale, 1)));

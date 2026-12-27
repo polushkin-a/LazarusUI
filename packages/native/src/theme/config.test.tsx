@@ -16,6 +16,7 @@ import {
   Combobox,
   ContextMenu,
   DatePicker,
+  DateRangePicker,
   Dialog,
   Drawer,
   DropArea,
@@ -30,6 +31,7 @@ import {
   Pagination,
   PathField,
   Progress,
+  RangeCalendar,
   RangeSlider,
   RemoveBadge,
   RotateBadge,
@@ -41,6 +43,7 @@ import {
   Stepper,
   Table,
   Toast,
+  TimePicker,
   ToastRegion,
   TreeSelect,
   UndoBar,
@@ -95,6 +98,20 @@ describe('the provider’s words', () => {
     }
     expect(plain(<DatePicker label="[d]" min="2030-01-01" />, typed('?'), typed('2020/01/01'))).toEqual([])
     expect(plain(<Calendar />).filter(latin)).toEqual([])
+    expect(plain(<TimePicker label="[t]" min="10:00" />, typed('?'), typed('9:00'))).toEqual([])
+    const day = (n: number) => () => {
+      const grid = document.querySelectorAll('[aria-pressed]')
+      fireEvent.click(grid[n] as Element)
+    }
+    expect(plain(<RangeCalendar />, day(10), day(12)).filter(latin)).toEqual([])
+    const end = (i: number, value: string) => () => {
+      const half = document.querySelectorAll('input')[i] as Element
+      fireEvent.change(half, { target: { value } })
+      fireEvent.blur(half)
+    }
+    const range = <DateRangePicker label="[r]" min="2020-01-01" isDayDisabled={(d) => d === '2020-01-05'} />
+    const ends = [end(0, '?'), end(0, '2019/1/1'), end(0, '2020/1/3'), end(1, '2020/1/2'), end(1, '2020/1/8')]
+    expect(plain(range, ...ends)).toEqual([])
     expect(plain(<Slider min={0} max={9} value={1} display="1" onChange={no} />)).toEqual([])
     expect(plain(<RangeSlider label="[r]" />)).toEqual([])
     expect(plain(<Fader label="[v]" value={1} readOnly />)).toEqual([])
@@ -166,10 +183,12 @@ describe('the provider’s words', () => {
 
   it('…every one of them has been on the page, but for the grid’s (see tileA11y.test) and those of the web', () => {
     const web = ['breadcrumbs.nav', 'chip.remove', 'link.newTab', 'toastRegion.name']
-    // The actions of a section and of a card, which react-native-web keeps off the page, and the arrows of a strip that is too narrow.
+    // The actions of a section and of a card, which react-native-web keeps off the page, what is said and not shown
+    // (see timerange.test), and the arrows of a strip that is too narrow.
     const rest = [
       'pageStrip.moveBack',
       'pageStrip.moveForward',
+      'rangeCalendar.pickEnd',
       'scrollableTabs.scrollBack',
       'scrollableTabs.scrollForward',
       'treeSelect.selectAll',

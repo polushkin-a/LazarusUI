@@ -63,6 +63,8 @@ const SCENES: Record<string, ReactElement> = {
       <v.TextArea {...field} />
       <v.NumberField {...field} />
       <v.DatePicker {...field} />
+      <v.DateRangePicker {...field} />
+      <v.TimePicker {...field} />
       <v.Combobox {...field} options={opts} defaultOpen />
       <v.Select {...field} options={opts} value="a" defaultOpen searchable onBrowse={() => {}} />
       <v.SecretField {...field} value="secret" />
@@ -78,6 +80,7 @@ const SCENES: Record<string, ReactElement> = {
       <v.ShortcutRecorder combo={['A', 'B']} conflict="x" onChange={() => {}} />
       <v.ShortcutRecorder combo={[]} onChange={() => {}} />
       <v.Calendar />
+      <v.RangeCalendar defaultValue={['2026-03-01', '2026-03-05']} />
       <v.TreeSelect
         sections={[{ id: 's', name: 'S', icon: 'mic', total: 2, rows: [row, { ...row, path: 'q', group: 'G' }] }]}
       />

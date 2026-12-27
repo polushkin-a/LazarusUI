@@ -11,6 +11,8 @@ import { UndoBar } from '../components/UndoBar'
 import { Button, Fab } from './buttons'
 import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
+import { DateRangePicker } from './daterangepicker'
+import { TimePicker } from './timepicker'
 import { Badge, Progress, Skeleton, StatusDot, WaveProgress } from './feedback'
 import { Loader } from './loader'
 import { PathField } from './files'
@@ -381,6 +383,8 @@ describe('a tap beside the text of a field', () => {
     ['TextField', <TextField key="f" t={t} icon="mail" testID="f" />],
     ['NumberField', <NumberField key="f" t={t} icon="mail" testID="f" />],
     ['DatePicker', <DatePicker key="f" t={t} testID="f" />],
+    ['DateRangePicker', <DateRangePicker key="f" t={t} testID="f" />],
+    ['TimePicker', <TimePicker key="f" t={t} testID="f" />],
   ])('%s: goes into it', (_, field) => {
     render(field)
     const input = screen.getByTestId('f').querySelector('input') as HTMLInputElement

@@ -6,6 +6,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import {
   Calendar,
+  TimePicker,
   Check,
   Combobox,
   ConnectedGroup,
@@ -300,12 +301,18 @@ it('numbers follow the locale of the provider', () => {
   expect(said).toEqual(['1.234,5', '12,5%', '1.234'])
 })
 
-it('dates made on a server without a locale hydrate in a browser with another one', async () => {
-  const ui = <Calendar defaultValue="2026-03-01" />
+it('dates and times made on a server without a locale hydrate in a browser with another one', async () => {
+  const ui = (
+    <>
+      <Calendar defaultValue="2026-03-01" />
+      <TimePicker defaultValue="14:30" />
+    </>
+  )
+  const time = () => place.querySelector<HTMLInputElement>('.vsl-text-field__input')?.value
   const place = document.createElement('div')
   document.body.append(place)
   place.innerHTML = renderToString(ui)
-  expect(place.textContent).toContain('March 2026')
+  expect([time(), place.textContent]).toEqual(['2:30 PM', expect.stringContaining('March 2026')])
   const Real = Intl.DateTimeFormat
   vi.stubGlobal('Intl', {
     ...{ PluralRules: Intl.PluralRules, NumberFormat: Intl.NumberFormat, Collator: Intl.Collator },
@@ -318,7 +325,7 @@ it('dates made on a server without a locale hydrate in a browser with another on
   const onRecoverableError = vi.fn()
   const root = await act(async () => hydrateRoot(place, ui, { onRecoverableError }))
   expect(onRecoverableError).not.toHaveBeenCalled()
-  expect(place.textContent).toContain('März 2026')
+  expect([time(), place.textContent]).toEqual(['14:30', expect.stringContaining('März 2026')])
   act(() => root.unmount())
   vi.unstubAllGlobals()
   place.remove()

@@ -74,23 +74,26 @@ export function OptionList({
   t,
   options,
   value,
+  at = value,
   onPick,
   empty,
 }: {
   t: Theme
   options: SelectOption[]
   value: string
+  /** The option it opens at. Default: the chosen one. */
+  at?: string
   onPick: (o: SelectOption) => void
-  empty: string
+  empty?: string
 }) {
   const list = useRef<ScrollViewInstance>(null)
   const maxHeight = px(t, MAX_HEIGHT)
-  // Where the chosen row and its group are, as they are laid out; `null` once it has been brought into sight.
+  // Where the row it opens at and its group are, as they are laid out; `null` once it has been brought into sight.
   const place = useRef<{ row?: { y: number; height: number }; group?: number } | null>({})
-  const chosen = options.find((o) => o.value === value)
+  const first = options.find((o) => o.value === at)
   const laidOut = (part: { row?: { y: number; height: number }; group?: number }) => {
     if (!place.current) return
-    const { row, group = chosen?.group ? undefined : 0 } = Object.assign(place.current, part)
+    const { row, group = first?.group ? undefined : 0 } = Object.assign(place.current, part)
     if (!row || group === undefined) return
     place.current = null
     const y = group + row.y
@@ -107,7 +110,7 @@ export function OptionList({
         {...ariaState({ selected: sel, disabled: !!o.disabled })}
         disabled={o.disabled}
         onPress={() => onPick(o)}
-        onLayout={o === chosen ? (e: LayoutChangeEvent) => laidOut({ row: e.nativeEvent.layout }) : undefined}
+        onLayout={o === first ? (e: LayoutChangeEvent) => laidOut({ row: e.nativeEvent.layout }) : undefined}
         style={(s) =>
           sized(t, {
             minHeight: 40,
@@ -175,7 +178,7 @@ export function OptionList({
           key={g}
           role="group"
           aria-label={g}
-          onLayout={g === chosen?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}
+          onLayout={g === first?.group ? (e) => laidOut({ group: e.nativeEvent.layout.y }) : undefined}
         >
           <GroupHead t={t}>{g}</GroupHead>
           {options.filter((o) => o.group === g).map(row)}

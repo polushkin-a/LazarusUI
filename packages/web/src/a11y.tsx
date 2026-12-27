@@ -108,13 +108,20 @@ export function useRovingKeys({
       if (e.key === ' ' && (fresh || !s.text)) return
       s.text = (fresh ? '' : s.text) + e.key.toLowerCase()
       s.at = now
-      // A repeated letter cycles through the items that start with it; a longer prefix searches from here.
-      const same = [...s.text].every((c) => c === s.text[0])
+      // "9" finds 09:00 too.
+      const starts = (el: HTMLElement | undefined, text: string) => {
+        const name = (el?.textContent ?? '').trim().toLowerCase()
+        return name.startsWith(text) || name.replace(/^0(?=\d)/, '').startsWith(text)
+      }
+      // A repeated letter cycles through the items that start with it (but "11" is a number, where there is one); a
+      // longer prefix searches from here.
+      const number = /^\d\d/.test(s.text) && list.some((el) => starts(el, s.text))
+      const same = !number && [...s.text].every((c) => c === s.text[0])
       const needle = same ? s.text.slice(0, 1) : s.text
       const start = same ? at + 1 : Math.max(at, 0)
       for (let i = 0; i < list.length; i++) {
         const n = (start + i) % list.length
-        if ((list[n]?.textContent ?? '').trim().toLowerCase().startsWith(needle)) {
+        if (starts(list[n], needle)) {
           next = n
           break
         }

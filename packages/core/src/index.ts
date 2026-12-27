@@ -109,9 +109,11 @@ export {
 
 // what the controls take and give
 export type { DayLimits } from './calendar'
+export type { DayRange } from './dayrange'
 export type { NumberFormat } from './number'
 export type { FloatAlign, FloatSide } from './place'
 export type { RangeValue } from './range'
 export type { SliderMark } from './ruler'
 export type { SortBy, SortValue } from './table'
+export type { TimeLimits } from './time'
 export { createToaster, type Toaster, type ToastItem, type ToastOptions } from './toaster'

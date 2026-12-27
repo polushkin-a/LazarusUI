@@ -5,6 +5,8 @@ import type { TextInputInstance } from 'react-native'
 import { expect, it, vi } from 'vitest'
 import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
+import { DateRangePicker } from './daterangepicker'
+import { TimePicker } from './timepicker'
 import type { InputAccess } from './fieldbox'
 import { FieldText } from './fields'
 import { TextArea, TextField } from './inputs'
@@ -27,6 +29,11 @@ const FIELDS: [string, (p: InputAccess) => React.ReactElement][] = [
   ['NumberField', (p) => <NumberField {...p} />],
   ['Combobox', (p) => <Combobox options={[]} {...p} />],
   ['DatePicker', (p) => <DatePicker {...p} />],
+  ['TimePicker', (p) => <TimePicker {...p} />],
+  [
+    'DateRangePicker, its first half',
+    ({ inputProps, inputRef }) => <DateRangePicker fromProps={{ ...inputProps, ref: inputRef }} />,
+  ],
   ['FieldText', ({ inputProps, inputRef }) => <FieldText value="a" inputProps={inputProps} ref={inputRef} />],
 ]
 

@@ -4,7 +4,16 @@ import { PAGINATION, TABLE } from './data'
 import { GRID } from './grid'
 import { INPUTS } from './inputs'
 import { FEEDBACK, NAVIGATION } from './navfeedback'
-import { CALENDAR, COMBOBOX, DATE_PICKER, NUMBER_FIELD, RANGE_SLIDER } from './pickers'
+import {
+  CALENDAR,
+  COMBOBOX,
+  DATE_PICKER,
+  DATE_RANGE_PICKER,
+  NUMBER_FIELD,
+  RANGE_CALENDAR,
+  RANGE_SLIDER,
+  TIME_PICKER,
+} from './pickers'
 import { SELECTION } from './selection'
 import { MORE } from './more'
 import { LAYOUT, SURFACES } from './surfaces'
@@ -18,7 +27,10 @@ export const PAGES: DocPage[] = [
   ...INPUTS,
   NUMBER_FIELD,
   DATE_PICKER,
+  DATE_RANGE_PICKER,
+  TIME_PICKER,
   CALENDAR,
+  RANGE_CALENDAR,
   ...SELECTION,
   COMBOBOX,
   RANGE_SLIDER,

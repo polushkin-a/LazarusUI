@@ -64,6 +64,9 @@ import * as chrome from './components/TileChrome'
 import { Calendar } from './controls/calendar'
 import { Combobox } from './controls/combobox'
 import { DatePicker } from './controls/datepicker'
+import { DateRangePicker } from './controls/daterangepicker'
+import { RangeCalendar } from './controls/rangecalendar'
+import { TimePicker } from './controls/timepicker'
 import { NumberField } from './controls/numberfield'
 import { Pagination } from './controls/pagination'
 import { RangeSlider } from './controls/rangeslider'
@@ -151,6 +154,9 @@ const CONTROLS: Record<string, (p: StyleProps) => ReactElement> = {
   RangeSlider: (p) => <RangeSlider {...p} />,
   Calendar: (p) => <Calendar {...p} />,
   DatePicker: (p) => <DatePicker {...p} />,
+  DateRangePicker: (p) => <DateRangePicker {...p} />,
+  RangeCalendar: (p) => <RangeCalendar {...p} />,
+  TimePicker: (p) => <TimePicker {...p} />,
   Pagination: (p) => <Pagination count={3} {...p} />,
   // It has no `height` of its own: `maxHeight` is that of its rows.
   Table: ({ height, maxHeight: _, style, ...p }) => <Table columns={[]} rows={[]} {...p} style={[style, { height }]} />,

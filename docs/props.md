@@ -8,7 +8,7 @@ One idea has one name in every component, on the web and on React Native. Know t
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `value` `defaultValue` `onChange`                        | What a control holds. `onChange` gets the new value itself, not an event                                 |
 | `on` `defaultOn` `onChange`                              | The same for a thing that is on or off: `Toggle`, `Check`, `Switch`                                      |
-| `open` `defaultOpen` `onOpenChange`                      | A popup a control opens: `Popover`, `MenuButton`, `Select`, `Combobox`, `DatePicker`                     |
+| `open` `defaultOpen` `onOpenChange`                      | A popup a control opens: `Popover`, `MenuButton`, `Select`, `Combobox`, the date and time pickers        |
 | `open` `onClose`                                         | A layer you open yourself: `Dialog`, `Drawer`. `onClose` asks to close it; set `open` to `false` there   |
 | `page` `defaultPage` `onPageChange`, `sort` `selected` … | Any other state X: `x`, `defaultX`, `onXChange`                                                          |
 | `selected` `defaultSelected` `onSelectedChange`          | The same for one of many that can be marked: `Chip`                                                      |

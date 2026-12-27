@@ -6,6 +6,8 @@ import { Check } from './components/check'
 import { Combobox } from './components/combobox'
 import { ConnectedGroup } from './components/connectedgroup'
 import { DatePicker } from './components/datepicker'
+import { DateRangePicker } from './components/daterangepicker'
+import { TimePicker } from './components/timepicker'
 import { IconGrid } from './components/icongrid'
 import { MultiSelect } from './components/multiselect'
 import { NumberField } from './components/numberfield'
@@ -67,6 +69,23 @@ const CONTROLS: [string, ReactElement, () => void, string, string][] = [
   ['HueSlider', <HueSlider key="" name="x" defaultValue={3} />, () => key('slider', 'ArrowRight'), '3', '4'],
   ['RangeSlider', <RangeSlider key="" name="x" defaultValue={[2, 8]} />, () => key('slider', 'End', 1), '2,8', '2,100'],
   ['Stepper', <Stepper key="" name="x" defaultValue={3} />, () => press('button', 'Increase'), '3', '4'],
+  [
+    'TimePicker',
+    <TimePicker key="" name="x" defaultValue="09:00" defaultOpen />,
+    () => press('option', /10:00 AM/),
+    '09:00',
+    '10:00',
+  ],
+  [
+    'DateRangePicker',
+    <DateRangePicker key="" name="x" defaultValue={['2026-03-05', '2026-03-09']} locale="en" defaultOpen />,
+    () => {
+      press('button', /12, 2026/)
+      press('button', /10, 2026/)
+    },
+    '2026-03-05,2026-03-09',
+    '2026-03-10,2026-03-12',
+  ],
   [
     'Select',
     <Select key="" name="x" options={options} defaultValue="a" placeholder="p" />,

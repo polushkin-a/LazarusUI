@@ -196,6 +196,137 @@ export const DATE_PICKER: DocPage = {
   ],
 }
 
+export const RANGE_CALENDAR: DocPage = {
+  slug: 'range-calendar',
+  title: 'RangeCalendar',
+  group: 'Inputs',
+  summary: 'A month of days to pick the first and the last one of a range from.',
+  imports: ['RangeCalendar'],
+  api: ['RangeCalendar'],
+  demos: [
+    {
+      title: 'Two presses',
+      text: 'One press picks an end and the next one the other, in any order; until then the range follows the pointer or the keys. The value is two days as `YYYY-MM-DD`, the earlier one first.',
+      code: `function Demo() {
+  const [stay, setStay] = useState(['2026-03-10', '2026-03-13'])
+  return (
+    <Stack gap={12}>
+      <RangeCalendar value={stay} onChange={setStay} />
+      <Text color="muted">{stay.join(' – ')}</Text>
+    </Stack>
+  )
+}`,
+    },
+    {
+      title: 'Days that can’t be picked',
+      text: 'A range doesn’t pass over a day that is taken: a press past it begins a new one. With `acrossDisabled` it may, as over weekends.',
+      code: `<Row gap={32} wrap align="start">
+  <RangeCalendar defaultValue={['2026-03-10', '2026-03-13']} isDayDisabled={(day) => day === '2026-03-17'} />
+  <RangeCalendar defaultValue={['2026-03-12', '2026-03-18']} acrossDisabled
+    isDayDisabled={(day) => [0, 6].includes(new Date(day).getUTCDay())} />
+</Row>`,
+    },
+  ],
+  tokens: [
+    ['--vsl-calendar-range', 'var(--vsl-pc)'],
+    ['--vsl-calendar-day', '38'],
+    ['--vsl-calendar-radius', '12'],
+  ],
+  a11y: [
+    'The grid and the keys of `Calendar`. Every day of the range is selected, and its ends say which they are.',
+    'After the first pick it is said that the other day is to be chosen. Esc forgets that pick. The texts are in `labels`.',
+  ],
+}
+
+export const DATE_RANGE_PICKER: DocPage = {
+  slug: 'date-range-picker',
+  title: 'DateRangePicker',
+  group: 'Inputs',
+  summary: 'The first and the last day of a range, typed into one field or picked from a RangeCalendar.',
+  imports: ['DateRangePicker'],
+  api: ['DateRangePicker'],
+  demos: [
+    {
+      title: 'Type it or pick it',
+      text: 'Each half reads a date as `DatePicker` does. The value is two days as `YYYY-MM-DD`; one that isn’t there yet is an empty string.',
+      code: `<Stack gap={20} width={320}>
+  <DateRangePicker label="Stay" defaultValue={['2026-03-10', '2026-03-13']} />
+  <DateRangePicker label="Zeitraum" locale="de" format="d. MMM yyyy" />
+</Stack>`,
+    },
+    {
+      title: 'Limits and days taken',
+      text: 'What can’t be used stays in the field with a message: no date, a date out of the limits, a last day before the first, or a range over a day that is taken.',
+      code: `<DateRangePicker label="Booking" min="2026-03-02" max="2026-05-20" defaultValue={['2026-03-10', '']}
+  isDayDisabled={(day) => day === '2026-03-17'} helper="17 March is taken" width={320} />`,
+    },
+  ],
+  tokens: [
+    ['--vsl-field-height / -radius / -bg', 'the field family'],
+    ['--vsl-calendar-range', 'var(--vsl-pc)'],
+    ['--vsl-calendar-day', '38'],
+  ],
+  a11y: [
+    'A group named by the label, with a text field for each end, and a button that opens the calendar as a `dialog`; ↓ in a field opens it too.',
+    'With one day typed the calendar asks for the other. Focus comes back to the button after both, or after Esc.',
+    'What is wrong is announced, tied to both fields and marked on the one it is about. The texts are in `labels`.',
+    'Pass `name` to submit both days with a `<form>`, the first one first.',
+  ],
+}
+
+export const TIME_PICKER: DocPage = {
+  slug: 'time-picker',
+  title: 'TimePicker',
+  group: 'Inputs',
+  summary: 'A time of day typed into a field, or picked from a list that the button at its end opens.',
+  imports: ['TimePicker'],
+  api: ['TimePicker'],
+  demos: [
+    {
+      title: 'Type it or pick it',
+      text: 'The field reads a time with a colon or without, and with AM or PM: “1430”, “2.30 pm”, “2p”. The value is always `HH:mm`, of 24 hours.',
+      code: `<Stack gap={20} width={200}>
+  <TimePicker label="Start" />
+  <TimePicker label="Beginn" locale="de" defaultValue="14:30" />
+</Stack>`,
+    },
+    {
+      title: '12 or 24 hours',
+      text: 'By default the time is written the way the user’s language writes it.',
+      code: `<Stack gap={20} width={200}>
+  <TimePicker label="With AM and PM" hour12 defaultValue="14:30" />
+  <TimePicker label="24 hours" hour12={false} defaultValue="14:30" />
+</Stack>`,
+    },
+    {
+      title: 'Limits and steps',
+      text: '`step` sets the minutes between the times of the list; any time can be typed. A `max` before the `min` is on the next day.',
+      code: `<Stack gap={20} width={240}>
+  <TimePicker label="Visit" min="09:00" max="18:00" step={15} isTimeDisabled={(time) => time === '10:15'} />
+  <TimePicker label="Night shift" min="22:00" max="06:00" step={60} defaultValue="23:00" />
+</Stack>`,
+    },
+    {
+      title: 'A day with its time',
+      code: `<Row gap={12} align="start">
+  <DatePicker label="Day" defaultValue="2026-03-12" width={180} />
+  <TimePicker label="Time" defaultValue="09:00" width={150} />
+</Row>`,
+    },
+  ],
+  tokens: [
+    ['--vsl-field-height / -radius / -bg', 'the field family'],
+    ['--vsl-option-height', '40'],
+    ['--vsl-select-max-height', '320'],
+  ],
+  a11y: [
+    'A text field with a button that opens a `listbox` in a `dialog`; ↓ in the field opens it too. Focus moves to the chosen time, or to the present one, and back to the button after a pick or Esc.',
+    '↑ ↓ Home and End move, digits jump to a time, Enter and Space pick.',
+    'What is wrong with a time is announced and tied to the field. The texts are in `labels`.',
+    'Pass `name` to submit the time as `HH:mm` with a `<form>`.',
+  ],
+}
+
 export const RANGE_SLIDER: DocPage = {
   slug: 'range-slider',
   title: 'RangeSlider',
