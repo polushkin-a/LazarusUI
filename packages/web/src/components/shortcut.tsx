@@ -16,6 +16,7 @@ import {
 } from 'react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { keyName, metaName } from '@vessel-ui/core/internal'
+import { platform } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './shortcut.css'
@@ -31,10 +32,6 @@ const PRETTY: Record<string, string> = {
 const MODIFIERS = ['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS']
 
 const NONE: string[] = []
-
-/** Where the page runs. */
-const platform = () =>
-  (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform
 
 export interface ShortcutRecorderProps extends StyleProps, NativeProps<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /** The keys (controlled). Leave out, optionally with `defaultCombo`, and it keeps them itself. */

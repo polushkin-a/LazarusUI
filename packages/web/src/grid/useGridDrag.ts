@@ -1,10 +1,10 @@
 // Pointer drag of the tile grid: press-and-hold (or, with a mouse or a pen, move 5px) lifts a tile, a plain click
-// selects it, Ctrl/⌘-click activates it. A finger that moves before the hold is up scrolls the page. Esc puts a lifted
+// selects it, Ctrl/⌘-click activates it (on a Mac ⌘ alone: Ctrl-click is its right click). A finger that moves before the hold is up scrolls the page. Esc puts a lifted
 // tile back; other fingers are ignored. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
 // re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip
 // zone's edge turns the page. Every decision is @vessel-ui/core, as for the keyboard (./useGridKeyboard).
 import { type CollisionRules, EDGE_DWELL_MS, nextFlipPage, previewMove, sizeLabel, snapMove } from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+import { clamp, onApple } from '@vessel-ui/core/internal'
 import { useLatest } from '@vessel-ui/core/react'
 import {
   type PointerEvent as ReactPointerEvent,
@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { platform } from '../a11y'
 import type { GridItem } from './types'
 
 // After a held-edge flip, wait before the next one so a tile held at the edge advances one page at a time.
@@ -41,11 +42,17 @@ interface Options<T extends GridItem> {
   onSelect?: (key: string | null) => void
   onActivate?: (item: T) => void
   onDragActiveChange?: (active: boolean, key?: string) => void
+  /** A tile is pressed: whatever the keyboard holds is let go. */
+  onPress: () => void
   /** The ghost's text where the drop won't land. Default `No room`. */
   noRoomLabel?: string
   /** The collision rules a drop follows (core `previewMove`). */
   rules?: CollisionRules<T>
 }
+
+/** What a press belongs to rather than to the tile it is in. */
+const FIELD =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="textbox"], [role="combobox"], [role="spinbutton"], .vsl-range__track'
 
 export function useGridDrag<T extends GridItem>({
   area: areaRef,
@@ -63,6 +70,7 @@ export function useGridDrag<T extends GridItem>({
   onSelect,
   onActivate,
   onDragActiveChange,
+  onPress,
   noRoomLabel = 'No room',
   rules,
 }: Options<T>) {
@@ -77,17 +85,19 @@ export function useGridDrag<T extends GridItem>({
   const [preview, setPreview] = useState<T[] | null>(null)
   const lastMoveCell = useRef('')
 
-  // Live drag geometry (grid-local px), kept in a ref and painted straight to the DOM — no re-render per move.
+  // Live drag geometry, kept in a ref and painted straight to the DOM — no re-render per move.
   const dragRef = useRef<null | {
     key: string
     /** The pointer that lifted it. */
     id: number
-    px0: number
-    py0: number
-    px: number
-    py: number
+    /** The cell of the page it was lifted from: in cells, since their size may change under the hand. */
+    x: number
+    y: number
+    /** Where the pointer was then, and how far it has gone (px of the grid, which may be CSS-scaled). */
     cx: number
     cy: number
+    dx: number
+    dy: number
   }>(null)
   const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const edgeRef = useRef(0)
@@ -95,6 +105,10 @@ export function useGridDrag<T extends GridItem>({
   const pressEnd = useRef<(() => void) | null>(null)
   // Latest values for the window listeners / timer callbacks.
   const live = useLatest({ page, maxPage, items, onChange, onPageChange })
+
+  type Drag = NonNullable<typeof dragRef.current>
+  /** Where the lifted tile is, in px of the grid. */
+  const spot = (d: Drag) => ({ px: d.x * step + d.dx, py: d.y * step + d.dy })
 
   const pageBase = page * rows
   const dragged = dragKey ? items.find((w) => w.key === dragKey) : undefined
@@ -109,8 +123,9 @@ export function useGridDrag<T extends GridItem>({
     const d = dragRef.current
     const cur = d && items.find((w) => w.key === d.key)
     if (!d || !cur) return undefined
-    const cx = clamp(Math.round(d.px / step), 0, cols - cur.w)
-    const cy = clamp(Math.round(d.py / step), 0, rows - cur.h)
+    const { px, py } = spot(d)
+    const cx = clamp(Math.round(px / step), 0, cols - cur.w)
+    const cy = clamp(Math.round(py / step), 0, rows - cur.h)
     return `translate(${cx * step}px, ${cy * step}px)`
   }
 
@@ -119,9 +134,10 @@ export function useGridDrag<T extends GridItem>({
     if (!d) return
     const area = areaRef.current?.getBoundingClientRect()
     const s = screenScale()
+    const { px, py } = spot(d)
     // The lifted tile is in the top layer (position: fixed): paint it in SCREEN coords.
     if (dragElRef.current) {
-      dragElRef.current.style.transform = `translate(${(area?.left ?? 0) + d.px * s}px, ${(area?.top ?? 0) + d.py * s}px) scale(${s})`
+      dragElRef.current.style.transform = `translate(${(area?.left ?? 0) + px * s}px, ${(area?.top ?? 0) + py * s}px) scale(${s})`
     }
     const g = ghostTransform()
     if (ghostRef.current && g) ghostRef.current.style.transform = g
@@ -154,11 +170,12 @@ export function useGridDrag<T extends GridItem>({
 
   // The drop as it stands: snap the live position, then core `previewMove` (the same resolveAndFit the drop
   // commits). Drives both the ghost (green / red "No room") and the live reflow of the other tiles.
-  const dropFor = (d: NonNullable<typeof dragRef.current>) => {
+  const dropFor = (d: Drag) => {
     const { items: all, page: p } = live.current
     const cur = all.find((w) => w.key === d.key)
     if (!cur) return null
-    const box = snapMove(cur, d.px, d.py, step, p * rows, cols, rows)
+    const { px, py } = spot(d)
+    const box = snapMove(cur, px, py, step, p * rows, cols, rows)
     return { cur, box, ...previewMove(all, d.key, box, cols, rows, rules) }
   }
   // Re-preview when the hovered cell (or the page under it) changes — not on every pixel.
@@ -178,14 +195,20 @@ export function useGridDrag<T extends GridItem>({
   // ── Pick up: hold or move 5px; a plain click selects; Ctrl/⌘-click activates ──
   const onPointerDown = (e: ReactPointerEvent, w: T) => {
     if (e.button !== 0 || dragRef.current || pressEnd.current) return
-    e.preventDefault()
+    if (e.ctrlKey && onApple(platform())) return // a right click there: the menu comes
     e.stopPropagation()
-    if (e.ctrlKey || e.metaKey) {
+    onPress()
+    const activates = e.ctrlKey || e.metaKey
+    // In a live tile's field the hand sets the cursor, selects text or slides: it takes no tile with it.
+    const inside = (e.target as Element).closest(FIELD)
+    const field = !activates && !!inside && e.currentTarget.contains(inside)
+    if (!field) e.preventDefault()
+    if (activates) {
       onActivate?.(w)
       return
     }
     // A locked tile never lifts: a press only selects it (its settings can unlock it).
-    if (w.locked) {
+    if (w.locked && !field) {
       onSelect?.(w.key)
       return
     }
@@ -193,7 +216,7 @@ export function useGridDrag<T extends GridItem>({
     const sy = e.clientY
     const id = e.pointerId
     const touch = e.pointerType === 'touch'
-    if (touch) keepStill(e.target as Element)
+    if (touch && !field) keepStill(e.target as Element)
     let done = false
     const finish = () => {
       done = true
@@ -202,32 +225,38 @@ export function useGridDrag<T extends GridItem>({
       window.removeEventListener('pointermove', onWinMove)
       window.removeEventListener('pointerup', onWinUp)
       window.removeEventListener('pointercancel', onWinCancel)
+      window.removeEventListener('pointerdown', onWinDown, true)
     }
     const timer = setTimeout(
       () => {
-        if (done) return
+        if (done || field) return
         finish()
-        beginMove(sx, sy, w, id)
+        handlers.current.lift(sx, sy, w.key, id)
       },
       touch ? TOUCH_HOLD_MS : HOLD_MS,
     )
     const onWinMove = (me: PointerEvent) => {
-      if (me.pointerId !== id) return
+      if (me.pointerId !== id || field) return
       if (Math.abs(me.clientX - sx) > 5 || Math.abs(me.clientY - sy) > 5) {
         finish()
-        if (!touch) beginMove(sx, sy, w, id)
+        if (touch) return
+        handlers.current.lift(sx, sy, w.key, id)
+        handlers.current.move(me) // a quick hand may let go before the next one
       }
     }
     const onWinUp = (ue: PointerEvent) => {
       if (ue.pointerId !== id) return
       finish()
-      onSelect?.(w.key)
+      if (live.current.items.some((i) => i.key === w.key)) onSelect?.(w.key)
     }
     window.addEventListener('pointermove', onWinMove)
     window.addEventListener('pointerup', onWinUp)
     // The browser took the gesture over (a scroll, a system gesture): neither a select nor a lift.
     const onWinCancel = (ce: PointerEvent) => ce.pointerId === id && finish()
     window.addEventListener('pointercancel', onWinCancel)
+    // Down again and never up: the list of a select took the release.
+    const onWinDown = (de: PointerEvent) => de.pointerId === id && finish()
+    window.addEventListener('pointerdown', onWinDown, true)
     pressEnd.current = finish
   }
 
@@ -272,10 +301,11 @@ export function useGridDrag<T extends GridItem>({
     return () => area?.removeEventListener('touchmove', still)
   }, [areaRef, still])
 
-  const beginMove = (cx: number, cy: number, w: T, id: number) => {
-    const px = w.x * step
-    const py = (w.y - pageBase) * step
-    dragRef.current = { key: w.key, id, px0: px, py0: py, px, py, cx, cy }
+  // The tile as it is by now, not as it was pressed: it may have been moved, locked, taken away or left on another page.
+  const lift = (cx: number, cy: number, key: string, id: number) => {
+    const w = items.find((i) => i.key === key)
+    if (!w || w.locked || Math.floor(w.y / rows) !== page) return
+    dragRef.current = { key, id, x: w.x, y: w.y - pageBase, cx, cy, dx: 0, dy: 0 }
     lastMoveCell.current = ''
     setDragKey(w.key)
     onDragActiveChange?.(true, w.key)
@@ -290,8 +320,8 @@ export function useGridDrag<T extends GridItem>({
     const d = dragRef.current
     if (!d) return
     const s = screenScale()
-    d.px = d.px0 + (e.clientX - d.cx) / s
-    d.py = d.py0 + (e.clientY - d.cy) / s
+    d.dx = (e.clientX - d.cx) / s
+    d.dy = (e.clientY - d.cy) / s
     // Cross-page flip: hold the tile past the flip zone's edge (portrait: left/right, landscape: top/bottom).
     const zone = (flipZone?.() ?? areaRef.current)?.getBoundingClientRect()
     if (zone) {
@@ -324,7 +354,7 @@ export function useGridDrag<T extends GridItem>({
     if (home !== live.current.page) live.current.onPageChange(home)
   }
 
-  const handlers = useLatest({ move: onMove, up: onUp })
+  const handlers = useLatest({ lift, move: onMove, up: onUp })
   // Unmounting mid-drag: drop the listeners and any pending flip.
   useEffect(
     () => () => {
@@ -339,10 +369,13 @@ export function useGridDrag<T extends GridItem>({
   useLayoutEffect(() => {
     if (dragRef.current) paint()
   })
-  // A flip mid-drag changes the page under a still cursor, and live data the tiles around it: preview the drop anew.
+  // A flip mid-drag changes the page under a still cursor, live data the tiles around it, and a new cell size the cell
+  // it is over: preview the drop anew.
   useEffect(() => {
     if (dragRef.current) refreshPreview(true)
-  }, [page, items, cols, rows])
+  }, [page, items, cols, rows, step])
 
-  return { dragKey, dragged, preview, dropState, ghostRef, dragElRef, ghostTransform, screenScale, onPointerDown }
+  /** A tile is pressed or lifted. */
+  const busy = () => !!(dragRef.current || pressEnd.current)
+  return { busy, dragKey, dragged, preview, dropState, ghostRef, dragElRef, ghostTransform, screenScale, onPointerDown }
 }

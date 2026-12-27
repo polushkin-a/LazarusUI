@@ -28,7 +28,9 @@ export function keyName(e: KeyPress, pretty: Record<string, string> = {}): strin
   return (pretty[e.key] ?? e.key).toUpperCase()
 }
 
+/** Whether a platform is one of Apple's, where Ctrl + click is a right click and Cmd does what Ctrl does elsewhere. */
+export const onApple = (platform = ''): boolean => /mac|iphone|ipad/i.test(platform)
+
 /** What the Meta key is called on a platform, by its name in the browser (`navigator.platform`): Cmd on Apple's, Win on
  * Windows, Meta elsewhere. */
-export const metaName = (platform = ''): string =>
-  /mac|iphone|ipad/i.test(platform) ? 'Cmd' : /win/i.test(platform) ? 'Win' : 'Meta'
+export const metaName = (platform = ''): string => (onApple(platform) ? 'Cmd' : /win/i.test(platform) ? 'Win' : 'Meta')

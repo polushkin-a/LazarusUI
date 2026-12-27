@@ -201,6 +201,81 @@ try {
       assert.deepEqual([await tiles(), await focused(), (await t.out()).b], [['b'], 'b', [1, 2]])
     },
   )
+  await check('a grid drawn at half its size: a tile goes where the mouse does', 'Board', {}, async (t) => {
+    const { page } = t
+    const from = await t.middle('[data-key="a"]')
+    await page.mouse.move(...from)
+    await page.mouse.down()
+    await page.mouse.move(from[0] + 164, from[1], { steps: 6 })
+    const box = await page.locator('.vsl-grid-drag__box').boundingBox()
+    assert.ok(Math.abs(box.x + box.width / 2 - from[0] - 164) < 3, `under the mouse: ${box.x}`)
+    await page.mouse.up()
+    assert.deepEqual((await t.out()).a, [2, 0, 1, 1])
+  })
+  await check('the mouse opens the pads of a tile, and an arrow resizes it', 'Board', {}, async (t) => {
+    const { page } = t
+    await page.mouse.move(...(await t.middle('[data-key="b"]')))
+    await page.mouse.move(...(await t.middle('[data-key="b"] .vsl-grid-canvas__pad >> nth=1')), { steps: 4 })
+    await page.getByRole('button', { name: 'Grow one cell' }).hover()
+    assert.equal(await page.locator('.vsl-grid-canvas__placed').textContent(), '2×1')
+    await page.mouse.down()
+    await page.mouse.up()
+    assert.deepEqual((await t.out()).b, [1, 0, 2, 1])
+  })
+  await check('a finger selects a tile, opens its pad and presses an arrow', 'Board', PHONE, async (t) => {
+    const { page } = t
+    await page.touchscreen.tap(...(await t.middle('[data-key="b"]')))
+    assert.equal((await t.out()).selected, 'b')
+    await page.touchscreen.tap(...(await t.middle('[data-key="b"] .vsl-grid-canvas__pad >> nth=1')))
+    await page.waitForTimeout(100)
+    assert.deepEqual((await t.out()).b, [1, 0, 1, 1], 'opening the pad changes nothing yet')
+    await page.touchscreen.tap(...(await t.middle('[aria-label="Grow one cell"]')))
+    assert.deepEqual((await t.out()).b, [1, 0, 2, 1])
+  })
+  await check('the controls in a live tile take clicks, text and the focus', 'Board', {}, async (t) => {
+    const { page } = t
+    await page.mouse.click(...(await t.middle('[data-key="live"] button')))
+    assert.equal((await t.out()).pressed, 1)
+    await page.mouse.click(...(await t.middle('input')))
+    await page.keyboard.type('a b')
+    assert.equal(await page.locator('input').inputValue(), 'a b')
+    assert.deepEqual((await t.out()).live, [0, 1, 2, 1])
+  })
+  await check('a thing dragged in lands under the mouse; Esc leaves no ghost for the next', 'Board', {}, async (t) => {
+    const { page } = t
+    const ghost = page.locator('.vsl-grid-canvas__placed')
+    const cell = async (x, y) => {
+      const b = await page.locator('.vsl-grid-canvas').boundingBox()
+      return [b.x + (b.width / 4) * (x + 0.5), b.y + (b.height / 4) * (y + 0.5)]
+    }
+    const drag = async (x, y) => {
+      await page.mouse.move(...(await t.middle('#new', -200)))
+      await page.mouse.down()
+      await page.mouse.move(...(await cell(x, y)), { steps: 5 })
+    }
+    await drag(2, 2)
+    assert.equal(await ghost.textContent(), '2×1')
+    await page.keyboard.press('Escape')
+    await page.mouse.up()
+    assert.equal(await ghost.count(), 0)
+    await drag(2, 3)
+    await page.mouse.up()
+    const { dropped } = await t.out()
+    assert.deepEqual([dropped[1], await ghost.count()], [3, 0])
+  })
+  await check('✕ by the keyboard goes on to the next tile, by the mouse it takes no focus', 'Board', {}, async (t) => {
+    const { page } = t
+    const focused = () => page.evaluate(() => document.activeElement.dataset.key ?? document.activeElement.tagName)
+    await page.keyboard.press('Tab')
+    assert.equal(await focused(), 'a')
+    for (const key of ['Tab', 'Enter']) await page.keyboard.press(key)
+    assert.equal(await focused(), 'b')
+    await page.evaluate(() => document.activeElement.blur())
+    await page.mouse.move(...(await t.middle('[data-key="b"]')))
+    await page.mouse.click(...(await t.middle('[data-key="b"] [data-kind="remove"]')))
+    const { a, b } = await t.out()
+    assert.deepEqual([a, b, await focused()], [undefined, undefined, 'BODY'])
+  })
   await check('Esc puts a dragged tile back, and leaves the dialog around it open', 'Grid', {}, async (t) => {
     await t.page.getByRole('button', { name: 'Open' }).click()
     const from = await t.middle('[data-key="a"]')

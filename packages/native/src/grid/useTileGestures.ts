@@ -205,11 +205,10 @@ export function useTileGestures({
     const move = Gesture.Pan()
       .enabled(lifts)
       .activateAfterLongPress(500)
-      .onBegin(() => {
+      .onStart(() => {
+        // Not as the finger lands: live data may move the tile before it is lifted.
         sx.value = px.value
         sy.value = py.value
-      })
-      .onStart(() => {
         edgeDir.value = 0
         cell.value = ''
         dragSV.value = withTiming(1, { duration: 150 })

@@ -61,7 +61,7 @@ function TileBadge({
         e.stopPropagation()
         if (!disabled) onPress?.()
       }}
-      onPointerEnter={hover(true)}
+      onPointerOver={hover(true)} // not enter: see ResizeArrowPair
       onPointerLeave={hover(false)}
       onFocus={hover(true)}
       onBlur={hover(false)}
@@ -193,7 +193,9 @@ export function ResizeArrowPair({
         disabled={!on}
         title={label}
         aria-label={label}
-        onPointerEnter={() => on && onHover(grow)}
+        // Not enter: the pill opens under the mouse in place of the pad, and React misses the enter that comes with an
+        // element taken out.
+        onPointerOver={() => on && onHover(grow)}
         onPointerLeave={() => onHover(null)}
         onFocus={() => on && onHover(grow)}
         onBlur={() => onHover(null)}

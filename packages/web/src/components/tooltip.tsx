@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useFloating } from '../a11y'
+import { focusVisible, useFloating } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import './tooltip.css'
 
@@ -33,14 +33,6 @@ export interface TooltipProps extends StyleProps, NativeProps<HTMLAttributes<HTM
   /** Hover delay in ms before the bubble shows. Default 300; keyboard focus shows it at once. */
   delay?: number
   ref?: Ref<HTMLSpanElement>
-}
-
-const focusVisible = (el: Element) => {
-  try {
-    return el.matches(':focus-visible')
-  } catch {
-    return true // an engine without :focus-visible — show it, as for keyboard focus
-  }
 }
 
 /** How long the bubble waits before hiding once the pointer leaves, so it can cross the gap onto the bubble. */

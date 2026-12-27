@@ -405,7 +405,6 @@ describe('a drag in the hands of useTileGestures', () => {
     const pos = () => [r.result.current.px.value, r.result.current.py.value]
     const lift = () =>
       act(() => {
-        h.onBegin()
         h.onStart()
         h.onUpdate({ translationX: 100, translationY: 10, absoluteX: 200, absoluteY: 400 })
       })
@@ -609,7 +608,6 @@ describe('a tile in hand while the app changes the layout', () => {
   const carry = () => {
     const h = drag().h
     act(() => {
-      h.onBegin()
       h.onStart()
     })
     timing.finish = 2 // the fill, then the arrow's pulse
@@ -631,7 +629,6 @@ describe('a tile in hand while the app changes the layout', () => {
     built.length = 0
     const { rerender } = render(<Host list={list()} />)
     act(() => {
-      h().onBegin()
       h().onStart()
       h().onUpdate({ translationX: 80, translationY: 0, absoluteX: 200, absoluteY: 100 })
     })
@@ -667,7 +664,6 @@ describe('a tile in hand while the app changes the layout', () => {
     fireEvent.pointerDown(button, { pointerId: 7 })
     expect(take).not.toHaveBeenCalled() // a click is not a drag
     act(() => {
-      h().onBegin()
       h().onStart()
     })
     expect(take.mock.calls).toEqual([[7]])

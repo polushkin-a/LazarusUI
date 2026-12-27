@@ -14,6 +14,19 @@ import { type KeyboardEvent, type RefObject, useRef } from 'react'
 /** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
 export const composing = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
 
+/** Whether an element has the focus from the keyboard, not from a click. */
+export const focusVisible = (el: Element) => {
+  try {
+    return el.matches(':focus-visible')
+  } catch {
+    return true // an engine without :focus-visible: as for the keyboard
+  }
+}
+
+/** Where the page runs. */
+export const platform = () =>
+  (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform
+
 /** Right-to-left? Reads the nearest `dir` attribute (`<html dir="rtl">`, a `dir` on any ancestor). */
 export function isRtl(el: Element | null): boolean {
   return el?.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl'
