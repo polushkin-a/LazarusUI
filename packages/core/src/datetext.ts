@@ -58,11 +58,12 @@ function monthName(m: number, month: 'long' | 'short', locale?: string): string 
   return name && name !== word((m % 12) + 1) ? name : say(m, { month })
 }
 
-/** An ISO day as the field shows it. */
+/** An ISO day as the field shows it; what is no such day as it is. */
 export function writeDay(iso: string, { locale, format }: DayFormat): string {
   const own = pieces(format)
   const p = dayParts(iso)
-  if (!own || !p) return formatDay(iso, locale)
+  if (!p) return iso
+  if (!own) return formatDay(iso, locale)
   return own
     .map((s) => {
       if (typeof s === 'string') return s

@@ -185,7 +185,8 @@ export function GridCanvas<T extends GridItem>({
     rules,
   })
   const { dragKey, dragged, screenScale } = drag
-  useStepBack(items, rows, page, setPage, pageProp !== undefined || !!dragKey || !!kb.held)
+  // `dragged`, not the key: a tile taken away under the pointer is held no more.
+  useStepBack(items, rows, page, setPage, pageProp !== undefined || !!dragged || !!kb.held)
 
   const pageBase = page * rows
   const pageItems = (kb.held?.layout ?? drag.preview ?? items).filter(

@@ -4,7 +4,7 @@
 // card. The small one is PageDots. With `onMove` a card
 // drags along the strip to reorder pages (Esc puts it back), and Alt+←/→ moves the focused card.
 // Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useLatest } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { moveItem } from '@vessel-ui/core/internal'
 import {
@@ -56,7 +56,8 @@ export function PageStrip({
 }: PageStripProps) {
   const labels = useLabels('pageStrip', own)
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-page-strip', props)
-  const [page, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const page = Math.min(at, count - 1) // the last pages may be taken away
   const strip = useRef<HTMLDivElement>(null)
   const stripRef = useMergedRef(strip, ref)
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
@@ -70,6 +71,7 @@ export function PageStrip({
   const stop = useRef<(() => void) | null>(null)
   useEffect(() => () => stop.current?.(), []) // taken away in the middle of a drag
   const canMove = !!onMove && movable > 1
+  const now = useLatest({ onMove, movable }) // the pages may change under a held card
   const down = (e: ReactPointerEvent, from: number) => {
     dragged.current = false
     if (!onMove || !canMove || drag || e.button !== 0 || from >= movable) return
@@ -97,7 +99,8 @@ export function PageStrip({
       window.removeEventListener('pointercancel', cancel)
       window.removeEventListener('keydown', esc, true)
       setDrag(null)
-      if (commit && dragged.current && to !== from) onMove(from, to)
+      const pages = now.current
+      if (commit && dragged.current && to !== from && Math.max(from, to) < pages.movable) pages.onMove?.(from, to)
       if (ev && !commit) dragged.current = false
     }
     const up = end(true)

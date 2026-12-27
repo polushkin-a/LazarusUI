@@ -3,7 +3,7 @@ import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
-import { endLimits, moveEnd, nearestEnd, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import { endLimits, endsOf, moveEnd, nearestEnd, ruler, type SliderScale } from '@vessel-ui/core/internal'
 import { mono, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { MarkLabels, MarkTicks } from './marks'
@@ -81,7 +81,7 @@ export function RangeSlider({
   const inert = disabled || readOnly
   const scale = ruler({ min, max, step, marks, spacing })
   const [raw, setValue] = useControlled<RangeValue>(valueProp, defaultValue ?? [min, max], onChange)
-  const value: RangeValue = [scale.within(raw[0]), scale.within(raw[1])]
+  const value = endsOf(raw, scale)
   // The end being dragged; 'either' while both are at one spot and the first move has yet to pick one.
   const [drag, setDrag] = useState<0 | 1 | 'either' | null>(null)
   const fill = color ?? t.primary
@@ -93,7 +93,8 @@ export function RangeSlider({
   const from = useRef(value)
   const differ = (a: RangeValue, b: RangeValue) => a[0] !== b[0] || a[1] !== b[1]
   const move = (i: 0 | 1, v: number) => {
-    const next = moveEnd(asked.current, i, v, { ruler: scale, gap: minGap })
+    // The limits may have moved since the drag began.
+    const next = moveEnd(endsOf(asked.current, scale), i, v, { ruler: scale, gap: minGap })
     if (!differ(next, asked.current)) return
     asked.current = next
     setValue(next)

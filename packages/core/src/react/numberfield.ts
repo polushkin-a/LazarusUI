@@ -19,9 +19,12 @@ export function useNumberField({
   onChange?: (v: number | null) => void
   min?: number
   max?: number
+  /** It takes no steps: disabled or read-only. */
   disabled?: boolean
 }) {
-  const [value, setValue, resetValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
+  const [own, setValue, resetValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
+  // No number is an empty field.
+  const value = Number.isNaN(own) ? null : own
   // What is being typed; `null` while the field shows its value.
   const [draft, setDraft] = useState<string | null>(null)
   // Whether what is typed goes on from the number the field wrote, with its marks between thousands.

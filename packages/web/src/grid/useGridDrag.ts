@@ -302,7 +302,7 @@ export function useGridDrag<T extends GridItem>({
     paint()
   }
 
-  // A cancelled gesture puts the tile back; a release commits the previewed drop.
+  // A cancelled gesture puts the tile back, and shows the page it is on; a release commits the previewed drop.
   const onUp = (commit: boolean) => {
     unbind()
     if (edgeTimer.current) clearTimeout(edgeTimer.current)
@@ -314,12 +314,14 @@ export function useGridDrag<T extends GridItem>({
     setPreview(null)
     setDragKey(null)
     onDragActiveChange?.(false)
-    if (!d || !commit) return
+    const drop = d && dropFor(d)
+    if (!drop) return
     // Commit exactly what the hover previewed — nothing under the red "No room" ghost (a rule refused the drop, or
     // the tile would be pushed off the page it was dropped on), as the keyboard drop and the ghost itself say.
-    const drop = dropFor(d)
-    if (!drop?.valid || (drop.box.x === drop.cur.x && drop.box.y === drop.cur.y)) return
-    live.current.onChange(drop.layout)
+    if (commit && drop.valid && (drop.box.x !== drop.cur.x || drop.box.y !== drop.cur.y))
+      return live.current.onChange(drop.layout)
+    const home = Math.floor(drop.cur.y / rows)
+    if (home !== live.current.page) live.current.onPageChange(home)
   }
 
   const handlers = useLatest({ move: onMove, up: onUp })

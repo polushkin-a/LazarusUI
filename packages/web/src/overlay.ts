@@ -24,6 +24,8 @@ const START = '[autofocus], [data-autofocus]'
 // The modal dialogs open now, the topmost last. All but that one are out of reach, whatever is drawn over them.
 let modals: HTMLElement[] = []
 const onModals = new Set<() => void>()
+/** Where the focus goes when each of them closes. */
+const backs = new WeakMap<HTMLElement, HTMLElement | null>()
 const setModals = (next: HTMLElement[]) => {
   modals = next
   for (const heard of onModals) heard()
@@ -46,7 +48,7 @@ export function useModal(ref: RefObject<HTMLDialogElement | null>, active: boole
   useIsoLayoutEffect(() => {
     const d = ref.current
     if (!active || !d) return
-    const before = document.activeElement as HTMLElement | null
+    backs.set(d, document.activeElement as HTMLElement | null)
     if (typeof d.showModal === 'function') {
       if (!d.open) d.showModal()
     } else d.setAttribute('open', '')
@@ -75,6 +77,9 @@ export function useModal(ref: RefObject<HTMLDialogElement | null>, active: boole
     setModals([...modals, d])
     return () => {
       setModals(modals.filter((m) => m !== d))
+      const before = backs.get(d) ?? null
+      // One opened from this one and still open has nowhere to return to: it returns to where this one would.
+      for (const m of modals) if (d.contains(backs.get(m) ?? null)) backs.set(m, before)
       d.removeEventListener('cancel', onCancelEvent)
       d.removeEventListener('focusin', onFocus)
       d.removeEventListener('close', onClosed)

@@ -3,7 +3,7 @@
 // - Tab reaches the grid once (roving: the selected or last focused tile); arrows move focus from tile to tile;
 // - Enter selects the tile (opens its settings);
 // - Space picks it up: arrows move it a cell, Page Up / Page Down a page, Space or Enter drops it where the preview
-//   shows (the rest of the layout reflows live, as for a drag), Esc puts it back;
+//   shows (the rest of the layout reflows live, as for a drag), Esc puts it back and returns to its page;
 // - Shift + arrows resize it one cell (→ / ↓ grow, ← / ↑ shrink), R turns it a quarter, Delete removes it.
 // Every step is announced through a polite live region. Geometry is @vessel-ui/core, as for the pointer.
 import {
@@ -17,7 +17,7 @@ import {
   type Labels,
 } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
-import { type KeyboardEvent, type RefObject, useEffect, useMemo, useState } from 'react'
+import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import type { GridItem } from './types'
 
 const STEP: Record<string, [number, number]> = {
@@ -91,21 +91,31 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     if (held) focusTile(held.key)
   }, [o.page])
 
+  // A tile let go by a key may come back to its page, or reach its new one, only later (a host that saves first): the
+  // keyboard waits for it, unless it is used elsewhere meanwhile.
+  const awaited = useRef<string | null>(null)
+  useEffect(() => {
+    if (!awaited.current) return
+    if (document.activeElement === document.body) focusTile(awaited.current)
+    if (document.activeElement !== document.body) awaited.current = null
+  })
+
   const hold = (w: T, to: { x: number; y: number }) => {
     const p = previewMove(o.items, w.key, to, o.cols, o.rows, o.rules)
     setHeld({ key: w.key, to })
     const local = to.y - pageOf(to.y) * o.rows
     setMessage(`${L.at(to.x + 1, local + 1, pageOf(to.y) + 1)}.${p.valid ? '' : ` ${L.noRoomHere}`}`)
   }
-  const drop = (commit: boolean) => {
+  const drop = (commit: boolean, byKey = true) => {
     if (!held) return
     const w = o.items.find((i) => i.key === held.key)
+    if (commit && w && !held.valid) return setMessage(L.noRoomHere)
+    if (byKey) awaited.current = held.key
+    setHeld(null)
     if (!commit || !w) {
-      setHeld(null)
+      if (w && !onPage(w)) o.onPageChange(pageOf(w.y))
       return setMessage(L.cancelled)
     }
-    if (!held.valid) return setMessage(L.noRoomHere)
-    setHeld(null)
     if (held.to.x !== w.x || held.to.y !== w.y) o.onChange(held.layout)
     setMessage(L.dropped(name(w)))
   }
@@ -189,7 +199,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     },
     onBlur: (e: { relatedTarget: EventTarget | null; currentTarget: EventTarget }) => {
       if ((e.currentTarget as Element).contains(e.relatedTarget as Node | null)) return
-      if (held?.key === w.key && !o.area.current?.contains(e.relatedTarget as Node | null)) drop(false)
+      if (held?.key === w.key && !o.area.current?.contains(e.relatedTarget as Node | null)) drop(false, false)
       setFocusKey((k) => (k === w.key ? null : k))
     },
   })

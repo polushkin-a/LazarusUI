@@ -32,7 +32,8 @@ export function PageDots({
   ...props
 }: PageDotsProps) {
   const labels = useLabels('grid', own)
-  const [page, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const page = Math.min(at, count - 1) // the last pages may be taken away
   const { className, style, rest } = rootProps('vsl-page-dots', props)
   return (
     <div data-landscape={landscape || undefined} {...rest} className={className} style={style}>

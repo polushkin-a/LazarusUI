@@ -15,7 +15,17 @@ import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, useMergedRef } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
-import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
+import {
+  arrange,
+  firstEnabled,
+  markAt,
+  nextEnabled,
+  placeOf,
+  OptionGroups,
+  OptionLead,
+  OptionRow,
+  type SelectOption,
+} from './options'
 import { focusInside, type TextFieldProps, useFieldIds } from './textfield'
 import './field.css'
 import './textfield.css'
@@ -62,9 +72,10 @@ export interface ComboboxProps
 }
 
 /** Marks the first match, whichever it is once the options are there. */
-const BEST = -2
+const BEST = markAt([], -2)
 /** Marks none: an emptied field that Enter clears. */
-const NONE = -3
+const NONE = markAt([], -3)
+const UNSET = markAt([], -1)
 
 export function Combobox({
   options,
@@ -103,7 +114,7 @@ export function Combobox({
     ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom, loading },
     ...{ open: openProp, defaultOpen, onOpenChange },
   })
-  const [mark, setActive] = useState(-1)
+  const [mark, setMark] = useState(UNSET)
   const pill = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -112,14 +123,20 @@ export function Combobox({
   const locked = disabled || readOnly || inputProps?.readOnly
 
   const shown = arrange(found)
-  const active = mark === BEST ? firstEnabled(shown) : mark
+  const active = mark === BEST ? firstEnabled(shown) : placeOf(shown, mark)
   const isOpen = open && !locked
   // Opened by a press, a key or the app: on the chosen option.
   const [was, setWas] = useState(false)
   if (isOpen !== was) {
     setWas(isOpen)
-    if (!isOpen) setActive(-1)
-    else if (mark === -1) setActive(shown.findIndex((o) => o.value === value && !o.disabled))
+    if (!isOpen) setMark(UNSET)
+    else if (mark === UNSET)
+      setMark(
+        markAt(
+          shown,
+          shown.findIndex((o) => o.value === value && !o.disabled),
+        ),
+      )
   }
   const optId = (i: number) => `${id}-opt-${i}`
   useFloating(pill, sheet, isOpen, { matchWidth: true })
@@ -151,7 +168,7 @@ export function Combobox({
       // Opened on the chosen option: it is the first stop.
       if (!isOpen && current && query === null) return
       const next = nextEnabled(shown, at, e.key === 'ArrowDown' ? 1 : -1)
-      if (next >= 0) setActive(next)
+      if (next >= 0) setMark(markAt(shown, next))
     } else if (e.key === 'Enter' && (isOpen || query !== null)) {
       e.preventDefault()
       const o = isOpen ? shown[active] : undefined
@@ -174,7 +191,7 @@ export function Combobox({
         selected={o.value === value}
         active={i === active}
         onPick={pick}
-        onActive={() => setActive(i)}
+        onActive={() => setMark(markAt(shown, i))}
       />
     )
   }
@@ -234,7 +251,7 @@ export function Combobox({
             setOpen(true)
             // The best match is ready for Enter; not in an emptied field, which Enter clears, nor where the text itself
             // can be the value.
-            setActive(q.trim() && !allowCustom ? BEST : NONE)
+            setMark(q.trim() && !allowCustom ? BEST : NONE)
           }}
           onBlur={(e) => {
             inputProps?.onBlur?.(e)

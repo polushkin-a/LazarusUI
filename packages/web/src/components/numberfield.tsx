@@ -8,7 +8,7 @@ import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
 import { writeNumber } from '@vessel-ui/core/internal'
 import type { KeyboardEvent } from 'react'
 import { composing } from '../a11y'
-import { FormValue } from '../form'
+import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { useNumberMode } from '../keyboard'
 import { cx } from '../system'
@@ -46,7 +46,7 @@ export function NumberField({
   format,
   hideButtons,
   labels: own,
-  disabled,
+  disabled: off,
   readOnly: fixed,
   suffix,
   name,
@@ -56,9 +56,13 @@ export function NumberField({
 }: NumberFieldProps) {
   const labels = useLabels('numberField', own)
   const locale = useLocale(ownLocale)
-  const num = useNumberField({ value: valueProp, defaultValue, onChange, min, max, locale, format, disabled })
-  const mode = useNumberMode(min)
+  const [disabled, probe] = useDisabled(off)
   const readOnly = fixed ?? inputProps?.readOnly
+  const num = useNumberField({
+    ...{ value: valueProp, defaultValue, onChange, min, max, locale, format },
+    disabled: disabled || readOnly,
+  })
+  const mode = useNumberMode(min)
   const { now, stepTo, release } = num
   const write = (v: number | null) => writeNumber(v, { locale, format })
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -121,7 +125,7 @@ export function NumberField({
               {button(step, 'add', labels.increase)}
             </span>
           )}
-          <FormValue name={name} value={now} disabled={disabled} onReset={num.reset} />
+          <FormValue name={name} value={now} disabled={disabled} probe={probe} onReset={num.reset} />
         </>
       }
       inputProps={{

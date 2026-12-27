@@ -4,7 +4,7 @@ import type { LabelsOf } from '@vessel-ui/core'
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Animated, AppState, Easing, Pressable, Text, View } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+import { clamp, runsOut } from '@vessel-ui/core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { hasUiThread } from './motion'
 import { a11yProps, InToastRegion, isRtl, pstate, ui, useT, rad, px, sized } from './base'
@@ -30,7 +30,7 @@ export function Toast({
   text,
   icon,
   progress = 1,
-  auto,
+  auto: runs,
   duration = 5,
   hideProgress,
   action,
@@ -48,7 +48,7 @@ export function Toast({
   progress?: number
   /** Run the bar down over `duration` seconds, then call `onClose`. A finger or pointer on the toast pauses it. */
   auto?: boolean
-  /** Seconds an `auto` toast stays. Default 5. */
+  /** Seconds an `auto` toast stays; `Infinity` until it is closed. Default 5. */
   duration?: number
   /** Hide the bar. */
   hideProgress?: boolean
@@ -60,6 +60,7 @@ export function Toast({
   t?: Theme
 } & StyleProps) {
   const labels = useLabels('toast', own)
+  const auto = runs && runsOut(duration)
   const t = useT(tp)
   const l = {
     info: { ring: t.primary, chipBg: t.pc, chipFg: t.onPc, icon: 'info' },
