@@ -2,14 +2,15 @@
 // a `width`, and the table scrolls sideways once they don't fit.
 import { useLabels, useLocale, useTable } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { Pressable, ScrollView, type ScrollViewInstance, Text, View, type ViewProps } from 'react-native'
+import { type ReactNode, useState } from 'react'
+import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
 import type { SortBy, Theme } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { Skeleton } from './feedback'
 import { Check } from './check'
 import { Pagination } from './pagination'
+import { useTableRows } from './tableRows'
 import type { TableColumn } from './tableColumn'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 
@@ -20,7 +21,8 @@ const JUSTIFY = { start: 'flex-start', center: 'center', end: 'flex-end' } as co
 
 /**
  * Table: rows of data under named columns. It can sort by a column, select rows, open a row on a press and split into
- * pages. It draws every row it shows: give a long list a `pageSize`.
+ * pages. Of a long table with `maxHeight` only the rows in sight are drawn; without it all are: give a long list one of
+ * the two.
  */
 export function Table<Row>({
   columns,
@@ -87,7 +89,8 @@ export function Table<Row>({
   empty?: ReactNode
   /** Lower rows. */
   dense?: boolean
-  /** The rows scroll under the head when they are higher than this. */
+  /** The rows scroll under the head when they are higher than this. Of more than 100 only those in sight are drawn, so a
+   * cell of a long table is not to keep in itself what the user types. */
   maxHeight?: number
   /** Language of the text order and of dates. Default: the device's. */
   locale?: string
@@ -108,11 +111,13 @@ export function Table<Row>({
   const { sort, shown, keys, page, pages, all, state } = model
   const [place, setPlace] = useState(0)
 
-  const scroll = useRef<ScrollViewInstance>(null)
-  // Another page or order starts at its top.
-  useEffect(() => {
-    scroll.current?.scrollTo({ y: 0, animated: false })
-  }, [page, sort?.key, sort?.dir])
+  const high = px(t, dense ? 36 : 48)
+  const list = useTableRows({
+    keys,
+    row: high,
+    height: maxHeight ? Math.max(0, maxHeight - high - 1) : undefined,
+    order: `${page} ${sort?.key} ${sort?.dir}`,
+  })
 
   const need = columns.reduce((sum, c) => sum + (c.width ?? c.minWidth ?? px(t, 96)), selectable ? px(t, CHECK) : 0)
   const wide = place > 0 && need > place
@@ -124,8 +129,8 @@ export function Table<Row>({
       paddingVertical: px(t, 6),
       alignItems: JUSTIFY[c.align ?? 'start'],
     }) as const
-  const tick = (label: string, on: boolean, mixed: boolean, off: boolean, onPress: () => void) => (
-    <View role="cell" style={sized(t, { width: CHECK, alignItems: 'center' })}>
+  const tick = (label: string, on: boolean, mixed: boolean, off: boolean, onPress: () => void, more?: ViewProps) => (
+    <View role="cell" {...more} style={sized(t, { width: CHECK, alignItems: 'center' })}>
       <Pressable
         {...a11yProps({ role: 'checkbox', label, state: { checked: mixed ? 'mixed' : on } }, off)}
         disabled={off}
@@ -174,7 +179,8 @@ export function Table<Row>({
       </View>
     )
   }
-  const body = (row: Row, i: number) => {
+  const body = (i: number) => {
+    const row = shown[i] as Row
     const key = keys[i] as string
     const on = model.isSelected(key)
     const name = model.nameOf(row, key)
@@ -197,7 +203,7 @@ export function Table<Row>({
         content
       )
       return (
-        <View key={c.key} role={n ? 'cell' : 'rowheader'} style={cellOf(c)}>
+        <View key={c.key} role={n ? 'cell' : 'rowheader'} {...list.cell(i)} style={cellOf(c)}>
           {!n && onRowClick ? (
             // What a screen reader and the keyboard press; a finger can press the row anywhere.
             <Pressable {...a11yProps({ label: name })} onPress={() => onRowClick(row)}>
@@ -211,7 +217,7 @@ export function Table<Row>({
     }
     const cells = (
       <>
-        {selectable ? tick(labels.selectRow(name), on, false, false, () => model.select(key, !on)) : null}
+        {selectable ? tick(labels.selectRow(name), on, false, false, () => model.select(key, !on), list.cell(i)) : null}
         {columns.map(cell)}
       </>
     )
@@ -224,6 +230,7 @@ export function Table<Row>({
     return onRowClick ? (
       <Pressable
         key={key}
+        {...list.row(i)}
         accessible={false}
         tabIndex={-1}
         role="row"
@@ -238,7 +245,12 @@ export function Table<Row>({
         {cells}
       </Pressable>
     ) : (
-      <View key={key} role="row" style={sized(t, { ...look, backgroundColor: on ? t.pc : 'transparent' })}>
+      <View
+        key={key}
+        {...list.row(i)}
+        role="row"
+        style={sized(t, { ...look, backgroundColor: on ? t.pc : 'transparent' })}
+      >
         {cells}
       </View>
     )
@@ -261,32 +273,20 @@ export function Table<Row>({
       )}
     </View>
   )
-  const list = shown.length ? shown.map(body) : none
   const table = (
     <View
       role="table"
+      {...list.count}
       accessibilityLabel={ariaLabel ?? caption}
       aria-busy={!!loading}
       // Not left to the content: a long text would widen the table past its place in place of wrapping.
       style={place > 0 ? { width: Math.max(place, need) } : { flexGrow: 1 }}
     >
-      <View role="row" style={sized(t, { ...line, borderBottomWidth: 1, borderColor: t.outline })}>
+      <View role="row" {...list.head} style={sized(t, { ...line, borderBottomWidth: 1, borderColor: t.outline })}>
         {selectable ? tick(labels.selectAll, state === 'all', state === 'some', !keys.length, model.selectPage) : null}
         {columns.map(head)}
       </View>
-      {maxHeight ? (
-        <ScrollView
-          ref={scroll}
-          nestedScrollEnabled
-          tabIndex={0}
-          role="rowgroup"
-          style={{ maxHeight: Math.max(0, maxHeight - px(t, dense ? 36 : 48) - 1) }}
-        >
-          {list}
-        </ScrollView>
-      ) : (
-        list
-      )}
+      {list.draw(body, none)}
     </View>
   )
   return (

@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ConfigProvider,
   useCalendar,
+  type RowPart,
   useCombobox,
+  useRows,
   useControlled,
   useDateField,
   useLabels,
@@ -405,5 +407,69 @@ describe('useStepBack', () => {
     const held = run(1, true)
     held.rerender([box('a', 0)])
     expect([stays.setPage.mock.calls, held.setPage.mock.calls]).toEqual([[], []])
+  })
+})
+
+describe('useRows', () => {
+  const keysOf = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `r${from + i}`)
+  const use = (keys: string[], limited = true) =>
+    renderHook((p: { keys: string[]; limited: boolean }) => useRows({ ...p, guess: 10 }), {
+      initialProps: { keys, limited },
+    })
+  const drawn = (parts: RowPart[]) => parts.flatMap((p) => ('row' in p ? [p.row] : []))
+  const total = (parts: RowPart[]) => parts.reduce((sum, p) => sum + ('row' in p ? 10 : p.height), 0)
+
+  it('a short list, and one that does not scroll, are drawn whole', () => {
+    const { result, rerender } = use(keysOf(100))
+    act(() => result.current.place(500, 50))
+    expect([result.current.on, drawn(result.current.parts).length]).toEqual([false, 100])
+    rerender({ keys: keysOf(300), limited: false })
+    expect([result.current.on, drawn(result.current.parts).length]).toEqual([false, 300])
+  })
+
+  it('draws what is in sight with a view more on both sides, and the height stays that of all', () => {
+    const { result } = use(keysOf(1000))
+    expect(drawn(result.current.parts)).toHaveLength(40) // before the place is known
+    for (const [top, first, last] of [
+      [0, 0, 23],
+      [5000, 488, 527],
+      [5010, 488, 527], // a little further on: the same rows
+      [99_999, 976, 999],
+    ] as const) {
+      act(() => result.current.place(top, 100))
+      const rows = drawn(result.current.parts)
+      expect([rows[0], rows.at(-1), total(result.current.parts)]).toEqual([first, last, 10_000])
+    }
+  })
+
+  it('a height that has come to be known moves what is below it', () => {
+    const { result } = use(keysOf(1000))
+    result.current.heights.set('r2', 110)
+    act(result.current.redraw)
+    expect([result.current.starts[2], result.current.starts[3], result.current.starts[1000]]).toEqual([20, 130, 10_100])
+    expect([0, 19, 20, 129, 130, -5, 99_999].map(result.current.rowAt)).toEqual([0, 1, 2, 2, 3, 0, 999])
+  })
+
+  it('the row with the focus is drawn above and below the view, once inside it, and not once it is gone', () => {
+    const { result, rerender } = use(keysOf(1000))
+    const beside = (key: string) => {
+      act(() => result.current.setFocus(key))
+      const rows = drawn(result.current.parts)
+      expect(new Set(rows).size).toBe(rows.length)
+      return [rows.slice(0, 4), rows.slice(-4), total(result.current.parts)]
+    }
+    act(() => result.current.place(5000, 100))
+    expect(beside('r3')).toEqual([[2, 3, 4, 488], [524, 525, 526, 527], 10_000])
+    expect(beside('r500')).toEqual([[488, 489, 490, 491], [524, 525, 526, 527], 10_000])
+    expect(beside('r999')).toEqual([[488, 489, 490, 491], [526, 527, 998, 999], 10_000])
+    rerender({ keys: keysOf(900), limited: true })
+    expect(drawn(result.current.parts).at(-1)).toBe(527)
+  })
+
+  it('forgets the heights of rows that have gone', () => {
+    const { result, rerender } = use(keysOf(400))
+    for (const k of keysOf(400)) result.current.heights.set(k, 20)
+    rerender({ keys: keysOf(150, 300), limited: true })
+    expect([result.current.heights.size, result.current.starts[150]]).toEqual([100, 100 * 20 + 50 * 10])
   })
 })

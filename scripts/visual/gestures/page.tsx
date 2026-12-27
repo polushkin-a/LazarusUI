@@ -12,6 +12,7 @@ import {
   ScrollableTabs,
   Segmented,
   Slider,
+  Table,
   Tabs,
   TextField,
   ToastRegion,
@@ -182,6 +183,51 @@ function Board() {
   )
 }
 
+/** A long table; every tenth row is higher, and only the texts far down are long. */
+const LINES = Array.from({ length: 5000 }, (_, i) => ({
+  id: i,
+  name: `Line ${i}${i % 10 === 5 ? ' has a longer text than the others and so it takes more than one row of the page here' : ''}`,
+  kind: i > 2000 ? 'something longer' : 'short',
+}))
+function Lines() {
+  const [selected, setSelected] = useState<string[]>([])
+  const [pressed, setPressed] = useState<number | null>(null)
+  const [rows, setRows] = useState(LINES)
+  const [width, setWidth] = useState(360)
+  return (
+    <Page out={{ selected, pressed }}>
+      <button type="button" onClick={() => setRows([{ id: -1, name: 'New', kind: 'short' }, ...rows])}>
+        Add
+      </button>
+      <button type="button" onClick={() => setRows(rows.slice(10))}>
+        Drop
+      </button>
+      <button type="button" onClick={() => setRows(LINES.filter((l) => l.id % 10 === 5).slice(0, 100))}>
+        High
+      </button>
+      <button type="button" onClick={() => setRows([...rows, { id: -2, name: 'Last', kind: 'short' }])}>
+        Append
+      </button>
+      <button type="button" onClick={() => setWidth(300)}>
+        Narrow
+      </button>
+      <Table
+        aria-label="Lines"
+        width={width}
+        maxHeight={400}
+        selectable
+        {...{ rows, selected }}
+        columns={[
+          { key: 'name', title: 'Name', sortable: true },
+          { key: 'kind', title: 'Kind' },
+        ]}
+        onSelectedChange={setSelected}
+        onRowClick={(r) => setPressed(r.id)}
+      />
+    </Page>
+  )
+}
+
 function Strip() {
   const [order, setOrder] = useState([0, 1, 2, 3])
   return (
@@ -248,7 +294,18 @@ function Menus() {
   )
 }
 
-const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Pages, Board, Strip, Narrow }
+const CASES: Record<string, () => ReactNode> = {
+  Menus,
+  Scrolled,
+  Sliders,
+  Dialogs,
+  Grid,
+  Pages,
+  Board,
+  Lines,
+  Strip,
+  Narrow,
+}
 const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
 createRoot(document.getElementById('root') as HTMLElement).render(
   <VesselProvider theme={getTheme('palenight', 'light')}>

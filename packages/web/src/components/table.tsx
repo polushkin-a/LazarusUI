@@ -1,6 +1,7 @@
 'use client'
 // Table: rows of data under named columns. It can sort by a column, select rows, open a row on a press and split into
 // pages. A table wider than its place scrolls sideways; with `maxHeight` it scrolls under its head.
+// A long table with `maxHeight` draws only the rows in sight (../useRowWindow).
 // A plain <table>, no grid of keys: Tab goes through its controls. The first column names the row (<th scope="row">).
 // With `onRowClick` its content is a <button> stretched over the row, as in ListRow; controls in other cells stay above.
 // Parts: .vsl-table[data-dense] · __scroll · __table · __caption · __head · __sort · __sort-icon[data-dir] ·
@@ -11,6 +12,7 @@ import { useLabels, useLocale, useTable } from '@vessel-ui/core/react'
 import type { SortBy, SortValue, LabelsOf } from '@vessel-ui/core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '../Icon'
+import { useRowWindow } from '../useRowWindow'
 import { type NativeProps, rootProps, type Size, type StyleProps, toCss } from '../system'
 import { Check } from './check'
 import { Pagination } from './pagination'
@@ -72,7 +74,8 @@ export interface TableProps<Row>
   empty?: ReactNode
   /** Lower rows. */
   dense?: boolean
-  /** The rows scroll under the head when they are higher than this. */
+  /** The rows scroll under the head when they are higher than this. Of more than 100 only those in sight are drawn, so a
+   * cell of a long table is not to keep in itself what the user types. */
   maxHeight?: Size
   /** Language of the text order and of dates. Default: that of the VesselProvider, else the browser's. */
   locale?: string
@@ -120,15 +123,16 @@ export function Table<Row>({
   const { sort, shown, keys, page, pages, all, state } = table
 
   const scroll = useRef<HTMLDivElement>(null)
-  // Another page or order starts at its top.
-  useEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = 0
-  }, [page, sort?.key, sort?.dir])
+  const view = useRowWindow({
+    ...{ scroll, keys, limited: maxHeight !== undefined },
+    order: `${page} ${sort?.key} ${sort?.dir}`,
+    look: `${dense} ${selectable} ${columns.map((c) => [c.key, c.width, c.minWidth])}`,
+  })
   const { scrolls, narrow } = usePlace(scroll)
   const captionId = useId()
   const cells = columns.length + (selectable ? 1 : 0)
 
-  const head = (c: TableColumn<Row>) => {
+  const head = (c: TableColumn<Row>, n: number) => {
     const own = sort?.key === c.key ? sort.dir : undefined
     return (
       <th
@@ -137,7 +141,7 @@ export function Table<Row>({
         className="vsl-table__head"
         data-align={c.align}
         aria-sort={own && (own === 'asc' ? 'ascending' : 'descending')}
-        style={{ width: toCss(c.width), minWidth: toCss(c.minWidth) }}
+        style={{ width: toCss(c.width), minWidth: view.widths?.[n + (selectable ? 1 : 0)] ?? toCss(c.minWidth) }}
       >
         {c.sortable ? (
           <button type="button" className="vsl-table__sort" onClick={() => table.sortBy(c.key)}>
@@ -154,7 +158,8 @@ export function Table<Row>({
       </th>
     )
   }
-  const body = (row: Row, i: number) => {
+  const body = (i: number) => {
+    const row = shown[i] as Row
     const key = keys[i] as string
     const on = table.isSelected(key)
     const name = table.nameOf(row, key)
@@ -162,6 +167,7 @@ export function Table<Row>({
       <tr
         key={key}
         className="vsl-table__row"
+        aria-rowindex={view.on ? i + 2 : undefined}
         data-selected={on || undefined}
         data-action={onRowClick ? '' : undefined}
       >
@@ -211,13 +217,19 @@ export function Table<Row>({
       <div
         ref={scroll}
         className="vsl-table__scroll"
-        style={{ maxHeight: toCss(maxHeight) }}
+        style={{ maxHeight: toCss(maxHeight), overflowAnchor: view.on ? 'none' : undefined }}
+        onScroll={view.onScroll}
         // A place that scrolls has to be reachable by the keyboard, and named.
         {...(scrolls && { role: 'region', tabIndex: 0, ...named })}
       >
-        <table className="vsl-table__table" {...named} aria-busy={loading || undefined}>
+        <table
+          className="vsl-table__table"
+          {...named}
+          aria-busy={loading || undefined}
+          aria-rowcount={view.on ? keys.length + 1 : undefined}
+        >
           <thead>
-            <tr>
+            <tr aria-rowindex={view.on ? 1 : undefined}>
               {selectable && (
                 <td className="vsl-table__head vsl-table__check">
                   <Check
@@ -232,8 +244,16 @@ export function Table<Row>({
               {columns.map(head)}
             </tr>
           </thead>
-          <tbody>
-            {shown.map(body)}
+          <tbody onFocus={view.onFocus}>
+            {view.parts.map((p) =>
+              'row' in p ? (
+                body(p.row)
+              ) : (
+                <tr key={`the rows from ${p.from}`} aria-hidden>
+                  <td className="vsl-table__gap" colSpan={cells} style={{ height: p.height }} />
+                </tr>
+              ),
+            )}
             {!shown.length &&
               (loading ? (
                 Array.from({ length: Math.min(pageSize ?? 3, 5) }, (_, i) => (

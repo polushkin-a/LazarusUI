@@ -121,7 +121,8 @@ the props the React Native twin takes. The differences:
   Inside a `ScrollView` of yours, give
   that one `keyboardShouldPersistTaps="handled"`, or the first tap on an option only hides the keyboard.
 - **`Table`** gives the columns without a `width` equal shares, and scrolls sideways when they would get narrower than
-  their `minWidth` (96). It draws every row it shows, as on the web: give a long list a `pageSize`.
+  their `minWidth` (96). Of more than 100 rows with `maxHeight` it draws those in sight, as on the web; without
+  `maxHeight` all of them: give a long list one, or a `pageSize`.
 - **`FieldText`** reports through `onChangeText`.
 - **`Tooltip`** shows on a long press, and on hover in the browser.
 - **`Dialog`** without `inline` is a `Modal`.

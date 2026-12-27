@@ -165,6 +165,10 @@
   .vsl-table__table[aria-busy] .vsl-table__row:not([aria-hidden]) {
     opacity: 0.5;
   }
+  /* The height of the rows that are not drawn. */
+  .vsl-table__gap {
+    padding: 0;
+  }
   .vsl-table__empty {
     padding: calc(32px * var(--vsl-scale, 1)) var(--_pad);
     text-align: center;

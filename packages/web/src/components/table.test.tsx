@@ -1,6 +1,6 @@
 // Table and Pagination.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Pagination } from './pagination'
 import { Table, type TableColumn } from './table'
 
@@ -236,4 +236,194 @@ it('rows without an id are told apart by their place: a tick takes one of them',
     'true',
     'false',
   ])
+})
+
+describe('a long table', () => {
+  // happy-dom has no layout: rows are 40 high here and every tenth 100, the place is 300 wide and 400 high.
+  const heightOf = (n: number) => (n % 10 === 5 ? 100 : 40)
+  let resized = () => {}
+  /** What the content of the place takes, by the first row drawn. */
+  let wide = (_from: number) => 300
+  let width = 300
+  /** What `offsetWidth` leaves out of it. */
+  let broken = 0
+  /** How many times the widths of the columns were taken. */
+  let measured = 0
+  beforeEach(() => {
+    wide = () => 300
+    width = 300
+    broken = 0
+    const isPlace = (el: Element) => el.classList.contains('vsl-table__scroll')
+    const size = (of: string, get: (el: Element) => number) =>
+      vi.spyOn(HTMLElement.prototype, of as 'clientWidth', 'get').mockImplementation(function (this: Element) {
+        return isPlace(this) ? get(this) : 0
+      })
+    size('clientHeight', () => 400)
+    size('clientWidth', () => width)
+    size('offsetWidth', () => width)
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(() => wide(names()[0] ?? 0))
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const name = this.querySelector('[role=rowheader], th[scope=row]')?.textContent
+      return new DOMRect(0, 0, isPlace(this) ? width + broken : 0, name ? heightOf(Number(name.slice(5))) : 0)
+    })
+    measured = 0
+    const real = window.getComputedStyle.bind(window)
+    vi.stubGlobal('getComputedStyle', (el: Element) => {
+      if (el.tagName !== 'TH') return real(el)
+      measured++
+      return { width: '123.46px' }
+    })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(f: () => void) {
+          const before = resized
+          resized = () => {
+            before()
+            f()
+          }
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+  })
+  afterEach(() => {
+    resized = () => {}
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  interface Line {
+    id: number
+    name: string
+  }
+  const line = (id: number): Line => ({ id, name: `Line ${id}` })
+  const rows = Array.from({ length: 1000 }, (_, i) => line(i))
+  const columns: TableColumn<Line>[] = [{ key: 'name', title: 'Name', sortable: true }]
+  const long = (more = {}) => <Table caption="Lines" columns={columns} rows={rows} maxHeight={400} {...more} />
+  const names = () => [...document.querySelectorAll('tbody th')].map((c) => Number(c.textContent?.slice(5)))
+  const place = () => document.querySelector('.vsl-table__scroll') as HTMLElement
+  const gaps = () =>
+    [...document.querySelectorAll<HTMLElement>('.vsl-table__gap')].map((g) => parseFloat(g.style.height))
+  const scrollTo = (y: number) => {
+    place().scrollTop = y
+    fireEvent.scroll(place())
+  }
+  const head = () => document.querySelector('thead th') as HTMLElement
+  /** Where the row `id` begins, by the heights that stand in the document. */
+  const top = (id: number) => {
+    let y = 0
+    for (const tr of document.querySelectorAll('tbody tr')) {
+      const n = tr.querySelector('th')?.textContent?.slice(5)
+      if (Number(n) === id) return y
+      y += n ? heightOf(Number(n)) : parseFloat((tr.firstElementChild as HTMLElement).style.height)
+    }
+    return Number.NaN
+  }
+
+  it('draws the rows in sight and some around them, and says how many there are', () => {
+    render(long())
+    const drawn = names()
+    expect([drawn[0], drawn.length < 40, drawn.length >= 20]).toEqual([0, true, true])
+    expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBe('1001')
+    expect(screen.getAllByRole('row').map((r) => r.getAttribute('aria-rowindex'))).toEqual(
+      Array.from({ length: drawn.length + 1 }, (_, i) => String(i + 1)),
+    )
+    scrollTo(20_000)
+    expect(gaps()).toHaveLength(2)
+    const inSight = names().filter(
+      (id) => top(id) + heightOf(id) > place().scrollTop && top(id) < place().scrollTop + 400,
+    )
+    expect(inSight.length).toBeGreaterThan(5)
+    expect(names()[0]).toBeLessThan(inSight[0] as number)
+    expect(names().at(-1)).toBeGreaterThan(inSight.at(-1) as number)
+    scrollTo(999_999)
+    expect(names().at(-1)).toBe(999)
+  })
+
+  it('draws them all without `maxHeight`, with few rows', () => {
+    const { rerender } = render(long({ maxHeight: undefined }))
+    expect([names().length, screen.getByRole('table').getAttribute('aria-rowcount')]).toEqual([1000, null])
+    rerender(long({ rows: rows.slice(0, 100) }))
+    expect([names().length, head().style.minWidth]).toEqual([100, ''])
+  })
+
+  it('rows that come in above leave those in sight where they are', () => {
+    const { rerender } = render(long())
+    scrollTo(20_000)
+    const id = names().find((n) => top(n) >= place().scrollTop) as number
+    const before = top(id) - place().scrollTop
+    rerender(long({ rows: [line(1001), line(1002), ...rows] }))
+    expect(place().scrollTop).toBeGreaterThan(20_070)
+    expect(top(id) - place().scrollTop).toBeCloseTo(before, 0)
+  })
+
+  it('the row with the focus stays, and those beside it', () => {
+    render(long({ onRowClick: () => {} }))
+    act(() => button('Line 3').focus())
+    scrollTo(20_000)
+    expect(names().slice(0, 3)).toEqual([2, 3, 4])
+    expect(document.activeElement).toBe(button('Line 3'))
+    act(() => button(`Line ${names()[10]}`).focus())
+    scrollTo(0)
+    expect(names()[0]).toBe(0)
+    expect(document.activeElement?.isConnected && document.activeElement.tagName).toBe('BUTTON')
+  })
+
+  it('another order starts at the top', () => {
+    render(long())
+    scrollTo(20_000)
+    fireEvent.click(button('Name'))
+    fireEvent.click(button('Name'))
+    expect([place().scrollTop, names()[0]]).toEqual([0, 999])
+  })
+
+  it('holds the widths of the columns, and takes them anew for a longer word or another place', () => {
+    render(long())
+    expect([head().style.minWidth, measured]).toEqual(['123.4px', 1])
+    scrollTo(8000)
+    expect(measured).toBe(1)
+    wide = () => (head().style.minWidth ? 340 : 300) // longer words: they fit once the columns are let go
+    scrollTo(20_000)
+    expect([head().style.minWidth, measured]).toEqual(['123.4px', 2])
+    wide = () => 300
+    width = 200
+    act(resized)
+    expect(measured).toBe(3)
+  })
+
+  it('a table wider than its place is measured once', () => {
+    wide = () => 700
+    render(long())
+    scrollTo(20_000)
+    expect(measured).toBe(1)
+  })
+
+  it('a place of a broken width: the rows left out take the height they had', () => {
+    broken = 0.4
+    render(long())
+    for (let y = 0; y <= 4000; y += 200) scrollTo(y)
+    const first = names()[0] as number
+    expect(first).toBeGreaterThan(40)
+    expect(gaps()[0]).toBeCloseTo(
+      rows.slice(0, first).reduce((sum, r) => sum + heightOf(r.id), 0),
+      3,
+    )
+  })
+
+  it('one that was short meanwhile does not scroll to where it was before', () => {
+    const { rerender } = render(long())
+    scrollTo(20_000)
+    rerender(long({ rows: rows.slice(0, 50) }))
+    scrollTo(0)
+    rerender(long({ rows: [line(1001), line(1002), ...rows] }))
+    expect([place().scrollTop, names()[0]]).toEqual([0, 1001])
+  })
+
+  it('two rows of one id do not upset it', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(long({ rows: [line(4), { id: 4, name: 'Line 5' }, ...rows] }))
+    expect(names().slice(0, 3)).toEqual([4, 5, 0])
+  })
 })
