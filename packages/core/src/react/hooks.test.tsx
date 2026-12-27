@@ -382,6 +382,14 @@ describe('useStepBack', () => {
     rerender([box('a', 0)])
     expect(setPage.mock.calls).toEqual([[0]])
   })
+  it('…also when a key reads like the place of another tile', () => {
+    const setPage = vi.fn()
+    const { rerender } = renderHook((items: typeof both) => useStepBack(items, 4, 1, setPage, false), {
+      initialProps: [box('a', 4), box('b', 0)],
+    })
+    rerender([box('a:0,4,1,1 b', 0)])
+    expect(setPage.mock.calls).toEqual([[0]])
+  })
   it('leaves one that more rows per page have emptied', () => {
     const setPage = vi.fn()
     const items = [box('a', 0), box('b', 4), box('c', 8)]

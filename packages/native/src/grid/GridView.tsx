@@ -51,7 +51,7 @@ const SidePage = memo(
 export interface GridViewProps<T extends GridItem> {
   t: Theme
   /** The layout. Keep the array identity stable until the layout really changes (state, not a per-render
-   * `.map`) — a new array ends the live-reflow preview. */
+   * `.map`) — a new array ends the preview a drop leaves until its layout comes. */
   items: T[]
   /** From `usePager` — the same object drives `EdgeCue` and `PageDots`. */
   pager: Pager<T>
@@ -170,14 +170,18 @@ export function GridView<T extends GridItem>({
 
   // Live reflow: while a tile hovers a cell, the others are placed where the drop would leave them (core
   // `previewMove` — the same resolveAndFit the owner commits), and glide there. The preview outlives the drop
-  // until the layout actually changes (a server round-trip under `busy`), so nothing snaps back in between.
+  // until the layout actually changes (a server round-trip under `busy`), so nothing snaps back in between. Live data
+  // that changes it under a tile still in hand only works the preview out anew.
   const [hover, setHover] = useState<{ key: string; to: Box } | null>(null)
   const preview = useMemo(
     () => (hover ? previewMove(items, hover.key, hover.to, cols, rows, rules) : null),
     [hover, items, cols, rows, rules],
   )
   const shown = new Map((preview?.layout ?? items).map((w) => [w.key, w]))
-  useEffect(() => setHover(null), [items])
+  const inHand = useRef(false)
+  useEffect(() => {
+    if (!inHand.current) setHover(null)
+  }, [items])
   const wasBusy = useRef(false)
   useEffect(() => {
     if (wasBusy.current && !busy) setHover(null)
@@ -190,13 +194,17 @@ export function GridView<T extends GridItem>({
     items,
     rules,
     onSelect,
-    onCommit,
+    onCommit: (key, box) => {
+      inHand.current = false
+      return onCommit(key, box)
+    },
     onRemove,
     onActivate,
     onPressHold,
     onFeedback,
     setHover,
     onDrag: (key) => {
+      inHand.current = !!key
       if (key) measure()
       pager.setDraggingKey(key)
     },
@@ -227,7 +235,10 @@ export function GridView<T extends GridItem>({
           <SidePage
             key={side.page}
             style={[FILL, slot(side.page)]}
-            shape={`${side.page}|${rows}|${cell}|${gap}|${pager.stride}|${pager.landscape}|${side.items.map((p) => `${p.key}:${p.x},${p.y},${p.w},${p.h}`).join(' ')}`}
+            shape={JSON.stringify([
+              [side.page, rows, cell, gap, pager.stride, pager.landscape],
+              side.items.map((p) => [p.key, p.x, p.y, p.w, p.h]),
+            ])}
             version={pager.peek}
             render={() =>
               side.items.map((p) => (

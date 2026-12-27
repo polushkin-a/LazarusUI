@@ -177,15 +177,6 @@ export function useTileGestures({
     [],
   )
 
-  // A tile taken away under the finger (live data, a page flip) never hears the touch end: let go of it here.
-  useEffect(
-    () => () => {
-      js.pressUp()
-      if (held.current) js.endDrag()
-    },
-    [js],
-  )
-
   // Pressed: scale .95 under a 6% --vsl-on veil, springing back on release.
   const tapScale = useSharedValue(1)
   const tapOpacity = useSharedValue(0)
@@ -194,11 +185,25 @@ export function useTileGestures({
   const hovers = !!onHoverCell
   const hasDouble = !editing && !!onDouble
   const pressHold = !editing && !!onPressHold
+  const lifts = editing && !locked
+
+  // A tile taken away under the finger (live data, a page flip) never hears the touch end, and nor does one that takes
+  // other gestures from now on (edit mode starts or ends while it is held): let go of it here.
+  useEffect(
+    () => () => {
+      js.pressUp()
+      if (held.current) js.endDrag()
+      dragSV.value = withTiming(0, { duration: 150 })
+      tapScale.value = withTiming(1, { duration: 150 })
+      tapOpacity.value = withTiming(0, { duration: 150 })
+    },
+    [js, pressHold, lifts, dragSV, tapScale, tapOpacity],
+  )
 
   const tileGesture = useMemo(() => {
     // Drag only happens in edit mode; in view mode the tile never moves.
     const move = Gesture.Pan()
-      .enabled(editing && !locked)
+      .enabled(lifts)
       .activateAfterLongPress(500)
       .onBegin(() => {
         sx.value = px.value
@@ -285,7 +290,7 @@ export function useTileGestures({
     return Gesture.Exclusive(move, hold, double, tap)
   }, [
     editing,
-    locked,
+    lifts,
     hasDouble,
     pressHold,
     isClickable,

@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { View, type ViewProps } from 'react-native'
+import { Platform, type PointerEvent, View, type ViewProps } from 'react-native'
 import Animated, { runOnJS, type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
@@ -142,6 +142,22 @@ export function DraggableTile({
     if (!pads) setResize(null)
   }, [pads])
   const committed = useRef(false)
+  // In a browser a mouse that outruns the lifted tile is over something else, and gesture-handler leaves a tile that is
+  // a button without the pointer: the tile takes it itself. Only once lifted, so a click still lands where it was made.
+  const pointer = useRef<{ el: Element; id: number } | null>(null)
+  const onPointerDown =
+    Platform.OS === 'web'
+      ? (e: PointerEvent) => {
+          pointer.current = { el: e.currentTarget as unknown as Element, id: e.nativeEvent.pointerId }
+        }
+      : undefined
+  const keepPointer = () => {
+    try {
+      pointer.current?.el.setPointerCapture(pointer.current.id)
+    } catch {
+      // it was let go just now
+    }
+  }
 
   // Snap math lives in @vessel-ui/core so a drop commits the exact same way as on the DOM grid — in
   // ABSOLUTE cells. Commit from the tile's LIVE grid-origin position (px/py, which survives a page flip
@@ -168,8 +184,10 @@ export function DraggableTile({
     // onEnd (commitMove) runs before onFinalize (this, false): a drop that committed nothing — same cell, refused
     // by the owner, or a cancelled drag — would otherwise leave the tile wherever the finger let go, off the grid.
     setDragging: (active) => {
-      if (active) committed.current = false
-      else if (!committed.current) settle()
+      if (active) {
+        committed.current = false
+        keepPointer()
+      } else if (!committed.current) settle()
       setLifted(active)
       onDrag(active)
     },
@@ -252,7 +270,7 @@ export function DraggableTile({
       <Animated.View
         style={[
           ABS,
-          { left: 0, top: 0, width: W, height: H, zIndex: selected ? 20 : 1 },
+          { left: 0, top: 0, width: W, height: H, zIndex: lifted ? 40 : selected ? 20 : 1 },
           { shadowColor: '#000', shadowRadius: 20, shadowOffset: { width: 0, height: 18 } },
           aStyle,
         ]}
@@ -260,6 +278,7 @@ export function DraggableTile({
         <GestureDetector gesture={tileGesture}>
           <Wiggle
             {...a11y}
+            onPointerDown={onPointerDown}
             index={index}
             enabled={editing && !lifted}
             // the browser's focus outline (react-native-web) follows the tile's corners, in the theme's colour

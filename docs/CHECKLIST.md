@@ -19,6 +19,7 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 | Packages build and work from an app        | `npm run build && npm run build:check`                                                      |
 | Demo bundles for iOS and Android           | `npm run export:native --workspace @vessel-ui/demo`                                         |
 | Gestures in a real browser                 | `node scripts/visual/gestures.mjs`                                                          |
+| Native grid gestures (after `pages:build`) | `node scripts/visual/native-gestures.mjs`                                                   |
 | No axe violations, docs and demo           | `DEMO_BASE_URL=/demo npm run pages:build && node scripts/visual/axe.mjs`                    |
 | Generated files are up to date             | `npm run css && npm run icons && npm run api --workspace apps/docs && git diff --exit-code` |
 

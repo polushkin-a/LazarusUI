@@ -14,7 +14,7 @@ export function useStepBack(
   off: boolean,
 ) {
   const pages = contentPages(items, rows)
-  const layout = `${rows}|${items.map((w) => `${w.key}:${w.x},${w.y},${w.w},${w.h}`).join(' ')}`
+  const layout = JSON.stringify([rows, items.map((w) => [w.key, w.x, w.y, w.w, w.h])])
   const seen = useRef(layout)
   useEffect(() => {
     if (seen.current === layout) return

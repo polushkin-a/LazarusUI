@@ -43,20 +43,23 @@ const setup = (config: Partial<TileGesturesConfig> = {}) => {
     setDragging: vi.fn(),
     commitMove: vi.fn(),
   }
-  const { result, unmount } = renderHook(() =>
-    useTileGestures({
-      box: { left: 80, top: 160, width: 74, height: 74 },
-      landscape: false,
-      screenW: 400,
-      screenH: 800,
-      editing: false,
-      step: 80,
-      ...calls,
-      ...config,
-    }),
+  const { result, unmount, rerender } = renderHook(
+    (next: Partial<TileGesturesConfig>) =>
+      useTileGestures({
+        box: { left: 80, top: 160, width: 74, height: 74 },
+        landscape: false,
+        screenW: 400,
+        screenH: 800,
+        editing: false,
+        step: 80,
+        ...calls,
+        ...config,
+        ...next,
+      }),
+    { initialProps: {} },
   )
   const of = (kind: string, n = 0) => made.filter((g) => g.kind === kind)[n] as Made
-  return { calls, of, state: result, unmount }
+  return { calls, of, state: result, unmount, rerender }
 }
 beforeEach(() => void (made.length = 0))
 
@@ -109,6 +112,17 @@ describe('a tile in view mode', () => {
     expect(onPressHold.mock.calls).toEqual([[true], [false]])
   })
 
+  it('a key held as edit mode starts goes up: the gesture that would say so is gone', () => {
+    const onPressHold = vi.fn()
+    const { of, state, rerender } = setup({ onPressHold })
+    act(() => of('LongPress', 1).on.onStart?.())
+    rerender({ onActivate: vi.fn() }) // a new callback is no reason to let go
+    expect(onPressHold.mock.calls).toEqual([[true]])
+    rerender({ editing: true })
+    expect(onPressHold.mock.calls).toEqual([[true], [false]])
+    expect([state.current.tapScale.value, state.current.tapOpacity.value]).toEqual([1, 0])
+  })
+
   it('can’t be dragged; one that does nothing can’t be pressed', () => {
     const { of } = setup({ onActivate: undefined })
     expect(of('Pan').told.enabled).toBe(false)
@@ -124,6 +138,19 @@ describe('a tile in edit mode', () => {
     expect(calls.onSelect).toHaveBeenCalledOnce()
     expect(calls.onActivate).not.toHaveBeenCalled()
     expect(of('Pan').told.enabled).toBe(false)
+  })
+
+  it.each([
+    ['edit mode ends', { editing: false }],
+    ['it is locked', { locked: true }],
+  ])('a key in the hand as %s is put down, once', (_, next) => {
+    const { calls, of, state, rerender } = setup({ editing: true, onPressHold: vi.fn() })
+    act(() => of('Pan').on.onStart?.())
+    expect(calls.setDragging.mock.calls).toEqual([[true]])
+    rerender(next)
+    expect(calls.setDragging.mock.calls).toEqual([[true], [false]])
+    expect(calls.onEdge).toHaveBeenLastCalledWith(0)
+    expect(state.current.dragSV.value).toBe(0)
   })
 
   /** Which way the page would flip with the finger at each of these places. */
