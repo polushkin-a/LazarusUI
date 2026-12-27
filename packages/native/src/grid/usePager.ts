@@ -50,7 +50,9 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const pageBase = page * rows
   const pageItems = items.filter((w) => Math.floor(w.y / rows) === page || w.key === draggingKey)
 
-  useStepBack(items, rows, page, setPage, !!draggingKey)
+  // A tile taken away under the finger is held no more.
+  const held = items.some((w) => w.key === draggingKey)
+  useStepBack(items, rows, page, setPage, held)
 
   const flipRef = useLatest({ page, maxPage: pages })
 

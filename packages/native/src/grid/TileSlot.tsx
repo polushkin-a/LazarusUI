@@ -172,8 +172,12 @@ function Slot<T extends GridItem>({
       onDrag={(active) => {
         grid.current.onDrag(active ? p.key : null)
         if (active) committed.current = false
-        // a cancelled drag or a drop back where it started commits nothing — drop the preview now
-        else if (!committed.current) grid.current.setHover(null)
+        // a cancelled drag or a drop back where it started commits nothing — drop the preview now, and show the page
+        // the tile is on
+        else if (!committed.current) {
+          grid.current.setHover(null)
+          if (grid.current.items.some((w) => w.key === p.key)) grid.current.goToPage(Math.floor(p.y / rows))
+        }
       }}
       onEdge={(dir) => grid.current.onEdge(dir)}
       renderContent={() => <TileContent item={p} renderTile={renderTile} width={width} height={height} />}

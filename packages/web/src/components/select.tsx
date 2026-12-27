@@ -31,7 +31,17 @@ import { composing, useFloating, useRovingKeys } from '../a11y'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
-import { arrange, firstEnabled, nextEnabled, OptionGroups, OptionLead, OptionRow, type SelectOption } from './options'
+import {
+  arrange,
+  firstEnabled,
+  markAt,
+  nextEnabled,
+  placeOf,
+  OptionGroups,
+  OptionLead,
+  OptionRow,
+  type SelectOption,
+} from './options'
 import { REQUIRED } from './field'
 import './select.css'
 
@@ -99,7 +109,7 @@ export function Select({
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const [q, setQ] = useState('')
-  const [active, setActive] = useState(-1)
+  const [mark, setMark] = useState(() => markAt([], -1))
   const wrap = useRef<HTMLDivElement>(null)
   const wrapRef = useMergedRef(wrap, props.ref)
   const head = useRef<HTMLButtonElement>(null)
@@ -113,6 +123,7 @@ export function Select({
   const shown = matching(q)
   // In the order they're rendered, so the ids line up.
   const ordered = arrange(shown)
+  const active = placeOf(ordered, mark)
   const optId = (i: number) => `${id}-opt-${i}`
   const shownOpen = open && !disabled
   useFloating(row, sheet, shownOpen && !!floating, { matchWidth: true })
@@ -124,7 +135,7 @@ export function Select({
     setQ('')
     const all = arrange(options)
     const at = all.findIndex((o) => o.value === value && !o.disabled)
-    setActive(!shownOpen ? -1 : at >= 0 ? at : firstEnabled(all))
+    setMark(markAt(all, !shownOpen ? -1 : at >= 0 ? at : firstEnabled(all)))
   }
   const close = (refocus: boolean) => {
     setOpen(false)
@@ -140,14 +151,21 @@ export function Select({
     return () => document.removeEventListener('pointerdown', onDown)
   })
   // Opened without a filter box: focus goes to the selected option (or the first enabled one).
-  useEffect(() => {
-    if (!shownOpen || searchable) return
+  const enter = () => {
     const l = list.current
     const target =
       l?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]:not([aria-disabled="true"])') ??
-      l?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])')
+      l?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ??
+      head.current
     target?.focus()
+  }
+  useEffect(() => {
+    if (shownOpen && !searchable) enter()
   }, [shownOpen, searchable])
+  // And again when the option it was on is gone: the keys of the list work inside it only.
+  useEffect(() => {
+    if (shownOpen && !searchable && document.activeElement === document.body) enter()
+  }, [options])
   // Closed by the app with the focus inside: the pill takes it, not <body>.
   useEffect(() => {
     if (!shownOpen) return
@@ -182,7 +200,7 @@ export function Select({
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const next = nextEnabled(ordered, active, e.key === 'ArrowDown' ? 1 : -1)
-      if (next >= 0) setActive(next)
+      if (next >= 0) setMark(markAt(ordered, next))
     } else if (e.key === 'Enter') {
       // Without a match, too: Enter in this box is never a submit of the form around it.
       e.preventDefault()
@@ -192,7 +210,7 @@ export function Select({
   }
   const pick = (o: SelectOption) => {
     if (o.disabled) return
-    setValue(o.value)
+    if (o.value !== value) setValue(o.value)
     close(true)
   }
   const places = new Map(ordered.map((o, i) => [o, i]))
@@ -206,7 +224,7 @@ export function Select({
         selected={o.value === value}
         active={searchable ? i === active : undefined}
         onPick={pick}
-        onActive={() => setActive(i)}
+        onActive={() => setMark(markAt(ordered, i))}
       />
     )
   }
@@ -299,7 +317,8 @@ export function Select({
                 onKeyDown={onSearchKey}
                 onChange={(e) => {
                   setQ(e.target.value)
-                  setActive(firstEnabled(arrange(matching(e.target.value))))
+                  const found = arrange(matching(e.target.value))
+                  setMark(markAt(found, firstEnabled(found)))
                 }}
               />
             </div>

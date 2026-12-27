@@ -10,6 +10,12 @@ export interface RangeLimits {
   gap?: number
 }
 
+/** The two ends as the slider can show them: within its limits, the lower one first. */
+export function endsOf(r: RangeValue, { within }: Pick<Ruler, 'within'>): RangeValue {
+  const [a, b] = [within(r[0]), within(r[1])]
+  return a <= b ? [a, b] : [b, a]
+}
+
 /** How far end `i` can go: from the limit to `gap` before the other end. */
 export const endLimits = (r: RangeValue, i: 0 | 1, { ruler: { min, max }, gap = 0 }: RangeLimits): RangeValue =>
   i === 0 ? [min, stepBy(r[1], -gap, -Infinity, Infinity)] : [stepBy(r[0], gap, -Infinity, Infinity), max]

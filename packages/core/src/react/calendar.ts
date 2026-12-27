@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
-import { addMonths, type DayLimits, dayOff, monthWeeks, today, utcToday, weekStartOf } from '../calendar'
+import { addMonths, type DayLimits, dayOff, dayParts, monthWeeks, today, utcToday, weekStartOf } from '../calendar'
 import { useControlled } from './controlled'
 
 const never = () => () => {}
@@ -21,7 +21,9 @@ export function useCalendar({
   locale?: string
   weekStart?: number
 }) {
-  const [value, setValue] = useControlled(valueProp, defaultValue, onChange)
+  const [given, setValue] = useControlled(valueProp, defaultValue, onChange)
+  // What is no day (a date with its time) is none: there is no month to show for it.
+  const value = dayParts(given) ? given : ''
   // An empty limit (a cleared date field's) is none, as for `dayOff`.
   const min = first || '0001-01-01'
   const max = last || '9999-12-31'

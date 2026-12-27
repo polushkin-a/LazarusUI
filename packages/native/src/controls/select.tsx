@@ -81,7 +81,7 @@ export function Select({
   if (!isOpen && q) setQ('')
   const close = () => setOpen(false)
   const pick = (o: SelectOption) => {
-    onChange(o.value)
+    if (o.value !== value) onChange(o.value)
     close()
   }
   return (

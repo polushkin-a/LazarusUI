@@ -46,7 +46,8 @@ export function PageStrip({
 } & StyleProps) {
   const labels = useLabels('pageStrip', own)
   const t = useT(tp)
-  const [page, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const page = Math.min(at, count - 1) // the last pages may be taken away
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
   const canMove = !!onMove && movable > 1
   // Where the cards stand, by their number; as they stood when the drag began, while one is on.
@@ -61,7 +62,7 @@ export function PageStrip({
     let to = from
     const end = (commit: boolean) => () => {
       setDrag(null)
-      if (commit && to !== from) now.current.onMove?.(from, to)
+      if (commit && to !== from && Math.max(from, to) < now.current.movable) now.current.onMove?.(from, to)
     }
     const pan = PanResponder.create({
       // The press on the card is taken over once the finger moves: a drag turns no page.

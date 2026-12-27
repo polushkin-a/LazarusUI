@@ -543,3 +543,129 @@ describe('right to left', () => {
     }
   })
 })
+
+describe('a tile in hand while the app changes the layout', () => {
+  const at = (key: string, x: number, y: number, more: object = {}): GridItem => ({ key, x, y, w: 1, h: 1, ...more })
+  type Pager = ReturnType<typeof usePager>
+  let pager: Pager
+  const onCommit = vi.fn()
+  /** The drag of the tile: the pager's swipe has no `onFinalize`. */
+  const drag = () =>
+    [...built].reverse().find((g) => g.kind === 'Pan' && g.h.onEnd && g.h.onFinalize) as { h: Handlers }
+  const Host = ({
+    list,
+    sizes = [],
+    editing = true,
+    takes = true,
+  }: {
+    list: GridItem[]
+    sizes?: [number, number][]
+    editing?: boolean
+    takes?: boolean
+  }) => {
+    pager = usePager({ items: list, rows: 4, landscape: false, editing, stride: 400 })
+    return (
+      <GridView
+        t={t}
+        items={list}
+        pager={pager}
+        cols={4}
+        rows={4}
+        cell={74}
+        gap={6}
+        editing={editing}
+        selectedKey="b"
+        allowedSizes={() => sizes}
+        onCommit={(k, b) => {
+          onCommit(k, b)
+          return takes
+        }}
+        renderTile={(i) => <span>{i.key}</span>}
+      />
+    )
+  }
+  /** Lifts the only tile of the page and holds it at the right edge until the page turns. */
+  const carry = () => {
+    const h = drag().h
+    act(() => {
+      h.onBegin()
+      h.onStart()
+    })
+    timing.finish = 2 // the fill, then the arrow's pulse
+    act(() => pager.onEdge(1))
+    return () => drag().h
+  }
+
+  it('taken away under the finger, the last of its page: the grid steps back', () => {
+    const list = [at('a', 0, 0), at('b', 0, 4)]
+    const { rerender } = render(<Host list={list} />)
+    act(() => pager.goToPage(1))
+    act(() => pager.setDraggingKey('b'))
+    rerender(<Host list={list.slice(0, 1)} />)
+    expect(pager.page).toBe(0)
+  })
+
+  it.each([
+    ['the system cancels the drag', false, true],
+    ['the app refuses the drop', true, false],
+  ])('carried to another page when %s: the page it is on is shown', (_, done, takes) => {
+    render(<Host list={[at('b', 1, 0)]} takes={takes} />)
+    const h = carry()
+    expect(pager.page).toBe(1)
+    act(() => {
+      h().onEnd({}, done)
+      h().onFinalize({}, done)
+    })
+    expect(pager.page).toBe(0)
+  })
+
+  it('…and a drop that is taken keeps the page it was carried to', () => {
+    render(<Host list={[at('b', 1, 0)]} />)
+    const h = carry()
+    act(() => {
+      h().onEnd({}, true)
+      h().onFinalize({}, true)
+    })
+    expect(pager.page).toBe(1)
+  })
+
+  describe('by an edge pad', () => {
+    const two: [number, number][] = [
+      [1, 1],
+      [2, 1],
+    ]
+    const pad = () => built.filter((b) => b.kind === 'Pan' && !b.h.onEnd).slice(-4)[1] as { h: Handlers }
+    const pull = () =>
+      act(() => {
+        const { h } = pad()
+        h.onBegin({ absoluteX: 0, absoluteY: 0 })
+        h.onUpdate({ absoluteX: 80, absoluteY: 0 })
+      })
+
+    it('a size that is no longer allowed, or a neighbour that has come in the way, is not committed', () => {
+      for (const next of [
+        <Host key="h" list={[at('b', 1, 0)]} sizes={[[1, 1]]} />,
+        <Host key="h" list={[at('b', 1, 0), at('c', 2, 0)]} sizes={two} />,
+      ]) {
+        onCommit.mockClear()
+        const { rerender, unmount } = render(<Host key="h" list={[at('b', 1, 0)]} sizes={two} />)
+        pull()
+        rerender(next)
+        act(() => pad().h.onFinalize({}, true))
+        expect(onCommit).not.toHaveBeenCalled()
+        unmount()
+      }
+    })
+
+    it('a tile that is locked meanwhile keeps no ghost, and starts afresh when it is free again', () => {
+      const free = <Host list={[at('b', 1, 0)]} sizes={two} />
+      const { container, rerender } = render(free)
+      const before = container.innerHTML
+      pull()
+      expect(container.innerHTML).not.toBe(before)
+      rerender(<Host list={[at('b', 1, 0, { locked: true })]} sizes={two} />)
+      rerender(free)
+      expect(container.innerHTML).toBe(before)
+    })
+  })
+})

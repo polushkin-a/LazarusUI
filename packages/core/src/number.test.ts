@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { numberOf, parseNumber, readNumber, stepNumber, writeNumber } from './number'
-import { endLimits, moveEnd, nearestEnd } from './range'
+import { endLimits, endsOf, moveEnd, nearestEnd } from './range'
 import { ruler } from './ruler'
 import { matchesText } from './search'
 
@@ -93,6 +93,15 @@ describe('range', () => {
   })
 
   const lim = { ruler: ruler({ min: 0, max: 100, step: 5 }) }
+  it('the ends stand within the limits, the lower one first', () => {
+    const at = (a: number, b: number) => endsOf([a, b], lim.ruler)
+    expect([at(20, 60), at(60, 20), at(-9, 500), at(500, 90)]).toEqual([
+      [20, 60],
+      [20, 60],
+      [0, 100],
+      [90, 100],
+    ])
+  })
   it('an end moves on the step grid and stops at the other one', () => {
     expect(moveEnd([20, 60], 0, 33, lim)).toEqual([35, 60])
     expect(moveEnd([20, 60], 0, 90, lim)).toEqual([60, 60])

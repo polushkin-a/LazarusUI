@@ -27,7 +27,8 @@ export function PageDots({
   labels: own,
 }: PageDotsProps) {
   const labels = useLabels('grid', own)
-  const [current, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const [at, setPage] = useControlled(pageProp, defaultPage, onPageChange)
+  const current = Math.min(at, count - 1) // the last pages may be taken away
   return (
     // A floating s1 pill (28 thick, 12px ends): under the grid in portrait; in landscape the same pill stood up on the
     // right edge — where portrait's bottom edge turns to, so the dots stay put through a rotation.

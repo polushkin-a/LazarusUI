@@ -183,6 +183,24 @@ try {
     assert.deepEqual([(await t.out()).a, await t.scrolled()], [[0, 2], 0])
   })
 
+  await check(
+    'a tile carried to another page by the keys keeps the focus: put back, and saved late',
+    'Pages',
+    {},
+    async (t) => {
+      const { page } = t
+      const tiles = () => page.locator('[data-key]').evaluateAll((l) => l.map((e) => e.dataset.key))
+      const focused = () => page.evaluate(() => document.activeElement.dataset.key ?? document.activeElement.tagName)
+      await page.locator('[data-key=b]').focus()
+      for (const key of ['Space', 'PageDown']) await page.keyboard.press(key)
+      assert.deepEqual([await tiles(), await focused()], [['b'], 'b'])
+      await page.keyboard.press('Escape')
+      assert.deepEqual([await tiles(), await focused()], [['a', 'b'], 'b'])
+      for (const key of ['Space', 'PageDown', 'Space']) await page.keyboard.press(key)
+      await page.waitForTimeout(400)
+      assert.deepEqual([await tiles(), await focused(), (await t.out()).b], [['b'], 'b', [1, 2]])
+    },
+  )
   await check('Esc puts a dragged tile back, and leaves the dialog around it open', 'Grid', {}, async (t) => {
     await t.page.getByRole('button', { name: 'Open' }).click()
     const from = await t.middle('[data-key="a"]')

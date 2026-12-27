@@ -19,6 +19,9 @@ describe('a date written', () => {
 
   it('by the locale, or by a pattern', () => {
     expect(writeDay(DAY, { locale: 'de' })).toBe('01.03.2026')
+    // What is no ISO day stays as it is: it must not read as another date.
+    for (const format of [undefined, 'd.M.yyyy'])
+      expect(writeDay('2026-03-01T10:00Z', { locale: 'de', format })).toBe('2026-03-01T10:00Z')
     const by = (format: string, locale = 'en') => writeDay(DAY, { locale, format })
     expect([by('d/M/yy'), by('yyyy-MM-dd'), by('dd.mm.yyyy')]).toEqual(['1/3/26', '2026-03-01', '01.03.2026'])
     expect([by('d MMM yyyy'), by('MMMM d, yyyy')]).toEqual(['1 Mar 2026', 'March 1, 2026'])

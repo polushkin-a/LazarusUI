@@ -6,7 +6,7 @@
 // __close-icon · __track · __bar[data-auto]. [data-paused] while a pointer or focus holds an `auto` toast, or its page is out of sight.
 import { useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+import { clamp, runsOut } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon, type IconSource } from '../Icon'
 import { type CSSVars, type NativeProps, rootProps, type StyleProps, shows } from '../system'
@@ -25,7 +25,7 @@ export interface ToastProps extends StyleProps, NativeProps<HTMLAttributes<HTMLD
   progress?: number
   /** Run the bar down over `duration` seconds, then call `onClose`. Hovering or focusing the toast pauses it. */
   auto?: boolean
-  /** Seconds an `auto` toast stays. Default 5. */
+  /** Seconds an `auto` toast stays; `Infinity` until it is closed. Default 5. */
   duration?: number
   /** Hide the bar. */
   hideProgress?: boolean
@@ -54,7 +54,7 @@ export function Toast({
   text,
   icon,
   progress = 1,
-  auto,
+  auto: runs,
   duration = 5,
   hideProgress,
   action,
@@ -63,6 +63,7 @@ export function Toast({
   ...props
 }: ToastProps) {
   const labels = useLabels('toast', own)
+  const auto = runs && runsOut(duration)
   const { className, style, rest } = rootProps('vsl-toast', props)
   // The `auto` countdown: what's left survives re-renders and pauses (WCAG 2.2.1 — a pointer or focus on the toast
   // holds it, so its text and action can be read and reached).

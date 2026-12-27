@@ -115,6 +115,24 @@ function Grid() {
   )
 }
 
+/** A grid that keeps its page, in an app that takes 200 ms to save a drop. */
+function Pages() {
+  const [items, setItems] = useState(START)
+  return (
+    <Page out={{ b: items.filter((i) => i.key === 'b').map((i) => [i.x, i.y])[0] }}>
+      <GridCanvas
+        items={items}
+        onChange={(next) => setTimeout(() => setItems(next), 200)}
+        cell={64}
+        cols={4}
+        rows={2}
+        allowedSizes={() => []}
+        renderTile={(i) => <span>{i.key}</span>}
+      />
+    </Page>
+  )
+}
+
 function Strip() {
   const [order, setOrder] = useState([0, 1, 2, 3])
   return (
@@ -181,7 +199,7 @@ function Menus() {
   )
 }
 
-const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Strip, Narrow }
+const CASES: Record<string, () => ReactNode> = { Menus, Scrolled, Sliders, Dialogs, Grid, Pages, Strip, Narrow }
 const Case = CASES[new URLSearchParams(location.search).get('case') ?? ''] ?? Sliders
 createRoot(document.getElementById('root') as HTMLElement).render(
   <VesselProvider theme={getTheme('palenight', 'light')}>

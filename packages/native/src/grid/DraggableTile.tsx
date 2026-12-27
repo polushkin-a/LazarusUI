@@ -9,7 +9,6 @@ import {
   type Edge,
   type Labels,
   padPos,
-  type ResizeCandidate,
   resizeBy,
   sizeLabel,
   snapMove,
@@ -126,19 +125,22 @@ export function DraggableTile({
   labels,
   a11y,
 }: DraggableTileProps) {
-  // A live drag-resize: the edge being dragged and the candidate box under the finger.
-  // Mirrored in a ref: the pad's gesture-end callback must see the latest candidate, not its render's.
-  const [resize, setResizeState] = useState<{ edge: Edge; cand: ResizeCandidate | null } | null>(null)
+  // A live drag-resize: the edge being dragged and how many cells it has gone. The candidate box is worked out from the
+  // tile as it is now: it may change, or lose a size, under the finger.
+  // Mirrored in a ref: the pad's gesture-end callback must see the latest, not its render's.
+  const [resize, setResizeState] = useState<{ edge: Edge; k: number } | null>(null)
   const resizeRef = useRef(resize)
   const setResize = (r: typeof resize) => {
     resizeRef.current = r
     setResizeState(r)
   }
-  useEffect(() => {
-    if (!selected) setResize(null)
-  }, [selected])
   // Lifted (being moved): the tile drops its chrome, like the web grid's dragged tile.
   const [lifted, setLifted] = useState(false)
+  // Without its pads (locked, deselected, editing over) nothing is being resized: a pad that is gone never ends.
+  const pads = editing && selected && !lifted && !p.locked
+  useEffect(() => {
+    if (!pads) setResize(null)
+  }, [pads])
   const committed = useRef(false)
 
   // Snap math lives in @vessel-ui/core so a drop commits the exact same way as on the DOM grid — in
@@ -215,11 +217,12 @@ export function DraggableTile({
       return !!c && c.allowed && c.free
     })
   const endResize = (done: boolean) => {
-    const c = resizeRef.current?.cand
+    const r = resizeRef.current
+    const c = r && candFor(r.edge, r.k)
     setResize(null)
     if (done && c?.allowed && c.free) onCommit(c.box)
   }
-  const cand = resize?.cand
+  const cand = pads && resize ? candFor(resize.edge, resize.k) : null
 
   return (
     <>
@@ -285,13 +288,10 @@ export function DraggableTile({
         {editing && selected && !lifted ? (
           <SizeChip t={t} label={sizeLabel(cand?.box.w ?? p.w, cand?.box.h ?? p.h)} />
         ) : null}
-        {editing && selected && !lifted && !p.locked && rotate !== undefined ? (
+        {pads && rotate !== undefined ? (
           <RotateBadge t={t} disabled={!rotate} onPress={() => rotate && onCommit(rotate)} title={labels.rotate} />
         ) : null}
-        {editing &&
-          selected &&
-          !lifted &&
-          !p.locked &&
+        {pads &&
           EDGES.map((edge) => (
             <EdgeHandle
               key={edge}
@@ -301,7 +301,7 @@ export function DraggableTile({
               H={H}
               step={step}
               live={canResize(edge)}
-              onMove={(k) => setResize({ edge, cand: candFor(edge, k) })}
+              onMove={(k) => setResize({ edge, k })}
               onEnd={endResize}
             />
           ))}

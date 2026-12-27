@@ -62,7 +62,10 @@ export function NumberField({
   const labels = useLabels('numberField', own)
   const locale = useLocale(ownLocale)
   const t = useT(tp)
-  const num = useNumberField({ value: valueProp, defaultValue, onChange, min, max, locale, format, disabled })
+  const num = useNumberField({
+    ...{ value: valueProp, defaultValue, onChange, min, max, locale, format },
+    disabled: disabled || readOnly,
+  })
   const { stepTo, release } = num
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)

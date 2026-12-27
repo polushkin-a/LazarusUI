@@ -34,6 +34,13 @@ export function nextEnabled(list: SelectOption[], from: number, dir: 1 | -1): nu
   return -1
 }
 
+/** The option the keys are on: its value with its place, since the options may change under it (a server's). */
+export type Mark = { at: number; value?: string }
+export const markAt = (list: SelectOption[], at: number): Mark => ({ at, value: list[at]?.value })
+/** Where a marked option is now (-1: gone). Its old place first: two options may share a value. */
+export const placeOf = (list: SelectOption[], { at, value }: Mark): number =>
+  list[at]?.value === value ? at : list.findIndex((o) => o.value === value)
+
 /** The picture or icon before a label. */
 export function OptionLead({ o }: { o: SelectOption | undefined }) {
   if (o?.image) return <img className="vsl-select__thumb" src={o.image} alt="" />
