@@ -48,13 +48,21 @@ export const NAVIGATION: DocPage[] = [
     demos: [
       {
         title: 'Basics',
-        code: `<Stack gap={16}>
-  <Breadcrumbs aria-label="Settings path" path={['Settings', 'Notifications', 'Email']}
-    onBack={() => console.log('back')} onNavigate={(i) => console.log(i)} />
-  <Breadcrumbs aria-label="Library path" collapse separator="›" path={['Root', 'Projects', 'Website', 'Assets', 'Logos']}
-    onBack={() => console.log('back')} onNavigate={(i) => console.log(i)} />
-  <Breadcrumbs aria-label="Docs path" path={['Home', 'Docs']} onNavigate={(i) => console.log(i)} />
-</Stack>`,
+        code: `function Demo() {
+  const [path, setPath] = useState(['Settings', 'Notifications', 'Email'])
+  const [folder, setFolder] = useState(['Root', 'Projects', 'Website', 'Assets', 'Logos'])
+  const [doc, setDoc] = useState(['Home', 'Docs'])
+  return (
+    <Stack gap={16}>
+      <Breadcrumbs aria-label="Settings path" path={path} onNavigate={(i) => setPath(path.slice(0, i + 1))}
+        onBack={path.length > 1 ? () => setPath(path.slice(0, -1)) : undefined} />
+      <Breadcrumbs aria-label="Library path" collapse separator="›" path={folder}
+        onNavigate={(i) => setFolder(folder.slice(0, i + 1))}
+        onBack={folder.length > 1 ? () => setFolder(folder.slice(0, -1)) : undefined} />
+      <Breadcrumbs aria-label="Docs path" path={doc} onNavigate={(i) => setDoc(doc.slice(0, i + 1))} />
+    </Stack>
+  )
+}`,
       },
     ],
     tokens: [['--vsl-crumb-font-size', '14']],

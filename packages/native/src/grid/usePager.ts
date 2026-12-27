@@ -95,7 +95,7 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const { width: screenW, height: screenH } = useWindowDimensions()
   const stride = strideOpt ?? (landscape ? screenH : screenW)
   const offset = useSharedValue(0)
-  const swipeStart = useSharedValue(0)
+  const swipeStart = useSharedValue(0) // in pages: the strip may be measured anew (a rotation) under the finger
   const settled = useRef<number | null>(null) // the page a swipe has already taken the strip to
   const lastStride = useRef(stride)
   useEffect(() => {
@@ -144,20 +144,19 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
       .enabled(!editing && stride > 0) // no width yet: nothing to swipe, and no page to divide by
       .onStart(() => {
         cancelAnimation(offset)
-        swipeStart.value = offset.value
+        swipeStart.value = -offset.value / stride
         runOnJS(js.peek)()
       })
       .onUpdate((e) => {
-        const at = swipeStart.value + (landscape ? e.translationY : e.translationX)
+        const at = -swipeStart.value * stride + (landscape ? e.translationY : e.translationX)
         const min = -last * stride
         offset.value = at > 0 ? at * RUBBER : at < min ? min + (at - min) * RUBBER : at
       })
       .onEnd((e, success) => {
         const d = !success ? 0 : landscape ? e.translationY : e.translationX
         const v = !success ? 0 : landscape ? e.velocityY : e.velocityX
-        const from = Math.round(-swipeStart.value / stride)
         const dir = d < -stride * 0.3 || v < -FLICK ? 1 : d > stride * 0.3 || v > FLICK ? -1 : 0
-        const to = clamp(from + dir, 0, last)
+        const to = clamp(Math.round(swipeStart.value) + dir, 0, last)
         offset.value = withTiming(-to * stride, SETTLE)
         runOnJS(js.settle)(to)
       })

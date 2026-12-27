@@ -185,6 +185,27 @@ describe('usePager', () => {
     expect(strip()).toBe(-800)
   })
 
+  it.each([0, 160, 640])('a strip that is measured anew (%i) under the finger stays on its page', (stride) => {
+    const five = [0, 4, 8, 12, 16].map((y) => ({ key: `${y}`, x: 0, y, w: 1, h: 1 }))
+    const r = renderHook((p) => usePager({ items: five, rows: 4, landscape: false, editing: false, ...p }), {
+      initialProps: { stride: 400 },
+    })
+    act(() => r.result.current.goToPage(2))
+    act(() => {
+      pan().h.onStart?.()
+      pan().h.onUpdate?.({ translationX: -20, translationY: 0 })
+    })
+    r.rerender({ stride })
+    act(() => {
+      if (stride) pan().h.onUpdate?.({ translationX: -30, translationY: 0 })
+      // with no width the swipe is off, which ends it
+      pan().h.onEnd?.({ translationX: -30, translationY: 0, velocityX: 0, velocityY: 0 }, stride > 0)
+    })
+    r.rerender({ stride })
+    const { transform } = r.result.current.stripStyle as unknown as { transform: [{ translateX: number }] }
+    expect([r.result.current.page, transform[0].translateX + 0]).toEqual([2, -2 * stride + 0])
+  })
+
   it('a grid that has not been measured yet takes no swipe', () => {
     const at = (stride: number) => {
       renderHook(() => usePager({ items, rows: 4, landscape: false, editing: false, stride }))
@@ -595,6 +616,69 @@ describe('a tile in hand while the app changes the layout', () => {
     act(() => pager.onEdge(1))
     return () => drag().h
   }
+
+  /** The drag of the first tile made. */
+  const h = () => built.find((g) => g.kind === 'Pan' && g.h.onEnd && g.h.onFinalize)?.h as Handlers
+  const slot = (key: string) => {
+    let el = screen.getByText(key) as HTMLElement
+    while (!el.style.zIndex) el = el.parentElement as HTMLElement
+    return el
+  }
+
+  it('live data under a tile in hand leaves the others where the drop would, and a drop’s own layout ends that', () => {
+    const list = () => [at('a', 0, 0), at('b', 1, 0)]
+    const moved = () => /translateX\((-?\d+)/.exec(slot('b').style.transform)?.[1]
+    built.length = 0
+    const { rerender } = render(<Host list={list()} />)
+    act(() => {
+      h().onBegin()
+      h().onStart()
+      h().onUpdate({ translationX: 80, translationY: 0, absoluteX: 200, absoluteY: 100 })
+    })
+    const same = list()
+    rerender(<Host list={same} />)
+    rerender(<Host list={same} />)
+    expect(moved()).toBe('0') // a tick of data: b still makes room
+    act(() => {
+      h().onEnd({}, true)
+      h().onFinalize({}, true)
+    })
+    expect(onCommit).toHaveBeenLastCalledWith('a', { x: 1, y: 0, w: 1, h: 1 })
+    const done = [at('a', 1, 0), at('b', 2, 0)] // the app put it elsewhere than the preview
+    rerender(<Host list={done} />)
+    rerender(<Host list={done} />)
+    expect(moved()).toBe('160')
+  })
+
+  it('a neighbour page is drawn anew when its tiles change, whatever their keys are', () => {
+    const here = at('h', 0, 0)
+    const { rerender } = render(<Host editing={false} list={[here, at('a', 0, 4), at('b', 1, 4)]} />)
+    rerender(<Host editing={false} list={[here, at('a:0,4,1,1 b', 1, 4)]} />)
+    expect([screen.queryByText('a'), screen.queryByText('a:0,4,1,1 b')]).toEqual([null, expect.anything()])
+  })
+
+  it('is over every other tile, and in a browser keeps the mouse that outruns it', () => {
+    built.length = 0
+    render(<Host list={[at('a', 0, 0), at('b', 1, 0)]} />)
+    const tile = slot('a')
+    const button = screen.getByText('a').closest('[tabindex]') as HTMLElement
+    const take = vi.fn()
+    button.setPointerCapture = take
+    fireEvent.pointerDown(button, { pointerId: 7 })
+    expect(take).not.toHaveBeenCalled() // a click is not a drag
+    act(() => {
+      h().onBegin()
+      h().onStart()
+    })
+    expect(take.mock.calls).toEqual([[7]])
+    expect(Number(tile.style.zIndex)).toBeGreaterThan(Number(slot('b').style.zIndex))
+    act(() => h().onFinalize({}, false))
+    expect(tile.style.zIndex).toBe('1')
+    take.mockImplementation(() => {
+      throw new Error('NotFoundError')
+    })
+    expect(() => act(() => h().onStart())).not.toThrow() // let go in the meantime
+  })
 
   it('taken away under the finger, the last of its page: the grid steps back', () => {
     const list = [at('a', 0, 0), at('b', 0, 4)]

@@ -1,7 +1,7 @@
 // Live, editable examples: the snippet is compiled in the browser (sucrase: TSX → JS) and run with every
 // @vessel-ui/web export and the React hooks in scope. A snippet is either one JSX expression, or code that defines
 // `function Demo()`.
-import * as Lz from '@vessel-ui/web'
+import * as Vessel from '@vessel-ui/web'
 import { Component, type ComponentProps, type CSSProperties, type ReactNode, useMemo, useState } from 'react'
 import * as React from 'react'
 import { el } from '../el'
@@ -10,7 +10,7 @@ import { highlight } from './highlight'
 import { copyText, snippetBody } from './snippet'
 
 const SCOPE: Record<string, unknown> = {
-  ...Lz,
+  ...Vessel,
   React,
   useState: React.useState,
   useEffect: React.useEffect,
@@ -89,19 +89,25 @@ export function Live({ code: initial, center, pad, open }: LiveProps) {
         )}
       </Stage>
       <Bar>
-        <Lz.Button variant="text" size="small" icon={show ? 'expand_less' : 'code'} onClick={() => setShow(!show)}>
+        <Vessel.Button variant="text" size="small" icon={show ? 'expand_less' : 'code'} onClick={() => setShow(!show)}>
           {show ? 'Hide code' : 'Show code'}
-        </Lz.Button>
+        </Vessel.Button>
         {show && (
-          <Lz.Button variant="text" size="small" icon="edit" onClick={() => setEdit(!edit)}>
+          <Vessel.Button variant="text" size="small" icon="edit" onClick={() => setEdit(!edit)}>
             {edit ? 'Done' : 'Edit'}
-          </Lz.Button>
+          </Vessel.Button>
         )}
         <span style={{ flex: 1 }} />
         {code !== initial.trim() && (
-          <Lz.IconButton icon="refresh" size={32} iconSize={17} title="Reset" onClick={() => setCode(initial.trim())} />
+          <Vessel.IconButton
+            icon="refresh"
+            size={32}
+            iconSize={17}
+            title="Reset"
+            onClick={() => setCode(initial.trim())}
+          />
         )}
-        <Lz.IconButton
+        <Vessel.IconButton
           icon={copied ? 'check' : 'content_copy'}
           size={32}
           iconSize={16}
@@ -143,7 +149,7 @@ export function Code({ children, lang }: { children: string; lang?: string }) {
         }}
       >
         {lang && <span style={{ font: '600 11px var(--vsl-font-mono)', color: 'var(--vsl-on-var)' }}>{lang}</span>}
-        <Lz.IconButton
+        <Vessel.IconButton
           icon={copied ? 'check' : 'content_copy'}
           size={32}
           iconSize={16}
