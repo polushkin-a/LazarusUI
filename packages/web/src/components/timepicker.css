@@ -1,0 +1,9 @@
+/* TimePicker — DatePicker's field over a card with Select's options. */
+@layer vessel {
+  .vsl-time-picker__popover {
+    min-width: calc(150px * var(--vsl-scale, 1));
+    max-height: min(var(--vsl-select-max-height, calc(320px * var(--vsl-scale, 1))), var(--_fh, 100vh));
+    padding: var(--vsl-popover-padding, calc(6px * var(--vsl-scale, 1)));
+    font-variant-numeric: tabular-nums;
+  }
+}

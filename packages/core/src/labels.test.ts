@@ -25,6 +25,8 @@ describe('labels', () => {
 
   it('the ones that take a number or a name', () => {
     const { chip, grid, table, treeSelect, multiSelect, pagination, pageStrip, avatarGroup, datePicker } = LABELS
+    expect(LABELS.dateRangePicker.pattern('dd.mm.yyyy')).toBe('dd.mm.yyyy')
+    expect(LABELS.timePicker.pattern('hh:mm')).toBe('hh:mm')
     expect(datePicker.pattern('dd.mm.yyyy')).toBe('dd.mm.yyyy')
     expect([chip.remove('Docs'), chip.remove()]).toEqual(['Remove Docs', 'Remove'])
     expect([grid.tile('a', '2×1'), grid.page(2), grid.at(1, 2, 3)]).toEqual([

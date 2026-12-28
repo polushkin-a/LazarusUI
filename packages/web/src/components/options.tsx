@@ -52,17 +52,20 @@ export function OptionRow({
   id,
   selected,
   active,
+  start,
   onPick,
   onActive,
 }: {
   o: SelectOption
-  id: string
+  id?: string
   selected: boolean
   /** Set when a text box keeps the focus and points at its active option; left out, the option itself takes focus. */
   active?: boolean
+  /** The one that takes the focus when a popup opens. */
+  start?: boolean
   onPick: (o: SelectOption) => void
   /** The pointer is on it. */
-  onActive: () => void
+  onActive?: () => void
 }) {
   const box = active !== undefined
   return (
@@ -76,6 +79,7 @@ export function OptionRow({
       data-selected={selected || undefined}
       data-disabled={o.disabled || undefined}
       data-active={active ? '' : undefined}
+      data-autofocus={start ? '' : undefined}
       onClick={() => onPick(o)}
       // The text box keeps focus: a press on an option mustn't blur it.
       onMouseDown={box ? (e) => e.preventDefault() : undefined}

@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import dates from './gestures/dates.mjs'
 import tables from './gestures/table.mjs'
 import { LAUNCH, serve } from './serve.mjs'
 
@@ -288,7 +289,7 @@ try {
     assert.deepEqual([a, dialog], [[0, 0], true])
   })
 
-  await tables(check)
+  for (const cases of [tables, dates]) await cases(check)
   await check('a finger drags a page card', 'Strip', PHONE, async (t) => {
     const from = await t.middle('.vsl-page-strip__page')
     await t.swipe(from, [from[0] + 90, from[1]])

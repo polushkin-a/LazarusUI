@@ -161,14 +161,14 @@ export function typeDay(text: string, before: string, format: DayFormat): string
 }
 
 /**
- * A typed date as a field reads it: the day; `'format'` when the text is no date, `'range'` when the day can't be
- * picked.
+ * A typed date as a field reads it: its `value`, the day; `'format'` when the text is no date, `'range'` when the day
+ * can't be picked.
  */
 export function readDay(
   text: string,
   { locale, format, ...limits }: DayLimits & DayFormat,
-): { day: string } | { problem: 'format' | 'range' } {
+): { value: string } | { problem: 'format' | 'range' } {
   const day = parseDay(text, { locale, format })
   if (day === null) return { problem: 'format' }
-  return dayOff(day, limits) ? { problem: 'range' } : { day }
+  return dayOff(day, limits) ? { problem: 'range' } : { value: day }
 }

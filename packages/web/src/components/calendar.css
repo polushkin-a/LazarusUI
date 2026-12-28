@@ -31,11 +31,27 @@
   .vsl-calendar__grid {
     width: 100%;
     table-layout: fixed;
-    border-collapse: collapse;
+    border-collapse: separate;
     border-spacing: 0;
   }
   .vsl-calendar__grid td {
     padding: calc(1px * var(--vsl-scale, 1));
+  }
+  /* The band of a range: it ends with the round corners of its days, and with the week. */
+  .vsl-calendar__grid td[data-within] {
+    --_round: var(--vsl-calendar-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-calendar-range, var(--vsl-pc)) padding-box;
+    border-block: calc(1px * var(--vsl-scale, 1)) solid transparent;
+    padding-block: 0;
+    color: var(--vsl-on-pc);
+  }
+  .vsl-calendar__grid td[data-within]:is([data-from], :first-child) {
+    border-start-start-radius: var(--_round);
+    border-end-start-radius: var(--_round);
+  }
+  .vsl-calendar__grid td[data-within]:is([data-to], :last-child) {
+    border-start-end-radius: var(--_round);
+    border-end-end-radius: var(--_round);
   }
   .vsl-calendar__weekday {
     padding: 0 0 calc(4px * var(--vsl-scale, 1));
@@ -86,7 +102,13 @@
     outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
     outline-offset: 1px;
   }
+  td[data-within] > .vsl-calendar__day:not([data-selected]) {
+    color: inherit;
+  }
   @media (forced-colors: active) {
+    .vsl-calendar__grid td[data-within] {
+      border-block-color: Highlight;
+    }
     .vsl-calendar__day[data-today] {
       border: 1px solid CanvasText;
     }

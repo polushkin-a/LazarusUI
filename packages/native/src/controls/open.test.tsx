@@ -7,6 +7,8 @@ import { getTheme } from '@vessel-ui/core'
 import { VesselProvider } from '../theme/VesselProvider'
 import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
+import { DateRangePicker } from './daterangepicker'
+import { TimePicker } from './timepicker'
 import { Select } from './select'
 import { Dialog } from './dialog'
 
@@ -42,6 +44,18 @@ const pickers: [string, (p: OpenProps) => ReactElement, () => void, string][] = 
     (p) => <DatePicker label="D" locale="en" defaultValue="2030-03-05" {...p} />,
     () => press(screen.getByRole('button', { name: 'Choose a date' })),
     'March 2030',
+  ],
+  [
+    'DateRangePicker',
+    (p) => <DateRangePicker label="R" locale="en" defaultValue={['2030-03-05', '2030-04-05']} {...p} />,
+    () => press(screen.getByRole('button', { name: 'Choose dates' })),
+    'March 2030',
+  ],
+  [
+    'TimePicker',
+    (p) => <TimePicker label="T" locale="en" defaultValue="09:00" {...p} />,
+    () => press(screen.getByRole('button', { name: 'Choose a time' })),
+    '9:30 AM',
   ],
 ]
 

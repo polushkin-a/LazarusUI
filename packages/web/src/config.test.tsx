@@ -15,6 +15,7 @@ import {
   ConfigProvider,
   ContextMenu,
   DatePicker,
+  DateRangePicker,
   Dialog,
   Drawer,
   DropArea,
@@ -31,6 +32,7 @@ import {
   PageDots,
   PathField,
   Progress,
+  RangeCalendar,
   RangeSlider,
   RemoveBadge,
   ResizeArrowPair,
@@ -44,6 +46,7 @@ import {
   Stepper,
   Table,
   Toast,
+  TimePicker,
   ToastRegion,
   TreeSelect,
   UndoBar,
@@ -97,6 +100,21 @@ describe('the provider’s words', () => {
     const date = plain(<DatePicker label="[d]" locale="ja" min="2030-01-01" />, typed('?'), typed('2020/01/01'))
     expect(date.filter((s) => /\p{Script=Latin}/u.test(s))).toEqual([])
     expect(plain(<Calendar locale="ja" />).filter((s) => /\p{Script=Latin}/u.test(s))).toEqual([])
+    const latin = (bare: string[]) => bare.filter((s) => /\p{Script=Latin}/u.test(s))
+    const time = <TimePicker label="[t]" locale="ja" min="10:00" defaultOpen />
+    expect(latin(plain(time, typed('?'), typed('9:00')))).toEqual([])
+    const day = (n: number) => () => fireEvent.click(document.querySelectorAll('.vsl-calendar__day')[n] as Element)
+    expect(latin(plain(<RangeCalendar locale="ja" />, day(10), day(12)))).toEqual([])
+    const end = (i: number, value: string) => () => {
+      const half = screen.getAllByRole('textbox')[i] as Element
+      fireEvent.change(half, { target: { value } })
+      fireEvent.blur(half)
+    }
+    const range = (
+      <DateRangePicker label="[r]" locale="ja" min="2020-01-01" isDayDisabled={(d) => d === '2020-01-05'} defaultOpen />
+    )
+    const ends = [end(0, '?'), end(0, '2019/1/1'), end(0, '2020/1/3'), end(1, '2020/1/2'), end(1, '2020/1/8')]
+    expect(latin(plain(range, ...ends))).toEqual([])
     expect(plain(<Slider />)).toEqual([])
     expect(plain(<RangeSlider label="[r]" />)).toEqual([])
     expect(plain(<Fader label="[v]" readOnly />)).toEqual([])

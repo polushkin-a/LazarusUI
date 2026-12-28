@@ -1,0 +1,61 @@
+// A range of days: its first and its last one.
+import { addDays, type DayLimits, dayParts } from './calendar'
+import { type DayFormat, readDay } from './datetext'
+
+/** The first and the last day, as `YYYY-MM-DD`; `''` for an end there is none of. */
+export type DayRange = [from: string, to: string]
+export const NO_DAYS: DayRange = ['', '']
+
+export interface RangeRules extends DayLimits {
+  /** A range may pass over days that can't be picked, as over weekends. Default: it can't. */
+  acrossDisabled?: boolean
+}
+
+/** Two days, the earlier one first. */
+export const inOrder = (a: string, b: string): DayRange => (a <= b ? [a, b] : [b, a])
+
+/** The range as a calendar can show it: its ends in order, and none that is no day. */
+export function daysOf([from, to]: DayRange): DayRange {
+  const [a, b] = [dayParts(from) ? from : '', dayParts(to) ? to : '']
+  return a && b ? inOrder(a, b) : [a, b]
+}
+
+/** Whether a day between two others, in either order, keeps a range from going from one to the other. */
+export function isBlocked(a: string, b: string, { isDayDisabled, acrossDisabled }: RangeRules): boolean {
+  if (!isDayDisabled || acrossDisabled) return false
+  const [from, to] = inOrder(a, b)
+  for (let day = addDays(from, 1); day < to; day = addDays(day, 1)) if (isDayDisabled(day)) return true
+  return false
+}
+
+/** What is wrong with an end of a typed range: no date, one that can't be picked, one on the wrong side of the other,
+ * or one with a day in between that can't be picked. */
+export type RangeProblem = 'format' | 'range' | 'order' | 'blocked'
+
+/**
+ * The range of two typed ends: `null` for an end that was not typed, which stays as it was. An end that can't be used
+ * is `''`, with what is wrong with it; when the two don't go together, that is end `last`, the one just typed.
+ */
+export function readRange(
+  drafts: readonly [string | null, string | null],
+  was: DayRange,
+  last: 0 | 1,
+  { acrossDisabled, ...limits }: RangeRules & DayFormat,
+): { value: DayRange; problems: [RangeProblem?, RangeProblem?] } {
+  const value: DayRange = [...was]
+  const problems: [RangeProblem?, RangeProblem?] = [undefined, undefined]
+  for (const i of [0, 1] as const) {
+    const text = drafts[i]
+    if (text === null) continue
+    const r = text.trim() === '' ? { value: '' } : readDay(text, limits)
+    value[i] = 'value' in r ? r.value : ''
+    if ('problem' in r) problems[i] = r.problem
+  }
+  const [from, to] = value
+  if (from && to) {
+    if (from > to) problems[last] = 'order'
+    else if (isBlocked(from, to, { ...limits, acrossDisabled })) problems[last] = 'blocked'
+    if (problems[last]) value[last] = ''
+  }
+  return { value, problems }
+}

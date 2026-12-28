@@ -19,6 +19,17 @@ export const LABELS = {
     range: 'This date is not available',
     pattern: (order: string) => order,
   },
+  /** Besides those of `datePicker`: the names of the two fields, and the errors of ends that don't go together. */
+  dateRangePicker: {
+    open: 'Choose dates',
+    from: 'First day',
+    to: 'Last day',
+    format: 'Not a date',
+    range: 'This date is not available',
+    order: 'The last day is before the first',
+    blocked: 'Some days in between are not available',
+    pattern: (order: string) => order,
+  },
   dialog: { cancel: 'Cancel', confirm: 'OK' },
   drawer: { close: 'Close' },
   dropArea: { title: 'Drop files here', over: 'Release to drop', browse: 'or browse' },
@@ -101,6 +112,8 @@ export const LABELS = {
     page: (n: number) => `Page ${n}`,
   },
   pathField: { placeholder: 'Choose a folder', browse: 'Browse', drop: 'Drop it here' },
+  /** `from` and `to` follow the dates of the ends for a screen reader; `pickEnd` is said once one is picked. */
+  rangeCalendar: { from: 'first day', to: 'last day', pickEnd: 'Now choose the other day' },
   rangeSlider: { min: 'Minimum', max: 'Maximum' },
   scrollableTabs: { scrollBack: 'Scroll back', scrollForward: 'Scroll forward' },
   searchBar: { placeholder: 'Search', clear: 'Clear' },
@@ -133,6 +146,13 @@ export const LABELS = {
     loading: 'Loading…',
     empty: 'Nothing to show',
     range: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
+  },
+  /** As those of `datePicker`; `pattern` gets the way of the locale, like `hh:mm`. */
+  timePicker: {
+    open: 'Choose a time',
+    format: 'Not a time',
+    range: 'This time is not available',
+    pattern: (way: string) => way,
   },
   toast: { close: 'Dismiss' },
   toastRegion: { name: 'Notifications' },

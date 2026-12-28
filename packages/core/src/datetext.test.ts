@@ -98,13 +98,13 @@ describe('a date typed', () => {
   it('a field reads a day, or says what is wrong with it', () => {
     const o = { locale: 'de', min: '2026-03-02', max: '2026-03-30', isDayDisabled: (d: string) => d === '2026-03-05' }
     expect(['2.3.2026', '1.3.2026', '31.3.2026', '5.3.2026', 'x'].map((t) => readDay(t, o))).toEqual([
-      { day: '2026-03-02' },
+      { value: '2026-03-02' },
       { problem: 'range' },
       { problem: 'range' },
       { problem: 'range' },
       { problem: 'format' },
     ])
-    expect(readDay('2026/1/3', { locale: 'de', format: 'yyyy/dd/MM' })).toEqual({ day: '2026-01-03' })
+    expect(readDay('2026/1/3', { locale: 'de', format: 'yyyy/dd/MM' })).toEqual({ value: '2026-01-03' })
   })
 })
 

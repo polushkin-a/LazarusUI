@@ -4,9 +4,11 @@ import type { ReactElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
+import { DateRangePicker } from './daterangepicker'
 import { Dialog } from './dialog'
 import { Select } from './select'
 import { TextArea, TextField } from './textfield'
+import { TimePicker } from './timepicker'
 
 type OpenProps = { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; disabled?: boolean }
 const options = [
@@ -25,6 +27,18 @@ const pickers: [string, (p: OpenProps) => ReactElement, () => HTMLElement, strin
     'DatePicker',
     (p) => <DatePicker aria-label="D" {...p} />,
     () => screen.getByRole('button', { name: 'Choose a date' }),
+    'dialog',
+  ],
+  [
+    'DateRangePicker',
+    (p) => <DateRangePicker aria-label="R" {...p} />,
+    () => screen.getByRole('button', { name: 'Choose dates' }),
+    'dialog',
+  ],
+  [
+    'TimePicker',
+    (p) => <TimePicker aria-label="T" {...p} />,
+    () => screen.getByRole('button', { name: 'Choose a time' }),
     'dialog',
   ],
 ]
