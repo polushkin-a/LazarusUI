@@ -6,7 +6,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+import * as ts from 'typescript/ast'
+import { parse as parseText } from '../../../scripts/typescript.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const web = join(here, '../../../packages/web/src')
@@ -35,23 +36,30 @@ const nativeFiles = [
   ...exportedFrom(join(native, 'grid/index.ts'), ''),
 ]
 
+/** What the JSDoc right before a node says, up to its first tag (`@vessel-ui/core` is none). From the text:
+ * TypeScript 7 leaves the JSDoc out of the tree of most `.ts` files. */
+const docOf = (node, src) => {
+  const range = (ts.getLeadingCommentRanges(src.text, node.pos) ?? [])
+    .filter((c) => src.text.startsWith('/**', c.pos))
+    .at(-1)
+  if (!range) return ''
+  const lines = src.text.slice(range.pos + 3, range.end - 2).split('\n')
+  const text = lines.map((l, i) => (i ? l.replace(/^\s*\* ?/, '') : l.trimStart()).trimEnd()).join('\n')
+  return text.replace(/(^|\n)\s*@\w+(\s[\s\S]*)?$/, '').trim()
+}
+
 /** The props a type literal or an interface declares: name, type, required and the JSDoc of each. */
 const propsOf = (members, src) =>
   [...members]
-    .filter((m) => ts.isPropertySignature(m) && m.name && m.name.getText(src) !== 'ref')
+    .filter((m) => ts.isPropertySignatureDeclaration(m) && m.name && m.name.getText(src) !== 'ref')
     .map((m) => ({
       name: m.name.getText(src),
       type: m.type ? m.type.getText(src).replace(/\s+/g, ' ') : 'unknown',
-      required: !m.questionToken,
-      description: ts
-        .getJSDocCommentsAndTags(m)
-        .map((d) => (typeof d.comment === 'string' ? d.comment : ''))
-        .join(' ')
-        .trim(),
+      required: m.postfixToken?.kind !== ts.SyntaxKind.QuestionToken,
+      description: docOf(m, src),
     }))
 
-const parse = (file) =>
-  ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+const parse = (file) => parseText(file, readFileSync(file, 'utf8'))
 const sources = (dir) =>
   readdirSync(dir, { recursive: true })
     .filter((f) => /\.tsx?$/.test(f) && !/\.test\.|icons\/|__/.test(f))
@@ -93,7 +101,7 @@ function read(files, root) {
   const out = {}
   const types = {}
   for (const file of [...sources(join(root, '../../core/src')), ...sources(root)])
-    ts.forEachChild(parse(file), (n) => {
+    parse(file).forEachChild((n) => {
       if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) types[n.name.text] = n
     })
   const unions = Object.fromEntries(
@@ -107,7 +115,7 @@ function read(files, root) {
     .join('\n')
   for (const file of files) {
     const src = parse(file)
-    ts.forEachChild(src, (node) => {
+    src.forEachChild((node) => {
       if (!ts.isFunctionDeclaration(node) || !node.name) return
       const name = node.name.text
       const param = node.parameters[0]

@@ -9,8 +9,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 import { build } from 'vite'
+import { importsOf } from './typescript.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Inside node_modules: React and the other peers are found further up, @vessel-ui right here.
@@ -29,8 +29,8 @@ function checkDependencies(name, dir) {
   const asked = Object.keys({ ...dependencies, ...peerDependencies })
   const used = new Set()
   for (const file of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('vite')))
-    for (const { fileName } of ts.preProcessFile(readFileSync(path.join(dir, file), 'utf8'), true, true).importedFiles)
-      if (!fileName.startsWith('.')) used.add(fileName.split('/', fileName.startsWith('@') ? 2 : 1).join('/'))
+    for (const { name: id } of importsOf(path.join(dir, file), readFileSync(path.join(dir, file), 'utf8')))
+      if (!id.startsWith('.')) used.add(id.split('/', id.startsWith('@') ? 2 : 1).join('/'))
   const missing = [...used].filter((d) => !asked.includes(d))
   const idle = asked.filter((d) => !used.has(d) && !UNSEEN.includes(d))
   if (missing.length || idle.length)

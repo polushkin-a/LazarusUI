@@ -7,7 +7,8 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+import { formatDiagnosticsWithColorAndContext } from 'typescript/sync'
+import { errorsOf, importsOf, ts } from './typescript.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LICENCES = ['LICENSE', 'NOTICE', 'README.md']
@@ -20,13 +21,7 @@ const files = (dir) =>
 
 const fail = (diagnostics) => {
   if (!diagnostics.length) return
-  console.error(
-    ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-      getCurrentDirectory: () => ROOT,
-      getCanonicalFileName: (f) => f,
-      getNewLine: () => '\n',
-    }),
-  )
+  console.error(formatDiagnosticsWithColorAndContext(diagnostics, ts))
   process.exit(1)
 }
 
@@ -45,13 +40,12 @@ function compile(dir, dist) {
           dist === core ? {} : { '@vessel-ui/core': [`${core}/index.d.ts`], '@vessel-ui/core/*': [`${core}/*.d.ts`] },
       },
     },
-    ts.sys,
-    dir,
+    { configDirectory: dir },
   )
   const sources = config.fileNames.filter((f) => !TESTS.test(path.basename(f)))
   const program = ts.createProgram(sources, config.options)
   const { diagnostics } = program.emit()
-  fail([...config.errors, ...ts.getPreEmitDiagnostics(program), ...diagnostics])
+  fail([...config.errors, ...errorsOf(program), ...diagnostics])
 }
 
 /** './system' → './system.js', './icons' → './icons/index.js'. */
@@ -66,14 +60,9 @@ function spellOut(file) {
   const read = readFileSync(file, 'utf8')
   // Types don't need the CSS, and an app may not have declared such imports.
   const text = file.endsWith('.d.ts') ? read.replace(/^import '[^']+\.css';\n/gm, '') : read
-  // The compiler finds the imports, so text that only looks like one is left alone.
-  const found = ts.preProcessFile(text, true, true).importedFiles.filter((f) => /^\.\.?(\/|$)/.test(f.fileName))
   let out = text
-  for (const { pos, fileName } of found.sort((a, b) => b.pos - a.pos)) {
-    // `pos` is that of the quote
-    const at = out.indexOf(fileName, pos)
-    out = out.slice(0, at) + full(fileName) + out.slice(at + fileName.length)
-  }
+  for (const { name, start, end } of importsOf(file, text).reverse())
+    if (/^\.\.?(\/|$)/.test(name)) out = out.slice(0, start) + full(name) + out.slice(end)
   if (out !== read) writeFileSync(file, out)
 }
 
