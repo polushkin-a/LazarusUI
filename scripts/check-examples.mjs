@@ -6,8 +6,17 @@
 import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+import { createFileSystemLayer } from 'typescript/fs'
+import {
+  DiagnosticCategory,
+  flattenDiagnosticMessage,
+  JsxEmit,
+  ModuleKind,
+  ModuleResolutionKind,
+  ScriptTarget,
+} from 'typescript/sync'
 import { runnerImport } from 'vite'
+import { ts } from './typescript.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Never written: where the examples would be, so that they find the same packages as the site and the demo.
@@ -16,10 +25,10 @@ const HOOKS = ['useState', 'useEffect', 'useMemo', 'useRef', 'useCallback']
 
 /** Not strict: an example has no annotations (`useState(null)`, `({ name }) =>`). Its props are what counts. */
 const options = {
-  target: ts.ScriptTarget.ES2022,
-  module: ts.ModuleKind.ESNext,
-  moduleResolution: ts.ModuleResolutionKind.Bundler,
-  jsx: ts.JsxEmit.ReactJSX,
+  target: ScriptTarget.ES2022,
+  module: ModuleKind.ESNext,
+  moduleResolution: ModuleResolutionKind.Bundler,
+  jsx: JsxEmit.ReactJSX,
   types: ['react'],
   strict: false,
   skipLibCheck: true,
@@ -27,22 +36,19 @@ const options = {
   allowArbitraryExtensions: true,
 }
 
-const files = new Map()
-const host = ts.createCompilerHost(options)
-const { fileExists, readFile, getSourceFile } = host
-host.fileExists = (f) => files.has(f) || fileExists(f)
-host.readFile = (f) => files.get(f)?.text ?? readFile(f)
-host.getSourceFile = (f, ...rest) =>
-  files.has(f) ? ts.createSourceFile(f, files.get(f).text, rest[0], true) : getSourceFile(f, ...rest)
+/** A program of files that are in memory only, over those of the disk. */
+const programOf = (texts) =>
+  ts.createSnapshot({
+    fileSystem: createFileSystemLayer(texts),
+    createPrograms: [{ rootFiles: texts.map(([file]) => file), compilerOptions: options }],
+  }).operation.createdPrograms[0]
 
 /** Every name a package exports, as an app sees it. */
 function exportsOf(entry, dir) {
   const probe = path.join(dir, 'probe.ts')
-  files.set(probe, { text: `export * from '${entry}'` })
-  const program = ts.createProgram([probe], options, host)
-  const checker = program.getTypeChecker()
+  const program = programOf([[probe, `export * from '${entry}'`]])
+  const { checker } = program.getProject()
   const names = checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(probe))).map((s) => s.name)
-  files.delete(probe)
   if (names.length < 5) throw new Error(`${entry}: only ${names.length} exports found`)
   return names
 }
@@ -65,6 +71,7 @@ const scope = {
   web: exportsOf('@vessel-ui/web', DIR.web),
   native: exportsOf('@vessel-ui/native', DIR.native),
 }
+const files = new Map()
 for (const page of module.PAGES)
   for (const [i, demo] of page.demos.entries()) {
     const platform = page.platform ?? 'web'
@@ -80,10 +87,10 @@ for (const page of module.PAGES)
 const NAMES = new Set([2305, 2614, 2724, 2353, 2561])
 const WHOLE = new Set([2304, 2552, 2739, 2740, 2741])
 const NO_PROP = /Property '[^']+' does not exist on type 'IntrinsicAttributes/
-const matters = ({ code, category, messageText }, part) =>
-  NAMES.has(code) ||
-  (code === 2322 && NO_PROP.test(ts.flattenDiagnosticMessageText(messageText, ' '))) ||
-  (!part && (code < 2000 || WHOLE.has(code)) && category === ts.DiagnosticCategory.Error)
+const matters = (d, part) =>
+  NAMES.has(d.code) ||
+  (d.code === 2322 && NO_PROP.test(flattenDiagnosticMessage(d, ' '))) ||
+  (!part && (d.code < 2000 || WHOLE.has(d.code)) && d.category === DiagnosticCategory.Error)
 
 for (const md of globSync(['docs/*.md', 'README.md', 'packages/*/README.md'], { cwd: ROOT })) {
   if (/MIGRATION/.test(md)) continue
@@ -103,16 +110,13 @@ for (const md of globSync(['docs/*.md', 'README.md', 'packages/*/README.md'], { 
   }
 }
 
-const program = ts.createProgram([...files.keys()], options, host)
+const program = programOf([...files].map(([file, { text }]) => [file, text]))
 let errors = 0
-for (const [file, { at, part }] of files) {
-  const source = program.getSourceFile(file)
-  for (const d of [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]) {
+for (const [file, { at, part }] of files)
+  for (const d of [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]) {
     if (!matters(d, part)) continue
     errors++
-    const { line } = source.getLineAndCharacterOfPosition(d.start)
-    console.error(`✖ ${at}, line ${line + 1}: TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, '\n  ')}`)
+    console.error(`✖ ${at}, line ${d.startPosition.line + 1}: TS${d.code} ${flattenDiagnosticMessage(d, '\n  ')}`)
   }
-}
 console.log(`${files.size} examples, ${errors} errors`)
 process.exit(errors ? 1 : 0)

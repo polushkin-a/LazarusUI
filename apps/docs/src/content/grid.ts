@@ -120,7 +120,7 @@ function Demo() {
         allowedSizes={() => [[1, 1]]}
         pendingItem={dragging}
         onDropExternal={(x, y) => {
-          const next = dropNew({ key: 'New ' + items.length, x, y, w: 1, h: 1 }, items, 4, 2)
+          const next = dropNew({ key: 'New ' + items.length, x, y, w: 1, h: 1, locked: false }, items, 4, 2)
           if (next) setItems(next)
         }}
         renderTile={(item, state) => <Tile name={item.key} hover={state.hover} />}
