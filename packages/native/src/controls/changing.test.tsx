@@ -37,6 +37,34 @@ it('Select: picking the chosen option again is no change, and closes the list', 
 })
 
 describe('NumberField', () => {
+  it.each([
+    [3, '7', '1,27', 127],
+    [0, '1,2', '1,2', 1.2],
+  ] as const)('replacing the selection from %i with %s', (start, data, value, expected) => {
+    const onChange = vi.fn()
+    render(<NumberField defaultValue={1235} locale="en-US" onChange={onChange} />)
+    const input = document.querySelector('input') as HTMLInputElement
+    act(() => input.focus())
+    input.setSelectionRange(start, 5)
+    fireEvent(
+      input,
+      new InputEvent('beforeinput', { inputType: start ? 'insertText' : 'insertFromPaste', data, bubbles: true }),
+    )
+    fireEvent.change(input, { target: { value } })
+    fireEvent.blur(input)
+    expect(onChange).toHaveBeenCalledWith(expected)
+  })
+  it('uses the selection reported by the phone without a browser beforeinput event', () => {
+    const onChange = vi.fn()
+    render(<NumberField defaultValue={1235} locale="en-US" onChange={onChange} />)
+    const input = document.querySelector('input') as HTMLInputElement
+    act(() => input.focus())
+    input.setSelectionRange(3, 5)
+    fireEvent.select(input)
+    fireEvent.change(input, { target: { value: '1,27' } })
+    fireEvent.blur(input)
+    expect(onChange).toHaveBeenCalledWith(127)
+  })
   it('switched to read-only under a held button stops stepping', () => {
     vi.useFakeTimers()
     const onChange = vi.fn()
@@ -90,9 +118,12 @@ describe('pages that are taken away', () => {
     ['PageStrip', PageStrip],
     ['PageDots', PageDots],
   ])('%s: the last one left is the current one', (_, Pages) => {
-    const { rerender } = render(<Pages t={t} count={5} defaultPage={4} />)
-    rerender(<Pages t={t} count={3} defaultPage={4} />)
+    const change = vi.fn()
+    const { rerender } = render(<Pages t={t} count={5} defaultPage={4} onPageChange={change} />)
+    rerender(<Pages t={t} count={3} defaultPage={4} onPageChange={change} />)
     expect(screen.getAllByRole('button').map((c) => c.getAttribute('aria-current'))).toEqual([null, null, 'page'])
+    fireEvent.click(screen.getAllByRole('button')[2] as HTMLElement)
+    expect(change).not.toHaveBeenCalled()
   })
   it('PageStrip: a card held over a page that is gone moves nowhere', () => {
     const make = vi.spyOn(PanResponder, 'create')

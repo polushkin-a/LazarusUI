@@ -66,7 +66,7 @@ export function NumberField({
   })
   const mode = useNumberMode(min)
   const input = useRef<HTMLInputElement>(null)
-  useProblem(input, undefined, num.now === null)
+  useProblem(input, undefined, num.missing)
   // What is typed or pasted over all of the text is another number, however like the one before it looks.
   const whole = useRef<boolean>(undefined)
   useEffect(() => {

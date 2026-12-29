@@ -27,7 +27,7 @@ import {
   useState,
 } from 'react'
 import { matchesText } from '@vessel-ui/core/internal'
-import { composing, useFloating, useRovingKeys } from '../a11y'
+import { chord, composing, useFloating, useRovingKeys } from '../a11y'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
@@ -181,7 +181,7 @@ export function Select({
   const onListKey = useRovingKeys({ items: '[role="option"]', orientation: 'vertical', loop: false, typeahead: true })
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     // An input method mid-conversion owns its keys (Escape drops the candidate, not the sheet).
-    if (e.defaultPrevented || composing(e)) return
+    if (e.defaultPrevented || composing(e) || chord(e)) return
     if (e.key === 'Escape' && open) {
       e.preventDefault()
       close(true)
@@ -195,7 +195,7 @@ export function Select({
     }
   }
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (composing(e)) return
+    if (composing(e) || chord(e)) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const next = nextEnabled(ordered, active, e.key === 'ArrowDown' ? 1 : -1)

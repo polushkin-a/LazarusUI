@@ -42,7 +42,9 @@ export function useNumberField({
   // Whether what is typed goes on from the number the field wrote, with its marks between thousands.
   const [edited, setEdited] = useState(false)
   const shown = writeNumber(value, { locale, format })
-  const now = draft === null ? value : readNumber(draft, value, { locale, format, min, max }, edited)
+  const typed = draft === null ? value : readNumber(draft, null, { locale, format, min, max }, edited)
+  // An unreadable draft falls back to the old number on blur, but cannot fill a required field.
+  const now = typed ?? (draft?.trim() ? value : null)
   const put = (v: number | null) => {
     setDraft(null)
     if (v !== value) setValue(v)
@@ -64,6 +66,7 @@ export function useNumberField({
   return {
     /** The number as it would be on Enter. */
     now,
+    missing: typed === null,
     text: draft ?? shown,
     typing: draft !== null,
     /** `whole`: whether the text took the place of all there was, where that is known (all of it was selected). */

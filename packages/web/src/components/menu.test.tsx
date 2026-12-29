@@ -54,6 +54,8 @@ describe('Menu: submenus', () => {
       'true',
     ])
     expect(item('Export').getAttribute('aria-controls')).toBe(screen.getByRole('menu', { name: 'Export' }).id)
+    expect(fireEvent.keyDown(item('PNG'), { key: 'ArrowLeft', altKey: true })).toBe(true)
+    expect(menus()).toEqual(['root', 'Export'])
     key('ArrowDown')
     key('ArrowRight')
     expect([menus(), focused()]).toEqual([['root', 'Export', 'More'], 'SVG'])

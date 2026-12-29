@@ -4,7 +4,7 @@
 // part of the public API.
 import { useOpen } from '@vessel-ui/core/react'
 import { type ReactNode, useRef } from 'react'
-import { composing } from '../a11y'
+import { chord, composing } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'
 import type { IconSource } from '../Icon'
 import { cx, useMergedRef } from '../system'
@@ -117,7 +117,7 @@ export function PickerField({
           inputProps?.onKeyDown?.(e)
           if (e.defaultPrevented || composing(e) || locked) return
           if (e.key === 'Enter') state.read()
-          else if (e.key === 'ArrowDown') {
+          else if (e.key === 'ArrowDown' && !chord(e)) {
             e.preventDefault()
             state.read()
             setOpen(true)

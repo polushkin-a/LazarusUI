@@ -51,7 +51,7 @@ export function PageDots({
         return (
           <Pressable
             key={i}
-            onPress={() => i !== at && setPage(i)}
+            onPress={() => !active && setPage(i)}
             // reaches past the pill's edge across the axis; along it, to halfway between two dots
             hitSlop={
               landscape ? { left: 19, right: 19, top: 3, bottom: 3 } : { top: 19, bottom: 19, left: 3, right: 3 }

@@ -61,11 +61,14 @@ export function useCombobox<O extends Option>({
   // What the typed text stands for when nothing was picked: an option of that name, nothing, or itself.
   const typed = query?.trim()
   const named = () => options.find((o) => !o.disabled && o.label.toLowerCase() === typed?.toLowerCase())?.value
-  const now = typed ? (named() ?? (allowCustom ? typed : value)) : typed === '' ? '' : value
+  const match = typed ? (named() ?? (allowCustom ? typed : undefined)) : typed === '' ? '' : value
+  // An unmatched query restores the selection on blur but cannot fill a required field.
+  const now = match ?? value
   return {
     value,
     /** The value as it would be on Enter: a form may be sent while the text is being typed. */
     now,
+    missing: !match,
     /** The chosen option. */
     current,
     /** The typed text; `null` while the field shows the chosen label. */

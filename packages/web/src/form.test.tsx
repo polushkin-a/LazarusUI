@@ -347,6 +347,8 @@ describe('a required field whose text stands for no value', () => {
     ['DatePicker', <DatePicker key="" name="x" required defaultValue="2026-03-10" locale="en-GB" />, ' ', '11/03/2026'],
     ['TimePicker', <TimePicker key="" name="x" required defaultValue="10:00" locale="en-GB" />, ' ', '11:00'],
     ['Combobox', <Combobox key="" name="x" required defaultValue="a" options={options} />, ' ', 'Beta'],
+    ['Combobox, selected', <Combobox key="" name="x" required defaultValue="a" options={options} />, 'xyz', 'Beta'],
+    ['NumberField, filled', <NumberField key="" name="x" required defaultValue={12} />, 'abc', '2'],
     ['Combobox, empty', <Combobox key="" name="x" required options={options} />, 'xyz', 'Beta'],
     ['NumberField', <NumberField key="" name="x" required defaultValue={1} />, ' ', '2'],
     ['NumberField, empty', <NumberField key="" name="x" required />, 'abc', '2'],
@@ -410,6 +412,16 @@ it('Combobox and Stepper: sent while a text is typed, the form has what it stand
   expect(texts.map((text) => typed('textbox', text))).toEqual(['12', '50', '3', '3', '7'])
   key('textbox', 'Escape')
   expect(data()).toBe('3')
+})
+
+it('the minute submitted is also the minute checked against the disabled times', () => {
+  render(
+    <form>
+      <TimePicker name="x" defaultValue="14:30:45" isTimeDisabled={(t) => t === '14:30'} />
+    </form>,
+  )
+  expect(data()).toBe('14:30')
+  expect((document.querySelector('form') as HTMLFormElement).checkValidity()).toBe(false)
 })
 
 it('a time given with its seconds is submitted as it is shown', () => {

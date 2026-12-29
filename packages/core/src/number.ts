@@ -38,16 +38,16 @@ function plain(num: string, locale?: string): string {
   const own = decimalMark(locale)
   // Thousands and no decimals: "1.234.567" anywhere, "1.234" only where the locale writes it so.
   if (GROUPED.test(num) && (!once || (last !== own && last === groupMark(locale)))) return num.replace(/[.,]/g, '')
-  // Else the last mark is the decimal one, whatever the locale; one that stands there more than once is not.
+  // A single point wins over commas in a new number. Repeated points may group thousands.
+  if (marks.includes(',') && marks.filter((mark) => mark === '.').length === 1) return num.replaceAll(',', '')
   const point = once ? last : own
   return num.replace(point === '.' ? /,/g : /\./g, '').replace(',', '.')
 }
 
 /**
- * The number in a typed text, written the locale's way or with a decimal point: "1 234,5" and "1.234,5" are 1234.5 in
- * German, and so is "1234.5"; in English "1,234.5" is, and "1,5" is 1.5. With both marks in it the last one is the
- * decimal mark in every language: a number copied from elsewhere keeps its size. Letters around it (a unit) don't
- * matter. `null` when there is no number.
+ * In a new number with both marks a single point is decimal: "9.876,5" is 9.8765, "9,876.5" is 9876.5.
+ * A comma alone can be decimal too ("1,5"). Letters around the number (a unit) don't matter.
+ * Returns `null` when there is no number.
  *
  * `written`: the text is one that `writeNumber` wrote and someone has since changed, so the locale's marks between
  * thousands mean nothing, however many digits now stand between them ("1,234" with a 5 typed after it is 12345).
@@ -75,7 +75,7 @@ export function numberOf(text: string, locale?: string): number | null {
 }
 
 export interface NumberFormat {
-  /** Writes and reads numbers this way ("de" → 1.234,5). Default: the platform's. */
+  /** Formats numbers this way ("de" → 1.234,5). Default: the platform's. */
   locale?: string
   /** Decimals and thousands, as in `Intl.NumberFormat`. A typed number is rounded to `maximumFractionDigits`. */
   format?: Pick<Intl.NumberFormatOptions, 'minimumFractionDigits' | 'maximumFractionDigits' | 'useGrouping'>
