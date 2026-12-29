@@ -131,6 +131,9 @@ describe('useRangeCalendar', () => {
       act(() => now().pick('2026-03-10'))
       rerender({ defaultValue: ['', ''], ...limits })
       expect([now().started, now().part('2026-03-10').from]).toEqual([false, false])
+      // It is forgotten: with the old limits again nothing is begun either.
+      rerender({ defaultValue: ['', ''] })
+      expect([now().started, now().part('2026-03-10').from]).toEqual([false, false])
       act(() => now().pick('2026-03-12'))
       expect([now().started, onChange.mock.calls]).toEqual([true, []])
       act(() => now().pick('2026-03-14'))
@@ -199,6 +202,32 @@ describe('useRangeField', () => {
     ])
     act(() => now().reset())
     expect([now().text, onChange.mock.calls.length]).toEqual([['', ''], 4])
+  })
+
+  it('an end that new limits leave out is no part of a new range: it stays there with what is wrong', () => {
+    const { enter, rerender, onChange } = setup()
+    enter(0, '10.3.26')
+    rerender({ min: '2026-03-11' })
+    expect(enter(1, '12.3.26')).toEqual([
+      ['', '2026-03-12'],
+      ['10.03.2026', '12.03.2026'],
+      ['range', ''],
+    ])
+    expect(onChange.mock.lastCall).toEqual([['', '2026-03-12']])
+    expect(enter(0, '11.3.26')[0]).toEqual(['2026-03-11', '2026-03-12'])
+  })
+
+  it('says what the text would be read as while it is typed', () => {
+    const { now, enter } = setup({ defaultValue: ['2026-03-01', '2026-03-05'], max: '2026-03-20' })
+    const typed = (i: 0 | 1, text: string) => {
+      act(() => now().type(i, text))
+      return [now().now.value, now().now.problems.map((p) => p ?? ''), now().problems.filter(Boolean)]
+    }
+    expect(typed(1, '7.3.26')).toEqual([['2026-03-01', '2026-03-07'], ['', ''], []])
+    expect(typed(1, '7.4.26')).toEqual([['2026-03-01', ''], ['', 'range'], []])
+    enter(1, '31.2.26')
+    expect(now().now).toEqual({ value: ['2026-03-01', ''], problems: [undefined, 'format'] })
+    expect(typed(0, '2.3.26')).toEqual([['2026-03-02', ''], ['', 'format'], ['format']])
   })
 
   it('a range picked or set from outside takes the place of what was typed', () => {

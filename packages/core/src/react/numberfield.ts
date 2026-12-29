@@ -67,10 +67,10 @@ export function useNumberField({
     text: draft ?? shown,
     typing: draft !== null,
     type: (text: string) => {
-      // One character more or less of "1,234", or another one: it is being edited. More than that: another number took
-      // its place.
-      const near = oneApart(text, shown) && ungroup(shown, locale) !== shown
-      setEdited((draft === null ? near : edited) && ungroup(text, locale) !== text)
+      // One character more or less of "1,234", or another one: it is being edited. More than that, now or later:
+      // another number took its place.
+      const goesOn = draft === null ? ungroup(shown, locale) !== shown : edited
+      setEdited(goesOn && oneApart(text, draft ?? shown) && ungroup(text, locale) !== text)
       setDraft(text)
     },
     /** Drops the typed text. */

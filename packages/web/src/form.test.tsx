@@ -1,5 +1,5 @@
 // Our controls in a <form>: what they submit, what a reset puts back, what stops an unfinished one.
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { cloneElement, createRef, type ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Check } from './components/check'
@@ -277,6 +277,39 @@ describe('a text that can’t be read', () => {
     expect([form().checkValidity(), says(), data()]).toEqual([true, ['', ''], '2026-03-01,2026-03-20'])
   })
 
+  it.each(cases)('%s: sent while it is typed, the form has the text of now', (_, control, bad, why, good) => {
+    const sent = vi.fn((e: Event) => {
+      e.preventDefault()
+      return data()
+    })
+    render(<form ref={(el) => el?.addEventListener('submit', sent)}>{control}</form>)
+    const input = inputs()[0] as HTMLInputElement
+    enter(good)
+    type(input, bad)
+    form().requestSubmit()
+    expect([sent.mock.calls.length, says(), data()]).toEqual([0, [why], ''])
+    // The user is told when the text is read.
+    expect(screen.queryByText(why)).toBeNull()
+    type(input, good)
+    form().requestSubmit()
+    expect(sent.mock.results.map((r) => r.value)).toEqual([good])
+    type(input, bad)
+    fireEvent.blur(input)
+    expect(screen.getByText(why)).toBeTruthy()
+  })
+
+  it('DateRangePicker, sent while an end is typed: the same', () => {
+    render(
+      <form>
+        <DateRangePicker name="x" locale="en-GB" defaultValue={['2026-03-01', '2026-03-05']} />
+      </form>,
+    )
+    type(inputs()[1] as HTMLInputElement, '2026-02-31')
+    expect([form().checkValidity(), says(), data()]).toEqual([false, ['', 'Not a date'], '2026-03-01,'])
+    type(inputs()[1] as HTMLInputElement, '2026-03-09')
+    expect([form().checkValidity(), says(), data()]).toEqual([true, ['', ''], '2026-03-01,2026-03-09'])
+  })
+
   it('a message of the app’s own is not the field’s to give', () => {
     render(
       <form>
@@ -285,6 +318,30 @@ describe('a text that can’t be read', () => {
     )
     expect(form().checkValidity()).toBe(true)
   })
+})
+
+it('Combobox and Stepper: sent while a text is typed, the form has what it stands for', () => {
+  render(
+    <form>
+      <Combobox name="x" options={options} defaultValue="a" />
+    </form>,
+  )
+  const typed = (role: string, text: string) => {
+    type(screen.getByRole(role), text)
+    return data()
+  }
+  expect([typed('combobox', 'beta'), typed('combobox', 'xyz'), typed('combobox', ' ')]).toEqual(['b', 'a', ''])
+  cleanup()
+  render(
+    <form>
+      <Stepper name="x" defaultValue={3} max={50} />
+    </form>,
+  )
+  press('spinbutton')
+  const texts = ['12', '99', 'x', '', '7']
+  expect(texts.map((text) => typed('textbox', text))).toEqual(['12', '50', '3', '3', '7'])
+  key('textbox', 'Escape')
+  expect(data()).toBe('3')
 })
 
 it('a time given with its seconds is submitted as it is shown', () => {

@@ -278,6 +278,8 @@ describe('GridCanvas lifted tile', () => {
     act(() => void window.dispatchEvent(new PointerEvent('pointermove', { clientX: 30, clientY: 10 })))
     const el = document.querySelector('.vsl-grid-drag') as HTMLElement
     const themed = !!el.closest('.vsl-theme-scope')
+    // A picture of the tile: Tab reaches nothing in it.
+    expect(el.hasAttribute('inert')).toBe(true)
     act(() => void window.dispatchEvent(new PointerEvent('pointercancel')))
     return themed
   }

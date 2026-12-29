@@ -118,7 +118,9 @@ import { Link as RouterLink } from 'react-router'
 - Lists of links take a function: `<Pagination renderLink={(page) => <RouterLink to={'?page=' + (page + 1)} />} />`,
   `<Breadcrumbs renderLink={(i) => <RouterLink to={paths[i]} />} />`.
 - Classes, styles, refs and handlers of both elements hold. Your handler runs first.
-- A disabled one can't be followed or focused, has no `href`, and says it is disabled.
+- A disabled one can't be followed or focused, has no `href`, and says it is disabled. In a server's HTML a link of your
+  router's still has its address, which the library can't know there; it is `inert` until the page wakes. For both your
+  link has to pass on the props it doesn't know.
 - On React Native use `onClick` and your navigator.
 
 ## What is public

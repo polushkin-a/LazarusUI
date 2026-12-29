@@ -56,9 +56,14 @@ function useTextValue(
     clean()
     if (v !== value) setValue(v)
   }
+  // What the text would be read as. One that was read and is no such value stays that until it is typed anew.
+  const now: { value: string } | { problem: 'format' | 'range' } =
+    draft === null ? { value } : problem ? { problem } : draft.trim() === '' ? { value: '' } : read(draft)
   return {
     value,
     text,
+    /** The value and the problem as they would be on Enter: a form may be sent while the text is being typed. */
+    now: { value: '', problem: undefined, ...now },
     /** What is wrong with the text: it is no such value, or one that can't be picked. */
     problem,
     type: (typed: string) => {
@@ -68,10 +73,8 @@ function useTextValue(
     /** Makes a value of the typed text. */
     read: () => {
       if (draft === null) return
-      if (draft.trim() === '') return put('')
-      const r = read(draft)
-      if ('value' in r) return put(r.value)
-      setProblem(r.problem)
+      if ('value' in now) return put(now.value)
+      setProblem(now.problem)
       if (value) setValue('')
     },
     put,
@@ -115,11 +118,15 @@ export function useTimeField({
     write: (time) => writeTime(time, how),
     read: (text) => readTime(text, { ...how, ...limits }),
   })
-  const at = minutesOf(field.value)
+  /** As it is shown and submitted, `HH:mm`: one given with its seconds has none here. */
+  const short = (time: string) => {
+    const at = minutesOf(time)
+    return at === null ? time : clock(at)
+  }
   return {
     ...field,
-    /** As it is shown and submitted, `HH:mm`: one given with its seconds has none here. */
-    value: at === null ? field.value : clock(at),
+    value: short(field.value),
+    now: { ...field.now, value: short(field.now.value) },
     /** The times to pick from, and the one the list opens at: the chosen or the present one, or the next after it. */
     list: () => {
       const times = timesOf({ min, max, step })
@@ -163,8 +170,13 @@ export function useRangeField({
     clean()
     if (!same(r)) setValue(r)
   }
+  const readAs = (i: 0 | 1) => readRange(drafts, value, i, { ...how, ...rules })
+  // The end that is being typed: one that was read has a day or a problem.
+  const typed = ([0, 1] as const).find((i) => drafts[i] !== null && !problems[i])
   return {
     value,
+    /** The value and the problems as they would be on Enter: a form may be sent while an end is being typed. */
+    now: typed === undefined ? { value, problems } : readAs(typed),
     text: [text(0), text(1)] as const,
     /** What is wrong with each end. */
     problems,
@@ -176,9 +188,9 @@ export function useRangeField({
     /** Makes a day of the text of end `i`. */
     read: (i: 0 | 1) => {
       if (drafts[i] === null) return
-      const r = readRange(drafts, value, i, { ...how, ...rules })
+      const r = readAs(i)
       // A text that can't be used stays as it was typed.
-      setDrafts([r.problems[0] ? drafts[0] : null, r.problems[1] ? drafts[1] : null])
+      setDrafts([r.problems[0] ? text(0) : null, r.problems[1] ? text(1) : null])
       setProblems(r.problems)
       if (!same(r.value)) setValue(r.value)
     },

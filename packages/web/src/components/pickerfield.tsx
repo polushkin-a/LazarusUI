@@ -70,11 +70,18 @@ export function PickerField({
   inputProps,
   inputRef,
   className,
-  problem,
+  problems,
   error,
   ...field
 }: PickerFieldProps & {
-  state: { value: string; text: string; type: (text: string) => void; read: () => void; reset: () => void }
+  state: {
+    text: string
+    now: { value: string; problem?: 'format' | 'range' }
+    problem?: 'format' | 'range'
+    type: (text: string) => void
+    read: () => void
+    reset: () => void
+  }
   /** The icon of the button and its name. */
   button: IconSource
   title: string
@@ -82,11 +89,12 @@ export function PickerField({
   named: boolean
   popup: (close: () => void) => ReactNode
   popupClass?: string
-  /** What is wrong with the text, in words. */
-  problem?: string
+  /** What is said of a text that is no value, and of a value that can't be picked. */
+  problems: { format: string; range: string }
 }) {
   const input = useRef<HTMLInputElement>(null)
-  useProblem(input, problem)
+  // The browser is told while the text is typed, the user once it was read.
+  useProblem(input, state.now.problem && problems[state.now.problem])
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const locked = disabled || readOnly || inputProps?.readOnly
   return (
@@ -95,7 +103,7 @@ export function PickerField({
       className={cx('vsl-date-picker', className)}
       disabled={disabled}
       readOnly={readOnly || inputProps?.readOnly}
-      error={error ?? problem}
+      error={error ?? (state.problem && problems[state.problem])}
       inputRef={useMergedRef(input, inputRef)}
       value={state.text}
       onChange={state.type}
@@ -124,7 +132,7 @@ export function PickerField({
           <PickerPopup {...{ icon: button, title, open, setOpen, disabled: locked, className: popupClass }}>
             {popup}
           </PickerPopup>
-          <FormValue name={name} value={state.value || undefined} disabled={disabled} onReset={state.reset} />
+          <FormValue name={name} value={state.now.value || undefined} disabled={disabled} onReset={state.reset} />
         </>
       }
     />

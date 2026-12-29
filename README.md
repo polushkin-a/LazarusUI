@@ -6,7 +6,8 @@ inputs, pickers, overlays, tables, and a paged board of tiles that people drag a
 [Documentation](https://polushkin-a.github.io/LazarusUI/) ·
 [Demo](https://polushkin-a.github.io/LazarusUI/demo/) ·
 [Changelog](CHANGELOG.md) ·
-[Contributing](CONTRIBUTING.md)
+[Contributing](CONTRIBUTING.md) ·
+[Security](SECURITY.md)
 
 - **Yours to restyle.** Plain CSS in a cascade layer, no styling runtime. Change a theme, a global knob, a component's
   variable or one instance: [customization](docs/customization.md).

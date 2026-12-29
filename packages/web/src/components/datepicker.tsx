@@ -50,7 +50,7 @@ export function DatePicker({
       button="calendar_month"
       title={labels.open}
       named={named}
-      problem={day.problem && labels[day.problem]}
+      problems={labels}
       placeholder={placeholder ?? labels.pattern(pattern)}
       popup={(close) => (
         <Calendar

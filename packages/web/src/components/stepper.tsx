@@ -69,9 +69,16 @@ export function Stepper({
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
   const mode = useNumberMode(min)
   const [editing, setEditing] = useState(false)
+  // The text being typed. A form may be sent before it is read: with the number it makes.
+  const [draft, setDraft] = useState('')
   // Turned off while a number is typed, it does not take the focus back when it is on again.
   if (disabled && editing) setEditing(false)
+  if (!editing && draft) setDraft('')
   const clamp = (v: number) => clampTo(v, min, max)
+  const typed = (text: string) => {
+    const n = text.trim() === '' ? Number.NaN : parse(text)
+    return Number.isNaN(n) ? value : clamp(n)
+  }
   const dec = labels.decrease
   const inc = labels.increase
   // Typing ends with Enter (commit) or Esc (cancel): focus goes back to the value, not to <body>.
@@ -146,6 +153,7 @@ export function Stepper({
                 {...name}
                 inputMode={mode}
                 defaultValue={value}
+                onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if ((e.key !== 'Enter' && e.key !== 'Escape') || composing(e)) return
                   e.preventDefault()
@@ -154,11 +162,8 @@ export function Stepper({
                   e.currentTarget.blur()
                 }}
                 onBlur={(e) => {
-                  const n = parse(e.target.value)
-                  if (!cancelled.current && e.target.value.trim() !== '' && !Number.isNaN(n)) {
-                    const v = clamp(n)
-                    if (v !== value) setValue(v)
-                  }
+                  const v = typed(e.target.value)
+                  if (!cancelled.current && v !== value) setValue(v)
                   cancelled.current = false
                   setEditing(false)
                 }}
@@ -194,7 +199,7 @@ export function Stepper({
             >
               <Icon className="vsl-stepper__icon" name="add_bold" />
             </button>
-            <FormValue name={fieldName} value={value} disabled={disabled} probe={probe} onReset={reset} />
+            <FormValue name={fieldName} value={typed(draft)} disabled={disabled} probe={probe} onReset={reset} />
           </div>
         )
       }}

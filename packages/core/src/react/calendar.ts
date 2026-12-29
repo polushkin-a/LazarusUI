@@ -112,7 +112,12 @@ export function useRangeCalendar({
     setBegun('')
     setOver('')
   }
-  // With one end given (typed into a field), a pick is the other one. New limits may leave it out: then nothing is begun.
+  // New limits may leave out the end picked first: then nothing is begun, whatever the limits are later.
+  if (begun && month.off(begun)) {
+    setBegun('')
+    setOver('')
+  }
+  // With one end given (typed into a field), a pick is the other one, while it can be picked itself.
   const first = begun || (value.every(Boolean) ? '' : value.find(Boolean)) || ''
   const start = first && !month.off(first) ? first : ''
   const reaches = (day: string) =>

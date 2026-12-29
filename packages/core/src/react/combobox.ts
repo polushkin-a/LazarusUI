@@ -55,8 +55,14 @@ export function useCombobox<O extends Option>({
     search(null)
     if (v !== value) setValue(v)
   }
+  // What the typed text stands for when nothing was picked: an option of that name, nothing, or itself.
+  const typed = query?.trim()
+  const named = () => options.find((o) => !o.disabled && o.label.toLowerCase() === typed?.toLowerCase())?.value
+  const now = typed ? (named() ?? (allowCustom ? typed : value)) : typed === '' ? '' : value
   return {
     value,
+    /** The value as it would be on Enter: a form may be sent while the text is being typed. */
+    now,
     /** The chosen option. */
     current,
     /** The typed text; `null` while the field shows the chosen label. */
@@ -69,15 +75,8 @@ export function useCombobox<O extends Option>({
     setOpen,
     search,
     choose,
-    /** What the typed text stands for when nothing was picked: an option of that name, nothing, or itself. */
-    settle: () => {
-      if (query === null) return setOpen(false)
-      const typed = query.trim()
-      const same = options.find((o) => !o.disabled && o.label.toLowerCase() === typed.toLowerCase())
-      if (typed === '') choose('')
-      else if (same) choose(same.value)
-      else choose(allowCustom ? typed : value)
-    },
+    /** Makes a value of the typed text. */
+    settle: () => (query === null ? setOpen(false) : choose(now)),
     reset: () => {
       search(null)
       setOpen(false)

@@ -1,5 +1,13 @@
 'use client'
-import { cloneElement, type ComponentProps, type MouseEvent, type ReactElement, type RefObject, useRef } from 'react'
+import {
+  cloneElement,
+  type ComponentProps,
+  type MouseEvent,
+  type ReactElement,
+  type RefObject,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 import { useIsoLayoutEffect } from './a11y'
 import { cx, useMergedRef } from './system'
 
@@ -27,10 +35,13 @@ function merge(ours: Props, theirs: Props): Props {
 /** A click that opens a link elsewhere (a new tab, a download): the page stays, so nothing should change on it. */
 export const elsewhere = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 
+const never = () => () => {}
+
 /** Takes the address off a link of the app's while it is `off`, and gives it back: a disabled link that keeps it still
  * opens from the browser's own menu. In the DOM, since only the link itself knows which of its props makes the address
- * and may draw itself anew; drawn as another element it would lose the focus. */
-function useNoAddress(link: RefObject<HTMLElement | null>, off: boolean) {
+ * and may draw itself anew; drawn as another element it would lose the focus. `true` where there is no DOM yet, in the
+ * HTML of a server: there the address stays, and the link has to be `inert`. */
+function useNoAddress(link: RefObject<HTMLElement | null>, off: boolean): boolean {
   useIsoLayoutEffect(() => {
     const el = link.current
     if (!off || !el) return
@@ -41,19 +52,30 @@ function useNoAddress(link: RefObject<HTMLElement | null>, off: boolean) {
       const href = el.getAttribute('href')
       if (href === null) return
       kept = href
-      el.removeAttribute('href')
+      Element.prototype.removeAttribute.call(el, 'href')
       if (!named) el.setAttribute('role', 'link')
     }
     strip()
+    // React takes an address away that is gone already: that is no change to watch, but there is none to give back.
+    el.removeAttribute = (name) => {
+      if (name === 'href') kept = null
+      Element.prototype.removeAttribute.call(el, name)
+    }
     const watch = new MutationObserver(strip)
     watch.observe(el, { attributes: true, attributeFilter: ['href'] })
     return () => {
       watch.disconnect()
+      Reflect.deleteProperty(el, 'removeAttribute')
       // Drawn with a new one it has it already.
       if (kept !== null && !el.hasAttribute('href')) el.setAttribute('href', kept)
       if (!named) el.removeAttribute('role')
     }
   })
+  return useSyncExternalStore(
+    never,
+    () => false,
+    () => off,
+  )
 }
 
 /**
@@ -78,7 +100,7 @@ export function Slot({
   const element = useRef<HTMLButtonElement>(null)
   const plain = render?.type === 'a'
   const custom = !!render && typeof render.type !== 'string'
-  useNoAddress(element, off && custom)
+  const asleep = useNoAddress(element, off && custom)
   const ref = useMergedRef(ours.ref, theirs.ref as typeof ours.ref, element)
   if (Tag === 'button' && !render) return <button type={type ?? 'button'} disabled={disabled} {...ours} />
   const link: Props = {
@@ -89,6 +111,7 @@ export function Slot({
     ...(off && (custom || plain) && { tabIndex: ours.tabIndex ?? 0 }),
     ...(off && plain && { role: ours.role ?? 'link' }),
     ...(disabled && { 'data-disabled': true, tabIndex: -1 }),
+    ...(asleep && { inert: true }),
   }
   if (!render) return <a {...link} {...(disabled && { href: undefined, role: 'link', tabIndex: undefined })} />
   return cloneElement(render, {

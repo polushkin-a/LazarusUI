@@ -218,6 +218,22 @@ describe('useNumberField', () => {
     expect([type('1', '1,', '1,5'), type('1,5'), type('1,23', '', '1', '1,', '1,5')]).toEqual([1.5, 1.5, 1.5])
     // One pasted over it too, though it is about as long; a digit changed is an edit.
     expect([type('9.876,5'), type('5,678'), type('1,934')]).toEqual([9876.5, 5678, 1934])
+    // …whatever was done to the one before.
+    expect([type('1,23', '9.876,5'), type('1,23', '1,2', '7,5'), type('1,2345', '1,234')]).toEqual([9876.5, 7.5, 1234])
+  })
+
+  it('a pasted number is the same one in every language, over an empty field, a number and an edited one', () => {
+    for (const locale of ['en-US', 'de-DE', 'ru-RU', 'fr-FR', 'de-CH', 'en-IN'])
+      for (const pasted of ['9.876,5', '9,876.5']) {
+        const { result, unmount } = renderHook(() => useNumberField({ defaultValue: 1234, locale }))
+        const edited = result.current.text.slice(0, -1)
+        for (const before of [[''], [], [edited]]) {
+          for (const text of [...before, pasted]) act(() => result.current.type(text))
+          expect([locale, pasted, before, result.current.now]).toEqual([locale, pasted, before, 9876.5])
+          act(() => result.current.cancel())
+        }
+        unmount()
+      }
   })
 
   it('held down it goes on, and stops when let go, at a limit and with the field', () => {

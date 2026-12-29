@@ -199,6 +199,10 @@ its own state. For `Toggle` and `Check` they are `on` and `defaultOn`, for `Chip
 Every control that takes a `name` submits its value with the `<form>` around it. A reset (`<button type="reset">`,
 `form.reset()`) puts the uncontrolled ones back to their `defaultValue`, without an `onChange`; a value you control is
 yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
+
+A form sent from the keyboard (`form.requestSubmit()`) has what is typed at that moment, also in a field that is still
+being filled in; a text that is no date or time stops it. `onChange` comes when the text is read, on Enter or when the
+field is left: read a form's `FormData` rather than your state if you send it by a key of your own.
 So does a text that `DatePicker`, `DateRangePicker` or `TimePicker` can't read ("31.02."), required or not, with the
 message the field shows.
 
