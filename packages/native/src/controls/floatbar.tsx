@@ -27,6 +27,7 @@ export function FloatingTabBar({
   /** Controlled value; leave out (with `defaultValue`, else the first tab) for an uncontrolled bar. */
   value?: string
   defaultValue?: string
+  /** Fires with the pressed tab, the selected one too: an app may go back to the top then. */
   onChange?: (v: string) => void
   t?: Theme
 } & StyleProps) {

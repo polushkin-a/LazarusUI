@@ -107,7 +107,7 @@ export function Select({
   const labels = useLabels('select', own)
   const [disabled, probe] = useDisabled(off)
   const [value, setValue, reset] = useControlled(valueProp, defaultValue, onChange)
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange, disabled)
   const [q, setQ] = useState('')
   const [mark, setMark] = useState(() => markAt([], -1))
   const wrap = useRef<HTMLDivElement>(null)
@@ -125,17 +125,16 @@ export function Select({
   const ordered = arrange(shown)
   const active = placeOf(ordered, mark)
   const optId = (i: number) => `${id}-opt-${i}`
-  const shownOpen = open && !disabled
-  useFloating(row, sheet, shownOpen && !!floating, { matchWidth: true })
+  useFloating(row, sheet, open && !!floating, { matchWidth: true })
 
   // Opened by a press, a key or the app: whole, and on the chosen option.
   const [was, setWas] = useState(false)
-  if (shownOpen !== was) {
-    setWas(shownOpen)
+  if (open !== was) {
+    setWas(open)
     setQ('')
     const all = arrange(options)
     const at = all.findIndex((o) => o.value === value && !o.disabled)
-    setMark(markAt(all, !shownOpen ? -1 : at >= 0 ? at : firstEnabled(all)))
+    setMark(markAt(all, !open ? -1 : at >= 0 ? at : firstEnabled(all)))
   }
   const close = (refocus: boolean) => {
     setOpen(false)
@@ -143,7 +142,7 @@ export function Select({
   }
   // A click outside closes the sheet (focus stays where the click put it).
   useEffect(() => {
-    if (!shownOpen) return
+    if (!open) return
     const onDown = (e: PointerEvent) => {
       if (wrap.current && !wrap.current.contains(e.target as Node)) close(false)
     }
@@ -160,22 +159,22 @@ export function Select({
     target?.focus()
   }
   useEffect(() => {
-    if (shownOpen && !searchable) enter()
-  }, [shownOpen, searchable])
+    if (open && !searchable) enter()
+  }, [open, searchable])
   // And again when the option it was on is gone: the keys of the list work inside it only.
   useEffect(() => {
-    if (shownOpen && !searchable && document.activeElement === document.body) enter()
+    if (open && !searchable && document.activeElement === document.body) enter()
   }, [options])
   // Closed by the app with the focus inside: the pill takes it, not <body>.
   useEffect(() => {
-    if (!shownOpen) return
+    if (!open) return
     return () => {
       if (document.activeElement === document.body) head.current?.focus()
     }
-  }, [shownOpen])
+  }, [open])
   // The combobox's active option stays in view.
   useEffect(() => {
-    if (shownOpen && searchable && active >= 0)
+    if (open && searchable && active >= 0)
       document.getElementById(optId(active))?.scrollIntoView?.({ block: 'nearest' })
   })
 
@@ -183,15 +182,15 @@ export function Select({
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     // An input method mid-conversion owns its keys (Escape drops the candidate, not the sheet).
     if (e.defaultPrevented || composing(e)) return
-    if (e.key === 'Escape' && shownOpen) {
+    if (e.key === 'Escape' && open) {
       e.preventDefault()
       close(true)
-    } else if (e.key === 'Tab' && shownOpen) {
+    } else if (e.key === 'Tab' && open) {
       // Close and let the Tab carry on from the pill (forward to the next field, or back with Shift).
       close(true)
     } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target === head.current) {
       e.preventDefault()
-      if (!shownOpen) setOpen(true)
+      if (!open) setOpen(true)
       else list.current?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])')?.focus()
     }
   }
@@ -235,7 +234,7 @@ export function Select({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: keys bubble up from the pill and the listbox (one handler for both)
     <div
-      data-open={shownOpen || undefined}
+      data-open={open || undefined}
       data-invalid={error ? '' : undefined}
       data-disabled={disabled || undefined}
       {...rest}
@@ -261,8 +260,8 @@ export function Select({
           type="button"
           className="vsl-select__head"
           aria-haspopup="listbox"
-          aria-expanded={shownOpen}
-          aria-controls={shownOpen && shown.length ? `${id}-list` : undefined}
+          aria-expanded={open}
+          aria-controls={open && shown.length ? `${id}-list` : undefined}
           // The name reads the label and then the current value, as a native <select> does.
           aria-labelledby={label != null ? `${labelId} ${valueId}` : undefined}
           aria-label={ariaLabel && `${ariaLabel}, ${current?.label ?? placeholder}`}
@@ -293,7 +292,7 @@ export function Select({
           </button>
         )}
       </div>
-      {shownOpen && (
+      {open && (
         <div
           ref={sheet}
           className="vsl-select__sheet"

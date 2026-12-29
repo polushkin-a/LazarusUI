@@ -108,6 +108,18 @@ describe('a finger on a slider', () => {
     expect([onChange.mock.calls, onChangeEnd.mock.calls]).toEqual([[], []])
   })
 
+  it('ends on the value that is shown, whatever the limit is by then', () => {
+    const onChangeEnd = vi.fn()
+    const at = (max: number) => <Slider label="V" defaultValue={40} max={max} onChangeEnd={onChangeEnd} />
+    const { rerender } = render(at(100))
+    const { down, move, up } = drag(track('V'))
+    down(40)
+    move(90)
+    rerender(at(50))
+    up(90)
+    expect(onChangeEnd.mock.calls).toEqual([[50]])
+  })
+
   it('one that moves along drags it, on the step grid from min, never past max; one `onChangeEnd` as it ends', () => {
     const { down, move, up, onChange, onChangeEnd } = setup({ min: 1, max: 10, step: 2, defaultValue: 1 })
     down(10)

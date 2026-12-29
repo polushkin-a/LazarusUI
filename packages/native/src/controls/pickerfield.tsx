@@ -1,5 +1,6 @@
 // A text field with a button at its end that opens what to pick the value from, shared by DatePicker and TimePicker, and
 // the parts of it DateRangePicker is made of. Not part of the public API.
+import { useOpen } from '@vessel-ui/core/react'
 import { type ReactNode, type Ref, useRef, useState } from 'react'
 import { Keyboard, Platform, TextInput, type TextInputInstance } from 'react-native'
 import type { Theme } from '@vessel-ui/core'
@@ -38,6 +39,7 @@ export function PickerPopup({
   disabled?: boolean
   children: (close: () => void) => ReactNode
 }) {
+  const [isOpen, setOpen] = useOpen(open, defaultOpen, onOpenChange, disabled)
   return (
     <Popover
       align="end"
@@ -45,11 +47,10 @@ export function PickerPopup({
       aria-label={title}
       t={t}
       style={sized(t, { padding })}
-      open={disabled ? false : open}
-      defaultOpen={defaultOpen}
+      open={isOpen}
       onOpenChange={(on) => {
         if (on) Keyboard.dismiss()
-        onOpenChange?.(on)
+        setOpen(on)
       }}
       trigger={<IconButton icon={icon} size={size === 'small' ? 30 : 34} title={title} disabled={disabled} t={t} />}
     >

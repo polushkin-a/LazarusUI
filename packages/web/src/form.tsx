@@ -23,14 +23,25 @@ export function useFormReset(
   }, [field, latest])
 }
 
+/** What the browser says of an empty required field, in its own language. */
+const missing = () => {
+  const empty = document.createElement('input')
+  empty.required = true
+  return empty.validationMessage
+}
+
 /** Tells the browser what is wrong with the text of `field`, or, with none, that nothing is: a form with such a text in
- * it isn't submitted, as with a native date field, and the browser says why. */
-export function useProblem(field: RefObject<HTMLInputElement | null>, problem = '') {
+ * it isn't submitted, as with a native date field, and the browser says why. `lacking`: the field stands for no value.
+ * The browser sees that for itself while there is no text in it, but takes a space, or a text that is no option or
+ * number, for a value. */
+export function useProblem(field: RefObject<HTMLInputElement | null>, problem = '', lacking = false) {
   const told = useRef('')
   useIsoLayoutEffect(() => {
-    if (problem !== told.current) field.current?.setCustomValidity(problem)
-    told.current = problem
-  }, [field, problem])
+    const el = field.current
+    const now = problem || (lacking && el?.required && el.value ? missing() : '')
+    if (now !== told.current) el?.setCustomValidity(now)
+    told.current = now
+  })
 }
 
 /** Whether a `<fieldset disabled>` around `el` disables it: any but one whose first legend it stands in. */

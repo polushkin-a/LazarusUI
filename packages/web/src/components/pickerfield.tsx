@@ -5,7 +5,7 @@
 import { useOpen } from '@vessel-ui/core/react'
 import { type ReactNode, useRef } from 'react'
 import { composing } from '../a11y'
-import { FormValue, useProblem } from '../form'
+import { FormValue, useDisabled, useProblem } from '../form'
 import type { IconSource } from '../Icon'
 import { cx, useMergedRef } from '../system'
 import { IconButton } from './buttons'
@@ -41,7 +41,7 @@ export function PickerPopup({
 }) {
   return (
     <Popover
-      open={open && !disabled}
+      open={open}
       onOpenChange={setOpen}
       align="end"
       offset={12}
@@ -64,7 +64,7 @@ export function PickerField({
   open: openProp,
   defaultOpen,
   onOpenChange,
-  disabled,
+  disabled: off,
   readOnly = false,
   name,
   inputProps,
@@ -94,9 +94,10 @@ export function PickerField({
 }) {
   const input = useRef<HTMLInputElement>(null)
   // The browser is told while the text is typed, the user once it was read.
-  useProblem(input, state.now.problem && problems[state.now.problem])
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  useProblem(input, state.now.problem && problems[state.now.problem], !state.now.value)
+  const [disabled, probe] = useDisabled(off)
   const locked = disabled || readOnly || inputProps?.readOnly
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange, locked)
   return (
     <TextField
       {...field}
@@ -132,7 +133,13 @@ export function PickerField({
           <PickerPopup {...{ icon: button, title, open, setOpen, disabled: locked, className: popupClass }}>
             {popup}
           </PickerPopup>
-          <FormValue name={name} value={state.now.value || undefined} disabled={disabled} onReset={state.reset} />
+          <FormValue
+            name={name}
+            value={state.now.value || undefined}
+            disabled={disabled}
+            probe={probe}
+            onReset={state.reset}
+          />
         </>
       }
     />

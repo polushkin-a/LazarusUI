@@ -151,15 +151,16 @@ function dayOf(order: Key[], nums: string[], month = 0): string | null {
 
 /**
  * The ISO day of a typed date: its three numbers in the order of the pattern or the locale, whatever is between them or
- * nothing at all ("01032026"), a month by its name ("1 March 2026"), or an ISO date. A two-digit year is the nearest
- * one, at most 20 years ahead. `null` when it is no date.
+ * nothing at all ("01032026"), a month by its name ("1 March 2026"), or an ISO date, but where dates are written
+ * `yyyy-dd-mm`. A two-digit year is the nearest one, at most 20 years ahead. `null` when it is no date.
  */
 export function parseDay(typed: string, format: DayFormat = {}): string | null {
   const { locale } = format
   const text = latinDigits(typed, locale)
   const { order } = dayOrder(format)
   const nums = text.match(/\d+/g) ?? []
-  if (nums.length === 3) return dayOf(nums[0]?.length === 4 ? ['y', 'm', 'd'] : order, nums)
+  // The year first where that isn't the order: an ISO date.
+  if (nums.length === 3) return dayOf(nums[0]?.length === 4 && order[0] !== 'y' ? ['y', 'm', 'd'] : order, nums)
   if (nums.length === 1 && !/\p{L}/u.test(text)) {
     for (const way of cut(nums[0] as string, order)) {
       const day = dayOf(way.order, way.nums)

@@ -52,7 +52,7 @@ describe('PageStrip drag', () => {
   it('a second pointer has no say; Esc puts the card back, and the click that follows turns no page', () => {
     layOut(1, 10)
     const [onMove, onPageChange] = [vi.fn(), vi.fn()]
-    render(<PageStrip count={10} page={0} onPageChange={onPageChange} onMove={onMove} />)
+    render(<PageStrip count={10} page={3} onPageChange={onPageChange} onMove={onMove} />)
     const cards = screen.getAllByRole('button', { name: /^Page/ })
     const at = (i: number, pointerId = 1) => ({ button: 0, clientX: centreOf(1, i), pointerId })
     fireEvent.pointerDown(cards[0] as Element, at(0))

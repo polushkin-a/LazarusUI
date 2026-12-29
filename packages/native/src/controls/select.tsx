@@ -72,13 +72,12 @@ export function Select({
   const { height, ...rest } = boxStyle(box)
   const h = typeof height === 'number' ? height : px(t, 44)
   const root = h === height ? rest : { ...rest, height }
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange, disabled)
   const [q, setQ] = useState('')
   const current = options.find((o) => o.value === value)
   const shown = searchable && q ? options.filter((o) => matchesText(`${o.label} ${o.sub ?? ''}`, q)) : options
-  const isOpen = open && !disabled
   // Closed, by a press or by the app, the list forgets what was searched.
-  if (!isOpen && q) setQ('')
+  if (!open && q) setQ('')
   const close = () => setOpen(false)
   const pick = (o: SelectOption) => {
     if (o.value !== value) onChange(o.value)
@@ -97,7 +96,7 @@ export function Select({
             {
               role: 'combobox',
               label: [ariaLabel ?? label ?? placeholder, current?.label].filter(Boolean).join(', '),
-              state: { expanded: isOpen },
+              state: { expanded: open },
             },
             disabled,
           )}
@@ -113,7 +112,7 @@ export function Select({
               backgroundColor: !disabled && pstate(s).hovered ? t.s3 : t.s2,
               flexDirection: 'row',
               alignItems: 'center',
-              ...ring(t, error ? t.crit : isOpen && t.primary, 12),
+              ...ring(t, error ? t.crit : open && t.primary, 12),
               gap: 10,
             }),
           })}
@@ -125,7 +124,7 @@ export function Select({
           >
             {current ? current.label : placeholder}
           </Text>
-          <View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>
+          <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
             <Icon name="expand_more" size={px(t, 22)} color={t.onVar} />
           </View>
         </Pressable>
@@ -149,7 +148,7 @@ export function Select({
           </Pressable>
         ) : null}
       </View>
-      {isOpen ? (
+      {open ? (
         <OptionSheet t={t}>
           {searchable ? (
             <View

@@ -60,7 +60,7 @@ export function ConnectedGroup({
                 scale={0.96}
                 disabled={disabled || o.disabled}
                 a11y={{ role: 'radio', state: { checked: sel } }}
-                onPress={() => onChange(o.value)}
+                onPress={() => sel || onChange(o.value)}
                 style={({ pressed, hovered }) =>
                   sized(t, {
                     flex: sel ? 1.45 : 1,
@@ -211,7 +211,7 @@ export function ScrollableTabs({
                 {...strip.item(o.value)}
                 {...a11yProps({ role: 'tab', state: { selected: sel } }, o.disabled)}
                 disabled={o.disabled}
-                onPress={() => onChange(o.value)}
+                onPress={() => sel || onChange(o.value)}
                 style={(s) =>
                   sized(t, {
                     minHeight: 32,

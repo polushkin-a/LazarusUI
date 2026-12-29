@@ -65,6 +65,8 @@ export function SecretField({
   const editing = editingOwn || value === ''
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
+  // Turned off while it shows the secret, it hides it.
+  if (disabled && reveal) setReveal(false)
   // Edit / Remove unmount the button that had focus: hand it to the input they open instead of dropping it on <body>.
   const input = useRef<HTMLInputElement>(null)
   const focusInput = useRef(false)
@@ -129,6 +131,7 @@ export function SecretField({
             <button
               type="button"
               className="vsl-secret-field__eye"
+              disabled={disabled}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setReveal((r) => !r)}
               title={reveal ? labels.hide : labels.show}

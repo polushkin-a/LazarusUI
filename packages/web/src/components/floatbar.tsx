@@ -23,6 +23,7 @@ export interface FloatingTabBarProps
   /** Controlled value; leave out (with `defaultValue`, else the first tab) for an uncontrolled bar. */
   value?: string
   defaultValue?: string
+  /** Fires with the pressed tab, the selected one too: an app may go back to the top then. */
   onChange?: (v: string) => void
   ref?: Ref<HTMLDivElement>
 }
@@ -37,7 +38,10 @@ export function FloatingTabBar({
   ...props
 }: FloatingTabBarProps) {
   const { className: vslClass, style: vslStyle, rest: vslRest } = rootProps('vsl-floating-tab-bar', props)
-  const { value, group, item } = useTabList({ options, value: valueProp, defaultValue, onChange, onKeyDown }, props.id)
+  const { value, group, item } = useTabList(
+    { options, value: valueProp, defaultValue, onChange, repeats: true, onKeyDown },
+    props.id,
+  )
   // label widths, measured off-screen (and again once the web font lands) so the widths can animate in px
   const ref = useRef<HTMLDivElement>(null)
   const rootRef = useMergedRef(ref, given)

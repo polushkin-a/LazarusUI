@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLatest } from './latest'
 
 /**
  * Controlled when `value` is given, else own state from `defaultValue`. `onChange` fires either way. The third item
@@ -21,8 +22,19 @@ export function useControlled<T>(
   return [controlled ? value : own, set, () => setOwn(defaultValue)]
 }
 
-/** Whether a layer is open: `useControlled` that speaks up only when it changes. */
-export function useOpen(open: boolean | undefined, defaultOpen = false, onOpenChange?: (open: boolean) => void) {
+/** Whether a layer is open: `useControlled` that speaks up only when it changes. Its field is `off`: disabled or
+ * read-only. Then nothing is open, and what was closes for good: it would open by itself once the field is on again,
+ * and take the focus from wherever the user is by then. */
+export function useOpen(
+  open: boolean | undefined,
+  defaultOpen = false,
+  onOpenChange?: (open: boolean) => void,
+  off = false,
+) {
   const [on, set] = useControlled(open, defaultOpen, onOpenChange)
-  return [on, (v: boolean) => (v === on ? undefined : set(v))] as const
+  const latest = useLatest(set)
+  useEffect(() => {
+    if (off && on) latest.current(false)
+  }, [off, on, latest])
+  return [on && !off, (v: boolean) => (v === on ? undefined : set(v))] as const
 }

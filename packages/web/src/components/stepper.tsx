@@ -8,7 +8,7 @@ import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { clamp as clampTo, numberOf, stepBy } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useRef, useState } from 'react'
-import { composing } from '../a11y'
+import { chord, composing } from '../a11y'
 import { FormValue, useDisabled } from '../form'
 import { Icon } from '../Icon'
 import { useNumberMode } from '../keyboard'
@@ -70,13 +70,14 @@ export function Stepper({
   const mode = useNumberMode(min)
   const [editing, setEditing] = useState(false)
   // The text being typed. A form may be sent before it is read: with the number it makes.
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState<string | null>(null)
   // Turned off while a number is typed, it does not take the focus back when it is on again.
   if (disabled && editing) setEditing(false)
-  if (!editing && draft) setDraft('')
+  if (!editing && draft !== null) setDraft(null)
   const clamp = (v: number) => clampTo(v, min, max)
-  const typed = (text: string) => {
-    const n = text.trim() === '' ? Number.NaN : parse(text)
+  const text = draft ?? String(value)
+  const typed = () => {
+    const n = draft?.trim() ? parse(draft) : Number.NaN
     return Number.isNaN(n) ? value : clamp(n)
   }
   const dec = labels.decrease
@@ -99,7 +100,7 @@ export function Stepper({
     End: () => max,
   }
   const onValueKey = (e: KeyboardEvent) => {
-    if (disabled) return
+    if (disabled || chord(e)) return
     if (e.key === 'Enter') {
       // The input takes the focus at once: what is left of this key press would submit the form from it.
       e.preventDefault()
@@ -152,7 +153,7 @@ export function Stepper({
                 autoFocus
                 {...name}
                 inputMode={mode}
-                defaultValue={value}
+                value={text}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if ((e.key !== 'Enter' && e.key !== 'Escape') || composing(e)) return
@@ -161,8 +162,8 @@ export function Stepper({
                   refocus.current = true
                   e.currentTarget.blur()
                 }}
-                onBlur={(e) => {
-                  const v = typed(e.target.value)
+                onBlur={() => {
+                  const v = typed()
                   if (!cancelled.current && v !== value) setValue(v)
                   cancelled.current = false
                   setEditing(false)
@@ -199,7 +200,16 @@ export function Stepper({
             >
               <Icon className="vsl-stepper__icon" name="add_bold" />
             </button>
-            <FormValue name={fieldName} value={typed(draft)} disabled={disabled} probe={probe} onReset={reset} />
+            <FormValue
+              name={fieldName}
+              value={typed()}
+              disabled={disabled}
+              probe={probe}
+              onReset={() => {
+                setDraft(null)
+                reset()
+              }}
+            />
           </div>
         )
       }}

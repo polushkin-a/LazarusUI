@@ -7,7 +7,7 @@
 import type { Ruler } from '@vessel-ui/core/internal'
 import { useLatest } from '@vessel-ui/core/react'
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
-import { isRtl } from './a11y'
+import { chord, isRtl } from './a11y'
 
 /** How far a finger moves along the track before it is a drag, px. */
 const SLOP = 4
@@ -67,6 +67,7 @@ export function useTrackPress(
 
 /** Where a key takes a value, or `undefined` for a key that doesn't move it. */
 export function keyTo(e: KeyboardEvent, value: number, { min, max, next, page, snap }: Ruler): number | undefined {
+  if (chord(e)) return
   const ahead = isRtl(e.currentTarget) ? -1 : 1
   switch (e.key) {
     case 'ArrowRight':
@@ -120,7 +121,8 @@ export function useRangeTrack({ value, ruler, onChange, onChangeEnd, inert }: Ra
       onMove: to,
       onEnd: () => {
         setDragging(false)
-        if (asked.current !== from.current) onChangeEnd?.(asked.current)
+        // The limits may have moved since the last move.
+        if (asked.current !== from.current) onChangeEnd?.(ruler.within(asked.current))
       },
     },
     inert,

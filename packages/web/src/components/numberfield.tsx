@@ -6,12 +6,12 @@
 import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
 import { writeNumber } from '@vessel-ui/core/internal'
-import type { KeyboardEvent } from 'react'
-import { composing } from '../a11y'
-import { FormValue, useDisabled } from '../form'
+import { type KeyboardEvent, useEffect, useRef } from 'react'
+import { chord, composing } from '../a11y'
+import { FormValue, useDisabled, useProblem } from '../form'
 import { Icon } from '../Icon'
 import { useNumberMode } from '../keyboard'
-import { cx } from '../system'
+import { cx, useMergedRef } from '../system'
 import { TextField, type TextFieldProps } from './textfield'
 import './numberfield.css'
 
@@ -51,6 +51,7 @@ export function NumberField({
   suffix,
   name,
   inputProps,
+  inputRef,
   className,
   ...field
 }: NumberFieldProps) {
@@ -64,11 +65,24 @@ export function NumberField({
     hideButtons,
   })
   const mode = useNumberMode(min)
+  const input = useRef<HTMLInputElement>(null)
+  useProblem(input, undefined, num.now === null)
+  // What is typed or pasted over all of the text is another number, however like the one before it looks.
+  const whole = useRef<boolean>(undefined)
+  useEffect(() => {
+    const el = input.current as HTMLInputElement
+    const before = (e: InputEvent) => {
+      const known = e.inputType === 'insertText' || e.inputType === 'insertFromPaste'
+      whole.current = known ? el.selectionStart === 0 && el.selectionEnd === el.value.length : undefined
+    }
+    el.addEventListener('beforeinput', before)
+    return () => el.removeEventListener('beforeinput', before)
+  }, [])
   const { now, stepTo, release } = num
   const write = (v: number | null) => writeNumber(v, { locale, format })
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(e)
-    if (e.defaultPrevented || composing(e) || readOnly) return
+    if (e.defaultPrevented || composing(e) || chord(e) || readOnly) return
     const d = { ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key]
     if (d !== undefined) {
       e.preventDefault()
@@ -116,7 +130,11 @@ export function NumberField({
       readOnly={readOnly}
       suffix={suffix}
       value={num.text}
-      onChange={num.type}
+      inputRef={useMergedRef(input, inputRef)}
+      onChange={(text) => {
+        num.type(text, whole.current)
+        whole.current = undefined
+      }}
       endAdornment={
         <>
           {suffix && <span className="vsl-text-field__adornment">{suffix}</span>}

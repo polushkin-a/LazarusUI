@@ -116,7 +116,7 @@ export function IconGrid({
                     key={name}
                     {...a11yProps({ role: 'radio', label, state: { checked: sel } }, off)}
                     disabled={off}
-                    onPress={() => setValue(name)}
+                    onPress={() => sel || setValue(name)}
                     style={(s) => look(sel, off)(pstate(s))}
                   >
                     <Icon

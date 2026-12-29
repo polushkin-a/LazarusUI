@@ -18,7 +18,7 @@ import {
 } from '@vessel-ui/core'
 import { clamp } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
-import { focusVisible } from '../a11y'
+import { chord, focusVisible } from '../a11y'
 import type { GridItem } from './types'
 
 const STEP: Record<string, [number, number]> = {
@@ -126,7 +126,8 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
   }
 
   const onKeyDown = (e: KeyboardEvent, w: T) => {
-    if (e.target !== e.currentTarget) return // keys inside the tile (its ✕, a live tile's controls) are theirs
+    // Keys inside the tile (its ✕, a live tile's controls) are theirs.
+    if (e.target !== e.currentTarget || chord(e)) return
     const k = e.key
     // Held down, these would pick up and drop in turn, or empty the page tile by tile.
     if (e.repeat && ONCE.has(k)) return e.preventDefault()
@@ -174,7 +175,7 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
       if (w.locked) return setMessage(L.tileLocked(name(w)))
       setMessage(L.pickedUp(name(w)))
       setHeld({ key: w.key, to: { x: w.x, y: w.y } })
-    } else if ((k === 'r' || k === 'R') && !e.ctrlKey && !e.metaKey && o.canRotate?.(w)) {
+    } else if ((k === 'r' || k === 'R') && o.canRotate?.(w)) {
       e.preventDefault()
       if (w.locked) return setMessage(L.tileLocked(name(w)))
       const others = o.items.filter((i) => i.key !== w.key)
@@ -205,7 +206,8 @@ export function useGridKeyboard<T extends GridItem>(o: Options<T>) {
     onBlur: (e: { relatedTarget: EventTarget | null; currentTarget: EventTarget }) => {
       if ((e.currentTarget as Element).contains(e.relatedTarget as Node | null)) return
       at.current = null
-      if (held?.key === w.key && !o.area.current?.contains(e.relatedTarget as Node | null)) drop(false)
+      // From whichever tile the focus leaves the grid.
+      if (held && !o.area.current?.contains(e.relatedTarget as Node | null)) drop(false)
       setFocusKey((k) => (k === w.key ? null : k))
     },
   })

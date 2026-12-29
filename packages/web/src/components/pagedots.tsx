@@ -44,7 +44,7 @@ export function PageDots({
           className="vsl-page-dots__dot"
           aria-label={labels.page(i + 1)}
           aria-current={i === page ? 'page' : undefined}
-          onClick={() => setPage(i)}
+          onClick={() => i !== at && setPage(i)}
         />
       ))}
     </div>

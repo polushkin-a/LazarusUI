@@ -93,7 +93,7 @@ export function RadioGroup({
                   off,
                 )}
                 disabled={off}
-                onPress={() => onChange(o.value)}
+                onPress={() => sel || onChange(o.value)}
                 style={(s) =>
                   sized(t, {
                     flexDirection: 'row',

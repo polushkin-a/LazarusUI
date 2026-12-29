@@ -26,6 +26,27 @@ describe('useTimeField', () => {
     expect(onChange.mock.calls.flat()).toEqual(['14:30', '', '08:00'])
   })
 
+  it('is held against the limits of now: a time it has at once, a typed one when it is read again', () => {
+    const onChange = vi.fn()
+    const { result, rerender } = renderHook(({ min }) => useTimeField({ step: 30, locale: 'en-GB', min, onChange }), {
+      initialProps: { min: '10:00' },
+    })
+    act(() => result.current.type('09:00'))
+    act(() => result.current.read())
+    expect(result.current.problem).toBe('range')
+    rerender({ min: '08:00' })
+    // As the field says, until the text is read again.
+    expect([result.current.problem, result.current.now.problem]).toEqual(['range', 'range'])
+    act(() => result.current.read())
+    expect([result.current.value, result.current.problem, onChange.mock.calls]).toEqual([
+      '09:00',
+      undefined,
+      [['09:00']],
+    ])
+    rerender({ min: '11:00' })
+    expect(result.current.now).toEqual({ value: '09:00', problem: 'range' })
+  })
+
   it('lists its times, open at the chosen one, else at the present one', () => {
     vi.useFakeTimers({ now: new Date(2026, 2, 1, 9, 40) })
     const { result } = renderHook(() =>

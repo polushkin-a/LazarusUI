@@ -68,6 +68,7 @@ export function Combobox({
   labels?: LabelsOf<'combobox'>
 } & StyleProps) {
   const labels = useLabels('combobox', own)
+  const locked = disabled || readOnly
   const t = useT(tp)
   const {
     value,
@@ -79,15 +80,13 @@ export function Combobox({
     choose,
     settle,
     setOpen,
-    open,
+    open: isOpen,
   } = useCombobox({
     ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, loading, allowCustom },
-    ...{ open: openProp, defaultOpen, onOpenChange },
+    ...{ open: openProp, defaultOpen, onOpenChange, off: locked },
   })
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
-  const locked = disabled || readOnly
-  const isOpen = open && !locked
 
   const openList = () => {
     if (!locked) setOpen(true)

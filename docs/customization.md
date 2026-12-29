@@ -201,13 +201,16 @@ Every control that takes a `name` submits its value with the `<form>` around it.
 yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
 
 A form sent from the keyboard (`form.requestSubmit()`) has what is typed at that moment, also in a field that is still
-being filled in; a text that is no date or time stops it. `onChange` comes when the text is read, on Enter or when the
-field is left: read a form's `FormData` rather than your state if you send it by a key of your own.
-So does a text that `DatePicker`, `DateRangePicker` or `TimePicker` can't read ("31.02."), required or not, with the
-message the field shows.
+being filled in. `onChange` comes when the text is read, on Enter or when the field is left: read a form's `FormData`
+rather than your state if you send it by a key of your own.
+
+A text that `DatePicker`, `DateRangePicker` or `TimePicker` can't read ("31.02."), or a value that the present `min`,
+`max` and the like leave out, stops the form, required or not, with the message the field shows. A `required` field needs
+a value, and not only a text: spaces, or a word that is no option or number, are none.
 
 `<fieldset disabled>` turns off every control in it, the ones the browser knows nothing about too: sliders, `TreeSelect`,
-`Stepper`.
+`Stepper`. A list or a calendar that is open then closes (`onOpenChange(false)`), and stays closed once the field is on
+again.
 
 ## On a phone
 

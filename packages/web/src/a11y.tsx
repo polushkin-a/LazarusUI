@@ -14,6 +14,9 @@ import { type KeyboardEvent, type RefObject, useRef } from 'react'
 /** An IME is mid-composition (Japanese, Chinese, Korean input): its Enter confirms the conversion, not the field. */
 export const composing = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
 
+/** A key held with Alt, Ctrl or ⌘: a shortcut of the browser's or the app's (Alt+← goes back), not a move in a control. */
+export const chord = (e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean }) => e.altKey || e.ctrlKey || e.metaKey
+
 /** Whether an element has the focus from the keyboard, not from a click. */
 export const focusVisible = (el: Element) => {
   try {
@@ -78,7 +81,7 @@ export function useRovingKeys({
 }: RovingOptions) {
   const search = useRef({ text: '', at: 0 })
   return (e: KeyboardEvent<HTMLElement>) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return
+    if (chord(e) || e.defaultPrevented) return
     const root = e.currentTarget
     const own = (el: Element) => !nested || el.closest(nested) === root
     if (!own(e.target as Element)) return
@@ -152,6 +155,8 @@ export interface ChoiceOptions<O extends { value: string; disabled?: boolean }> 
   /** The uncontrolled start value (default: the first option's). */
   defaultValue?: string
   onChange?: (v: string) => void
+  /** `onChange` also hears a press on the chosen option. */
+  repeats?: boolean
   /** Disables every option. */
   disabled?: boolean
   required?: boolean
@@ -175,7 +180,17 @@ export const panelId = (base: string, v: string) => `${base}-panel-${idPart(v)}`
  */
 function useSingleChoice<O extends { value: string; disabled?: boolean }>(
   kind: 'radio' | 'tab',
-  { options, value: valueProp, defaultValue, onChange, disabled, required, invalid, onKeyDown }: ChoiceOptions<O>,
+  {
+    options,
+    value: valueProp,
+    defaultValue,
+    onChange,
+    repeats,
+    disabled,
+    required,
+    invalid,
+    onKeyDown,
+  }: ChoiceOptions<O>,
   /** A tab list's `id`: the tabs get ids, and the selected one points at its `TabPanel`. */
   base?: string,
 ) {
@@ -210,7 +225,7 @@ function useSingleChoice<O extends { value: string; disabled?: boolean }>(
         tabIndex: i === stop ? 0 : -1,
         'data-selected': selected || undefined,
         disabled: off(o),
-        onClick: () => setValue(o.value),
+        onClick: () => (repeats || !selected) && setValue(o.value),
       } as const
     },
   }

@@ -143,6 +143,16 @@ describe('ShortcutRecorder keyboard', () => {
     expect(onChange).toHaveBeenCalledWith(['Cmd', 'K'])
   })
 
+  it('the key that armed it, still held down, is not recorded', () => {
+    const onChange = vi.fn()
+    render(<ShortcutRecorder combo={[]} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: /Record/ }))
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Enter', repeat: true })
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Enter' })
+    expect(onChange).toHaveBeenCalledWith(['ENTER'])
+  })
+
   it('records the key pressed, not the character Shift or Option made of it', () => {
     const onChange = vi.fn()
     render(<ShortcutRecorder combo={[]} onChange={onChange} />)

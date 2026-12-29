@@ -133,7 +133,7 @@ export function IconGrid({
                 tabIndex={stop === n ? 0 : -1}
                 data-selected={sel || undefined}
                 disabled={off(n)}
-                onClick={() => setValue(n)}
+                onClick={() => sel || setValue(n)}
                 title={labelOf.get(n)}
               >
                 <Icon className="vsl-icon-grid__icon" name={n} filled={sel} />

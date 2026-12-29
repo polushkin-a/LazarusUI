@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { dateFormat } from '../intl'
 import { clamp } from '../math'
-import { keysOf, nextSort, pageCount, selectionOf, type SortBy, sortRows, type SortValue, withKeys } from '../table'
+import { keyAt, nextSort, pageCount, selectionOf, type SortBy, sortRows, type SortValue, withKeys } from '../table'
 import { useControlled } from './controlled'
 
 interface Column<Row> {
@@ -54,23 +54,29 @@ export function useTable<Row>({
 
   const sortCol = manualSort ? undefined : columns.find((c) => c.key === sort?.key)
   const dir = sort?.dir
+  // The places of the rows in their order: a row is known by its place, the same one may stand in two.
   // Kept while the rows and the column are the same objects: a tick needn't sort a long list again.
-  const sorted = useMemo(
-    () => (dir && sortCol ? sortRows(rows, dir, (r) => valueIn(sortCol, r), locale) : rows),
-    [rows, dir, sortCol, locale],
-  )
+  const order = useMemo(() => {
+    const places = rows.map((_, i) => i)
+    return dir && sortCol ? sortRows(places, dir, (i) => valueIn(sortCol, rows[i] as Row), locale) : places
+  }, [rows, dir, sortCol, locale])
   const all = total ?? rows.length
   const pages = pageSize ? pageCount(all, pageSize) : 1
   const page = clamp(at, 0, pages - 1)
   const from = pageSize ? page * pageSize : 0
-  const shown = useMemo(
-    () => (pageSize && total === undefined ? sorted.slice(from, from + pageSize) : sorted),
-    [sorted, pageSize, total === undefined, from],
+  const whole = total === undefined
+  const places = useMemo(
+    () => (pageSize && whole ? order.slice(from, from + pageSize) : order),
+    [order, pageSize, whole, from],
   )
-  const start = total === undefined ? 0 : from
-  const keyOf = useMemo(() => rowKey ?? keysOf(rows, start), [rowKey, rows, start])
+  const shown = useMemo(() => places.map((i) => rows[i] as Row), [places, rows])
+  // A table whose pages come from a server has only the rows of one page.
+  const start = whole ? 0 : from
   // The same until the rows or the choice change: a long table is drawn again at each few rows it scrolls.
-  const keys = useMemo(() => shown.map(keyOf), [shown, keyOf])
+  const keys = useMemo(
+    () => shown.map((row, i) => rowKey?.(row) ?? keyAt(row, start + (places[i] as number))),
+    [shown, places, rowKey, start],
+  )
   const chosen = useMemo(() => new Set(selected), [selected])
   const state = useMemo(() => selectionOf(keys, selected), [keys, selected])
 

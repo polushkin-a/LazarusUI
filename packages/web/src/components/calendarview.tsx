@@ -5,7 +5,7 @@ import type { Month } from '@vessel-ui/core/react'
 import type { DayLimits, Labels, LabelsOf } from '@vessel-ui/core'
 import { addDays, addMonths, dayNumber, formatDay, startOfWeek, weekdayNames } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useRef } from 'react'
-import { isRtl } from '../a11y'
+import { chord, isRtl } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
 import { IconButton } from './buttons'
 import './calendar.css'
@@ -81,7 +81,7 @@ export function CalendarView({
       PageDown: () => addMonths(on, e.shiftKey ? 12 : 1),
     }
     const to = KEYS[e.key]
-    if (!to) return
+    if (!to || chord(e)) return
     e.preventDefault()
     const day = cal.goTo(to())
     moved.current = day !== on

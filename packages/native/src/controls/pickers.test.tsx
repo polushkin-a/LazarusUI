@@ -131,6 +131,20 @@ describe('RangeSlider', () => {
     expect(screen.getByText('€20 – €60')).toBeTruthy()
   })
 
+  it('a drag ends on the values that are shown, whatever the limit is by then', () => {
+    const onChangeEnd = vi.fn()
+    const at = (max: number) => <RangeSlider max={max} defaultValue={[20, 60]} onChangeEnd={onChangeEnd} />
+    const { rerender } = render(at(100))
+    layout(track(), 100, 48)
+    const touch = (x: number) => ({ identifier: 0, target: track(), clientX: x, clientY: 9, pageX: x, pageY: 9 })
+    const finger = track().firstElementChild as HTMLElement
+    fireEvent.touchStart(finger, { touches: [touch(60)], changedTouches: [touch(60)] })
+    fireEvent.touchMove(finger, { touches: [touch(90)], changedTouches: [touch(90)] })
+    rerender(at(50))
+    fireEvent.touchEnd(finger, { touches: [], changedTouches: [touch(90)] })
+    expect(onChangeEnd.mock.calls).toEqual([[[20, 50]]])
+  })
+
   it('a press takes the nearer end, a drag moves it; from one spot the way decides', () => {
     const onChange = vi.fn()
     const onChangeEnd = vi.fn()

@@ -310,6 +310,28 @@ describe('a text that can’t be read', () => {
     expect([form().checkValidity(), says(), data()]).toEqual([true, ['', ''], '2026-03-01,2026-03-09'])
   })
 
+  it('a value that new limits leave out holds the form, and is not lost', () => {
+    const at = (day?: string) => (
+      <form>
+        <DateRangePicker name="x" locale="en-GB" isDayDisabled={(d) => d === day} />
+        <DatePicker name="x" locale="en-GB" min={day} defaultValue="2026-03-01" />
+      </form>
+    )
+    const { rerender } = render(at())
+    enter('2026-03-10')
+    enter('2026-03-12', 1)
+    rerender(at('2026-03-11'))
+    const [, blocked, late] = says()
+    expect([form().checkValidity(), !!blocked, !!late, data()]).toEqual([
+      false,
+      true,
+      true,
+      '2026-03-10,2026-03-12,2026-03-01',
+    ])
+    rerender(at('2026-02-01'))
+    expect([form().checkValidity(), says()]).toEqual([true, ['', '', '']])
+  })
+
   it('a message of the app’s own is not the field’s to give', () => {
     render(
       <form>
@@ -318,6 +340,52 @@ describe('a text that can’t be read', () => {
     )
     expect(form().checkValidity()).toBe(true)
   })
+})
+
+describe('a required field whose text stands for no value', () => {
+  const required: [string, ReactElement, string, string][] = [
+    ['DatePicker', <DatePicker key="" name="x" required defaultValue="2026-03-10" locale="en-GB" />, ' ', '11/03/2026'],
+    ['TimePicker', <TimePicker key="" name="x" required defaultValue="10:00" locale="en-GB" />, ' ', '11:00'],
+    ['Combobox', <Combobox key="" name="x" required defaultValue="a" options={options} />, ' ', 'Beta'],
+    ['Combobox, empty', <Combobox key="" name="x" required options={options} />, 'xyz', 'Beta'],
+    ['NumberField', <NumberField key="" name="x" required defaultValue={1} />, ' ', '2'],
+    ['NumberField, empty', <NumberField key="" name="x" required />, 'abc', '2'],
+    [
+      'DateRangePicker',
+      <DateRangePicker key="" name="x" required defaultValue={['2026-03-10', '2026-03-12']} locale="en-GB" />,
+      ' ',
+      '11/03/2026',
+    ],
+  ]
+  it.each(required)('%s: the form is not sent, and is once it has one', (_, control, bad, good) => {
+    const sent = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(<form onSubmit={sent}>{control}</form>)
+    const input = document.querySelector('.vsl-text-field__input') as HTMLInputElement
+    const send = () => act(() => (document.querySelector('form') as HTMLFormElement).requestSubmit())
+    type(input, bad)
+    send()
+    expect([sent.mock.calls.length, !!input.validationMessage]).toEqual([0, true])
+    type(input, good)
+    send()
+    expect([sent.mock.calls.length, input.validationMessage]).toEqual([1, ''])
+  })
+})
+
+it('Stepper: a reset while a number is typed takes back that too', () => {
+  const onChange = vi.fn()
+  render(
+    <form>
+      <Stepper name="x" defaultValue={3} onChange={onChange} />
+    </form>,
+  )
+  press('button', 'Increase')
+  press('spinbutton')
+  const input = screen.getByRole('textbox') as HTMLInputElement
+  type(input, '17')
+  reset()
+  expect([input.value, data()]).toEqual(['3', '3'])
+  fireEvent.blur(input)
+  expect([data(), onChange.mock.calls]).toEqual(['3', [[4]]])
 })
 
 it('Combobox and Stepper: sent while a text is typed, the form has what it stands for', () => {
