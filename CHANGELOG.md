@@ -21,8 +21,8 @@ The first release.
 What reads or behaves differently from the sources of before:
 
 - Numbers: a mark that the user's language doesn't set thousands apart with is the decimal one, so "1.234" is 1.234 in
-  Russian and 1234 in German. "1.234,5" and "1,234.5" are the same number everywhere,
-  whatever stood in the field before.
+  Russian and 1234 in German. When a new number has both marks, a single point is decimal:
+  "9.876,5" is 9.8765 and "9,876.5" is 9876.5. Editing part of a formatted number keeps its grouping.
 - Dates: months are written so that no two look the same in any language, and are read back as they are written.
 - A range that is typed or picked has no day in it that the present limits leave out. A date, a time or a range that new
   limits leave out stays, and keeps its form from being sent.

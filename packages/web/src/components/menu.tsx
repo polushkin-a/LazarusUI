@@ -5,7 +5,7 @@
 // __item[data-danger] · __icon · __label · __shortcut · __check · __more · __group · __heading · __divider.
 import { menuRuns } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from 'react'
-import { composing, isRtl, useFloating, useIsoLayoutEffect, useRovingKeys } from '../a11y'
+import { chord, composing, isRtl, useFloating, useIsoLayoutEffect, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'
 import { Slot } from '../render'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
@@ -70,6 +70,7 @@ export function Menu({ items, onClose, onKeyDown, onFocus, onBlur, onPointerLeav
   const { className, style, rest: native } = rootProps('vsl-menu', props)
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
+    if (chord(e)) return
     if (e.key === 'Escape' && onClose && !e.defaultPrevented && !composing(e)) {
       e.preventDefault()
       onClose()
@@ -233,7 +234,7 @@ function Submenu({ item, open, focus, onOpen, onRest, onStay, onBack, onPick, ..
         onClick={() => onOpen(true)}
         onPointerEnter={(e) => e.pointerType === 'mouse' && onRest()}
         onKeyDown={(e) => {
-          if (!toward(e, 'in') || e.defaultPrevented) return
+          if (chord(e) || !toward(e, 'in') || e.defaultPrevented) return
           e.preventDefault()
           onOpen(true)
         }}
@@ -249,7 +250,7 @@ function Submenu({ item, open, focus, onOpen, onRest, onStay, onBack, onPick, ..
           onClose={onPick}
           onKeyDown={(e) => {
             // One of a submenu inside this one is its own.
-            if (e.defaultPrevented || composing(e) || (e.key !== 'Escape' && !toward(e, 'out'))) return
+            if (chord(e) || e.defaultPrevented || composing(e) || (e.key !== 'Escape' && !toward(e, 'out'))) return
             e.preventDefault()
             onBack()
           }}

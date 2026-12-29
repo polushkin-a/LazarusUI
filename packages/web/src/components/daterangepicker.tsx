@@ -10,7 +10,7 @@ import { useLabels, useLocale, useOpen, useRangeField } from '@vessel-ui/core/re
 import type { DayLimits, DayRange, LabelsOf } from '@vessel-ui/core'
 import { dayOrder } from '@vessel-ui/core/internal'
 import { type KeyboardEvent, type Ref, useRef } from 'react'
-import { composing } from '../a11y'
+import { chord, composing } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, useMergedRef } from '../system'
@@ -128,7 +128,7 @@ export function DateRangePicker({
           given?.onKeyDown?.(e)
           if (e.defaultPrevented || composing(e) || fixed) return
           if (e.key === 'Enter') days.read(i)
-          else if (e.key === 'ArrowDown') {
+          else if (e.key === 'ArrowDown' && !chord(e)) {
             e.preventDefault()
             days.read(i)
             setOpen(true)

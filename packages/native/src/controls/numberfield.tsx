@@ -1,6 +1,6 @@
 // RN twin of web/components/numberfield — NumberField.
 import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
 import { Icon } from '../icons/Icon'
@@ -70,6 +70,19 @@ export function NumberField({
   const { stepTo, release } = num
   const [focus, setFocus] = useState(false)
   const input = useRef<TextInputInstance>(null)
+  // A selection distinguishes typing over a few digits from pasting a new number with the same prefix.
+  const whole = useRef<boolean>(undefined)
+  useEffect(() => {
+    // react-native-web exposes the underlying input. Capture the selection before the browser moves it.
+    const el = input.current
+    if (typeof HTMLInputElement === 'undefined' || !(el instanceof HTMLInputElement)) return
+    const before = (e: InputEvent) => {
+      const known = e.inputType === 'insertText' || e.inputType === 'insertFromPaste'
+      whole.current = known ? el.selectionStart === 0 && el.selectionEnd === el.value.length : undefined
+    }
+    el.addEventListener('beforeinput', before)
+    return () => el.removeEventListener('beforeinput', before)
+  }, [])
   const button = (d: number, name: string, title: string) => {
     const off = disabled || readOnly || num.atEnd(d)
     return (
@@ -131,10 +144,18 @@ export function NumberField({
             editable: !disabled && !readOnly,
             onFocus: () => setFocus(true),
             onBlur: () => {
+              whole.current = undefined
               setFocus(false)
               if (num.typing) num.settle()
             },
-            onChangeText: num.type,
+            onSelectionChange: (event) => {
+              const { start, end } = event.nativeEvent.selection
+              whole.current = start === end ? undefined : start === 0 && end === num.text.length
+            },
+            onChangeText: (text) => {
+              num.type(text, whole.current)
+              whole.current = undefined
+            },
             style: sized(t, {
               flex: 1,
               minWidth: 0,

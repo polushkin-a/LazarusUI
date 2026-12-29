@@ -124,7 +124,10 @@ export function useTimeField({
   const field = useTextValue(value, {
     write: (time) => writeTime(time, how),
     read: (text) => readTime(text, { ...how, ...limits }),
-    off: (time) => minutesOf(time) !== null && timeOff(time, limits),
+    off: (time) => {
+      const at = minutesOf(time)
+      return at !== null && timeOff(clock(at), limits)
+    },
   })
   /** As it is shown and submitted, `HH:mm`: one given with its seconds has none here. */
   const short = (time: string) => {

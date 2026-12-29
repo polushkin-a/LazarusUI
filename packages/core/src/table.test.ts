@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keyAt, nextSort, pageCount, pageItems, type SortValue, selectionOf, sortRows, withKeys } from './table'
+import { rowKeys, nextSort, pageCount, pageItems, type SortValue, selectionOf, sortRows, withKeys } from './table'
 
 describe('sorting rows', () => {
   const sorted = (dir: 'asc' | 'desc', ...v: SortValue[]) => sortRows(v, dir, (x) => x, 'en')
@@ -53,8 +53,8 @@ it('selection: how much of the keys, and putting some in or out', () => {
   expect(withKeys(['z', 'a'], ['a', 'b'], false)).toEqual(['z'])
 })
 
-it('keyAt is the id of a row, or else its place', () => {
-  expect([{ id: 7 }, { name: 'b' }, { id: null }, 'text'].map(keyAt)).toEqual(['7', '#1', '#2', '#3'])
+it('rowKeys uses each row’s id or place', () => {
+  expect(rowKeys([{ id: 7 }, { name: 'b' }, { id: null }, 'text'], 0)).toEqual(['7', '#1', '#2', '#3'])
 })
 
 describe('pages', () => {

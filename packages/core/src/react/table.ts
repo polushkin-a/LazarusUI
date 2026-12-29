@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { dateFormat } from '../intl'
 import { clamp } from '../math'
-import { keyAt, nextSort, pageCount, selectionOf, type SortBy, sortRows, type SortValue, withKeys } from '../table'
+import { rowKeys, nextSort, pageCount, selectionOf, type SortBy, sortRows, type SortValue, withKeys } from '../table'
 import { useControlled } from './controlled'
 
 interface Column<Row> {
@@ -73,10 +73,12 @@ export function useTable<Row>({
   // A table whose pages come from a server has only the rows of one page.
   const start = whole ? 0 : from
   // The same until the rows or the choice change: a long table is drawn again at each few rows it scrolls.
-  const keys = useMemo(
-    () => shown.map((row, i) => rowKey?.(row) ?? keyAt(row, start + (places[i] as number))),
-    [shown, places, rowKey, start],
-  )
+  const getKey = useMemo(() => {
+    if (rowKey) return (row: Row) => rowKey(row)
+    const keys = rowKeys(rows, start)
+    return (_: Row, i: number) => keys[i] as string
+  }, [rowKey, rows, start])
+  const keys = useMemo(() => shown.map((row, i) => getKey(row, places[i] as number)), [shown, places, getKey])
   const chosen = useMemo(() => new Set(selected), [selected])
   const state = useMemo(() => selectionOf(keys, selected), [keys, selected])
 

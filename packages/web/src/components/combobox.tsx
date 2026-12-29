@@ -10,7 +10,7 @@
 import { useLabels, useCombobox } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
-import { composing, useFloating } from '../a11y'
+import { chord, composing, useFloating } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, useMergedRef } from '../system'
@@ -114,6 +114,7 @@ export function Combobox({
   const {
     value,
     now,
+    missing,
     current,
     query,
     text,
@@ -134,7 +135,7 @@ export function Combobox({
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
   const ids = useFieldIds(inputProps, required, error, helper)
-  useProblem(input, undefined, !now)
+  useProblem(input, undefined, missing)
 
   const shown = arrange(found)
   const active = mark === BEST ? firstEnabled(shown) : placeOf(shown, mark)
@@ -175,6 +176,7 @@ export function Combobox({
     // An input method mid-conversion owns its keys.
     if (e.defaultPrevented || composing(e) || locked) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (chord(e)) return
       e.preventDefault()
       const at = isOpen ? Math.max(active, -1) : -1
       if (!isOpen) show()

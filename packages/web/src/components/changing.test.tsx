@@ -178,10 +178,13 @@ describe('pages that are taken away', () => {
     ['PageStrip', PageStrip],
     ['PageDots', PageDots],
   ])('%s: the last one left is the current one', (_, Pages) => {
-    const { container, rerender } = render(<Pages count={5} defaultPage={4} />)
-    rerender(<Pages count={3} defaultPage={4} />)
+    const change = vi.fn()
+    const { container, rerender } = render(<Pages count={5} defaultPage={4} onPageChange={change} />)
+    rerender(<Pages count={3} defaultPage={4} onPageChange={change} />)
     const cards = [...container.querySelectorAll('button')]
     expect(cards.map((c) => c.getAttribute('aria-current'))).toEqual([null, null, 'page'])
+    fireEvent.click(screen.getAllByRole('button')[2] as HTMLElement)
+    expect(change).not.toHaveBeenCalled()
   })
   it('PageStrip: a card held meanwhile tells the app’s latest onMove, and nothing once its page is gone', () => {
     const [first, latest] = [vi.fn(), vi.fn()]
@@ -349,6 +352,23 @@ it('a key with Alt, Ctrl or ⌘ is the browser’s: nothing moves, nothing is ta
         expect(fireEvent.keyDown(el, { key, [mod]: true })).toBe(true)
   expect(heard).not.toHaveBeenCalled()
   expect(fireEvent.keyDown(controls[0] as Element, { key: 'ArrowLeft' })).toBe(false)
+})
+
+it('modified arrows do not open a list or calendar', () => {
+  const { container } = render(
+    <>
+      <DatePicker />
+      <TimePicker />
+      <DateRangePicker />
+      <Combobox options={[]} />
+      <Select options={[]} />
+    </>,
+  )
+  const fields = container.querySelectorAll('input:not([type=hidden]), .vsl-select__head')
+  expect(fields).toHaveLength(6)
+  for (const field of fields)
+    for (const mod of ['altKey', 'ctrlKey', 'metaKey'])
+      expect(fireEvent.keyDown(field, { key: 'ArrowDown', [mod]: true })).toBe(true)
 })
 
 describe('a limit that moves under a drag', () => {

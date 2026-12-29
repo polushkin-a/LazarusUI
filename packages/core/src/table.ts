@@ -46,9 +46,17 @@ export function selectionOf(keys: readonly string[], selected: readonly string[]
   return n === keys.length ? 'all' : 'some'
 }
 
-/** What tells a row from the others without a `rowKey`: its `id`, or its place in the table (`#0`) if it has none. The
- * same object or text may stand in two places: those are two rows. */
-export const keyAt = (row: unknown, place: number): string => String((row as { id?: unknown }).id ?? `#${place}`)
+/** Reserve explicit ids across all loaded pages before assigning positional keys to rows without one. */
+export function rowKeys(rows: readonly unknown[], start: number): string[] {
+  const ids = rows.map((row) => (row as { id?: unknown }).id)
+  const taken = new Set(ids.map(String))
+  return ids.map((id, i) => {
+    if (id != null) return String(id)
+    let key = `#${start + i}`
+    while (taken.has(key)) key = `#${key}`
+    return key
+  })
+}
 
 /** The selection with `keys` put in or taken out; the rest of it stays. */
 export function withKeys(selected: readonly string[], keys: readonly string[], on: boolean): string[] {

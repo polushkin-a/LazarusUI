@@ -100,7 +100,7 @@ export function PageStrip({
       <Squish
         scale={0.92}
         a11y={{ label: labels.page(i + 1), current: on, ...(canMove && i < movable ? actions(i) : {}) }}
-        onPress={() => i !== at && setPage(i)}
+        onPress={() => !on && setPage(i)}
         style={() =>
           sized(t, {
             width: 34,
