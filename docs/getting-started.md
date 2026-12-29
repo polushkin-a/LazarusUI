@@ -4,7 +4,8 @@ VesselUI is a React component library with **one design and two renderers**: `@v
 `@vessel-ui/native` for React Native (iOS, Android and the web through react-native-web). Both are driven by
 `@vessel-ui/core` — a pure TypeScript engine with the palettes, theme tokens, grid maths and icons.
 
-This guide covers the DOM package; for the other one see [React Native](native.md). Everything here works the same in Vite, Next.js, Remix or any React 19 app.
+This guide covers the DOM package; for the other one see [React Native](native.md). Everything here works the same in Vite, Next.js, Remix or any React 19 app; for tests and a server of your own see
+[Tests and the server](#tests-and-the-server).
 
 ## Install
 
@@ -28,6 +29,23 @@ CSS-in-JS runtime: every component imports its own plain CSS file, so your bundl
 Next.js, webpack (with `css-loader`) and Parcel do. Only the CSS of the components you import ends up in your bundle.
 
 In Next.js the components work from Server Components as they are: their modules are marked `'use client'`.
+
+### Tests and the server
+
+Node can't import CSS. Where it runs the packages by itself, not through your bundler, they have to be bundled too:
+
+```ts
+// Vitest: vitest.config.ts
+export default defineConfig({ test: { server: { deps: { inline: [/@vessel-ui/] } } } })
+
+// Vite with server rendering (Remix, React Router, your own server): vite.config.ts
+export default defineConfig({ ssr: { noExternal: [/@vessel-ui/] } })
+
+// Next.js with the Pages Router: next.config.js (the App Router needs nothing)
+module.exports = { transpilePackages: ['@vessel-ui/web'] }
+```
+
+A server that is started with plain `node` takes the build your bundler makes of it.
 
 ## Set up the theme
 

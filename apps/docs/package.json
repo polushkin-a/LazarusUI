@@ -14,10 +14,10 @@
   },
   "dependencies": {
     "@vessel-ui/web": "0.1.0",
+    "marked": "^18.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "sucrase": "^3.35.1",
-    "marked": "^18.4.2"
+    "sucrase": "^3.35.1"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

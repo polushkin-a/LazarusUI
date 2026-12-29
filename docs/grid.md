@@ -120,6 +120,12 @@ step a rule refuses is not offered), the ↻ turn, and the keyboard ("No room he
 previewed layout itself; with `GridView` commit `previewMove(items, key, box, cols, rows, rules).layout` (return
 false when `valid` is false and the tile glides back).
 
+## What is in a tile
+
+While the grid is edited, a tile is one button: a press selects it, and nothing in it can be pressed or reached with
+Tab. `liveTile` says which tiles keep their own controls. In `GridCanvas` the text of a tile is still there for a
+screen reader; in `GridView` the tile is read by its name.
+
 ## Speed
 
 A tile is drawn again only when its own item, state or size changes. Give `renderTile` a function that stays the same

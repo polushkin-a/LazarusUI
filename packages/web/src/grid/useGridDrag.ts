@@ -183,7 +183,11 @@ export function useGridDrag<T extends GridItem>({
     const d = dragRef.current
     if (!d) return
     const drop = dropFor(d)
-    if (!drop) return setPreview(null) // it was removed meanwhile
+    if (!drop) {
+      // It was removed meanwhile: nothing is left to carry over the edge.
+      setEdge(0)
+      return setPreview(null)
+    }
     const cell = `${live.current.page}:${drop.box.x}:${drop.box.y}`
     if (!force && cell === lastMoveCell.current) return
     lastMoveCell.current = cell
@@ -324,7 +328,7 @@ export function useGridDrag<T extends GridItem>({
     d.dy = (e.clientY - d.cy) / s
     // Cross-page flip: hold the tile past the flip zone's edge (portrait: left/right, landscape: top/bottom).
     const zone = (flipZone?.() ?? areaRef.current)?.getBoundingClientRect()
-    if (zone) {
+    if (zone && live.current.items.some((w) => w.key === d.key)) {
       const [lo, hi, at] = vertical ? [zone.top, zone.bottom, e.clientY] : [zone.left, zone.right, e.clientX]
       setEdge(at > hi ? 1 : at < lo ? -1 : 0)
     }
@@ -369,11 +373,11 @@ export function useGridDrag<T extends GridItem>({
   useLayoutEffect(() => {
     if (dragRef.current) paint()
   })
-  // A flip mid-drag changes the page under a still cursor, live data the tiles around it, and a new cell size the cell
-  // it is over: preview the drop anew.
+  // A flip mid-drag changes the page under a still cursor, live data the tiles around it, a new cell size the cell it is
+  // over, and other rules what they allow: preview the drop anew.
   useEffect(() => {
     if (dragRef.current) refreshPreview(true)
-  }, [page, items, cols, rows, step])
+  }, [page, items, cols, rows, step, rules])
 
   /** A tile is pressed or lifted. */
   const busy = () => !!(dragRef.current || pressEnd.current)

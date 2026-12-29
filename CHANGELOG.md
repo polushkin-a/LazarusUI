@@ -18,4 +18,15 @@ The first release.
   with gestures.
 - `@vessel-ui/core`: 23 palettes, `createTheme`, 294 icons, the grid's engine and its collision rules.
 
+What reads or behaves differently from the sources of before:
+
+- Numbers: a mark that the user's language doesn't set thousands apart with is the decimal one, so "1.234" is 1.234 in
+  Russian and 1234 in German. "1.234,5" and "1,234.5" are the same number everywhere.
+- Dates: months are written so that no two look the same in any language, and are read back as they are written.
+- A text that a `DatePicker`, a `DateRangePicker` or a `TimePicker` can't read keeps its form from being sent. A
+  `TimePicker` submits `HH:mm`, whatever seconds it was given.
+- A disabled link (`render`, `renderLink`) has no `href`.
+- `GridCanvas`: nothing in a tile can be reached with Tab, but in a `liveTile`.
+- A `DropArea` or a `PathField` that is off no longer leaves a dropped file to the browser, which opened it.
+
 Used the sources from this repository before? [Every renamed prop](docs/MIGRATION.md).

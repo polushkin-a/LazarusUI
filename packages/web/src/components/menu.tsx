@@ -29,7 +29,7 @@ const REST = 200
 /** A menu card (APG menu): one tab stop; ↑/↓ move between items, Home / End jump, typing a letter jumps to the next
  * item that starts with it, → opens a submenu and ← leaves it, Escape calls `onClose`. Disabled items stay focusable
  * (APG) but do nothing. The tab stop stays on the last focused item. */
-export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props }: MenuProps) {
+export function Menu({ items, onClose, onKeyDown, onFocus, onBlur, onPointerLeave, ref, ...props }: MenuProps) {
   const roving = useRovingKeys({
     items: MENU_ITEMS,
     orientation: 'vertical',
@@ -41,7 +41,17 @@ export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props 
   const merged = useMergedRef(root, ref)
   const first = items.findIndex(isItem)
   const [active, setActive] = useState(first)
-  const stop = isItem(items[active]) ? active : first
+  // The item at that place, or the last one before it.
+  const near = items.map(isItem).lastIndexOf(true, Math.max(active, 0))
+  const stop = near < 0 ? first : near
+  // An item that goes while it has the focus takes that with it, and the keys no longer reach the menu: the one in its
+  // place takes it over. React says nothing of such a blur, but of any other it does.
+  const inside = useRef(false)
+  useIsoLayoutEffect(() => {
+    if (!inside.current || document.activeElement !== document.body) return
+    const row = root.current?.querySelector<HTMLElement>(`${MENU_ITEMS}[tabindex="0"]`)
+    ;(row ?? root.current)?.focus({ preventScroll: true })
+  })
   /** The submenu that is open, by the key of its item, and whether the focus goes into it. */
   const [sub, setSub] = useState<{ at: string | number; focus: boolean } | null>(null)
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -123,9 +133,19 @@ export function Menu({ items, onClose, onKeyDown, onPointerLeave, ref, ...props 
     <div
       role="menu"
       aria-orientation="vertical"
+      // With no item left the focus stays here, and Esc works.
+      tabIndex={first < 0 ? -1 : undefined}
       {...native}
       ref={merged}
       onKeyDown={onKey}
+      onFocus={(e) => {
+        onFocus?.(e)
+        inside.current = true
+      }}
+      onBlur={(e) => {
+        onBlur?.(e)
+        inside.current = false
+      }}
       onPointerLeave={(e) => {
         onPointerLeave?.(e)
         wait()

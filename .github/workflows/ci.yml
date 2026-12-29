@@ -36,6 +36,27 @@ jobs:
       - run: npm run build && npm run build:check
       # The committed CSS sheet and icon set are what their generators write.
       - run: npm run css && npm run icons && git diff --exit-code
+  # The repository on Windows: other paths, other line ends, and npm is a batch file there.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Each a step of its own: PowerShell only stops at the last command of a line of several.
+      - run: npm run typecheck
+      - run: npx biome check --error-on-warnings .
+      - run: npm run check:examples
+      - run: npm run css
+      - run: npm run icons
+      - run: git diff --exit-code
+      - run: npm run test
+      - run: npm run build
+      - run: npm run build:check
+      - run: npm run docs:build
   site:
     runs-on: ubuntu-latest
     steps:

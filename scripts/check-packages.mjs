@@ -4,19 +4,17 @@
 // 1. TypeScript finds the types of every entry, with the resolution of bundlers and with that of Node.
 // 2. Vite builds an app with all of @vessel-ui/web, and one with a single component, which takes in little else.
 // 3. Every package a build imports is one it asks for, and it asks for no other.
-// 4. Node runs @vessel-ui/core as it is.
+// 4. Node runs @vessel-ui/core as it is, and a server that Vite has bundled with @vessel-ui/web.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
+import { command, npm, ROOT } from './run.mjs'
 import { importsOf } from './typescript.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Inside node_modules: React and the other peers are found further up, @vessel-ui right here.
 const APP = path.join(ROOT, 'node_modules/.cache/vessel-ui-app')
-const run = (cmd, args, cwd = APP) =>
-  execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+const run = (cmd, args) => execFileSync(cmd, args, { cwd: APP, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
 
 rmSync(APP, { recursive: true, force: true })
 mkdirSync(APP, { recursive: true })
@@ -40,10 +38,11 @@ function checkDependencies(name, dir) {
 const entries = []
 for (const name of ['core', 'web', 'native']) {
   const dist = path.join(ROOT, 'packages', name, 'dist')
-  const [{ filename, size, entryCount }] = JSON.parse(run('npm', ['pack', dist, '--json', '--silent']))
+  const [{ filename, size, entryCount }] = JSON.parse(run(...npm('pack', dist, '--json', '--silent')))
   const at = path.join(APP, 'node_modules/@vessel-ui', name)
   mkdirSync(at, { recursive: true })
-  run('tar', ['-xzf', filename, '-C', at, '--strip-components=1'])
+  // By relative paths: a tar that isn't of Windows takes `C:` for the name of a computer.
+  run('tar', ['-xzf', filename, '-C', `node_modules/@vessel-ui/${name}`, '--strip-components=1'])
   console.log(`@vessel-ui/${name}: ${entryCount} files, ${Math.round(size / 1024)} kB packed`)
   checkDependencies(name, at)
 
@@ -87,7 +86,7 @@ for (const [module, moduleResolution] of [
   }
   writeFileSync(path.join(APP, config), JSON.stringify({ compilerOptions, files: ['all.ts', 'use.tsx'] }))
   try {
-    run('npx', ['tsc', '-p', config])
+    run(...command('typescript', 'tsc', ['-p', config]))
   } catch (e) {
     console.error(e.stdout)
     process.exit(1)
@@ -123,8 +122,27 @@ if (!sizes.web.css) throw new Error('The build has no CSS')
 if (sizes.root.js > sizes.one.js * 1.2) throw new Error('A component from the root entry takes in more than it needs')
 if (!modules.web.some((id) => id.endsWith('all-icons.js'))) throw new Error('all-icons registers nothing')
 
+// The setting of docs/getting-started.md for a server and for tests: Vite takes the packages in, and Node runs what it made.
+writeFileSync(
+  path.join(APP, 'server.tsx'),
+  `import { Button, DatePicker, getTheme, VesselProvider } from '@vessel-ui/web'
+import { renderToString } from 'react-dom/server'
+console.log(renderToString(<VesselProvider theme={getTheme('oceanic', 'light')}><Button>Save</Button><DatePicker /></VesselProvider>))
+`,
+)
+await build({
+  root: APP,
+  configFile: false,
+  logLevel: 'error',
+  ssr: { noExternal: [/@vessel-ui/] },
+  build: { ssr: 'server.tsx', outDir: 'server' },
+})
+const html = run(process.execPath, ['server/server.js'])
+if (!/class="[^"]*vsl-button/.test(html)) throw new Error(`A server draws no button: ${html}`)
+console.log(`server: ${html.length} characters of HTML`)
+
 console.log(
-  run('node', [
+  run(process.execPath, [
     '-e',
     "import('@vessel-ui/core').then((c) => console.log('node:', c.getTheme('oceanic', 'light').primary))",
   ]).trim(),

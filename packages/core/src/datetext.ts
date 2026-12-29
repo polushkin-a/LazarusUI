@@ -1,6 +1,6 @@
 // A date as people type and read it: the locale's way, or by a pattern of the app's own ("dd.MM.yyyy", "d MMM yyyy").
 import { type DayLimits, type DayParts, dayOff, dayParts, formatDay, isoDay } from './calendar'
-import { numberFormat } from './intl'
+import { dateFormat, numberFormat } from './intl'
 import { latinDigits } from './number'
 
 /** How a date field writes its day. */
@@ -44,19 +44,37 @@ export function dayOrder({ locale, format }: DayFormat): { order: Key[]; pattern
   return { order, pattern: shown.replace('2001', 'yyyy').replace('11', 'mm').replace('22', 'dd'), named: false }
 }
 
-/** The name of a month as it stands in a date ("1 марта"), without the full stop of a short one. */
-function monthName(m: number, month: 'long' | 'short', locale?: string): string {
-  const say = (n: number, options: Intl.DateTimeFormatOptions) =>
-    formatDay(isoDay({ y: 2001, m: n, d: 1 }) as string, locale, options)
+const WORD = /\p{L}[\p{L}\p{M}]*/gu
+type NameLength = 'long' | 'short'
+const nameLists = new Map<string, string[]>()
+
+/** The names of the months as they stand in a date ("1 марта"), without the full stop of a short one. */
+function monthNames(month: NameLength, locale?: string): string[] {
+  const key = `${month} ${locale}`
+  const known = nameLists.get(key)
+  if (known) return known
+  const say = (options: Intl.DateTimeFormatOptions) =>
+    Array.from({ length: 12 }, (_, i) =>
+      dateFormat(locale, { calendar: 'gregory', timeZone: 'UTC', ...options }).formatToParts(Date.UTC(2001, i, 1)),
+    )
+  const text = (parts: Intl.DateTimeFormatPart[]) => parts.map((p) => p.value).join('')
+  const dates = say({ day: 'numeric', month })
   // The longest word of the date: "1 de marzo", "1. März".
-  const word = (n: number) =>
-    [...say(n, { day: 'numeric', month }).matchAll(/\p{L}[\p{L}\p{M}]*/gu)]
-      .map((w) => w[0])
-      .reduce((x, y) => (y.length > x.length ? y : x), '')
-  const name = word(m)
-  // A language that counts its months has the same word in each ("3月", "tháng 3"), or none: the month by itself.
-  return name && name !== word((m % 12) + 1) ? name : say(m, { month })
+  const words = dates.map((d) => (text(d).match(WORD) ?? []).reduce((x, y) => (y.length > x.length ? y : x), ''))
+  // Not enough where a name is more than a word ("ม.ค.", "арван нэгдүгээр сар"): there it is what the platform calls
+  // the month. A language that counts its months may have a number there: then the month by itself ("3月").
+  const alone = say({ month })
+  const names =
+    new Set(words).size === 12
+      ? words
+      : dates.map((d, i) => {
+          const name = (d.find((p) => p.type === 'month') as Intl.DateTimeFormatPart).value
+          return /\p{L}/u.test(name) ? name : text(alone[i] as Intl.DateTimeFormatPart[])
+        })
+  nameLists.set(key, names)
+  return names
 }
+const monthName = (m: number, month: NameLength, locale?: string) => monthNames(month, locale)[m - 1] as string
 
 /** An ISO day as the field shows it; what is no such day as it is. */
 export function writeDay(iso: string, { locale, format }: DayFormat): string {
@@ -74,18 +92,29 @@ export function writeDay(iso: string, { locale, format }: DayFormat): string {
     .join('')
 }
 
-/** The month a word names, by its first letters ("mar", "Sept"; three at least, or the whole of a short one, "三月"),
- * or null. */
-function takeMonth(text: string, locale?: string): number | null {
-  for (const [word] of text.matchAll(/\p{L}[\p{L}\p{M}]+/gu)) {
-    const typed = word.toLocaleLowerCase(locale)
-    const named = Array.from({ length: 12 }, (_, i) => i + 1).filter((m) =>
-      (['long', 'short'] as const).some((w) => {
-        const name = monthName(m, w, locale).toLocaleLowerCase(locale)
-        return typed.length > 2 ? name.startsWith(typed) : name === typed
-      }),
-    )
-    if (named.length === 1) return named[0] as number
+/** In small letters, "ก.พ." without its full stops, and a space for whatever else is no letter or digit. */
+const plainWords = (text: string, locale?: string) =>
+  text
+    .toLocaleLowerCase(locale)
+    .replace(/([\p{L}\p{M}])\.(?=\p{L})/gu, '$1')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .trim()
+
+/** The month a text names: in full, or by the first letters of the name ("mar", "Sept"; three at least). `null` when it
+ * names none, or could be several. */
+function takeMonth(typed: string, locale?: string): number | null {
+  const text = plainWords(typed, locale)
+  const names = (['long', 'short'] as const).flatMap((w) =>
+    monthNames(w, locale).map((name, i) => ({ name: plainWords(name, locale), m: i + 1 })),
+  )
+  // The longest: "арван нэгдүгээр сар" has the name of another month in it.
+  const full = names
+    .filter(({ name }) => ` ${text} `.includes(` ${name} `))
+    .sort((a, b) => b.name.length - a.name.length)[0]
+  if (full) return full.m
+  for (const [word] of text.matchAll(WORD)) {
+    const named = new Set(names.filter(({ name }) => word.length > 2 && name.startsWith(word)).map(({ m }) => m))
+    if (named.size === 1) return [...named][0] as number
   }
   return null
 }

@@ -1,6 +1,7 @@
 // A component drawn as the app's own link: `render`, `renderLink`, and `href` where there is one.
-import { createEvent, fireEvent, render, screen } from '@testing-library/react'
-import { type ComponentProps, createRef } from 'react'
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { type ComponentProps, createRef, useState } from 'react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { Breadcrumbs, Button, Card, Fab, IconButton, Link, ListRow, Menu, MenuButton, Pagination } from './index'
 
@@ -105,6 +106,64 @@ describe('render', () => {
     expect([press(a), press(b), own.mock.calls]).toEqual([[], [], []])
   })
 
+  it('a disabled link has no address to open from the browser’s menu, and has it back once it is on', () => {
+    const at = (off: boolean, to = '/x') => (
+      <>
+        <Button disabled={off} render={<RouterLink to={to} />}>
+          A
+        </Button>
+        <Button loading={off} render={<a href={to}>B</a>} />
+        <Menu items={[{ label: 'C', disabled: off, render: <RouterLink to={to} /> }]} />
+        <Button disabled={off} render={<button type="submit" />}>
+          D
+        </Button>
+      </>
+    )
+    const { container, rerender } = render(at(true))
+    const all = [...container.querySelectorAll('a')]
+    const now = () => all.map((a) => [a.getAttribute('href'), a.getAttribute('role')])
+    const [a, b, c] = [
+      [null, 'link'],
+      [null, 'link'],
+      [null, 'menuitem'],
+    ]
+    expect(now()).toEqual([a, b, c])
+    // Another render, with another address: still none.
+    rerender(at(true, '/y'))
+    expect(now()).toEqual([a, b, c])
+    rerender(at(false, '/y'))
+    expect(now().map(([href]) => href)).toEqual(['/y', '/y', '/y'])
+    expect([...container.querySelectorAll('a')]).toEqual(all)
+    rerender(at(true, '/y'))
+    rerender(at(false, '/z'))
+    expect(now().map(([href]) => href)).toEqual(['/z', '/z', '/z'])
+    expect(screen.getByRole('button', { name: 'D' })).toBeTruthy()
+  })
+
+  it('…also when the link draws itself anew, and in the HTML of a server where the link is a plain one', async () => {
+    let move = (_: string) => {}
+    function Moving(props: ComponentProps<'a'>) {
+      const [to, setTo] = useState('/x')
+      move = setTo
+      return <RouterLink {...props} to={to} />
+    }
+    const at = (off: boolean) => (
+      <Button disabled={off} render={<Moving />}>
+        A
+      </Button>
+    )
+    const { rerender } = render(at(true))
+    const link = screen.getByRole('link')
+    await act(async () => move('/y'))
+    expect(link.getAttribute('href')).toBeNull()
+    rerender(at(false))
+    expect([link.getAttribute('href'), link.getAttribute('role')]).toEqual(['/y', null])
+    // A button of the app's stays one.
+    render(<Button disabled render={<Fab icon="add" aria-label="Own" />} />)
+    expect(screen.getByRole('button', { name: 'Own' }).getAttribute('role')).toBeNull()
+    expect(renderToString(<Button disabled render={<a href="/x">B</a>} />)).not.toContain('href')
+  })
+
   it('a menu entry closes the menu and goes; a disabled one does neither', () => {
     const off = vi.fn()
     const items = [
@@ -177,13 +236,19 @@ describe('renderLink', () => {
       />
     )
     const { rerender } = render(pages(0))
-    expect(links().map(([href]) => href)).toEqual(['?page=1', '?page=1', '?page=2', '?page=3', '?page=2'])
+    expect(links().map(([href]) => href)).toEqual([null, '?page=1', '?page=2', '?page=3', '?page=2'])
     const link = (name: string) => screen.getByRole('link', { name })
     expect(link('Page 1').getAttribute('aria-current')).toBe('page')
     expect(press(link('Previous page'))).toEqual([])
     expect([press(link('Page 3')), onPageChange.mock.calls]).toEqual([['?page=3'], [[2]]])
+    link('Next page').focus()
     rerender(pages(2))
     expect(press(link('Next page'))).toEqual([])
+    // The arrow at the end keeps the focus, and has its address again on the way back.
+    expect([document.activeElement, link('Next page').getAttribute('href')]).toEqual([link('Next page'), null])
+    rerender(pages(1))
+    expect(link('Next page').getAttribute('href')).toBe('?page=3')
+    rerender(pages(2))
     // Ctrl+click opens a tab: this page stays where it is.
     expect([press(link('Page 1'), { ctrlKey: true }), onPageChange.mock.calls]).toEqual([[], [[2]]])
   })

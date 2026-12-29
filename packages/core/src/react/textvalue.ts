@@ -3,7 +3,18 @@ import { useState } from 'react'
 import type { DayLimits } from '../calendar'
 import { type DayFormat, readDay, typeDay, writeDay } from '../datetext'
 import { type DayRange, NO_DAYS, type RangeProblem, type RangeRules, readRange } from '../dayrange'
-import { nearestTime, nowTime, readTime, type TimeFormat, type TimeLimits, timeOff, timesOf, writeTime } from '../time'
+import {
+  clock,
+  minutesOf,
+  nearestTime,
+  nowTime,
+  readTime,
+  type TimeFormat,
+  type TimeLimits,
+  timeOff,
+  timesOf,
+  writeTime,
+} from '../time'
 import { useControlled } from './controlled'
 
 interface ValueOptions<T> {
@@ -104,8 +115,11 @@ export function useTimeField({
     write: (time) => writeTime(time, how),
     read: (text) => readTime(text, { ...how, ...limits }),
   })
+  const at = minutesOf(field.value)
   return {
     ...field,
+    /** As it is shown and submitted, `HH:mm`: one given with its seconds has none here. */
+    value: at === null ? field.value : clock(at),
     /** The times to pick from, and the one the list opens at: the chosen or the present one, or the next after it. */
     list: () => {
       const times = timesOf({ min, max, step })

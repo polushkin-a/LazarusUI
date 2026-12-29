@@ -3,11 +3,11 @@
 // typed text is read on Enter or when focus leaves the field; ↓ in it opens the popup. Styles: ./datepicker.css. Not
 // part of the public API.
 import { useOpen } from '@vessel-ui/core/react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { composing } from '../a11y'
-import { FormValue } from '../form'
+import { FormValue, useProblem } from '../form'
 import type { IconSource } from '../Icon'
-import { cx } from '../system'
+import { cx, useMergedRef } from '../system'
 import { IconButton } from './buttons'
 import { Popover } from './popover'
 import { TextField, type TextFieldProps } from './textfield'
@@ -68,7 +68,10 @@ export function PickerField({
   readOnly = false,
   name,
   inputProps,
+  inputRef,
   className,
+  problem,
+  error,
   ...field
 }: PickerFieldProps & {
   state: { value: string; text: string; type: (text: string) => void; read: () => void; reset: () => void }
@@ -79,7 +82,11 @@ export function PickerField({
   named: boolean
   popup: (close: () => void) => ReactNode
   popupClass?: string
+  /** What is wrong with the text, in words. */
+  problem?: string
 }) {
+  const input = useRef<HTMLInputElement>(null)
+  useProblem(input, problem)
   const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
   const locked = disabled || readOnly || inputProps?.readOnly
   return (
@@ -88,6 +95,8 @@ export function PickerField({
       className={cx('vsl-date-picker', className)}
       disabled={disabled}
       readOnly={readOnly || inputProps?.readOnly}
+      error={error ?? problem}
+      inputRef={useMergedRef(input, inputRef)}
       value={state.text}
       onChange={state.type}
       inputProps={{

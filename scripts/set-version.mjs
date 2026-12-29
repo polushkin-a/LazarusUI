@@ -5,9 +5,8 @@
 import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { npm, ROOT } from './run.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const version = process.argv[2] ?? ''
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
   console.error('Which version? For example: npm run version:set 0.2.0')
@@ -34,7 +33,7 @@ for (const file of globSync('{packages,apps}/*/package.json', { cwd: ROOT })) {
   writeFileSync(at, `${JSON.stringify(pkg, null, 2)}\n`)
 }
 writeFileSync(log, dated)
-execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'], {
+execFileSync(...npm('install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'), {
   cwd: ROOT,
   stdio: 'inherit',
 })

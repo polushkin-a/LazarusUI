@@ -199,6 +199,8 @@ its own state. For `Toggle` and `Check` they are `on` and `defaultOn`, for `Chip
 Every control that takes a `name` submits its value with the `<form>` around it. A reset (`<button type="reset">`,
 `form.reset()`) puts the uncontrolled ones back to their `defaultValue`, without an `onChange`; a value you control is
 yours to reset. A `required` `Check` stops the form until it is on, with the browser's own message.
+So does a text that `DatePicker`, `DateRangePicker` or `TimePicker` can't read ("31.02."), required or not, with the
+message the field shows.
 
 `<fieldset disabled>` turns off every control in it, the ones the browser knows nothing about too: sliders, `TreeSelect`,
 `Stepper`.

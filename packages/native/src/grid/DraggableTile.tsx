@@ -84,6 +84,14 @@ export interface DraggableTileProps {
 // Static fill style for the Wiggle wrapper — a module const so it isn't an inline style literal.
 const FILL = { flex: 1 } as const
 const ABS = { position: 'absolute' } as const
+// A tile's own controls while it is edited: out of reach of touch, of a screen reader (the tile has a name of its own)
+// and, in a browser (react-native-web), of the Tab key.
+const STILL = {
+  pointerEvents: 'none',
+  importantForAccessibility: 'no-hide-descendants',
+  accessibilityElementsHidden: true,
+  inert: true,
+} as ViewProps
 
 // One tile in its chrome. Edit mode: wiggle + ✕ (no hairline — the touch edit mode has none, and
 // the web grid never draws one). Selected: 3px --vsl-primary ring, size chip and a pad on every edge; DRAG a pad to
@@ -286,7 +294,7 @@ export function DraggableTile({
           >
             {/* Editing: the tile's own controls are inert — a tap selects the tile, never fires what's in it (the web
                 grid's pointer-events: none). The tile gesture above still gets every touch. */}
-            <View pointerEvents={editing && !live ? 'none' : 'auto'} style={FILL}>
+            <View {...(editing && !live && STILL)} style={FILL}>
               {renderContent()}
             </View>
             <Animated.View

@@ -4,10 +4,14 @@
 // and src/api-native.json, the same for @vessel-ui/native. The docs' API tables read them, so they can never drift from
 // the code.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import path, { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as ts from 'typescript/ast'
+import { posix } from '../../../scripts/run.mjs'
 import { parse as parseText } from '../../../scripts/typescript.mjs'
+
+/** With forward slashes, on Windows too: files are told apart by them below, and named with them in the result. */
+const join = (...parts) => posix(path.join(...parts))
 
 const here = dirname(fileURLToPath(import.meta.url))
 const web = join(here, '../../../packages/web/src')
@@ -141,6 +145,7 @@ function read(files, root) {
 const own = (d) => ({ typeName: d.name, getSourceFile: () => d.getSourceFile() })
 
 const write = (name, api) => {
+  if (Object.keys(api).length < 10) throw new Error(`${name}: only ${Object.keys(api).length} components found`)
   writeFileSync(join(here, '../src', name), `${JSON.stringify(api, null, 2)}\n`)
   console.log(`${name}: ${Object.keys(api).length} components`)
 }

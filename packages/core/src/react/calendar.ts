@@ -112,8 +112,9 @@ export function useRangeCalendar({
     setBegun('')
     setOver('')
   }
-  // With one end given (typed into a field), a pick is the other one.
-  const start = begun || (value.every(Boolean) ? '' : value.find(Boolean)) || ''
+  // With one end given (typed into a field), a pick is the other one. New limits may leave it out: then nothing is begun.
+  const first = begun || (value.every(Boolean) ? '' : value.find(Boolean)) || ''
+  const start = first && !month.off(first) ? first : ''
   const reaches = (day: string) =>
     !month.off(day) && !isBlocked(start, day, { isDayDisabled: options.isDayDisabled, acrossDisabled })
   const shown = start ? inOrder(start, over && reaches(over) ? over : start) : value

@@ -69,7 +69,7 @@ export function TimePicker({
           <OptionList
             {...time.list()}
             t={t}
-            value={time.value.slice(0, 5)}
+            value={time.value}
             onPick={(o) => {
               time.put(o.value)
               close()

@@ -9,51 +9,61 @@ export function latinDigits(text: string, locale?: string): string {
   return [...text].map((c) => (own.includes(c) ? String(own.indexOf(c)) : c)).join('')
 }
 
-/** What stands before the decimals in a locale: "." or ",". */
+/** What stands before the decimals in a locale: "," or else ".", for a mark of its own too ("٫"). */
 const decimalMark = (locale?: string) =>
-  latinDigits(numberFormat(locale, { minimumFractionDigits: 1 }).format(1.5), locale).replace(/\d/g, '')
+  numberFormat(locale, { minimumFractionDigits: 1 }).format(1.5).includes(',') ? ',' : '.'
 
 /** Spaces and apostrophes, and the Arabic mark: they set thousands apart and are never the decimal mark. */
 const APART = "\\s\\u00a0\\u202f'’\\u066c"
 const THOUSANDS = new RegExp(`(\\d)[${APART}](?=\\d{3}(?!\\d))`, 'g')
 
+/** What a locale sets thousands apart with: "," in English, "." in German, a space in Russian. */
+const groupMark = (locale?: string) =>
+  latinDigits(numberFormat(locale).format(1234567), locale).replace(/\d/g, '').slice(0, 1)
+
 /** Takes the marks a locale sets thousands apart with out of a number: those of `writeNumber`, wherever they stand. */
 export const ungroup = (text: string, locale?: string): string => {
-  const mark = latinDigits(numberFormat(locale).format(1234567), locale).replace(/\d/g, '').slice(0, 1)
+  const mark = groupMark(locale)
   return text.replace(new RegExp(`[${APART}${mark === '.' || mark === ',' ? mark : ''}]`, 'g'), '')
 }
 
 /** Thousands set apart: a group of one to three digits, not a zero, and then groups of three. */
-const GROUPED = {
-  '.': /(^|\D)[1-9]\d{0,2}(\.\d{3})+(?!\d)/,
-  ',': /(^|\D)[1-9]\d{0,2}(,\d{3})+(?!\d)/,
+const GROUPED = /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/
+
+/** Digits with the points and commas between them → the same with a decimal point only. */
+function plain(num: string, locale?: string): string {
+  const marks: string[] = num.match(/[.,]/g) ?? []
+  const last = marks.at(-1)
+  const once = marks.indexOf(last as string) === marks.length - 1
+  const own = decimalMark(locale)
+  // Thousands and no decimals: "1.234.567" anywhere, "1.234" only where the locale writes it so.
+  if (GROUPED.test(num) && (!once || (last !== own && last === groupMark(locale)))) return num.replace(/[.,]/g, '')
+  // Else the last mark is the decimal one, whatever the locale; one that stands there more than once is not.
+  const point = once ? last : own
+  return num.replace(point === '.' ? /,/g : /\./g, '').replace(',', '.')
 }
 
 /**
  * The number in a typed text, written the locale's way or with a decimal point: "1 234,5" and "1.234,5" are 1234.5 in
- * German, and so is "1234.5"; in English "1,234.5" is, and "1,5" is 1.5. Letters around it (a unit) don't matter.
- * `null` when there is no number.
+ * German, and so is "1234.5"; in English "1,234.5" is, and "1,5" is 1.5. With both marks in it the last one is the
+ * decimal mark in every language: a number copied from elsewhere keeps its size. Letters around it (a unit) don't
+ * matter. `null` when there is no number.
  *
  * `written`: the text is one that `writeNumber` wrote and someone has since changed, so the locale's marks between
  * thousands mean nothing, however many digits now stand between them ("1,234" with a 5 typed after it is 12345).
  */
 export function parseNumber(text: string, locale?: string, written = false): number | null {
-  const mark = decimalMark(locale)
-  // Minus signs of any kind to "-", and what sets thousands apart out.
-  let s = latinDigits(written ? ungroup(text, locale) : text, locale)
+  // Out go the marks of a text's direction and what sets thousands apart; minus signs of any kind become "-", and a
+  // decimal mark of the locale's own ("٫") a ".".
+  const s = latinDigits(written ? ungroup(text, locale) : text, locale)
+    .replace(/[\u200e\u200f\u061c]/g, '')
     .replace(/[\u2212\u2013\uFF0D]/g, '-')
     .replace(THOUSANDS, '$1')
-  // The other mark sets thousands apart ("1.234" in German, "1,234" in English) unless it can't ("1.5", "0,125",
-  // "1234.567"): then a lone one was meant as the decimal mark.
-  if (mark === '.') {
-    if (/^[^.,]*,\d[^.,]*$/.test(s) && !GROUPED[','].test(s)) s = s.replace(',', '.')
-    s = s.replace(/,/g, '')
-  } else {
-    if (s.includes(mark) || GROUPED['.'].test(s)) s = s.replace(/\./g, '')
-    s = s.replace(mark, '.')
-  }
-  const m = /(-\s*)?(\d+\.?\d*|\.\d+)/.exec(s)
-  return m ? Number(`${m[1] ? '-' : ''}${m[2]}`) : null
+    .replace(/\u066b/g, '.')
+  const m = /(-\s*)?([.,]?\d(?:[\d.,]*\d)?)/.exec(s)
+  if (!m) return null
+  const n = Number.parseFloat(plain(m[2] as string, locale))
+  return m[1] ? -n : n
 }
 
 /** A number typed over one that `String` wrote, as a stepper's is: "1.234" is that number in every locale, and the rest

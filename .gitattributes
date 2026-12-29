@@ -1,0 +1,2 @@
+# Line ends of LF everywhere: the checks compare files byte by byte, and Biome formats with LF.
+* text=auto eol=lf

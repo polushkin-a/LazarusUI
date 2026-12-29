@@ -5,9 +5,8 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { npm, ROOT } from './run.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const publish = args.includes('--publish')
 const notes = args.includes('--notes') ? args[args.indexOf('--notes') + 1] : null
@@ -39,7 +38,7 @@ if (notes) writeFileSync(notes, part ? part.slice(part.indexOf('\n')).trim() : '
 
 /** Is this very version on npm? Only its "not found" means no: a network error must not look like one. */
 function onNpm(name) {
-  const r = spawnSync('npm', ['view', `${name}@${version}`, 'version', '--json'], { encoding: 'utf8' })
+  const r = spawnSync(...npm('view', `${name}@${version}`, 'version', '--json'), { encoding: 'utf8' })
   if (r.status === 0) return r.stdout.trim() !== ''
   if (/E404/.test(r.stdout + r.stderr)) return false
   return fail(`npm view ${name}: ${r.stderr}`)
@@ -53,7 +52,7 @@ for (const { name, dist } of packages) {
   }
   const flags = publish ? (process.env.GITHUB_ACTIONS ? ['--provenance'] : []) : ['--dry-run']
   console.log(`${publish ? 'Publishing' : 'Would publish'} ${name}@${version} as ${tag}`)
-  const { status } = spawnSync('npm', ['publish', dist, '--access', 'public', '--tag', tag, ...flags], {
+  const { status } = spawnSync(...npm('publish', dist, '--access', 'public', '--tag', tag, ...flags), {
     stdio: 'inherit',
   })
   if (status !== 0) fail(`${name} did not go out. Those before it did: run this again to go on from here.`)

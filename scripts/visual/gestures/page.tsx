@@ -1,6 +1,9 @@
 // The page gestures.mjs opens: one case per `?case=`. What a case reports stands in #out, as JSON.
 import {
   Button,
+  DatePicker,
+  DropArea,
+  Menu,
   ContextMenu,
   DateRangePicker,
   type DayRange,
@@ -193,7 +196,14 @@ function Board() {
                 </button>
               </div>
             ) : (
-              <span>{i.key}</span>
+              <span>
+                {i.key}
+                {i.key === 'b' && (
+                  <button type="button" onClick={() => setPressed((n) => n + 1)}>
+                    Still
+                  </button>
+                )}
+              </span>
             )
           }
         />
@@ -313,12 +323,36 @@ function Menus() {
   )
 }
 
+/** A form with a date in it, a place for files that is off, and a menu whose items go. */
+function Forms() {
+  const [sent, setSent] = useState<string[]>([])
+  const [names, setNames] = useState(['One', 'Two', 'Three'])
+  const [files, setFiles] = useState(0)
+  return (
+    <Page out={{ sent, files }}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          setSent([...sent, String(new FormData(e.currentTarget).get('day'))])
+        }}
+      >
+        <DatePicker id="day" name="day" label="Day" locale="en-GB" />
+        <Button type="submit">Send</Button>
+      </form>
+      <DropArea id="off" title="Off" state="disabled" onFiles={() => setFiles(files + 1)} />
+      <DropArea id="on" title="On" onFiles={() => setFiles(files + 1)} />
+      <Menu items={names.map((label) => ({ label, onClick: () => setNames(names.filter((n) => n !== label)) }))} />
+    </Page>
+  )
+}
+
 const CASES: Record<string, () => ReactNode> = {
   Dates,
   Menus,
   Scrolled,
   Sliders,
   Dialogs,
+  Forms,
   Grid,
   Pages,
   Board,

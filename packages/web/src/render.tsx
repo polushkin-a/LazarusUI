@@ -1,5 +1,6 @@
 'use client'
-import { cloneElement, type ComponentProps, type MouseEvent, type ReactElement } from 'react'
+import { cloneElement, type ComponentProps, type MouseEvent, type ReactElement, type RefObject, useRef } from 'react'
+import { useIsoLayoutEffect } from './a11y'
 import { cx, useMergedRef } from './system'
 
 type Props = Record<string, unknown>
@@ -26,6 +27,35 @@ function merge(ours: Props, theirs: Props): Props {
 /** A click that opens a link elsewhere (a new tab, a download): the page stays, so nothing should change on it. */
 export const elsewhere = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 
+/** Takes the address off a link of the app's while it is `off`, and gives it back: a disabled link that keeps it still
+ * opens from the browser's own menu. In the DOM, since only the link itself knows which of its props makes the address
+ * and may draw itself anew; drawn as another element it would lose the focus. */
+function useNoAddress(link: RefObject<HTMLElement | null>, off: boolean) {
+  useIsoLayoutEffect(() => {
+    const el = link.current
+    if (!off || !el) return
+    let kept: string | null = null
+    // Without its address it is no link by itself.
+    const named = el.hasAttribute('role')
+    const strip = () => {
+      const href = el.getAttribute('href')
+      if (href === null) return
+      kept = href
+      el.removeAttribute('href')
+      if (!named) el.setAttribute('role', 'link')
+    }
+    strip()
+    const watch = new MutationObserver(strip)
+    watch.observe(el, { attributes: true, attributeFilter: ['href'] })
+    return () => {
+      watch.disconnect()
+      // Drawn with a new one it has it already.
+      if (kept !== null && !el.hasAttribute('href')) el.setAttribute('href', kept)
+      if (!named) el.removeAttribute('role')
+    }
+  })
+}
+
 /**
  * A component's own `<button>` or `<a>`, or the app's element in its place (`render={<RouterLink to="/x" />}`). A link
  * has no `disabled`: it stops taking clicks and the focus instead, and `data-disabled` is there for the CSS.
@@ -44,18 +74,26 @@ export function Slot({
   target?: string
 } & ComponentProps<'button'>) {
   const theirs = (render?.props ?? {}) as Props
-  const ref = useMergedRef(ours.ref, theirs.ref as typeof ours.ref)
+  const off = !!disabled || ours['aria-disabled'] === true
+  const element = useRef<HTMLButtonElement>(null)
+  const plain = render?.type === 'a'
+  const custom = !!render && typeof render.type !== 'string'
+  useNoAddress(element, off && custom)
+  const ref = useMergedRef(ours.ref, theirs.ref as typeof ours.ref, element)
   if (Tag === 'button' && !render) return <button type={type ?? 'button'} disabled={disabled} {...ours} />
-  const off = disabled || ours['aria-disabled'] === true
   const link: Props = {
     ...ours,
     ...(Tag === 'a' && type && { type }),
     ...(off && { 'aria-disabled': true, onClick: (e: MouseEvent) => e.preventDefault() }),
+    // Without its address a link takes no focus by itself.
+    ...(off && (custom || plain) && { tabIndex: ours.tabIndex ?? 0 }),
+    ...(off && plain && { role: ours.role ?? 'link' }),
     ...(disabled && { 'data-disabled': true, tabIndex: -1 }),
   }
   if (!render) return <a {...link} {...(disabled && { href: undefined, role: 'link', tabIndex: undefined })} />
   return cloneElement(render, {
     ...merge(link, off ? { ...theirs, onClick: undefined, ...(disabled && { tabIndex: undefined }) } : theirs),
+    ...(off && plain && { href: undefined }),
     ref,
   } as Props)
 }

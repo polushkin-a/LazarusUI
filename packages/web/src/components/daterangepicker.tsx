@@ -9,11 +9,11 @@
 import { useLabels, useLocale, useOpen, useRangeField } from '@vessel-ui/core/react'
 import type { DayLimits, DayRange, LabelsOf } from '@vessel-ui/core'
 import { dayOrder } from '@vessel-ui/core/internal'
-import type { KeyboardEvent, Ref } from 'react'
+import { type KeyboardEvent, type Ref, useRef } from 'react'
 import { composing } from '../a11y'
-import { FormValue, useDisabled } from '../form'
+import { FormValue, useDisabled, useProblem } from '../form'
 import { Icon } from '../Icon'
-import { type CSSVars, cx } from '../system'
+import { type CSSVars, cx, useMergedRef } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
 import { PickerPopup, type PickerFieldProps } from './pickerfield'
 import { RangeCalendar, type RangeCalendarProps } from './rangecalendar'
@@ -87,6 +87,10 @@ export function DateRangePicker({
   const { pattern, named } = dayOrder({ locale, format })
   const problem = days.problems[0] ?? days.problems[1]
   const wrong = error ?? (problem && labels[problem])
+  const inputs = [useRef<HTMLInputElement>(null), useRef<HTMLInputElement>(null)] as const
+  useProblem(inputs[0], days.problems[0] && labels[days.problems[0]])
+  useProblem(inputs[1], days.problems[1] && labels[days.problems[1]])
+  const refs = [useMergedRef(inputs[0], fromProps?.ref), useMergedRef(inputs[1], toProps?.ref)] as const
   const from = useFieldIds(fromProps, required, wrong, helper)
   const to = useFieldIds(toProps, required, wrong, helper)
   // One line under the field describes both halves.
@@ -108,6 +112,7 @@ export function DateRangePicker({
         autoFocus={autoFocus && i === 0}
         aria-label={i ? labels.to : labels.from}
         {...given}
+        ref={refs[i]}
         {...(i ? to : from).control}
         aria-describedby={describedBy(given)}
         aria-invalid={error || days.problems[i] ? true : undefined}

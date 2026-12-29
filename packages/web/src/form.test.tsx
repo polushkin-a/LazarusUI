@@ -1,6 +1,6 @@
 // Our controls in a <form>: what they submit, what a reset puts back, what stops an unfinished one.
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import type { ReactElement } from 'react'
+import { cloneElement, createRef, type ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Check } from './components/check'
 import { Combobox } from './components/combobox'
@@ -71,7 +71,7 @@ const CONTROLS: [string, ReactElement, () => void, string, string][] = [
   ['Stepper', <Stepper key="" name="x" defaultValue={3} />, () => press('button', 'Increase'), '3', '4'],
   [
     'TimePicker',
-    <TimePicker key="" name="x" defaultValue="09:00" defaultOpen />,
+    <TimePicker key="" name="x" defaultValue="09:00" locale="en-US" defaultOpen />,
     () => press('option', /10:00 AM/),
     '09:00',
     '10:00',
@@ -231,6 +231,69 @@ describe('a required Check', () => {
     ;(container.querySelector('.vsl-required-check') as HTMLElement).focus()
     expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: 'I agree' }))
   })
+})
+
+describe('a text that can’t be read', () => {
+  const form = () => document.querySelector('form') as HTMLFormElement
+  const inputs = () => screen.getAllByRole('textbox') as HTMLInputElement[]
+  const enter = (text: string, i = 0) => {
+    type(inputs()[i] as HTMLInputElement, text)
+    fireEvent.blur(inputs()[i] as HTMLInputElement)
+  }
+  const says = () => inputs().map((input) => input.validationMessage)
+  const cases: [string, ReactElement, string, string, string][] = [
+    ['TimePicker', <TimePicker key="" name="x" locale="en-GB" required />, '25:00', 'Not a time', '09:30'],
+    ['DatePicker', <DatePicker key="" name="x" locale="en-GB" required />, '2026-02-31', 'Not a date', '2026-02-28'],
+    // …and in a field that may be empty: what stands in it would be lost without a word.
+    ['DatePicker, optional', <DatePicker key="" name="x" locale="en-GB" />, 'soon', 'Not a date', '2026-02-28'],
+  ]
+  it.each(cases)('%s: holds the form and says why, until it is put right or reset', (_, control, bad, why, good) => {
+    const ref = createRef<HTMLInputElement>()
+    render(<form>{cloneElement(control as ReactElement<{ inputRef: typeof ref }>, { inputRef: ref })}</form>)
+    expect(ref.current).toBe(inputs()[0])
+    enter(bad)
+    expect([form().checkValidity(), says(), data()]).toEqual([false, [why], ''])
+    enter(good)
+    expect([form().checkValidity(), says(), data()]).toEqual([true, [''], good])
+    enter(bad)
+    reset()
+    expect(says()[0]).not.toBe(why)
+  })
+
+  it('DateRangePicker: the end that is at fault holds the form', () => {
+    const own = createRef<HTMLInputElement>()
+    render(
+      <form>
+        <DateRangePicker name="x" locale="en-GB" required fromProps={{ ref: own }} />
+      </form>,
+    )
+    expect(own.current).toBe(inputs()[0])
+    enter('2026-02-31')
+    enter('2026-03-20', 1)
+    expect([form().checkValidity(), says()]).toEqual([false, ['Not a date', '']])
+    enter('2026-03-25')
+    expect([form().checkValidity(), says()[0]]).toEqual([false, expect.stringMatching(/./)])
+    enter('2026-03-01')
+    expect([form().checkValidity(), says(), data()]).toEqual([true, ['', ''], '2026-03-01,2026-03-20'])
+  })
+
+  it('a message of the app’s own is not the field’s to give', () => {
+    render(
+      <form>
+        <DatePicker name="x" locale="en-GB" error="Taken" defaultValue="2026-03-01" />
+      </form>,
+    )
+    expect(form().checkValidity()).toBe(true)
+  })
+})
+
+it('a time given with its seconds is submitted as it is shown', () => {
+  render(
+    <form>
+      <TimePicker name="x" locale="en-GB" defaultValue="14:30:45" />
+    </form>,
+  )
+  expect([(screen.getByRole('textbox') as HTMLInputElement).value, data()]).toEqual(['14:30', '14:30'])
 })
 
 it('FormValue: repeated values each submit', () => {

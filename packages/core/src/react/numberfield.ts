@@ -3,6 +3,15 @@ import { type NumberFormat, readNumber, stepNumber, ungroup, writeNumber } from 
 import { useControlled } from './controlled'
 import { useLatest } from './latest'
 
+/** Whether a text is another with one character put in, taken out or changed. */
+function oneApart(a: string, b: string): boolean {
+  const [n, long] = [Math.min(a.length, b.length), Math.max(a.length, b.length)]
+  let [head, tail] = [0, 0]
+  while (head < n && a[head] === b[head]) head++
+  while (tail < n - head && a.at(-1 - tail) === b.at(-1 - tail)) tail++
+  return head + tail >= long - 1
+}
+
 /** What a NumberField keeps: the number, the text being typed, and a button that is held down. */
 export function useNumberField({
   value: valueProp,
@@ -13,6 +22,7 @@ export function useNumberField({
   locale,
   format,
   disabled,
+  hideButtons,
 }: NumberFormat & {
   value?: number | null
   defaultValue?: number | null
@@ -21,6 +31,8 @@ export function useNumberField({
   max?: number
   /** It takes no steps: disabled or read-only. */
   disabled?: boolean
+  /** It has no buttons to hold. */
+  hideButtons?: boolean
 }) {
   const [own, setValue, resetValue] = useControlled<number | null>(valueProp, defaultValue, onChange)
   // No number is an empty field.
@@ -44,9 +56,9 @@ export function useNumberField({
   const way = useRef(0)
   const release = () => clearTimeout(timer.current)
   useEffect(() => release, [])
-  // At a limit, or with the field, the button is disabled, and a disabled button hears no release.
+  // At a limit, or with the field, the button is disabled: one that is, or that is gone, hears no release.
   useEffect(() => {
-    if (disabled || atEnd(way.current)) release()
+    if (disabled || hideButtons || atEnd(way.current)) release()
   })
 
   return {
@@ -55,8 +67,9 @@ export function useNumberField({
     text: draft ?? shown,
     typing: draft !== null,
     type: (text: string) => {
-      // One character more or less of "1,234": it is being edited. More than that: another number took its place.
-      const near = Math.abs(text.length - shown.length) <= 1 && ungroup(shown, locale) !== shown
+      // One character more or less of "1,234", or another one: it is being edited. More than that: another number took
+      // its place.
+      const near = oneApart(text, shown) && ungroup(shown, locale) !== shown
       setEdited((draft === null ? near : edited) && ungroup(text, locale) !== text)
       setDraft(text)
     },

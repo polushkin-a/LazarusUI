@@ -65,6 +65,7 @@ export function NumberField({
   const num = useNumberField({
     ...{ value: valueProp, defaultValue, onChange, min, max, locale, format },
     disabled: disabled || readOnly,
+    hideButtons,
   })
   const { stepTo, release } = num
   const [focus, setFocus] = useState(false)
