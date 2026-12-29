@@ -82,8 +82,8 @@ export function NumberField({
   const write = (v: number | null) => writeNumber(v, { locale, format })
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(e)
-    if (e.defaultPrevented || composing(e) || chord(e) || readOnly) return
-    const d = { ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key]
+    if (e.defaultPrevented || composing(e) || readOnly) return
+    const d = chord(e) ? undefined : { ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key]
     if (d !== undefined) {
       e.preventDefault()
       stepTo(d)

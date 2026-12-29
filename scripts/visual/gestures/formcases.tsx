@@ -15,15 +15,11 @@ export function Page({ out, children }: { out: unknown; children: ReactNode }) {
 export function Fields() {
   const [off, setOff] = useState(false)
   const [sent, setSent] = useState<string[]>([])
-  // Turned off and on by itself, as by a request.
-  const blink = () => {
-    setTimeout(() => setOff(true), 300)
-    setTimeout(() => setOff(false), 600)
-  }
+  // Turned off and on by the script, with nothing pressed, as by an answer of a server.
+  Object.assign(window, { turn: setOff })
   return (
     <Page out={{ off, sent }}>
       <TextField label="Note" />
-      <Button onClick={blink}>Blink</Button>
       <form
         onSubmit={(e) => {
           e.preventDefault()

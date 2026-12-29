@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 
 export default async function fields(check) {
   const send = (page) => page.evaluate(() => document.querySelector('form').requestSubmit())
-  const turned = (page, off) =>
-    page.waitForFunction((o) => JSON.parse(document.getElementById('out').textContent).off === o, off)
+  const turn = async (t, off) => {
+    await t.page.evaluate((o) => window.turn(o), off)
+    await t.page.waitForTimeout(50)
+    assert.equal((await t.out()).off, off)
+  }
 
   await check('a list closed by its fieldset stays closed, and leaves the focus alone', 'Fields', {}, async (t) => {
     const { page } = t
@@ -13,15 +16,13 @@ export default async function fields(check) {
       () => page.getByRole('button', { name: /Kind/ }).click(),
       () => page.getByRole('textbox', { name: 'At' }).press('ArrowDown'),
     ]) {
-      await page.getByRole('button', { name: 'Blink' }).click()
       await open()
       assert.equal(await list.count(), 1)
-      await turned(page, true)
+      await turn(t, true)
       assert.equal(await list.count(), 0)
       const note = page.getByRole('textbox', { name: 'Note' })
       await note.focus()
-      await turned(page, false)
-      await page.waitForTimeout(100)
+      await turn(t, false)
       assert.equal(await list.count(), 0)
       assert.equal(await note.evaluate((el) => el === document.activeElement), true)
     }

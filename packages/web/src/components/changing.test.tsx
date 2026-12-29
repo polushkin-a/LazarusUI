@@ -372,6 +372,14 @@ describe('a limit that moves under a drag', () => {
   })
 })
 
+it('NumberField: Ctrl+Enter, by which an app may send its form, reads what is typed too', () => {
+  const onChange = vi.fn()
+  render(<NumberField defaultValue={1} onChange={onChange} />)
+  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '7' } })
+  fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'Enter', ctrlKey: true })
+  expect(onChange.mock.calls).toEqual([[7]])
+})
+
 it('NumberField: what is typed over a part of it is an edit, what is pasted over all of it another number', () => {
   render(<NumberField defaultValue={1235} locale="en-US" />)
   const el = screen.getByRole('spinbutton') as HTMLInputElement
