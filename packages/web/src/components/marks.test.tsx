@@ -123,7 +123,7 @@ it('an iPhone gets a keyboard with a minus where a number may be negative', () =
 describe('DatePicker', () => {
   it('writes and reads a format of the app', () => {
     const onChange = vi.fn()
-    render(<DatePicker label="Due" format="yyyy/MM/dd" defaultValue="2026-03-01" onChange={onChange} />)
+    render(<DatePicker label="Due" locale="en" format="yyyy/MM/dd" defaultValue="2026-03-01" onChange={onChange} />)
     const input = screen.getByRole('textbox', { name: 'Due' }) as HTMLInputElement
     expect([input.value, input.placeholder, input.inputMode]).toEqual(['2026/03/01', 'yyyy/mm/dd', 'numeric'])
     fireEvent.change(input, { target: { value: '20260412' } })
@@ -140,7 +140,7 @@ describe('DatePicker', () => {
   })
 
   it('an arrow of the calendar keeps the focus at the last month', () => {
-    render(<DatePicker label="Due" defaultOpen defaultValue="2026-03-01" max="2026-04-10" />)
+    render(<DatePicker label="Due" locale="en" defaultOpen defaultValue="2026-03-01" max="2026-04-10" />)
     const next = screen.getByRole('button', { name: 'Next month' })
     next.focus()
     fireEvent.click(next)

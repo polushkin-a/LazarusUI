@@ -429,6 +429,24 @@ describe('the buttons on a tile', () => {
     const covered = (key: string) => !!tile(key).querySelector('.vsl-grid-canvas__content i')
     expect([covered('a'), covered('b')]).toEqual([false, true])
   })
+
+  it('…from the keyboard as well: its controls are inert, also ones that come later, and its text is not', async () => {
+    const content = (more: boolean) => (w: GridItem) => (
+      <p>
+        {w.key}
+        <a href="/x">Open</a>
+        <span role="slider" tabIndex={0} aria-valuenow={1} />
+        {more && <button type="button">Later</button>}
+      </p>
+    )
+    const props = { start: [at('a', 0, 0), at('b', 1, 0)], liveTile: (w: GridItem) => w.key === 'a' }
+    render(<Grid {...props} renderTile={content(false)} />)
+    const inert = (key: string) => [...tile(key).querySelectorAll('[inert]')].map((el) => el.tagName)
+    expect([inert('a'), inert('b')]).toEqual([[], ['A', 'SPAN']])
+    give({ renderTile: content(true) })
+    await act(async () => {})
+    expect([inert('a'), inert('b')]).toEqual([[], ['A', 'SPAN', 'BUTTON']])
+  })
 })
 
 it('a right click tells the tile, the cell and the place; with no one to tell, the browser’s menu comes', () => {

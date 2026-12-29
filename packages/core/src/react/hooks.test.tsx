@@ -120,7 +120,7 @@ describe('useCalendar', () => {
 
 describe('useCalendar whose limits move', () => {
   it('an empty limit, as a cleared date field gives, is none', () => {
-    const { result } = renderHook(() => useCalendar({ value: '2026-01-10', min: '', max: '' }))
+    const { result } = renderHook(() => useCalendar({ value: '2026-01-10', min: '', max: '', locale: 'en-US' }))
     expect([result.current.on, result.current.weeks.length]).toEqual(['2026-01-10', 5])
     expect([result.current.hasMonth(-1), result.current.hasMonth(1)]).toEqual([true, true])
   })
@@ -216,13 +216,16 @@ describe('useNumberField', () => {
     expect([type('1,2345'), type('1,23'), type('1,23', '1,2')]).toEqual([12345, 123, 12])
     // Another number in its place reads as it is typed.
     expect([type('1', '1,', '1,5'), type('1,5'), type('1,23', '', '1', '1,', '1,5')]).toEqual([1.5, 1.5, 1.5])
+    // One pasted over it too, though it is about as long; a digit changed is an edit.
+    expect([type('9.876,5'), type('5,678'), type('1,934')]).toEqual([9876.5, 5678, 1934])
   })
 
   it('held down it goes on, and stops when let go, at a limit and with the field', () => {
     vi.useFakeTimers()
     const { result, rerender, unmount } = renderHook(
-      ({ disabled }) => useNumberField({ defaultValue: 0, min: 0, max: 5, disabled }),
-      { initialProps: { disabled: false } },
+      (props: { disabled?: boolean; hideButtons?: boolean }) =>
+        useNumberField({ defaultValue: 0, min: 0, max: 5, ...props }),
+      { initialProps: {} },
     )
     // A render between any two ticks, as in a browser.
     const wait = (ms: number) => {
@@ -243,7 +246,14 @@ describe('useNumberField', () => {
     act(() => result.current.hold(-1))
     rerender({ disabled: true })
     expect(vi.getTimerCount()).toBe(0)
-    rerender({ disabled: false })
+    rerender({})
+    act(() => result.current.hold(-1))
+    // The button is gone, and with it the release.
+    rerender({ hideButtons: true })
+    expect(vi.getTimerCount()).toBe(0)
+    act(() => result.current.stepTo(-1))
+    expect(result.current.now).toBe(2)
+    rerender({})
     act(() => result.current.hold(-1))
     unmount()
     expect(vi.getTimerCount()).toBe(0)

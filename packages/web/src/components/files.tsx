@@ -27,24 +27,31 @@ import './files.css'
  * Drag-over state for a drop target. `dragleave` also fires when the pointer moves onto one of the target's own
  * children; only a leave to outside the target ends the hover (no flicker).
  */
-function useDropTarget(onDrop: (files: FileList) => void, off?: boolean) {
+function useDropTarget(onDrop: ((files: FileList) => void) | undefined, off?: boolean) {
   const [over, setOver] = useState(false)
-  const handlers = off
+  // Turned off it still takes the event: the browser would open the file in place of the page, or next to it.
+  const refuse = (e: DragEvent) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'none'
+  }
+  const handlers = !onDrop
     ? {}
-    : {
-        onDragOver: (e: DragEvent) => {
-          e.preventDefault()
-          if (!over) setOver(true)
-        },
-        onDragLeave: (e: DragEvent) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false)
-        },
-        onDrop: (e: DragEvent) => {
-          e.preventDefault()
-          setOver(false)
-          if (e.dataTransfer.files.length) onDrop(e.dataTransfer.files)
-        },
-      }
+    : off
+      ? { onDragOver: refuse, onDrop: refuse }
+      : {
+          onDragOver: (e: DragEvent) => {
+            e.preventDefault()
+            if (!over) setOver(true)
+          },
+          onDragLeave: (e: DragEvent) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false)
+          },
+          onDrop: (e: DragEvent) => {
+            e.preventDefault()
+            setOver(false)
+            if (e.dataTransfer.files.length) onDrop(e.dataTransfer.files)
+          },
+        }
   return { over, handlers }
 }
 
@@ -102,10 +109,14 @@ export function PathField({
   const labels = useLabels('pathField', own)
   const [disabled, probe] = useDisabled(off)
   const textId = useId()
-  const { over: hover, handlers } = useDropTarget((files) => {
-    const f = files[0] as File
-    onDropPath?.(f.name, f)
-  }, !onDropPath || disabled)
+  const { over: hover, handlers } = useDropTarget(
+    onDropPath &&
+      ((files) => {
+        const f = files[0] as File
+        onDropPath(f.name, f)
+      }),
+    disabled,
+  )
   const over = !disabled && (dragOver ?? hover)
   const browse = labels.browse
   return (

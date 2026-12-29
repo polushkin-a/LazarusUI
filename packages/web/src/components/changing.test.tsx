@@ -8,6 +8,7 @@ import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
 import { Dialog } from './dialog'
 import { NumberField } from './numberfield'
+import { TreeSelect } from './tree'
 import { PageDots } from './pagedots'
 import { PageStrip } from './pages'
 import { RangeSlider } from './rangeslider'
@@ -75,6 +76,21 @@ it('Select: picking the chosen option again is no change', () => {
 })
 
 describe('NumberField', () => {
+  it('buttons taken away under a hold stop stepping; the keys still step', () => {
+    vi.useFakeTimers()
+    const onChange = vi.fn()
+    const { rerender } = render(<NumberField defaultValue={1} onChange={onChange} />)
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Increase' }), { button: 0 })
+    act(() => void vi.advanceTimersByTime(600))
+    const n = onChange.mock.calls.length
+    expect(n).toBeGreaterThan(0)
+    rerender(<NumberField defaultValue={1} onChange={onChange} hideButtons />)
+    act(() => void vi.advanceTimersByTime(2000))
+    expect(onChange.mock.calls.length).toBe(n)
+    fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'ArrowUp' })
+    expect(onChange.mock.calls.length).toBe(n + 1)
+  })
+
   const hold = () => {
     vi.useFakeTimers()
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Increase' }), { button: 0 })
@@ -226,4 +242,16 @@ it('a dialog opened from another that closes first returns the focus to where th
     fireEvent.click(screen.getByText(name))
   }
   expect(document.activeElement).toBe(screen.getByText('Start'))
+})
+
+it('TreeSelect: a disabled first section starts closed and stays so; switched on, it is open', () => {
+  const tree = (disabled: boolean) => (
+    <TreeSelect
+      sections={[{ id: 's', name: 'Reports', icon: 'folder', total: 1, rows: [{ path: 'r', name: 'Row' }], disabled }]}
+    />
+  )
+  const { rerender } = render(tree(true))
+  expect(screen.queryByText('Row')).toBeNull()
+  rerender(tree(false))
+  expect(screen.getByText('Row')).toBeTruthy()
 })

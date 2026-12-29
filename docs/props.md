@@ -118,7 +118,7 @@ import { Link as RouterLink } from 'react-router'
 - Lists of links take a function: `<Pagination renderLink={(page) => <RouterLink to={'?page=' + (page + 1)} />} />`,
   `<Breadcrumbs renderLink={(i) => <RouterLink to={paths[i]} />} />`.
 - Classes, styles, refs and handlers of both elements hold. Your handler runs first.
-- A disabled one can't be followed or focused, and says it is disabled.
+- A disabled one can't be followed or focused, has no `href`, and says it is disabled.
 - On React Native use `onClick` and your navigator.
 
 ## What is public

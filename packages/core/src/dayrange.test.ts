@@ -19,6 +19,21 @@ describe('a range of days', () => {
     expect(isBlocked('2026-03-08', '2026-03-12', {})).toBe(false)
   })
 
+  it('every day between is looked at once, in order, whatever the months and years', () => {
+    const seen = (a: string, b: string) => {
+      const days: string[] = []
+      isBlocked(a, b, { isDayDisabled: (day) => days.push(day) < 0 })
+      return days
+    }
+    expect(seen('2024-02-27', '2024-03-02')).toEqual(['2024-02-28', '2024-02-29', '2024-03-01'])
+    expect(seen('2026-03-05', '2026-03-06')).toEqual([])
+    const long = seen('1999-12-30', '2001-01-02')
+    expect([long.length, long[0], long.at(-1), new Set(long).size]).toEqual([368, '1999-12-31', '2001-01-01', 368])
+    // The last days there are, and a text that is no day.
+    expect(seen('9999-12-29', '9999-12-31')).toEqual(['9999-12-30'])
+    expect(seen('2026-03-01', 'soon')).toEqual([])
+  })
+
   it('is read end by end; two that don’t go together are the fault of the last one', () => {
     const read = (a: string | null, b: string | null, last: 0 | 1, was: [string, string] = ['', ''], o = {}) =>
       readRange([a, b], was, last, { locale: 'de', isDayDisabled: taken, ...o })

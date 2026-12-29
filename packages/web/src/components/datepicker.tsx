@@ -37,7 +37,6 @@ export function DatePicker({
   weekStart,
   labels: own,
   placeholder,
-  error,
   ...field
 }: DatePickerProps) {
   const labels = useLabels('datePicker', own)
@@ -51,7 +50,7 @@ export function DatePicker({
       button="calendar_month"
       title={labels.open}
       named={named}
-      error={error ?? (day.problem && labels[day.problem])}
+      problem={day.problem && labels[day.problem]}
       placeholder={placeholder ?? labels.pattern(pattern)}
       popup={(close) => (
         <Calendar

@@ -38,6 +38,37 @@ describe('a date written', () => {
       }
   })
 
+  it.each(['th', 'lo', 'my', 'mn', 'de', 'ru', 'ca', 'br'])(
+    '%s: no two months read the same, and each is read back',
+    (locale) => {
+      for (const month of ['MMM', 'MMMM']) {
+        const format = `d ${month} yyyy`
+        const days = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, '0')}-05`)
+        const texts = days.map((day) => writeDay(day, { locale, format }))
+        expect(new Set(texts).size, format).toBe(12)
+        expect(texts.map((text) => parseDay(text, { locale, format }))).toEqual(days)
+      }
+    },
+  )
+
+  it('a word that names no month, or could be two, makes no date', () => {
+    const by = (text: string, locale: string) => parseDay(text, { locale, format: 'd MMMM yyyy' })
+    expect([by('5 foo 2026', 'en'), by('5 сарын 2026', 'mn'), by('5 septem 2026', 'en')]).toEqual([
+      null,
+      null,
+      '2026-09-05',
+    ])
+  })
+
+  it('a name of more than one word, or with full stops in it, is written whole', () => {
+    const by = (locale: string, format: string) => writeDay('2026-11-05', { locale, format })
+    expect([by('th', 'd MMM yyyy'), by('mn', 'd MMMM yyyy')]).toEqual(['5 พ.ย. 2026', '5 арван нэгдүгээр сар 2026'])
+    expect([parseDay('5 พย 2026', { locale: 'th' }), parseDay('5 พ.ย.2026', { locale: 'th' })]).toEqual([
+      '2026-11-05',
+      '2026-11-05',
+    ])
+  })
+
   it('a pattern that is no whole date is passed over', () => {
     for (const format of ['MM/yyyy', 'd d M yyyy', ''])
       expect(writeDay(DAY, { locale: 'de', format })).toBe('01.03.2026')

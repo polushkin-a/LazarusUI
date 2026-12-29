@@ -410,6 +410,18 @@ describe('TreeSelect, disabled section', () => {
   })
 })
 
+it('TreeSelect: a disabled first section is closed; switched on, it is open', () => {
+  const tree = (disabled: boolean) => (
+    <TreeSelect
+      sections={[{ id: 's', name: 'Archive', icon: 'storage', total: 1, rows: [{ path: 'r', name: 'Row' }], disabled }]}
+    />
+  )
+  const { rerender } = render(tree(true))
+  expect(screen.queryByRole('checkbox', { name: 'Row' })).toBeNull()
+  rerender(tree(false))
+  expect(screen.getByRole('checkbox', { name: 'Row' })).toBeTruthy()
+})
+
 describe('PathField and DropArea', () => {
   it('a path field shows its value or placeholder, browses, and says when something is over it', () => {
     const onBrowse = vi.fn()

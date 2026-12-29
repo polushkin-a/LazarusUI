@@ -5,7 +5,6 @@
 //   npm run check:examples
 import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { createFileSystemLayer } from 'typescript/fs'
 import {
   DiagnosticCategory,
@@ -16,11 +15,14 @@ import {
   ScriptTarget,
 } from 'typescript/sync'
 import { runnerImport } from 'vite'
+import { posix, ROOT } from './run.mjs'
 import { ts } from './typescript.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Never written: where the examples would be, so that they find the same packages as the site and the demo.
-const DIR = { web: path.join(ROOT, 'apps/docs/src/__examples'), native: path.join(ROOT, 'apps/demo/src/__examples') }
+const DIR = {
+  web: posix(path.join(ROOT, 'apps/docs/src/__examples')),
+  native: posix(path.join(ROOT, 'apps/demo/src/__examples')),
+}
 const HOOKS = ['useState', 'useEffect', 'useMemo', 'useRef', 'useCallback']
 
 /** Not strict: an example has no annotations (`useState(null)`, `({ name }) =>`). Its props are what counts. */
@@ -45,7 +47,7 @@ const programOf = (texts) =>
 
 /** Every name a package exports, as an app sees it. */
 function exportsOf(entry, dir) {
-  const probe = path.join(dir, 'probe.ts')
+  const probe = `${dir}/probe.ts`
   const program = programOf([[probe, `export * from '${entry}'`]])
   const { checker } = program.getProject()
   const names = checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(probe))).map((s) => s.name)
@@ -75,7 +77,7 @@ const files = new Map()
 for (const page of module.PAGES)
   for (const [i, demo] of page.demos.entries()) {
     const platform = page.platform ?? 'web'
-    files.set(path.join(DIR[platform], `${page.slug}-${i}.tsx`), {
+    files.set(`${DIR[platform]}/${page.slug}-${i}.tsx`, {
       text: withImports(demo.code, page.entry ?? `@vessel-ui/${platform}`, page.entry ? page.imports : scope[platform]),
       at: `${page.title}, “${demo.title}”`,
     })
@@ -102,7 +104,7 @@ for (const md of globSync(['docs/*.md', 'README.md', 'packages/*/README.md'], { 
     const platform =
       grid || /@vessel-ui\/native|react-native/.test(block[1]) || md.includes('native') ? 'native' : 'web'
     const entry = grid ? '@vessel-ui/native/grid' : `@vessel-ui/${platform}`
-    files.set(path.join(DIR[platform], `${md.replace(/\W/g, '-')}-${line}.tsx`), {
+    files.set(`${DIR[platform]}/${md.replace(/\W/g, '-')}-${line}.tsx`, {
       text: withImports(block[1], entry, grid ? exportsOf(entry, DIR.native) : scope[platform]),
       at: `${md}:${line}`,
       part: true,

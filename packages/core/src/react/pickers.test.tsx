@@ -42,6 +42,12 @@ describe('useTimeField', () => {
     act(() => result.current.put('09:00'))
     expect(result.current.list().at).toBe('09:00')
   })
+
+  it('a time given with its seconds has none, and what is no time stays as it is', () => {
+    const value = (defaultValue: string) =>
+      renderHook(() => useTimeField({ defaultValue, locale: 'de', step: 30 })).result.current.value
+    expect([value('14:30:45'), value('14:30'), value('noon'), value('')]).toEqual(['14:30', '14:30', 'noon', ''])
+  })
 })
 
 describe('useRangeCalendar', () => {
@@ -116,6 +122,21 @@ describe('useRangeCalendar', () => {
     act(() => now().pick('2026-03-20'))
     rerender({ value: ['2026-05-01', '2026-05-02'] })
     expect([now().started, now().month]).toEqual([false, '2026-05'])
+  })
+
+  it('a begun range whose first day can no longer be picked is begun anew', () => {
+    const day = (d: string) => d === '2026-03-10'
+    for (const limits of [{ min: '2026-03-11' }, { isDayDisabled: day }]) {
+      const { now, rerender, onChange, unmount } = setup({ defaultValue: ['', ''] })
+      act(() => now().pick('2026-03-10'))
+      rerender({ defaultValue: ['', ''], ...limits })
+      expect([now().started, now().part('2026-03-10').from]).toEqual([false, false])
+      act(() => now().pick('2026-03-12'))
+      expect([now().started, onChange.mock.calls]).toEqual([true, []])
+      act(() => now().pick('2026-03-14'))
+      expect(onChange.mock.calls).toEqual([[['2026-03-12', '2026-03-14']]])
+      unmount()
+    }
   })
 
   it('with one end given, a pick is the other', () => {

@@ -12,6 +12,7 @@ import {
   RotateBadge,
   SelectedRing,
 } from '../chrome'
+import { useIsoLayoutEffect } from '../a11y'
 import type { CSSVars } from '../system'
 import type { GridItem, TileRenderState } from './types'
 
@@ -45,6 +46,29 @@ export interface ResizeEdge {
   edge: Edge
   grow: Box | null
   shrink: Box | null
+}
+
+const CONTROLS =
+  'a[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [tabindex], [contenteditable]:not([contenteditable="false"])'
+/** The content of a tile that is no live one: the pointer passes it by, and so do Tab and Enter. Only its controls are
+ * inert, not all of it: what it says is there for a screen reader to read. */
+function StillContent({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useIsoLayoutEffect(() => {
+    const el = ref.current as HTMLDivElement
+    const still = () => {
+      for (const control of el.querySelectorAll(CONTROLS)) control.setAttribute('inert', '')
+    }
+    still()
+    const watch = new MutationObserver(still)
+    watch.observe(el, { childList: true, subtree: true, attributeFilter: ['tabindex', 'href', 'contenteditable'] })
+    return () => watch.disconnect()
+  }, [])
+  return (
+    <div ref={ref} className="vsl-grid-canvas__content">
+      {children}
+    </div>
+  )
 }
 
 interface GridTileProps<T extends GridItem> {
@@ -144,7 +168,7 @@ export function GridTile<T extends GridItem>({
       onPointerDown={(e) => onPointerDown(e, item)}
       style={boxVars(item.x * step, (item.y - pageBase) * step, W, H)}
     >
-      {live ? content : <div className="vsl-grid-canvas__content">{content}</div>}
+      {live ? content : <StillContent>{content}</StillContent>}
       {focused || held ? <FocusRing /> : selected ? <SelectedRing /> : hover ? <HoverRing /> : null}
       {active && item.locked ? <LockBadge title={labels?.locked} /> : null}
       {edits && onRemove ? <RemoveBadge title={labels?.remove} onPress={() => onRemove(item.key)} /> : null}

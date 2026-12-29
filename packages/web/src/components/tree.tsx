@@ -11,6 +11,7 @@
 // __count · __value[data-crit].
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
+import { openAtFirst } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
 import { idPart, isRtl, useRovingKeys } from '../a11y'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
@@ -87,9 +88,7 @@ export function TreeSelect({
   const [checked, setChecked, reset] = useControlled(valueProp, defaultValue, onChange)
   const on = new Set(checked)
   // section ids and `${section}/${group}` keys → expanded
-  const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries((defaultExpanded ?? sections.slice(0, 1).map((s) => s.id)).map((k) => [k, true])),
-  )
+  const [open, setOpen] = useState(() => openAtFirst(sections, defaultExpanded))
   const [focusKey, setFocusKey] = useState<string>(() => `s:${sections[0]?.id ?? ''}`)
   const setOpenKey = (k: string, v: boolean) => setOpen((o) => ({ ...o, [k]: v }))
   const count = (rows: TreeRow[]) => rows.filter((r) => on.has(r.path)).length

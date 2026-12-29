@@ -2,6 +2,7 @@
 // items with tri-state checkboxes that roll up; counts show ticked/total; rows flagged `warn` carry a
 // warning. Rows with a `group` nest under an expandable group row. The ticked item paths are the value (`value` /
 // `defaultValue` / `onChange`), as on the web.
+import { openAtFirst } from '@vessel-ui/core/internal'
 import { useControlled, useLabels } from '@vessel-ui/core/react'
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
@@ -61,17 +62,7 @@ export function TreeSelect({
   StyleProps) {
   const labels = useLabels('treeSelect', own)
   const t = useT(tp)
-  const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(
-      (
-        defaultExpanded ??
-        sections
-          .slice(0, 1)
-          .filter((s) => !s.disabled)
-          .map((s) => s.id)
-      ).map((k) => [k, true]),
-    ),
-  )
+  const [open, setOpen] = useState(() => openAtFirst(sections, defaultExpanded))
   const [checked, setChecked] = useControlled(value, defaultValue, onChange)
   const on = new Set(checked)
   const flip = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }))
@@ -99,12 +90,12 @@ export function TreeSelect({
       opacity: dim ? 0.45 : 1,
       backgroundColor: pstate(s).hovered ? t.s3 : 'transparent',
     })
-  const chevron = (k: string) => (
+  const chevron = (on: boolean) => (
     <View
       style={sized(t, {
         width: 20,
         alignItems: 'center',
-        transform: [{ rotate: open[k] ? '0deg' : isRtl() ? '90deg' : '-90deg' }],
+        transform: [{ rotate: on ? '0deg' : isRtl() ? '90deg' : '-90deg' }],
       })}
     >
       <Icon name="expand_more" size={px(t, 20)} color={t.onVar} />
@@ -222,7 +213,7 @@ export function TreeSelect({
                   onPress={() => flip(s.id)}
                   style={rowStyle(10, s.disabled)}
                 >
-                  {chevron(s.id)}
+                  {chevron(!!open[s.id] && !s.disabled)}
                   {triBox(s.rows, s.total, s.disabled)}
                   <Icon name={s.icon} size={px(t, 19)} color={t.onVar} />
                   {title(s.name)}
@@ -235,7 +226,7 @@ export function TreeSelect({
                       return (
                         <View key={key} style={sized(t, { gap: 1 })}>
                           <Pressable {...header(key, g, rows)} onPress={() => flip(key)} style={rowStyle(36)}>
-                            {chevron(key)}
+                            {chevron(!!open[key])}
                             {triBox(rows)}
                             {title(g)}
                             {countText(count(rows), rows.length)}

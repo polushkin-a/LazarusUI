@@ -9,6 +9,9 @@ import { defineConfig } from 'vitest/config'
 //   with the same stand-ins the web build renders them with (packages/native/vite/*).
 //   Gestures (gesture-handler / reanimated) are played through their handlers; how they feel stays with a device.
 // What only a browser can tell of the web controls (touch, scroll, the top layer) is in scripts/visual/gestures.mjs.
+// The largest scenarios (every day of a calendar pressed and typed at) take two seconds here, and the default five are
+// not enough for them on a slow CI machine. One that hangs still fails.
+const testTimeout = 20_000
 const mock = (f: string) => path.resolve(__dirname, 'packages/native/vite', f)
 const rnw = (f: string) => path.resolve(__dirname, 'node_modules/react-native-web/dist/vendor/react-native', f)
 export default defineConfig({
@@ -17,6 +20,7 @@ export default defineConfig({
       {
         test: {
           name: 'core',
+          testTimeout,
           environment: 'node',
           include: ['packages/*/src/**/*.test.ts', 'apps/demo/src/**/*.test.ts', 'apps/docs/src/**/*.test.ts'],
           exclude: ['**/node_modules/**', '**/dist/**'],
@@ -25,6 +29,7 @@ export default defineConfig({
       {
         test: {
           name: 'web',
+          testTimeout,
           environment: 'happy-dom',
           include: ['packages/{core,web}/src/**/*.test.tsx'],
           setupFiles: ['./packages/web/src/test-setup.ts'],
@@ -48,6 +53,7 @@ export default defineConfig({
         define: { __DEV__: 'true', global: 'globalThis' },
         test: {
           name: 'native',
+          testTimeout,
           environment: 'happy-dom',
           include: ['packages/native/src/**/*.test.tsx', 'apps/demo/src/**/*.test.tsx'],
           setupFiles: ['./packages/native/vite/testSetup.js'],

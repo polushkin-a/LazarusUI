@@ -3,6 +3,7 @@
 // value when the form is reset, and an empty required one stops the submission. Not part of the public API.
 import { useLatest } from '@vessel-ui/core/react'
 import { type RefCallback, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { useIsoLayoutEffect } from './a11y'
 import { useMergedRef } from './system'
 
 /** Calls `onReset` once the form of `field` was reset (and nobody prevented it). */
@@ -20,6 +21,16 @@ export function useFormReset(
     root?.addEventListener('reset', heard)
     return () => root?.removeEventListener('reset', heard)
   }, [field, latest])
+}
+
+/** Tells the browser what is wrong with the text of `field`, or, with none, that nothing is: a form with such a text in
+ * it isn't submitted, as with a native date field, and the browser says why. */
+export function useProblem(field: RefObject<HTMLInputElement | null>, problem = '') {
+  const told = useRef('')
+  useIsoLayoutEffect(() => {
+    if (problem !== told.current) field.current?.setCustomValidity(problem)
+    told.current = problem
+  }, [field, problem])
 }
 
 /** Whether a `<fieldset disabled>` around `el` disables it: any but one whose first legend it stands in. */

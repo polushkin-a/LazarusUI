@@ -1,5 +1,5 @@
 // A range of days: its first and its last one.
-import { addDays, type DayLimits, dayParts } from './calendar'
+import { addDays, addMonths, type DayLimits, dayParts } from './calendar'
 import { type DayFormat, readDay } from './datetext'
 
 /** The first and the last day, as `YYYY-MM-DD`; `''` for an end there is none of. */
@@ -20,12 +20,27 @@ export function daysOf([from, to]: DayRange): DayRange {
   return a && b ? inOrder(a, b) : [a, b]
 }
 
+const pad = (n: number) => String(n).padStart(2, '0')
+/** Whether `test` holds for a day between two others, a month at a time: a typed range may be thousands of years long,
+ * and `addDays` for each of its days would take a second or two. */
+function daysBetween(from: string, to: string, test: (day: string) => boolean): boolean {
+  // The month of the last day ends it, and not a later one: after 9999 the text no longer sorts as the date does.
+  for (let first = `${from.slice(0, 7)}-01`; ; first = addMonths(first, 1)) {
+    const month = first.slice(0, 8)
+    const last = dayParts(addDays(addMonths(first, 1), -1))?.d as number
+    for (let d = 1; d <= last; d++) {
+      const day = month + pad(d)
+      if (day > from && day < to && test(day)) return true
+    }
+    if (month === to.slice(0, 8)) return false
+  }
+}
+
 /** Whether a day between two others, in either order, keeps a range from going from one to the other. */
 export function isBlocked(a: string, b: string, { isDayDisabled, acrossDisabled }: RangeRules): boolean {
-  if (!isDayDisabled || acrossDisabled) return false
+  if (!isDayDisabled || acrossDisabled || !dayParts(a) || !dayParts(b)) return false
   const [from, to] = inOrder(a, b)
-  for (let day = addDays(from, 1); day < to; day = addDays(day, 1)) if (isDayDisabled(day)) return true
-  return false
+  return daysBetween(from, to, isDayDisabled)
 }
 
 /** What is wrong with an end of a typed range: no date, one that can't be picked, one on the wrong side of the other,

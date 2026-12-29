@@ -164,6 +164,39 @@ describe('Menu: submenus', () => {
   })
 })
 
+describe('Menu: an item that goes while it has the focus', () => {
+  const some = (...names: string[]): MenuEntry[] => names.map((label) => ({ label }))
+  it('hands it to its neighbour, and the keys go on', () => {
+    const onClose = vi.fn()
+    const menu = (list: MenuEntry[]) => <Menu items={list} onClose={onClose} />
+    const { rerender } = render(menu(some('A', 'B', 'C')))
+    act(() => item('C').focus())
+    rerender(menu(some('A', 'B')))
+    expect(menus()).toEqual([''])
+    expect(focused()).toBe('B')
+    rerender(menu([{ label: 'A' }, { divider: true }, { label: 'C' }]))
+    rerender(menu([{ label: 'A' }, { divider: true }]))
+    key('Home')
+    expect(focused()).toBe('A')
+    rerender(menu(some('X', 'Y')))
+    rerender(menu([]))
+    expect(document.activeElement).toBe(screen.getByRole('menu'))
+    expect(screen.getByRole('menu').tabIndex).toBe(-1)
+    key('Escape')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('one that never had it, or gave it up, takes none', () => {
+    const { rerender } = render(<Menu items={some('A', 'B')} />)
+    rerender(<Menu items={some('A')} />)
+    expect(document.activeElement).toBe(document.body)
+    act(() => item('A').focus())
+    act(() => item('A').blur())
+    rerender(<Menu items={[]} />)
+    expect(document.activeElement).toBe(document.body)
+  })
+})
+
 describe('Menu: headings and ticks', () => {
   function View({ onClose, say }: { onClose: () => void; say: (what: string) => void }) {
     const [grid, setGrid] = useState(true)

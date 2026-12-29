@@ -39,6 +39,18 @@ describe('NumberField', () => {
     act(() => void vi.advanceTimersByTime(2000))
     expect(onChange.mock.calls.length).toBe(n)
   })
+  it('…and so do buttons that are taken away', () => {
+    vi.useFakeTimers()
+    const onChange = vi.fn()
+    const { rerender } = render(<NumberField defaultValue={1} onChange={onChange} />)
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Increase' }))
+    act(() => void vi.advanceTimersByTime(600))
+    const n = onChange.mock.calls.length
+    expect(n).toBeGreaterThan(0)
+    rerender(<NumberField defaultValue={1} onChange={onChange} hideButtons />)
+    act(() => void vi.advanceTimersByTime(2000))
+    expect(onChange.mock.calls.length).toBe(n)
+  })
   it('no number is an empty field', () => {
     render(<NumberField value={Number.NaN} />)
     expect(document.querySelector('input')?.value).toBe('')

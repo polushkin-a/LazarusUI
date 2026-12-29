@@ -3,17 +3,17 @@
 //   node scripts/build-pages.mjs  →  apps/docs/dist (index.html, demo/index.html, …)
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { command, npm, ROOT } from './run.mjs'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const out = join(root, 'apps/docs/dist')
+const out = join(ROOT, 'apps/docs/dist')
 const base = process.env.DEMO_BASE_URL || '/LazarusUI/demo'
-const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit', ...opts })
+const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: ROOT, stdio: 'inherit', ...opts })
 
-run('npm', ['run', 'docs:build'])
-run('npx', ['expo', 'export', '--platform', 'web', '--output-dir', join(out, 'demo')], {
-  cwd: join(root, 'apps/demo'),
+const demo = join(ROOT, 'apps/demo')
+run(...npm('run', 'docs:build'))
+run(...command('expo', 'expo', ['export', '--platform', 'web', '--output-dir', join(out, 'demo')], demo), {
+  cwd: demo,
   env: { ...process.env, DEMO_BASE_URL: base },
 })
 if (!existsSync(join(out, 'demo/index.html'))) throw new Error('demo export wrote no index.html')

@@ -47,7 +47,6 @@ export function TimePicker({
   locale: ownLocale,
   labels: own,
   placeholder,
-  error,
   className,
   ...field
 }: TimePickerProps) {
@@ -65,13 +64,13 @@ export function TimePicker({
       button="schedule"
       title={labels.open}
       named={named}
-      error={error ?? (time.problem && labels[time.problem])}
+      problem={time.problem && labels[time.problem]}
       placeholder={placeholder ?? labels.pattern(pattern)}
       popupClass="vsl-time-picker__popover"
       popup={(close) => (
         <TimeList
           {...time.list()}
-          value={time.value.slice(0, 5)}
+          value={time.value}
           label={labels.open}
           onPick={(picked) => {
             time.put(picked)

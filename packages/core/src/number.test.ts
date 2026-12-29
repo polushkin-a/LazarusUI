@@ -32,6 +32,26 @@ describe('parseNumber', () => {
     ['١٢٣٫٥', 'ar-EG', 123.5],
     ['١٬٢٣٤٫٥', 'ar-EG', 1234.5],
     ['۱٬۲۳۴٬۵۶۷', 'fa', 1234567],
+    // A decimal point typed where a space sets thousands apart, and thousands copied from elsewhere.
+    ['1.234', 'ru', 1.234],
+    ['1.234', 'fr', 1.234],
+    ['1,234', 'ru', 1.234],
+    ['1.234.567', 'ru', 1234567],
+    ['1,234', 'de-CH', 1.234],
+    ['1.234,5', 'ru', 1234.5],
+    // Both marks: the last one is the decimal mark.
+    ['1.234,56', 'en', 1234.56],
+    ['1,234.56', 'de', 1234.56],
+    ['1,234,567.8', 'de', 1234567.8],
+    ['1.234.567,8', 'en', 1234567.8],
+    ['1.234.567', 'en', 1234567],
+    ['1,234,567', 'de', 1234567],
+    ['1.234,56', 'ar-EG', 1234.56],
+    ['\u200e-\u200e۱٬۲۳۴٫۵', 'ps', -1234.5],
+    // Marks that are no part of the number.
+    ['ca. 1,234', 'en', 1234],
+    ['1,234.', 'en', 1234],
+    ['1.2.3', 'en', 1.2],
     ['', 'en', null],
     ['abc', 'en', null],
   ])('%s (%s)', (text, locale, n) => {

@@ -1,6 +1,7 @@
 // A tile that is held while its page changes: carried to another one and put back, let go before the app has saved it,
 // or taken away under the hand.
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import type { CollisionRules } from '@vessel-ui/core'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GridCanvas } from './GridCanvas'
@@ -137,4 +138,43 @@ it('the last tile of a page taken away under the pointer: the grid steps back', 
   expect(shown()).toEqual(['a'])
   act(() => void fireEvent.pointerUp(window, { pointerId: 1 }))
   expect(shown()).toEqual(['a'])
+})
+
+it('a tile taken away while it waits at the edge turns no page, nor does moving on without it', () => {
+  render(<Grid start={[at('a', 0, 0), at('b', 1, 0), at('c', 0, 2)]} />)
+  lift('b')
+  act(() => void fireEvent.pointerMove(window, { pointerId: 1, clientX: 400, clientY: 10 }))
+  act(() => setItems([at('a', 0, 0), at('c', 0, 2)]))
+  act(() => void vi.advanceTimersByTime(2000))
+  act(() => void fireEvent.pointerMove(window, { pointerId: 1, clientX: 410, clientY: 12 }))
+  act(() => void vi.advanceTimersByTime(2000))
+  expect([shown(), onPageChange.mock.calls]).toEqual([['a'], []])
+  act(() => void fireEvent.pointerUp(window, { pointerId: 1 }))
+})
+
+it('rules that change under a still pointer: the preview and the drop go by the new ones', () => {
+  const onChange = vi.fn()
+  const items = [at('a', 0, 0), at('b', 2, 0)]
+  const grid = (rules?: CollisionRules<GridItem>) => (
+    <GridCanvas
+      items={items}
+      onChange={onChange}
+      cell={80}
+      gap={0}
+      cols={4}
+      rows={2}
+      rules={rules}
+      allowedSizes={() => []}
+      renderTile={(w) => w.key}
+    />
+  )
+  const { rerender } = render(grid())
+  lift('a')
+  act(() => void fireEvent.pointerMove(window, { pointerId: 1, clientX: 170, clientY: 10 }))
+  const refused = () => document.querySelector('.vsl-grid-drag__tile')?.hasAttribute('data-invalid')
+  const before = refused()
+  rerender(grid({ push: false, swap: false }))
+  expect([before, refused()]).toEqual([false, true])
+  act(() => void fireEvent.pointerUp(window, { pointerId: 1 }))
+  expect(onChange).not.toHaveBeenCalled()
 })

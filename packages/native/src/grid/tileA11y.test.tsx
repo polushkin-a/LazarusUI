@@ -263,3 +263,15 @@ describe('a tile without gestures, in view mode', () => {
     expect(onPressHold.mock.calls.map(([, down]) => down)).toEqual([true, false])
   })
 })
+
+it('while it is edited a tile’s own controls are out of reach of Tab too, but in a live one', () => {
+  const props = {
+    liveTile: (i: GridItem) => i.key === 'a',
+    renderTile: (i: GridItem) => <button type="button">{i.key}</button>,
+  }
+  const { rerender } = render(<Host {...props} />)
+  const reached = () => ['a', 'b'].map((name) => !screen.getByText(name).closest('[inert]'))
+  expect(reached()).toEqual([true, false])
+  rerender(<Host {...props} editing={false} />)
+  expect(reached()).toEqual([true, true])
+})
