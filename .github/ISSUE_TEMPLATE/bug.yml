@@ -1,0 +1,56 @@
+name: Bug
+description: Something doesn't work as the docs say, or as you would expect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: A security problem? Please [report it privately](https://github.com/polushkin-a/LazarusUI/security/policy) instead.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - '@vessel-ui/web'
+        - '@vessel-ui/native'
+        - '@vessel-ui/core'
+        - The docs or the demo
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: DatePicker
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that shows it
+      description: As little as possible, or a link to a small repository.
+      render: tsx
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Browser or phone and its version; the framework, if it may matter.
+      placeholder: Safari 26 on iOS, Next.js 16
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Pictures, the language of the system, a screen reader you use.
