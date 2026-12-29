@@ -69,6 +69,16 @@ describe('a date written', () => {
     ])
   })
 
+  it('a name with nothing between it and the numbers is read back', () => {
+    for (const locale of ['th', 'lo', 'am', 'hi', 'ta', 'fa', 'en', 'de', 'ru', 'ar', 'fr'])
+      for (const format of ['ddMMMyyyy', 'ddMMMMyyyy', 'yyyyMMMdd'])
+        for (let m = 1; m <= 12; m++) {
+          const day = `2026-${String(m).padStart(2, '0')}-05`
+          const text = writeDay(day, { locale, format })
+          expect([locale, text, parseDay(text, { locale, format })]).toEqual([locale, text, day])
+        }
+  })
+
   it('a pattern that is no whole date is passed over', () => {
     for (const format of ['MM/yyyy', 'd d M yyyy', ''])
       expect(writeDay(DAY, { locale: 'de', format })).toBe('01.03.2026')

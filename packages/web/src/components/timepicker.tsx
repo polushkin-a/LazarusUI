@@ -64,7 +64,7 @@ export function TimePicker({
       button="schedule"
       title={labels.open}
       named={named}
-      problem={time.problem && labels[time.problem]}
+      problems={labels}
       placeholder={placeholder ?? labels.pattern(pattern)}
       popupClass="vsl-time-picker__popover"
       popup={(close) => (

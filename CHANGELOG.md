@@ -21,11 +21,14 @@ The first release.
 What reads or behaves differently from the sources of before:
 
 - Numbers: a mark that the user's language doesn't set thousands apart with is the decimal one, so "1.234" is 1.234 in
-  Russian and 1234 in German. "1.234,5" and "1,234.5" are the same number everywhere.
+  Russian and 1234 in German. "1.234,5" and "1,234.5" are the same number everywhere,
+  whatever stood in the field before.
 - Dates: months are written so that no two look the same in any language, and are read back as they are written.
+- A range that is typed or picked has no day in it that the present limits leave out.
 - A text that a `DatePicker`, a `DateRangePicker` or a `TimePicker` can't read keeps its form from being sent. A
-  `TimePicker` submits `HH:mm`, whatever seconds it was given.
-- A disabled link (`render`, `renderLink`) has no `href`.
+  `TimePicker` submits `HH:mm`, whatever seconds it was given. A form sent while a field is being typed in has the
+  text of now.
+- A disabled link (`render`, `renderLink`) has no `href`; from a server it is `inert` until the page wakes.
 - `GridCanvas`: nothing in a tile can be reached with Tab, but in a `liveTile`.
 - A `DropArea` or a `PathField` that is off no longer leaves a dropped file to the browser, which opened it.
 

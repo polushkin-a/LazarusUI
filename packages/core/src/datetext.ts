@@ -92,12 +92,14 @@ export function writeDay(iso: string, { locale, format }: DayFormat): string {
     .join('')
 }
 
-/** In small letters, "ก.พ." without its full stops, and a space for whatever else is no letter or digit. */
+/** In small letters, "ก.พ." without its full stops, and a space for whatever else is no letter or digit, and between a
+ * letter and a digit ("05Mar2026"). */
 const plainWords = (text: string, locale?: string) =>
   text
     .toLocaleLowerCase(locale)
     .replace(/([\p{L}\p{M}])\.(?=\p{L})/gu, '$1')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .replace(/(\p{N})(?=\p{L})|([\p{L}\p{M}])(?=\p{N})/gu, '$& ')
     .trim()
 
 /** The month a text names: in full, or by the first letters of the name ("mar", "Sept"; three at least). `null` when it

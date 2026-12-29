@@ -1,6 +1,7 @@
 // A component drawn as the app's own link: `render`, `renderLink`, and `href` where there is one.
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { type ComponentProps, createRef, useState } from 'react'
+import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { Breadcrumbs, Button, Card, Fab, IconButton, Link, ListRow, Menu, MenuButton, Pagination } from './index'
@@ -162,6 +163,57 @@ describe('render', () => {
     render(<Button disabled render={<Fab icon="add" aria-label="Own" />} />)
     expect(screen.getByRole('button', { name: 'Own' }).getAttribute('role')).toBeNull()
     expect(renderToString(<Button disabled render={<a href="/x">B</a>} />)).not.toContain('href')
+  })
+
+  it('…and does not get back one that is gone by then, whoever took it away', async () => {
+    let own = (_?: string) => {}
+    function Maybe({ to, ...props }: ComponentProps<'a'> & { to?: string }) {
+      const [mine, setMine] = useState<string | undefined>('/mine')
+      own = setMine
+      return <a {...props} href={to === 'mine' ? mine : to} />
+    }
+    const at = (off: boolean, to?: string) => (
+      <Button disabled={off} render={<Maybe to={to} />}>
+        A
+      </Button>
+    )
+    const { container, rerender } = render(at(true, '/old'))
+    const link = container.querySelector('a') as HTMLElement
+    const now = () => link.getAttribute('href')
+    rerender(at(false))
+    expect([now(), link.getAttribute('role')]).toEqual([null, null])
+    // Taken away while it is off, by the app and by the link itself.
+    rerender(at(true, '/old'))
+    rerender(at(true))
+    rerender(at(false))
+    expect(now()).toBeNull()
+    rerender(at(true, 'mine'))
+    await act(async () => own())
+    rerender(at(false, 'mine'))
+    expect(now()).toBeNull()
+    await act(async () => own('/new'))
+    expect([now(), Object.hasOwn(link, 'removeAttribute')]).toEqual(['/new', false])
+  })
+
+  it('…and in the HTML of a server, where only the link knows its address, it can’t be used until the page wakes', async () => {
+    const ui = (
+      <>
+        <Button disabled render={<RouterLink to="/x" />}>
+          Off
+        </Button>
+        <Button render={<RouterLink to="/y" />}>On</Button>
+      </>
+    )
+    const place = document.body.appendChild(document.createElement('div'))
+    place.innerHTML = renderToString(ui)
+    const [off, on] = [...place.querySelectorAll('a')] as HTMLElement[] as [HTMLElement, HTMLElement]
+    expect([off.hasAttribute('inert'), on.hasAttribute('inert')]).toEqual([true, false])
+    const wrong = vi.fn()
+    const root = await act(async () => hydrateRoot(place, ui, { onRecoverableError: wrong }))
+    expect([off.hasAttribute('inert'), off.getAttribute('href'), on.getAttribute('href')]).toEqual([false, null, '/y'])
+    expect([place.contains(off), wrong.mock.calls]).toEqual([true, []])
+    act(() => root.unmount())
+    place.remove()
   })
 
   it('a menu entry closes the menu and goes; a disabled one does neither', () => {

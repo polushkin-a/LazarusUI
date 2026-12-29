@@ -48,8 +48,9 @@ export function isBlocked(a: string, b: string, { isDayDisabled, acrossDisabled 
 export type RangeProblem = 'format' | 'range' | 'order' | 'blocked'
 
 /**
- * The range of two typed ends: `null` for an end that was not typed, which stays as it was. An end that can't be used
- * is `''`, with what is wrong with it; when the two don't go together, that is end `last`, the one just typed.
+ * The range of two typed ends: `null` for an end that was not typed, which stays as it was as long as it can be picked:
+ * the limits may be others by now. An end that can't be used is `''`, with what is wrong with it; when the two don't go
+ * together, that is end `last`, the one just typed.
  */
 export function readRange(
   drafts: readonly [string | null, string | null],
@@ -57,11 +58,10 @@ export function readRange(
   last: 0 | 1,
   { acrossDisabled, ...limits }: RangeRules & DayFormat,
 ): { value: DayRange; problems: [RangeProblem?, RangeProblem?] } {
-  const value: DayRange = [...was]
+  const value: DayRange = ['', '']
   const problems: [RangeProblem?, RangeProblem?] = [undefined, undefined]
   for (const i of [0, 1] as const) {
-    const text = drafts[i]
-    if (text === null) continue
+    const text = drafts[i] ?? was[i]
     const r = text.trim() === '' ? { value: '' } : readDay(text, limits)
     value[i] = 'value' in r ? r.value : ''
     if ('problem' in r) problems[i] = r.problem

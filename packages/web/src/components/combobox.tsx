@@ -110,7 +110,7 @@ export function Combobox({
 }: ComboboxProps) {
   const labels = useLabels('combobox', own)
   const [disabled, probe] = useDisabled(off)
-  const { value, current, query, text, found, search, choose, settle, setOpen, open, reset } = useCombobox({
+  const { value, now, current, query, text, found, search, choose, settle, setOpen, open, reset } = useCombobox({
     ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom, loading },
     ...{ open: openProp, defaultOpen, onOpenChange },
   })
@@ -312,7 +312,7 @@ export function Combobox({
           )}
         </div>
       )}
-      <FormValue name={name} value={value || undefined} disabled={disabled} probe={probe} onReset={reset} />
+      <FormValue name={name} value={now || undefined} disabled={disabled} probe={probe} onReset={reset} />
     </FieldFrame>
   )
 }

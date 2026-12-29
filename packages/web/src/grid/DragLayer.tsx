@@ -25,7 +25,8 @@ export function DragLayer({
     return () => el.hidePopover()
   }, [topLayer])
   const tile = (
-    <div ref={layer} className="vsl-grid-drag" popover={topLayer ? 'manual' : undefined}>
+    // A picture of the tile: nothing in it can be reached.
+    <div ref={layer} className="vsl-grid-drag" popover={topLayer ? 'manual' : undefined} inert>
       <div ref={ref} className="vsl-grid-drag__box" style={style}>
         {children}
       </div>

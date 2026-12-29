@@ -88,8 +88,10 @@ export function DateRangePicker({
   const problem = days.problems[0] ?? days.problems[1]
   const wrong = error ?? (problem && labels[problem])
   const inputs = [useRef<HTMLInputElement>(null), useRef<HTMLInputElement>(null)] as const
-  useProblem(inputs[0], days.problems[0] && labels[days.problems[0]])
-  useProblem(inputs[1], days.problems[1] && labels[days.problems[1]])
+  // The browser is told while an end is typed, the user once it was read.
+  const [first, second] = days.now.problems
+  useProblem(inputs[0], first && labels[first])
+  useProblem(inputs[1], second && labels[second])
   const refs = [useMergedRef(inputs[0], fromProps?.ref), useMergedRef(inputs[1], toProps?.ref)] as const
   const from = useFieldIds(fromProps, required, wrong, helper)
   const to = useFieldIds(toProps, required, wrong, helper)
@@ -184,7 +186,7 @@ export function DateRangePicker({
       </div>
       <FormValue
         name={name}
-        value={days.value.some(Boolean) ? days.value : undefined}
+        value={days.now.value.some(Boolean) ? days.now.value : undefined}
         disabled={disabled}
         probe={probe}
         onReset={days.reset}

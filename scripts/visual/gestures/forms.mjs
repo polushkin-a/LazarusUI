@@ -27,6 +27,24 @@ export default async function forms(check) {
     },
   )
 
+  await check(
+    'a form sent by a key of the app has what is typed at that moment',
+    'Forms',
+    {},
+    async ({ page, out }) => {
+      const day = page.getByRole('textbox', { name: 'Day' })
+      const send = () => page.evaluate(() => document.activeElement.form.requestSubmit())
+      await day.fill('2026-03-01')
+      await day.press('Enter')
+      await day.fill('2026-02-31')
+      await send()
+      assert.deepEqual((await out()).sent, ['2026-03-01'])
+      await day.fill('2026-03-02')
+      await send()
+      assert.deepEqual((await out()).sent, ['2026-03-01', '2026-03-02'])
+    },
+  )
+
   await check('a file dropped on an area that is off is not opened by the browser', 'Forms', {}, async (t) => {
     const cdp = await t.page.context().newCDPSession(t.page)
     const data = { items: [], files: [import.meta.filename], dragOperationsMask: 1 }
@@ -63,5 +81,17 @@ export default async function forms(check) {
     await t.page.locator('[data-key="b"] button', { hasText: 'Still' }).evaluate((el) => el.focus())
     await t.page.keyboard.press('Enter')
     assert.equal((await t.out()).pressed, 0)
+    // Nor into the picture of a tile that is being dragged.
+    const [x, y] = await t.middle('[data-key="b"]')
+    await t.page.mouse.move(x, y)
+    await t.page.mouse.down()
+    await t.page.mouse.move(x + 30, y + 10, { steps: 5 })
+    const inLayer = () => t.page.evaluate(() => !!document.activeElement.closest('.vsl-grid-drag'))
+    assert.equal(await t.page.locator('.vsl-grid-drag button').count(), 1)
+    for (let i = 0; i < 8; i++) {
+      await t.page.keyboard.press('Tab')
+      assert.equal(await inLayer(), false)
+    }
+    await t.page.mouse.up()
   })
 }
