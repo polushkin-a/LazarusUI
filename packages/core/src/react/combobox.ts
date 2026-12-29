@@ -24,6 +24,7 @@ export function useCombobox<O extends Option>({
   open: openProp,
   defaultOpen,
   onOpenChange,
+  off,
 }: {
   options: O[]
   value?: string
@@ -36,10 +37,12 @@ export function useCombobox<O extends Option>({
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Disabled or read-only: nothing opens. */
+  off?: boolean
 }) {
   const [value, setValue, resetValue] = useControlled(valueProp, defaultValue, onChange)
   const [query, setQuery] = useState<string | null>(null)
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange, off)
   // Options that come from a server change with every search: the chosen one is remembered.
   const [known, setKnown] = useState<O>()
   const listed = options.find((o) => o.value === value)

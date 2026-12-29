@@ -44,6 +44,21 @@ describe('controlled state', () => {
     act(() => result.current[1](true))
     expect(onOpenChange.mock.calls).toEqual([[true]])
   })
+
+  it('a layer whose field is turned off closes for good, and says so once', () => {
+    const onOpenChange = vi.fn()
+    const { result, rerender } = renderHook(({ off }) => useOpen(undefined, true, onOpenChange, off), {
+      initialProps: { off: false },
+    })
+    expect(result.current[0]).toBe(true)
+    rerender({ off: true })
+    expect(result.current[0]).toBe(false)
+    rerender({ off: false })
+    expect([result.current[0], onOpenChange.mock.calls]).toEqual([false, [[false]]])
+    // One the app holds open stays shut while it is off.
+    const given = renderHook(() => useOpen(true, false, onOpenChange, true)).result
+    expect([given.current[0], onOpenChange.mock.calls.length]).toEqual([false, 2])
+  })
 })
 
 describe('config', () => {
@@ -222,6 +237,19 @@ describe('useNumberField', () => {
     expect([type('1,23', '9.876,5'), type('1,23', '1,2', '7,5'), type('1,2345', '1,234')]).toEqual([9876.5, 7.5, 1234])
   })
 
+  it('a part of it gone at once, or put in, is an edit too; all of it replaced is not, where that is known', () => {
+    const { result } = renderHook(() => useNumberField({ defaultValue: 1235, locale: 'en-US' }))
+    const type = (text: string, whole?: boolean) => {
+      act(() => result.current.type(text, whole))
+      const { now } = result.current
+      act(() => result.current.cancel())
+      return now
+    }
+    // "35" taken out of "1,235", "67" put at its end, "35" typed over with a 7.
+    expect([type('1,2'), type('1,23567'), type('1,27', false)]).toEqual([12, 123567, 127])
+    expect([type('1,2', true), type('1,27', true)]).toEqual([1.2, 1.27])
+  })
+
   it('a pasted number is the same one in every language, over an empty field, a number and an edited one', () => {
     for (const locale of ['en-US', 'de-DE', 'ru-RU', 'fr-FR', 'de-CH', 'en-IN'])
       for (const pasted of ['9.876,5', '9,876.5']) {
@@ -378,6 +406,19 @@ describe('useTable', () => {
     expect(result.current.to).toBe(3)
     const bare = renderHook(() => useTable({ columns: [], rows })).result
     expect(bare.current.nameOf(rows[0] as (typeof rows)[number], 'a')).toBe('a')
+  })
+
+  it('the same row in two places is two rows, on every page and in every order', () => {
+    const [x, y] = [{ name: 'x' }, { name: 'y' }]
+    const { result } = renderHook(() => useTable({ columns: [{ key: 'name' }], rows: [y, x, x], pageSize: 2 }))
+    expect(result.current.keys).toEqual(['#0', '#1'])
+    act(() => result.current.select('#1', true))
+    act(() => result.current.sortBy('name'))
+    expect([result.current.keys, result.current.shown, result.current.state]).toEqual([['#1', '#2'], [x, x], 'some'])
+    act(() => result.current.setPage(1))
+    expect([result.current.keys, result.current.shown]).toEqual([['#0'], [y]])
+    const texts = renderHook(() => useTable({ columns: [], rows: ['a', 'a'], rowKey: (r) => r })).result
+    expect(texts.current.keys).toEqual(['a', 'a'])
   })
 
   it('leaves the order and the page of rows from a server alone', () => {

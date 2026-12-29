@@ -126,6 +126,7 @@ export function ShortcutRecorder({
       // As on the web: Tab leaves and Esc cancels, neither is recorded.
       if (e.key === 'Tab') return off()
       e.preventDefault()
+      if (e.repeat) return // the key that armed it, still held
       if (e.key === 'Escape' && !m.length) return off()
       if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'OS'].includes(e.key)) return setMods(m)
       put.current([...m, keyName(e, PRETTY)])

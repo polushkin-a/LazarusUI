@@ -83,7 +83,7 @@ export function Segmented({
                     disabled || o.disabled,
                   )}
                   disabled={disabled || o.disabled}
-                  onPress={() => onChange(o.value)}
+                  onPress={() => sel || onChange(o.value)}
                   style={(s) =>
                     sized(t, {
                       paddingHorizontal: o.label ? 14 : 0,
@@ -178,7 +178,7 @@ export function Tabs({
               {...strip.item(o.value)}
               {...a11yProps({ role: 'tab', state: { selected: sel } }, o.disabled)}
               disabled={o.disabled}
-              onPress={() => onChange(o.value)}
+              onPress={() => sel || onChange(o.value)}
               style={sized(t, {
                 paddingHorizontal: 14,
                 borderRadius: rad(t, 15),

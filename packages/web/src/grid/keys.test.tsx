@@ -202,6 +202,12 @@ describe('a tile held by the keys', () => {
     focus('a')
     act(() => screen.getByText('Out').focus())
     expect(document.querySelector('[data-held]')).toBeNull()
+    // …and from another tile than the one held.
+    focus('a')
+    press(' ')
+    act(() => screen.getByLabelText('b').focus())
+    act(() => screen.getByText('Out').focus())
+    expect(document.querySelector('[data-held]')).toBeNull()
   })
 })
 

@@ -152,7 +152,8 @@ export function useSlide({
       onMove: to,
       onEnd: () => {
         setDragging(false)
-        if (asked.current !== from.current) onChangeEnd?.(asked.current)
+        // The limits may have moved since the last move.
+        if (asked.current !== from.current) onChangeEnd?.(ruler.within(asked.current))
       },
     },
     inert,

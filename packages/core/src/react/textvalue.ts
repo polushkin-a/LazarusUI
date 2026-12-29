@@ -1,8 +1,8 @@
 // Fields whose text stands for a value: a date, a time, two dates. The text is read when the field is left, or on Enter.
 import { useState } from 'react'
-import type { DayLimits } from '../calendar'
+import { type DayLimits, dayOff, dayParts } from '../calendar'
 import { type DayFormat, readDay, typeDay, writeDay } from '../datetext'
-import { type DayRange, NO_DAYS, type RangeProblem, type RangeRules, readRange } from '../dayrange'
+import { type DayRange, NO_DAYS, type RangeProblem, type RangeRules, rangeProblems, readRange } from '../dayrange'
 import {
   clock,
   minutesOf,
@@ -29,10 +29,13 @@ function useTextValue(
   {
     write,
     read,
+    off,
     typing = (text) => text,
   }: {
     write: (value: string) => string
     read: (text: string) => { value: string } | { problem: 'format' | 'range' }
+    /** Whether the limits, which may be others by now, leave out a value there is. */
+    off: (value: string) => boolean
     /** The text as it is typed, `was` before that. */
     typing?: (text: string, was: string) => string
   },
@@ -56,9 +59,11 @@ function useTextValue(
     clean()
     if (v !== value) setValue(v)
   }
-  // What the text would be read as. One that was read and is no such value stays that until it is typed anew.
-  const now: { value: string } | { problem: 'format' | 'range' } =
-    draft === null ? { value } : problem ? { problem } : draft.trim() === '' ? { value: '' } : read(draft)
+  /** What the text is read as. */
+  const readNow = () => (draft?.trim() ? read(draft) : { value: '' })
+  // One that was read and is no such value stays that until it is typed or read anew, as the field says.
+  const now: { value?: string; problem?: 'format' | 'range' } =
+    draft === null ? { value, problem: value && off(value) ? 'range' : undefined } : problem ? { problem } : readNow()
   return {
     value,
     text,
@@ -73,8 +78,9 @@ function useTextValue(
     /** Makes a value of the typed text. */
     read: () => {
       if (draft === null) return
-      if ('value' in now) return put(now.value)
-      setProblem(now.problem)
+      const r = readNow()
+      if ('value' in r) return put(r.value)
+      setProblem(r.problem)
       if (value) setValue('')
     },
     put,
@@ -98,6 +104,7 @@ export function useDateField({
   return useTextValue(value, {
     write: (day) => writeDay(day, how),
     read: (text) => readDay(text, { ...how, min, max, isDayDisabled }),
+    off: (day) => !!dayParts(day) && dayOff(day, { min, max, isDayDisabled }),
     typing: (text, was) => typeDay(text, was, how),
   })
 }
@@ -117,6 +124,7 @@ export function useTimeField({
   const field = useTextValue(value, {
     write: (time) => writeTime(time, how),
     read: (text) => readTime(text, { ...how, ...limits }),
+    off: (time) => minutesOf(time) !== null && timeOff(time, limits),
   })
   /** As it is shown and submitted, `HH:mm`: one given with its seconds has none here. */
   const short = (time: string) => {
@@ -176,7 +184,10 @@ export function useRangeField({
   return {
     value,
     /** The value and the problems as they would be on Enter: a form may be sent while an end is being typed. */
-    now: typed === undefined ? { value, problems } : readAs(typed),
+    now:
+      typed !== undefined
+        ? readAs(typed)
+        : { value, problems: drafts.some((d) => d !== null) ? problems : rangeProblems(value, rules) },
     text: [text(0), text(1)] as const,
     /** What is wrong with each end. */
     problems,

@@ -150,7 +150,7 @@ export function PageStrip({
           onKeyDown={(e) => key(e, i)}
           onClick={() => {
             if (dragged.current) dragged.current = false
-            else setPage(i)
+            else if (i !== at) setPage(i)
           }}
         >
           {labels.number(i + 1)}

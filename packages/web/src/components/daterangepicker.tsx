@@ -83,22 +83,22 @@ export function DateRangePicker({
   const [disabled, probe] = useDisabled(off)
   const rules = { min, max, isDayDisabled, acrossDisabled, locale }
   const days = useRangeField({ value: valueProp, defaultValue, onChange, format, ...rules })
-  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange)
+  const locked = disabled || readOnly
+  const [open, setOpen] = useOpen(openProp, defaultOpen, onOpenChange, locked)
   const { pattern, named } = dayOrder({ locale, format })
   const problem = days.problems[0] ?? days.problems[1]
   const wrong = error ?? (problem && labels[problem])
   const inputs = [useRef<HTMLInputElement>(null), useRef<HTMLInputElement>(null)] as const
   // The browser is told while an end is typed, the user once it was read.
   const [first, second] = days.now.problems
-  useProblem(inputs[0], first && labels[first])
-  useProblem(inputs[1], second && labels[second])
+  useProblem(inputs[0], first && labels[first], !days.now.value[0])
+  useProblem(inputs[1], second && labels[second], !days.now.value[1])
   const refs = [useMergedRef(inputs[0], fromProps?.ref), useMergedRef(inputs[1], toProps?.ref)] as const
   const from = useFieldIds(fromProps, required, wrong, helper)
   const to = useFieldIds(toProps, required, wrong, helper)
   // One line under the field describes both halves.
   const note = (wrong || helper) && from.frame.descriptionId
   const describedBy = (given?: InputProps) => [given?.['aria-describedby'], note].filter(Boolean).join(' ') || undefined
-  const locked = disabled || readOnly
 
   const half = (i: 0 | 1, given: InputProps | undefined) => {
     const fixed = locked || given?.readOnly

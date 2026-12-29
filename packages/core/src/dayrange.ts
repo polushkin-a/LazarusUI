@@ -1,5 +1,5 @@
 // A range of days: its first and its last one.
-import { addDays, addMonths, type DayLimits, dayParts } from './calendar'
+import { addDays, addMonths, type DayLimits, dayOff, dayParts } from './calendar'
 import { type DayFormat, readDay } from './datetext'
 
 /** The first and the last day, as `YYYY-MM-DD`; `''` for an end there is none of. */
@@ -47,6 +47,20 @@ export function isBlocked(a: string, b: string, { isDayDisabled, acrossDisabled 
  * or one with a day in between that can't be picked. */
 export type RangeProblem = 'format' | 'range' | 'order' | 'blocked'
 
+/** What the limits, which may be others by now, have against a day that is given. */
+const givenDay = (day: string, limits: DayLimits): { value: string } | { problem: 'format' | 'range' } => {
+  if (!day) return { value: '' }
+  if (!dayParts(day)) return { problem: 'format' }
+  return dayOff(day, limits) ? { problem: 'range' } : { value: day }
+}
+
+/** What the rules, which may be others by now, have against a range that was picked under them. */
+export function rangeProblems([from, to]: DayRange, rules: RangeRules): [RangeProblem?, RangeProblem?] {
+  const off = (day: string) => (dayParts(day) && dayOff(day, rules) ? 'range' : undefined)
+  const ends: [RangeProblem?, RangeProblem?] = [off(from), off(to)]
+  return ends[0] || ends[1] || !isBlocked(from, to, rules) ? ends : [undefined, 'blocked']
+}
+
 /**
  * The range of two typed ends: `null` for an end that was not typed, which stays as it was as long as it can be picked:
  * the limits may be others by now. An end that can't be used is `''`, with what is wrong with it; when the two don't go
@@ -61,8 +75,8 @@ export function readRange(
   const value: DayRange = ['', '']
   const problems: [RangeProblem?, RangeProblem?] = [undefined, undefined]
   for (const i of [0, 1] as const) {
-    const text = drafts[i] ?? was[i]
-    const r = text.trim() === '' ? { value: '' } : readDay(text, limits)
+    const text = drafts[i]
+    const r = text === null ? givenDay(was[i], limits) : text.trim() === '' ? { value: '' } : readDay(text, limits)
     value[i] = 'value' in r ? r.value : ''
     if ('problem' in r) problems[i] = r.problem
   }

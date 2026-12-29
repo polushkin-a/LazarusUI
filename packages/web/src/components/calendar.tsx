@@ -12,6 +12,7 @@ export interface CalendarProps extends CalendarCommonProps {
   /** The chosen day as `YYYY-MM-DD`, `''` for none (controlled). Leave out for an uncontrolled calendar. */
   value?: string
   defaultValue?: string
+  /** Fires with the picked day, the chosen one too: a popup it stands in may close then. */
   onChange?: (day: string) => void
 }
 

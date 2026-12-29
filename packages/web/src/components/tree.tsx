@@ -13,7 +13,7 @@ import { useControlled, useLabels } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { openAtFirst } from '@vessel-ui/core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
-import { idPart, isRtl, useRovingKeys } from '../a11y'
+import { chord, idPart, isRtl, useRovingKeys } from '../a11y'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'
 import type { NativeProps, StyleProps } from '../system'
@@ -140,7 +140,7 @@ export function TreeSelect({
     const at = items.indexOf(row)
     const level = Number(row.getAttribute('aria-level'))
     const forward = (e.key === 'ArrowRight') !== isRtl(row)
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    if (chord(e) || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
     if (forward && row.getAttribute('aria-expanded') === 'true') {
       e.preventDefault()
       const next = items[at + 1]
@@ -160,7 +160,7 @@ export function TreeSelect({
   const rowKeys =
     (opts: { branch?: string; isOpen?: boolean; disabled?: boolean; tick: () => void }) =>
     (e: KeyboardEvent<HTMLDivElement>) => {
-      if (e.target !== e.currentTarget) return
+      if (e.target !== e.currentTarget || chord(e)) return
       const rtl = isRtl(e.currentTarget)
       const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
       const back = rtl ? 'ArrowRight' : 'ArrowLeft'

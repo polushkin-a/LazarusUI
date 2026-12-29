@@ -98,6 +98,8 @@ export function SecretField({
   const editing = editingOwn || value === ''
   const [reveal, setReveal] = useState(false)
   const [focus, setFocus] = useState(false)
+  // Turned off while it shows the secret, it hides it.
+  if (disabled && reveal) setReveal(false)
   // Edit and Remove open the input to type in at once.
   const input = useRef<TextInputInstance>(null)
   const inputRefs = useMergedRef(input, inputRef)
@@ -170,7 +172,8 @@ export function SecretField({
           />
           {value ? (
             <Pressable
-              {...a11yProps({ label: reveal ? labels.hide : labels.show })}
+              {...a11yProps({ label: reveal ? labels.hide : labels.show }, disabled)}
+              disabled={disabled}
               onPress={() => setReveal((r) => !r)}
               onBlur={leave}
               {...KEEP_FOCUS}

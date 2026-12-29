@@ -10,6 +10,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import dates from './gestures/dates.mjs'
+import fields from './gestures/fields.mjs'
 import forms from './gestures/forms.mjs'
 import menus from './gestures/menus.mjs'
 import tables from './gestures/table.mjs'
@@ -291,7 +292,7 @@ try {
     assert.deepEqual([a, dialog], [[0, 0], true])
   })
 
-  for (const cases of [tables, dates, forms, menus]) await cases(check, PHONE)
+  for (const cases of [tables, dates, fields, forms, menus]) await cases(check, PHONE)
   await check('a finger drags a page card', 'Strip', PHONE, async (t) => {
     const from = await t.middle('.vsl-page-strip__page')
     await t.swipe(from, [from[0] + 90, from[1]])

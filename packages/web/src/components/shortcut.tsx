@@ -95,6 +95,7 @@ export function ShortcutRecorder({
     const k = e.key
     if (k === 'Tab') return // focus moves on; the blur disarms
     e.preventDefault()
+    if (e.repeat) return // the key that armed it, still held
     if (k === 'Escape' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) return stop()
     if (MODIFIERS.includes(k)) return setMods(curMods(e))
     setCombo([...curMods(e), keyName(e, PRETTY)])

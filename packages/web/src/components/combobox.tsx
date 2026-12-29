@@ -11,7 +11,7 @@ import { useLabels, useCombobox } from '@vessel-ui/core/react'
 import type { LabelsOf } from '@vessel-ui/core'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { composing, useFloating } from '../a11y'
-import { FormValue, useDisabled } from '../form'
+import { FormValue, useDisabled, useProblem } from '../form'
 import { Icon } from '../Icon'
 import { type CSSVars, cx, useMergedRef } from '../system'
 import { FieldFrame, fieldSizeVars } from './field'
@@ -110,9 +110,23 @@ export function Combobox({
 }: ComboboxProps) {
   const labels = useLabels('combobox', own)
   const [disabled, probe] = useDisabled(off)
-  const { value, now, current, query, text, found, search, choose, settle, setOpen, open, reset } = useCombobox({
+  const locked = disabled || readOnly || inputProps?.readOnly
+  const {
+    value,
+    now,
+    current,
+    query,
+    text,
+    found,
+    search,
+    choose,
+    settle,
+    setOpen,
+    open: isOpen,
+    reset,
+  } = useCombobox({
     ...{ options, value: valueProp, defaultValue, onChange, filter, onQuery, allowCustom, loading },
-    ...{ open: openProp, defaultOpen, onOpenChange },
+    ...{ open: openProp, defaultOpen, onOpenChange, off: locked },
   })
   const [mark, setMark] = useState(UNSET)
   const pill = useRef<HTMLDivElement>(null)
@@ -120,11 +134,10 @@ export function Combobox({
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
   const ids = useFieldIds(inputProps, required, error, helper)
-  const locked = disabled || readOnly || inputProps?.readOnly
+  useProblem(input, undefined, !now)
 
   const shown = arrange(found)
   const active = mark === BEST ? firstEnabled(shown) : placeOf(shown, mark)
-  const isOpen = open && !locked
   // Opened by a press, a key or the app: on the chosen option.
   const [was, setWas] = useState(false)
   if (isOpen !== was) {

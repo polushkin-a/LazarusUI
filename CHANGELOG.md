@@ -24,7 +24,13 @@ What reads or behaves differently from the sources of before:
   Russian and 1234 in German. "1.234,5" and "1,234.5" are the same number everywhere,
   whatever stood in the field before.
 - Dates: months are written so that no two look the same in any language, and are read back as they are written.
-- A range that is typed or picked has no day in it that the present limits leave out.
+- A range that is typed or picked has no day in it that the present limits leave out. A date, a time or a range that new
+  limits leave out stays, and keeps its form from being sent.
+- A part of a number taken out or typed over at once is an edit of it, as digit by digit: "1,235" without its "35" is 12.
+- `onChange` of a group of options, tabs or pages comes for another one only, not for a press on the chosen one. A
+  `FloatingTabBar` and a `Calendar` report that press too.
+- Keys with Alt, Ctrl or ⌘ are left to the browser and the app: Alt+← on a slider goes back.
+- A field that is turned off while its list is open closes it for good.
 - A text that a `DatePicker`, a `DateRangePicker` or a `TimePicker` can't read keeps its form from being sent. A
   `TimePicker` submits `HH:mm`, whatever seconds it was given. A form sent while a field is being typed in has the
   text of now.

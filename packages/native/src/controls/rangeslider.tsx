@@ -99,7 +99,7 @@ export function RangeSlider({
     asked.current = next
     setValue(next)
   }
-  const ended = () => differ(asked.current, from.current) && onChangeEnd?.(asked.current)
+  const ended = () => differ(asked.current, from.current) && onChangeEnd?.(endsOf(asked.current, scale))
   /** `down`: where the finger came down, which decides the end it takes; from one spot the way it goes does. */
   const to = (at: number, down = at) => {
     const [v, first] = [at, down].map(scale.valueAt) as [number, number]

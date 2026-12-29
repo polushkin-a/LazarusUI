@@ -145,7 +145,10 @@ describe('a date typed', () => {
       { problem: 'range' },
       { problem: 'format' },
     ])
-    expect(readDay('2026/1/3', { locale: 'de', format: 'yyyy/dd/MM' })).toEqual({ value: '2026-01-03' })
+    // The year first is an ISO date, but where the field itself writes the day next.
+    expect(readDay('2026/1/3', { locale: 'de', format: 'yyyy/dd/MM' })).toEqual({ value: '2026-03-01' })
+    expect(readDay('2026-02-01', { locale: 'ky' })).toEqual({ value: '2026-01-02' })
+    expect(readDay('2026-02-01', { locale: 'de' })).toEqual({ value: '2026-02-01' })
   })
 })
 

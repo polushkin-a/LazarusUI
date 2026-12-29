@@ -109,7 +109,7 @@ export function RangeSlider({
     asked.current = next
     setValue(next)
   }
-  const ended = () => differ(asked.current, from.current) && onChangeEnd?.(asked.current)
+  const ended = () => differ(asked.current, from.current) && onChangeEnd?.(endsOf(asked.current, scale))
   const take = (i: 0 | 1, v: number) => {
     held.current = i
     setDrag(i)

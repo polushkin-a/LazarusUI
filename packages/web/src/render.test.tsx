@@ -107,6 +107,27 @@ describe('render', () => {
     expect([press(a), press(b), own.mock.calls]).toEqual([[], [], []])
   })
 
+  it('a disabled link that puts another element in its place has no address there either', async () => {
+    let go = (_: string) => {}
+    function Keyed(props: ComponentProps<'a'>) {
+      const [to, set] = useState('/a')
+      go = set
+      return <a key={to} href={to} {...props} />
+    }
+    const at = (off: boolean) => (
+      <Button disabled={off} render={<Keyed />}>
+        A
+      </Button>
+    )
+    const { rerender } = render(at(true))
+    const [link] = screen.getAllByRole('link')
+    await act(async () => go('/b'))
+    expect(screen.getByRole('link')).not.toBe(link)
+    expect([screen.getByRole('link').hasAttribute('href'), link?.getAttribute('href')]).toEqual([false, '/a'])
+    rerender(at(false))
+    expect(links()).toEqual([['/b', 'A']])
+  })
+
   it('a disabled link has no address to open from the browser’s menu, and has it back once it is on', () => {
     const at = (off: boolean, to = '/x') => (
       <>

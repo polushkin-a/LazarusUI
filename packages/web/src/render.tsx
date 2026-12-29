@@ -4,7 +4,8 @@ import {
   type ComponentProps,
   type MouseEvent,
   type ReactElement,
-  type RefObject,
+  type RefCallback,
+  useCallback,
   useRef,
   useSyncExternalStore,
 } from 'react'
@@ -39,43 +40,51 @@ const never = () => () => {}
 
 /** Takes the address off a link of the app's while it is `off`, and gives it back: a disabled link that keeps it still
  * opens from the browser's own menu. In the DOM, since only the link itself knows which of its props makes the address
- * and may draw itself anew; drawn as another element it would lose the focus. `true` where there is no DOM yet, in the
+ * and may draw itself anew; drawn as another element it would lose the focus. `asleep` where there is no DOM yet, in the
  * HTML of a server: there the address stays, and the link has to be `inert`. */
-function useNoAddress(link: RefObject<HTMLElement | null>, off: boolean): boolean {
-  useIsoLayoutEffect(() => {
-    const el = link.current
-    if (!off || !el) return
-    let kept: string | null = null
-    // Without its address it is no link by itself.
-    const named = el.hasAttribute('role')
-    const strip = () => {
-      const href = el.getAttribute('href')
-      if (href === null) return
-      kept = href
-      Element.prototype.removeAttribute.call(el, 'href')
-      if (!named) el.setAttribute('role', 'link')
-    }
-    strip()
-    // React takes an address away that is gone already: that is no change to watch, but there is none to give back.
-    el.removeAttribute = (name) => {
-      if (name === 'href') kept = null
-      Element.prototype.removeAttribute.call(el, name)
-    }
-    const watch = new MutationObserver(strip)
-    watch.observe(el, { attributes: true, attributeFilter: ['href'] })
-    return () => {
-      watch.disconnect()
-      Reflect.deleteProperty(el, 'removeAttribute')
-      // Drawn with a new one it has it already.
-      if (kept !== null && !el.hasAttribute('href')) el.setAttribute('href', kept)
-      if (!named) el.removeAttribute('role')
-    }
-  })
-  return useSyncExternalStore(
+function useNoAddress(off: boolean): [RefCallback<HTMLElement>, asleep: boolean] {
+  const again = useRef<() => void>(null)
+  // A ref, not an effect: the link may put another element in its place while nothing is drawn here.
+  const link = useCallback(
+    (el: HTMLElement | null) => {
+      if (!off || !el) return
+      let kept: string | null = null
+      // Without its address it is no link by itself.
+      const named = el.hasAttribute('role')
+      const strip = () => {
+        const href = el.getAttribute('href')
+        if (href === null) return
+        kept = href
+        Element.prototype.removeAttribute.call(el, 'href')
+        if (!named) el.setAttribute('role', 'link')
+      }
+      strip()
+      again.current = strip
+      // React takes an address away that is gone already: that is no change to watch, but there is none to give back.
+      el.removeAttribute = (name) => {
+        if (name === 'href') kept = null
+        Element.prototype.removeAttribute.call(el, name)
+      }
+      const watch = new MutationObserver(strip)
+      watch.observe(el, { attributes: true, attributeFilter: ['href'] })
+      return () => {
+        watch.disconnect()
+        again.current = null
+        Reflect.deleteProperty(el, 'removeAttribute')
+        if (kept !== null && !el.hasAttribute('href')) el.setAttribute('href', kept)
+        if (!named) el.removeAttribute('role')
+      }
+    },
+    [off],
+  )
+  // Drawn here with another address it has none at once, not only when the observer hears of it.
+  useIsoLayoutEffect(() => again.current?.())
+  const asleep = useSyncExternalStore(
     never,
     () => false,
     () => off,
   )
+  return [link, asleep]
 }
 
 /**
@@ -97,10 +106,9 @@ export function Slot({
 } & ComponentProps<'button'>) {
   const theirs = (render?.props ?? {}) as Props
   const off = !!disabled || ours['aria-disabled'] === true
-  const element = useRef<HTMLButtonElement>(null)
   const plain = render?.type === 'a'
   const custom = !!render && typeof render.type !== 'string'
-  const asleep = useNoAddress(element, off && custom)
+  const [element, asleep] = useNoAddress(off && custom)
   const ref = useMergedRef(ours.ref, theirs.ref as typeof ours.ref, element)
   if (Tag === 'button' && !render) return <button type={type ?? 'button'} disabled={disabled} {...ours} />
   const link: Props = {

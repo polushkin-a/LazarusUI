@@ -3,13 +3,13 @@ import { type NumberFormat, readNumber, stepNumber, ungroup, writeNumber } from 
 import { useControlled } from './controlled'
 import { useLatest } from './latest'
 
-/** Whether a text is another with one character put in, taken out or changed. */
-function oneApart(a: string, b: string): boolean {
+/** Whether a text is another with a part put in or taken out, or with one character changed. */
+function isEdit(a: string, b: string): boolean {
   const [n, long] = [Math.min(a.length, b.length), Math.max(a.length, b.length)]
   let [head, tail] = [0, 0]
   while (head < n && a[head] === b[head]) head++
   while (tail < n - head && a.at(-1 - tail) === b.at(-1 - tail)) tail++
-  return head + tail >= long - 1
+  return head + tail >= Math.min(n, long - 1)
 }
 
 /** What a NumberField keeps: the number, the text being typed, and a button that is held down. */
@@ -66,11 +66,12 @@ export function useNumberField({
     now,
     text: draft ?? shown,
     typing: draft !== null,
-    type: (text: string) => {
-      // One character more or less of "1,234", or another one: it is being edited. More than that, now or later:
-      // another number took its place.
+    /** `whole`: whether the text took the place of all there was, where that is known (all of it was selected). */
+    type: (text: string, whole = !isEdit(text, draft ?? shown)) => {
+      // A part of "1,234" is gone, or there is more of it: it is being edited. If not, now or later: another number
+      // took its place.
       const goesOn = draft === null ? ungroup(shown, locale) !== shown : edited
-      setEdited(goesOn && oneApart(text, draft ?? shown) && ungroup(text, locale) !== text)
+      setEdited(goesOn && !whole && ungroup(text, locale) !== text)
       setDraft(text)
     },
     /** Drops the typed text. */

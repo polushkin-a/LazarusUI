@@ -1,18 +1,31 @@
 // Controls whose props change while they are in use: options from a server, limits, a field switched to read-only.
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { createToaster } from '@vessel-ui/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Calendar } from './calendar'
 import { Combobox } from './combobox'
+import { ConnectedGroup } from './connectedgroup'
 import { DatePicker } from './datepicker'
+import { DateRangePicker } from './daterangepicker'
 import { Dialog } from './dialog'
+import { Fader } from './fader'
+import { FloatingTabBar } from './floatbar'
+import { IconGrid } from './icongrid'
 import { NumberField } from './numberfield'
 import { TreeSelect } from './tree'
 import { PageDots } from './pagedots'
 import { PageStrip } from './pages'
+import { RadioGroup } from './radio'
 import { RangeSlider } from './rangeslider'
+import { ScrollableTabs } from './scrolltabs'
+import { SecretField } from './secret'
+import { Segmented } from './segmented'
 import { Select } from './select'
+import { HueSlider, Slider } from './slider'
+import { Stepper } from './stepper'
+import { Tabs } from './tabs'
+import { TimePicker } from './timepicker'
 import { Toast } from './toast'
 import { ToastRegion } from './toastregion'
 
@@ -254,4 +267,143 @@ it('TreeSelect: a disabled first section starts closed and stays so; switched on
   expect(screen.queryByText('Row')).toBeNull()
   rerender(tree(false))
   expect(screen.getByText('Row')).toBeTruthy()
+})
+
+describe('a field turned off while its list is open', () => {
+  const PICKERS: [string, (p: { disabled?: boolean; onOpenChange: (on: boolean) => void }) => ReactElement][] = [
+    ['Select', (p) => <Select {...p} options={opts('a')} defaultOpen />],
+    ['Combobox', (p) => <Combobox {...p} options={opts('a')} defaultOpen />],
+    ['DatePicker', (p) => <DatePicker {...p} defaultOpen />],
+    ['TimePicker', (p) => <TimePicker {...p} defaultOpen />],
+    ['DateRangePicker', (p) => <DateRangePicker {...p} defaultOpen />],
+  ]
+  const shown = () => document.querySelectorAll('[role=listbox], [role=grid]').length
+  it.each(PICKERS)('%s: closes it for good, by its prop and by a fieldset', async (_, field) => {
+    for (const around of [false, true]) {
+      const onOpenChange = vi.fn()
+      const at = (off: boolean) => (
+        <fieldset disabled={around && off}>{field({ disabled: !around && off, onOpenChange })}</fieldset>
+      )
+      const { rerender, unmount } = render(at(false))
+      expect(shown()).toBe(1)
+      await act(async () => rerender(at(true)))
+      expect([around, shown()]).toEqual([around, 0])
+      await act(async () => rerender(at(false)))
+      expect([around, shown(), onOpenChange.mock.calls]).toEqual([around, 0, [[false]]])
+      unmount()
+    }
+  })
+})
+
+it('a press on what is chosen is no change; a tab bar still hears it', () => {
+  const o = [
+    { value: 'a', label: 'A', icon: 'add' },
+    { value: 'b', label: 'B', icon: 'close' },
+  ]
+  const heard = vi.fn()
+  const p = { options: o, defaultValue: 'a', onChange: heard }
+  const all: [ReactElement, string][] = [
+    [<RadioGroup key="" {...p} />, 'radio'],
+    [<Segmented key="" {...p} />, 'radio'],
+    [<ConnectedGroup key="" {...p} />, 'radio'],
+    [<Tabs key="" {...p} />, 'tab'],
+    [<ScrollableTabs key="" {...p} />, 'tab'],
+    [<IconGrid key="" icons={['add', 'close']} defaultValue="add" onChange={heard} />, 'radio'],
+    [<PageDots key="" count={2} onPageChange={heard} />, 'button'],
+    [<PageStrip key="" count={2} onPageChange={heard} />, 'button'],
+  ]
+  for (const [ui, role] of all) {
+    const { unmount } = render(ui)
+    const [first, second] = screen.getAllByRole(role) as [HTMLElement, HTMLElement]
+    fireEvent.click(first)
+    expect(heard).not.toHaveBeenCalled()
+    fireEvent.click(second)
+    expect(heard).toHaveBeenCalledTimes(1)
+    heard.mockClear()
+    unmount()
+  }
+  render(<FloatingTabBar {...p} />)
+  fireEvent.click(screen.getAllByRole('tab')[0] as HTMLElement)
+  expect(heard.mock.calls).toEqual([['a']])
+})
+
+it('a key with Alt, Ctrl or ⌘ is the browser’s: nothing moves, nothing is taken', () => {
+  const heard = vi.fn()
+  const p = { defaultValue: 5, onChange: heard }
+  render(
+    <>
+      <Slider {...p} />
+      <HueSlider {...p} />
+      <Fader label="F" {...p} />
+      <RangeSlider defaultValue={[2, 8]} onChange={heard} />
+      <Stepper {...p} />
+      <NumberField {...p} />
+      <Calendar defaultValue="2026-03-10" onChange={heard} />
+    </>,
+  )
+  const controls = [...screen.getAllByRole('slider'), ...screen.getAllByRole('spinbutton'), screen.getByRole('grid')]
+  expect(controls).toHaveLength(8)
+  for (const el of controls)
+    for (const mod of ['altKey', 'ctrlKey', 'metaKey'])
+      for (const key of ['ArrowLeft', 'ArrowUp', 'Home', 'PageUp'])
+        expect(fireEvent.keyDown(el, { key, [mod]: true })).toBe(true)
+  expect(heard).not.toHaveBeenCalled()
+  expect(fireEvent.keyDown(controls[0] as Element, { key: 'ArrowLeft' })).toBe(false)
+})
+
+describe('a limit that moves under a drag', () => {
+  it.each([
+    ['Slider', (max: number, end: () => void) => <Slider max={max} defaultValue={10} onChangeEnd={end} />, 50],
+    [
+      'RangeSlider',
+      (max: number, end: () => void) => <RangeSlider max={max} defaultValue={[10, 60]} onChangeEnd={end} />,
+      [10, 50],
+    ],
+  ] as const)('%s: it ends on the value that is shown', (_, ui, last) => {
+    const end = vi.fn()
+    const { rerender } = render(ui(100, end))
+    const track = screen.getAllByRole('slider')[0]?.closest('.vsl-range__track, .vsl-slider__track, [role=slider]')
+    const el = (_ === 'Slider' ? track : track?.parentElement) as HTMLElement
+    el.getBoundingClientRect = () => new DOMRect(0, 0, 100, 10)
+    fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 90 })
+    rerender(ui(50, end))
+    fireEvent.pointerUp(el, { pointerId: 1, clientX: 90 })
+    expect(end.mock.calls).toEqual([[last]])
+  })
+})
+
+it('NumberField: Ctrl+Enter, by which an app may send its form, reads what is typed too', () => {
+  const onChange = vi.fn()
+  render(<NumberField defaultValue={1} onChange={onChange} />)
+  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '7' } })
+  fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'Enter', ctrlKey: true })
+  expect(onChange.mock.calls).toEqual([[7]])
+})
+
+it('NumberField: what is typed over a part of it is an edit, what is pasted over all of it another number', () => {
+  render(<NumberField defaultValue={1235} locale="en-US" />)
+  const el = screen.getByRole('spinbutton') as HTMLInputElement
+  const put = (from: number, to: number, inputType: string, text: string) => {
+    act(() => el.focus())
+    el.setSelectionRange(from, to)
+    fireEvent(el, new InputEvent('beforeinput', { inputType, bubbles: true }))
+    fireEvent.change(el, { target: { value: text } })
+    const now = el.getAttribute('aria-valuenow')
+    fireEvent.keyDown(el, { key: 'Escape' })
+    return now
+  }
+  expect([put(3, 5, 'insertText', '1,27'), put(0, 5, 'insertFromPaste', '1,27')]).toEqual(['127', '1.27'])
+  // A browser that fills the field in says nothing of what was selected.
+  expect(put(5, 5, 'insertReplacementText', '7,5')).toBe('7.5')
+})
+
+it('SecretField: turned off it shows nothing', () => {
+  const at = (off: boolean) => <SecretField defaultValue="hunter2hunter2" defaultEditing disabled={off} />
+  const { rerender } = render(at(false))
+  const kind = () => document.querySelector('input')?.type
+  fireEvent.click(screen.getByRole('button'))
+  expect(kind()).toBe('text')
+  rerender(at(true))
+  fireEvent.click(screen.getByRole('button'))
+  expect(kind()).toBe('password')
 })

@@ -1,14 +1,24 @@
 // Controls whose props change while they are in use, and values out of the ordinary (web: components/changing.test).
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
 import { PanResponder, type PanResponderCallbacks } from 'react-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getTheme } from '@vessel-ui/core'
 import { PageDots } from '../grid/PageDots'
+import { Combobox } from './combobox'
 import { DatePicker } from './datepicker'
+import { DateRangePicker } from './daterangepicker'
+import { FloatingTabBar } from './floatbar'
+import { ConnectedGroup, ScrollableTabs } from './groups'
+import { Segmented, Tabs } from './nav'
 import { NumberField } from './numberfield'
 import { PageStrip } from './pages'
+import { RadioGroup } from './radio'
 import { RangeSlider } from './rangeslider'
+import { SecretField } from './secret'
 import { Select } from './select'
+import { ShortcutRecorder } from './shortcut'
+import { TimePicker } from './timepicker'
 import { Toast } from './toast'
 
 const t = getTheme('palenight', 'dark')
@@ -102,4 +112,75 @@ describe('pages that are taken away', () => {
     act(() => pan.onPanResponderRelease(e, g))
     expect(onMove).not.toHaveBeenCalled()
   })
+})
+
+describe('a field turned off while its list is open', () => {
+  const options = [{ value: 'a', label: 'A' }]
+  const PICKERS: [string, (p: { disabled?: boolean; onOpenChange: (on: boolean) => void }) => ReactElement][] = [
+    ['Select', (p) => <Select {...p} options={options} defaultOpen />],
+    ['Combobox', (p) => <Combobox {...p} options={options} defaultOpen />],
+    ['DatePicker', (p) => <DatePicker {...p} defaultOpen />],
+    ['TimePicker', (p) => <TimePicker {...p} defaultOpen />],
+    ['DateRangePicker', (p) => <DateRangePicker {...p} defaultOpen />],
+  ]
+  it.each(PICKERS)('%s: closes it for good', (_, field) => {
+    const onOpenChange = vi.fn()
+    const at = (disabled: boolean) => field({ disabled, onOpenChange })
+    const count = () => document.querySelectorAll('*').length
+    const { rerender } = render(at(false))
+    const open = count()
+    rerender(at(true))
+    rerender(at(false))
+    expect(count()).toBeLessThan(open)
+    expect(onOpenChange.mock.calls).toEqual([[false]])
+  })
+})
+
+it('a press on what is chosen is no change; a tab bar still hears it', () => {
+  const heard = vi.fn()
+  const o = ['a', 'b'].map((value) => ({ value, label: value, icon: 'add' }))
+  const p = { options: o, defaultValue: 'a', onChange: heard }
+  const all: [ReactElement, string][] = [
+    [<RadioGroup key="" {...p} />, 'radio'],
+    [<Segmented key="" {...p} />, 'radio'],
+    [<ConnectedGroup key="" {...p} />, 'radio'],
+    [<Tabs key="" {...p} />, 'tab'],
+    [<ScrollableTabs key="" {...p} />, 'tab'],
+    [<PageDots key="" t={t} count={2} onPageChange={heard} />, 'button'],
+    [<PageStrip key="" count={2} onPageChange={heard} />, 'button'],
+  ]
+  for (const [ui, role] of all) {
+    const { unmount } = render(ui)
+    const [first, second] = screen.getAllByRole(role) as [HTMLElement, HTMLElement]
+    fireEvent.click(first)
+    expect(heard).not.toHaveBeenCalled()
+    fireEvent.click(second)
+    expect(heard).toHaveBeenCalledTimes(1)
+    heard.mockClear()
+    unmount()
+  }
+  render(<FloatingTabBar {...p} />)
+  fireEvent.click(screen.getAllByRole('tab')[0] as HTMLElement)
+  expect(heard.mock.calls).toEqual([['a']])
+})
+
+it('SecretField: turned off it shows nothing', () => {
+  const at = (off: boolean) => <SecretField label="s" defaultValue="hunter2hunter2" defaultEditing disabled={off} />
+  const { rerender } = render(at(false))
+  const kind = () => document.querySelector('input')?.type
+  fireEvent.click(screen.getByRole('button'))
+  expect(kind()).toBe('text')
+  rerender(at(true))
+  fireEvent.click(screen.getByRole('button'))
+  expect(kind()).toBe('password')
+})
+
+it('ShortcutRecorder: the key that armed it, still held down, is not recorded', () => {
+  const onChange = vi.fn()
+  render(<ShortcutRecorder onChange={onChange} />)
+  fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+  fireEvent.keyDown(document, { key: 'Enter', repeat: true })
+  expect(onChange).not.toHaveBeenCalled()
+  fireEvent.keyDown(document, { key: 'Enter' })
+  expect(onChange).toHaveBeenCalledTimes(1)
 })

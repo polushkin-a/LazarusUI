@@ -1,9 +1,6 @@
 // The page gestures.mjs opens: one case per `?case=`. What a case reports stands in #out, as JSON.
 import {
   Button,
-  DatePicker,
-  DropArea,
-  Menu,
   ContextMenu,
   DateRangePicker,
   type DayRange,
@@ -29,17 +26,9 @@ import {
 } from '@vessel-ui/web'
 import { type ReactNode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Fields, Forms, Page } from './formcases'
 
 const toaster = createToaster()
-
-function Page({ out, children }: { out: unknown; children: ReactNode }) {
-  return (
-    <div style={{ padding: 16, height: 3000 }}>
-      <output id="out">{JSON.stringify(out)}</output>
-      {children}
-    </div>
-  )
-}
 
 function Dates() {
   const [stay, setStay] = useState<DayRange>(['2026-03-10', '2026-03-13'])
@@ -324,34 +313,13 @@ function Menus() {
 }
 
 /** A form with a date in it, a place for files that is off, and a menu whose items go. */
-function Forms() {
-  const [sent, setSent] = useState<string[]>([])
-  const [names, setNames] = useState(['One', 'Two', 'Three'])
-  const [files, setFiles] = useState(0)
-  return (
-    <Page out={{ sent, files }}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          setSent([...sent, String(new FormData(e.currentTarget).get('day'))])
-        }}
-      >
-        <DatePicker id="day" name="day" label="Day" locale="en-GB" />
-        <Button type="submit">Send</Button>
-      </form>
-      <DropArea id="off" title="Off" state="disabled" onFiles={() => setFiles(files + 1)} />
-      <DropArea id="on" title="On" onFiles={() => setFiles(files + 1)} />
-      <Menu items={names.map((label) => ({ label, onClick: () => setNames(names.filter((n) => n !== label)) }))} />
-    </Page>
-  )
-}
-
 const CASES: Record<string, () => ReactNode> = {
   Dates,
   Menus,
   Scrolled,
   Sliders,
   Dialogs,
+  Fields,
   Forms,
   Grid,
   Pages,
