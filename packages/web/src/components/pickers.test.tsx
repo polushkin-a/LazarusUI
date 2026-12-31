@@ -153,20 +153,23 @@ describe('NumberField', () => {
   const field = () => screen.getByRole('spinbutton') as HTMLInputElement
   const type = (text: string) => fireEvent.change(field(), { target: { value: text } })
 
-  it('a single point wins when a new number has both marks, even where points group thousands', () => {
+  it.each([
+    ['de', '12.345,67', 12345.67],
+    ['ru', '12.345,67', 12345.67],
+    ['en', '12,345.67', 12345.67],
+  ])('a number typed key by key into an empty field is read as %s writes it: %s', (locale, text, n) => {
     const onChange = vi.fn()
-    render(<NumberField locale="de" defaultValue={1234.5} onChange={onChange} />)
-    type('2.000,25')
-    expect(field().getAttribute('aria-valuenow')).toBe('2.00025')
-    fireEvent.keyDown(field(), { key: 'Enter' })
-    expect([onChange.mock.calls, field().value]).toEqual([[[2.00025]], '2,00025'])
+    render(<NumberField locale={locale} onChange={onChange} />)
+    for (let i = 1; i <= text.length; i++) type(text.slice(0, i))
+    fireEvent.blur(field())
+    expect(onChange.mock.calls).toEqual([[n]])
   })
 
   it('formats numbers for the locale and commits on Enter or blur', () => {
     const onChange = vi.fn()
     render(<NumberField label="Weight" suffix="kg" locale="de" defaultValue={1234.5} onChange={onChange} max={5000} />)
     expect([field().value, field().getAttribute('aria-valuetext')]).toEqual(['1.234,5', '1.234,5 kg'])
-    type('2000,25')
+    type('2.000,25')
     expect([onChange.mock.calls, field().getAttribute('aria-valuenow')]).toEqual([[], '2000.25'])
     fireEvent.keyDown(field(), { key: 'Enter' })
     expect([onChange.mock.calls, field().value]).toEqual([[[2000.25]], '2.000,25'])

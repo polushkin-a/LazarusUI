@@ -96,6 +96,11 @@ describe('the provider’s words', () => {
       fireEvent.change(box(), { target: { value } })
       fireEvent.blur(box())
     }
+    const wrong = () => {
+      fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '[x]' } })
+      fireEvent.blur(screen.getByRole('spinbutton'))
+    }
+    expect(plain(<NumberField aria-label="[n]" required />, wrong)).toEqual([])
     // Months and weekdays come from the platform, in the locale.
     const date = plain(<DatePicker label="[d]" locale="ja" min="2030-01-01" />, typed('?'), typed('2020/01/01'))
     expect(date.filter((s) => /\p{Script=Latin}/u.test(s))).toEqual([])

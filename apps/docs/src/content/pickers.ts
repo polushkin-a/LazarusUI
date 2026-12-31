@@ -98,6 +98,7 @@ export const NUMBER_FIELD: DocPage = {
   a11y: [
     'A `spinbutton` with its limits and value; the number is read as it is written, with the unit.',
     '↑ ↓ step, Page Up / Page Down go ten steps, Enter takes the typed number, Esc puts the last one back.',
+    'A typed number is read the way of its `locale`: `1.234,5` is 1234.5 in German and 1.2345 in English.',
     'The buttons are left out of the Tab order, since the keys do the same. Their names are in `labels`.',
     'Pass `name` to submit the number with a `<form>`, written with a decimal point in every language.',
   ],

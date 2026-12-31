@@ -374,18 +374,42 @@ describe('a required field whose text stands for no value', () => {
 })
 
 it.each([
-  ['NumberField', <NumberField key="" name="x" required defaultValue={12} />, '12'],
-  ['Combobox', <Combobox key="" name="x" required options={options} defaultValue="a" />, 'a'],
-] as const)('%s keeps invalid required text through Enter and blur until corrected or cancelled', (_, field, was) => {
-  render(<form>{field}</form>)
-  const input = document.querySelector('.vsl-text-field__input') as HTMLInputElement
+  ['NumberField', <NumberField key="" name="x" required defaultValue={12} />, '12', 'Not a number'],
+  ['Combobox', <Combobox key="" name="x" required options={options} defaultValue="a" />, 'a', 'No matches'],
+] as const)(
+  '%s keeps invalid required text through Enter and blur until corrected or cancelled',
+  (_, field, was, says) => {
+    render(<form>{field}</form>)
+    const input = document.querySelector('.vsl-text-field__input') as HTMLInputElement
+    type(input, 'xyz')
+    expect(data()).toBe('')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    fireEvent.blur(input)
+    expect([input.value, input.checkValidity(), data()]).toEqual(['xyz', false, ''])
+    // It says so, but not while the next text is typed.
+    const said = () => [
+      input.getAttribute('aria-invalid'),
+      input.closest('.vsl-text-field')?.lastElementChild?.textContent === says,
+    ]
+    expect([...said(), input.validationMessage]).toEqual(['true', true, says])
+    type(input, 'xy')
+    expect(said()).toEqual([null, false])
+    fireEvent.blur(input)
+    expect(said()).toEqual(['true', true])
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect([input.checkValidity(), data(), ...said()]).toEqual([true, was, null, false])
+  },
+)
+
+it('Combobox: a text whose options are still on their way is no error yet', () => {
+  const combo = (loading: boolean) => <Combobox required label="c" options={options} filter={false} loading={loading} />
+  const { rerender } = render(combo(true))
+  const input = screen.getByRole('combobox')
   type(input, 'xyz')
-  expect(data()).toBe('')
-  fireEvent.keyDown(input, { key: 'Enter' })
   fireEvent.blur(input)
-  expect([input.value, input.checkValidity(), data()]).toEqual(['xyz', false, ''])
-  fireEvent.keyDown(input, { key: 'Escape' })
-  expect([input.checkValidity(), data()]).toEqual([true, was])
+  expect(input.getAttribute('aria-invalid')).toBeNull()
+  rerender(combo(false))
+  expect(input.getAttribute('aria-invalid')).toBe('true')
 })
 
 it('Stepper: a reset while a number is typed takes back that too', () => {

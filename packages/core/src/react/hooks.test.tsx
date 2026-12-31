@@ -250,11 +250,18 @@ describe('useNumberField', () => {
     expect([type('1,2', true), type('1,27', true)]).toEqual([1.2, 1.27])
   })
 
-  it('a pasted number is the same one in every language, over an empty field, a number and an edited one', () => {
-    for (const locale of ['en-US', 'de-DE', 'ru-RU', 'fr-FR', 'de-CH', 'en-IN'])
+  it('a pasted number is read by the language, over an empty field, a number and an edited one', () => {
+    for (const [locale, comma] of Object.entries({
+      'en-US': 0,
+      'de-CH': 0,
+      'en-IN': 0,
+      'de-DE': 1,
+      'ru-RU': 1,
+      'fr-FR': 1,
+    }))
       for (const [pasted, expected] of [
-        ['9.876,5', 9.8765],
-        ['9,876.5', 9876.5],
+        ['9.876,5', comma ? 9876.5 : 9.8765],
+        ['9,876.5', comma ? 9.8765 : 9876.5],
       ] as const) {
         const { result, unmount } = renderHook(() => useNumberField({ defaultValue: 1234, locale }))
         const edited = result.current.text.slice(0, -1)
