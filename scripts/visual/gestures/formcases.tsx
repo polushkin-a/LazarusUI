@@ -1,5 +1,16 @@
 // The cases of gestures.mjs with a <form> in them, and the frame of every case.
-import { Button, DatePicker, DropArea, Menu, NumberField, Select, Stepper, TextField, TimePicker } from '@vessel-ui/web'
+import {
+  Button,
+  Combobox,
+  DatePicker,
+  DropArea,
+  Menu,
+  NumberField,
+  Select,
+  Stepper,
+  TextField,
+  TimePicker,
+} from '@vessel-ui/web'
 import { type ReactNode, useState } from 'react'
 
 /** What a case reports stands in #out, as JSON. */
@@ -32,6 +43,33 @@ export function Fields() {
         </fieldset>
         <NumberField name="n" label="Sum" defaultValue={1235} locale="en-US" />
         <Stepper name="s" label="Count" defaultValue={3} />
+      </form>
+    </Page>
+  )
+}
+
+export function RequiredFields() {
+  const [sent, setSent] = useState<string[]>([])
+  return (
+    <Page out={{ sent }}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          setSent([...sent, [...new FormData(e.currentTarget).values()].join()])
+        }}
+      >
+        <NumberField name="sum" label="Sum" defaultValue={12} required />
+        <Combobox
+          name="kind"
+          label="Kind"
+          options={[
+            { value: 'a', label: 'Alpha' },
+            { value: 'b', label: 'Beta' },
+          ]}
+          defaultValue="a"
+          required
+        />
+        <Button type="submit">Send</Button>
       </form>
     </Page>
   )

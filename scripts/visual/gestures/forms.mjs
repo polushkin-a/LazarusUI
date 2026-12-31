@@ -2,6 +2,31 @@
 import assert from 'node:assert/strict'
 
 export default async function forms(check) {
+  for (const [label, role, good, expected] of [
+    ['Sum', 'spinbutton', '23', '23,a'],
+    ['Kind', 'combobox', 'Beta', '12,b'],
+  ]) {
+    for (const action of ['Enter', 'click']) {
+      await check(
+        `required ${label}: ${action} cannot submit the previous value`,
+        'RequiredFields',
+        {},
+        async ({ page, out }) => {
+          const field = page.getByRole(role, { name: label })
+          const send = page.getByRole('button', { name: 'Send' })
+          await field.fill('xyz')
+          if (action === 'Enter') await field.press('Enter')
+          else await send.click()
+          assert.deepEqual((await out()).sent, [])
+          assert.equal(await field.inputValue(), 'xyz')
+          await field.fill(good)
+          await send.click()
+          assert.deepEqual((await out()).sent, [expected])
+        },
+      )
+    }
+  }
+
   const focused = (page) => page.evaluate(() => document.activeElement.textContent || document.activeElement.tagName)
 
   await check(

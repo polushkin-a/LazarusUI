@@ -206,7 +206,8 @@ rather than your state if you send it by a key of your own.
 
 A text that `DatePicker`, `DateRangePicker` or `TimePicker` can't read ("31.02."), or a value that the present `min`,
 `max` and the like leave out, stops the form, required or not, with the message the field shows. A `required` field needs
-a value, and not only a text: spaces, or a word that is no option or number, are none.
+a value. Spaces or a word that is no option or number do not count. A required `Combobox` or `NumberField` keeps
+unrecognised text on Enter or blur so you can correct it. Escape brings the previous value back.
 
 `<fieldset disabled>` turns off every control in it, the ones the browser knows nothing about too: sliders, `TreeSelect`,
 `Stepper`. A list or a calendar that is open then closes (`onOpenChange(false)`), and stays closed once the field is on

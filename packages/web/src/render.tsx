@@ -119,11 +119,13 @@ export function Slot({
     ...(off && (custom || plain) && { tabIndex: ours.tabIndex ?? 0 }),
     ...(off && plain && { role: ours.role ?? 'link' }),
     ...(disabled && { 'data-disabled': true, tabIndex: -1 }),
-    ...(asleep && { inert: true }),
   }
   if (!render) return <a {...link} {...(disabled && { href: undefined, role: 'link', tabIndex: undefined })} />
   return cloneElement(render, {
     ...merge(link, off ? { ...theirs, onClick: undefined, ...(disabled && { tabIndex: undefined }) } : theirs),
+    // A router's defaults cannot make a disabled link available before or after hydration.
+    ...(off && { 'aria-disabled': true }),
+    ...(asleep && { inert: true }),
     ...(off && plain && { href: undefined }),
     ref,
   } as Props)

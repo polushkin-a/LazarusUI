@@ -373,6 +373,21 @@ describe('a required field whose text stands for no value', () => {
   })
 })
 
+it.each([
+  ['NumberField', <NumberField key="" name="x" required defaultValue={12} />, '12'],
+  ['Combobox', <Combobox key="" name="x" required options={options} defaultValue="a" />, 'a'],
+] as const)('%s keeps invalid required text through Enter and blur until corrected or cancelled', (_, field, was) => {
+  render(<form>{field}</form>)
+  const input = document.querySelector('.vsl-text-field__input') as HTMLInputElement
+  type(input, 'xyz')
+  expect(data()).toBe('')
+  fireEvent.keyDown(input, { key: 'Enter' })
+  fireEvent.blur(input)
+  expect([input.value, input.checkValidity(), data()]).toEqual(['xyz', false, ''])
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect([input.checkValidity(), data()]).toEqual([true, was])
+})
+
 it('Stepper: a reset while a number is typed takes back that too', () => {
   const onChange = vi.fn()
   render(

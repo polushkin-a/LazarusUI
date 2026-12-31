@@ -78,7 +78,13 @@ export function NumberField({
     el.addEventListener('beforeinput', before)
     return () => el.removeEventListener('beforeinput', before)
   }, [])
-  const { now, stepTo, release } = num
+  // Blur and Enter both precede form validation. Keep a required, unreadable draft for correction.
+  const invalid = (inputProps?.required ?? field.required) && num.missing && !!num.text.trim()
+  const now = invalid ? null : num.now
+  const { stepTo, release } = num
+  const settle = () => {
+    if (num.typing && !invalid) num.settle()
+  }
   const write = (v: number | null) => writeNumber(v, { locale, format })
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(e)
@@ -88,7 +94,7 @@ export function NumberField({
       e.preventDefault()
       stepTo(d)
       // Enter also submits a form, with the number just typed.
-    } else if (e.key === 'Enter') num.settle()
+    } else if (e.key === 'Enter') settle()
     else if (e.key === 'Escape' && num.typing) {
       e.preventDefault()
       num.cancel()
@@ -159,7 +165,7 @@ export function NumberField({
         onKeyDown: onKey,
         onBlur: (e) => {
           inputProps?.onBlur?.(e)
-          if (num.typing) num.settle()
+          settle()
         },
       }}
     />

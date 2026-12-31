@@ -3,7 +3,7 @@
 // Select, the text is typed into the field itself. The list floats under it (top layer), as wide as the field.
 // APG combobox with a list popup: focus stays in the field, ↓ / ↑ open the list and move the active option
 // (aria-activedescendant), Enter picks it, Esc closes the list, Tab goes on. Leaving the field without a pick puts the
-// chosen label back; leaving it empty clears the value.
+// chosen label back, except for an unmatched required draft. Leaving it empty clears the value.
 // Options can come from a server: turn the built-in filter off (`filter={false}`), load on `onQuery` and set `loading`.
 // Parts: TextField's, under .vsl-field.vsl-combobox[data-open] · __button · __icon · __sheet[data-side] · __status, and
 // Select's option parts. Tokens: see ./field and ./select.
@@ -168,6 +168,9 @@ export function Combobox({
     setOpen(true)
   }
   const close = () => setOpen(false)
+  // Restoring the previous label on blur would let a submit button send the previous selection.
+  const invalid = (inputProps?.required ?? required) && missing && !!query?.trim()
+  const finish = () => (invalid ? close() : settle())
   const pick = (o: SelectOption) => {
     if (!o.disabled) choose(o.value)
   }
@@ -188,7 +191,7 @@ export function Combobox({
       e.preventDefault()
       const o = isOpen ? shown[active] : undefined
       if (o) pick(o)
-      else settle()
+      else finish()
     } else if (e.key === 'Escape' && (isOpen || query !== null)) {
       e.preventDefault()
       close()
@@ -270,7 +273,7 @@ export function Combobox({
           }}
           onBlur={(e) => {
             inputProps?.onBlur?.(e)
-            settle()
+            finish()
           }}
         />
         {!hideClear && !locked && text !== '' && (
@@ -327,7 +330,13 @@ export function Combobox({
           )}
         </div>
       )}
-      <FormValue name={name} value={now || undefined} disabled={disabled} probe={probe} onReset={reset} />
+      <FormValue
+        name={name}
+        value={invalid ? undefined : now || undefined}
+        disabled={disabled}
+        probe={probe}
+        onReset={reset}
+      />
     </FieldFrame>
   )
 }
