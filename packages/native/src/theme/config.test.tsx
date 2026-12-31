@@ -182,7 +182,7 @@ describe('the provider’s words', () => {
   })
 
   it('…every one of them has been on the page, but for the grid’s (see tileA11y.test) and those of the web', () => {
-    const web = ['breadcrumbs.nav', 'chip.remove', 'link.newTab', 'toastRegion.name']
+    const web = ['breadcrumbs.nav', 'chip.remove', 'link.newTab', 'numberField.format', 'toastRegion.name']
     // The actions of a section and of a card, which react-native-web keeps off the page, what is said and not shown
     // (see timerange.test), and the arrows of a strip that is too narrow.
     const rest = [

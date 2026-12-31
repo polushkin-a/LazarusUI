@@ -11,6 +11,7 @@ export const LABELS = {
   calendar: { previous: 'Previous month', next: 'Next month', today: 'today' },
   /** `remove` gets the chip's label, or nothing when that is not text. */
   chip: { remove: (name?: string) => (name ? `Remove ${name}` : 'Remove') },
+  /** `empty` is also the error of a required field whose text is no option. */
   combobox: { empty: 'No matches', loading: 'Loading…', clear: 'Clear', open: 'Show options' },
   /** `format` and `range` are the errors of a typed date. `pattern` gets the order of the locale, like `dd.mm.yyyy`. */
   datePicker: {
@@ -95,7 +96,8 @@ export const LABELS = {
   contextMenu: { name: 'Actions' },
   /** `count` stands in the header row. */
   multiSelect: { all: 'Select all', count: (on: number, of: number) => `${on} / ${of}` },
-  numberField: { decrease: 'Decrease', increase: 'Increase' },
+  /** `format`: the error of a required field whose text is no number. */
+  numberField: { decrease: 'Decrease', increase: 'Increase', format: 'Not a number' },
   /** `page` names a card and is its tooltip; `number` is what stands on it. `moveBack` and `moveForward` are the
    * screen-reader actions of a card on a phone. */
   pageStrip: {

@@ -6,9 +6,9 @@ import { latinDigits } from './number'
 const DAY = 24 * 60
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** The minutes since midnight of a time ("14:30", or with seconds, which are passed over); `null` when it is none. */
+/** The minutes since midnight of a time ("14:30", or with seconds and a zone, which are passed over); `null` when it is none. */
 export function minutesOf(time: string | undefined): number | null {
-  const m = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/.exec(time ?? '')
+  const m = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?(?:Z|[+-]\d\d(?::?\d\d)?)?)?$/.exec(time ?? '')
   return m ? Number(m[1]) * 60 + Number(m[2]) : null
 }
 /** The time so many minutes after midnight; past the end of the day it goes on with the next one. */

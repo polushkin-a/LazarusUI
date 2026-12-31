@@ -38,16 +38,18 @@ function plain(num: string, locale?: string): string {
   const own = decimalMark(locale)
   // Thousands and no decimals: "1.234.567" anywhere, "1.234" only where the locale writes it so.
   if (GROUPED.test(num) && (!once || (last !== own && last === groupMark(locale)))) return num.replace(/[.,]/g, '')
-  // A single point wins over commas in a new number. Repeated points may group thousands.
-  if (marks.includes(',') && marks.filter((mark) => mark === '.').length === 1) return num.replaceAll(',', '')
-  const point = once ? last : own
+  const count = (mark: string) => marks.filter((m) => m === mark).length
+  const other = own === '.' ? ',' : '.'
+  // Of two marks the locale's own is the decimal one, unless it stands there more than once ("1,234,567.8" in German).
+  // One alone is decimal in every language: a keypad has a point.
+  const point = count(own) && count(other) ? (count(own) === 1 ? own : other) : once ? last : own
   return num.replace(point === '.' ? /,/g : /\./g, '').replace(',', '.')
 }
 
 /**
- * In a new number with both marks a single point is decimal: "9.876,5" is 9.8765, "9,876.5" is 9876.5.
- * A comma alone can be decimal too ("1,5"). Letters around the number (a unit) don't matter.
- * Returns `null` when there is no number.
+ * The number in a typed text, written the locale's way: "1.234,5" is 1234.5 in German and Russian, and 1.2345 in
+ * English, where "1,234.5" is 1234.5. One mark alone can be the decimal one in every language ("1.5" and "1,5").
+ * Letters around the number (a unit) don't matter. `null` when there is no number.
  *
  * `written`: the text is one that `writeNumber` wrote and someone has since changed, so the locale's marks between
  * thousands mean nothing, however many digits now stand between them ("1,234" with a 5 typed after it is 12345).
@@ -75,7 +77,7 @@ export function numberOf(text: string, locale?: string): number | null {
 }
 
 export interface NumberFormat {
-  /** Formats numbers this way ("de" → 1.234,5). Default: the platform's. */
+  /** Writes and reads numbers this way ("de" → 1.234,5). Default: the platform's. */
   locale?: string
   /** Decimals and thousands, as in `Intl.NumberFormat`. A typed number is rounded to `maximumFractionDigits`. */
   format?: Pick<Intl.NumberFormatOptions, 'minimumFractionDigits' | 'maximumFractionDigits' | 'useGrouping'>

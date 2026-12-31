@@ -6,7 +6,7 @@
 import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
 import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
 import { writeNumber } from '@vessel-ui/core/internal'
-import { type KeyboardEvent, useEffect, useRef } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { chord, composing } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'
 import { Icon } from '../Icon'
@@ -66,7 +66,6 @@ export function NumberField({
   })
   const mode = useNumberMode(min)
   const input = useRef<HTMLInputElement>(null)
-  useProblem(input, undefined, num.missing)
   // What is typed or pasted over all of the text is another number, however like the one before it looks.
   const whole = useRef<boolean>(undefined)
   useEffect(() => {
@@ -81,8 +80,12 @@ export function NumberField({
   // Blur and Enter both precede form validation. Keep a required, unreadable draft for correction.
   const invalid = (inputProps?.required ?? field.required) && num.missing && !!num.text.trim()
   const now = invalid ? null : num.now
+  useProblem(input, invalid ? labels.format : undefined, num.missing)
+  // The browser is told while the text is typed, the user once the field was left.
+  const [left, setLeft] = useState(false)
   const { stepTo, release } = num
   const settle = () => {
+    setLeft(true)
     if (num.typing && !invalid) num.settle()
   }
   const write = (v: number | null) => writeNumber(v, { locale, format })
@@ -137,7 +140,9 @@ export function NumberField({
       suffix={suffix}
       value={num.text}
       inputRef={useMergedRef(input, inputRef)}
+      error={field.error ?? (invalid && left ? labels.format : undefined)}
       onChange={(text) => {
+        setLeft(false)
         num.type(text, whole.current)
         whole.current = undefined
       }}

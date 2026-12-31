@@ -100,7 +100,7 @@ export function Combobox({
   autoFocus,
   inputProps,
   inputRef,
-  error,
+  error: given,
   helper,
   required,
   className,
@@ -134,8 +134,13 @@ export function Combobox({
   const sheet = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
+  // Restoring the previous label on blur would let a submit button send the previous selection.
+  const invalid = (inputProps?.required ?? required) && missing && !!query?.trim()
+  // The browser is told while the text is typed, the user once the field was left.
+  const [left, setLeft] = useState(false)
+  const error = given ?? (invalid && left && !loading ? labels.empty : undefined)
   const ids = useFieldIds(inputProps, required, error, helper)
-  useProblem(input, undefined, missing)
+  useProblem(input, invalid ? labels.empty : undefined, missing)
 
   const shown = arrange(found)
   const active = mark === BEST ? firstEnabled(shown) : placeOf(shown, mark)
@@ -168,9 +173,11 @@ export function Combobox({
     setOpen(true)
   }
   const close = () => setOpen(false)
-  // Restoring the previous label on blur would let a submit button send the previous selection.
-  const invalid = (inputProps?.required ?? required) && missing && !!query?.trim()
-  const finish = () => (invalid ? close() : settle())
+  const finish = () => {
+    setLeft(true)
+    if (invalid) close()
+    else settle()
+  }
   const pick = (o: SelectOption) => {
     if (!o.disabled) choose(o.value)
   }
@@ -266,6 +273,7 @@ export function Combobox({
             inputProps?.onChange?.(e)
             const q = e.target.value
             search(q)
+            setLeft(false)
             setOpen(true)
             // The best match is ready for Enter; not in an emptied field, which Enter clears, nor where the text itself
             // can be the value.
