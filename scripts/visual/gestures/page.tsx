@@ -26,7 +26,7 @@ import {
 } from '@vessel-ui/web'
 import { type ReactNode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Fields, Forms, Page } from './formcases'
+import { Fields, Forms, Page, RequiredFields } from './formcases'
 
 const toaster = createToaster()
 
@@ -321,6 +321,7 @@ const CASES: Record<string, () => ReactNode> = {
   Dialogs,
   Fields,
   Forms,
+  RequiredFields,
   Grid,
   Pages,
   Board,

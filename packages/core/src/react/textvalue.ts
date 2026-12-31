@@ -29,13 +29,13 @@ function useTextValue(
   {
     write,
     read,
-    off,
+    problemOf,
     typing = (text) => text,
   }: {
     write: (value: string) => string
     read: (text: string) => { value: string } | { problem: 'format' | 'range' }
-    /** Whether the limits, which may be others by now, leave out a value there is. */
-    off: (value: string) => boolean
+    /** Validate the supplied value without parsing it as localised input. */
+    problemOf: (value: string) => 'format' | 'range' | undefined
     /** The text as it is typed, `was` before that. */
     typing?: (text: string, was: string) => string
   },
@@ -63,7 +63,7 @@ function useTextValue(
   const readNow = () => (draft?.trim() ? read(draft) : { value: '' })
   // One that was read and is no such value stays that until it is typed or read anew, as the field says.
   const now: { value?: string; problem?: 'format' | 'range' } =
-    draft === null ? { value, problem: value && off(value) ? 'range' : undefined } : problem ? { problem } : readNow()
+    draft === null ? { value, problem: value ? problemOf(value) : undefined } : problem ? { problem } : readNow()
   return {
     value,
     text,
@@ -104,7 +104,10 @@ export function useDateField({
   return useTextValue(value, {
     write: (day) => writeDay(day, how),
     read: (text) => readDay(text, { ...how, min, max, isDayDisabled }),
-    off: (day) => !!dayParts(day) && dayOff(day, { min, max, isDayDisabled }),
+    problemOf: (day) => {
+      if (!dayParts(day)) return 'format'
+      return dayOff(day, { min, max, isDayDisabled }) ? 'range' : undefined
+    },
     typing: (text, was) => typeDay(text, was, how),
   })
 }
@@ -124,9 +127,10 @@ export function useTimeField({
   const field = useTextValue(value, {
     write: (time) => writeTime(time, how),
     read: (text) => readTime(text, { ...how, ...limits }),
-    off: (time) => {
+    problemOf: (time) => {
       const at = minutesOf(time)
-      return at !== null && timeOff(clock(at), limits)
+      if (at === null) return 'format'
+      return timeOff(clock(at), limits) ? 'range' : undefined
     },
   })
   /** As it is shown and submitted, `HH:mm`: one given with its seconds has none here. */

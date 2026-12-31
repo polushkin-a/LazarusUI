@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import dates from './gestures/dates.mjs'
 import fields from './gestures/fields.mjs'
 import forms from './gestures/forms.mjs'
@@ -19,8 +20,8 @@ import { LAUNCH, serve } from './serve.mjs'
 const root = resolve(import.meta.dirname, '../..')
 const { chromium } = createRequire(import.meta.url)('playwright')
 const docs = createRequire(join(root, 'apps/docs/package.json'))
-const { build } = await import(docs.resolve('vite'))
-const { default: react } = await import(docs.resolve('@vitejs/plugin-react'))
+const { build } = await import(pathToFileURL(docs.resolve('vite')).href)
+const { default: react } = await import(pathToFileURL(docs.resolve('@vitejs/plugin-react')).href)
 
 const only = process.argv[2] ?? ''
 const outDir = mkdtempSync(join(tmpdir(), 'vessel-gestures-'))

@@ -123,6 +123,16 @@ describe('MenuButton', () => {
     return button('Actions')
   }
 
+  it('leaves modified arrow keys and input method composition to the host', () => {
+    const trigger = setup()
+    for (const key of ['ArrowDown', 'ArrowUp']) {
+      for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'isComposing']) {
+        expect(fireEvent.keyDown(trigger, { key, [modifier]: true })).toBe(true)
+        expect(screen.queryByRole('menu')).toBeNull()
+      }
+    }
+  })
+
   it('a press and ↓ open it on the first item, ↑ on the last; Esc returns to the button', () => {
     const trigger = setup()
     fireEvent.click(trigger)

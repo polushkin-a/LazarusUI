@@ -216,6 +216,20 @@ describe('render', () => {
     expect([now(), Object.hasOwn(link, 'removeAttribute')]).toEqual(['/new', false])
   })
 
+  it('a router link with explicit defaults stays disabled on the server and on the client', () => {
+    const ui = (
+      <Button disabled render={<RouterLink to="/x" inert={false} aria-disabled={false} />}>
+        Off
+      </Button>
+    )
+    const html = renderToString(ui)
+    expect(html).toContain('inert=""')
+    expect(html).toContain('aria-disabled="true"')
+    const { container } = render(ui)
+    const link = container.querySelector('a') as HTMLAnchorElement
+    expect([link.getAttribute('aria-disabled'), link.hasAttribute('href'), press(link)]).toEqual(['true', false, []])
+  })
+
   it('…and in the HTML of a server, where only the link knows its address, it can’t be used until the page wakes', async () => {
     const ui = (
       <>

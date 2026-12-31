@@ -38,9 +38,10 @@ describe('a range of days', () => {
   it('that was picked is held against the rules of now', () => {
     const off = (day: string) => ({ isDayDisabled: (d: string) => d === day })
     const of = (from: string, to: string, rules = {}) => rangeProblems([from, to], rules)
-    expect([of('2026-03-10', '2026-03-12'), of('', ''), of('soon', '2026-03-12', { min: '2026-01-01' })]).toEqual(
-      Array(3).fill([undefined, undefined]),
-    )
+    expect(of('2026-03-10', '2026-03-12')).toEqual([undefined, undefined])
+    expect(of('', '')).toEqual([undefined, undefined])
+    expect(of('soon', '2026-03-12', { min: '2026-01-01' })).toEqual(['format', undefined])
+    expect(of('2026-03-12', '2026-03-10')).toEqual([undefined, 'order'])
     expect(of('2026-03-10', '2026-03-12', { min: '2026-03-11' })).toEqual(['range', undefined])
     expect(of('2026-03-10', '2026-03-12', off('2026-03-12'))).toEqual([undefined, 'range'])
     expect(of('2026-03-10', '2026-03-12', off('2026-03-11'))).toEqual([undefined, 'blocked'])

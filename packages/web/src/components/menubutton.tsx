@@ -3,6 +3,7 @@
 // item, ↑ on the last; Esc and picking an item bring focus back to the button; Tab and a press outside close it.
 // Parts: .vsl-popover-anchor · .vsl-menu.vsl-menu-button__menu. Tokens: Menu's own · --vsl-z-popover.
 import { type KeyboardEvent, useRef } from 'react'
+import { chord, composing } from '../a11y'
 import { type PopupProps, usePopup } from '../overlay'
 import { useMergedRef } from '../system'
 import { Menu, MENU_ITEMS, type MenuProps } from './menu'
@@ -31,6 +32,7 @@ export function MenuButton({
   const layer = useMergedRef(p.layerProps.ref, ref)
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
     const own = (e.target as HTMLElement).id === p.triggerId
+    if (composing(e) || chord(e)) return
     if (own && !p.open && !e.defaultPrevented && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault()
       last.current = e.key === 'ArrowUp'
