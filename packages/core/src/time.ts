@@ -8,7 +8,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 /** The minutes since midnight of a time ("14:30", or with seconds, which are passed over); `null` when it is none. */
 export function minutesOf(time: string | undefined): number | null {
-  const m = /^([01]\d|2[0-3]):([0-5]\d)(:|$)/.exec(time ?? '')
+  const m = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/.exec(time ?? '')
   return m ? Number(m[1]) * 60 + Number(m[2]) : null
 }
 /** The time so many minutes after midnight; past the end of the day it goes on with the next one. */
@@ -64,7 +64,9 @@ export function parseTime(typed: string, { locale }: TimeFormat = {}): string | 
     nums = [(nums[0] as string).slice(0, -2), (nums[0] as string).slice(-2)]
   if (nums.length < 1 || nums.length > 3 || nums.some((n) => n.length > 2)) return null
   const [h, m] = [Number(nums[0]), Number(nums[1] ?? 0)]
-  if (h > 23 || m > 59) return null
+  if (h > 23 || m > 59 || Number(nums[2]) > 59) return null
+  // A second colon starts a seconds field. Do not silently drop an empty or malformed one.
+  if (/\d\s*:\s*\d{1,2}\s*:(?!\s*\d)/.test(text)) return null
   const at = (hour: number) => clock(hour * 60 + m)
   const word = words(text)
   if (word === '' || h === 0 || h > 12) return at(h)

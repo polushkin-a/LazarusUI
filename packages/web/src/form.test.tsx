@@ -429,6 +429,15 @@ it('Combobox and Stepper: sent while a text is typed, the form has what it stand
   expect(data()).toBe('3')
 })
 
+it.each([
+  ['date', <DatePicker key="" name="x" defaultValue="2023-02-29" />],
+  ['time', <TimePicker key="" name="x" defaultValue="14:03:77" />],
+  ['range', <DateRangePicker key="" name="x" defaultValue={['2026-03-09', '2026-03-04']} />],
+] as const)('an invalid initial %s stops the form until corrected', (_, control) => {
+  const { container } = render(<form>{control}</form>)
+  expect(container.querySelector('form')?.checkValidity()).toBe(false)
+})
+
 it('the minute submitted is also the minute checked against the disabled times', () => {
   render(
     <form>

@@ -1,5 +1,5 @@
 // The two ends of a range slider.
-import { stepBy } from './math'
+import { midpoint, stepBy } from './math'
 import type { Ruler } from './ruler'
 
 export type RangeValue = [number, number]
@@ -42,5 +42,5 @@ export function moveEnd(r: RangeValue, i: 0 | 1, v: number, limits: RangeLimits)
 /** The end a press at `v` takes: the nearer one; `null` when both are there, and the first move decides. */
 export function nearestEnd(r: RangeValue, v: number): 0 | 1 | null {
   if (r[0] === r[1]) return v < r[0] ? 0 : v > r[0] ? 1 : null
-  return Math.abs(v - r[0]) <= Math.abs(v - r[1]) ? 0 : 1
+  return v <= midpoint(r[0], r[1]) ? 0 : 1
 }

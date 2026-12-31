@@ -144,6 +144,7 @@ describe('range', () => {
     ])
   })
   it('a press takes the nearer end', () => {
+    expect(nearestEnd([-3.7, -3.6], -3.65)).toBe(0)
     expect([10, 40, 41, 90].map((v) => nearestEnd([20, 60], v))).toEqual([0, 0, 1, 1])
     expect([10, 50, 90].map((v) => nearestEnd([50, 50], v))).toEqual([0, null, 1])
   })

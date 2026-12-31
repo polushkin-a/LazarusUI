@@ -13,6 +13,14 @@ const decimals = (n: number): number => {
   return Math.max(0, own - Number(e ?? 0))
 }
 
+// toFixed accepts up to 100 decimal places. Finer values already carry the available precision.
+const rounded = (v: number, digits: number) => (digits > 100 ? v : Number(v.toFixed(digits)))
+
+/** Halfway between decimal values, e.g. 0.15 between 0.1 and 0.2. */
+export function midpoint(a: number, b: number): number {
+  return rounded(a / 2 + b / 2, Math.max(decimals(a), decimals(b)) + 1)
+}
+
 /**
  * `v` on the step grid that starts at `min` (as a native range input: `min` 1, `step` 2 → 1, 3, 5…), within
  * `min…max`. A step ≤ 0 means no grid.
@@ -22,18 +30,20 @@ export function snapToStep(v: number, min: number, max: number, step: number): n
   // otherwise walk down from `min` one step at a time (however small `step`, however far apart the two are).
   if (max <= min) return min
   if (!(step > 0)) return clamp(v, min, max)
-  const n = Math.round((clamp(v, min, max) - min) / step)
+  const value = clamp(v, min, max)
+  const n = Math.floor((value - min) / step)
+  // Beyond that many steps two adjacent indices may be the same number.
+  if (!Number.isSafeInteger(n)) return value
   const d = Math.max(decimals(step), decimals(min))
-  let out = Number((min + n * step).toFixed(d))
-  // The last whole step can overshoot `max` when the range isn't a multiple of the step.
-  while (out > max) out = Number((out - step).toFixed(d))
-  return out
+  const lower = clamp(rounded(min + n * step, d), min, max)
+  const upper = rounded(min + (n + 1) * step, d)
+  return upper > max || value < midpoint(lower, upper) ? lower : upper
 }
 
 /** `v` moved by `d` (a stepper's ± step), within `min…max`, without float noise: 0.1 + 0.2 is 0.3. Unlike
  * {@link snapToStep} it keeps a value that is off the grid off it (a typed 7 steps by 5 to 12). */
 export function stepBy(v: number, d: number, min: number, max: number): number {
-  return clamp(Number((v + d).toFixed(Math.max(decimals(v), decimals(d)))), min, max)
+  return clamp(rounded(v + d, Math.max(decimals(v), decimals(d))), min, max)
 }
 
 /** The progress wave's height at `x` px along it, in a 10-px-tall band (period 28, amplitude 1.9 around 5). */

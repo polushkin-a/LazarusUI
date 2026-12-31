@@ -18,6 +18,7 @@ describe('a time', () => {
       ...[0, 870, 1439],
       ...[null, null, null, null, null, null],
     ])
+    expect(['14:30:', '14:30:xx', '14:30:60', '14:30:59.125'].map(minutesOf)).toEqual([null, null, null, 870])
     expect([0, 545, 1439, 1500].map(clock)).toEqual(['00:00', '09:05', '23:59', '01:00'])
     expect(nowTime(new Date(2026, 2, 1, 7, 4))).toBe('07:04')
   })
@@ -75,6 +76,9 @@ describe('a typed time', () => {
       ['soon', null],
       ['24:00', null],
       ['12:60', null],
+      ['13:40:90', null],
+      ['08:25:', null],
+      ['09:23:oops', null],
       ['14300', null],
       ['1:2:3:4', null],
       ['1:234', null],

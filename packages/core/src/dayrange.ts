@@ -56,9 +56,7 @@ const givenDay = (day: string, limits: DayLimits): { value: string } | { problem
 
 /** What the rules, which may be others by now, have against a range that was picked under them. */
 export function rangeProblems([from, to]: DayRange, rules: RangeRules): [RangeProblem?, RangeProblem?] {
-  const off = (day: string) => (dayParts(day) && dayOff(day, rules) ? 'range' : undefined)
-  const ends: [RangeProblem?, RangeProblem?] = [off(from), off(to)]
-  return ends[0] || ends[1] || !isBlocked(from, to, rules) ? ends : [undefined, 'blocked']
+  return readRange([null, null], [from, to], 1, rules).problems
 }
 
 /**

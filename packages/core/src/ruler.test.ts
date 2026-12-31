@@ -40,6 +40,13 @@ describe('one step', () => {
     expect([free.snap(0.123), free.next(0.5, 1)]).toEqual([0.123, 0.5])
   })
 
+  it('decimal steps reach their last stop by key, and ties between marks go up', () => {
+    const decimal = ruler({ min: 0, max: 0.3, step: 0.1 })
+    expect(walk(decimal, 0, 1)).toEqual([0, 0.1, 0.2, 0.3])
+    const marks = ruler({ min: 0, max: 1, step: null, marks: [0.1, 0.2] })
+    expect(marks.snap(0.15)).toBe(0.2)
+    expect(marks.snap(0.14999)).toBe(0.1)
+  })
   it('a page is a tenth of the track, or a step where that is more', () => {
     const fine = ruler({ min: 0, max: 100, step: 1 })
     expect([fine.page(50, 1), fine.page(50, -1), fine.page(95, 1), fine.page(3, -1)]).toEqual([60, 40, 100, 0])

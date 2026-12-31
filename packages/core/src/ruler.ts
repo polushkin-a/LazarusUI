@@ -1,6 +1,6 @@
 // The scale of a slider: where a value stands on the track, which values it can take, and where a key takes it. One for
 // Slider, RangeSlider and Fader of both renderers.
-import { clamp, snapToStep } from './math'
+import { clamp, midpoint, snapToStep } from './math'
 
 /** A place marked on a slider's track. */
 export interface SliderMark {
@@ -92,7 +92,7 @@ export function ruler({ min, max, step, marks: given = [], spacing }: SliderScal
   const snapIn = ({ from, to, step: s, reach }: Stretch, v: number) => {
     const can = s === null ? values.filter((m) => m >= from && m <= to) : [snapToStep(v, from, to, s)]
     if (reach || !can.length) can.push(to)
-    return can.reduce((a, b) => (Math.abs(b - v) <= Math.abs(a - v) ? b : a))
+    return can.reduce((a, b) => (v < midpoint(a, b) ? a : b))
   }
   const snap = (raw: number) => {
     const v = within(raw)
@@ -109,8 +109,10 @@ export function ruler({ min, max, step, marks: given = [], spacing }: SliderScal
     // The first place of the grid past `v`, but for the noise of a sum like 0.1 + 0.2.
     const n = (v - s.from) / s.step
     const to = s.from + (way > 0 ? Math.floor(n + 1e-9) + 1 : Math.ceil(n - 1e-9) - 1) * s.step
-    if (to > s.to) return s.reach ? s.to : v
-    return snapToStep(to, s.from, s.to, s.step)
+    // A computed step can be just past the limit (3 × 0.1). Snap before deciding there is no next step.
+    if (to > s.to && s.reach) return s.to
+    const target = snapToStep(to, s.from, s.to, s.step)
+    return way > 0 ? Math.max(v, target) : Math.min(v, target)
   }
   return {
     min,

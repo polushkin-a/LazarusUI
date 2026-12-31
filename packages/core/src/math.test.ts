@@ -42,6 +42,16 @@ describe('snapToStep', () => {
     expect(snapToStep(0.7000001, 0.05, 1, 0.05)).toBe(0.7)
     expect(snapToStep(3e-7, 0, 1, 1e-7)).toBe(3e-7)
   })
+  it('exact decimal midpoints go to the higher step, even with a negative origin', () => {
+    expect(snapToStep(0.15, 0, 1, 0.1)).toBe(0.2)
+    expect(snapToStep(0.149999999, 0, 1, 0.1)).toBe(0.1)
+    expect(snapToStep(-0.085, -0.11, 1, 0.01)).toBe(-0.08)
+  })
+  it('steps finer than toFixed or the representable grid do not throw or loop', () => {
+    expect(stepBy(0, 1e-105, 0, 1)).toBe(1e-105)
+    expect(snapToStep(1e-105, 0, 1, 1e-105)).toBe(1e-105)
+    expect(snapToStep(0.5, 0, 1, 1e-105)).toBe(0.5)
+  })
   it('no grid for a step ≤ 0', () => {
     expect(snapToStep(0.123, 0, 1, 0)).toBe(0.123)
   })
