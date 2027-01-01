@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Linking, Platform, Text } from 'react-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getTheme } from '@vessel-ui/core'
+import { getTheme } from '@unspoken/vessel-ui-core'
 import { layout } from '../../vite/layout'
 import { Accordion } from './accordion'
 import { Alert } from './alert'

@@ -1,10 +1,10 @@
 // RN twin of web/components/shortcut — ShortcutRecorder. A phone has no global
 // keyboard: the recorder listens to the keyboard on react-native-web only.
-import { useControlled, useLabels, useLatest } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useLatest } from '@unspoken/vessel-ui-core/react'
 import { useEffect, useState } from 'react'
 import { Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { keyName, metaName } from '@vessel-ui/core/internal'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
+import { keyName, metaName } from '@unspoken/vessel-ui-core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'

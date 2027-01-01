@@ -1,8 +1,8 @@
 // The drawing of a month of days, shared by Calendar and RangeCalendar. Not part of the public API.
-import type { Month } from '@vessel-ui/core/react'
+import type { Month } from '@unspoken/vessel-ui-core/react'
 import { Pressable, Text, View } from 'react-native'
-import type { DayLimits, Labels, Theme } from '@vessel-ui/core'
-import { addMonths, dayNumber, formatDay, weekdayNames } from '@vessel-ui/core/internal'
+import type { DayLimits, Labels, Theme } from '@unspoken/vessel-ui-core'
+import { addMonths, dayNumber, formatDay, weekdayNames } from '@unspoken/vessel-ui-core/internal'
 import { a11yProps, isRtl, pstate, ui, rad, sized } from './base'
 import { IconButton } from './buttons'
 import { boxStyle, handleProps, type StyleProps } from '../system'

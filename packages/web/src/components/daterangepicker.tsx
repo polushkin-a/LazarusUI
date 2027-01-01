@@ -6,9 +6,9 @@
 // the other end stays there with a message, and that end is empty until it is put right.
 // Parts: TextField's, under .vsl-field.vsl-date-picker.vsl-date-range · __dash · Popover's and RangeCalendar's. Tokens:
 // see ./field, ./popover and ./calendar.
-import { useLabels, useLocale, useOpen, useRangeField } from '@vessel-ui/core/react'
-import type { DayLimits, DayRange, LabelsOf } from '@vessel-ui/core'
-import { dayOrder } from '@vessel-ui/core/internal'
+import { useLabels, useLocale, useOpen, useRangeField } from '@unspoken/vessel-ui-core/react'
+import type { DayLimits, DayRange, LabelsOf } from '@unspoken/vessel-ui-core'
+import { dayOrder } from '@unspoken/vessel-ui-core/internal'
 import { type KeyboardEvent, type Ref, useRef } from 'react'
 import { chord, composing } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'

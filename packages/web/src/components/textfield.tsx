@@ -3,7 +3,7 @@
 // focus/error draw a 2px inner ring. Tokens: see ./field + --vsl-text-area-min-height 104.
 // Parts: .vsl-field.vsl-text-field · __pill[data-icon][data-invalid][data-disabled] · __icon · __input[data-mono] ·
 // __adornment; .vsl-field.vsl-text-area · __input[data-resize].
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import {
   type InputHTMLAttributes,
   type PointerEvent,

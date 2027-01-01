@@ -1,5 +1,5 @@
 // Every component with nothing but what it requires, played by packages/core/test/play.ts.
-import { createToaster, getTheme } from '@vessel-ui/core'
+import { createToaster, getTheme } from '@unspoken/vessel-ui-core'
 import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { play, playDisabled } from '../../core/test/play'

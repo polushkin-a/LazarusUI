@@ -1,9 +1,9 @@
 'use client'
 // The drawing of a month of days, shared by Calendar and RangeCalendar. Styles: ./calendar.css. Not part of the public
 // API.
-import type { Month } from '@vessel-ui/core/react'
-import type { DayLimits, Labels, LabelsOf } from '@vessel-ui/core'
-import { addDays, addMonths, dayNumber, formatDay, startOfWeek, weekdayNames } from '@vessel-ui/core/internal'
+import type { Month } from '@unspoken/vessel-ui-core/react'
+import type { DayLimits, Labels, LabelsOf } from '@unspoken/vessel-ui-core'
+import { addDays, addMonths, dayNumber, formatDay, startOfWeek, weekdayNames } from '@unspoken/vessel-ui-core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useRef } from 'react'
 import { chord, isRtl } from '../a11y'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'

@@ -1,13 +1,13 @@
 # The grid
 
 A paged board of tiles to drag, resize, turn and remove: `GridView` for React Native
-(`@vessel-ui/native/grid`) and `GridCanvas` for React DOM (`@vessel-ui/web`). Both ask one engine in
-`@vessel-ui/core` where a tile lands, so a drop ends the same way under a finger and under a mouse.
+(`@unspoken/vessel-ui-native/grid`) and `GridCanvas` for React DOM (`@unspoken/vessel-ui`). Both ask one engine in
+`@unspoken/vessel-ui-core` where a tile lands, so a drop ends the same way under a finger and under a mouse.
 
 Model: items are `{ key, x, y, w, h }` in **absolute** cells; a page is `rows` rows, an item's page is
 `floor(y / rows)`.
 
-## `GridView` (React Native) — `@vessel-ui/native/grid`
+## `GridView` (React Native) — `@unspoken/vessel-ui-native/grid`
 
 ```tsx
 function Board({ t, editing }) {
@@ -103,7 +103,7 @@ the one the built-in rules leave (`before`, `after`), and `cols`, `rows`. Ready-
 not leave a page fuller than `n`), `keepClear(area)` (a reserved page-local zone), `maxSize(w, h)`.
 
 ```ts
-import { type CollisionRules, keepClear, maxPerPage } from '@vessel-ui/core'
+import { type CollisionRules, keepClear, maxPerPage } from '@unspoken/vessel-ui-core'
 
 const rules: CollisionRules<Item> = {
   push: false, // only swaps — never shove other tiles around
@@ -134,7 +134,7 @@ A tile that shows live data reads it itself, from a store or a context.
 
 ## The engine
 
-Pure functions of `@vessel-ui/core`, for a screen or a server of your own. Both grids are built on them.
+Pure functions of `@unspoken/vessel-ui-core`, for a screen or a server of your own. Both grids are built on them.
 
 | Function                                                      | What it does                                                                                                                                                              |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

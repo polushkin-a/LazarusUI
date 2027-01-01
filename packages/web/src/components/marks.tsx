@@ -1,6 +1,6 @@
 // The marks of a slider's track, for Slider, RangeSlider and Fader: a tick on the track, and the labels in a row under
 // it, each at the place of its mark. Parts: .vsl-marks (the row) · __label[data-edge] · __tick[data-over][data-long].
-import type { Ruler } from '@vessel-ui/core/internal'
+import type { Ruler } from '@unspoken/vessel-ui-core/internal'
 import type { CSSVars } from '../system'
 import './marks.css'
 

@@ -125,6 +125,6 @@ import { Link as RouterLink } from 'react-router'
 
 ## What is public
 
-Import from the package itself: `@vessel-ui/web`, `@vessel-ui/native`, `@vessel-ui/native/grid`, `@vessel-ui/core`. The other
-entries are `@vessel-ui/web/all-icons` and `@vessel-ui/core/icons`. A bundler takes in only what you use. Names that these
-don't export, `@vessel-ui/core/internal`, `@vessel-ui/core/react` and CSS variables that start with `--_` can change in any release.
+Import from the package itself: `@unspoken/vessel-ui`, `@unspoken/vessel-ui-native`, `@unspoken/vessel-ui-native/grid`, `@unspoken/vessel-ui-core`. The other
+entries are `@unspoken/vessel-ui/all-icons` and `@unspoken/vessel-ui-core/icons`. A bundler takes in only what you use. Names that these
+don't export, `@unspoken/vessel-ui-core/internal`, `@unspoken/vessel-ui-core/react` and CSS variables that start with `--_` can change in any release.

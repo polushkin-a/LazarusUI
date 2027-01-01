@@ -1,9 +1,9 @@
 // RN twin of web/components/pages — PageStrip: a 64 --vsl-s1 pill of 34×52 page cards (current = --vsl-pc + 2px
 // --vsl-primary ring, drop target = --vsl-primary), more rows of them where they don't fit one, and an "add page" card.
 // With `onMove` a card drags to another place; a screen reader has actions for it.
-import { useControlled, useLabels, useLatest } from '@vessel-ui/core/react'
-import type { LabelsOf, Theme } from '@vessel-ui/core'
-import { moveItem } from '@vessel-ui/core/internal'
+import { useControlled, useLabels, useLatest } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf, Theme } from '@unspoken/vessel-ui-core'
+import { moveItem } from '@unspoken/vessel-ui-core/internal'
 import { useRef, useState } from 'react'
 import { type LayoutRectangle, PanResponder, Text, View } from 'react-native'
 import { Icon } from '../icons/Icon'

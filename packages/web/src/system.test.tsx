@@ -10,7 +10,7 @@ import { Toggle } from './components/toggle'
 import { Icon } from './Icon'
 import { cx, layoutStyle, rootProps, toCss } from './system'
 import { knobVars, ThemeScope, useThemeVars } from './theme'
-import { createTheme } from '@vessel-ui/core'
+import { createTheme } from '@unspoken/vessel-ui-core'
 
 describe('system helpers', () => {
   it('numbers are px, strings pass through', () => {

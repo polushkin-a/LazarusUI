@@ -1,9 +1,9 @@
 // RN twin of web/components/menu.
 import { useState } from 'react'
 import { Platform, Pressable, Text, View } from 'react-native'
-import type { LabelsOf, Theme } from '@vessel-ui/core'
-import { menuRuns } from '@vessel-ui/core/internal'
-import { useLabels } from '@vessel-ui/core/react'
+import type { LabelsOf, Theme } from '@unspoken/vessel-ui-core'
+import { menuRuns } from '@unspoken/vessel-ui-core/internal'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { Icon } from '../icons/Icon'
 import { type A11y, a11yProps, isRtl, mono, pstate, px, rad, sized, ui, useT } from './base'
 import type { MenuEntry, MenuItem, MenuSubmenu } from './menuitems'

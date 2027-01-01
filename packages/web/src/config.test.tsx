@@ -1,6 +1,6 @@
 // An app's own words and language, set once in the provider, reach every word the components write themselves.
 import { fireEvent, render, screen } from '@testing-library/react'
-import { createToaster } from '@vessel-ui/core'
+import { createToaster } from '@unspoken/vessel-ui-core'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { listener, PSEUDO } from '../../core/test/pseudo'

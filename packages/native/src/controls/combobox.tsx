@@ -1,8 +1,8 @@
 // RN twin of web/components/combobox — Combobox. As with Select, its list opens in the flow, under the field.
-import { useLabels, useCombobox } from '@vessel-ui/core/react'
+import { useLabels, useCombobox } from '@unspoken/vessel-ui-core/react'
 import { useRef, useState } from 'react'
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View } from 'react-native'
-import type { LabelsOf } from '@vessel-ui/core'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, ui, useMergedRef, useT, px, sized } from './base'
 import { FieldBox, type FieldProps, inputWith, BARE_INPUT, KEEP_FOCUS } from './fieldbox'

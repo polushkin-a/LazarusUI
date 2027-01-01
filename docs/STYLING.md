@@ -1,6 +1,6 @@
 # Styling conventions
 
-How the DOM components (`@vessel-ui/web`) are styled, and the rules every component follows. The conventions follow
+How the DOM components (`@unspoken/vessel-ui`) are styled, and the rules every component follows. The conventions follow
 the headless and styled libraries that set the bar today — [Radix](https://www.radix-ui.com/primitives/docs/guides/styling),
 [React Aria](https://react-spectrum.adobe.com/react-aria/styling.html), [Base UI](https://base-ui.com/react/handbook/styling)
 and [Ark UI](https://ark-ui.com/docs/guides/styling) — and the CSS platform features they rely on.
@@ -17,7 +17,7 @@ and [Ark UI](https://ark-ui.com/docs/guides/styling) — and the CSS platform fe
 
 Every component module has a CSS file next to it and imports it (`buttons.tsx` → `import './buttons.css'`). The shared
 rules — the layer, the utilities, reduced motion — are in `src/styles/base.css`; the spring easings, font stacks and
-keyframes are in `src/styles/motion.css`, generated from `@vessel-ui/core` (`src/css.ts`, the same source React
+keyframes are in `src/styles/motion.css`, generated from `@unspoken/vessel-ui-core` (`src/css.ts`, the same source React
 Native Web injects) by `npm run css`. `system.ts` (imported by every component) brings both in. Any bundler that handles CSS imports (Vite, Next.js, webpack,
 Parcel, Rspack, esbuild) picks them up; importing a component brings exactly its own CSS.
 

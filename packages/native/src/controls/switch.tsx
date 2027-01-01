@@ -1,7 +1,7 @@
 // RN twin of web/components/toggle — Toggle, and the bare Switch track.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { Animated, Pressable, Text, View, type ViewStyle } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { a11yProps, isRtl, type PState, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { useSprung } from './motion'

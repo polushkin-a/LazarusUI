@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
-import { FONT, type Theme, TYPE, spanPx } from '@vessel-ui/native'
+import { FONT, type Theme, TYPE, spanPx } from '@unspoken/vessel-ui-native'
 
 /** The demo's cell: 74px (the size the tiles were designed at), 16px gap. */
 const CELL = 74
@@ -52,7 +52,7 @@ export function Section({
   )
 }
 
-/** One renderer's half of a section: a card with a "React Native · @vessel-ui/native" style header. */
+/** One renderer's half of a section: a card with a "React Native · @unspoken/vessel-ui-native" style header. */
 export function Pane({
   t,
   label,

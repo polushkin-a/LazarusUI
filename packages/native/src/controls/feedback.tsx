@@ -1,11 +1,11 @@
 // RN twin of the web feedback components — Badge, StatusDot, Progress, Skeleton, WaveProgress.
 // The DOM's CSS keyframes become Animated loops.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { useMemo, useState } from 'react'
 import { Animated, type DimensionValue, Easing, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import type { Theme } from '@vessel-ui/core'
-import { percent, wavePath } from '@vessel-ui/core/internal'
+import type { Theme } from '@unspoken/vessel-ui-core'
+import { percent, wavePath } from '@unspoken/vessel-ui-core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { ariaValue, isRtl, mono, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'

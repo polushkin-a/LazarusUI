@@ -2,8 +2,8 @@
 // ContextMenu: an area with a Menu of its own in place of the browser's: a right click, a long press or the keyboard's
 // menu key (Shift+F10) opens it there. Esc and picking an item bring the focus back; Tab and a press outside close it.
 // Parts: .vsl-context-menu · .vsl-menu.vsl-context-menu__menu. Tokens: Menu's own.
-import type { LabelsOf } from '@vessel-ui/core'
-import { useLabels } from '@vessel-ui/core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import {
   type HTMLAttributes,
   type MouseEvent,

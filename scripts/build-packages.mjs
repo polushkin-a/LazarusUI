@@ -37,7 +37,9 @@ function compile(dir, dist) {
         rootDir: 'src',
         outDir: dist,
         paths:
-          dist === core ? {} : { '@vessel-ui/core': [`${core}/index.d.ts`], '@vessel-ui/core/*': [`${core}/*.d.ts`] },
+          dist === core
+            ? {}
+            : { '@unspoken/vessel-ui-core': [`${core}/index.d.ts`], '@unspoken/vessel-ui-core/*': [`${core}/*.d.ts`] },
       },
     },
     { configDirectory: dir },

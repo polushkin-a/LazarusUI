@@ -9,9 +9,9 @@
 // Parts: .vsl-tree-select · __group · __row[data-depth][data-open][data-leaf][data-checked][data-disabled] · __chevron
 // · __chevron-icon · __spacer · __box[data-checked] · __box-icon · __icon · __meta · __name · __warn-icon · __path ·
 // __count · __value[data-crit].
-import { useControlled, useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
-import { openAtFirst } from '@vessel-ui/core/internal'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { openAtFirst } from '@unspoken/vessel-ui-core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref, useId, useState } from 'react'
 import { chord, idPart, isRtl, useRovingKeys } from '../a11y'
 import { FormValue, RequiredCheck, useDisabled } from '../form'

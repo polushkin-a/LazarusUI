@@ -1,4 +1,4 @@
-import type { Ruler } from '@vessel-ui/core/internal'
+import type { Ruler } from '@unspoken/vessel-ui-core/internal'
 
 /** For TalkBack / VoiceOver (Slider, Fader): an adjustable named by its label, read as its display, swiped a
  * step at a time. No `onChange` = read-only. */

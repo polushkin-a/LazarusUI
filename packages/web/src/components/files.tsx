@@ -4,9 +4,9 @@
 // Parts: .vsl-path-field[data-disabled] · __row · __pill[data-over][data-invalid] · __icon · __text[data-set] · __browse ·
 // __browse-icon; .vsl-drop-area[data-state] · __icon · __action · __title · __sub[data-mono] ·
 // __browse · __bar · __fill.
-import { useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
-import { percent } from '@vessel-ui/core/internal'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { percent } from '@unspoken/vessel-ui-core/internal'
 import {
   type CSSProperties,
   type DragEvent,

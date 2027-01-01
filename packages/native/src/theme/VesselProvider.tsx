@@ -1,8 +1,8 @@
-import { ConfigProvider } from '@vessel-ui/core/react'
+import { ConfigProvider } from '@unspoken/vessel-ui-core/react'
 import type React from 'react'
 import { createContext, useContext, useMemo } from 'react'
 import type { Insets } from 'react-native'
-import { type AppLabels, getTheme, type Palette, type Scheme, type Theme } from '@vessel-ui/core'
+import { type AppLabels, getTheme, type Palette, type Scheme, type Theme } from '@unspoken/vessel-ui-core'
 import { InsetsContext } from './insets'
 
 const ThemeContext = createContext<Theme | undefined>(undefined)
@@ -40,7 +40,7 @@ export type VesselProviderProps = {
   radiusScale?: number
 } & (
   | {
-      /** A ready Theme — `getTheme(...)` or `createTheme(...)` from @vessel-ui/core, as the DOM `ThemeScope` takes. */
+      /** A ready Theme — `getTheme(...)` or `createTheme(...)` from @unspoken/vessel-ui-core, as the DOM `ThemeScope` takes. */
       theme: Theme
       palette?: never
       scheme?: never

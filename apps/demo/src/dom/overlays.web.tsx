@@ -1,8 +1,18 @@
 // The overlay components' rows of the parity table, in React DOM. sections/overlaysNative.tsx is the React Native twin:
 // the same specimens line for line (parity.test.ts checks).
 import { type ReactNode, useState } from 'react'
-import { createToaster } from '@vessel-ui/core'
-import { Button, Card, ContextMenu, Drawer, IconButton, MenuButton, Popover, ToastRegion, Toggle } from '@vessel-ui/web'
+import { createToaster } from '@unspoken/vessel-ui-core'
+import {
+  Button,
+  Card,
+  ContextMenu,
+  Drawer,
+  IconButton,
+  MenuButton,
+  Popover,
+  ToastRegion,
+  Toggle,
+} from '@unspoken/vessel-ui'
 import * as D from '../parity/data'
 import { Row } from './Row.web'
 

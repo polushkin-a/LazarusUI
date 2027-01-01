@@ -1,8 +1,8 @@
 // RN twin of web/components/breadcrumbs — Breadcrumbs.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isRtl, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'

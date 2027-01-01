@@ -1,7 +1,7 @@
 // RN twins of web/components/popover and menubutton — Popover, MenuButton.
 import type { ReactNode } from 'react'
 import { ScrollView, type ScrollViewInstance, Text } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { isText, ui, useT, rad, px, sized } from './base'
 import { type PopupProps, Popup } from './overlay'
 import { Menu, type MenuProps } from './menu'

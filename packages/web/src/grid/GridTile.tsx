@@ -1,7 +1,7 @@
 'use client'
 import { type HTMLAttributes, memo, type ReactNode, useEffect, useRef, useState } from 'react'
-import { arrowPairPos, type Box, type Edge, type LabelsOf, padPos } from '@vessel-ui/core'
-import { sameFields } from '@vessel-ui/core/internal'
+import { arrowPairPos, type Box, type Edge, type LabelsOf, padPos } from '@unspoken/vessel-ui-core'
+import { sameFields } from '@unspoken/vessel-ui-core/internal'
 import {
   FocusRing,
   HoverRing,

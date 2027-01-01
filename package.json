@@ -12,10 +12,10 @@
     "apps/*"
   ],
   "scripts": {
-    "demo": "npm run web --workspace @vessel-ui/demo",
-    "demo:native": "npm run start --workspace @vessel-ui/demo",
-    "docs": "npm run dev --workspace @vessel-ui/docs",
-    "docs:build": "npm run build --workspace @vessel-ui/docs",
+    "demo": "npm run web --workspace @unspoken/vessel-ui-demo",
+    "demo:native": "npm run start --workspace @unspoken/vessel-ui-demo",
+    "docs": "npm run dev --workspace @unspoken/vessel-ui-docs",
+    "docs:build": "npm run build --workspace @unspoken/vessel-ui-docs",
     "build": "node scripts/build-packages.mjs",
     "version:set": "node scripts/set-version.mjs",
     "build:check": "node scripts/check-packages.mjs",

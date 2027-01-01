@@ -1,8 +1,8 @@
 // RN twin of web/components/icongrid — IconGrid.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
 import { useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, type PState, pstate, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'

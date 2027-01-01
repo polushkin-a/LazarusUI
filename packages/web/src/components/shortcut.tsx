@@ -3,7 +3,7 @@
 // draws a --vsl-warn ring + note. Re-record and clear live inside the pad.
 // Parts: .vsl-shortcut-recorder[data-recording][data-conflict][data-disabled] · __pad · __dot · __keys · __key ·
 // __keycap · __plus · __hint · __start · __record · __lead · __button · __button-icon · __conflict · __conflict-icon.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
 import {
   type FocusEvent,
   type HTMLAttributes,
@@ -14,8 +14,8 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { LabelsOf } from '@vessel-ui/core'
-import { keyName, metaName } from '@vessel-ui/core/internal'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { keyName, metaName } from '@unspoken/vessel-ui-core/internal'
 import { platform } from '../a11y'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'

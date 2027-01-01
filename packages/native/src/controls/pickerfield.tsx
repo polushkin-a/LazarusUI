@@ -1,9 +1,9 @@
 // A text field with a button at its end that opens what to pick the value from, shared by DatePicker and TimePicker, and
 // the parts of it DateRangePicker is made of. Not part of the public API.
-import { useOpen } from '@vessel-ui/core/react'
+import { useOpen } from '@unspoken/vessel-ui-core/react'
 import { type ReactNode, type Ref, useRef, useState } from 'react'
 import { Keyboard, Platform, TextInput, type TextInputInstance } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import type { IconSource } from '../icons/Icon'
 import { ariaState, ui, useMergedRef, useT, sized } from './base'
 import { IconButton } from './buttons'

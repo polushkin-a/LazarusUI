@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { type Theme, TileStateContext } from '@vessel-ui/native'
+import { type Theme, TileStateContext } from '@unspoken/vessel-ui-native'
 import {
   arrowPos,
   DropGhost,
@@ -15,7 +15,7 @@ import {
   SelectedRing,
   SizeChip,
   UndoBar,
-} from '@vessel-ui/web'
+} from '@unspoken/vessel-ui'
 import { SampleTile } from '../DemoTile'
 import { box, px } from '../kit'
 import { STATES, type StateSpec, WRAP } from '../states'

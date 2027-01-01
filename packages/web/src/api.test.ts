@@ -21,16 +21,16 @@ describe('an entry names what it exports', () => {
   it.each([
     ['core/src/index.ts', ['./icons']],
     ['core/src/icons/index.ts', ['./paths', './paths-fill']],
-    ['web/src/index.ts', ['@vessel-ui/core']],
-    ['native/src/index.ts', ['@vessel-ui/core']],
+    ['web/src/index.ts', ['@unspoken/vessel-ui-core']],
+    ['native/src/index.ts', ['@unspoken/vessel-ui-core']],
     ['native/src/grid/index.ts', []],
   ])('%s', (file, passed) => {
     expect([...read(file).matchAll(/export \* from '([^']+)'/g)].map((m) => m[1])).toEqual(passed)
   })
 
   it('nothing internal comes out of the root of core', async () => {
-    const root = Object.keys(await import('@vessel-ui/core'))
-    const internal = Object.keys(await import('@vessel-ui/core/internal'))
+    const root = Object.keys(await import('@unspoken/vessel-ui-core'))
+    const internal = Object.keys(await import('@unspoken/vessel-ui-core/internal'))
     // Part of both: the public names that live in a file the renderers share.
     expect(internal.filter((n) => root.includes(n)).sort()).toEqual([
       'LABELS',

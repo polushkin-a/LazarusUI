@@ -30,7 +30,7 @@ jobs:
       - run: npx biome check --error-on-warnings .
       # The 400-line cap over every tracked file (the pre-commit hook only sees staged ones).
       - run: npm run check:size
-      # The suite, and 100% coverage on the pure engine (@vessel-ui/core) — thresholds in vitest.config.ts.
+      # The suite, and 100% coverage on the pure engine (@unspoken/vessel-ui-core) — thresholds in vitest.config.ts.
       - run: npm run test:coverage
       # What npm would get: built, packed, and used from a small app (types, Vite, Node).
       - run: npm run build && npm run build:check
@@ -72,7 +72,7 @@ jobs:
           DEMO_BASE_URL: /demo
       # The demo for iOS and Android: Metro finds every module and Hermes compiles the code. It is not a build of the
       # native projects, and nothing runs: a device check is still by hand.
-      - run: npm run export:native --workspace @vessel-ui/demo
+      - run: npm run export:native --workspace @unspoken/vessel-ui-demo
       # Every page of the site and the demo through axe: names, roles, contrast, both schemes. Then the same pages in
       # the engines of Firefox and Safari.
       - run: npx playwright install --with-deps
@@ -98,13 +98,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run export:web --workspace @vessel-ui/demo
+      - run: npm run export:web --workspace @unspoken/vessel-ui-demo
       - name: Export the demo of the base branch
         run: |
           git worktree add "$RUNNER_TEMP/base" HEAD^1
           cd "$RUNNER_TEMP/base"
           npm ci
-          npm run export:web --workspace @vessel-ui/demo
+          npm run export:web --workspace @unspoken/vessel-ui-demo
       - run: npx playwright install --with-deps chromium
       - run: node scripts/visual/shoot.mjs "$RUNNER_TEMP/base/apps/demo/dist" "$RUNNER_TEMP/before"
       - run: node scripts/visual/shoot.mjs apps/demo/dist "$RUNNER_TEMP/after"

@@ -1,7 +1,7 @@
 // The overlay components' rows of the parity table, in React Native. Mirrors dom/overlays.web.tsx line for line: keep
 // the two in step.
 import { type ReactNode, useState } from 'react'
-import { createToaster } from '@vessel-ui/core'
+import { createToaster } from '@unspoken/vessel-ui-core'
 import {
   Button,
   Card,
@@ -12,7 +12,7 @@ import {
   Popover,
   ToastRegion,
   Toggle,
-} from '@vessel-ui/native'
+} from '@unspoken/vessel-ui-native'
 import * as D from '../parity/data'
 import { Row } from './Row'
 

@@ -1,9 +1,9 @@
 // RN twin of web/components/textfield — TextField, TextArea.
 // h44·r14·--vsl-s2 base; hover lifts to --vsl-s3; focus/error draw a 2px inner ring.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { type ReactNode, type Ref, useRef, useState } from 'react'
 import { Text, TextInput, type TextInputInstance, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import type { IconSource } from '../icons/Icon'
 import { ariaState, mono, ui, useMergedRef, useT, rad, sized } from './base'
 import {

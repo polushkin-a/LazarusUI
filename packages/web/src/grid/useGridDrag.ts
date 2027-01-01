@@ -2,10 +2,17 @@
 // selects it, Ctrl/⌘-click activates it (on a Mac ⌘ alone: Ctrl-click is its right click). A finger that moves before the hold is up scrolls the page. Esc puts a lifted
 // tile back; other fingers are ignored. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
 // re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip
-// zone's edge turns the page. Every decision is @vessel-ui/core, as for the keyboard (./useGridKeyboard).
-import { type CollisionRules, EDGE_DWELL_MS, nextFlipPage, previewMove, sizeLabel, snapMove } from '@vessel-ui/core'
-import { clamp, onApple } from '@vessel-ui/core/internal'
-import { useLatest } from '@vessel-ui/core/react'
+// zone's edge turns the page. Every decision is @unspoken/vessel-ui-core, as for the keyboard (./useGridKeyboard).
+import {
+  type CollisionRules,
+  EDGE_DWELL_MS,
+  nextFlipPage,
+  previewMove,
+  sizeLabel,
+  snapMove,
+} from '@unspoken/vessel-ui-core'
+import { clamp, onApple } from '@unspoken/vessel-ui-core/internal'
+import { useLatest } from '@unspoken/vessel-ui-core/react'
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,

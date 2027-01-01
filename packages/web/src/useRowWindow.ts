@@ -1,7 +1,7 @@
 'use client'
 // Which rows of a long scrolling table are drawn (useRows in core), by the sizes the browser gives them. A row not drawn
 // yet counts as high as those drawn first; when it turns out otherwise, the rows in sight stay where they are.
-import { useIsoLayoutEffect, useLatest, useRows } from '@vessel-ui/core/react'
+import { useIsoLayoutEffect, useLatest, useRows } from '@unspoken/vessel-ui-core/react'
 import { type FocusEvent, type RefObject, useEffect, useRef, useState } from 'react'
 
 /** A row's height before any is drawn. */

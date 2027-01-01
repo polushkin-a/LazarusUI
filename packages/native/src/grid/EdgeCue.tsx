@@ -1,5 +1,5 @@
 import Animated from 'react-native-reanimated'
-import { type Theme, withAlpha } from '@vessel-ui/core'
+import { type Theme, withAlpha } from '@unspoken/vessel-ui-core'
 import { swapsSides } from '../controls/base'
 import { Gradient } from '../components/Gradient'
 import type { Pager } from './usePager'

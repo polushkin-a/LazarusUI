@@ -1,7 +1,7 @@
 // A tile that is held while its page changes: carried to another one and put back, let go before the app has saved it,
 // or taken away under the hand.
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import type { CollisionRules } from '@vessel-ui/core'
+import type { CollisionRules } from '@unspoken/vessel-ui-core'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GridCanvas } from './GridCanvas'

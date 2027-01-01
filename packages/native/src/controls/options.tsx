@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { ariaState, mono, pstate, ui, rad, px, sized } from './base'
 

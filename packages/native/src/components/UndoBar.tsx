@@ -1,5 +1,5 @@
-import { FONT, type LabelsOf, type Theme } from '@vessel-ui/core'
-import { useLabels } from '@vessel-ui/core/react'
+import { FONT, type LabelsOf, type Theme } from '@unspoken/vessel-ui-core'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { Pressable, Text, View } from 'react-native'
 import { px, rad, sized } from '../controls/base'
 import { Icon } from '../icons/Icon'

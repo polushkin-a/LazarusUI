@@ -3,9 +3,9 @@
 // Typing is taken as is and becomes a number on Enter or when focus leaves; ↑ / ↓ (Page keys by ten) and the buttons
 // step at once. An empty field is `null`. For a short range that is mostly stepped through, see Stepper.
 // Parts: TextField's, under .vsl-field.vsl-number-field · __buttons · __button · __icon. Tokens: see ./field.
-import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
-import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
-import { writeNumber } from '@vessel-ui/core/internal'
+import { useLabels, useLocale, useNumberField } from '@unspoken/vessel-ui-core/react'
+import type { NumberFormat, LabelsOf } from '@unspoken/vessel-ui-core'
+import { writeNumber } from '@unspoken/vessel-ui-core/internal'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { chord, composing } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'

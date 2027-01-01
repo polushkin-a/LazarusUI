@@ -259,7 +259,7 @@ export const LAYOUT: DocPage[] = [
         text:
           'Pass an icon itself, here and in every `icon` prop: only the ones you import are bundled. Your own work ' +
           'the same way: any 24×24 SVG path, or an element (`icon={<Lightning />}`). A name draws once it is registered: ' +
-          '`registerIcons({ rocket_launch: iconRocketLaunch })`, or `import "@vessel-ui/web/all-icons"` for the ' +
+          '`registerIcons({ rocket_launch: iconRocketLaunch })`, or `import "@unspoken/vessel-ui/all-icons"` for the ' +
           'whole set.',
         code: `<Row gap={16} align="center">
   <Icon name={iconRocketLaunch} size={32} color="var(--vsl-primary)" />

@@ -4,8 +4,8 @@
 // pointer or the keys are on. Esc forgets the first end. A range doesn't pass over a day that can't be picked, unless
 // `acrossDisabled`: a pick past it begins a new one. Keys and tokens: Calendar's.
 // Parts: Calendar's · td[data-within][data-from][data-to]. Token: --vsl-calendar-range (the band, --vsl-pc).
-import { useLabels, useLocale, useRangeCalendar } from '@vessel-ui/core/react'
-import type { DayRange, LabelsOf } from '@vessel-ui/core'
+import { useLabels, useLocale, useRangeCalendar } from '@unspoken/vessel-ui-core/react'
+import type { DayRange, LabelsOf } from '@unspoken/vessel-ui-core'
 import { type CalendarCommonProps, CalendarView } from './calendarview'
 
 export interface RangeCalendarProps extends Omit<CalendarCommonProps, 'labels'> {

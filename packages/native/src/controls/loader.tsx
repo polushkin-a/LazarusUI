@@ -1,10 +1,10 @@
 // RN twin of the web's Loader. The DOM's CSS keyframes become Animated loops.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import type { ComponentProps } from 'react'
 import { Animated, Easing, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import type { Theme } from '@vessel-ui/core'
-import { LOADER_SHAPES, morphPath } from '@vessel-ui/core/internal'
+import type { Theme } from '@unspoken/vessel-ui-core'
+import { LOADER_SHAPES, morphPath } from '@unspoken/vessel-ui-core/internal'
 import { useT, rad, px, sized } from './base'
 import { useLoop } from './motion'
 import { boxStyle, handleProps, type StyleProps } from '../system'

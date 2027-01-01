@@ -1,10 +1,10 @@
 // RN twin of web/components/table — Table. A phone has no table layout: columns share the width evenly unless they have
 // a `width`, and the table scrolls sideways once they don't fit.
-import { useLabels, useLocale, useTable } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels, useLocale, useTable } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { type ReactNode, useState } from 'react'
 import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
-import type { SortBy, Theme } from '@vessel-ui/core'
+import type { SortBy, Theme } from '@unspoken/vessel-ui-core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { Skeleton } from './feedback'

@@ -1,11 +1,11 @@
 // RN twin of web/components/select — Select. A 44px --vsl-s2 pill that opens an --vsl-s1
 // options sheet below it (in flow, like the DOM): primary text + check on the selected row, group headers,
 // icons, hints, disabled rows, an in-sheet search, an error / helper line and an optional Browse square.
-import { useControlled, useLabels, useOpen } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useOpen } from '@unspoken/vessel-ui-core/react'
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { matchesText } from '@vessel-ui/core/internal'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
+import { matchesText } from '@unspoken/vessel-ui-core/internal'
 import { Icon } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT, rad, px, sized } from './base'
 import { BARE_INPUT, Caption, FieldNote, ring } from './fieldbox'

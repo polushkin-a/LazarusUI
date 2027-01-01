@@ -6,7 +6,7 @@
 // Parts: .vsl-check[data-checked][data-labelled][data-disabled] · __box[data-checked][data-required] · __icon ·
 // __label. Tokens: --vsl-check-size 22 · --vsl-check-radius 6 · --vsl-check-on (--vsl-primary) · --vsl-check-font-size
 // 14.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref, useReducer, useRef } from 'react'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon } from '../Icon'

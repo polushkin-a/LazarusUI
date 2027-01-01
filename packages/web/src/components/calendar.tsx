@@ -5,7 +5,7 @@
 // ends of the week, Page keys by a month (Shift: a year), Enter or Space picks.
 // Parts: .vsl-calendar · __head · __title · __grid · __weekday · __day[data-outside][data-today][data-selected].
 // Tokens: --vsl-calendar-day 38 · --vsl-calendar-radius (days, 12).
-import { useCalendar, useLabels, useLocale } from '@vessel-ui/core/react'
+import { useCalendar, useLabels, useLocale } from '@unspoken/vessel-ui-core/react'
 import { type CalendarCommonProps, CalendarView } from './calendarview'
 
 export interface CalendarProps extends CalendarCommonProps {

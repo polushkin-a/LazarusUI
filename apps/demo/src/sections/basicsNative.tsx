@@ -2,7 +2,18 @@
 // two in step.
 import { type ReactNode, useState } from 'react'
 import { Image } from 'react-native'
-import { Accordion, Alert, Avatar, AvatarGroup, Badge, Button, Card, IconButton, Link, Note } from '@vessel-ui/native'
+import {
+  Accordion,
+  Alert,
+  Avatar,
+  AvatarGroup,
+  Badge,
+  Button,
+  Card,
+  IconButton,
+  Link,
+  Note,
+} from '@unspoken/vessel-ui-native'
 import * as D from '../parity/data'
 import { Row } from './Row'
 

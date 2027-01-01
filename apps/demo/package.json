@@ -1,5 +1,5 @@
 {
-  "name": "@vessel-ui/demo",
+  "name": "@unspoken/vessel-ui-demo",
   "version": "0.1.0",
   "private": true,
   "main": "index.ts",
@@ -15,9 +15,9 @@
   "dependencies": {
     "@expo-google-fonts/geist-mono": "^0.4.3",
     "@expo-google-fonts/onest": "^0.4.2",
-    "@vessel-ui/core": "0.1.0",
-    "@vessel-ui/native": "0.1.0",
-    "@vessel-ui/web": "0.1.0",
+    "@unspoken/vessel-ui-core": "0.1.0",
+    "@unspoken/vessel-ui-native": "0.1.0",
+    "@unspoken/vessel-ui": "0.1.0",
     "expo": "~58.1.5",
     "expo-font": "~58.0.12",
     "expo-status-bar": "~58.0.6",

@@ -2,8 +2,8 @@
 // PageDots: the small page control under a grid or a carousel — a 28 --vsl-s1 pill of dots, the current one a wide
 // dash; stood up (`landscape`) beside a grid that pages vertically. PageStrip is the large one.
 // Parts: .vsl-page-dots[data-landscape] · __dot[aria-current]. Tokens: --vsl-page-dots-size 6.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import type { HTMLAttributes, Ref } from 'react'
 import { type NativeProps, rootProps, type StyleProps } from '../system'
 import './pagedots.css'

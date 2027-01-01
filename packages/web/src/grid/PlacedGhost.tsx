@@ -1,5 +1,5 @@
 'use client'
-import { type Box, sizeLabel } from '@vessel-ui/core'
+import { type Box, sizeLabel } from '@unspoken/vessel-ui-core'
 import { DropGhost } from '../chrome'
 import { boxVars } from './GridTile'
 

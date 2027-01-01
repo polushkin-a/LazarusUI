@@ -6,9 +6,9 @@
 // Parts: .vsl-range[data-dragging][data-disabled][data-readonly] · __header · __label · __value · __row · __track · __before · __fill ·
 // __after · __main · __handle[data-active] · __bubble · __readout; .vsl-marks. Tokens: Slider's --vsl-slider-fill (--vsl-primary),
 // --vsl-slider-rest (--vsl-pc), --vsl-slider-width (100%), --vsl-label-font-size.
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
-import type { RangeValue, LabelsOf } from '@vessel-ui/core'
-import { endLimits, endsOf, moveEnd, nearestEnd, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
+import type { RangeValue, LabelsOf } from '@unspoken/vessel-ui-core'
+import { endLimits, endsOf, moveEnd, nearestEnd, ruler, type SliderScale } from '@unspoken/vessel-ui-core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useRef, useState } from 'react'
 import { FormValue, useDisabled } from '../form'
 import type { CSSVars, NativeProps, StyleProps } from '../system'

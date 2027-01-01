@@ -1,6 +1,6 @@
 // Site-wide state: the palette and the scheme the reader picks, persisted between visits and put on
 // <html> with the library's own `useThemeVars` — the docs dogfood the theming they document.
-import { createTheme, type Palette, PALETTE_LIST, type Scheme, useThemeVars } from '@vessel-ui/web'
+import { createTheme, type Palette, PALETTE_LIST, type Scheme, useThemeVars } from '@unspoken/vessel-ui'
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 
 interface SiteState {

@@ -1,6 +1,6 @@
 // The columns of Table.
 import type { ReactNode } from 'react'
-import type { SortValue } from '@vessel-ui/core'
+import type { SortValue } from '@unspoken/vessel-ui-core'
 
 export interface TableColumn<Row> {
   /** Names the column: in `sort`, and the field of a row it shows unless `value` says otherwise. */

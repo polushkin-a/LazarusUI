@@ -1,7 +1,7 @@
 // Controls whose props change while they are in use: options from a server, limits, a field switched to read-only.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { type ReactElement, useState } from 'react'
-import { createToaster } from '@vessel-ui/core'
+import { createToaster } from '@unspoken/vessel-ui-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Calendar } from './calendar'
 import { Combobox } from './combobox'

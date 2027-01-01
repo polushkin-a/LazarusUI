@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { type Theme, TileStateContext } from '@vessel-ui/native'
-import { Button, contentPages, GridCanvas, IconButton, PageDots, PageStrip, UNDO_MS, UndoBar } from '@vessel-ui/web'
+import { type Theme, TileStateContext } from '@unspoken/vessel-ui-native'
+import {
+  Button,
+  contentPages,
+  GridCanvas,
+  IconButton,
+  PageDots,
+  PageStrip,
+  UNDO_MS,
+  UndoBar,
+} from '@unspoken/vessel-ui'
 import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'

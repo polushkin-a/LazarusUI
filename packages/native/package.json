@@ -1,5 +1,5 @@
 {
-  "name": "@vessel-ui/native",
+  "name": "@unspoken/vessel-ui-native",
   "version": "0.1.0",
   "description": "VesselUI for React Native (iOS/Android, and the web via react-native-web): the tile surface and chrome, 40+ controls, and (from /grid) the paged drag-and-drop GridView.",
   "license": "MIT",
@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.strict.json"
   },
   "dependencies": {
-    "@vessel-ui/core": "0.1.0"
+    "@unspoken/vessel-ui-core": "0.1.0"
   },
   "peerDependencies": {
     "react": ">=19",

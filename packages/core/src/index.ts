@@ -1,4 +1,4 @@
-// The public API of @vessel-ui/core, name by name: what isn't here (or in ./icons) can change without notice. The parts
+// The public API of @unspoken/vessel-ui-core, name by name: what isn't here (or in ./icons) can change without notice. The parts
 // only the renderers need are in ./internal. packages/web/src/api.test.ts keeps it so.
 
 // themes

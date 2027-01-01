@@ -12,7 +12,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { pstate, ui, rad, px, sized } from './base'
 import { boxStyle, type HandleProps, handleProps, type StyleProps } from '../system'

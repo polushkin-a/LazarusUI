@@ -1,6 +1,6 @@
 // How the controls move. A test runner's Animated jumps to the end, so the springs are caught here: what went where.
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
-import { getTheme } from '@vessel-ui/core'
+import { getTheme } from '@unspoken/vessel-ui-core'
 import { AccessibilityInfo, Animated } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from './buttons'

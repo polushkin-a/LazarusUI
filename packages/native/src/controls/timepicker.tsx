@@ -1,8 +1,8 @@
 // RN twin of web/components/timepicker — TimePicker.
-import { useLabels, useLocale, useTimeField } from '@vessel-ui/core/react'
+import { useLabels, useLocale, useTimeField } from '@unspoken/vessel-ui-core/react'
 import { View } from 'react-native'
-import type { LabelsOf, TimeLimits } from '@vessel-ui/core'
-import { timePattern } from '@vessel-ui/core/internal'
+import type { LabelsOf, TimeLimits } from '@unspoken/vessel-ui-core'
+import { timePattern } from '@unspoken/vessel-ui-core/internal'
 import { sized, useT } from './base'
 import type { FieldProps } from './fieldbox'
 import { OptionList } from './options'

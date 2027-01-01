@@ -5,8 +5,8 @@
 // `TabPanel` for the current value to link the panel, as with Tabs.
 // Tokens: --vsl-scroll-tab-height 32 · --vsl-tabs-radius · --vsl-tabs-font-size · --vsl-tabs-bg.
 // Parts: .vsl-scrollable-tabs · __strip · __tab[data-selected] · __arrow[data-side=start|end] · __arrow-icon.
-import { useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isRtl, useInView, useTabList } from '../a11y'
 import { Icon } from '../Icon'

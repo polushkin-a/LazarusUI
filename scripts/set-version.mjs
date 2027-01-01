@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { npm, ROOT } from './run.mjs'
+import { npm, PACKAGES, ROOT } from './run.mjs'
 
 const version = process.argv[2] ?? ''
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
@@ -29,7 +29,7 @@ for (const file of globSync('{packages,apps}/*/package.json', { cwd: ROOT })) {
   const pkg = JSON.parse(readFileSync(at, 'utf8'))
   pkg.version = version
   for (const name of Object.keys(pkg.dependencies ?? {}))
-    if (name.startsWith('@vessel-ui/')) pkg.dependencies[name] = version
+    if (Object.values(PACKAGES).includes(name)) pkg.dependencies[name] = version
   writeFileSync(at, `${JSON.stringify(pkg, null, 2)}\n`)
 }
 writeFileSync(log, dated)

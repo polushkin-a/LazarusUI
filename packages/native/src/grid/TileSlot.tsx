@@ -4,8 +4,15 @@
 import { memo, type ReactNode, type RefObject, useRef } from 'react'
 import { View } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
-import { type Box, type CollisionRules, type Labels, previewMove, rotateStep, type Theme } from '@vessel-ui/core'
-import { sameFields } from '@vessel-ui/core/internal'
+import {
+  type Box,
+  type CollisionRules,
+  type Labels,
+  previewMove,
+  rotateStep,
+  type Theme,
+} from '@unspoken/vessel-ui-core'
+import { sameFields } from '@unspoken/vessel-ui-core/internal'
 import { isRtl } from '../controls/base'
 import { DraggableTile } from './DraggableTile'
 import { tileA11y } from './tileA11y'

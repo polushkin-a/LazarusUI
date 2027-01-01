@@ -5,9 +5,9 @@
 // the value is empty until it is put right.
 // Parts: TextField's, under .vsl-field.vsl-date-picker · Popover's and Calendar's. Tokens: see ./field, ./popover and
 // ./calendar.
-import { useDateField, useLabels, useLocale } from '@vessel-ui/core/react'
-import type { DayLimits, LabelsOf } from '@vessel-ui/core'
-import { dayOrder } from '@vessel-ui/core/internal'
+import { useDateField, useLabels, useLocale } from '@unspoken/vessel-ui-core/react'
+import type { DayLimits, LabelsOf } from '@unspoken/vessel-ui-core'
+import { dayOrder } from '@unspoken/vessel-ui-core/internal'
 import { Calendar, type CalendarProps } from './calendar'
 import { PickerField, type PickerFieldProps } from './pickerfield'
 

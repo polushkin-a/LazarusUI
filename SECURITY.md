@@ -9,7 +9,7 @@ contact, without any details.
 
 What helps:
 
-- the package (`@vessel-ui/core`, `web` or `native`) and its version or commit;
+- the package (`@unspoken/vessel-ui`, `-native` or `-core`) and its version or commit;
 - the smallest code that shows the problem;
 - what someone could do with it.
 

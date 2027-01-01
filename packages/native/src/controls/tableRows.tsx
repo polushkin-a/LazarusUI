@@ -1,6 +1,6 @@
 // The rows of a Table that scroll under its head: those in sight are drawn, empty Views keep the height of the rest
 // (useRows in core). Not a FlatList: inside another list of the app one stops scrolling on its own.
-import { useIsoLayoutEffect, useRows } from '@vessel-ui/core/react'
+import { useIsoLayoutEffect, useRows } from '@unspoken/vessel-ui-core/react'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { type LayoutChangeEvent, ScrollView, type ScrollViewInstance, View } from 'react-native'
 

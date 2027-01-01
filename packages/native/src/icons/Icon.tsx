@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import { type StyleProp, View, type ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { getTheme, ICON_PATHS, type IconName, iconPath } from '@vessel-ui/core'
-import { ICON_FALLBACK } from '@vessel-ui/core/internal'
+import { getTheme, ICON_PATHS, type IconName, iconPath } from '@unspoken/vessel-ui-core'
+import { ICON_FALLBACK } from '@unspoken/vessel-ui-core/internal'
 import { useOptionalTheme } from '../theme/VesselProvider'
 
 /**

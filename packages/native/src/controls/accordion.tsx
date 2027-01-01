@@ -1,8 +1,8 @@
 // RN twin of web/components/accordion — Accordion.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, isText, pstate, ui, useT, rad, px, sized } from './base'
 import { hasUiThread, useReducedMotion } from './motion'

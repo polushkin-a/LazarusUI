@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
-import { type Theme, themeCssVars } from '@vessel-ui/core'
-import { FONTS_URL, VESSEL_CSS } from '@vessel-ui/core/internal'
+import { type Theme, themeCssVars } from '@unspoken/vessel-ui-core'
+import { FONTS_URL, VESSEL_CSS } from '@unspoken/vessel-ui-core/internal'
 
 /**
  * On the web (react-native-web), the components animate a few things with CSS (wave progress, shimmer, the alert

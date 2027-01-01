@@ -1,6 +1,6 @@
 // The site chrome: a sticky top bar (logo, sections, palette picker, scheme toggle, repository link) and, on the
 // docs pages, a sidebar with the guides and every component grouped like MUI's.
-import { Icon, IconButton, PALETTE_LIST, type Palette, Row, Text } from '@vessel-ui/web'
+import { Icon, IconButton, PALETTE_LIST, type Palette, Row, Text } from '@unspoken/vessel-ui'
 import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { el } from './el'
 import { GROUPS, PAGES } from './content'

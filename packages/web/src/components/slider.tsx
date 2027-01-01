@@ -9,9 +9,9 @@
 // __readout; .vsl-marks.
 // Tokens: --vsl-slider-fill (--vsl-primary) · --vsl-slider-rest (--vsl-pc) · --vsl-slider-width (100%) ·
 // --vsl-label-font-size.
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
-import { oklch } from '@vessel-ui/core'
-import { fillOf, hueStops, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
+import { oklch } from '@unspoken/vessel-ui-core'
+import { fillOf, hueStops, ruler, type SliderScale } from '@unspoken/vessel-ui-core/internal'
 import type { HTMLAttributes, Ref } from 'react'
 import { FormValue, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'

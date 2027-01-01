@@ -1,7 +1,7 @@
 'use client'
 // Behaviour shared by the layers that cover the page (Dialog, Drawer) and the ones that open next to a trigger
 // (Popover, MenuButton). Not part of the public API.
-import { useControlled, useLatest } from '@vessel-ui/core/react'
+import { useControlled, useLatest } from '@unspoken/vessel-ui-core/react'
 import {
   cloneElement,
   type FocusEvent,

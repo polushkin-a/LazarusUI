@@ -58,8 +58,8 @@ import {
   Fader,
   WaveProgress,
 } from './index'
-import * as core from '@vessel-ui/core'
-import { createToaster } from '@vessel-ui/core'
+import * as core from '@unspoken/vessel-ui-core'
+import { createToaster } from '@unspoken/vessel-ui-core'
 import * as chrome from './components/TileChrome'
 import { Calendar } from './controls/calendar'
 import { Combobox } from './controls/combobox'

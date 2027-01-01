@@ -2,10 +2,10 @@ import path from 'node:path'
 import { defineConfig } from 'vitest/config'
 
 // Three suites:
-// - `core` — the pure engine, held to 100%: @vessel-ui/core (both renderers trust it for every drop, resize and
+// - `core` — the pure engine, held to 100%: @unspoken/vessel-ui-core (both renderers trust it for every drop, resize and
 //   page decision).
-// - `web` — the DOM controls (@vessel-ui/web), and the hooks core shares with native, in happy-dom with Testing Library.
-// - `native` — the React Native controls and grid (@vessel-ui/native, the demo) through react-native-web in happy-dom,
+// - `web` — the DOM controls (@unspoken/vessel-ui), and the hooks core shares with native, in happy-dom with Testing Library.
+// - `native` — the React Native controls and grid (@unspoken/vessel-ui-native, the demo) through react-native-web in happy-dom,
 //   with the same stand-ins the web build renders them with (packages/native/vite/*).
 //   Gestures (gesture-handler / reanimated) are played through their handlers; how they feel stays with a device.
 // What only a browser can tell of the web controls (touch, scroll, the top layer) is in scripts/visual/gestures.mjs.

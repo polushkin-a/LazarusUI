@@ -1,7 +1,7 @@
 // The number inputs' and pickers' rows of the parity table, in React DOM. sections/pickersNative.tsx is the React Native
 // twin: the same specimens line for line (parity.test.ts checks).
 import { type ReactNode, useState } from 'react'
-import type { RangeValue } from '@vessel-ui/core'
+import type { RangeValue } from '@unspoken/vessel-ui-core'
 import {
   Calendar,
   Combobox,
@@ -11,7 +11,7 @@ import {
   RangeCalendar,
   RangeSlider,
   TimePicker,
-} from '@vessel-ui/web'
+} from '@unspoken/vessel-ui'
 import * as D from '../parity/data'
 import { Row } from './Row.web'
 

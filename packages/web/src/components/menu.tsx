@@ -3,7 +3,7 @@
 // dividers. Tokens: --vsl-menu-min-width 240 · --vsl-menu-radius 18 · --vsl-menu-bg · --vsl-menu-shadow ·
 // --vsl-option-height 40 · --vsl-option-radius 12 · --vsl-z-popover. Parts: .vsl-menu[popover][data-side] ·
 // __item[data-danger] · __icon · __label · __shortcut · __check · __more · __group · __heading · __divider.
-import { menuRuns } from '@vessel-ui/core/internal'
+import { menuRuns } from '@unspoken/vessel-ui-core/internal'
 import { type HTMLAttributes, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from 'react'
 import { chord, composing, isRtl, useFloating, useIsoLayoutEffect, useRovingKeys } from '../a11y'
 import { Icon } from '../Icon'

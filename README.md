@@ -18,11 +18,11 @@ inputs, pickers, overlays, tables, and a paged board of tiles that people drag a
 
 ## Install
 
-| Package             | For                                                   | Also needs                                                                                     |
-| ------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@vessel-ui/web`    | React DOM                                             | `react` and `react-dom` 19                                                                     |
-| `@vessel-ui/native` | React Native, Expo, react-native-web                  | `react-native-svg`; for the grid `react-native-gesture-handler`, `-reanimated` and `-worklets` |
-| `@vessel-ui/core`   | themes, icons and the grid's maths, comes with either |                                                                                                |
+| Package                      | For                                                   | Also needs                                                                                     |
+| ---------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `@unspoken/vessel-ui`        | React DOM                                             | `react` and `react-dom` 19                                                                     |
+| `@unspoken/vessel-ui-native` | React Native, Expo, react-native-web                  | `react-native-svg`; for the grid `react-native-gesture-handler`, `-reanimated` and `-worklets` |
+| `@unspoken/vessel-ui-core`   | themes, icons and the grid's maths, comes with either |                                                                                                |
 
 The first release is not on npm yet; [Getting started](docs/getting-started.md) says how to install from this repository
 until then.
@@ -30,7 +30,7 @@ until then.
 ## Use
 
 ```tsx
-import { Button, createTheme, VesselProvider } from '@vessel-ui/web'
+import { Button, createTheme, VesselProvider } from '@unspoken/vessel-ui'
 
 const theme = createTheme({ palette: 'palenight', scheme: 'dark' }) // or your own colour: { seed: { h: 150, c: 0.14 } }
 
@@ -43,7 +43,7 @@ export function App() {
 }
 ```
 
-In React Native the same code imports from `@vessel-ui/native`, and the gesture grid from `@vessel-ui/native/grid`.
+In React Native the same code imports from `@unspoken/vessel-ui-native`, and the gesture grid from `@unspoken/vessel-ui-native/grid`.
 
 ## Guides
 

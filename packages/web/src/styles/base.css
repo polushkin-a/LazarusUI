@@ -1,7 +1,7 @@
 /*
  * VesselUI base styles: the layer, the button / visually-hidden utilities and the reduced-motion rules. The
  * shared custom properties (fonts, spring easings) and the keyframes live in motion.css, generated from
- * @vessel-ui/core. Both are imported by every component through system.ts.
+ * @unspoken/vessel-ui-core. Both are imported by every component through system.ts.
  *
  * Every rule of the library lives in the `vessel` cascade layer, so any CSS of yours outside a layer wins over it
  * regardless of specificity. To keep a reset of your own below the library, order the layers first:

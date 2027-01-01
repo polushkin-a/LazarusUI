@@ -6,9 +6,9 @@
 // F8 moves focus to the toasts, however far down the page they are, and back.
 // Parts: .vsl-toast-region[data-placement] · __slot[data-leaving] · __clip. Tokens: --vsl-toast-region-inset 16 ·
 // --vsl-toast-region-gap 10 · --vsl-z-toast 1300.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import type { IconSource } from '../Icon'
-import type { LabelsOf, Toaster, ToastItem } from '@vessel-ui/core'
+import type { LabelsOf, Toaster, ToastItem } from '@unspoken/vessel-ui-core'
 import { type HTMLAttributes, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { useIsoLayoutEffect } from '../a11y'

@@ -1,9 +1,9 @@
 // RN twin of web/components/search — SearchBar.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { useRef, useState } from 'react'
 import { Platform, Pressable, Text, TextInput, type TextInputInstance } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
 import { BARE_INPUT, type FieldSize, type InputAccess, inputWith, ring } from './fieldbox'

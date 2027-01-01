@@ -1,5 +1,5 @@
 // Which form of a glyph a component draws: outlined by default, filled for what is selected and for statuses.
-import { ICON_PATHS } from '@vessel-ui/core'
+import { ICON_PATHS } from '@unspoken/vessel-ui-core'
 import { render } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import '../all-icons'
