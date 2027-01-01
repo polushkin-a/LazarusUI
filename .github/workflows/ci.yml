@@ -98,13 +98,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run export:web --workspace @unspoken/vessel-ui-demo
+      - run: npm run export:web --workspace apps/demo
+      # By its folder: the package may have another name there.
       - name: Export the demo of the base branch
         run: |
           git worktree add "$RUNNER_TEMP/base" HEAD^1
           cd "$RUNNER_TEMP/base"
           npm ci
-          npm run export:web --workspace @unspoken/vessel-ui-demo
+          npm run export:web --workspace apps/demo
       - run: npx playwright install --with-deps chromium
       - run: node scripts/visual/shoot.mjs "$RUNNER_TEMP/base/apps/demo/dist" "$RUNNER_TEMP/before"
       - run: node scripts/visual/shoot.mjs apps/demo/dist "$RUNNER_TEMP/after"
