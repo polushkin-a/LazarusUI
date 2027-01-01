@@ -1,7 +1,7 @@
-import { useControlled, useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { Pressable, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { a11yProps, rad, sized } from '../controls/base'
 
 export interface PageDotsProps {

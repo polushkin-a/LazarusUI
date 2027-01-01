@@ -1,6 +1,6 @@
 // One component page: title + summary, the standalone import, live demos, the API tables generated from the
 // TypeScript sources, the component's tokens and its keyboard / screen-reader notes.
-import { Badge, Row, Stack, Text } from '@vessel-ui/web'
+import { Badge, Row, Stack, Text } from '@unspoken/vessel-ui'
 import type { ReactNode } from 'react'
 import { el } from '../el'
 import api from '../api.json'
@@ -91,7 +91,7 @@ function PropsTable({ name, native }: { name: string; native?: boolean }) {
 
 export function ComponentPage({ page }: { page: DocPage }) {
   const native = page.platform === 'native'
-  const from = page.entry ?? '@vessel-ui/web'
+  const from = page.entry ?? '@unspoken/vessel-ui'
   const names = page.imports.join(', ')
   // The React Native twins of a web page's components.
   const twins = native ? [] : page.api.filter((n) => NATIVE[n])
@@ -167,10 +167,10 @@ export function ComponentPage({ page }: { page: DocPage }) {
         <>
           <H2 id="react-native">React Native</H2>
           <P>
-            The same component in <code>@vessel-ui/native</code>. How the two differ in general is in the{' '}
+            The same component in <code>@unspoken/vessel-ui-native</code>. How the two differ in general is in the{' '}
             <a href={href('/docs/native')}>React Native guide</a>.
           </P>
-          <Code lang="tsx">{`import { ${twins.join(', ')} } from '@vessel-ui/native'`}</Code>
+          <Code lang="tsx">{`import { ${twins.join(', ')} } from '@unspoken/vessel-ui-native'`}</Code>
           {twins.map((n) => (
             <PropsTable key={n} name={n} native />
           ))}

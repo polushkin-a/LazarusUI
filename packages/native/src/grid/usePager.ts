@@ -11,9 +11,9 @@ import {
   withTiming,
 } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
-import { contentPages, EDGE_DWELL_MS, nextFlipPage } from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
-import { useLatest, useStepBack } from '@vessel-ui/core/react'
+import { contentPages, EDGE_DWELL_MS, nextFlipPage } from '@unspoken/vessel-ui-core'
+import { clamp } from '@unspoken/vessel-ui-core/internal'
+import { useLatest, useStepBack } from '@unspoken/vessel-ui-core/react'
 import type { GridItem } from './types'
 
 export interface PagerConfig<T extends GridItem> {

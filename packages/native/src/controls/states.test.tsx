@@ -1,6 +1,6 @@
 // Sizes and states as the design draws them, through react-native-web.
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { getTheme } from '@vessel-ui/core'
+import { getTheme } from '@unspoken/vessel-ui-core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Button, Fab, IconButton } from './buttons'
 import { Badge } from './feedback'

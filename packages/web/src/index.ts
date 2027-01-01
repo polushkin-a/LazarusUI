@@ -1,15 +1,15 @@
-// @vessel-ui/web — React DOM renderer: controls, the DOM tile chrome and the mouse-driven GridCanvas, styled by
+// @unspoken/vessel-ui — React DOM renderer: controls, the DOM tile chrome and the mouse-driven GridCanvas, styled by
 // one static CSS file per component (BEM classes inside `@layer vessel`; see docs/STYLING.md). Re-exports
-// @vessel-ui/core, so an app imports everything from one place. Colours come from the theme's CSS vars — call
+// @unspoken/vessel-ui-core, so an app imports everything from one place. Colours come from the theme's CSS vars — call
 // `useThemeVars(theme)` (or wrap in `<ThemeScope>`) and render `<VesselGlobalStyle fonts />` to load the fonts from
 // Google Fonts. Importing it does nothing by itself, so a bundler drops what an app doesn't use; icons by name are
 // registered by the app (see Icon.tsx).
 // Every name is listed: what isn't here can change without notice (packages/web/src/api.test.ts keeps it so).
 
-export * from '@vessel-ui/core'
+export * from '@unspoken/vessel-ui-core'
 
 // the app: theme, texts, icons
-export { ConfigProvider } from '@vessel-ui/core/react'
+export { ConfigProvider } from '@unspoken/vessel-ui-core/react'
 export type { Size, LayoutProps, StyleProps } from './system'
 export {
   VesselGlobalStyle,

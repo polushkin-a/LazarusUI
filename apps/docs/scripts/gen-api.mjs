@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Generates src/api.json — the props of every component @vessel-ui/web exports, those it takes from a shared type (the
+// Generates src/api.json — the props of every component @unspoken/vessel-ui exports, those it takes from a shared type (the
 // label and error of a field) included: name, type, required, JSDoc, and the default from the parameter destructuring —
-// and src/api-native.json, the same for @vessel-ui/native. The docs' API tables read them, so they can never drift from
+// and src/api-native.json, the same for @unspoken/vessel-ui-native. The docs' API tables read them, so they can never drift from
 // the code.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path, { dirname } from 'node:path'
@@ -40,7 +40,7 @@ const nativeFiles = [
   ...exportedFrom(join(native, 'grid/index.ts'), ''),
 ]
 
-/** What the JSDoc right before a node says, up to its first tag (`@vessel-ui/core` is none). From the text:
+/** What the JSDoc right before a node says, up to its first tag (`@unspoken/vessel-ui-core` is none). From the text:
  * TypeScript 7 leaves the JSDoc out of the tree of most `.ts` files. */
 const docOf = (node, src) => {
   const range = (ts.getLeadingCommentRanges(src.text, node.pos) ?? [])
@@ -174,6 +174,6 @@ const forgotten = Object.keys(dom).flatMap((name) => {
     .map((p) => `${name}.${p}`)
 })
 if (forgotten.length) {
-  console.error(`Not in @vessel-ui/native, and not listed as the browser's: ${forgotten.join(', ')}`)
+  console.error(`Not in @unspoken/vessel-ui-native, and not listed as the browser's: ${forgotten.join(', ')}`)
   process.exit(1)
 }

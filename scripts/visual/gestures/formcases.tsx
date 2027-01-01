@@ -10,7 +10,7 @@ import {
   Stepper,
   TextField,
   TimePicker,
-} from '@vessel-ui/web'
+} from '@unspoken/vessel-ui'
 import { type ReactNode, useState } from 'react'
 
 /** What a case reports stands in #out, as JSON. */

@@ -1,14 +1,14 @@
-# @vessel-ui/web
+# @unspoken/vessel-ui
 
 React components for the DOM: buttons, inputs, pickers, overlays, tables, and a paged drag-and-drop grid. 23 palettes,
 light and dark. Plain CSS that you can override, no styling runtime.
 
 ```bash
-npm install @vessel-ui/web
+npm install @unspoken/vessel-ui
 ```
 
 ```tsx
-import { Button, createTheme, VesselProvider } from '@vessel-ui/web'
+import { Button, createTheme, VesselProvider } from '@unspoken/vessel-ui'
 
 const theme = createTheme({ palette: 'palenight', scheme: 'dark' })
 

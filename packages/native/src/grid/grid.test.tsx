@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { AccessibilityInfo, I18nManager, Text } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
-import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme, LABELS, type LabelsOf } from '@vessel-ui/core'
+import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme, LABELS, type LabelsOf } from '@unspoken/vessel-ui-core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'

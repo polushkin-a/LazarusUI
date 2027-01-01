@@ -7,7 +7,7 @@
 // Tokens: --vsl-toggle-on (--vsl-primary) · --vsl-toggle-off (--vsl-s3) · --vsl-toggle-edge (--vsl-edge) ·
 // --vsl-toggle-card-bg (--vsl-s2) ·
 // --vsl-toggle-font-size 14 · --vsl-toggle-radius 18 (the card) · sizes follow --vsl-scale.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { type ButtonHTMLAttributes, type ReactNode, type Ref, useId, useRef } from 'react'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { cx, type NativeProps, type StyleProps, useMergedRef } from '../system'

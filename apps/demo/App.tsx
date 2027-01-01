@@ -26,7 +26,7 @@ import {
   type Palette,
   type Scheme,
   VesselProvider,
-} from '@vessel-ui/native'
+} from '@unspoken/vessel-ui-native'
 import { ControlsSection, GridSection, IconsSection, Overview, StatesSection, ThemeSection } from './src/sections'
 
 const PAGES = [

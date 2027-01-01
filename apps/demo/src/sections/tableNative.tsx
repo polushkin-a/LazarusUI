@@ -1,7 +1,7 @@
 // The rows of Table and Pagination in the parity table, in React Native. Mirrors dom/table.web.tsx line for line: keep
 // the two in step.
 import { type ReactNode, useState } from 'react'
-import { Badge, Pagination, Table, type TableColumn } from '@vessel-ui/native'
+import { Badge, Pagination, Table, type TableColumn } from '@unspoken/vessel-ui-native'
 import * as D from '../parity/data'
 import { Row } from './Row'
 

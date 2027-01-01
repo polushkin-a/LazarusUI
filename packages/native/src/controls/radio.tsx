@@ -1,7 +1,7 @@
 // RN twin of web/components/radio — RadioGroup.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { Animated, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { a11yProps, ariaState, pstate, ui, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { useSprung } from './motion'

@@ -1,5 +1,5 @@
 // The tones a Badge and an Avatar come in, as a theme's colour pairs.
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 
 export type Tone = 'pc' | 'primary' | 'alert' | 'ok' | 'warn' | 'crit' | 'tertiary' | 'neutral'
 export const tones = (t: Theme): Record<Tone, { bg: string; fg: string }> => ({

@@ -10,8 +10,8 @@ import {
   type Theme,
   UNDO_MS,
   UndoBar,
-} from '@vessel-ui/native'
-import { EdgeCue, GridView, PageDots, usePager } from '@vessel-ui/native/grid'
+} from '@unspoken/vessel-ui-native'
+import { EdgeCue, GridView, PageDots, usePager } from '@unspoken/vessel-ui-native/grid'
 import { type DemoItem, SIZES } from '../data'
 import { DemoTile } from '../DemoTile'
 import { demoDims, demoRules, type GridSettings, newTile, place, useDemoLayout } from '../gridDemo'

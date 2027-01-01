@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
-import { createTheme, getTheme } from '@vessel-ui/core'
+import { createTheme, getTheme } from '@unspoken/vessel-ui-core'
 import { SelectedRing } from '../components/TileChrome'
 import { Tile } from '../components/Tile'
 import { Card } from '../controls/card'

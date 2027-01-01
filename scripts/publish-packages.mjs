@@ -5,7 +5,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { npm, ROOT } from './run.mjs'
+import { npm, PACKAGES, ROOT } from './run.mjs'
 
 const args = process.argv.slice(2)
 const publish = args.includes('--publish')
@@ -15,8 +15,7 @@ const fail = (why) => {
   process.exit(1)
 }
 
-// core first: the other two ask for exactly its version.
-const packages = ['core', 'web', 'native'].map((dir) => {
+const packages = Object.keys(PACKAGES).map((dir) => {
   const dist = path.join(ROOT, 'packages', dir, 'dist')
   return { dist, ...JSON.parse(readFileSync(path.join(dist, 'package.json'), 'utf8')) }
 })
@@ -26,8 +25,8 @@ for (const p of packages) {
   if (p.version !== source.version)
     fail(`${p.name}: the build is ${p.version}, the source ${source.version}. Build again.`)
   if (p.version !== version) fail(`${p.name} is ${p.version}, ${packages[0].name} is ${version}`)
-  const core = p.dependencies?.['@vessel-ui/core']
-  if (core && core !== version) fail(`${p.name} asks for @vessel-ui/core ${core}, not ${version}`)
+  const core = p.dependencies?.[PACKAGES.core]
+  if (core && core !== version) fail(`${p.name} asks for ${PACKAGES.core} ${core}, not ${version}`)
 }
 
 const parts = readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8').split(/^## /m)

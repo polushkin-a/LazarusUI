@@ -2,7 +2,7 @@
 // runs there drives a size, or shares a style with one that does; react-native-web, which has no such thread, never
 // would. So the values are followed here to the styles they reach.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { createToaster, getTheme } from '@vessel-ui/core'
+import { createToaster, getTheme } from '@unspoken/vessel-ui-core'
 import type { ReactElement } from 'react'
 import { Animated, Platform } from 'react-native'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'

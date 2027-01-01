@@ -1,5 +1,5 @@
 {
-  "name": "@vessel-ui/core",
+  "name": "@unspoken/vessel-ui-core",
   "version": "0.1.0",
   "description": "Pure engine behind VesselUI: oklch palettes + theme tokens, grid geometry, collisions, paging, snap/resize math, icon paths + registry. No React, but for the hooks its renderers share.",
   "license": "MIT",

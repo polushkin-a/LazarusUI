@@ -1,6 +1,6 @@
 // RN twin of web/components/calendar — Calendar.
-import { useCalendar, useLabels, useLocale } from '@vessel-ui/core/react'
-import type { LabelsOf, Theme } from '@vessel-ui/core'
+import { useCalendar, useLabels, useLocale } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf, Theme } from '@unspoken/vessel-ui-core'
 import { useT } from './base'
 import { type CalendarOptions, CalendarView } from './calendarview'
 import type { StyleProps } from '../system'

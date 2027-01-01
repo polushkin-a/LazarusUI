@@ -1,4 +1,4 @@
-// What @vessel-ui/web and @vessel-ui/native share and an app has no business with. Not a public API: any of it can change
+// What @unspoken/vessel-ui and @unspoken/vessel-ui-native share and an app has no business with. Not a public API: any of it can change
 // or go in a patch release.
 export * from './calendar'
 export * from './color'

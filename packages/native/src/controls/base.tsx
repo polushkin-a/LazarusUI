@@ -1,4 +1,4 @@
-// Shared plumbing for the React Native controls — the RN twins of @vessel-ui/web's controls. Same names, same
+// Shared plumbing for the React Native controls — the RN twins of @unspoken/vessel-ui's controls. Same names, same
 // props, same geometry; colours come from the Theme (explicit `t` → nearest VesselProvider → palenight dark)
 // instead of CSS vars, and hover/press come from Pressable's state instead of :hover/:active.
 import {
@@ -29,7 +29,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import { FONT, getTheme, type Theme } from '@vessel-ui/core'
+import { FONT, getTheme, type Theme } from '@unspoken/vessel-ui-core'
 import { boxStyle, handleProps, type StyleProps } from '../system'
 import { springTo, useReducedMotion, useSprungShape } from './motion'
 import { useOptionalTheme, withKnobs } from '../theme/VesselProvider'

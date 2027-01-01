@@ -17,7 +17,7 @@ import {
   overlaps,
   refitLayout,
   rotateFrame,
-} from '@vessel-ui/core'
+} from '@unspoken/vessel-ui-core'
 import { DASH, type DemoItem } from './data'
 
 export interface GridSettings {

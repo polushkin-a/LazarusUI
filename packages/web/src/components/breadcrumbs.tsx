@@ -4,9 +4,9 @@
 // APG breadcrumb: a labelled <nav> around an ordered list; crumbs are buttons, the current one and the "…" are text.
 // Tokens: --vsl-crumb-font-size 14. Parts: .vsl-breadcrumbs · __back[aria-disabled] ·
 // __back-icon · __list · __item · __separator · __crumb[aria-current][data-ellipsis].
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { elsewhere, Slot } from '../render'
-import type { LabelsOf } from '@vessel-ui/core'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import { Icon } from '../Icon'
 import { type NativeProps, rootProps, type StyleProps } from '../system'

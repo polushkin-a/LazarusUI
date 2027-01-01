@@ -11,8 +11,8 @@ import {
   type ViewInstance,
 } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createToaster } from '@vessel-ui/core'
-import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
+import { createToaster } from '@unspoken/vessel-ui-core'
+import { TOAST_EXIT_MS } from '@unspoken/vessel-ui-core/internal'
 import { layout } from '../../vite/layout'
 import { Button, IconButton } from './buttons'
 import { Drawer } from './drawer'

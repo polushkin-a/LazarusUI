@@ -1,7 +1,7 @@
 // RN twin of web/components/chip — Chip.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
 import { Pressable, Text, View } from 'react-native'
-import type { LabelsOf, Theme } from '@vessel-ui/core'
+import type { LabelsOf, Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, Squish, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'

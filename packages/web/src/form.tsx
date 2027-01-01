@@ -1,7 +1,7 @@
 'use client'
 // What makes a custom control a part of a `<form>`, as a native one is: it submits its value, goes back to its start
 // value when the form is reset, and an empty required one stops the submission. Not part of the public API.
-import { useLatest } from '@vessel-ui/core/react'
+import { useLatest } from '@unspoken/vessel-ui-core/react'
 import { type RefCallback, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useIsoLayoutEffect } from './a11y'
 import { useMergedRef } from './system'

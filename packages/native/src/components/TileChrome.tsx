@@ -1,11 +1,11 @@
 // The edit / interaction chrome that wraps any tile, React Native flavour. The DOM
-// flavour lives in @vessel-ui/web; both place their parts with the same @vessel-ui/core geometry
+// flavour lives in @unspoken/vessel-ui; both place their parts with the same @unspoken/vessel-ui-core geometry
 // (`padPos`, `arrowPos`, `ARROW_ICON`). Presentational only: the grid owns the gestures. All rings sit
 // OUTSIDE the tile, as the DOM draws them with box-shadow.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { ARROW_ICON, type Edge, FONT, type Theme } from '@vessel-ui/core'
+import { ARROW_ICON, type Edge, FONT, type Theme } from '@unspoken/vessel-ui-core'
 import { rad } from '../controls/base'
 import { Icon } from '../icons/Icon'
 

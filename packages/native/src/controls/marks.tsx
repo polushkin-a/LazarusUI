@@ -1,7 +1,7 @@
 // RN twin of web/components/marks — the marks of a slider's track (Slider, RangeSlider, Fader): ticks on it, and labels
 // under it, each at the place of its mark.
-import type { Theme } from '@vessel-ui/core'
-import type { Ruler } from '@vessel-ui/core/internal'
+import type { Theme } from '@unspoken/vessel-ui-core'
+import type { Ruler } from '@unspoken/vessel-ui-core/internal'
 import { Platform, Text, View } from 'react-native'
 import { mono, rad, sized } from './base'
 

@@ -1,6 +1,6 @@
 // RN twin of web/components/link — Link.
-import { useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import {
   type GestureResponderEvent,
   type StyleProp,
@@ -9,7 +9,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon } from '../icons/Icon'
 import { ui, useT, px, sized } from './base'
 import { linkProps } from './linking'

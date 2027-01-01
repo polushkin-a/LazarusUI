@@ -1,9 +1,9 @@
 // RN twin of web HueSlider: a 0–360° hue picker — Slider's labelled form on a rainbow track (the hue circle at one
 // oklch lightness and chroma, in-gamut sRGB stops) under a 14×48 handle painted the picked hue and ringed in --vsl-on;
 // the value text stays --vsl-on (the swatch is too faint for text on a light surface).
-import { useControlled, useLabels } from '@vessel-ui/core/react'
-import { oklch } from '@vessel-ui/core'
-import { hueStops, ruler } from '@vessel-ui/core/internal'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
+import { oklch } from '@unspoken/vessel-ui-core'
+import { hueStops, ruler } from '@unspoken/vessel-ui-core/internal'
 import { View } from 'react-native'
 import { Gradient } from '../components/Gradient'
 import { isRtl, useT, rad, sized } from './base'

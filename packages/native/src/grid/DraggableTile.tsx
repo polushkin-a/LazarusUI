@@ -13,8 +13,8 @@ import {
   sizeLabel,
   snapMove,
   type Theme,
-} from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+} from '@unspoken/vessel-ui-core'
+import { clamp } from '@unspoken/vessel-ui-core/internal'
 import {
   DropGhost,
   LockBadge,
@@ -167,7 +167,7 @@ export function DraggableTile({
     }
   }
 
-  // Snap math lives in @vessel-ui/core so a drop commits the exact same way as on the DOM grid — in
+  // Snap math lives in @unspoken/vessel-ui-core so a drop commits the exact same way as on the DOM grid — in
   // ABSOLUTE cells. Commit from the tile's LIVE grid-origin position (px/py, which survives a page flip
   // mid-drag), not `box + translation` — so the drop matches the ghost, on this page or a new one.
   const cur = { x: p.x, y: p.y, w: p.w, h: p.h }

@@ -1,6 +1,6 @@
 // What the phone's components share with those of the web, and where a phone differs: its keyboard, its UI thread.
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { getTheme } from '@vessel-ui/core'
+import { getTheme } from '@unspoken/vessel-ui-core'
 import { Animated, Keyboard, PanResponder, type PanResponderCallbacks, Platform, Text, View } from 'react-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { layout } from '../../vite/layout'

@@ -3,6 +3,14 @@
 Every name that changed when the props of all components were brought to one set ([the rules](props.md)). TypeScript
 points at each of them. “Labels” go in the component's `labels` prop, or once in the provider.
 
+## The packages
+
+| Was                                           | Is                                                              |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| `@vessel-ui/web`, `@vessel-ui/web/all-icons`  | `@unspoken/vessel-ui`, `@unspoken/vessel-ui/all-icons`          |
+| `@vessel-ui/native`, `@vessel-ui/native/grid` | `@unspoken/vessel-ui-native`, `@unspoken/vessel-ui-native/grid` |
+| `@vessel-ui/core`, `@vessel-ui/core/icons`    | `@unspoken/vessel-ui-core`, `@unspoken/vessel-ui-core/icons`    |
+
 ## Both packages
 
 | Component                                 | Was                                                            | Is                                                                                |
@@ -46,7 +54,7 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 
 | Component          | Was                                                                                                  | Is                                                                       |
 | ------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| imports            | `@vessel-ui/web/buttons`, `/theme`, `/grid` …                                                        | `@vessel-ui/web`                                                         |
+| imports            | `@vessel-ui/web/buttons`, `/theme`, `/grid` …                                                        | `@unspoken/vessel-ui`                                                    |
 | `Text`             | `tone`                                                                                               | `color`                                                                  |
 | `Badge`            | `bg`, `color`                                                                                        | `color`, `textColor`                                                     |
 | `Note`             | `bg`, `fg`                                                                                           | `color`, `textColor`                                                     |
@@ -81,5 +89,5 @@ points at each of them. “Labels” go in the component's `labels` prop, or onc
 | Was                                                                       | Is                            |
 | ------------------------------------------------------------------------- | ----------------------------- |
 | `PaletteV2`, `SchemeV2`, `TokensV2`                                       | `Palette`, `Scheme`, `Tokens` |
-| `@vessel-ui/core/theme`, `/collision`, `/drop` …                          | `@vessel-ui/core`             |
+| `@vessel-ui/core/theme`, `/collision`, `/drop` …                          | `@unspoken/vessel-ui-core`    |
 | helpers of the controls (dates, numbers, sorting, `clamp`, `morphPath` …) | internal                      |

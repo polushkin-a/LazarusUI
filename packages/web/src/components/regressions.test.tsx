@@ -3,7 +3,7 @@ import { act, createEvent, fireEvent, render, screen } from '@testing-library/re
 import { createRef } from 'react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { getTheme } from '@vessel-ui/core'
+import { getTheme } from '@unspoken/vessel-ui-core'
 import { useThemeVars } from '../theme'
 import { Button } from './buttons'
 import { Fader } from './fader'

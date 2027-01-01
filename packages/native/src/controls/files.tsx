@@ -1,10 +1,10 @@
 // RN twin of web/components/files — PathField, DropArea. A phone has no file
 // drag-and-drop: the drop states are driven by props (`dragOver` / `state`) and Browse / onClick open the platform
 // picker.
-import { useLabels } from '@vessel-ui/core/react'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { Pressable, Text, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { percent } from '@vessel-ui/core/internal'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
+import { percent } from '@unspoken/vessel-ui-core/internal'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps, ring } from './fieldbox'

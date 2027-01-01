@@ -1,7 +1,7 @@
 // RN twin of the web Tooltip.
 import { useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { fromLeft, isRtl, mono, ui, useMergedRef, useT, rad, sized } from './base'
 import { usePlaced } from './overlay'
 import { boxStyle, handleProps, type StyleProps } from '../system'

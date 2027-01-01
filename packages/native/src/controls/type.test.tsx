@@ -1,6 +1,6 @@
 // Each weight is a font of its own on a device, so the family name has to say the weight the design asks for.
 import { fireEvent, render, screen } from '@testing-library/react'
-import { getTheme } from '@vessel-ui/core'
+import { getTheme } from '@unspoken/vessel-ui-core'
 import { expect, it } from 'vitest'
 import { mono, ui } from './base'
 import { Chip } from './chip'

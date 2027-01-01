@@ -15,7 +15,7 @@ import {
   Text,
   Toggle,
   View,
-} from '@vessel-ui/web'
+} from '@unspoken/vessel-ui'
 import type { CSSProperties } from 'react'
 import { version } from '../../package.json'
 import { el } from '../el'
@@ -154,7 +154,7 @@ export function Landing() {
               </Button>
             </Row>
             <View margin="28px 0 0" maxWidth={520}>
-              <Code lang="tsx">{`import { Button } from '@vessel-ui/web'\n\n<Button icon="bolt" width="100%" color="tertiary">Boost</Button>`}</Code>
+              <Code lang="tsx">{`import { Button } from '@unspoken/vessel-ui'\n\n<Button icon="bolt" width="100%" color="tertiary">Boost</Button>`}</Code>
             </View>
           </div>
           <Showcase />

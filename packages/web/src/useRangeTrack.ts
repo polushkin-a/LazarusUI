@@ -4,8 +4,8 @@
 // mirrored in RTL), Page keys by a tenth, Home / End to the ends. The ruler knows the values it can take.
 // A finger may as well be about to scroll the page: it sets nothing until it moves along the track, or is lifted where
 // it came down. The track's `touch-action: pan-y` leaves a move up or down to the browser, which then cancels it here.
-import type { Ruler } from '@vessel-ui/core/internal'
-import { useLatest } from '@vessel-ui/core/react'
+import type { Ruler } from '@unspoken/vessel-ui-core/internal'
+import { useLatest } from '@unspoken/vessel-ui-core/react'
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { chord, isRtl } from './a11y'
 

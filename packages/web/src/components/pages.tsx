@@ -4,9 +4,9 @@
 // card. The small one is PageDots. With `onMove` a card
 // drags along the strip to reorder pages (Esc puts it back), and Alt+←/→ moves the focused card.
 // Parts: .vsl-page-strip[data-dragging] · __page[data-current][data-hot][data-movable] · __add · __add-icon.
-import { useControlled, useLabels, useLatest } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
-import { moveItem } from '@vessel-ui/core/internal'
+import { useControlled, useLabels, useLatest } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { moveItem } from '@unspoken/vessel-ui-core/internal'
 import {
   type HTMLAttributes,
   type KeyboardEvent,

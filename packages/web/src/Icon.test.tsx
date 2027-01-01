@@ -1,8 +1,8 @@
 /// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ARROW_ICON, iconBolt, registerIcons } from '@vessel-ui/core'
-import { UI_ICONS } from '@vessel-ui/core/internal'
+import { ARROW_ICON, iconBolt, registerIcons } from '@unspoken/vessel-ui-core'
+import { UI_ICONS } from '@unspoken/vessel-ui-core/internal'
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Icon } from './Icon'

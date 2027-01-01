@@ -148,7 +148,7 @@ function Demo() {
     group: 'Grid',
     platform: 'native',
     summary: 'The same grid for React Native: swipe between pages, hold a tile to drag it, pull a pad to resize it.',
-    entry: '@vessel-ui/native/grid',
+    entry: '@unspoken/vessel-ui-native/grid',
     imports: ['GridView', 'usePager', 'PageDots', 'EdgeCue'],
     api: ['GridView', 'PageDots', 'EdgeCue'],
     demos: [
@@ -157,9 +157,9 @@ function Demo() {
         text: '`usePager` holds the page and goes to `GridView`, `EdgeCue` (the glow while a tile waits at the edge) and `PageDots`, which you place yourself. `onCommit` gets one move or resize: resolve it with core `previewMove`, or ask your backend and return false to refuse. Keep `renderTile` stable with `useCallback` if the parent renders often: then only the tiles that changed are drawn again. The demo app has it running.',
         code: `import { useState } from 'react'
 import { Text, View } from 'react-native'
-import { previewMove } from '@vessel-ui/core'
-import { useT } from '@vessel-ui/native'
-import { EdgeCue, GridView, PageDots, usePager } from '@vessel-ui/native/grid'
+import { previewMove } from '@unspoken/vessel-ui-core'
+import { useT } from '@unspoken/vessel-ui-native'
+import { EdgeCue, GridView, PageDots, usePager } from '@unspoken/vessel-ui-native/grid'
 
 export function Board() {
   const t = useT()

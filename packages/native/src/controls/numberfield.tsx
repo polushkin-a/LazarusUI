@@ -1,8 +1,8 @@
 // RN twin of web/components/numberfield — NumberField.
-import { useLabels, useLocale, useNumberField } from '@vessel-ui/core/react'
+import { useLabels, useLocale, useNumberField } from '@unspoken/vessel-ui-core/react'
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native'
-import type { NumberFormat, LabelsOf } from '@vessel-ui/core'
+import type { NumberFormat, LabelsOf } from '@unspoken/vessel-ui-core'
 import { Icon } from '../icons/Icon'
 import { a11yProps, ariaState, mono, pstate, ui, useMergedRef, useT, rad, px, sized } from './base'
 import { FieldBox, type FieldProps, inputWith, BARE_INPUT, numberKeyboard } from './fieldbox'

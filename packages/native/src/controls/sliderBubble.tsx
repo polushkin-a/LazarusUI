@@ -1,5 +1,5 @@
 // The value bubble above a dragged slider handle (Slider, HueSlider): --vsl-on pill, --vsl-bg mono text.
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Text, View } from 'react-native'
 import { mono, rad, sized } from './base'
 import { centred } from './marks'

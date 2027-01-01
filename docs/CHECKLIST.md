@@ -14,10 +14,10 @@ Green CI only proves the code compiles and runs. It does not prove the code beha
 | 400-line cap on every tracked file         | `npm run check:size`                                                                        |
 | Tests and coverage thresholds              | `npm run test:coverage`                                                                     |
 | Docs site builds                           | `npm run docs:build`                                                                        |
-| Demo exports for the web                   | `npm run export:web --workspace @vessel-ui/demo`                                            |
+| Demo exports for the web                   | `npm run export:web --workspace @unspoken/vessel-ui-demo`                                   |
 | Pages site (docs + demo under `demo/`)     | `npm run pages:build`                                                                       |
 | Packages build and work from an app        | `npm run build && npm run build:check`                                                      |
-| Demo bundles for iOS and Android           | `npm run export:native --workspace @vessel-ui/demo`                                         |
+| Demo bundles for iOS and Android           | `npm run export:native --workspace @unspoken/vessel-ui-demo`                                |
 | Gestures in a real browser                 | `node scripts/visual/gestures.mjs`                                                          |
 | Native grid gestures (after `pages:build`) | `node scripts/visual/native-gestures.mjs`                                                   |
 | No axe violations, docs and demo           | `DEMO_BASE_URL=/demo npm run pages:build && node scripts/visual/axe.mjs`                    |
@@ -82,7 +82,7 @@ Check each changed component in every state it can reach, not only the resting o
 
   ```sh
   # Playwright + Chromium on Node's require path (cloud sessions have it; locally see the header of shoot.mjs)
-  npm run export:web --workspace @vessel-ui/demo   # → apps/demo/dist; copy it aside, once per side
+  npm run export:web --workspace @unspoken/vessel-ui-demo   # → apps/demo/dist; copy it aside, once per side
   node scripts/visual/shoot.mjs <before-dist> <before-shots>
   node scripts/visual/shoot.mjs <after-dist> <after-shots>
   node scripts/visual/compare.mjs <before-shots> <after-shots> <diff-dir>

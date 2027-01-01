@@ -2,11 +2,11 @@
 // items with tri-state checkboxes that roll up; counts show ticked/total; rows flagged `warn` carry a
 // warning. Rows with a `group` nest under an expandable group row. The ticked item paths are the value (`value` /
 // `defaultValue` / `onChange`), as on the web.
-import { openAtFirst } from '@vessel-ui/core/internal'
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { openAtFirst } from '@unspoken/vessel-ui-core/internal'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
 import { useState } from 'react'
 import { type AccessibilityActionEvent, Pressable, Text, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, ariaState, isRtl, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { CheckBox } from './check'

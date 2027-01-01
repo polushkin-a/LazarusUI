@@ -1,6 +1,6 @@
 // The text rules of the stylesheets: the `Text` variants are core's TYPE, and all text follows the two size knobs.
 import { readdirSync, readFileSync } from 'node:fs'
-import { TYPE } from '@vessel-ui/core'
+import { TYPE } from '@unspoken/vessel-ui-core'
 import { expect, it } from 'vitest'
 import type { TextVariant } from './layout'
 

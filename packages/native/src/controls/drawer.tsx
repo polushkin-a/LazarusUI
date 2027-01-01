@@ -1,6 +1,6 @@
 // RN twin of web/components/drawer — Drawer.
-import { useLabels, useLatest } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels, useLatest } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Animated,
@@ -15,8 +15,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+import type { Theme } from '@unspoken/vessel-ui-core'
+import { clamp } from '@unspoken/vessel-ui-core/internal'
 import { isRtl, isText, NO_SELECT, ui, useT, rad, px, sized } from './base'
 import { hasUiThread, SPRING, springTo, useReducedMotion } from './motion'
 import { IconButton } from './buttons'

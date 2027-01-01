@@ -1,8 +1,8 @@
 // RN twin of web/components/rangecalendar — RangeCalendar.
-import { useLabels, useLocale, useRangeCalendar } from '@vessel-ui/core/react'
+import { useLabels, useLocale, useRangeCalendar } from '@unspoken/vessel-ui-core/react'
 import { useEffect } from 'react'
 import { AccessibilityInfo } from 'react-native'
-import type { DayRange, LabelsOf, Theme } from '@vessel-ui/core'
+import type { DayRange, LabelsOf, Theme } from '@unspoken/vessel-ui-core'
 import { useT } from './base'
 import { type CalendarOptions, CalendarView } from './calendarview'
 import type { StyleProps } from '../system'

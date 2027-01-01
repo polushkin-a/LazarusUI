@@ -1,6 +1,6 @@
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { type CollisionRules, type DropRule, getTheme, maxSize } from '@vessel-ui/core'
+import { type CollisionRules, type DropRule, getTheme, maxSize } from '@unspoken/vessel-ui-core'
 import { describe, expect, it, vi } from 'vitest'
 import { ThemeScope } from '../theme'
 import { GridCanvas } from './GridCanvas'

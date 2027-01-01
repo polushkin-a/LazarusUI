@@ -1,7 +1,7 @@
 // RN twin of web/components/datepicker — DatePicker.
-import { useDateField, useLabels, useLocale } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
-import { dayOrder } from '@vessel-ui/core/internal'
+import { useDateField, useLabels, useLocale } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { dayOrder } from '@unspoken/vessel-ui-core/internal'
 import { Calendar, type CalendarOptions } from './calendar'
 import type { FieldProps } from './fieldbox'
 import { PickerField, type PickerOpen } from './pickerfield'

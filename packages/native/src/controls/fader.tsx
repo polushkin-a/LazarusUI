@@ -1,7 +1,7 @@
 // RN twin of web/components/fader — Fader: a 64 tall track with ticks at its marks, under a handle in the text colour.
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
-import type { LabelsOf, Theme } from '@vessel-ui/core'
-import { eighths, fillOf, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf, Theme } from '@unspoken/vessel-ui-core'
+import { eighths, fillOf, ruler, type SliderScale } from '@unspoken/vessel-ui-core/internal'
 import { Text, View } from 'react-native'
 import { mono, ui, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'

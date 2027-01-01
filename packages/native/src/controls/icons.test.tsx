@@ -1,6 +1,6 @@
 // Which form of a glyph a component draws, as on the web: filled for what is selected and for statuses.
 import { render } from '@testing-library/react'
-import { getTheme, ICON_PATHS } from '@vessel-ui/core'
+import { getTheme, ICON_PATHS } from '@unspoken/vessel-ui-core'
 import { Text } from 'react-native'
 import { expect, it } from 'vitest'
 import { layout } from '../../vite/layout'

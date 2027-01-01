@@ -1,18 +1,18 @@
 # React Native
 
-`@vessel-ui/native` draws the same design with React Native views: iOS, Android and, through react-native-web, the
-browser. Colours, geometry and every grid decision come from `@vessel-ui/core`, as for the DOM package.
+`@unspoken/vessel-ui-native` draws the same design with React Native views: iOS, Android and, through react-native-web, the
+browser. Colours, geometry and every grid decision come from `@unspoken/vessel-ui-core`, as for the DOM package.
 
 ## Set up
 
-Install `@vessel-ui/native` ([Getting started](getting-started.md)), then the peers with `npx expo install` (or your
+Install `@unspoken/vessel-ui-native` ([Getting started](getting-started.md)), then the peers with `npx expo install` (or your
 package manager in a bare app):
 
-| Package                                                                            | Needed for                              |
-| ---------------------------------------------------------------------------------- | --------------------------------------- |
-| `react-native-svg`                                                                 | icons, progress and the hue slider      |
-| `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets` | only the grid, `@vessel-ui/native/grid` |
-| `react-native-web`                                                                 | only the web build                      |
+| Package                                                                            | Needed for                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `react-native-svg`                                                                 | icons, progress and the hue slider               |
+| `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets` | only the grid, `@unspoken/vessel-ui-native/grid` |
+| `react-native-web`                                                                 | only the web build                               |
 
 The controls draw text in **Onest** (400–800) and **Geist Mono** (400–700). On a device each weight is a font of its
 own: load all nine under the family names in core's `FONT`, for example with `useFonts` and `@expo-google-fonts/onest`
@@ -39,7 +39,7 @@ For text of your own, spread a role of the type scale: `<Text style={{ ...TYPE.t
 Wrap the app in `VesselProvider`. Every control reads the nearest one; a single control takes another theme through `t`.
 
 ```tsx
-import { Button, VesselProvider } from '@vessel-ui/native'
+import { Button, VesselProvider } from '@unspoken/vessel-ui-native'
 
 export function App() {
   return (
@@ -108,7 +108,7 @@ Geist Mono from Google Fonts. To serve the fonts yourself, or send nothing to Go
 `injectWebStyles(undefined, { fonts: false })`.
 
 Expo sets up react-native-web by itself. With Vite, point `react-native`, `react-native-svg`,
-`react-native-gesture-handler` and the two internal modules they import to the stand-ins in `@vessel-ui/native/vite/*`:
+`react-native-gesture-handler` and the two internal modules they import to the stand-ins in `@unspoken/vessel-ui-native/vite/*`:
 the `native` project of this repository's `vitest.config.ts` lists the aliases.
 
 ## What differs from the web

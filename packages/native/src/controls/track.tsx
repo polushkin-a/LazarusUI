@@ -14,10 +14,10 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native'
-import { clamp, type Ruler } from '@vessel-ui/core/internal'
-import { useLatest } from '@vessel-ui/core/react'
+import { clamp, type Ruler } from '@unspoken/vessel-ui-core/internal'
+import { useLatest } from '@unspoken/vessel-ui-core/react'
 import { isRtl, NO_SELECT, rad, sized } from './base'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 
 /** How far a finger moves along the track before it is a drag. */
 const SLOP = 6

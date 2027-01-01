@@ -3,8 +3,8 @@
 // "Select all" is about the options in the list: a chosen value that isn't among them (a filtered list) stays chosen.
 // Keyboard: Tab between rows, Space / Enter flips. Parts: .vsl-multi-select[data-disabled] · __row[data-all] · __all · __count ·
 // __icon · __meta · __name · __sub. Tokens: --vsl-multi-select-radius 16 · --vsl-field-bg · --vsl-chip-radius 8.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { FormValue, RequiredCheck, useDisabled } from '../form'
 import { Icon, type IconSource } from '../Icon'

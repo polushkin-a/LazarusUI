@@ -1,7 +1,7 @@
 /**
  * Geometry of the tile chrome — where the resize pads and arrows sit around a W×H tile,
  * which glyph each arrow carries, and how long an Undo stays. Pure numbers, shared by the React Native chrome
- * (`@vessel-ui/native`) and the DOM chrome (`@vessel-ui/web`) so both draw the exact same picture.
+ * (`@unspoken/vessel-ui-native`) and the DOM chrome (`@unspoken/vessel-ui`) so both draw the exact same picture.
  */
 import type { ResizeEdge } from './layout'
 

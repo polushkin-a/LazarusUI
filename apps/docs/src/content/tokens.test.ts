@@ -1,7 +1,7 @@
 // A component's page lists its CSS tokens: here every one the CSS reads is in some table, and every one in a table is read.
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { getTheme, themeCssVars } from '@vessel-ui/core'
+import { getTheme, themeCssVars } from '@unspoken/vessel-ui-core'
 import { expect, it } from 'vitest'
 
 const ROOT = join(import.meta.dirname, '../../../..')

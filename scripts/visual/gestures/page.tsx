@@ -23,7 +23,7 @@ import {
   UndoBar,
   VesselProvider,
   Fader,
-} from '@vessel-ui/web'
+} from '@unspoken/vessel-ui'
 import { type ReactNode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Fields, Forms, Page, RequiredFields } from './formcases'

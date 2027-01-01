@@ -8,8 +8,8 @@
 // __row[data-selected][data-action] · __cell[data-align] · __action · __check · __empty · __footer · __range.
 // Tokens: --vsl-table-bg (--vsl-s1) · --vsl-table-radius 18 · --vsl-table-row-height 48 (dense 36) ·
 // --vsl-table-cell-padding 14 · --vsl-table-font-size 14, and Pagination's.
-import { useLabels, useLocale, useTable } from '@vessel-ui/core/react'
-import type { SortBy, SortValue, LabelsOf } from '@vessel-ui/core'
+import { useLabels, useLocale, useTable } from '@unspoken/vessel-ui-core/react'
+import type { SortBy, SortValue, LabelsOf } from '@unspoken/vessel-ui-core'
 import { type HTMLAttributes, type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { useRowWindow } from '../useRowWindow'

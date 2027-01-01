@@ -1,7 +1,7 @@
 // Popover, MenuButton, Drawer, ToastRegion.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { createToaster } from '@vessel-ui/core'
-import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
+import { createToaster } from '@unspoken/vessel-ui-core'
+import { TOAST_EXIT_MS } from '@unspoken/vessel-ui-core/internal'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from './buttons'

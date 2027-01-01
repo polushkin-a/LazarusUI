@@ -4,7 +4,7 @@
 // - in view mode a tile that takes taps is a button too: activate taps it, and the long press and double tap are
 //   actions.
 // Keys: Enter activates; editing, arrows move, Page Up / Page Down change page, Shift + arrows resize, R turns,
-// Delete removes. Geometry is @vessel-ui/core, as for the gestures.
+// Delete removes. Geometry is @unspoken/vessel-ui-core, as for the gestures.
 import { type AccessibilityActionEvent, AccessibilityInfo, type ViewProps } from 'react-native'
 import {
   type Box,
@@ -17,7 +17,7 @@ import {
   resizeStep,
   rotateStep,
   sizeLabel,
-} from '@vessel-ui/core'
+} from '@unspoken/vessel-ui-core'
 import { a11yProps } from '../controls/base'
 import type { GridItem } from './types'
 

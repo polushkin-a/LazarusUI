@@ -1,5 +1,5 @@
 'use client'
-import { useControlled, useLabels, useStepBack } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useStepBack } from '@unspoken/vessel-ui-core/react'
 import { type HTMLAttributes, type ReactNode, type Ref, useId, useRef, useState } from 'react'
 import {
   type Box,
@@ -13,8 +13,8 @@ import {
   resizeStep,
   rotateStep,
   type LabelsOf,
-} from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+} from '@unspoken/vessel-ui-core'
+import { clamp } from '@unspoken/vessel-ui-core/internal'
 import { DropGhost } from '../chrome'
 import { DragLayer } from './DragLayer'
 import { GridLayer } from './GridLayer'
@@ -94,7 +94,7 @@ export interface GridCanvasProps<T extends GridItem> extends CanvasStyle, Canvas
  * The paged, drag-and-drop tile grid for React DOM (mouse, touch and pen — pointer events). Press-and-hold or drag a
  * tile to move it — it lifts into the browser's top layer (never clipped, survives a page flip) over a ghost that
  * turns red where it won't land; select a tile to resize it one cell at a time from its edge pads. Every decision
- * (snap, collisions, paging, resize steps) is @vessel-ui/core, so it lands exactly like the React Native `GridView`.
+ * (snap, collisions, paging, resize steps) is @unspoken/vessel-ui-core, so it lands exactly like the React Native `GridView`.
  * The canvas may be CSS-scaled: cursor deltas are divided by the on-screen scale.
  */
 export function GridCanvas<T extends GridItem>({

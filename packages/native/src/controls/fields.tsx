@@ -1,8 +1,8 @@
 // RN twins of web/components/fieldlabel and note — FieldLabel, FieldText, Note.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { useState } from 'react'
 import { Text, TextInput, type TextInputInstance, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { ariaState, mono, ui, useT, rad, px, sized } from './base'
 import { type InputProps, inputWith, BARE_INPUT, ring } from './fieldbox'

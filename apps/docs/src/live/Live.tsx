@@ -1,7 +1,7 @@
 // Live, editable examples: the snippet is compiled in the browser (sucrase: TSX → JS) and run with every
-// @vessel-ui/web export and the React hooks in scope. A snippet is either one JSX expression, or code that defines
+// @unspoken/vessel-ui export and the React hooks in scope. A snippet is either one JSX expression, or code that defines
 // `function Demo()`.
-import * as Vessel from '@vessel-ui/web'
+import * as Vessel from '@unspoken/vessel-ui'
 import { Component, type ComponentProps, type CSSProperties, type ReactNode, useMemo, useState } from 'react'
 import * as React from 'react'
 import { el } from '../el'

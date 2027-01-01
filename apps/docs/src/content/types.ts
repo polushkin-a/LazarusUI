@@ -2,7 +2,7 @@ export interface Demo {
   title: string
   /** One or two sentences above the example (markdown-ish: `code` is rendered as code). */
   text?: string
-  /** A JSX expression, or code defining `function Demo()`. Every @vessel-ui/web export and the React hooks are in
+  /** A JSX expression, or code defining `function Demo()`. Every @unspoken/vessel-ui export and the React hooks are in
    * scope. */
   code: string
   center?: boolean
@@ -18,7 +18,7 @@ export interface DocPage {
   summary: string
   /** Which package the page is about (default `web`). A native page shows its examples as code, not live. */
   platform?: 'native'
-  /** The entry its import line names. Default `@vessel-ui/web`. */
+  /** The entry its import line names. Default `@unspoken/vessel-ui`. */
   entry?: string
   /** Names exported for the import line. */
   imports: string[]

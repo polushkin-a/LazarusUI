@@ -1,7 +1,7 @@
 // RN twins of web/components/check and multiselect — Check, MultiSelect.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
 import { Pressable, Text, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, mono, pstate, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'

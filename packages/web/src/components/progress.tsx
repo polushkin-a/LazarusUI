@@ -5,8 +5,8 @@
 // -height / -radius; --vsl-wave-width 150 · --vsl-wave-color; --vsl-loader-size 20 (26 on the tile) ·
 // --vsl-loader-color. Parts: .vsl-progress · __fill · __indeterminate; .vsl-skeleton;
 // .vsl-wave-progress · __wave · __line; .vsl-loader[data-container] · __shape · __morph · __still.
-import { useLabels } from '@vessel-ui/core/react'
-import { LOADER_SHAPES, morphPath, percent, wavePath } from '@vessel-ui/core/internal'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
+import { LOADER_SHAPES, morphPath, percent, wavePath } from '@unspoken/vessel-ui-core/internal'
 import type { HTMLAttributes, Ref } from 'react'
 import { type CSSVars, type NativeProps, rootProps, type Size, type StyleProps, sc, toCss } from '../system'
 import './progress.css'

@@ -1,7 +1,7 @@
 'use client'
 import type { ReactElement, Ref, SVGAttributes } from 'react'
-import type { IconName } from '@vessel-ui/core'
-import { resolveIcon } from '@vessel-ui/core/internal'
+import type { IconName } from '@unspoken/vessel-ui-core'
+import { resolveIcon } from '@unspoken/vessel-ui-core/internal'
 import { type NativeProps, rootProps, type Size, type StyleProps, toCss } from './system'
 import './Icon.css'
 
@@ -13,9 +13,9 @@ export type IconSource = IconName | (string & {}) | ReactElement
 
 export interface IconProps extends StyleProps, NativeProps<SVGAttributes<SVGSVGElement>, 'name'> {
   /**
-   * An icon itself (`iconBolt` from `@vessel-ui/core/icons`, or any 24×24 SVG path) or the name of a registered one
+   * An icon itself (`iconBolt` from `@unspoken/vessel-ui-core/icons`, or any 24×24 SVG path) or the name of a registered one
    * (`'bolt'`; hyphen names like `arrow-back` work too): `registerIcons({ bolt: iconBolt })` registers it,
-   * `import '@vessel-ui/web/all-icons'` the whole set. An unregistered name warns once and draws a generic glyph.
+   * `import '@unspoken/vessel-ui/all-icons'` the whole set. An unregistered name warns once and draws a generic glyph.
    * An element is drawn as it is, in a box of the same size.
    */
   name: IconSource

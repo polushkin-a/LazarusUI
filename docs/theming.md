@@ -25,7 +25,7 @@ chroma); the engine derives every token with fixed lightness steps and converts 
 understands neither `oklch()` nor CSS variables, gets the very same colours.
 
 ```tsx
-import { getTheme, PALETTE_LIST } from '@vessel-ui/web'
+import { getTheme, PALETTE_LIST } from '@unspoken/vessel-ui'
 
 const theme = getTheme('electropop', 'light')
 PALETTE_LIST.map((p) => p.label) // ['Palenight', 'Oceanic', 'Stormy morning', …]
@@ -36,7 +36,7 @@ PALETTE_LIST.map((p) => p.label) // ['Palenight', 'Oceanic', 'Stormy morning', �
 `createTheme` builds a theme from a built-in palette, from your own seed, or both — then lets you pin any token:
 
 ```tsx
-import { createTheme } from '@vessel-ui/web'
+import { createTheme } from '@unspoken/vessel-ui'
 
 // A brand hue: everything else (surfaces, containers, ink) is derived.
 const green = createTheme({ seed: { h: 150, c: 0.14 }, scheme: 'light' })
@@ -68,7 +68,7 @@ a status fill. A test holds all 23 palettes to it. A seed of your own or a pinne
 `contrastRatio`:
 
 ```tsx
-import { contrastRatio, createTheme } from '@vessel-ui/web'
+import { contrastRatio, createTheme } from '@unspoken/vessel-ui'
 
 const t = createTheme({ seed: { h: 95, c: 0.2 }, scheme: 'light' })
 contrastRatio(t.onPrimary, t.primary) // ≥ 4.5 for body text, ≥ 3 for large text and icons

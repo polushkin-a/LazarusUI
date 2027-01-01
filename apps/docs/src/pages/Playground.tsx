@@ -18,7 +18,7 @@ import {
   TextField,
   ThemeScope,
   Toggle,
-} from '@vessel-ui/web'
+} from '@unspoken/vessel-ui'
 import { useMemo, useState } from 'react'
 import { Code } from '../live/Live'
 import { useSite } from '../site'

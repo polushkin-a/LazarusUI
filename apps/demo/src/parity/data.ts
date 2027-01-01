@@ -1,7 +1,7 @@
 // Shared specimen data for the React DOM ↔ React Native parity table: both columns render the same component
 // with these exact props, so any visual difference is the renderer's, not the demo's.
 // The web's types: what fits them fits the native twins too (whose icons can also be functions).
-import type { MenuEntry, SelectOption, TreeSection } from '@vessel-ui/web'
+import type { MenuEntry, SelectOption, TreeSection } from '@unspoken/vessel-ui'
 
 /** Table rows: key → component name + what the specimens show. Both spec files implement every key. */
 export const ROWS: { key: string; name: string; cap: string }[] = [

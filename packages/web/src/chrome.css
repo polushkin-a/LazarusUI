@@ -1,5 +1,5 @@
 /* Tile chrome — the edit / interaction parts that wrap any tile: rings, badges, the size chip, resize pads and
-   arrows, the landing ghost and the undo bar. Sizes are px, matching the @vessel-ui/core geometry that places them, so
+   arrows, the landing ghost and the undo bar. Sizes are px, matching the @unspoken/vessel-ui-core geometry that places them, so
    they ignore --vsl-scale (all but the undo bar): a grid is as big as its `cell`. Corners that follow the tile read --vsl-tile-radius (24). */
 @layer vessel {
   .vsl-tile-ring {

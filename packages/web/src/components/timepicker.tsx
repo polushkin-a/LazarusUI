@@ -7,9 +7,9 @@
 // In the list ↑ ↓ Home End move, digits jump to a time, Enter or Space picks, Esc closes.
 // Parts: TextField's, under .vsl-field.vsl-date-picker.vsl-time-picker · Popover's, .vsl-time-picker__popover · __list,
 // and Select's option parts. Tokens: see ./field, ./popover and ./select.
-import { useLabels, useLocale, useTimeField } from '@vessel-ui/core/react'
-import type { LabelsOf, TimeLimits } from '@vessel-ui/core'
-import { timePattern } from '@vessel-ui/core/internal'
+import { useLabels, useLocale, useTimeField } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf, TimeLimits } from '@unspoken/vessel-ui-core'
+import { timePattern } from '@unspoken/vessel-ui-core/internal'
 import { useEffect, useRef } from 'react'
 import { useRovingKeys } from '../a11y'
 import { cx } from '../system'

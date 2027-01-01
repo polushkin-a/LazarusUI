@@ -1,5 +1,5 @@
 // A layer that opens next to its trigger, shared by Popover, MenuButton and Tooltip. Not part of the public API.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { cloneElement, type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import {
   Keyboard,
@@ -12,8 +12,8 @@ import {
   View,
   type ViewInstance,
 } from 'react-native'
-import type { FloatAlign, FloatSide } from '@vessel-ui/core'
-import { type FloatRect, placeFloating } from '@vessel-ui/core/internal'
+import type { FloatAlign, FloatSide } from '@unspoken/vessel-ui-core'
+import { type FloatRect, placeFloating } from '@unspoken/vessel-ui-core/internal'
 import { fromLeft, isRtl } from './base'
 import { useInsets } from '../theme/insets'
 

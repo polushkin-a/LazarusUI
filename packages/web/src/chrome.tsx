@@ -1,16 +1,16 @@
 'use client'
 // The edit / interaction chrome that wraps any tile, DOM flavour. The React Native
-// flavour lives in @vessel-ui/native; both place their parts with the same @vessel-ui/core geometry. Colours
+// flavour lives in @unspoken/vessel-ui-native; both place their parts with the same @unspoken/vessel-ui-core geometry. Colours
 // come from the theme's CSS vars (`themeCssVars` / `<ThemeVars>`), so these work in any DOM app.
 // Parts: .vsl-tile-ring[data-kind] · .vsl-tile-edit-outline · .vsl-tile-press-veil ·
 // .vsl-tile-badge[data-kind][data-hot] · __icon · .vsl-size-chip · .vsl-resize-pad[data-live][data-vertical] · __bar ·
 // __dot · .vsl-resize-arrow[data-grow] · __icon · .vsl-resize-arrows[data-vertical] ·
 // __half[data-grow][data-lead][data-off] · __icon · .vsl-drop-ghost[data-invalid] · .vsl-ghost-chip[data-invalid] ·
 // .vsl-undo-bar · __icon · __button.
-import { useLabels } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import type { CSSProperties, ReactNode } from 'react'
-import { ARROW_ICON, type Edge, padSize } from '@vessel-ui/core'
+import { ARROW_ICON, type Edge, padSize } from '@unspoken/vessel-ui-core'
 import { Icon } from './Icon'
 import { type CSSVars, cx } from './system'
 import './chrome.css'

@@ -1,6 +1,6 @@
 // State a component keeps itself, and the frame, form and size props the fields share.
 import { fireEvent, render, screen } from '@testing-library/react'
-import { createToaster } from '@vessel-ui/core'
+import { createToaster } from '@unspoken/vessel-ui-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   Avatar,

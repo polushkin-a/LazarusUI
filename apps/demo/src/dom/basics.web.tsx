@@ -1,7 +1,7 @@
 // The basic components' rows of the parity table, in React DOM. sections/basicsNative.tsx is the React Native twin: the
 // same specimens line for line (parity.test.ts checks).
 import { type ReactNode, useState } from 'react'
-import { Accordion, Alert, Avatar, AvatarGroup, Badge, Button, Card, IconButton, Link, Note } from '@vessel-ui/web'
+import { Accordion, Alert, Avatar, AvatarGroup, Badge, Button, Card, IconButton, Link, Note } from '@unspoken/vessel-ui'
 import * as D from '../parity/data'
 import { Row } from './Row.web'
 

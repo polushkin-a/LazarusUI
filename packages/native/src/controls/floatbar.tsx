@@ -1,9 +1,9 @@
 // RN twin of web/components/floatbar — FloatingTabBar. A 64·r32 --vsl-s3 pill;
 // the selected tab grows to fit its label and a --vsl-pc indicator slides under it on a spring (--vsl-sp-def, 430ms); others are 56 icon-only and turn --vsl-s2 on hover.
-import { useControlled } from '@vessel-ui/core/react'
+import { useControlled } from '@unspoken/vessel-ui-core/react'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { a11yProps, pstate, ui, useT, rad, px, sized } from './base'
 import { springTo, useReducedMotion } from './motion'

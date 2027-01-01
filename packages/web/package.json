@@ -1,5 +1,5 @@
 {
-  "name": "@vessel-ui/web",
+  "name": "@unspoken/vessel-ui",
   "version": "0.1.0",
   "description": "VesselUI for React DOM: controls (buttons, inputs, selects, sliders, faders, trees, toasts, dialogs…), the DOM tile chrome, and GridCanvas, a paged board of tiles for mouse, touch and keyboard.",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.strict.json"
   },
   "dependencies": {
-    "@vessel-ui/core": "0.1.0"
+    "@unspoken/vessel-ui-core": "0.1.0"
   },
   "peerDependencies": {
     "react": ">=19",

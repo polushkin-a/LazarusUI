@@ -15,7 +15,7 @@ import {
   ScriptTarget,
 } from 'typescript/sync'
 import { runnerImport } from 'vite'
-import { posix, ROOT } from './run.mjs'
+import { PACKAGES, posix, ROOT } from './run.mjs'
 import { ts } from './typescript.mjs'
 
 // Never written: where the examples would be, so that they find the same packages as the site and the demo.
@@ -70,15 +70,15 @@ function withImports(code, entry, names) {
 
 const { module } = await runnerImport(path.join(ROOT, 'apps/docs/src/content/index.ts'), { logLevel: 'error' })
 const scope = {
-  web: exportsOf('@vessel-ui/web', DIR.web),
-  native: exportsOf('@vessel-ui/native', DIR.native),
+  web: exportsOf(PACKAGES.web, DIR.web),
+  native: exportsOf(PACKAGES.native, DIR.native),
 }
 const files = new Map()
 for (const page of module.PAGES)
   for (const [i, demo] of page.demos.entries()) {
     const platform = page.platform ?? 'web'
     files.set(`${DIR[platform]}/${page.slug}-${i}.tsx`, {
-      text: withImports(demo.code, page.entry ?? `@vessel-ui/${platform}`, page.entry ? page.imports : scope[platform]),
+      text: withImports(demo.code, page.entry ?? PACKAGES[platform], page.entry ? page.imports : scope[platform]),
       at: `${page.title}, “${demo.title}”`,
     })
   }
@@ -101,9 +101,8 @@ for (const md of globSync(['docs/*.md', 'README.md', 'packages/*/README.md'], { 
     const line = text.slice(0, block.index).split('\n').length
     // `GridView` is the React Native grid, which has an entry of its own.
     const grid = /<GridView/.test(block[1])
-    const platform =
-      grid || /@vessel-ui\/native|react-native/.test(block[1]) || md.includes('native') ? 'native' : 'web'
-    const entry = grid ? '@vessel-ui/native/grid' : `@vessel-ui/${platform}`
+    const platform = grid || /vessel-ui-native|react-native/.test(block[1]) || md.includes('native') ? 'native' : 'web'
+    const entry = grid ? `${PACKAGES.native}/grid` : PACKAGES[platform]
     files.set(`${DIR[platform]}/${md.replace(/\W/g, '-')}-${line}.tsx`, {
       text: withImports(block[1], entry, grid ? exportsOf(entry, DIR.native) : scope[platform]),
       at: `${md}:${line}`,

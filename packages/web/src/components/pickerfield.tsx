@@ -2,7 +2,7 @@
 // A text field with a button at its end that opens what to pick the value from, shared by DatePicker and TimePicker. The
 // typed text is read on Enter or when focus leaves the field; ↓ in it opens the popup. Styles: ./datepicker.css. Not
 // part of the public API.
-import { useOpen } from '@vessel-ui/core/react'
+import { useOpen } from '@unspoken/vessel-ui-core/react'
 import { type ReactNode, useRef } from 'react'
 import { chord, composing } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'

@@ -1,8 +1,8 @@
 // RN twin of web/components/contextmenu.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Platform, View, type ViewProps } from 'react-native'
-import type { LabelsOf, Theme } from '@vessel-ui/core'
-import { useLabels } from '@vessel-ui/core/react'
+import type { LabelsOf, Theme } from '@unspoken/vessel-ui-core'
+import { useLabels } from '@unspoken/vessel-ui-core/react'
 import { InContextMenu, useT } from './base'
 import type { MenuEntry } from './menuitems'
 import { type Point, PopupWindow, usePlaced } from './overlay'

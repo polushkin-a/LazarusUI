@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { DayRange } from '@vessel-ui/core'
+import type { DayRange } from '@unspoken/vessel-ui-core'
 import { Dialog } from './dialog'
 import { DateRangePicker } from './daterangepicker'
 import { RangeCalendar } from './rangecalendar'

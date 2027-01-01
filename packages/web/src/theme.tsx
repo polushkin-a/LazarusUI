@@ -1,9 +1,9 @@
 'use client'
-import { ConfigProvider } from '@vessel-ui/core/react'
+import { ConfigProvider } from '@unspoken/vessel-ui-core/react'
 import type { ReactNode, Ref } from 'react'
 import { useIsoLayoutEffect } from './a11y'
-import { type AppLabels, type Theme, themeCssVars } from '@vessel-ui/core'
-import { FONTS_URL } from '@vessel-ui/core/internal'
+import { type AppLabels, type Theme, themeCssVars } from '@unspoken/vessel-ui-core'
+import { FONTS_URL } from '@unspoken/vessel-ui-core/internal'
 import { type CSSVars, cx, type StyleProps, rootProps } from './system'
 import './theme.css'
 

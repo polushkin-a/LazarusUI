@@ -1,5 +1,5 @@
 {
-  "name": "@vessel-ui/docs",
+  "name": "@unspoken/vessel-ui-docs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "typecheck": "npm run api && tsc --noEmit -p ."
   },
   "dependencies": {
-    "@vessel-ui/web": "0.1.0",
+    "@unspoken/vessel-ui": "0.1.0",
     "marked": "^18.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",

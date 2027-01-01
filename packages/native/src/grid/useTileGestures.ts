@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { type SharedValue, useSharedValue, withSpring, withTiming, runOnJS } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
-import { useLatest } from '@vessel-ui/core/react'
+import { useLatest } from '@unspoken/vessel-ui-core/react'
 import type { GridFeedback } from './types'
 
 // As --vsl-sp-fast on the web (360ms, a light overshoot), for tiles settling into new cells

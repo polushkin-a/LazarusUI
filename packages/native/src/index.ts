@@ -1,15 +1,15 @@
-// @vessel-ui/native — React Native (and react-native-web) renderer: the theme provider, icons, the tile surface and
-// chrome, and the controls (twins of @vessel-ui/web: same names, same props, an optional `t` theme on each). Re-exports
-// @vessel-ui/core, so an app imports everything from one place. The gesture grid (GridView, usePager, …) is a separate
-// entry: `@vessel-ui/native/grid`.
+// @unspoken/vessel-ui-native — React Native (and react-native-web) renderer: the theme provider, icons, the tile surface and
+// chrome, and the controls (twins of @unspoken/vessel-ui: same names, same props, an optional `t` theme on each). Re-exports
+// @unspoken/vessel-ui-core, so an app imports everything from one place. The gesture grid (GridView, usePager, …) is a separate
+// entry: `@unspoken/vessel-ui-native/grid`.
 // Every name is listed: what isn't here can change without notice (packages/web/src/api.test.ts keeps it so).
 
-export * from '@vessel-ui/core'
+export * from '@unspoken/vessel-ui-core'
 
 // the app: theme, texts, icons
 export { boxStyle, type HandleProps, type LayoutProps, type StyleProps } from './system'
 export type { FieldSize, InputAccess, InputProps } from './controls/fieldbox'
-export { ConfigProvider } from '@vessel-ui/core/react'
+export { ConfigProvider } from '@unspoken/vessel-ui-core/react'
 export { VesselProvider, useVesselTheme, type VesselProviderProps } from './theme/VesselProvider'
 export { Icon, type IconSource, type IconProps } from './icons/Icon'
 export { injectWebStyles } from './webStyles'

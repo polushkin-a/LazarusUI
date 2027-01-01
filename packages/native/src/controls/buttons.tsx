@@ -1,6 +1,6 @@
 // RN twin of web/components/buttons — Button, IconButton, Fab.
 import { Animated, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { type PState, Squish, ui, useT, rad, px, sized } from './base'
 import { useLoop } from './motion'

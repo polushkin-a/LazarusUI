@@ -1,9 +1,9 @@
 // RN twin of web/components/slider — Slider: a two-tone 32 track, a 5×48 handle, a bubble while dragging, marks
 // with labels, and the labelled, `compact` and `inline` (track 16, handle 4×32) forms.
-import { fillOf, ruler, type SliderScale } from '@vessel-ui/core/internal'
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
+import { fillOf, ruler, type SliderScale } from '@unspoken/vessel-ui-core/internal'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
 import { Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { mono, ui, useT, rad, px, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'

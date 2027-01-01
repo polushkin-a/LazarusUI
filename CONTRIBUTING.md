@@ -54,14 +54,32 @@ Nothing is released by a push. A maintainer does it:
 3. Run it again with **publish** on. It publishes `core`, `web` and `native`, then makes a GitHub release with the
    changelog's text. If it stops halfway, run it once more: what is on npm already is left alone.
 
-Once, before the first release:
+The packages belong to the npm organization `unspoken`. GitHub signs in to npm without a token, as the trusted publisher
+of each package, and a package can name one only once it is on npm. So the first release goes out by hand, from a clean
+`main` with its version set (step 1):
 
-- create the npm organization `vessel-ui`;
-- add a granular npm access token that may write to it, as the secret `NPM_TOKEN` of the GitHub environment `npm`
-  (Settings → Environments; a required reviewer there makes every release wait for a second look);
-- after the release, name this repository, `release.yml` and the environment `npm` as the trusted publisher of each
-  package on npmjs.com, allow it to publish, and delete the token: GitHub then signs in by itself.
+```bash
+npm login                                      # an owner of the organization, with two-factor sign-in on
+npm ci && npm run build && npm run build:check
+node scripts/publish-packages.mjs              # shows what would go out
+node scripts/publish-packages.mjs --publish
+```
+
+Then, once:
+
+- create the environment `npm` on GitHub (Settings → Environments); a required reviewer there makes every release wait
+  for a second look;
+- run **Release** with **publish** on: it finds the packages on npm, and makes the GitHub release;
 - drop the “before the first release” notes from `README.md` and `docs/getting-started.md`.
+
+Right before the second release, and not earlier, name the publisher of each package (npm 11.15 or newer). npm drops one
+that has published nothing within 48 hours; after its first release it stays.
+
+```bash
+for package in vessel-ui-core vessel-ui vessel-ui-native; do
+  npm trust github @unspoken/$package --file release.yml --repo polushkin-a/LazarusUI --env npm --allow-publish
+done
+```
 
 `repository.url` in the three `package.json` files must be the repository the workflow runs in, or npm refuses the
 provenance statement.

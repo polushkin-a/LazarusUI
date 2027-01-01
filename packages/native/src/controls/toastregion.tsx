@@ -1,10 +1,10 @@
 // RN twin of web/components/toastregion — ToastRegion.
 import type { IconSource } from '../icons/Icon'
-import type { LabelsOf } from '@vessel-ui/core'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native'
-import type { Theme, Toaster, ToastItem } from '@vessel-ui/core'
-import { TOAST_EXIT_MS } from '@vessel-ui/core/internal'
+import type { Theme, Toaster, ToastItem } from '@unspoken/vessel-ui-core'
+import { TOAST_EXIT_MS } from '@unspoken/vessel-ui-core/internal'
 import { InToastRegion, px, useT } from './base'
 import { hasUiThread, useReducedMotion } from './motion'
 import { Toast } from './toast'

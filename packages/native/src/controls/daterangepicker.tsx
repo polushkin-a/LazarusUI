@@ -1,9 +1,9 @@
 // RN twin of web/components/daterangepicker — DateRangePicker.
-import { useLabels, useLocale, useRangeField } from '@vessel-ui/core/react'
+import { useLabels, useLocale, useRangeField } from '@unspoken/vessel-ui-core/react'
 import { type Ref, useRef, useState } from 'react'
 import { Text, type TextInputInstance } from 'react-native'
-import type { DayRange, LabelsOf } from '@vessel-ui/core'
-import { dayOrder } from '@vessel-ui/core/internal'
+import type { DayRange, LabelsOf } from '@unspoken/vessel-ui-core'
+import { dayOrder } from '@unspoken/vessel-ui-core/internal'
 import { sized, ui, useMergedRef, useT } from './base'
 import { FieldBox, type FieldProps, type InputProps } from './fieldbox'
 import { PickerInput, type PickerOpen, PickerPopup } from './pickerfield'

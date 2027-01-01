@@ -1,4 +1,4 @@
-// The React Native column of the parity table — every @vessel-ui/native control, one specimen per ROWS key.
+// The React Native column of the parity table — every @unspoken/vessel-ui-native control, one specimen per ROWS key.
 // Mirrors dom/parity.web.tsx line for line (same specimens, props, initial state) — keep the two in step.
 import { type ReactNode, useState } from 'react'
 import { View } from 'react-native'
@@ -47,7 +47,7 @@ import {
   Fader,
   WaveProgress,
   useVesselTheme,
-} from '@vessel-ui/native'
+} from '@unspoken/vessel-ui-native'
 import * as D from '../parity/data'
 import { BASICS } from './basicsNative'
 import { OVERLAYS } from './overlaysNative'

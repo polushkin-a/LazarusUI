@@ -1,6 +1,6 @@
 // The line around a field at rest, and the thicker one of its focus: what is inside must not move between them.
 import { fireEvent, render, screen } from '@testing-library/react'
-import { contrastRatio, getTheme } from '@vessel-ui/core'
+import { contrastRatio, getTheme } from '@unspoken/vessel-ui-core'
 import type { ReactElement } from 'react'
 import { expect, it } from 'vitest'
 import * as v from '../index'

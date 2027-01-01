@@ -182,7 +182,7 @@ export const TOAST_REGION: DocPage = {
   demos: [
     {
       title: 'A queue and its region',
-      text: 'Make the queue once with `createToaster` (from `@vessel-ui/web` or `@vessel-ui/core`), outside your components, and put one `ToastRegion` near the root. At most `max` toasts show at a time (3 by default), the rest wait.',
+      text: 'Make the queue once with `createToaster` (from `@unspoken/vessel-ui` or `@unspoken/vessel-ui-core`), outside your components, and put one `ToastRegion` near the root. At most `max` toasts show at a time (3 by default), the rest wait.',
       code: `const toaster = createToaster()
 
 function Demo() {

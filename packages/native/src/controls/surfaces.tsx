@@ -1,6 +1,6 @@
 // RN twins of web/components/listrow and emptystate — ListRow, EmptyState.
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
-import type { Theme } from '@vessel-ui/core'
+import type { Theme } from '@unspoken/vessel-ui-core'
 import { Icon, type IconSource } from '../icons/Icon'
 import { TOUCH, a11yProps, isRtl, mono, ui, usePressScale, useT, rad, px, sized } from './base'
 import { Button } from './buttons'

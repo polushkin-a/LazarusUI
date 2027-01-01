@@ -7,6 +7,13 @@ import { fileURLToPath } from 'node:url'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
+/** The packages to publish by their folders, core first: the other two ask for exactly its version. */
+export const PACKAGES = {
+  core: '@unspoken/vessel-ui-core',
+  web: '@unspoken/vessel-ui',
+  native: '@unspoken/vessel-ui-native',
+}
+
 /** A path with forward slashes, as the compiler and the patterns here have them. */
 export const posix = (file) => file.replaceAll('\\', '/')
 

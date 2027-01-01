@@ -1,9 +1,9 @@
 // RN twin of web/components/stepper — Stepper.
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { clamp, numberOf, stepBy } from '@vessel-ui/core/internal'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
+import { clamp, numberOf, stepBy } from '@unspoken/vessel-ui-core/internal'
 import { Icon } from '../icons/Icon'
 import { ariaValue, mono, Squish, useT, rad, px, sized } from './base'
 import { BARE_INPUT, ControlFrame, type ControlFrameProps, numberKeyboard, ring } from './fieldbox'

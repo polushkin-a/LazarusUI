@@ -5,7 +5,7 @@
 // - Space picks it up: arrows move it a cell, Page Up / Page Down a page, Space or Enter drops it where the preview
 //   shows (the rest of the layout reflows live, as for a drag), Esc puts it back and returns to its page;
 // - Shift + arrows resize it one cell (→ / ↓ grow, ← / ↑ shrink), R turns it a quarter, Delete removes it.
-// Every step is announced through a polite live region. Geometry is @vessel-ui/core, as for the pointer.
+// Every step is announced through a polite live region. Geometry is @unspoken/vessel-ui-core, as for the pointer.
 import {
   type Box,
   type CollisionRules,
@@ -15,8 +15,8 @@ import {
   rotateStep,
   sizeLabel,
   type Labels,
-} from '@vessel-ui/core'
-import { clamp } from '@vessel-ui/core/internal'
+} from '@unspoken/vessel-ui-core'
+import { clamp } from '@unspoken/vessel-ui-core/internal'
 import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { chord, focusVisible } from '../a11y'
 import type { GridItem } from './types'

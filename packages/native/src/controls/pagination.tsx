@@ -1,8 +1,8 @@
 // RN twin of web/components/pagination — Pagination.
-import { useControlled, useLabels } from '@vessel-ui/core/react'
+import { useControlled, useLabels } from '@unspoken/vessel-ui-core/react'
 import { Pressable, Text, View } from 'react-native'
-import type { Theme, LabelsOf } from '@vessel-ui/core'
-import { clamp, pageItems } from '@vessel-ui/core/internal'
+import type { Theme, LabelsOf } from '@unspoken/vessel-ui-core'
+import { clamp, pageItems } from '@unspoken/vessel-ui-core/internal'
 import { Icon } from '../icons/Icon'
 import { a11yProps, isRtl, pstate, ui, useT, rad, px, sized } from './base'
 import { boxStyle, handleProps, type StyleProps } from '../system'

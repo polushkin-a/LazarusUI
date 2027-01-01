@@ -1,9 +1,9 @@
 // RN twin of web/components/rangeslider — RangeSlider.
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
-import type { RangeValue, Theme, LabelsOf } from '@vessel-ui/core'
-import { endLimits, endsOf, moveEnd, nearestEnd, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import type { RangeValue, Theme, LabelsOf } from '@unspoken/vessel-ui-core'
+import { endLimits, endsOf, moveEnd, nearestEnd, ruler, type SliderScale } from '@unspoken/vessel-ui-core/internal'
 import { mono, useT, rad, sized } from './base'
 import { ControlFrame, type ControlFrameProps } from './fieldbox'
 import { MarkLabels, MarkTicks } from './marks'

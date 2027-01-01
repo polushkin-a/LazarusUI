@@ -3,7 +3,7 @@
 //
 //   node scripts/visual/shoot.mjs <exported-demo-dir> <out-dir> [page-id-prefix]
 //
-// Export the demo first: npm run export:web --workspace @vessel-ui/demo (→ apps/demo/dist). Needs a Chromium:
+// Export the demo first: npm run export:web --workspace @unspoken/vessel-ui-demo (→ apps/demo/dist). Needs a Chromium:
 // `npx playwright install chromium` once, or one you have, see serve.mjs.
 // Animations are frozen and motion reduced, so the same build shoots the same pixels.
 import { mkdirSync } from 'node:fs'

@@ -1,4 +1,4 @@
-import { useLabels, useLatest } from '@vessel-ui/core/react'
+import { useLabels, useLatest } from '@unspoken/vessel-ui-core/react'
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
@@ -10,7 +10,15 @@ import {
 } from 'react-native'
 import Animated, { useSharedValue } from 'react-native-reanimated'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import { type Box, type CollisionRules, gapFor, type LabelsOf, previewMove, RADII, type Theme } from '@vessel-ui/core'
+import {
+  type Box,
+  type CollisionRules,
+  gapFor,
+  type LabelsOf,
+  previewMove,
+  RADII,
+  type Theme,
+} from '@unspoken/vessel-ui-core'
 import { isRtl, rad } from '../controls/base'
 import { Guides } from './editMode'
 import { type GridHandlers, inAppDirection, TileSlot } from './TileSlot'
@@ -113,7 +121,7 @@ export interface GridViewProps<T extends GridItem> {
 
 /**
  * The paged, drag-and-drop tile grid for React Native (gesture-handler + reanimated). Tiles are absolutely
- * placed by cell; edit mode adds the tile chrome; move/resize decisions come from @vessel-ui/core so they
+ * placed by cell; edit mode adds the tile chrome; move/resize decisions come from @unspoken/vessel-ui-core so they
  * match the DOM `GridCanvas` exactly.
  */
 export function GridView<T extends GridItem>({

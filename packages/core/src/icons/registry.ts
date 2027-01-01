@@ -1,10 +1,10 @@
 /**
  * The icon registry. Every `icon` prop takes a glyph itself, a 24×24 SVG path, or the name of one:
  *
- * - `<Button icon={iconBolt}>` — a path, from the set (`@vessel-ui/core/icons`) or your own. Nothing to register, and
+ * - `<Button icon={iconBolt}>` — a path, from the set (`@unspoken/vessel-ui-core/icons`) or your own. Nothing to register, and
  *   the bundle carries that one icon.
  * - `<Button icon="bolt">` — a name, looked up here and not in the whole set, so that a bundle carries only what an app
- *   registers: `registerIcons({ bolt: iconBolt })`, or `import '@vessel-ui/web/all-icons'` for the whole set (native
+ *   registers: `registerIcons({ bolt: iconBolt })`, or `import '@unspoken/vessel-ui/all-icons'` for the whole set (native
  *   always has it).
  *
  * A plain name is the outlined glyph. `<name>_fill` is the filled one, which `<Icon filled>` and a selected tab, segment
@@ -171,8 +171,8 @@ export function resolveIcon(name: string, filled = false): string {
   if (!warned.has(name)) {
     warned.add(name)
     console.warn(
-      `[vessel-ui] Icon "${name}" is not registered. Pass the icon itself (import it from '@vessel-ui/core/icons'), ` +
-        `call registerIcons({ ${normalizeIconName(name)}: … }), or import '@vessel-ui/web/all-icons' for the whole set. ` +
+      `[vessel-ui] Icon "${name}" is not registered. Pass the icon itself (import it from '@unspoken/vessel-ui-core/icons'), ` +
+        `call registerIcons({ ${normalizeIconName(name)}: … }), or import '@unspoken/vessel-ui/all-icons' for the whole set. ` +
         `With React Server Components, do either of the last two in a 'use client' component around the app.`,
     )
   }

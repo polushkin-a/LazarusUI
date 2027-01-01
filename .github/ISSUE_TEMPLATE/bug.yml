@@ -10,9 +10,9 @@ body:
     attributes:
       label: Package
       options:
-        - '@vessel-ui/web'
-        - '@vessel-ui/native'
-        - '@vessel-ui/core'
+        - '@unspoken/vessel-ui'
+        - '@unspoken/vessel-ui-native'
+        - '@unspoken/vessel-ui-core'
         - The docs or the demo
     validations:
       required: true

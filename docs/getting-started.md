@@ -1,8 +1,8 @@
 # Getting started
 
-VesselUI is a React component library with **one design and two renderers**: `@vessel-ui/web` for React DOM and
-`@vessel-ui/native` for React Native (iOS, Android and the web through react-native-web). Both are driven by
-`@vessel-ui/core` — a pure TypeScript engine with the palettes, theme tokens, grid maths and icons.
+VesselUI is a React component library with **one design and two renderers**: `@unspoken/vessel-ui` for React DOM and
+`@unspoken/vessel-ui-native` for React Native (iOS, Android and the web through react-native-web). Both are driven by
+`@unspoken/vessel-ui-core` — a pure TypeScript engine with the palettes, theme tokens, grid maths and icons.
 
 This guide covers the DOM package; for the other one see [React Native](native.md). Everything here works the same in Vite, Next.js, Remix or any React 19 app; for tests and a server of your own see
 [Tests and the server](#tests-and-the-server).
@@ -10,8 +10,8 @@ This guide covers the DOM package; for the other one see [React Native](native.m
 ## Install
 
 ```bash
-npm install @vessel-ui/web      # React DOM
-npm install @vessel-ui/native   # React Native, with the peers of its guide
+npm install @unspoken/vessel-ui          # React DOM
+npm install @unspoken/vessel-ui-native   # React Native, with the peers of its guide
 ```
 
 **Before the first release** the packages are not on npm yet. Build them and install the archives:
@@ -21,7 +21,7 @@ git clone https://github.com/polushkin-a/LazarusUI vessel-ui && cd vessel-ui
 npm ci && npm run build
 npm pack ./packages/core/dist ./packages/web/dist ./packages/native/dist
 cd ../your-app
-npm install ../vessel-ui/vessel-ui-core-0.1.0.tgz ../vessel-ui/vessel-ui-web-0.1.0.tgz
+npm install ../vessel-ui/unspoken-vessel-ui-core-0.1.0.tgz ../vessel-ui/unspoken-vessel-ui-0.1.0.tgz
 ```
 
 The packages hold ES modules, type declarations and CSS. Peer dependencies: `react` and `react-dom` 19+. There is no
@@ -36,13 +36,13 @@ Node can't import CSS. Where it runs the packages by itself, not through your bu
 
 ```ts
 // Vitest: vitest.config.ts
-export default defineConfig({ test: { server: { deps: { inline: [/@vessel-ui/] } } } })
+export default defineConfig({ test: { server: { deps: { inline: [/@unspoken\/vessel-ui/] } } } })
 
 // Vite with server rendering (Remix, React Router, your own server): vite.config.ts
-export default defineConfig({ ssr: { noExternal: [/@vessel-ui/] } })
+export default defineConfig({ ssr: { noExternal: [/@unspoken\/vessel-ui/] } })
 
 // Next.js with the Pages Router: next.config.js (the App Router needs nothing)
-module.exports = { transpilePackages: ['@vessel-ui/web'] }
+module.exports = { transpilePackages: ['@unspoken/vessel-ui'] }
 ```
 
 A server that is started with plain `node` takes the build your bundler makes of it.
@@ -53,7 +53,7 @@ Wrap your app once. `VesselProvider` puts the theme's colours on a wrapper eleme
 loads the UI fonts, see [Fonts](#fonts)):
 
 ```tsx
-import { createTheme, VesselProvider } from '@vessel-ui/web'
+import { createTheme, VesselProvider } from '@unspoken/vessel-ui'
 
 const theme = createTheme({ palette: 'palenight', scheme: 'dark' })
 
@@ -70,7 +70,7 @@ Prefer the variables on `<html>` (so your own CSS outside the provider can read 
 building blocks instead:
 
 ```tsx
-import { VesselGlobalStyle, useThemeVars, getTheme } from '@vessel-ui/web'
+import { VesselGlobalStyle, useThemeVars, getTheme } from '@unspoken/vessel-ui'
 
 function App() {
   useThemeVars(getTheme('oceanic', 'light'), 'light')
@@ -86,8 +86,8 @@ function App() {
 ## Use a component
 
 ```tsx
-import { iconArrowForward } from '@vessel-ui/core/icons'
-import { Button, Stack, TextField } from '@vessel-ui/web'
+import { iconArrowForward } from '@unspoken/vessel-ui-core/icons'
+import { Button, Stack, TextField } from '@unspoken/vessel-ui'
 
 export function SignIn() {
   return (
@@ -109,7 +109,7 @@ Pass an icon itself: each one is its own export, and only those you import are b
 so does an element of your own, `icon={<Lightning />}`.
 
 ```tsx
-import { iconBolt } from '@vessel-ui/core/icons'
+import { iconBolt } from '@unspoken/vessel-ui-core/icons'
 ;<Button icon={iconBolt}>Run</Button>
 ```
 
@@ -117,7 +117,7 @@ To write names instead, `icon="bolt"`, register the icons once, at startup. The 
 themselves (close, chevrons, check, the status icons …) are registered already:
 
 ```tsx
-import { iconBolt, iconRocketLaunch, registerIcons } from '@vessel-ui/core/icons'
+import { iconBolt, iconRocketLaunch, registerIcons } from '@unspoken/vessel-ui-core/icons'
 
 registerIcons({ bolt: iconBolt, rocket_launch: iconRocketLaunch, logo: 'M12 2 …' /* any 24×24 path */ })
 ```
@@ -126,7 +126,7 @@ A plain name is the outlined glyph; its filled form is `<name>_fill` (`iconBoltF
 buttons and icon cells, badges, alerts and toasts draw the filled one. Register both for an icon you use there
 (`registerIcons({ home: iconHome, home_fill: iconHomeFill })`); without it the outlined glyph stays.
 
-`import '@vessel-ui/web/all-icons'` registers the whole set (about 180 KB, 60 KB gzipped). A name that is not registered
+`import '@unspoken/vessel-ui/all-icons'` registers the whole set (about 180 KB, 60 KB gzipped). A name that is not registered
 draws a generic glyph and logs a warning that says how to register it. The code samples on this site use names.
 
 **Next.js (App Router):** components draw in the browser as well as on the server, so the registry has to be filled in
@@ -136,7 +136,7 @@ passed itself needs none of this.
 ```tsx
 // app/providers.tsx, rendered by app/layout.tsx around its children
 'use client'
-import '@vessel-ui/web/all-icons' // or registerIcons({ … })
+import '@unspoken/vessel-ui/all-icons' // or registerIcons({ … })
 
 export function Providers({ children }: { children: ReactNode }) {
   return <VesselProvider theme={theme}>{children}</VesselProvider>

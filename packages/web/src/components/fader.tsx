@@ -4,9 +4,9 @@
 // Parts: .vsl-fader[data-disabled][data-readonly][data-dragging] · __header · __name · __readonly · __value · __suffix ·
 // __track · __fill · __rest · __origin[data-below] · __handle; .vsl-marks. Tokens: --vsl-fader-fill (--vsl-primary) · --vsl-fader-rest
 // (--vsl-track) · --vsl-fader-height 64 · --vsl-fader-radius 22.
-import { useControlled, useLabels, useNumberText } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
-import { eighths, fillOf, ruler, type SliderScale } from '@vessel-ui/core/internal'
+import { useControlled, useLabels, useNumberText } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
+import { eighths, fillOf, ruler, type SliderScale } from '@unspoken/vessel-ui-core/internal'
 import type { HTMLAttributes, Ref } from 'react'
 import { FormValue, useDisabled } from '../form'
 import type { CSSVars, NativeProps, StyleProps } from '../system'

@@ -7,8 +7,8 @@
 // Options can come from a server: turn the built-in filter off (`filter={false}`), load on `onQuery` and set `loading`.
 // Parts: TextField's, under .vsl-field.vsl-combobox[data-open] · __button · __icon · __sheet[data-side] · __status, and
 // Select's option parts. Tokens: see ./field and ./select.
-import { useLabels, useCombobox } from '@vessel-ui/core/react'
-import type { LabelsOf } from '@vessel-ui/core'
+import { useLabels, useCombobox } from '@unspoken/vessel-ui-core/react'
+import type { LabelsOf } from '@unspoken/vessel-ui-core'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { chord, composing, useFloating } from '../a11y'
 import { FormValue, useDisabled, useProblem } from '../form'
